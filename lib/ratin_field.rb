@@ -1004,6 +1004,7 @@ class RatinField
     return false unless is_right_nav || is_left_nav
 
     if has_shift || mods.include?('shift')
+      prepare_ltr_reverse_selection_anchor! if is_left_nav
       begin_visual_selection_if_needed!
       @selection_start ||= @cursor_index
     else
@@ -1014,6 +1015,42 @@ class RatinField
 
     true
   end
+
+  # When the block caret is visually on an LTR character, its logical index
+  # is that character's leading edge. Starting a reverse selection should
+  # anchor at the character's trailing edge so the first Shift+Left includes
+  # the character under the caret (matching forward selection semantics).
+  def prepare_ltr_reverse_selection_anchor!
+    return unless @selection_start.nil? &&
+                  @visual_selection_anchor_position_index.nil? &&
+                  paragraph_direction(@text) == :ltr
+
+    positions = visual_caret_positions
+    current_position = active_visual_caret_position(positions)
+    current_position ||= positions.each_index.min_by do |index|
+      [(positions[index][:logical_index] - @cursor_index).abs, index]
+    end
+    return unless current_position
+
+    current_index = positions[current_position][:logical_index]
+    item = editor_visual_layout.find do |entry|
+      entry[:cell_width].to_i.positive? &&
+        entry[:logical_index] == current_index &&
+        entry[:bidi_level].to_i.even?
+    end
+    return unless item
+
+    anchor_position = positions.each_index.find do |index|
+      position = positions[index]
+      position[:logical_index] == item[:logical_end] &&
+        position[:visual_column] == item[:cell_end]
+    end
+    return unless anchor_position
+
+    @cursor_index = item[:logical_end]
+    @active_visual_caret_position_index = anchor_position
+  end
+  private :prepare_ltr_reverse_selection_anchor!
 
   def handle_backspace_wipe(key_str, key_down, mods)
     is_ctrl_h    = (key_str == 'h' && (mods.include?('ctrl') || mods.include?('control'))) || key_str == "Char('\b')"
