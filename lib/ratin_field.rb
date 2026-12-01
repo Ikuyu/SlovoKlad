@@ -2052,8 +2052,8 @@ class RatinField
       if selecting == :begin
         @mouse_selection_anchor_item = editor_visual_layout.find do |item|
           item[:cell_width].to_i.positive? &&
-            target_column >= item[:cell_start] &&
-            target_column < item[:cell_end]
+            pointer_column >= item[:cell_start] &&
+            pointer_column < item[:cell_end]
         end
       end
     end
