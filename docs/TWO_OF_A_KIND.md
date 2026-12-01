@@ -37,8 +37,8 @@ You do not need to select the matching card in your hand before answering: **Ent
 
 | Key | Action |
 | --- | --- |
-| **Left Arrow / Up Arrow / `k` / `p`** | Select the previous card |
-| **Right Arrow / Down Arrow / `j` / `n`** | Select the next card |
+| **Left Arrow / Up Arrow / `k`** | Select the previous card |
+| **Right Arrow / Down Arrow / `j`** | Select the next card |
 | **Ctrl+`p`** | Select the previous card |
 | **Ctrl+`n`** | Select the next card |
 | **Home / `g`** | Select the first card |
