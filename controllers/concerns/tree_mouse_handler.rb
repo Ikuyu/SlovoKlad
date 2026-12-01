@@ -329,6 +329,7 @@ module TreeMouseHandler
       context_actions << :toggle_expand
     end
 
+    @popup.active_popup[:context_menu_source] = :tree
     @popup.active_popup[:items] = context_items
     @popup.active_popup[:actions] = context_actions
     @popup.active_popup[:disabled_actions] = []
