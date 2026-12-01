@@ -474,10 +474,17 @@ module PopupInputHandler
   def handle_popup_input(key, modifiers = [])
     return false unless @popup&.active_popup
 
-    raw_key_str = key.to_s
+    raw_key_str = key.to_s.sub(/\A:/, '')
     is_space_key = raw_key_str == ' ' || raw_key_str.downcase == 'space' || key == :space
-    key_str = is_space_key ? 'space' : raw_key_str.strip.downcase
-    is_escape = %w[esc escape \e].include?(key_str) || key == :escape
+    key_str = if is_space_key
+                'space'
+              elsif raw_key_str == "\e"
+                "\e"
+              else
+                raw_key_str.strip.downcase
+              end
+    is_escape = %w[esc escape].include?(key_str) || key_str == "\e" ||
+                key == :escape || key == :esc
     is_enter  = %w[enter \r \n].include?(key_str) || key == :enter
 
     popup_type = begin
@@ -876,7 +883,8 @@ module PopupInputHandler
 
     focus_form_fields(fields, current_key)
     mods = normalize_form_modifiers(modifiers)
-    key_str = key.to_s.strip.sub(/\A:/, '')
+    raw_key_str = key.to_s.sub(/\A:/, '')
+    key_str = raw_key_str == "\e" ? "\e" : raw_key_str.strip
     key_down = key_str.downcase
 
     return true if alt_enter_key?(key_down, mods)
