@@ -28,7 +28,7 @@ class RatatuiRubyApp
     }
     @two_of_a_kind_mouse_region = nil
     max_visible_rows = geometry[:max_visible_rows]
-    is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
+    is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? && @popup.active_popup&.dig(:context_menu_source) != :study_session
     styles = drill_view_styles(settings, bg_color, is_popup_active)
     style_header = styles[:header]
     style_bracket = styles[:bracket]
