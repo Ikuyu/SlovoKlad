@@ -42,7 +42,7 @@ class RatatuiRubyApp
     header_text, active_text_content, is_showing_front_tab, is_showing_back_tab =
       current_quiz_display_state(term_value, mean_value)
 
-    is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
+    is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? && @popup.active_popup&.dig(:context_menu_source) != :study_session
 
     render_styles = quiz_render_styles(is_popup_active, bg_color)
     style_junction = render_styles[:junction]
