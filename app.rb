@@ -1253,6 +1253,12 @@ class RatatuiRubyApp
         return false
       end
 
+      if @active_focus == :study_focus_mode &&
+         @current_study_mode == :two_of_a_kind &&
+         handle_mouse_two_of_a_kind_click(x, y)
+        return false
+      end
+
       if @active_focus != :study_focus_mode &&
          mouse_inside_region?(@bottom_mouse_region, x, y)
         @popup.close if @popup&.active? && @popup.active_popup[:type] == :context_menu
