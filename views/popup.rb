@@ -158,12 +158,35 @@ class PopupView
       message_rows = [''] if message_rows.empty?
       footer_rows = [footer]
 
-      layout = calculate_help_scroll_layout(
-        frame,
-        popup_data,
-        message_rows,
-        footer_rows
-      )
+      layout_cache_key = [
+        popup_data[:type],
+        popup_data[:title].to_s,
+        cleaned_message,
+        footer,
+        frame.area.width,
+        frame.area.height
+      ]
+
+      layout_cache = popup_data[:help_scroll_layout_cache]
+
+      layout =
+        if layout_cache && layout_cache[:key] == layout_cache_key
+          layout_cache[:layout]
+        else
+          calculated_layout = calculate_help_scroll_layout(
+            frame,
+            popup_data,
+            message_rows,
+            footer_rows
+          )
+
+          popup_data[:help_scroll_layout_cache] = {
+            key: layout_cache_key,
+            layout: calculated_layout
+          }
+
+          calculated_layout
+        end
 
       dimensions = layout[:dimensions]
       message_visual_rows = layout[:message_visual_rows]
