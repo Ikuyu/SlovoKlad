@@ -8,6 +8,13 @@ class RatatuiRubyApp
   private
 
   def render_multiple_choice_view(tui, frame, region)
+    @multiple_choice_mouse_region = {
+      x: region.x + 5,
+      y: region.y + 8,
+      width: [region.width - 8, 0].max,
+      height: 4
+    }
+
     @cards_to_test ||= respond_to?(:active_cards) ? active_cards : []
     @test_current_idx ||= 0
     bg_color = AppConfig.settings.theme_item(:background)
