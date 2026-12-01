@@ -286,6 +286,7 @@ class RatinField
   def clear_selection
     @selection_start = nil
     @visual_selection_anchor_position_index = nil
+    @keyboard_reverse_selection = false
   end
 
   def begin_visual_selection_if_needed!
@@ -1005,6 +1006,8 @@ class RatinField
 
     if has_shift || mods.include?('shift')
       prepare_ltr_reverse_selection_anchor! if is_left_nav
+      @keyboard_reverse_selection = is_left_nav &&
+                                    paragraph_direction(@text) == :ltr
       begin_visual_selection_if_needed!
       @selection_start ||= @cursor_index
     else
@@ -1521,6 +1524,19 @@ class RatinField
           end.max_by { |item| item[:visual_index] }
           crossed_item ||= rtl_items_at_boundary.min_by { |item| item[:visual_index] }
           return crossed_item[:visual_index] if crossed_item
+        end
+
+        if @keyboard_reverse_selection &&
+           paragraph_direction(@text) == :ltr &&
+           @visual_selection_anchor_position_index
+          anchor_column = stops[@visual_selection_anchor_position_index]&.[](:visual_column)
+          if anchor_column && anchor_column > stop[:visual_column]
+            previous_item = layout.select do |item|
+              item[:cell_width].to_i.positive? &&
+                item[:cell_end] <= stop[:visual_column]
+            end.max_by { |item| item[:cell_end] }
+            return previous_item[:visual_index] if previous_item
+          end
         end
 
         return stop[:visual_index]
