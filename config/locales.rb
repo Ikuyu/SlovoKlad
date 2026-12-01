@@ -650,7 +650,7 @@ module AppTranslations
       statusbar_study_two_of_a_kind_msg: 'Verzamel zo veel mogelijk paren',
       study_status_screen_play_two_of_a_kind_shortcuts: 'Zie de titelbalk voor instructies',
       study_two_of_a_kind_title_give_card: 'ENTER = GEEF KAART',
-      study_two_of_a_kind_title_no_card: 'TAB = DIE HEB IK NIET',
+      study_two_of_a_kind_title_no_card: 'TAB = HEB IK NIET',
       study_two_of_a_kind_title_wait: 'WACHT...',
       study_two_of_a_kind_title_start: 'ENTER = START',
       study_two_of_a_kind_title_ask_again: 'ENTER = OPNIEUW VRAGEN',
