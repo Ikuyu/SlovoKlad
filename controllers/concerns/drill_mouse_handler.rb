@@ -40,39 +40,13 @@ module DrillMouseHandler
     index = @drill_viewport_start.to_i + (y - region[:y])
     return false unless index >= 0 && index < @cards_to_test.length
 
-    now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    pending = @pending_drill_mouse_click
-    if pending && pending[:index] == index && (now - pending[:time]) <= 0.35
-      # Double-click: cancel both clicks, so it causes no drill action.
-      @pending_drill_mouse_click = nil
-      return true
-    end
+    return true if @test_timer_paused == true
 
-    execute_pending_drill_mouse_click if pending
-    @pending_drill_mouse_click = { index: index, time: now }
-    true
-  end
-
-  def execute_pending_drill_mouse_click
-    pending = @pending_drill_mouse_click
-    return false unless pending
-
-    @pending_drill_mouse_click = nil
-    index = pending[:index]
-    @test_show_meaning = false if index != @test_current_idx.to_i
     @test_current_idx = index
+    @test_show_meaning = true
     @drill_mouse_scroll_active = false
-    handle_drill_input('enter', [])
+    restart_drill_timer if @test_drill_timed == true
+    SoundManager.play(:select)
     true
-  end
-
-  def check_pending_drill_mouse_click
-    pending = @pending_drill_mouse_click
-    return false unless pending
-
-    now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    return false if (now - pending[:time]) <= 0.35
-
-    execute_pending_drill_mouse_click
   end
 end
