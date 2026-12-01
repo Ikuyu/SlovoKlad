@@ -1065,7 +1065,7 @@ class RatatuiRubyApp
     return if CliHandler.options[:no_mouse] && event.is_a?(RatatuiRuby::Event::Mouse)
 
     case event
-    in { type: :mouse,   kind: 'down', button: 'left', x:, y: } if
+    in { type: :mouse,   kind: 'down', button: 'left', x:, y:, **mouse_data } if
       @popup&.active? && @popup.active_popup[:type] != :context_menu
 
       popup = @popup.active_popup
@@ -1086,7 +1086,9 @@ class RatatuiRubyApp
         return false
       end
 
-      if handle_form_popup_input_mouse_click(x, y)
+      if handle_form_popup_input_mouse_click(
+           x, y, shift: Array(mouse_data[:modifiers]).map(&:to_s).any? { |mod| mod.downcase == 'shift' }
+         )
         return false
       end
 
