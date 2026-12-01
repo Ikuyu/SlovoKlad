@@ -365,10 +365,10 @@ module TreeMouseHandler
 
   def handle_mouse_context_menu_hover(x, y)
     return false unless @popup&.active?
-    return false unless @popup.active_popup[:type] == :context_menu
-    return false if @popup.active_popup[:context_menu_source] == :form
 
-    popup = @popup.active_popup
+    active_popup = @popup.active_popup
+    popup = active_popup[:form_context_menu] || active_popup
+    return false unless popup[:type] == :context_menu
     items = popup[:items] || []
     return false if items.empty?
 
