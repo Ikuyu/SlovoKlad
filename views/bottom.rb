@@ -54,8 +54,15 @@ def draw_bottom_region(tui, frame, region)
   settings = AppConfig.settings
 
   is_command_visible = defined?(@command_mode_visible) && @command_mode_visible
-  popup_is_displayed = (defined?(@active_focus) && @active_focus.to_s == 'popup') ||
-                       (defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?)
+  study_session_context_menu =
+    defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? &&
+    @popup.active_popup.is_a?(Hash) &&
+    @popup.active_popup[:type] == :context_menu &&
+    @popup.active_popup[:context_menu_source] == :study_session
+
+  popup_is_displayed = !study_session_context_menu &&
+                       ((defined?(@active_focus) && @active_focus.to_s == 'popup') ||
+                        (defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?))
 
   title_area = RatatuiRuby::Layout::Rect.new(region.x + 2, region.y, [region.width - 4, 1].max, 1)
 
