@@ -486,6 +486,11 @@ module PopupInputHandler
       nil
     end
 
+    if popup_type == :form && key_str == 'f10' &&
+       Array(modifiers).map { |mod| mod.to_s.downcase }.include?('shift')
+      return handle_form_popup_context_menu_keyboard
+    end
+
     is_menu_popup = %i[help info study_session_help].include?(popup_type)
     form_menu_overlay = @popup.active_popup[:form_context_menu]
     is_form_context_menu = !form_menu_overlay.nil?
@@ -922,7 +927,7 @@ module PopupInputHandler
     inject_form_text(current_field, key, modifiers)
   end
 
-  def handle_form_popup_context_menu(x, y)
+  def handle_form_popup_context_menu(x, y, preserve_cursor: false)
     return false unless active_form_popup?
 
     popup = @popup.active_popup
@@ -940,7 +945,7 @@ module PopupInputHandler
     focus_form_fields(fields, region[:key])
 
     # A right-click inside an existing selection keeps that selection intact.
-    if field.selection_ranges.empty?
+    if field.selection_ranges.empty? && !preserve_cursor
       alignment = field.text.to_s.empty? || field.direction.to_s != 'rtl' ? :left : :right
       field.place_cursor_at_visual_column(
         x - region[:x], region[:width], alignment: alignment, selecting: :begin
@@ -975,6 +980,20 @@ module PopupInputHandler
     popup[:form_context_menu] = menu
     @active_focus = :popup
     true
+  end
+
+  def handle_form_popup_context_menu_keyboard
+    return false unless active_form_popup?
+
+    popup = @popup.active_popup
+    regions = popup[:mouse_form_field_regions] || []
+    region = regions.find { |item| item[:key] == popup[:form_focus] }
+    region ||= regions.first
+    return false unless region
+
+    handle_form_popup_context_menu(
+      region[:x] + [region[:width] / 2, 0].max, region[:y], preserve_cursor: true
+    )
   end
 
   def handle_form_context_menu_mouse_click(x, y)
