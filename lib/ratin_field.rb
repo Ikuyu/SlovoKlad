@@ -1981,6 +1981,24 @@ class RatinField
     true
   end
 
+  # Reverse the anchor/focus edges of an existing visual selection.
+  # Used when a word selected by double-click is dragged to the left.
+  def reverse_visual_selection_anchor!
+    positions = visual_caret_positions
+    anchor = @visual_selection_anchor_position_index
+    focus = active_visual_caret_position(positions)
+    return false unless anchor && focus
+    return false unless anchor.between?(0, positions.length - 1)
+
+    @visual_selection_anchor_position_index = focus
+    @selection_start = positions[focus][:logical_index]
+    @active_visual_caret_position_index = anchor
+    @cursor_index = positions[anchor][:logical_index]
+    @keyboard_reverse_selection = false
+    @keyboard_rtl_forward_selection = false
+    true
+  end
+
   def place_cursor_at_visual_column(column, width, alignment: :left, selecting: false)
     clear_selection if !selecting || selecting == :begin
     positions = visual_caret_positions
