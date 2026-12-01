@@ -720,7 +720,8 @@ class RatatuiRubyApp
     study_title = study_mode_title
 
     is_popup_active = defined?(@popup) && @popup &&
-                      @popup.respond_to?(:active?) && @popup.active?
+                      @popup.respond_to?(:active?) && @popup.active? &&
+                      @popup.active_popup&.dig(:context_menu_source) != :study_session
 
     title_style = {
       fg: AppConfig.settings.theme_item(:window_title),
