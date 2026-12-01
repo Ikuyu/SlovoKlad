@@ -98,6 +98,23 @@ module TwoOfAKindInputHandler
       "⧉:#{@user_score}#{user_last_pair} 🂠:#{@user_hand.length}"
   end
 
+  def two_of_a_kind_title_instruction
+    return '' if @two_of_a_kind_game_over
+
+    if @two_of_a_kind_waiting_for_answer && @two_of_a_kind_computer_question
+      has_requested_card = @user_hand.any? do |card|
+        card[:id] == @two_of_a_kind_computer_question[:id]
+      end
+
+      return has_requested_card ? 'SELECT CARD · ENTER = YES' : "TAB = I DON'T HAVE IT"
+    end
+
+    return 'WAIT...' if @two_of_a_kind_active_player == :computer
+    return 'ENTER = START' if @two_of_a_kind_show_start_message
+
+    'SELECT CARD · ENTER = ASK'
+  end
+
   public
 
   def handle_two_of_a_kind_input(key, modifiers = [])
@@ -646,10 +663,7 @@ module TwoOfAKindInputHandler
     end
 
     if matching_card
-      trigger_system_beep # gebruiker heeft de gevraagde kaart, maar ziet het over het hoofd
-
-      @status_message =
-        "#{settings.language_string(:statusbar_study_two_of_a_kind_warning)}!"
+      trigger_system_beep # De gebruiker heeft de gevraagde kaart, maar geeft aan van niet.
 
       update_two_of_a_kind_header_and_context
       return
