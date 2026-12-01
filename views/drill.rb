@@ -19,12 +19,16 @@ class RatatuiRubyApp
 
     @test_drill_total_lines = @cards_to_test.length
     @test_drill_scroll_y ||= 0
-
     geometry = drill_view_geometry(region, @test_drill_total_lines)
+    @drill_mouse_region = {
+      x: region.x,
+      y: geometry[:base_data_y],
+      width: region.width,
+      height: geometry[:hard_boundary_y] - geometry[:base_data_y]
+    }
+    @two_of_a_kind_mouse_region = nil
     max_visible_rows = geometry[:max_visible_rows]
-
-    is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
-
+    is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? && @popup.active_popup&.dig(:context_menu_source) != :study_session
     styles = drill_view_styles(settings, bg_color, is_popup_active)
     style_header = styles[:header]
     style_bracket = styles[:bracket]
@@ -56,7 +60,8 @@ class RatatuiRubyApp
 
     render_drill_scrollbar(
       tui, frame, region, @test_drill_total_lines.to_i,
-      @test_current_idx.to_i, geometry[:max_visible_rows]
+      @test_current_idx.to_i, geometry[:max_visible_rows],
+      position: @test_drill_scroll_y.to_i
     )
   end
 
@@ -154,10 +159,12 @@ class RatatuiRubyApp
     @test_current_idx = @test_current_idx.to_i
     @test_drill_scroll_y ||= 0
 
-    if @test_current_idx >= @test_drill_scroll_y + max_visible_rows
-      @test_drill_scroll_y = @test_current_idx - max_visible_rows + 1
-    elsif @test_current_idx < @test_drill_scroll_y
-      @test_drill_scroll_y = @test_current_idx
+    unless @drill_mouse_scroll_active
+      if @test_current_idx >= @test_drill_scroll_y + max_visible_rows
+        @test_drill_scroll_y = @test_current_idx - max_visible_rows + 1
+      elsif @test_current_idx < @test_drill_scroll_y
+        @test_drill_scroll_y = @test_current_idx
+      end
     end
 
     max_offset = [@test_drill_total_lines - max_visible_rows, 0].max
@@ -699,10 +706,13 @@ class RatatuiRubyApp
 
     position = position.nil? ? current_cursor_index : position
 
-    position = [
-      [position.to_i, 0].max,
-      total_lines_count.to_i - 1
-    ].min
+    max_offset = [total_lines_count.to_i - visible_rows, 0].max
+
+    position = if max_offset.positive?
+                 (position.to_f / max_offset * (total_lines_count.to_i - 1)).round
+               else
+                 0
+               end
 
     scrollbar_state = RatatuiRuby::ScrollbarState.new(total_lines_count)
     scrollbar_state.viewport_content_length = visible_rows

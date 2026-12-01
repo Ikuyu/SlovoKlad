@@ -20,14 +20,20 @@ class RatatuiRubyApp
     return if render_two_of_a_kind_completion_state(tui, frame, region, settings)
 
     geometry = two_of_a_kind_view_geometry(region)
-
     @two_of_a_kind_visible_rows = geometry[:max_visible_rows]
+    @two_of_a_kind_mouse_region = {
+      x: region.x,
+      y: geometry[:base_data_y],
+      width: region.width,
+      height: geometry[:max_visible_rows]
+    }
+    @drill_mouse_region = nil
 
-    ensure_two_of_a_kind_cursor_visible
+    ensure_two_of_a_kind_cursor_visible unless @two_of_a_kind_mouse_scroll_active
 
     geometry[:scroll_y] = @two_of_a_kind_scroll_y
 
-    is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
+    is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? && @popup.active_popup&.dig(:context_menu_source) != :study_session
 
     styles = two_of_a_kind_view_styles(settings, bg_color, is_popup_active)
     style_header = styles[:header]
@@ -71,7 +77,7 @@ class RatatuiRubyApp
       @user_hand.length,
       @user_card_index,
       geometry[:max_visible_rows],
-      position: @user_card_index,
+      position: @two_of_a_kind_scroll_y,
       hard_boundary_y: geometry[:hard_boundary_y],
       visible_height: geometry[:max_visible_rows]
     )
@@ -854,10 +860,12 @@ class RatatuiRubyApp
     @two_of_a_kind_scroll_y ||= 0
     @user_card_index = @user_card_index.to_i
 
-    if @user_card_index >= @two_of_a_kind_scroll_y + visible_rows
-      @two_of_a_kind_scroll_y = @user_card_index - visible_rows + 1
-    elsif @user_card_index < @two_of_a_kind_scroll_y
-      @two_of_a_kind_scroll_y = @user_card_index
+    unless @two_of_a_kind_mouse_scroll_active
+      if @user_card_index >= @two_of_a_kind_scroll_y + visible_rows
+        @two_of_a_kind_scroll_y = @user_card_index - visible_rows + 1
+      elsif @user_card_index < @two_of_a_kind_scroll_y
+        @two_of_a_kind_scroll_y = @user_card_index
+      end
     end
 
     max_offset = [total_cards - visible_rows, 0].max

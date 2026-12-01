@@ -5,6 +5,7 @@ module PlayMemoryInputHandler
     @memory_cards = []
     @memory_scroll_offset = 0
     @memory_max_scroll = 0
+    @memory_mouse_scroll_active = false
     @memory_input_buffer = ''
     @memory_pending_match = nil
     @memory_search_text = nil
@@ -190,6 +191,8 @@ module PlayMemoryInputHandler
       end
     end
 
+    @memory_mouse_scroll_active = false
+
     # Navigation remains available while the timer is paused.
     max_scroll = @memory_max_scroll.to_i
     page_size = [@memory_visible_rows.to_i, 1].max
@@ -206,7 +209,16 @@ module PlayMemoryInputHandler
 
     when 'page_up', 'pageup', 'u'
       if is_page_up
-        @memory_scroll_offset = [@memory_scroll_offset - page_size, 0].max
+        current_offset = @memory_scroll_offset.to_i
+
+        target_offset =
+          if current_offset == max_scroll && (max_scroll % page_size).positive?
+            (max_scroll / page_size) * page_size
+          else
+            current_offset - page_size
+          end
+
+        @memory_scroll_offset = [target_offset, 0].max
         return true
       end
 
@@ -311,6 +323,38 @@ module PlayMemoryInputHandler
 
     @memory_header_left_text = card[:content]
     @memory_header_right_text = nil
+  end
+
+  def handle_mouse_play_memory_click(x, y)
+    return false unless @current_study_mode == :memory
+    return false unless @active_focus == :study_focus_mode
+    return false unless @memory_cards && @memory_mouse_region
+    return true if @test_timer_paused == true
+
+    region = @memory_mouse_region
+    return false unless x >= region[:x] && x < region[:x] + region[:width] &&
+                        y >= region[:y] && y < region[:y] + region[:height]
+
+    card_width = 4
+    card_height = 3
+    spacing_x = 1
+    cards_per_row = [@memory_cards_per_row.to_i, 1].max
+
+    relative_x = x - (region[:x] + 1)
+    relative_y = y - region[:y]
+    column = relative_x / (card_width + spacing_x)
+    row = relative_y / card_height
+
+    return false if relative_x.negative? ||
+                    relative_x % (card_width + spacing_x) >= card_width ||
+                    column >= cards_per_row
+
+    card_index = (row + @memory_scroll_offset.to_i) * cards_per_row + column
+    card = @memory_cards[card_index]
+    return false unless card
+
+    execute_card_flip(card_index)
+    true
   end
 
   def execute_card_flip(idx)

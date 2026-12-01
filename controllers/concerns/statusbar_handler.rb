@@ -78,6 +78,8 @@ module StatusbarInputHandler
       toggle_beeps_via_command
     when 'rotation-indicator', 'ri'
       toggle_rotation_indicator_via_command
+    when 'hover-focus', 'hf'
+      toggle_mouse_focus_on_hover_via_command
     when 'markers', 'ms', 'mas'
       show_markers_via_command
     when 'marker', 'm', 'ma'
@@ -102,7 +104,7 @@ module StatusbarInputHandler
       success = file_save_as(argument)
 
       if success
-        # 🟢 SUCCESS: Everything has been saved persistently. Clear the status bar immediately.
+        # SUCCESS: Everything has been saved persistently. Clear the status bar immediately.
         @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
         @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
         @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
@@ -198,14 +200,14 @@ module StatusbarInputHandler
             margin-bottom: 25px;
           }
 
-            /* 🎯 CLEAN BLOCK WRAPPER */
+            /* CLEAN BLOCK WRAPPER */
           .card-container {
             display: block;
             width: 100%;
             text-align: left;
           }
 
-          /* 🎯 UNBREAKABLE INLINE-FLEX CARDS
+          /* UNBREAKABLE INLINE-FLEX CARDS
               Using inline-flex handles columns gracefully side-by-side on all platforms. */
           .card {
             display: inline-flex;
@@ -224,7 +226,7 @@ module StatusbarInputHandler
             break-inside: avoid-page !important;
           }
 
-          /* 🎯 PERMANENT 50/50 VERTICAL ALIGNMENT (THE FOLD LOCK)
+          /* PERMANENT 50/50 VERTICAL ALIGNMENT (THE FOLD LOCK)
               Using flex: 1 0 50% guarantees that even if text auto-grows,
               both sections grow perfectly in tandem, locking the fold line in the dead center. */
           .front-side, .back-side {
@@ -244,7 +246,7 @@ module StatusbarInputHandler
           .term { font-weight: bold; font-size: 16px; color: #000000; line-height: 1.4; }
           .context { font-style: italic; color: #555555; font-size: 12px; margin-top: 6px; line-height: 1.3; }
 
-          /* 🎯 MASTER FOLD LINE
+          /* MASTER FOLD LINE
               A solid, explicit block separating the fields natively. */
           .fold-line {
             border-top: 2px dashed #888888;
@@ -409,7 +411,7 @@ module StatusbarInputHandler
       return true
     end
 
-    # 🟢 NUCLEAR ATOMIC EVALUATION TRANS-PIPELINE
+    # NUCLEAR ATOMIC EVALUATION TRANS-PIPELINE
     begin
       file_content_string = File.read(target_theme_path)
 
@@ -423,7 +425,7 @@ module StatusbarInputHandler
         raise settings.language_string(:statusbar_theme_hash_error)
       end
 
-      # 🟢 EXTRACT METADATA NAME
+      # EXTRACT METADATA NAME
       # Extract the clean theme name if present; fall back to the cleaned filename capital if missing
       fallback_display_name = File.basename(target_theme_path, '.theme.rb').sub('.rb', '').capitalize
       theme_display_name = theme_payload_hash.delete(:name) || theme_payload_hash.delete('name') || fallback_display_name
@@ -492,7 +494,7 @@ module StatusbarInputHandler
       return false # Keeps the statusbar alive to allow user corrections
     end
 
-    # 🟢 CLEAN PURGE PIPELINE: Reset memory records & initialize empty array graphs
+    # CLEAN PURGE PIPELINE: Reset memory records & initialize empty array graphs
     @library.subjects = []
 
     # Build the mandatory minimalist default hierarchy container track
@@ -551,7 +553,7 @@ module StatusbarInputHandler
     @library_dirty = false
 
     # =========================================================================
-    # 🎯 ABSOLUTE FOCUS LOCK & PIPELINE PURGE
+    # ABSOLUTE FOCUS LOCK & PIPELINE PURGE
     # 👉 Completely clear the historical origin registers before exiting.
     # This prevents input_controller from restoring focus to the table.
     # Return 'false' to block the automatic focus restoration rule.
@@ -568,7 +570,7 @@ module StatusbarInputHandler
 
     @tree_state.select(0) if defined?(@tree_state) && @tree_state
 
-    # 🎯 THE HOOK LOCK: Return false so input_controller does not restore focus to the table.
+    # THE HOOK LOCK: Return false so input_controller does not restore focus to the table.
     false
   end
 
@@ -699,7 +701,7 @@ module StatusbarInputHandler
   end
 
   def pwd_via_command
-    # 🎯 GET CURRENT WORKING DIRECTORY:
+    # GET CURRENT WORKING DIRECTORY:
     # Retrieve the pure absolute system path via Ruby's native Dir.pwd module
     current_dir = Dir.pwd
 
@@ -799,7 +801,7 @@ module StatusbarInputHandler
     # Trigger the official tree handler's 'a' (add) action to open the popup.
     handle_tree_input('a', []) if respond_to?(:handle_tree_input, true)
 
-    # 🎯 REPAINT SYNCHRONIZATION: Recalculate the tree structure live
+    # REPAINT SYNCHRONIZATION: Recalculate the tree structure live
     # and synchronize indices to prevent out-of-bounds table errors.
     sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -922,7 +924,7 @@ module StatusbarInputHandler
   end
 
   # =========================================================================
-  # 🎯 PRIVATE HELPER: HANDLE YES NO
+  # PRIVATE HELPER: HANDLE YES NO
   # 👉 FIXED: Typos, NameErrors, and argument mismatches have been resolved.
   # Route 'y' or 'n' to the corresponding model pipelines.
   # =========================================================================
@@ -936,7 +938,7 @@ module StatusbarInputHandler
     if @last_warned_file
       case clean_input
       when 'y'
-        # 🟢 USER CHOSE YES ➔ Save the file immediately.
+        # USER CHOSE YES ➔ Save the file immediately.
         saved_target_file = @last_warned_file
         @last_warned_file = nil
         @status_message = nil if defined?(@status_message)
@@ -968,7 +970,7 @@ module StatusbarInputHandler
         true
 
       else
-        # 🚨 INVALID KEY INTERCEPTED: Beep and keep the question active.
+        # INVALID KEY INTERCEPTED: Beep and keep the question active.
         @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
         @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
 
@@ -985,7 +987,7 @@ module StatusbarInputHandler
     elsif defined?(@awaiting_import_confirmation) && !@awaiting_import_confirmation.nil?
       case clean_input
       when 'y'
-        # 🟢 USER CHOSE YES ➔ Run the command again with the bypass enabled.
+        # USER CHOSE YES ➔ Run the command again with the bypass enabled.
         ctx = @awaiting_import_confirmation
         @awaiting_import_confirmation = nil
         @status_message = nil if defined?(@status_message)
@@ -1007,7 +1009,7 @@ module StatusbarInputHandler
         true
 
       else
-        # 🚨 INVALID KEY INTERCEPTED: Beep and keep the import question active.
+        # INVALID KEY INTERCEPTED: Beep and keep the import question active.
         @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
         @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
 
@@ -1017,7 +1019,7 @@ module StatusbarInputHandler
       end
 
     # =========================================================================
-    # 🎯 SCENARIO C: EXPORT FORMAT SELECTION (1=CSV, 2=XML)
+    # SCENARIO C: EXPORT FORMAT SELECTION (1=CSV, 2=XML)
     # =========================================================================
     elsif defined?(@awaiting_export_format_selection) && !@awaiting_export_format_selection.nil?
       ctx = @awaiting_export_format_selection
@@ -1038,7 +1040,7 @@ module StatusbarInputHandler
         custom_name = defined?(@pending_zip_custom_name) ? @pending_zip_custom_name : ''
         @pending_zip_custom_name = nil
 
-        # 🎯 FIXED: Call the method on the @library object.
+        # FIXED: Call the method on the @library object.
         result = @library.execute_tar_bulk_export('xml', false, custom_name)
         finalize_tar_export_ui_message(result, 'xml', false)
         !result.is_a?(StandardError)
@@ -1056,7 +1058,7 @@ module StatusbarInputHandler
       end
 
     # =========================================================================
-    # 🎯 SCENARIO D: CSV HEADER SELECTION (y=With header, n=Without header)
+    # SCENARIO D: CSV HEADER SELECTION (y=With header, n=Without header)
     # =========================================================================
     elsif defined?(@awaiting_export_header_selection) && !@awaiting_export_header_selection.nil?
       ctx = @awaiting_export_header_selection
@@ -1096,13 +1098,13 @@ module StatusbarInputHandler
     origin = defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor ? @cockpit_panel_anchor : :tree
     origin = :tree if %i[menu popup command_mode].include?(origin)
 
-    # 🎯 PANEL PARITY: Record the origin and set @last_focus to :command_mode.
+    # PANEL PARITY: Record the origin and set @last_focus to :command_mode.
     @active_focus = origin
     @menu_origin_focus = origin
     @focus_before_help = :command_mode
     @last_focus        = :command_mode
 
-    # 🎯 THE MINIMAL FIX: Fully close the status bar immediately.
+    # THE MINIMAL FIX: Fully close the status bar immediately.
     @command_mode_visible = false if defined?(@command_mode_visible)
     @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
 
@@ -1197,7 +1199,7 @@ module StatusbarInputHandler
     end
 
     # =========================================================================
-    # 🎯 COUPLING FIX: TARGET THE DECK DIRECTLY.
+    # COUPLING FIX: TARGET THE DECK DIRECTLY.
     # 👉 Avoid the confusing @cards controller variable. Let import_csv
     # put the cards directly into 'target_deck.cards'.
     # =========================================================================
@@ -1220,7 +1222,7 @@ module StatusbarInputHandler
       restore_command_mode_focus
       false
     else
-      # 🟢 PANEL SUCCESS PIPELINE:
+      # PANEL SUCCESS PIPELINE:
       @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
       @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
       @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
@@ -1313,7 +1315,7 @@ module StatusbarInputHandler
       restore_command_mode_focus
       false
     else
-      # 🟢 SUCCESS: The new library was loaded successfully.
+      # SUCCESS: The new library was loaded successfully.
       # Immediately update the last-opened filename in AppConfig settings.
       @library.subjects = temp_db.subjects
       settings.last_opened_filename = argument_file
@@ -1407,7 +1409,7 @@ module StatusbarInputHandler
     origin = defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor ? @cockpit_panel_anchor : :tree
     origin = :tree if %i[menu popup command_mode].include?(origin)
 
-    # 🎯 COCKPIT PARITEIT: Sla de herkomst op en zet @last_focus correct op :command_mode
+    # COCKPIT PARITEIT: Sla de herkomst op en zet @last_focus correct op :command_mode
     @active_focus = origin
     @menu_origin_focus = origin
     @focus_before_help = :command_mode
@@ -1498,7 +1500,7 @@ module StatusbarInputHandler
         return false
       end
     rescue StandardError => e
-      # 🚨 AN I/O, PERMISSION, OR CRASH ERROR OCCURRED WHILE WRITING.
+      # AN I/O, PERMISSION, OR CRASH ERROR OCCURRED WHILE WRITING.
       # Restore the library pointer to the original file immediately.
       settings.last_opened_filename = old_filename if @library.respond_to?(:last_opened_filename=)
 
@@ -1541,7 +1543,7 @@ module StatusbarInputHandler
     end
 
     # =========================================================================
-    # 🎯 1. PRIORITY GUARD: VIM-STYLE "NOT DIRTY" CHECK
+    # 1. PRIORITY GUARD: VIM-STYLE "NOT DIRTY" CHECK
     # 👉 If no new argument was supplied and the library is clean,
     # do not write anything; stop immediately.
     # =========================================================================
@@ -1571,7 +1573,7 @@ module StatusbarInputHandler
     end
 
     # =========================================================================
-    # 🎯 EXTENSION GUARD
+    # EXTENSION GUARD
     # =========================================================================
     if has_custom_argument && !has_bang_override && !force_bypass
       active_ext = File.extname(target_filename).to_s.downcase
@@ -1624,7 +1626,7 @@ module StatusbarInputHandler
       restore_command_mode_focus
       false
     else
-      # 🟢 SUCCESS: VIM-STYLE FEEDBACK
+      # SUCCESS: VIM-STYLE FEEDBACK
       bytes_written = begin; File.size(target_filename); rescue StandardError; 0; end
       lines_written = File.exist?(target_filename) ? File.read(target_filename).count("\n") : 0
 
@@ -1655,7 +1657,7 @@ module StatusbarInputHandler
   end
 
   # =========================================================================
-  # 🎯 REUSABLE HELPER 1: EXTENSION SANITIZER
+  # REUSABLE HELPER 1: EXTENSION SANITIZER
   # Append .json to the filename if no extension is present.
   # =========================================================================
   def sanitize_json_extension(target_filename, argument_file)
@@ -1671,7 +1673,13 @@ module StatusbarInputHandler
 
     settings = AppConfig.settings
     current_state = settings.respond_to?(:beeps) ? settings.beeps : true
-    target_state  = !current_state
+
+    if @cli_no_beeps_override
+      target_state = true
+      @cli_no_beeps_override = false
+    else
+      target_state = !current_state
+    end
 
     # 1. Update the active configuration in the settings class [3].
     settings.beeps = target_state if settings.respond_to?(:beeps=)
@@ -1707,6 +1715,35 @@ module StatusbarInputHandler
     settings.save if settings.respond_to?(:save)
 
     state_label = target_state ? settings.language_string(:statusbar_rotation_indicator_on) : settings.language_string(:statusbar_rotation_indicator_off)
+    trigger_statusbar_message("#{state_label}!", type: :info)
+
+    @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+    @active_focus = @menu_origin_focus || :tree
+  end
+
+  def close_command_mode_for_mouse(target)
+    return unless @active_focus == :command_mode
+
+    @statusbar_field.text = '' if @statusbar_field
+    @statusbar_field.is_focused = false if @statusbar_field
+    @statusbar_field.cursor_index = 0 if @statusbar_field&.respond_to?(:cursor_index=)
+
+    clear_command_mode_visuals if respond_to?(:clear_command_mode_visuals)
+    @command_mode_visible = false
+    @active_focus = target
+    @last_focus = target
+  end
+
+  def toggle_mouse_focus_on_hover_via_command
+    settings = AppConfig.settings
+
+    toggle_mouse_focus_on_hover
+
+    state_label = if settings.mouse_focus_on_hover
+                    settings.language_string(:statusbar_hover_focus_on)
+                  else
+                    settings.language_string(:statusbar_hover_focus_off)
+                  end
     trigger_statusbar_message("#{state_label}!", type: :info)
 
     @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
@@ -1807,7 +1844,7 @@ module StatusbarInputHandler
       @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
       @active_focus = :command_mode
     else
-      # 🎯 THE CORNER ALIASES MATRIX:
+      # THE CORNER ALIASES MATRIX:
       # Map quick terminal abbreviations or common design terms to your exact keys!
       corner_aliases = {
         'plain' => :plain,
@@ -2083,7 +2120,7 @@ module StatusbarInputHandler
       clean_new = marker_aliases.fetch(clean_new, clean_new)
     end
 
-    # 🎯 DUPLICATE SETTING GUARD:
+    # DUPLICATE SETTING GUARD:
     # Compare the normalized characters directly ("x" == "x").
     if clean_current == clean_new
       if respond_to?(:trigger_statusbar_message, true)

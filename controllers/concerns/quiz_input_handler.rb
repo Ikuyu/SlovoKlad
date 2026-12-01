@@ -17,7 +17,7 @@ module QuizInputHandler
     end
 
     # =========================================================================
-    # 🎯 STANDAARD AFSLUITER
+    # STANDAARD AFSLUITER
     # =========================================================================
     if (defined?(@test_time_was_up_notified) && @test_time_was_up_notified == true) ||
        (defined?(@test_finished_waiting) && @test_finished_waiting == true)
@@ -51,7 +51,7 @@ module QuizInputHandler
 
         if active_deck
           db_cards_list = active_deck.cards || []
-          # 🎯 IDENTITY MATCH FIX:
+          # IDENTITY MATCH FIX:
           db_card_row_idx = quiz_card_row_index(db_cards_list, current_test_card)
 
           if db_card_row_idx
@@ -115,7 +115,7 @@ module QuizInputHandler
           current_test_card = @cards_to_test[@test_current_idx]
 
           if current_test_card
-            # 🎯 IDENTITY MATCH FIX:
+            # IDENTITY MATCH FIX:
             db_card_row_idx = quiz_card_row_index(db_cards_list, current_test_card)
             if db_card_row_idx
               if defined?(@table_state) && @table_state && @table_state.respond_to?(:select)

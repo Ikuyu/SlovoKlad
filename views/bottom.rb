@@ -1,5 +1,5 @@
 # =========================================================================
-# 🎯 INTERACTIVE SUFFIX-AWARE STATUSBAR TRUNCATOR
+# INTERACTIVE SUFFIX-AWARE STATUSBAR TRUNCATOR
 # 👉 RESOLVED: Automatically crops overflowing strings with '...'
 # but intelligently preserves '(y/n)' suffixes to keep prompts functional!
 # =========================================================================
@@ -15,7 +15,7 @@ def truncate_statusbar_text(text, available_width)
   is_interactive_prompt = text.end_with?(prompt_suffix)
 
   if is_interactive_prompt
-    # 🎯 OPTION B: INTERACTIVE PROMPT OVERRIDE […? (y/n)]
+    # OPTION B: INTERACTIVE PROMPT OVERRIDE […? (y/n)]
     suffix = '…? (y/n)'
 
     # Defensive check: if the terminal is too micro even for the suffix,
@@ -27,7 +27,7 @@ def truncate_statusbar_text(text, available_width)
 
     "#{core_message}#{suffix}"
   else
-    # 🎯 OPTION A: STANDARD TEXT TRUNCATION [...]
+    # OPTION A: STANDARD TEXT TRUNCATION [...]
     suffix = '…'
     return suffix[0...available_width] if available_width <= suffix.length
 
@@ -42,7 +42,7 @@ def mark_popup_for_input_indicators
 end
 
 # =========================================================================
-# 🎯 GEOMETRISCHE STATUSBAR ENGINE (THE RESTORED DATA PARITY FINALE)
+# GEOMETRISCHE STATUSBAR ENGINE (THE RESTORED DATA PARITY FINALE)
 # Volledig hersteld: De normale statusbalk-data is 100% in zijn originele,
 # Restore the original behavior. Only Quiz receives the visual spacing fix.
 # =========================================================================
@@ -54,8 +54,15 @@ def draw_bottom_region(tui, frame, region)
   settings = AppConfig.settings
 
   is_command_visible = defined?(@command_mode_visible) && @command_mode_visible
-  popup_is_displayed = (defined?(@active_focus) && @active_focus.to_s == 'popup') ||
-                       (defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?)
+  study_session_context_menu =
+    defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? &&
+    @popup.active_popup.is_a?(Hash) &&
+    @popup.active_popup[:type] == :context_menu &&
+    @popup.active_popup[:context_menu_source] == :study_session
+
+  popup_is_displayed = !study_session_context_menu &&
+                       ((defined?(@active_focus) && @active_focus.to_s == 'popup') ||
+                        (defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?))
 
   title_area = RatatuiRuby::Layout::Rect.new(region.x + 2, region.y, [region.width - 4, 1].max, 1)
 
@@ -102,7 +109,7 @@ def draw_bottom_region(tui, frame, region)
       # Retrieve the complete raw line spans from RatinField.
       raw_line = field_obj.display_value(active_text, settings.theme_item(:window_shortcut_section))
 
-      # 🎯 BEREKEN HIER DE DIRECTE HORIZONTALE VIEWPORT VAN JOUW STATUSBALK:
+      # BEREKEN HIER DE DIRECTE HORIZONTALE VIEWPORT VAN JOUW STATUSBALK:
       available_input_width = [inner_region.width - 3, 1].max
       cursor_column = field_obj.visual_cursor_column.to_i
 
@@ -113,7 +120,7 @@ def draw_bottom_region(tui, frame, region)
       visible_spans = raw_line.spans[start_column, available_input_width] || []
 
       # =========================================================================
-      # 🎯 UNIVERSELE INLINE STATUSBALK BRANDMUUR (NIEUW)
+      # UNIVERSELE INLINE STATUSBALK BRANDMUUR (NIEUW)
       # 👉 We her-evalueren de spans van de viewport live op character-niveau!
       # =========================================================================
       active_lang = settings.language
@@ -192,7 +199,7 @@ def draw_bottom_region(tui, frame, region)
   target_mid_width  = 25
 
   # =========================================================================
-  # 🎯 1. DIRECT CALL TO THE SEGMENTED LINE HELPERS
+  # 1. DIRECT CALL TO THE SEGMENTED LINE HELPERS
   # =========================================================================
 
   raw_left_spans, raw_middle_spans = if is_two_of_a_kind_start_message
@@ -295,11 +302,17 @@ def draw_bottom_region(tui, frame, region)
                                            memory_max_scroll
                                          ].min
 
-                                         memory_current_page = if memory_scroll == memory_max_scroll
-                                                                 memory_total_pages
-                                                               else
-                                                                 (memory_scroll / memory_visible_rows) + 1
-                                                               end
+                                         memory_current_page =
+                                           if memory_total_pages <= 1
+                                             1
+                                           elsif memory_scroll == memory_max_scroll
+                                             memory_total_pages
+                                           else
+                                             [
+                                               (memory_scroll / memory_visible_rows) + 1,
+                                               memory_total_pages
+                                             ].min
+                                           end
 
                                          memory_page_indicator = format(
                                            '‹%d/%d›',
@@ -414,25 +427,29 @@ def draw_bottom_region(tui, frame, region)
                                             @cards_to_test &&
                                             !@cards_to_test.empty?
 
-                                           terminal_height = RatatuiRuby.terminal_size&.height || 24
-                                           drill_region_height = terminal_height - 3
+                                           total_rows = @cards_to_test.length
+                                           visible_rows = [
+                                             (@test_drill_visible_rows || 1).to_i,
+                                             1
+                                           ].max
 
-                                           visible_rows = if @test_show_context
-                                                            (drill_region_height - 4)
-                                                          else
-                                                            (drill_region_height - 2)
-                                                          end
+                                           total_pages = [
+                                             (total_rows.to_f / visible_rows).ceil,
+                                             1
+                                           ].max
 
-                                           page_size = [visible_rows - 1, 1].max
-
-                                           total_pages = (
-                                             (@cards_to_test.length - 1).to_f / page_size
-                                           ).floor + 1
-
-                                           current_page = [
-                                             [((@test_current_idx || 0) / page_size) + 1, 1].max,
-                                             total_pages
+                                           max_offset = [total_rows - visible_rows, 0].max
+                                           current_offset = [
+                                             [(@drill_viewport_start || 0).to_i, 0].max,
+                                             max_offset
                                            ].min
+
+                                           current_page = if total_rows <= visible_rows
+                                                            1
+                                                          else
+                                                            [(current_offset.to_f / visible_rows).ceil + 1,
+                                                             total_pages].min
+                                                          end
 
                                            indicator_str = format('‹%d/%d›', current_page, total_pages)
                                          end
@@ -817,8 +834,10 @@ def tree_pagination_context
   current_page =
     if total_nodes <= window_height
       1
+    elsif viewport_offset == max_offset
+      total_pages
     else
-      [(viewport_offset.to_f / window_height).ceil + 1, total_pages].min
+      (viewport_offset / window_height) + 1
     end
 
   {
@@ -874,8 +893,10 @@ def table_pagination_context(context = bottom_status_context)
   current_page =
     if total_nodes <= window_height
       1
+    elsif current_offset == max_offset
+      total_pages
     else
-      [((current_offset.to_f / window_height).ceil + 1), total_pages].min
+      [(current_offset / window_height) + 1, total_pages].min
     end
 
   current_page = [[current_page, 1].max, total_pages].min
@@ -959,7 +980,7 @@ def bottom_status_context
   settings = AppConfig.settings
   is_global_active = defined?(@global_search_active) && @global_search_active
 
-  # 🎯 REPARATIE: Als de global array gevuld is, is er ALTIJD een actieve zoektoestand!
+  # REPARATIE: Als de global array gevuld is, is er ALTIJD een actieve zoektoestand!
   has_table_search = (@search_matches && @search_matches.any?) || is_global_active
   has_tree_search = @tree_search_matches && @tree_search_matches.any?
 
@@ -1050,7 +1071,7 @@ def search_segmented_line(context)
     )
   ]
 
-  # 🎯 FIX C: Als de global search aanstaat, tonen we de voortgang over de hele library!
+  # FIX C: Als de global search aanstaat, tonen we de voortgang over de hele library!
   middle = if context[:global_active] && defined?(@global_search_matches) && @global_search_matches
              current_pos = (@global_search_current_idx || 0) + 1
              [span("* ➔:#{current_pos}/#{@global_search_matches.length}", context[:default_style])]
@@ -1132,7 +1153,7 @@ def normal_segmented_line(context)
                        @popup.active_popup && @popup.active_popup[:type] == :help
 
   indicator = if popup_is_help_view
-                # 🟢 HELPSCHERM ACTIVE STAND:
+                # HELPSCHERM ACTIVE STAND:
                 curr_p = defined?(@popup_current_page) && @popup_current_page ? @popup_current_page : 1
                 tot_p  = defined?(@popup_total_pages) && @popup_total_pages ? @popup_total_pages : 1
                 "‹#{curr_p}/#{tot_p}›"
@@ -1248,7 +1269,7 @@ def span(content, style)
 end
 
 # =========================================================================
-# 🎯 DYNAMISCHE OS TOETSENBORD DETECTIE MATRIX
+# DYNAMISCHE OS TOETSENBORD DETECTIE MATRIX
 # Vraagt live de actieve input-source op van macOS of Linux zonder hapering.
 # Cache the call briefly to reduce excessive subshells (I/O overhead).
 # =========================================================================
@@ -1277,7 +1298,7 @@ def os_keyboard_layout
     # If the query is empty, fall back to the default US layout.
     raw_layout = 'US' if raw_layout.empty?
 
-    # 🎯 COCKPIT VERTAAL-MATRIX (Gegarandeerd 2 letters)
+    # COCKPIT VERTAAL-MATRIX (Gegarandeerd 2 letters)
     @cached_kb_layout = case raw_layout
                         when /RUSSIAN|CYRILLIC/i  then 'RU'
                         when /DUTCH|NETHERLANDS/i then 'NL'

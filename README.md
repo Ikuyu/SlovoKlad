@@ -154,23 +154,52 @@ ruby app.rb --help
 
 **SlovoKlad** cannot run in the default **macOS Terminal** app because it requires a modern terminal emulator. Its user interface is built with Ratatui Ruby, which provides Ruby bindings for Ratatui, a Rust-based TUI library.
 
+### Supported terminal emulators
+
 The application has been tested in the following terminal emulators:
 
 - iTerm2
-- Ghostty.
+- Ghostty
+
+### Right-to-left text support
 
 In **iTerm2**, support for bidirectional (RTL) characters can be enabled or disabled. **SlovoKlad** manages RTL support itself, regardless of whether this feature is enabled in iTerm2.
 
 Arabic contextual shaping with FriBidi's `fribidi_shape_arabic` seems not needed for the tested iTerm2 and Ghostty setups; both render the Arabic sample correctly.
 
-To use **Alt**-shortcuts on macOS, configure the `Option key as a Meta key` in your preferred terminal emulator:
+### Keyboard shortcuts
 
-- In **Ghostty**, add the following line to `~/.config/ghostty/config`: `macos-option-as-alt = left`
-- In **iTerm2**, go to: **Settings > Profiles > Keys**. Then set `Left Option Key` to `Esc+`.
+To use **Alt** shortcuts on macOS, configure the Option key as a Meta key in your preferred terminal emulator:
 
-In **iTerm2**, the usual macOS keyboard shortcuts also work when `SlovoKlad.itermkeymap` is imported via **Settings > Profiles > Keys > Key Bindings > Presets…**. For **Ghostty**, see `ghostty-config.txt` for the configuration.
+- **Ghostty:** Add the following line to `~/.config/ghostty/config`:
+  `macos-option-as-alt = left`
+- **iTerm2:** Go to **Settings > Profiles > Keys** and set `Left Option Key` to `Esc+`.
 
-If you want to use Command+1 through Command+5 (study sessions) in addition to Alt+1 through Alt+5, go to **Settings > Keys > Navigation Shortcuts > Shortcut to activate a tab** and change the modifier in **iTerm2** from Command to a different key combination. The corresponding Ghostty configuration is provided in `ghostty-config.txt`.
+#### iTerm2 keyboard configuration
+
+The usual macOS keyboard shortcuts also work in **iTerm2** when `SlovoKlad.itermkeymap` is imported via **Settings > Profiles > Keys > Key Bindings > Presets…**.
+
+If you want to use Command+1 through Command+5 (study sessions) in addition to Alt+1 through Alt+5, go to **Settings > Keys > Navigation Shortcuts > Shortcut to activate a tab** and change the modifier from Command to a different key combination.
+
+#### Ghostty keyboard configuration
+
+The corresponding Ghostty keyboard configuration is provided in `ghostty-config.txt`.
+
+### Mouse context menus and modifier-click selection
+
+To use SlovoKlad's mouse context menus and multi-selection in **iTerm2**, enable the following settings:
+
+1. Open **Settings > Pointer > General**.
+2. Enable **Right click reported to apps, does not open menu**.
+3. Enable **^-click reported to apps, does not open menu**.
+
+These settings allow iTerm2 to forward right-click and Control-click events to SlovoKlad, rather than handling them with iTerm2's own context menu.
+
+- **Right-click** opens the SlovoKlad tree context menu.
+- **Ctrl+left-click** adds or removes individual items from the tree selection.
+- **Shift+left-click** selects a contiguous range of tree items. iTerm2 must forward the Shift-click event to the application for this to work.
+
+### Fonts and writing styles
 
 In scripts such as Hebrew and Cyrillic, handwritten (cursive) letters have different forms from printed letters. To display both correctly in **iTerm2**:
 
@@ -187,6 +216,8 @@ brew install --cask font-victor-mono
 brew install --cask font-jetbrains-mono
 ```
 
+#### Ghostty font configuration
+
 In **Ghostty**, add the following lines to `~/.config/ghostty/config`:
 
 ```ini
@@ -194,6 +225,8 @@ font-family = "JetBrains Mono", "Victor Mono"
 font-style = "Regular"
 font-style-italic = "Italic"
 ```
+
+### Terminal configuration
 
 If you’re using macOS, copy the contents of `ghostty-config.txt` into `~/.config/ghostty/config`.
 

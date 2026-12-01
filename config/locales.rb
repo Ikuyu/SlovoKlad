@@ -12,6 +12,9 @@ module AppTranslations
       table_title: 'Deck ]',
       tree_title: 'Library [',
       print_header: 'Deck',
+      drag_and_drop_sources: 'sources',
+      drag_and_drop_decks: 'decks',
+      drag_and_drop_cards: 'cards',
       statusbar_speech_command_not_configured: 'Speech not configured (use --speech-command and --speech-voice)',
       statusbar_speech_command_missing_placeholders: 'Speech command template must include {text} and {voice}',
       statusbar_speech_command_not_found: 'Speech command not found',
@@ -87,6 +90,8 @@ module AppTranslations
       statusbar_beeps_off: 'Beeps: off',
       statusbar_rotation_indicator_on: 'Rotation indicator: on',
       statusbar_rotation_indicator_off: 'Rotation indicator: off',
+      statusbar_hover_focus_on: 'Hover focus: on',
+      statusbar_hover_focus_off: 'Hover focus: off',
       statusbar_replace_with: 'Replace with',
       statusbar_unknown_command: 'Unknown command',
       statusbar_show_active_corner: 'Active corner style',
@@ -125,6 +130,29 @@ module AppTranslations
       table_placeholder_context: 'Context',
       table_placeholder_meaning: 'Meaning',
       tree_title_rename: 'Library: rename',
+      tree_context_undo: 'Undo',
+      tree_context_redo: 'Redo',
+      tree_context_add: 'Add',
+      tree_context_rename: 'Rename',
+      tree_context_delete: 'Delete',
+      tree_context_collapse: 'Collapse',
+      tree_context_expand: 'Expand',
+      tree_context_study: 'Study',
+      tree_context_search: 'Search',
+      tree_context_replace: 'Replace',
+      table_context_undo: 'Undo',
+      table_context_redo: 'Redo',
+      table_context_add: 'Add',
+      table_context_rename: 'Edit',
+      table_context_delete: 'Delete',
+      table_context_sort: 'Sort',
+      table_context_search: 'Search',
+      table_context_replace: 'Replace',
+      table_context_study: 'Study',
+      form_context_cut: 'Cut',
+      form_context_copy: 'Copy',
+      form_context_paste: 'Paste',
+      study_session_exit: 'Exit',
       statusbar_form_error: 'Form error',
       statusbar_no_name_specified: 'no name specified',
       hint: '⇥ Tab: Cycle Fields, ↵ Enter: OK, Esc: Cancel',
@@ -194,13 +222,13 @@ module AppTranslations
       study_test_completed_on_time: 'completed on time',
       study_test_time_up: 'time is up',
       help_main_title: 'Help',
-      help_startup_screen_title: 'Help: startup screen',
-      help_main_screen_title: 'Help: main screen',
-      help_commands_title: 'Help: commands',
-      help_library_title: 'Help: library',
-      help_deck_title: 'Help: deck',
-      help_study_title: 'Help: study',
-      help_input_fields_title: 'Help: input fields',
+      help_startup_screen_title: 'Help (2): startup screen',
+      help_main_screen_title: 'Help (3): main screen',
+      help_commands_title: 'Help (4): commands',
+      help_library_title: 'Help (5): library',
+      help_deck_title: 'Help (6): deck',
+      help_study_title: 'Help (7): study',
+      help_input_fields_title: 'Help (8): input fields',
       mail_subject: '%<app_name>s support request',
       about_message: <<~TEXT,
         %<app_name>s
@@ -239,13 +267,14 @@ module AppTranslations
         Tab     : Next panel
         Backtab : Previous panel
         Shift+A : Toggle alternate rows colors
-        |       : Toggle vertical dividers
-        I       : Toggle rotation indicator
-        F3      : Toggle handwritten lettering
         C       : Toggle corner style (round/plain)
+        Shift+H : Toggle focus follows mouse
+        I       : Toggle rotation indicator
         S       : Cycle marker symbol
         T       : Next theme
         Shift+T : Previous theme
+        |       : Toggle vertical dividers
+        F3      : Toggle handwritten lettering
       TEXT
       help_commands: <<~TEXT,
         Commands can generally be run using their full name, the first letter, or the first two letters.
@@ -260,6 +289,7 @@ module AppTranslations
         :dedup              : Remove duplicate cards
         :beeps              : Toggle beeps
         :rotation-indicator : Toggle rotation indicator
+        :hover-focus        : Toggle focus follows mouse
         :langs              : Show available languages
         :lang [language]    : Set language
         :corners            : Show available corners
@@ -311,6 +341,7 @@ module AppTranslations
            Shift+Home, Shift+End,
            Shift+PageUp, Shift+PageDown : Mark items for bulk deletion
         Enter                           : Go to deck
+        Shift+F10                       : Open contextmenu
         A, +, F7, Alt+Enter             : Add item
         Shift+R, F2, Shift+Enter        : Rename item
         Backspace, -, F8                : Delete item(s)
@@ -342,6 +373,7 @@ module AppTranslations
            Shift+Home, Shift+End,
            Shift+PageUp, Shift+PageDown : Mark cards for bulk deletion
         Shift+Enter                     : Go to library
+        Shift+F10                       : Open contextmenu
         Space                           : (De)select card(s)
         A, +, F7, Alt+Enter             : Add card
         Enter, E, F2                    : Edit card
@@ -441,6 +473,9 @@ module AppTranslations
       table_title: 'Kaartenbak ]',
       tree_title: 'Bibliotheek [',
       print_header: 'Kaartenbak',
+      drag_and_drop_sources: 'bronnen',
+      drag_and_drop_decks: 'kaartenbakken',
+      drag_and_drop_cards: 'kaarten',
       statusbar_speech_command_not_configured: 'Spraak niet geconfigureerd (gebruik --speech-command en --speech-voice)',
       statusbar_speech_command_missing_placeholders: 'Sjabloon voor spraakopdrachten moet {text} en {voice} bevatten',
       statusbar_speech_command_not_found: 'Spraakopdracht niet gevonden',
@@ -516,6 +551,8 @@ module AppTranslations
       statusbar_beeps_off: 'Pieptonen: uit',
       statusbar_rotation_indicator_on: 'Rotatie-indicator: aan',
       statusbar_rotation_indicator_off: 'Rotatie-indicator: uit',
+      statusbar_hover_focus_on: 'Hoverfocus: aan',
+      statusbar_hover_focus_off: 'Hoverfocus: uit',
       statusbar_replace_with: 'Vervangen door',
       statusbar_unknown_command: 'Onbekend commando',
       statusbar_show_active_corner: 'Actieve hoekstijl',
@@ -554,6 +591,29 @@ module AppTranslations
       table_placeholder_context: 'Context',
       table_placeholder_meaning: 'Betekenis',
       tree_title_rename: 'Bibliotheek: hernoemen',
+      tree_context_undo: 'Herstel',
+      tree_context_redo: 'Herstel ongedaan maken',
+      tree_context_add: 'Toevoegen',
+      tree_context_rename: 'Hernoemen',
+      tree_context_delete: 'Verwijderen',
+      tree_context_collapse: 'Inklappen',
+      tree_context_expand: 'Uitklappen',
+      tree_context_study: 'Studeren',
+      tree_context_search: 'Zoeken',
+      tree_context_replace: 'Vervangen',
+      table_context_undo: 'Herstel',
+      table_context_redo: 'Herstel ongedaan maken',
+      table_context_add: 'Toevoegen',
+      table_context_rename: 'Bewerken',
+      table_context_delete: 'Verwijderen',
+      table_context_sort: 'Sorteren',
+      table_context_search: 'Zoeken',
+      table_context_replace: 'Vervangen',
+      table_context_study: 'Studeren',
+      form_context_cut: 'Knippen',
+      form_context_copy: 'Kopiëren',
+      form_context_paste: 'Plakken',
+      study_session_exit: 'Afsluiten',
       statusbar_form_error: 'Formulierfout',
       statusbar_no_name_specified: 'geen naam vermeld',
       hint: '⇥ Tab: Wissel veld, ↵ Enter: OK, Esc: Annuleren',
@@ -623,13 +683,13 @@ module AppTranslations
       study_test_completed_on_time: 'op tijd afgerond',
       study_test_time_up: 'de tijd is om',
       help_main_title: 'Help',
-      help_startup_screen_title: 'Help: opstartscherm',
-      help_main_screen_title: 'Help: hoofdscherm',
-      help_commands_title: "Help: commando's",
-      help_library_title: 'Help: bibliotheek',
-      help_deck_title: 'Help: kaartenbak',
-      help_study_title: 'Help: studeren',
-      help_input_fields_title: 'Help: invoervelden',
+      help_startup_screen_title: 'Help (2): opstartscherm',
+      help_main_screen_title: 'Help (3): hoofdscherm',
+      help_commands_title: "Help (4): commando's",
+      help_library_title: 'Help (5): bibliotheek',
+      help_deck_title: 'Help (6): kaartenbak',
+      help_study_title: 'Help (7): studeren',
+      help_input_fields_title: 'Help (8): invoervelden',
       mail_subject: '%<app_name>s-supportverzoek',
       about_message: <<~TEXT,
         %<app_name>s
@@ -668,13 +728,14 @@ module AppTranslations
         Tab     : Volgend paneel
         Backtab : Vorig paneel
         Shift+A : Afwisselende rijkleuren aan/uit
-        |       : Verticale scheidingslijnen aan/uit
-        I       : Rotatie-indicator aan/uit
-        F3      : Handgeschreven letterstijl aan/uit
         C       : Hoekstijl wisselen (afgerond/recht)
+        Shift+H : Focus volgen bij muisbeweging aan/uit
+        I       : Rotatie-indicator aan/uit
         S       : Volgend markeersymbool
         T       : Volgend thema
         Shift+T : Vorig thema
+        |       : Verticale scheidingslijnen aan/uit
+        F3      : Handgeschreven letterstijl aan/uit
       TEXT
       help_commands: <<~TEXT,
         Commando’s kunnen doorgaans worden uitgevoerd met hun volledige naam, de eerste letter of de eerste twee letters.
@@ -689,6 +750,7 @@ module AppTranslations
         :dedup              : Dubbele kaarten verwijderen
         :beeps              : Zet pieptonen aan/uit
         :rotation-indicator : Zet rotatie-indicator aan/uit
+        :hover-focus        : Zet focus volgen bij muisbeweging aan/uit
         :langs              : Toon beschikbare talen
         :lang [language]    : Taal instellen
         :corners            : Toon beschikbare hoekstijlen
@@ -740,6 +802,7 @@ module AppTranslations
            Shift+Home, Shift+End,
            Shift+PageUp, Shift+PageDown : Markeer onderdelen voor bulk verwijdering
         Enter                           : Naar kaartenbak
+        Shift+F10                       : Open contextmenu
         A, +, F7, Alt+Enter             : Onderdeel toevoegen
         Shift+R, F2, Shift+Enter        : Onderdeel hernoemen
         Backspace, -, F8                : Onderde(e)l(en) verwijderen
@@ -771,6 +834,7 @@ module AppTranslations
            Shift+Home, Shift+End,
            Shift+PageUp, Shift+PageDown : Markeer kaarten voor bulk verwijdering
         Shift+Enter                     : Naar bibliotheek
+        Shift+F10                       : Open contextmenu
         Space                           : Kaart(en) (de)selecteren
         A, +, F7, Alt+Enter             : Kaart toevoegen
         Enter, E, F2                    : Kaart wijzigen

@@ -104,6 +104,8 @@ module TwoOfAKindInputHandler
     return false unless @current_study_mode == :two_of_a_kind
     return false if @active_focus == :popup
 
+    @two_of_a_kind_mouse_scroll_active = false
+
     # Een afgelopen animatie opruimen.
     if @two_of_a_kind_draw_animation_until &&
        !two_of_a_kind_draw_animation_active?
@@ -486,10 +488,10 @@ module TwoOfAKindInputHandler
     #  kaart: drawn_card
     # )
 
-    # start_two_of_a_kind_draw_animation(player)
-    sleep(0.25)
+    # Keep the draw animation on the monotonic event-loop clock instead
+    # of blocking the application with sleep calls.
+    start_two_of_a_kind_draw_animation(player)
     SoundManager.play(:draw_card)
-    sleep(0.5)
 
     hand << drawn_card
 
@@ -523,9 +525,7 @@ module TwoOfAKindInputHandler
       score += 1
       pairs_found += 1
 
-      sleep(0.5)
       SoundManager.play(:right) # match from drawn card
-      sleep(0.5)
     end
 
     instance_variable_set(score_variable, score)
@@ -574,7 +574,6 @@ module TwoOfAKindInputHandler
     @two_of_a_kind_computer_question = chosen_card
 
     SoundManager.play(:select) # the computer selects and asks for a card
-    sleep(0.5)
 
     @two_of_a_kind_waiting_for_answer = true
 
@@ -597,7 +596,6 @@ module TwoOfAKindInputHandler
 
     if selected_card[:id] == computer_question[:id]
       SoundManager.play(:right) # the user has the card
-      sleep(1)
 
       @computer_score += 1
       @computer_last_pair_source = :asked

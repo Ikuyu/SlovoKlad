@@ -33,7 +33,7 @@ def handle_menu_input(key, _modifiers = [])
     else
       SoundManager.play(:switch)
       trigger_rotation_indicator
-      # 🎯 OPTIMALISATIE: Grijp terug naar het actieve paneel vòòr het menu!
+      # OPTIMALISATIE: Grijp terug naar het actieve paneel vòòr het menu!
       # We gebruiken @cockpit_panel_anchor (die bewaart of :tree of :table actief was)
       target = defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor ? @cockpit_panel_anchor : :tree
       target = :tree if %i[menu popup command_mode].include?(target)
@@ -86,7 +86,7 @@ def handle_menu_input(key, _modifiers = [])
       execute_menu_action(selected_action_symbol)
 
       # =========================================================================
-      # 🎯 DE BRANDMUUR FIX: ANKER EN MENU BEHOUDEN NA SELECTION
+      # DE BRANDMUUR FIX: ANKER EN MENU BEHOUDEN NA SELECTION
       # =========================================================================
       if @active_focus == :popup
         # SCENARIO A: Er is een popup geopend (About / Help).
@@ -113,7 +113,7 @@ def handle_menu_input(key, _modifiers = [])
 end
 
 # =========================================================================
-# 🎯 GECORRIGEERDE ACTIE-ROUTER (MAPPING VIA SYMBOLEN)
+# GECORRIGEERDE ACTIE-ROUTER (MAPPING VIA SYMBOLEN)
 # Always respond to stable symbols, regardless of the language.
 # =========================================================================
 def execute_menu_action(action_sym)

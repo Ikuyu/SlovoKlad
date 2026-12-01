@@ -6,6 +6,20 @@ module MultipleChoiceInputHandler
   include TestInputHandler
   include FontStyleHelper
 
+  def handle_multiple_choice_mouse_click(x, y)
+    region = @multiple_choice_mouse_region
+    return false unless region
+    return false if @test_mc_answered == true
+    return false if @test_timer_paused == true
+
+    option_index = y.to_i - region[:y].to_i
+    return false unless option_index.between?(0, 3)
+    return false unless x.to_i >= region[:x].to_i &&
+                        x.to_i < region[:x].to_i + region[:width].to_i
+
+    handle_multiple_choice_input((option_index + 1).to_s)
+  end
+
   def handle_multiple_choice_input(key, modifiers = [])
     raw_key_str = key.to_s.sub(/\A:/, '')
     key_str     = raw_key_str.downcase
@@ -17,7 +31,7 @@ module MultipleChoiceInputHandler
     end
 
     # =========================================================================
-    # 🎯 STANDAARD AFSLUITER
+    # STANDAARD AFSLUITER
     # =========================================================================
     if (defined?(@test_time_was_up_notified) && @test_time_was_up_notified == true) ||
        (defined?(@test_finished_waiting) && @test_finished_waiting == true)
@@ -31,7 +45,12 @@ module MultipleChoiceInputHandler
     @test_current_idx ||= 0
     @test_current_idx = [[@test_current_idx, 0].max, @cards_to_test.length - 1].min
 
-    # Initialiseer de 4 opties stabiel voor deze kaart
+    # Zorg dat de opties bestaan voordat toetsenbord- of muisinvoer ze gebruikt.
+    unless defined?(@test_mc_options) && @test_mc_options.is_a?(Array) && @test_mc_options.length == 4
+      @test_mc_current_card_anchor = nil
+      initialize_multiple_choice_options
+    end
+
     @test_mc_answered ||= false
 
     # =========================================================================
@@ -74,7 +93,7 @@ module MultipleChoiceInputHandler
 
         if active_deck
           db_cards_list = active_deck.cards || []
-          # 🎯 IDENTITY MATCH FIX:
+          # IDENTITY MATCH FIX:
           db_card_row_idx = db_cards_list.index { |card| card.equal?(current_test_card) }
 
           if db_card_row_idx
@@ -143,7 +162,7 @@ module MultipleChoiceInputHandler
           current_test_card = @cards_to_test[@test_current_idx]
 
           if current_test_card
-            # 🎯 IDENTITY MATCH FIX:
+            # IDENTITY MATCH FIX:
             db_card_row_idx = db_cards_list.index { |card| card.equal?(current_test_card) }
             if db_card_row_idx
               if defined?(@table_state) && @table_state && @table_state.respond_to?(:select)
@@ -193,12 +212,15 @@ module MultipleChoiceInputHandler
   # 🎲 JOUW ONWRIKKBARE OPTIE GENERATOR (RICHTING MATRIX VOLLEDIG GESPIEGELD)
   # =========================================================================
   def initialize_multiple_choice_options
-    return if defined?(@test_mc_current_card_anchor) && @test_mc_current_card_anchor == @test_current_idx
+    return if defined?(@test_mc_current_card_anchor) &&
+              @test_mc_current_card_anchor == @test_current_idx &&
+              defined?(@test_mc_options) && @test_mc_options.is_a?(Array) &&
+              @test_mc_options.length == 4
 
     current_card = @cards_to_test[@test_current_idx]
     return unless current_card
 
-    # 🎯 DYNAMIC COCKPIT SYNC: We kijken naar de specifieke richting van DEZE kaart!
+    # DYNAMIC COCKPIT SYNC: We kijken naar de specifieke richting van DEZE kaart!
     # Dit ondersteunt feilloos fronts, backs én de afwisselende (alternating) modus.
     current_direction = defined?(@test_card_directions) && @test_card_directions ? @test_card_directions[@test_current_idx] : :front
     is_question_a_term = (current_direction == :front)
@@ -217,7 +239,7 @@ module MultipleChoiceInputHandler
     active_deck = @library.subjects[s_idx]&.sources&.[](src_idx)&.decks&.[](d_idx)
     all_cards = active_deck ? (active_deck.cards || []) : []
 
-    # 🎯 DYNAMIC EXTRACTIE: Trek de pool ALTIJD uit de tegenovergestelde kolom van de actieve vraag!
+    # DYNAMIC EXTRACTIE: Trek de pool ALTIJD uit de tegenovergestelde kolom van de actieve vraag!
     pool = all_cards.map do |c|
       is_question_a_term ? c.meaning.to_s : c.term.to_s
     end.uniq
@@ -245,7 +267,7 @@ module MultipleChoiceInputHandler
       active_deck = @library.subjects[s_idx]&.sources&.[](src_idx)&.decks&.[](d_idx)
       if active_deck
         db_cards = active_deck.cards || []
-        # 🎯 IDENTITY MATCH FIX:
+        # IDENTITY MATCH FIX:
         row_idx = db_cards.index { |c| c.equal?(current_test_card) }
         if row_idx
           db_cards[row_idx].study = false

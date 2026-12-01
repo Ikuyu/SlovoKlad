@@ -198,6 +198,10 @@ module TableInputHandler
   end
 
   def handle_table_input(key, focus_on_enter, modifiers = [])
+    return false unless @active_focus == :table || @active_focus == :replace_mode
+
+    @table_mouse_scroll_active = false
+
     mods = Array(modifiers).map { |m| m.to_s.downcase }
     key_raw = key.to_s
 
@@ -225,7 +229,7 @@ module TableInputHandler
       active_deck = @library.subjects[s_idx]&.sources&.[](src_idx)&.decks&.[](d_idx)
       cards_list = active_deck ? (active_deck.cards || []) : []
 
-      # 🎯 GEFIXEERD: Alle zwevende breuken en komma's zijn hier viltstrak opgeruimd!
+      # GEFIXEERD: Alle zwevende breuken en komma's zijn hier viltstrak opgeruimd!
       simulated_context = {
         key_str: ' ',
         has_alt: false,
@@ -354,7 +358,7 @@ module TableInputHandler
 
     if is_shift_page_up || is_shift_page_down
       before_state = capture_selection_state
-      # 🎯 CHIRURGISCHE LOCK: Voorkom dat dit event straks nóg een keer door handle_table_navigation stroomt!
+      # CHIRURGISCHE LOCK: Voorkom dat dit event straks nóg een keer door handle_table_navigation stroomt!
       context[:page_navigation_consumed] = true
 
       enriched = enrich_table_input_context(context)
@@ -363,7 +367,7 @@ module TableInputHandler
       visible_height = enriched[:visible_height]
       current_offset = @table_viewport_offset.to_i
 
-      # 🎯 EXACTE PARITEIT STAP: Zorgt voor exact dezelfde spronggrootte als de normale navigatie (visible_height - 1)
+      # EXACTE PARITEIT STAP: Zorgt voor exact dezelfde spronggrootte als de normale navigatie (visible_height - 1)
       step = table_page_step(visible_height)
       max_offset = [total_rows - visible_height, 0].max
 
@@ -385,10 +389,11 @@ module TableInputHandler
                    end
 
       @selection_anchor ||= start_row
+      @table_shift_selection_active = true
 
       update_table_range_selection(@selection_anchor, target_row)
 
-      # 🎯 EFFECTUERING NAAR DE INTERFACE
+      # EFFECTUERING NAAR DE INTERFACE
       @table_state.select(target_row) if @table_state
       set_table_viewport_offset(target_offset)
 
@@ -541,7 +546,7 @@ module TableInputHandler
   end
 
   # =========================================================================
-  # 🎯 BULK STUDY TOGGLE ENGINE
+  # BULK STUDY TOGGLE ENGINE
   # Toggle the learned state of all selected cards at once.
   # Kijkt naar de status van de allereerste kaart om te bepalen of we alles
   # op true of op false gaan zetten (vloeibare toggle-as).
@@ -839,23 +844,14 @@ module TableInputHandler
         target_offset = [target_selected - data[:visible_rows] + 1, data[:max_offset]].min
       end
     end
+
     if data[:has_shift] &&
        (data[:is_shift_j] || data[:is_shift_k] ||
         data[:is_page_up] || data[:is_page_down] ||
         data[:is_jump_to_top] || data[:is_jump_to_bottom])
       @selection_anchor ||= selected
-      @selected_table_rows ||= []
-
-      old_min, old_max = [@selection_anchor, selected].sort
-      new_min, new_max = [@selection_anchor, target_selected].sort
-
-      (old_min..old_max).each do |idx|
-        @selected_table_rows.delete(idx) unless idx >= new_min && idx <= new_max
-      end
-
-      (new_min..new_max).each do |idx|
-        @selected_table_rows << idx unless @selected_table_rows.include?(idx)
-      end
+      @table_shift_selection_active = true
+      update_table_range_selection(@selection_anchor, target_selected)
     end
 
     target_selected = [[target_selected, 0].max, data[:total_rows] - 1].min
@@ -954,6 +950,7 @@ module TableInputHandler
   def clear_table_range_selection
     @selected_table_rows = []
     @selection_anchor = nil
+    @table_shift_selection_active = false
   end
 
   def update_table_range_selection(anchor, target)
@@ -977,6 +974,7 @@ module TableInputHandler
 
     @selected_table_rows = visible_rows
     @selection_anchor = visible_rows.first
+    @table_shift_selection_active = false
 
     unless visible_rows.empty?
       @table_state.select(visible_rows.first) if @table_state
@@ -1017,7 +1015,7 @@ module TableInputHandler
 
     @popup.show(title: "#{AppConfig.settings.language_string(:table_title_edit_card)}", type: :form,
                 fields: fields) do |form_data|
-      # 🎯 DE RETOUR-BRANDMUUR: apply_table_edit_form geeft nu true of false terug.
+      # DE RETOUR-BRANDMUUR: apply_table_edit_form geeft nu true of false terug.
       # Als de invoer ongeldig is (false), roepen we HIER binnen het blok 'next false' aan!
       success = apply_table_edit_form(selected_card, context[:selected_row], form_data)
 

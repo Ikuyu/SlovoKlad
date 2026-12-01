@@ -11,7 +11,7 @@ module SoundManager
 
     def speaking=(value)
       @speaking = value
-      # 🎯 Zodra het spreken klaar is, starten we direct de wachtrij als die er is!
+      # Zodra het spreken klaar is, starten we direct de wachtrij als die er is!
       process_queue unless value
     end
 
@@ -32,7 +32,7 @@ module SoundManager
     def say(word, command:, voice: nil, lang: nil)
       raise ArgumentError, 'speech_not_configured' if command.to_s.empty?
 
-      # 🎯 Als we al aan het spreken zijn, slaan we dit woord op in de wachtrij.
+      # Als we al aan het spreken zijn, slaan we dit woord op in de wachtrij.
       # Druk je twee keer snel, dan wordt de 'pending' netjes overschreven naar het nieuwste woord.
       if speaking?
         @pending_speech = { word: word, command: command, voice: voice, lang: lang }

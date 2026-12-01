@@ -286,6 +286,9 @@ class RatinField
   def clear_selection
     @selection_start = nil
     @visual_selection_anchor_position_index = nil
+    @keyboard_reverse_selection = false
+    @keyboard_rtl_forward_selection = false
+    @mouse_selection_anchor_item = nil
   end
 
   def begin_visual_selection_if_needed!
@@ -1004,6 +1007,12 @@ class RatinField
     return false unless is_right_nav || is_left_nav
 
     if has_shift || mods.include?('shift')
+      prepare_ltr_reverse_selection_anchor! if is_left_nav
+      prepare_rtl_forward_selection_anchor! if is_right_nav
+      @keyboard_reverse_selection = is_left_nav &&
+                                    paragraph_direction(@text) == :ltr
+      @keyboard_rtl_forward_selection = is_right_nav &&
+                                        paragraph_direction(@text) == :rtl
       begin_visual_selection_if_needed!
       @selection_start ||= @cursor_index
     else
@@ -1014,6 +1023,73 @@ class RatinField
 
     true
   end
+
+  # When the block caret is visually on an LTR character, its logical index
+  # is that character's leading edge. Starting a reverse selection should
+  # anchor at the character's trailing edge so the first Shift+Left includes
+  # the character under the caret (matching forward selection semantics).
+  def prepare_ltr_reverse_selection_anchor!
+    return unless @selection_start.nil? &&
+                  @visual_selection_anchor_position_index.nil? &&
+                  paragraph_direction(@text) == :ltr
+
+    positions = visual_caret_positions
+    current_position = active_visual_caret_position(positions)
+    current_position ||= positions.each_index.min_by do |index|
+      [(positions[index][:logical_index] - @cursor_index).abs, index]
+    end
+    return unless current_position
+
+    current_index = positions[current_position][:logical_index]
+    item = editor_visual_layout.find do |entry|
+      entry[:cell_width].to_i.positive? &&
+        entry[:logical_index] == current_index &&
+        entry[:bidi_level].to_i.even?
+    end
+    return unless item
+
+    anchor_position = positions.each_index.find do |index|
+      position = positions[index]
+      position[:logical_index] == item[:logical_end] &&
+        position[:visual_column] == item[:cell_end]
+    end
+    return unless anchor_position
+
+    @cursor_index = item[:logical_end]
+    @active_visual_caret_position_index = anchor_position
+  end
+  private :prepare_ltr_reverse_selection_anchor!
+
+  # In RTL text, Shift+Right moves visually right. Anchor at the visual
+  # left edge of the character under the block caret so the first step
+  # includes that character and the focus advances beyond the selection.
+  def prepare_rtl_forward_selection_anchor!
+    return unless @selection_start.nil? &&
+                  @visual_selection_anchor_position_index.nil? &&
+                  paragraph_direction(@text) == :rtl
+
+    positions = visual_caret_positions
+    item_index = visual_cursor_item_index
+    return unless item_index.is_a?(Integer) &&
+                  item_index.between?(0, editor_visual_layout.length - 1)
+
+    item = editor_visual_layout[item_index]
+    return unless item && item[:cell_width].to_i.positive? &&
+                  item[:bidi_level].to_i.odd?
+
+    # For an RTL grapheme, its visual-left edge is the boundary reached
+    # after including that grapheme while extending the selection rightward.
+    anchor_position = positions.each_index.find do |index|
+      position = positions[index]
+      position[:visual_column] == item[:cell_start] &&
+        position[:bidi_level].to_i.odd?
+    end
+    return unless anchor_position
+
+    @cursor_index = positions[anchor_position][:logical_index]
+    @active_visual_caret_position_index = anchor_position
+  end
+
 
   def handle_backspace_wipe(key_str, key_down, mods)
     is_ctrl_h    = (key_str == 'h' && (mods.include?('ctrl') || mods.include?('control'))) || key_str == "Char('\b')"
@@ -1469,7 +1545,8 @@ class RatinField
         rtl_paragraph_left_run = paragraph_direction(@text) == :rtl &&
                                  layout.first &&
                                  layout.first[:bidi_level].to_i.odd?
-        if stop[:bidi_level].to_i.odd? && rtl_paragraph_left_run
+        if stop[:bidi_level].to_i.odd? && rtl_paragraph_left_run &&
+           !@keyboard_rtl_forward_selection
           rtl_items_at_boundary = layout.select do |item|
             item[:bidi_level].to_i.odd? &&
               (item[:logical_index] == @cursor_index ||
@@ -1484,6 +1561,19 @@ class RatinField
           end.max_by { |item| item[:visual_index] }
           crossed_item ||= rtl_items_at_boundary.min_by { |item| item[:visual_index] }
           return crossed_item[:visual_index] if crossed_item
+        end
+
+        if @keyboard_reverse_selection &&
+           paragraph_direction(@text) == :ltr &&
+           @visual_selection_anchor_position_index
+          anchor_column = stops[@visual_selection_anchor_position_index]&.[](:visual_column)
+          if anchor_column && anchor_column > stop[:visual_column]
+            previous_item = layout.select do |item|
+              item[:cell_width].to_i.positive? &&
+                item[:cell_end] <= stop[:visual_column]
+            end.max_by { |item| item[:cell_end] }
+            return previous_item[:visual_index] if previous_item
+          end
         end
 
         return stop[:visual_index]
@@ -1836,6 +1926,213 @@ class RatinField
 
   # Delete exactly one codepoint adjacent to the visual caret. In particular,
   # never delete an entire grapheme just because it contains niqqud.
+  # Position the caret at a mouse-clicked visual column in the input viewport.
+  # The nearest FriBidi caret stop is used, preserving logical and visual affinity.
+  # Select the non-whitespace word under a mouse double-click.
+  # The range is built in visual order so RTL and mixed-direction text behave
+  # like the rest of the mouse selection code.
+  def select_word_at_visual_column(column, width, alignment: :left)
+    positions = visual_caret_positions
+    return false if positions.empty?
+
+    width = [width.to_i, 1].max
+    line_length = visual_content_width
+    update_viewport(width, line_length)
+    padding = alignment == :right && line_length < width ? width - line_length : 0
+    pointer_column = @viewport_start.to_i + column.to_i - padding
+    pointer_column = [[pointer_column, 0].max, [line_length - 1, 0].max].min
+
+    items = editor_visual_layout.select { |item| item[:cell_width].to_i.positive? }
+    clicked_index = items.index do |item|
+      pointer_column >= item[:cell_start] && pointer_column < item[:cell_end]
+    end
+    return false unless clicked_index
+
+    clicked_item = items[clicked_index]
+    is_word_item = lambda do |item|
+      item[:char].to_s.match?(/\A[\p{L}\p{N}\p{M}]+\z/u)
+    end
+    return false unless is_word_item.call(clicked_item)
+
+    first_index = clicked_index
+    first_index -= 1 while first_index.positive? &&
+                           is_word_item.call(items[first_index - 1])
+    last_index = clicked_index
+    last_index += 1 while last_index < items.length - 1 &&
+                           is_word_item.call(items[last_index + 1])
+
+    left_column = items[first_index][:cell_start]
+    right_column = items[last_index][:cell_end]
+    anchor_index = positions.each_index.min_by do |index|
+      (positions[index][:visual_column] - left_column).abs
+    end
+    focus_index = positions.each_index.min_by do |index|
+      (positions[index][:visual_column] - right_column).abs
+    end
+    return false unless anchor_index && focus_index
+
+    clear_selection
+    @visual_selection_anchor_position_index = anchor_index
+    @selection_start = positions[anchor_index][:logical_index]
+    @active_visual_caret_position_index = focus_index
+    @cursor_index = positions[focus_index][:logical_index]
+    @editing_direction = @direction
+    @force_cursor_visible = true
+    true
+  end
+
+  # Reverse the anchor/focus edges of an existing visual selection.
+  # Used when a word selected by double-click is dragged to the left.
+  def reverse_visual_selection_anchor!
+    positions = visual_caret_positions
+    anchor = @visual_selection_anchor_position_index
+    focus = active_visual_caret_position(positions)
+    return false unless anchor && focus
+    return false unless anchor.between?(0, positions.length - 1)
+
+    @visual_selection_anchor_position_index = focus
+    @selection_start = positions[focus][:logical_index]
+    @active_visual_caret_position_index = anchor
+    @cursor_index = positions[anchor][:logical_index]
+    @keyboard_reverse_selection = false
+    @keyboard_rtl_forward_selection = false
+    true
+  end
+
+  def place_cursor_at_visual_column(column, width, alignment: :left, selecting: false)
+    clear_selection if !selecting || selecting == :begin
+    positions = visual_caret_positions
+    if positions.empty?
+      @cursor_index = 0
+      clear_visual_caret_position!
+      return
+    end
+
+    width = [width.to_i, 1].max
+    line_length = visual_content_width
+    update_viewport(width, line_length)
+    padding = alignment == :right && line_length < width ? width - line_length : 0
+    pointer_column = @viewport_start.to_i + column.to_i - padding
+    pointer_column = [[pointer_column, 0].max, [line_length - 1, 0].max].min
+    target_column = pointer_column
+    # In RTL rendering, a mouse cell identifies the character cell while the
+    # caret stop is represented by its boundary; shift only the caret target,
+    # never the hit-test column used to identify the character under the mouse.
+    target_column += 1 if paragraph_direction(@text) == :rtl
+    target_column = [[target_column, 0].max, line_length].min
+
+    rtl = paragraph_direction(@text) == :rtl
+
+    rtl = paragraph_direction(@text) == :rtl
+
+    selected = positions.each_index.min_by do |index|
+      stop_column = positions[index][:visual_column]
+      distance = (stop_column - target_column).abs
+      # On RTL text, when a click falls exactly between two caret stops,
+      # prefer the stop on the visual right; LTR keeps the visual-left tie-break.
+      tie_break = rtl ? -stop_column : stop_column
+      [distance, tie_break, index]
+    end
+
+    # On the first drag movement, move the anchor to the edge of the
+    # character where the mouse was pressed. The edge depends on drag
+    # direction, so the starting character is included in either direction.
+    if selecting == true && @mouse_selection_anchor_item
+      anchor_item = @mouse_selection_anchor_item
+      if pointer_column >= anchor_item[:cell_end] ||
+         pointer_column < anchor_item[:cell_start]
+        anchor_edge = pointer_column >= anchor_item[:cell_end] ?
+          anchor_item[:cell_start] : anchor_item[:cell_end]
+        anchor_candidates = positions.each_index.select do |index|
+          position = positions[index]
+          position[:visual_column] == anchor_edge &&
+            position[:bidi_level] == anchor_item[:bidi_level]
+        end
+        anchor_candidates = positions.each_index.select do |index|
+          positions[index][:visual_column] == anchor_edge
+        end if anchor_candidates.empty?
+
+        unless anchor_candidates.empty?
+          anchor_index = anchor_candidates.first
+          @visual_selection_anchor_position_index = anchor_index
+          @selection_start = positions[anchor_index][:logical_index]
+          @mouse_selection_anchor_item = nil
+        end
+      end
+    end
+
+    # A mouse selection should include the grapheme cell beneath the pointer,
+    # not stop at the nearest insertion boundary inside that cell.
+    if selecting == true && @visual_selection_anchor_position_index
+      anchor_column = positions[@visual_selection_anchor_position_index][:visual_column]
+      hovered_item = editor_visual_layout.find do |item|
+        item[:cell_width].to_i.positive? &&
+          pointer_column >= item[:cell_start] && pointer_column < item[:cell_end]
+      end
+
+      if hovered_item
+        target_edge =
+          if anchor_column <= hovered_item[:cell_start]
+            hovered_item[:cell_end]
+          else
+            hovered_item[:cell_start]
+          end
+        edge_candidates = positions.each_index.select do |index|
+          position = positions[index]
+          position[:visual_column] == target_edge &&
+            position[:bidi_level] == hovered_item[:bidi_level]
+        end
+        edge_candidates = positions.each_index.select do |index|
+          positions[index][:visual_column] == target_edge
+        end if edge_candidates.empty?
+
+        unless edge_candidates.empty?
+          selected = edge_candidates.min_by do |index|
+            (positions[index][:visual_column] - target_edge).abs
+          end
+        end
+      end
+    end
+
+    # Use the same reverse-selection cursor placement for mouse drags as
+    # for Shift+Left: when dragging left in LTR text, draw the block caret
+    # over the character immediately to the left of the selection focus.
+    if selecting == true && @visual_selection_anchor_position_index
+      anchor_column = positions[@visual_selection_anchor_position_index][:visual_column]
+      focus_column = positions[selected][:visual_column]
+
+      if paragraph_direction(@text) == :ltr
+        # Match the block-caret placement used by reverse LTR keyboard selection.
+        @keyboard_reverse_selection = anchor_column > focus_column
+      elsif paragraph_direction(@text) == :rtl
+        # Match Shift+Right in RTL: the focus advances visually right, so
+        # show the caret at the next position instead of the crossed character.
+        @keyboard_rtl_forward_selection = anchor_column < focus_column
+      end
+    end
+
+    stop = positions[selected]
+    @cursor_index = stop[:logical_index]
+    remember_visual_caret_position!(selected)
+
+    if selecting
+      if @visual_selection_anchor_position_index.nil?
+        @visual_selection_anchor_position_index = selected
+        @selection_start = @cursor_index
+      end
+      if selecting == :begin
+        @mouse_selection_anchor_item = editor_visual_layout.find do |item|
+          item[:cell_width].to_i.positive? &&
+            pointer_column >= item[:cell_start] &&
+            pointer_column < item[:cell_end]
+        end
+      end
+    end
+
+    @editing_direction = @direction
+    @force_cursor_visible = true
+  end
+
   def delete_character_logical(direction, logical_direction: nil)
     return false if @text.empty?
 

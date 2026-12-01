@@ -54,7 +54,7 @@ module LibraryHistoryManager
 
     @allow_next_snapshot = false
 
-    # 🎯 TRANSACTIE BRANDMUUR:
+    # TRANSACTIE BRANDMUUR:
     # Als de entry een global replace transactie is, herstellen we de complete database
     if entry[:type] == :global_replace_transaction
       # Save the CURRENT state to the redo stack before rolling back.
@@ -79,7 +79,7 @@ module LibraryHistoryManager
 
     @allow_next_snapshot = false
 
-    # 🎯 TRANSACTIE BRANDMUUR:
+    # TRANSACTIE BRANDMUUR:
     if entry[:type] == :global_replace_transaction
       @undo_stack << { type: :global_replace_transaction, snapshot: library_snapshot, target: target }
       restore_snapshot(entry[:snapshot])

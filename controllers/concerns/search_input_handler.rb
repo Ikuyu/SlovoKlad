@@ -431,7 +431,7 @@ module SearchInputHandler
       key_str = key.to_s.strip.downcase
       shift_active = (shift_override == true) || (defined?(@has_shift) && @has_shift)
 
-      # 🎯 DE ATOMAIRE RICHTING MATRICERING:
+      # DE ATOMAIRE RICHTING MATRICERING:
       # We controleren zowel de key_str als het rauwe key-object (voor :up symbolen)
       is_backward = %w[k up].include?(key_str) ||
                     key == :up ||
@@ -1237,7 +1237,7 @@ module SearchInputHandler
     @global_search_current_idx = match_index % @global_search_matches.length
     match = @global_search_matches[@global_search_current_idx]
 
-    # 🚨 GUARANTEE: Keep focus in the table and leave the tree dimmed.
+    # GUARANTEE: Keep focus in the table and leave the tree dimmed.
     @active_focus = :table
     @last_focus   = :table
 

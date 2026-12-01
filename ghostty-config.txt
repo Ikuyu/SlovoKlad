@@ -9,6 +9,7 @@ font-size = 20
 
 # Slovoklad-specific settings
 macos-option-as-alt = left
+mouse-shift-capture = true
 
 font-family = "JetBrains Mono", "Victor Mono"
 font-style = "Regular"

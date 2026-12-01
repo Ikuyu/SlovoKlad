@@ -48,7 +48,7 @@ module TreeInputHandler
     has_ctrl = mods.include?('ctrl') || mods.include?('control')
 
     # =========================================================================
-    # 🎯 COUPLING GUARD: DIRECT RETROACTIVE RETENTION (ALT+SPACE FIX)
+    # COUPLING GUARD: DIRECT RETROACTIVE RETENTION (ALT+SPACE FIX)
     # Use the reliable ASCII byte [32] check at the entry point.
     # This bypasses macOS interception before the focus checks.
     # =========================================================================
@@ -82,7 +82,7 @@ module TreeInputHandler
     end
 
     # =========================================================================
-    # 🎯 FIX: CTRL+N / CTRL+P AND SHIFT-ARROW ALIASES
+    # FIX: CTRL+N / CTRL+P AND SHIFT-ARROW ALIASES
     # Normalize input at the entry point for consistent handling.
     # =========================================================================
     check_key = key.to_s.strip.sub(/\A:/, '').downcase
@@ -97,6 +97,8 @@ module TreeInputHandler
 
     # Gate input by the active focus.
     return false unless @active_focus == :tree || @active_focus == :replace_mode
+
+    @tree_mouse_scroll_active = false
 
     raw_key = key.to_s.strip.sub(/\A:/, '')
     key_down = raw_key.downcase
@@ -148,7 +150,7 @@ module TreeInputHandler
     # VERTICAL NAVIGATION & BOUNDARY JUMPS (INDEX MAPPING)
     # =========================================================================
     when 'down', 'j'
-      was_page_navigation_active = @tree_page_navigation_active
+      was_page_navigation_active = @tree_page_navigation_active || @tree_mouse_scroll_active
       before_state = capture_selection_state
 
       unless has_shift
@@ -197,7 +199,7 @@ module TreeInputHandler
       return true
 
     when 'up', 'k'
-      was_page_navigation_active = @tree_page_navigation_active
+      was_page_navigation_active = @tree_page_navigation_active || @tree_mouse_scroll_active
       before_state = capture_selection_state
 
       unless has_shift
@@ -436,6 +438,9 @@ module TreeInputHandler
         return true
       end
 
+      # Open de Table uitsluitend wanneer de cursor op een deck staat.
+      return true unless current_node && current_node[:type] == :deck
+
       sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
 
       @last_focus = :tree
@@ -499,19 +504,11 @@ module TreeInputHandler
 
     anchor_idx = [[@tree_selection_anchor.to_i, 0].max, last_idx].min
 
-    old_min, old_max = [anchor_idx, start_idx].minmax
-    new_min, new_max = [anchor_idx, target_idx].minmax
+    first = [anchor_idx, target_idx].min
+    last  = [anchor_idx, target_idx].max
 
-    @selected_tree_paths ||= []
-
-    (old_min..old_max).each do |idx|
-      node = visible_nodes[idx]
-      @selected_tree_paths.delete(node[:path]) if node && node[:path]
-    end
-
-    (new_min..new_max).each do |idx|
-      node = visible_nodes[idx]
-      @selected_tree_paths << node[:path] if node && node[:path] && !@selected_tree_paths.include?(node[:path])
+    @selected_tree_paths = visible_nodes[first..last].filter_map do |node|
+      node[:path]
     end
   end
 

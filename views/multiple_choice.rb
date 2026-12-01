@@ -8,6 +8,13 @@ class RatatuiRubyApp
   private
 
   def render_multiple_choice_view(tui, frame, region)
+    @multiple_choice_mouse_region = {
+      x: region.x + 5,
+      y: region.y + 8,
+      width: [region.width - 8, 0].max,
+      height: 4
+    }
+
     @cards_to_test ||= respond_to?(:active_cards) ? active_cards : []
     @test_current_idx ||= 0
     bg_color = AppConfig.settings.theme_item(:background)
@@ -61,7 +68,8 @@ class RatatuiRubyApp
   end
 
   def multiple_choice_popup_active?
-    defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
+    defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? &&
+      @popup.active_popup&.dig(:context_menu_source) != :study_session
   end
 
   def render_multiple_choice_background(frame, region, bg_color)
@@ -139,7 +147,7 @@ class RatatuiRubyApp
       RatatuiRuby::Layout::Rect.new(middle_sep_x_mc, region.y, 1, 1)
     )
 
-    # 🎯 FIX: Restore the stable original multiplier without bidi side effects.
+    # FIX: Restore the stable original multiplier without bidi side effects.
     frame.render_widget(
       tui.paragraph(text: '─' * region.width, style: style_junction),
       RatatuiRuby::Layout::Rect.new(region.x, region.y + 1, region.width, 1)
@@ -608,7 +616,7 @@ class RatatuiRubyApp
     context_value = if ctx_value.to_s.strip.empty?
                       AppConfig.settings.language_string(:study_context_not_available)
                     else
-                      # 🎯 FIX: Because ctx_value has already passed through visual_text,
+                      # FIX: Because ctx_value has already passed through visual_text,
                       # moeten we zorgen dat de afkappingslogica de pure bidi-detectie correct uitvoert.
                       multiple_choice_truncate_text(ctx_value, max_ctx_chars + 1)
                     end

@@ -194,6 +194,9 @@ class RatatuiRubyApp
       (defined?(@last_focus) && @last_focus == :command_mode) ||
       (defined?(@focus_before_help) && @focus_before_help == :command_mode)
 
+    return_to_menu =
+      defined?(@focus_before_help) && @focus_before_help == :menu
+
     handle_popup_input(key, modifiers)
 
     if defined?(@focus_before_help) && @focus_before_help == :study_focus_mode
@@ -212,12 +215,14 @@ class RatatuiRubyApp
 
       @statusbar_field.is_focused = true if defined?(@statusbar_field) && @statusbar_field
 
-      # 🎯 FIX: Overschrijf backup_origin niet blindelings, maar bewaar de echte herkomst (:table)
+      # FIX: Overschrijf backup_origin niet blindelings, maar bewaar de echte herkomst (:table)
       @search_replace_background_source = @menu_origin_focus || backup_origin
 
-    elsif defined?(@focus_before_help) && @focus_before_help == :menu
+    elsif return_to_menu
       @active_focus        = :menu
       @last_focus          = :menu
+      @menu_dropdown_open  = true
+      @menu_submenu_pinned = true
     else
       target_panel = if defined?(@cockpit_panel_anchor) && !@cockpit_panel_anchor.nil?
                        @cockpit_panel_anchor
@@ -427,6 +432,43 @@ class RatatuiRubyApp
 
     is_escape_action = key == :escape || %w[escape esc \e].include?(key_raw_check)
 
+    # Annuleer actieve drag-and-drop met Escape.
+    if is_escape_action &&
+       (@table_move_dragging || @table_single_drag_pending || @tree_move_dragging)
+
+      @table_move_dragging = false
+      @table_single_drag_pending = false
+      @table_move_drag_start_index = nil
+      @table_move_drop_target_path = nil
+
+      @tree_move_dragging = false
+      @tree_move_drag_start_path = nil
+      @tree_move_drop_target_path = nil
+
+      @table_drag_selecting = false
+      @table_drag_anchor = nil
+      @table_drag_last_index = nil
+
+      @tree_drag_selecting = false
+      @tree_drag_anchor = nil
+      @tree_drag_last_index = nil
+
+      @table_move_drag_x = nil
+      @table_move_drag_y = nil
+      @tree_move_drag_x = nil
+      @tree_move_drag_y = nil
+
+      # Wis de selecties in Tree en Table.
+      @selected_table_rows = []
+      @selection_anchor = nil
+      @table_shift_selection_active = false
+
+      @selected_tree_paths = []
+      reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection)
+
+      return true
+    end
+
     # Afhandeling van het afsluiten van een actieve leersessie.
     return true if handle_study_session_exit(key, modifiers, is_escape_action)
 
@@ -437,14 +479,14 @@ class RatatuiRubyApp
     return true if handle_bulk_dedup_confirmation(key)
 
     # =========================================================================
-    # 🎯 VIM-STYLE OVERRIDE POORTWACHTER (DE VOORDEUR BRANDMUUR)
+    # VIM-STYLE OVERRIDE POORTWACHTER (DE VOORDEUR BRANDMUUR)
     # 👉 OPGELOST: Als de extensie-waarschuwing actief is, vangen we 'y' of 'n'
     # direct single-char op vòòrdat het invoerveld of de Enter-lus de focus kaapt!
     # =========================================================================
     # Handle all command/status bar keys here.
     return true if handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has_shift_check)
 
-    # 🎯 ALIAS-GRENDEL: Vertaal Ctrl+N en Ctrl+P direct...
+    # ALIAS-GRENDEL: Vertaal Ctrl+N en Ctrl+P direct...
 
     form_popup_active = defined?(@popup) && @popup && @popup.active? &&
                         @popup.active_popup && @popup.active_popup[:type] == :form
@@ -588,6 +630,53 @@ class RatatuiRubyApp
       return popup_result unless popup_result.nil?
     end
 
+    # Shift+F10 of Menu-toets: open het contextmenu van het actieve paneel.
+    open_context_menu_key =
+      (has_shift && key_raw_check == 'f10') ||
+      key_raw_check == 'menu'
+
+    if open_context_menu_key &&
+       !popup_was_active && %i[tree table].include?(@active_focus)
+
+      if @active_focus == :tree
+        nodes = @tree&.visible_nodes || []
+        selected_path = @tree&.selected_path
+        selected_index = nodes.index { |node| node[:path] == selected_path } || 0
+        region = @tree_mouse_region
+
+        if region && nodes.any?
+          viewport_start = (@tree_mouse_viewport_start || 0).to_i
+          y = region[:y] + 1 + selected_index - viewport_start
+          y = [[y, region[:y] + 1].max, region[:y] + region[:height] - 2].min
+          x = region[:x] + 2
+          handle_mouse_tree_context_menu(x, y)
+          return true
+        end
+
+      elsif @active_focus == :table
+        cards = active_cards_for_table
+        region = @table_rows_mouse_region
+
+        if region && cards.any?
+          selected_index =
+            if @selected_table_rows && @selected_table_rows.any?
+              @selected_table_rows.first.to_i
+            elsif @table_state&.selected
+              @table_state.selected.to_i
+            else
+              0
+            end
+
+          viewport_offset = (@table_viewport_offset || 0).to_i
+          y = region[:y] + selected_index - viewport_offset
+          y = [[y, region[:y]].max, region[:y] + region[:height] - 1].min
+          x = region[:x] + 1
+          handle_mouse_table_context_menu(x, y)
+          return true
+        end
+      end
+    end
+
     # =========================================================================
     # B. STANDAARD ESCAPE BRANDMUUR (Voor normale Search)
     # =========================================================================
@@ -698,7 +787,7 @@ def cycle_startup_screen_font(direction_step = 1)
   current_font = settings.startup_screen_font_name || 'tubes.flf'
   current_idx = available_fonts.index(current_font) || 0
 
-  # 🎯 FIX: Bereken de nieuwe index op basis van de richting (+1 of -1)
+  # FIX: Bereken de nieuwe index op basis van de richting (+1 of -1)
   next_idx = (current_idx + direction_step) % available_fonts.length
   next_font = available_fonts[next_idx]
 
@@ -715,7 +804,7 @@ def intercept_mutations_during_search(key, key_raw_check)
   # If no search or replace session is active, pass the key through immediately.
   return false unless has_table_search || has_tree_search || is_global_search || is_replace_active
 
-  # 🎯 DE WATERDICHTE GRENDEL:
+  # DE WATERDICHTE GRENDEL:
   # Als @interactively_replacing op true staat (of de focus staat op :replace_mode),
   # dan zijn 'a' en 'A' legitieme 'Replace All' commando's. We passeren de firewall direct!
   return false if is_replace_active && %w[a A].include?(key_raw_check)
@@ -743,7 +832,7 @@ def intercept_mutations_during_search(key, key_raw_check)
 end
 
 # =========================================================================
-# 🎯 INTERCEPT FORM CONTROL SHORTCUTS & ROBUUSTE COCKPIT BEEP MATRIX
+# INTERCEPT FORM CONTROL SHORTCUTS & ROBUUSTE COCKPIT BEEP MATRIX
 # 👉 RESOLVED: Protects input fields, triggers a beep for Ctrl+C inside
 #    the main panels, and prevents accidental window destruction!
 # =========================================================================
@@ -754,9 +843,9 @@ def intercept_form_control_shortcuts(key, key_raw_check, has_ctrl, modifiers)
   is_pure_ctrl_c = (key_raw_check == 'c' && has_ctrl) || key == "\x03" || key.to_s == "\x03"
   is_pure_ctrl_q = (key_raw_check == 'q' && has_ctrl) || key == "\x11" || key.to_s == "\x11"
 
-  # 🟢 CASUS A: EEN FORMULIER POPUP STAAT IN BEELD (Shortcut Firewall)
+  # CASUS A: EEN FORMULIER POPUP STAAT IN BEELD (Shortcut Firewall)
   if popup_is_form && (is_pure_ctrl_c || is_pure_ctrl_q)
-    # 🎯 FIX: Route the keystroke directly to the targeted text field instance!
+    # FIX: Route the keystroke directly to the targeted text field instance!
     # We inspect the active popup metadata structure to fetch the focused input widget.
     active_fields = @popup.active_popup[:fields] if @popup.respond_to?(:active_popup) && @popup.active_popup
     active_focus_key = @popup.active_popup[:form_focus] if @popup.respond_to?(:active_popup) && @popup.active_popup
@@ -862,7 +951,7 @@ def handle_focus_specific_input(key, modifiers, key_raw_check, settings)
       allowed_start_keys = %w[1 2 3 escape esc \e]
 
       unless allowed_start_keys.include?(clean_key) || allowed_start_keys.include?(key.to_s.strip.downcase)
-        # 🎯 LOCK: The main loop has already cleared the message,
+        # LOCK: The main loop has already cleared the message,
         # so restore the instruction without an expiration (:expires = false).
         trigger_statusbar_message(
           "#{settings.language_string(:statusbar_difficulty)}: #{settings.language_string(:statusbar_levels)}.",
@@ -889,6 +978,7 @@ def handle_focus_specific_input(key, modifiers, key_raw_check, settings)
   when :tree
     # Werk na boomnavigatie de indices en de tabelweergave bij.
     tree_action_consumed = handle_tree_input(key, modifiers)
+    @mouse_hover_active = false if tree_action_consumed
     sync_indices_from_tree_path if !tree_action_consumed && respond_to?(:sync_indices_from_tree_path)
     true
 
@@ -904,6 +994,7 @@ def handle_focus_specific_input(key, modifiers, key_raw_check, settings)
 
     if has_deck
       table_action_consumed = handle_table_input(key, focus_on_enter, modifiers)
+      @mouse_hover_active = false if table_action_consumed
       return true if table_action_consumed
     end
     false
@@ -1014,7 +1105,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
                                         popup_is_active, search_or_replace_active,
                                         is_already_studying, settings)
   # =========================================================================
-  # 🎯 UNIVERSELE INITIALISATIE-POORT (ALT+1..4 EN 't' VOOR TIMED DRILL)
+  # UNIVERSELE INITIALISATIE-POORT (ALT+1..4 EN 't' VOOR TIMED DRILL)
   # Gecentraliseerd aan de absolute voordeur: start vanuit tree én tabel!
   # =========================================================================
   is_alt_study_trigger = has_alt_check && %w[1 2 3 4 5].include?(key_raw_check)
@@ -1143,7 +1234,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
       @test_time_was_up_notified = false
       @test_drill_elapsed      = 0
 
-      # 🎯 SPEED SELECTION CORE DEFAULT:
+      # SPEED SELECTION CORE DEFAULT:
       # We initialized the maximum ceiling firmly on 5 seconds out-of-the-box!
       @test_drill_timer_max    = 2 # De drill-timer staat standaard op 2 seconden als de gebruiker kiest voor stampen
 
@@ -1198,7 +1289,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
         return true
       end
 
-      # 🎯 Borging tegen direct afsluiten
+      # Borging tegen direct afsluiten
       @test_finished_waiting = false
       @test_time_was_up_notified = false
       @test_timer_paused = false
@@ -1316,7 +1407,7 @@ end
 # Geeft true terug als de zoeknavigatie de toets heeft afgehandeld; anders nil.
 def handle_search_navigation_gateway(key, key_str, inline_raw_key, has_ctrl, has_shift)
   # =========================================================================
-  # 🎯 UNIVERSELE GLOBAL SEARCH NAVIGATIE BRANDMUUR (Gecorrigeerde Toetsen Sync)
+  # UNIVERSELE GLOBAL SEARCH NAVIGATIE BRANDMUUR (Gecorrigeerde Toetsen Sync)
   # 👉 RESOLVED: Always recognize all Up/Down variants,
   #    inclusief symbolen en de Ctrl+P alias van de hoofd-lus!
   # =========================================================================
@@ -1490,7 +1581,7 @@ def handle_bulk_reset_confirmation(key)
   is_escape_key = key == :escape || %w[escape esc \e].include?(key_str) || key == "\e"
 
   if key_str == 'y'
-    # 🟢 ACCEPTED: Purge registers and execute flashcard reset with bang override forced
+    # ACCEPTED: Purge registers and execute flashcard reset with bang override forced
     @awaiting_bulk_reset_confirm = nil
     @awaiting_bulk_reset_confirm_name = nil
     perform_reset(true)
@@ -1530,7 +1621,7 @@ def handle_bulk_dedup_confirmation(key)
   is_escape_key = key == :escape || %w[escape esc \e].include?(key_str) || key == "\e"
 
   if key_str == 'y'
-    # 🟢 ACCEPTED: Clear the state and run perform_dedup with the forced override.
+    # ACCEPTED: Clear the state and run perform_dedup with the forced override.
     @awaiting_bulk_dedup_confirm = nil
     @awaiting_bulk_dedup_confirm_name = nil
     perform_dedup(true)
@@ -1584,7 +1675,7 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
     is_legal = if defined?(@awaiting_export_format_selection) && !@awaiting_export_format_selection.nil?
                  %w[1 2].include?(clean_key)
                elsif defined?(@awaiting_duplicate_scope) && !@awaiting_duplicate_scope.nil?
-                 %w[1 2].include?(clean_key) # 🎯 1 of 2 toegestaan voor de scope
+                 %w[1 2].include?(clean_key) # 1 of 2 toegestaan voor de scope
                else
                  %w[y n].include?(clean_key)
                end
@@ -1714,7 +1805,7 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
       elsif any_key.length == 1
         @statusbar_field.handle_key('Char(\'' + any_key + '\')', modifiers)
       else
-        # 🟢 Dit stuurt symbolen zoals :up of :down inclusief ["meta"]/["cmd"] direct door!
+        # Dit stuurt symbolen zoals :up of :down inclusief ["meta"]/["cmd"] direct door!
         @statusbar_field.handle_key(key, modifiers)
       end
 
@@ -1897,7 +1988,7 @@ def perform_reset(has_bang_override = false)
   # Handle table selection separately; on success, the tree does not need to be checked.
   return true if handle_selected_table_reset
 
-  # 🌲 🎯 TREE MULTI-SELECT GATEWAY:
+  # 🌲 TREE MULTI-SELECT GATEWAY:
   # Als er met shift meerdere items zijn gemarkeerd in de boomstructuur, verwerken we die hier direct!
   if @active_focus == :tree && defined?(@selected_tree_paths) && @selected_tree_paths.any? && handle_selected_tree_multi_reset(settings)
     return true
@@ -2132,7 +2223,7 @@ def perform_dedup(has_bang_override = false)
   # Verwerk tabelselecties in een aparte helper.
   return true if handle_selected_table_dedup
 
-  # 🌲 🎯 TREE MULTI-SELECT GATEWAY (DEDUP):
+  # 🌲 TREE MULTI-SELECT GATEWAY (DEDUP):
   # Als er met shift meerdere items zijn gemarkeerd in de boomstructuur, voeren we hier de bulk-dedup uit!
   if @active_focus == :tree && defined?(@selected_tree_paths) && @selected_tree_paths.any? && handle_selected_tree_multi_dedup(settings)
     return true
@@ -2264,7 +2355,7 @@ def count_memorised_cards(decks_array)
 end
 
 # =========================================================================
-# 🎯 BULK SELECT ALL ENGINES (TABLE & TREE SCOPE PARTITY)
+# BULK SELECT ALL ENGINES (TABLE & TREE SCOPE PARTITY)
 # Instantly marks all rows or paths for group modifications / deletions.
 # =========================================================================
 
@@ -2301,7 +2392,7 @@ def execute_tree_select_all
   # Initialize or reset the active sidebar selection track
   @selected_tree_paths ||= []
 
-  # 🎯 FIX: Loop through every visible terminal node on screen and ingest its path.
+  # FIX: Loop through every visible terminal node on screen and ingest its path.
   # This immediately overrides individual boundary checks so that all rows highlight at once!
   visible_nodes.each do |node|
     path = node[:path]
