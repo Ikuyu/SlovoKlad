@@ -574,7 +574,6 @@ module TwoOfAKindInputHandler
     @two_of_a_kind_computer_question = chosen_card
 
     SoundManager.play(:select) # the computer selects and asks for a card
-    sleep(0.5)
 
     @two_of_a_kind_waiting_for_answer = true
 
@@ -597,7 +596,6 @@ module TwoOfAKindInputHandler
 
     if selected_card[:id] == computer_question[:id]
       SoundManager.play(:right) # the user has the card
-      sleep(1)
 
       @computer_score += 1
       @computer_last_pair_source = :asked
