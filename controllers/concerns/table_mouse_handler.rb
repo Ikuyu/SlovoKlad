@@ -167,6 +167,21 @@ module TableMouseHandler
 
     if is_double_click
       @table_last_click = nil
+
+      # The form popup captures the following mouse-up event, so the normal
+      # table mouse-up cleanup will not run after this double-click.
+      # Clear the pending drag state before opening the card editor; otherwise
+      # the first Escape only cancels that stale drag instead of closing it.
+      @table_drag_selecting = false
+      @table_single_drag_pending = false
+      @table_drag_anchor = nil
+      @table_drag_last_index = nil
+      @table_move_dragging = false
+      @table_move_drag_start_index = nil
+      @table_move_drop_target_path = nil
+      @table_move_drag_x = nil
+      @table_move_drag_y = nil
+
       handle_table_mutation('enter', [], :table, index)
     else
       @table_last_click = {
