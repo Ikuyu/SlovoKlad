@@ -286,6 +286,7 @@ class RatinField
   def clear_selection
     @selection_start = nil
     @visual_selection_anchor_position_index = nil
+    @mouse_selection_anchor_adjusted = false
   end
 
   def begin_visual_selection_if_needed!
@@ -1838,7 +1839,7 @@ class RatinField
   # never delete an entire grapheme just because it contains niqqud.
   # Position the caret at a mouse-clicked visual column in the input viewport.
   # The nearest FriBidi caret stop is used, preserving logical and visual affinity.
-  def place_cursor_at_visual_column(column, width, alignment: :left, selecting: false)
+  def place_cursor_at_visual_column(column, width, alignment: :left, selecting: false, selection_anchor_column: nil)
     clear_selection if !selecting || selecting == :begin
     positions = visual_caret_positions
     if positions.empty?
@@ -1858,6 +1859,41 @@ class RatinField
     target_column = [[target_column, 0].max, line_length].min
 
     rtl = paragraph_direction(@text) == :rtl
+
+    # On the first drag movement, move the selection anchor to the far edge
+    # of the character where the mouse press began. This includes that
+    # character when dragging back across it, in either visual direction.
+    if selecting == true && selection_anchor_column &&
+       !@mouse_selection_anchor_adjusted &&
+       @visual_selection_anchor_position_index
+      anchor_target_column = @viewport_start.to_i + selection_anchor_column.to_i - padding
+      anchor_target_column += 1 if rtl
+      anchor_item = editor_visual_layout.find do |item|
+        item[:cell_width].to_i.positive? &&
+          anchor_target_column >= item[:cell_start] &&
+          anchor_target_column < item[:cell_end]
+      end
+
+      if anchor_item && target_column != anchor_target_column
+        anchor_edge = target_column < anchor_target_column ?
+          anchor_item[:cell_end] : anchor_item[:cell_start]
+        anchor_candidates = positions.each_index.select do |index|
+          position = positions[index]
+          position[:visual_column] == anchor_edge &&
+            position[:bidi_level] == anchor_item[:bidi_level]
+        end
+        anchor_candidates = positions.each_index.select do |index|
+          positions[index][:visual_column] == anchor_edge
+        end if anchor_candidates.empty?
+
+        unless anchor_candidates.empty?
+          @visual_selection_anchor_position_index = anchor_candidates.first
+          @selection_start = positions[anchor_candidates.first][:logical_index]
+          @mouse_selection_anchor_adjusted = true
+        end
+      end
+    end
+
     selected = positions.each_index.min_by do |index|
       stop_column = positions[index][:visual_column]
       distance = (stop_column - target_column).abs
