@@ -1110,7 +1110,10 @@ module PopupInputHandler
          x - region[:x], region[:width], alignment: alignment
        )
       popup[:last_mouse_form_click] = nil
-      popup[:mouse_form_selection_key] = nil
+      popup[:mouse_form_selection_key] = region[:key]
+      popup[:mouse_form_word_selection] = {
+        key: region[:key], origin_x: x, direction_set: false
+      }
       return true
     end
 
@@ -1140,6 +1143,14 @@ module PopupInputHandler
     field = (popup[:fields] || {})[field_key]
     return false unless field
 
+    word_selection = popup[:mouse_form_word_selection]
+    if word_selection && word_selection[:key] == field_key && !word_selection[:direction_set]
+      if x.to_i < word_selection[:origin_x].to_i
+        field.reverse_visual_selection_anchor!
+      end
+      word_selection[:direction_set] = true
+    end
+
     click_x = [[x.to_i, region[:x]].max, region[:x] + region[:width] - 1].min
     alignment = field.text.to_s.empty? || field.direction.to_s != 'rtl' ? :left : :right
     field.place_cursor_at_visual_column(
@@ -1154,6 +1165,7 @@ module PopupInputHandler
     popup = @popup.active_popup
     was_selecting = !popup[:mouse_form_selection_key].nil?
     popup[:mouse_form_selection_key] = nil
+    popup.delete(:mouse_form_word_selection)
     was_selecting
   end
 
