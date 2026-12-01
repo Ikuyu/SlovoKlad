@@ -1221,7 +1221,7 @@ class PopupView
     field_keys = fields.keys
     popup_data[:mouse_form_field_regions] = []
 
-    if field_keys.include?(:query
+    if field_keys.include?(:query)
       is_replace = field_keys.include?(:replace)
       has_all_checkbox = field_keys.include?(:global) # Gecreëerd door de tabel-focus
 
