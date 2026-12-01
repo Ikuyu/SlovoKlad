@@ -100,6 +100,7 @@ module TwoOfAKindInputHandler
 
   def two_of_a_kind_title_instruction
     return '' if @two_of_a_kind_game_over
+    return @two_of_a_kind_title_feedback if @two_of_a_kind_title_feedback
 
     if @two_of_a_kind_waiting_for_answer && @two_of_a_kind_computer_question
       has_requested_card = @user_hand.any? do |card|
@@ -121,6 +122,7 @@ module TwoOfAKindInputHandler
     return false unless @current_study_mode == :two_of_a_kind
     return false if @active_focus == :popup
 
+    @two_of_a_kind_title_feedback = nil
     @two_of_a_kind_mouse_scroll_active = false
 
     # Een afgelopen animatie opruimen.
@@ -662,6 +664,7 @@ module TwoOfAKindInputHandler
 
     if matching_card
       trigger_system_beep # De gebruiker heeft de gevraagde kaart, maar geeft aan van niet.
+      @two_of_a_kind_title_feedback = 'YOU HAVE IT!'
 
       update_two_of_a_kind_header_and_context
       return
