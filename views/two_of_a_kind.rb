@@ -33,7 +33,7 @@ class RatatuiRubyApp
 
     geometry[:scroll_y] = @two_of_a_kind_scroll_y
 
-    is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
+    is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? && @popup.active_popup&.dig(:context_menu_source) != :study_session
 
     styles = two_of_a_kind_view_styles(settings, bg_color, is_popup_active)
     style_header = styles[:header]
