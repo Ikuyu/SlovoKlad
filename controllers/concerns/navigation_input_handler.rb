@@ -2,6 +2,7 @@ module NavigationInputHandler
   private
 
   def activate_menu_focus
+    @sort_indicator_visible = false if @active_focus == :table
     @active_focus = :menu
     @active_menu_idx = 0
     @active_submenu_idx = 0
@@ -24,7 +25,7 @@ module NavigationInputHandler
     # has_alt = modifiers.include?('alt') || modifiers.include?('meta') || modifiers.include?('option')
     has_ctrl = modifiers.include?('ctrl') || modifiers.include?('control')
 
-    # 🎯 ENCAPSULATED COUPLING: Route directly into the clean clipboard engine
+    # ENCAPSULATED COUPLING: Route directly into the clean clipboard engine
     return true if handle_flashcard_clipboard_operations(key, has_ctrl)
 
     is_replace_active =
@@ -194,7 +195,7 @@ module NavigationInputHandler
       active_card_lang = active_deck.respond_to?(:language) ? active_deck.language : nil
     end
 
-    # 🎯 DE GLOBALISERING: Fallback instantly onto your main interface language code
+    # DE GLOBALISERING: Fallback instantly onto your main interface language code
     # (:en, :nl, :fr, :de) instead of hardcoding any specific language block!
     active_card_lang ||= settings.language || :en
     active_lang_sym = active_card_lang.to_s.gsub(/\A:/, '').to_sym
@@ -290,9 +291,25 @@ module NavigationInputHandler
       toggle_rotation_indicator
       true
 
+    when 'H'
+      toggle_mouse_focus_on_hover
+      true
+
     else
       false
     end
+  end
+
+  def toggle_mouse_focus_on_hover
+    return if defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
+
+    settings = AppConfig.settings
+    settings.mouse_focus_on_hover = !settings.mouse_focus_on_hover
+
+    SoundManager.play(:toggle)
+    settings.save
+
+    @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
   end
 
   def toggle_rotation_indicator
@@ -479,18 +496,32 @@ module NavigationInputHandler
     s_idx = @current_subject_idx || 0
     src_idx = @current_source_idx || 0
     d_idx = @current_deck_idx || 0
+
     active_deck = @library.subjects[s_idx]&.sources&.[](src_idx)&.decks&.[](d_idx)
 
     return unless active_deck && active_deck.cards.any? && @table_state
 
-    @table_state.select(0) # Forceer de selectiebalk naar de 1e rij
+    total_rows = active_deck.cards.length
+    selected = @table_state.selected
 
-    # Herstel direct de visuele scroll-offset van de tabel naar het absolute begin
-    if respond_to?(:set_table_viewport_offset, true)
-      set_table_viewport_offset(0)
-    elsif defined?(@table_viewport_offset)
-      @table_viewport_offset = 0
+    selected = 0 if selected.nil?
+    selected = [[selected.to_i, 0].max, total_rows - 1].min
+
+    @table_state.select(selected)
+
+    visible_height = [(@table_visible_height || 1).to_i, 1].max
+    max_offset = [total_rows - visible_height, 0].max
+    offset = current_table_viewport_offset(@search_matches && @search_matches.any?)
+
+    offset = [[offset, 0].max, max_offset].min
+
+    if selected < offset
+      offset = selected
+    elsif selected >= offset + visible_height
+      offset = selected - visible_height + 1
     end
+
+    set_table_viewport_offset(offset)
   end
 
   def rotate_application_theme(direction_step = 1)
@@ -650,7 +681,7 @@ module NavigationInputHandler
       @selected_tree_paths = []
     end
 
-    # 🎯 AUTOMATISCHE OPRIUMACTIE BIJ PANEL WISSEL:
+    # AUTOMATISCHE OPRIUMACTIE BIJ PANEL WISSEL:
     # Als de gebruiker uit de tabel stapt terwijl de All-Decks search draait, sluiten we de modus af!
     exit_global_search_mode if defined?(@global_search_active) && @global_search_active && @active_focus != :table
 

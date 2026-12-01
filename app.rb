@@ -12,9 +12,13 @@ require_relative 'config/software_cursor'
 require_relative 'audio/sound_manager'
 require_relative 'config/terminal_theme_resolver'
 
-# 🎯 LOAD-BEARING INITIALIZATION: Load all configuration files FIRST, including AppConfig!
+# LOAD-BEARING INITIALIZATION: Load all configuration files FIRST, including AppConfig!
 # This makes AppConfig available to the Library classes immediately.
 Dir[File.join(__dir__, 'config', '*.rb')].sort.each { |file| require_relative file }
+
+Dir[File.join(__dir__, 'controllers', 'concerns', '*_mouse_handler.rb')].sort.each do |file|
+  require_relative file
+end
 
 # 🚀 ACTIVATED: Only now enable the CLI handler gatekeeper.
 require_relative 'config/cli_handler'
@@ -50,6 +54,12 @@ class RatatuiRubyApp
   include LibraryHistoryManager
   include StartupView
   include NavigationInputHandler
+  include MenuMouseHandler
+  include TreeMouseHandler
+  include TableMouseHandler
+  include DrillMouseHandler
+  include TwoOfAKindMouseHandler
+  include PlayMemoryMouseHandler
 
   attr_reader :popup, :library_tree, :library, :software_cursor
 
@@ -76,7 +86,7 @@ class RatatuiRubyApp
     @table_state = RatatuiRuby::TableState.new(0)
 
     # =========================================================================
-    # 🎯 STARTUP GUARD THROUGH DIRECT PATH RELOAD AND FALLBACK (OPTIMIZED)
+    # STARTUP GUARD THROUGH DIRECT PATH RELOAD AND FALLBACK (OPTIMIZED)
     # 👉 Open the saved path directly instead of searching by name.
     # If the file is missing or has a syntax error, restore :default.
     # =========================================================================
@@ -126,7 +136,7 @@ class RatatuiRubyApp
           end
         end
       rescue Exception
-        # 🚨 EMERGENCY FALLBACK: If the file is corrupt, missing, or moved, restore :default unconditionally!
+        # EMERGENCY FALLBACK: If the file is corrupt, missing, or moved, restore :default unconditionally!
         if settings.respond_to?(:theme=)
           settings.theme = :default
         elsif settings.respond_to?(:set_theme)
@@ -192,7 +202,7 @@ class RatatuiRubyApp
   end
 
   def load_library
-    # 🎯 Retrieve the last-opened workspace directly from persistent settings.
+    # Retrieve the last-opened workspace directly from persistent settings.
     last_file = AppConfig.settings.last_opened_filename
 
     if last_file.nil? || last_file.to_s.strip.empty?
@@ -201,7 +211,7 @@ class RatatuiRubyApp
     end
 
     # =========================================================================
-    # 🎯 MATCH THE STATUS BAR HANDLER (THE DEFINITIVE FIX)
+    # MATCH THE STATUS BAR HANDLER (THE DEFINITIVE FIX)
     # 👉 Instead of using the unreliable 'Library.load' class loader,
     # instantiate a clean Library and call the proven '.open' method.
     # This is the same logic that works inside the app.
@@ -226,7 +236,7 @@ class RatatuiRubyApp
     new_sub.sources << new_src
     @library.subjects << new_sub
 
-    # 3. 🎯 THE RECONSTRUCTION LOCK:
+    # 3. THE RECONSTRUCTION LOCK:
     # Try to open the file defensively. If opening fails or leaves the subjects array
     # completely empty, restore the default structure immediately.
     fallback_is_file = defined?(@app_name) && @app_name ? "#{@app_name.to_s.downcase}.json" : "#{@app_name}.json"
@@ -243,6 +253,7 @@ class RatatuiRubyApp
   end
 
   def initialize_application_state
+    @cli_no_beeps_override = defined?(CliHandler) && CliHandler.options[:no_beeps] == true
     @test_show_context = true
     @show_table_dividers = true
     @current_sort_col = :none
@@ -303,7 +314,7 @@ class RatatuiRubyApp
     first_source  = first_subject&.sources&.first
     first_deck    = first_source&.decks&.first
 
-    # 🎯 FORCE INITIAL SAFE INTEGER STATE:
+    # FORCE INITIAL SAFE INTEGER STATE:
     @tree_state ||= RatatuiRuby::ListState.new(0)
     @table_state ||= RatatuiRuby::TableState.new(0)
 
@@ -339,8 +350,13 @@ class RatatuiRubyApp
 
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
     @tree.selected_path = sub_path
-    @tree_state.select(0) # select_first_deck_row(deck_path)
+    @tree_state.select(0)
 
+    selected_node = @tree.visible_nodes&.find do |node|
+      node[:path] == sub_path
+    end
+
+    @selected_tree_type = selected_node&.dig(:type)
     @current_subject_idx = 0
     @current_source_idx  = 0
     @current_deck_idx    = 0
@@ -361,14 +377,14 @@ class RatatuiRubyApp
     return unless respond_to?(:init_history)
 
     init_history
-    @allow_next_snapshot = true
-    save_history_snapshot
+    @initial_history_snapshot = build_history_entry(current_history_target) if @library
   end
 
   def active_cards
     nodes = @tree&.visible_nodes || []
-    selected_index = @tree_state&.selected || 0
-    node = nodes[selected_index]
+    selected_path = @tree&.selected_path
+    selected_index = nodes.index { |item| item[:path] == selected_path }
+    node = nodes[selected_index || 0]
 
     unless node && node[:type] == :deck && node[:object]
       @active_cards_cache_node = nil
@@ -437,11 +453,14 @@ class RatatuiRubyApp
       print "\e[?25l"
       $stdout.flush
 
-      enable_mouse_capture
+      enable_mouse_capture unless CliHandler.options[:no_mouse]
 
       RatatuiRuby.run do |tui|
         # Kitty keyboard protocol inschakelen op het alternate scherm.
         enable_kitty_keyboard_protocol
+
+        # Native mouse pointer: normal arrow instead of busy pointer.
+        set_native_mouse_pointer
 
         print "\e[8l" # app handles bidi, not the terminal.
         $stdout.flush
@@ -478,6 +497,9 @@ class RatatuiRubyApp
 
         run_event_loop(tui)
       ensure
+        # Reset native pointer before leaving the alternate screen.
+        reset_native_mouse_pointer
+
         # Kitty keyboard protocol herstellen vóór het verlaten van het alternate scherm.
         disable_kitty_keyboard_protocol
 
@@ -488,7 +510,7 @@ class RatatuiRubyApp
     end
   end
 
-  # 🎯 CENTRAL AUTOMATIC TIMER TICK (ACTIVE):
+  # CENTRAL AUTOMATIC TIMER TICK (ACTIVE):
   # This method is called on every iteration of the run_event_loop.
   # It keeps the rotation indicator counting down smoothly.
 
@@ -507,14 +529,14 @@ class RatatuiRubyApp
     @rotation_indicator_sound_played = true
   end
 
-  # 🎯 UNIVERSAL TRIGGER:
+  # UNIVERSAL TRIGGER:
   def trigger_rotation_indicator
     return unless AppConfig.settings.rotation_indicator_enabled
 
     @rotation_indicator_countdown = 8
   end
 
-  # 🎯 CONDITIONAL MENU BAR ROTATION INDICATOR:
+  # CONDITIONAL MENU BAR ROTATION INDICATOR:
   # Return the active character while the timer is running, or a blank space.
   def active_bar_rotation_indicator_symbol(force: false)
     return ' ' unless AppConfig.settings.rotation_indicator_enabled
@@ -551,6 +573,35 @@ class RatatuiRubyApp
     @kitty_keyboard_enabled = false
   end
 
+  # Native mouse pointer shape for supported terminals.
+  def native_mouse_pointer_shape
+    case ENV['TERM_PROGRAM'].to_s.downcase
+    when /ghostty/
+      'default'
+    when /iterm/
+      'arrow'
+    end
+  end
+
+  def set_native_mouse_pointer
+    shape = native_mouse_pointer_shape
+    return unless shape
+
+    $stdout.write("\e]22;#{shape}\e\\")
+    $stdout.flush
+
+    @native_mouse_pointer_shape_set = true
+  end
+
+  def reset_native_mouse_pointer
+    return unless @native_mouse_pointer_shape_set
+
+    $stdout.write("\e]22;\e\\")
+    $stdout.flush
+
+    @native_mouse_pointer_shape_set = false
+  end
+
   def enable_mouse_capture
     # supported = RatatuiRuby::Terminal.supports_keyboard_enhancement?
 
@@ -571,8 +622,11 @@ class RatatuiRubyApp
       handle_rotation_indicator_tick
       handle_test_timer_tick
       handle_two_of_a_kind_pending_turn
+      check_tree_long_press
+      check_tree_mouse_drag_autoscroll
+      check_table_mouse_drag_autoscroll
 
-      # 🎯 TRIGGER LIVE RE-RENDER TICK WHENEVER THE CURSOR TOGGLES STATE:
+      # TRIGGER LIVE RE-RENDER TICK WHENEVER THE CURSOR TOGGLES STATE:
       # If the clock interval elapsed, it flips the visibility register and triggers
       # a clean interface update on the fly!
       if @software_cursor.update
@@ -635,6 +689,14 @@ class RatatuiRubyApp
 
     draw_main_interface(tui, frame)
     update_tree_visible_height(middle_region)
+
+    @bottom_mouse_region = {
+      x: bottom_region.x,
+      y: bottom_region.y,
+      width: bottom_region.width,
+      height: bottom_region.height
+    }
+
     draw_bottom_region(tui, frame, bottom_region)
 
     if defined?(@current_study_mode) && @current_study_mode
@@ -829,6 +891,91 @@ class RatatuiRubyApp
     draw_top_region(tui, frame, top_region)
     draw_middle_left_region(tui, frame, middle_left_region)
     draw_middle_right_region(tui, frame, middle_right_region)
+
+    drag_count_text = nil
+    drag_cursor_x = nil
+    drag_cursor_y = nil
+
+    if @table_move_dragging &&
+       @table_move_drag_x &&
+       @table_move_drag_y
+
+      selected_rows = Array(@selected_table_rows)
+      count = selected_rows.length
+
+      if count == 1
+        card = active_cards_for_table[selected_rows.first]
+        drag_count_text = card&.term.to_s
+      else
+        drag_count_text = "#{count} #{settings.language_string(:drag_and_drop_cards)}"
+      end
+
+      drag_cursor_x = @table_move_drag_x.to_i + 1
+      drag_cursor_y = @table_move_drag_y.to_i
+
+    elsif @tree_move_dragging &&
+          @tree_move_drag_x &&
+          @tree_move_drag_y
+
+      moving_paths = Array(@selected_tree_paths).dup
+      moving_paths = [@tree.selected_path] if moving_paths.empty? && @tree&.selected_path
+
+      moving_nodes = moving_paths.filter_map do |path|
+        @tree.visible_nodes.find { |node| node[:path] == path }
+      end
+
+      count = moving_nodes.length
+      types = moving_nodes.map { |node| node[:type] }.uniq
+
+      valid_tree_drag =
+        count.positive? &&
+        [[:deck], [:source]].include?(types)
+
+      if valid_tree_drag
+        label =
+          if types == [:deck]
+            settings.language_string(:drag_and_drop_decks)
+          else
+            settings.language_string(:drag_and_drop_sources)
+          end
+
+        drag_count_text =
+          count == 1 ? moving_nodes.first[:name].to_s : "#{count} #{label}"
+
+        drag_cursor_x = @tree_move_drag_x.to_i + 1
+        drag_cursor_y = @tree_move_drag_y.to_i
+      else
+        drag_count_text = nil
+      end
+    end
+
+    return unless drag_count_text && !drag_count_text.empty?
+
+    cursor_x = [
+      drag_cursor_x,
+      frame.area.x + frame.area.width - drag_count_text.length
+    ].min
+
+    if cursor_x >= frame.area.x &&
+       drag_cursor_y >= frame.area.y &&
+       drag_cursor_y < frame.area.y + frame.area.height
+
+      frame.render_widget(
+        tui.paragraph(
+          text: drag_count_text,
+          alignment: :left,
+          wrap: false,
+          style: tui.style(
+            fg: settings.theme_item(:selected_row_foreground),
+            bg: settings.theme_item(:selected_row_background),
+            modifiers: [:reversed]
+          )
+        ),
+        RatatuiRuby::Layout::Rect.new(
+          cursor_x, drag_cursor_y, drag_count_text.length, 1
+        )
+      )
+    end
   end
 
   def two_of_a_kind_draw_animation_active?
@@ -897,6 +1044,8 @@ class RatatuiRubyApp
     if two_of_a_kind_draw_animation_active?
       # Render again every 40 ms while the timer is running.
       tui.poll_event(timeout: 0.04)
+    elsif @tree_drag_selecting || @table_drag_selecting
+      tui.poll_event(timeout: 0.005)
     elsif is_input_active || (defined?(@rotation_indicator_countdown) && @rotation_indicator_countdown.to_i > 0)
       # Poll at a 0.1-second fractional tick rate. This forces the loop to check
       # your SoftwareCursor monotonic clock continuously, rendering a perfectly
@@ -913,9 +1062,112 @@ class RatatuiRubyApp
   end
 
   def process_application_event(event)
-    case event
-    in { type: :key, code: key_code, modifiers: raw_mods }
+    return if CliHandler.options[:no_mouse] && event.is_a?(RatatuiRuby::Event::Mouse)
 
+    case event
+    in { type: :mouse,   kind: 'down', button: 'left', x:, y: } if
+      @popup&.active? && @popup.active_popup[:type] != :context_menu
+
+      popup = @popup.active_popup
+
+      close_region = popup[:mouse_close_region]
+
+      if close_region &&
+         x >= close_region[:x] &&
+         x < close_region[:x] + close_region[:width] &&
+         y >= close_region[:y] &&
+         y < close_region[:y] + close_region[:height]
+
+        handle_popup_input(:escape)
+        return false
+      end
+
+      topic_rows = popup[:mouse_help_topic_rows] || []
+
+      clicked_topic = topic_rows.find do |region|
+        x >= region[:x] &&
+          x < region[:x] + region[:width] &&
+          y == region[:y]
+      end
+
+      if clicked_topic
+        switch_help_tab(popup, clicked_topic[:number])
+        return false
+      end
+
+      back_region = popup[:mouse_back_region]
+
+      if back_region &&
+         x >= back_region[:x] &&
+         x < back_region[:x] + back_region[:width] &&
+         y >= back_region[:y] &&
+         y < back_region[:y] + back_region[:height]
+
+        switch_help_tab(
+          popup,
+          '1'
+        )
+        return false
+      end
+
+      @tree_long_press_started_at = nil
+      @tree_long_press_path = nil
+      @tree_long_press_triggered = false
+      false
+
+    in { type: :mouse, kind: 'scroll_up', x:, y: } if
+      @popup&.active? && @popup.active_popup[:type] != :context_menu
+
+      popup = @popup.active_popup
+      region = popup[:mouse_scroll_region]
+
+      if region &&
+         %i[help study_session_help].include?(popup[:type]) &&
+         x >= region[:x] && x < region[:x] + region[:width] &&
+         y >= region[:y] && y < region[:y] + region[:height]
+
+        handle_mouse_help_scroll(popup, :up)
+      end
+
+      @tree_long_press_started_at = nil
+      @tree_long_press_path = nil
+      @tree_long_press_triggered = false
+      false
+
+    in { type: :mouse, kind: 'scroll_down', x:, y: } if
+      @popup&.active? && @popup.active_popup[:type] != :context_menu
+
+      popup = @popup.active_popup
+      region = popup[:mouse_scroll_region]
+
+      if region &&
+         %i[help study_session_help].include?(popup[:type]) &&
+         x >= region[:x] && x < region[:x] + region[:width] &&
+         y >= region[:y] && y < region[:y] + region[:height]
+
+        handle_mouse_help_scroll(popup, :down)
+      end
+
+      @tree_long_press_started_at = nil
+      @tree_long_press_path = nil
+      @tree_long_press_triggered = false
+      false
+
+    in { type: :mouse } if @popup&.active? && @popup.active_popup[:type] != :context_menu
+      @tree_long_press_started_at = nil
+      @tree_long_press_path = nil
+      @tree_long_press_triggered = false
+      false
+
+    in { type: :mouse, kind: 'down', button: 'right', x:, y: }
+      if mouse_inside_region?(@table_panel_mouse_region, x, y)
+        handle_mouse_table_context_menu(x, y)
+      else
+        handle_mouse_tree_context_menu(x, y)
+      end
+      false
+
+    in { type: :key, code: key_code, modifiers: raw_mods }
       _consumed = process_key_input(
         key_code,
         Array(raw_mods).map(&:to_s)
@@ -937,6 +1189,413 @@ class RatatuiRubyApp
       else
         false
       end
+
+    in { type: :mouse, kind: 'down', button: 'right', x:, y: }
+      if mouse_inside_region?(@table_panel_mouse_region, x, y)
+        handle_mouse_table_context_menu(x, y)
+      else
+        handle_mouse_tree_context_menu(x, y)
+      end
+      false
+
+    in { type: :mouse, kind: 'down', button: 'left', x:, y:, modifiers: raw_mods }
+      if @active_focus != :study_focus_mode &&
+         mouse_inside_region?(@bottom_mouse_region, x, y)
+        @popup.close if @popup&.active? && @popup.active_popup[:type] == :context_menu
+        @sort_indicator_visible = false if @active_focus == :table
+        @active_focus = :command_mode
+        @last_focus = :command_mode
+        @command_mode_visible = true
+        return false
+      end
+
+      if @popup&.active? && @popup.active_popup[:type] == :context_menu
+        popup = @popup.active_popup
+
+        if popup[:context_menu_source] == :table
+          items = popup[:items] || []
+          x0 = popup[:x].to_i
+          y0 = popup[:y].to_i
+          width = items.map { |item| item.to_s.length }.max.to_i + 4
+          index = y - y0 - 1
+
+          submenu_items = popup[:submenu_items] || []
+          submenu_x = popup[:submenu_x] || (x0 + width - 1)
+          submenu_y = popup[:submenu_y] || (y0 + 1 + popup[:selected_index].to_i)
+          submenu_width = popup[:submenu_width] ||
+                          (submenu_items.map { |item| item.to_s.length }.max.to_i + 4)
+
+          if !submenu_items.empty? &&
+             x >= submenu_x && x < submenu_x + submenu_width - 1 &&
+             y - submenu_y - 1 >= 0 &&
+             y - submenu_y - 1 < submenu_items.length
+
+            submenu_index = y - submenu_y - 1
+            submenu_action = popup[:submenu_actions][submenu_index]
+
+            @popup.close
+            @active_focus = :table
+            @last_focus = :table
+
+            if popup[:actions][popup[:selected_index]] == :sort_submenu
+              handle_table_sorting(submenu_action)
+            elsif popup[:actions][popup[:selected_index]] == :study_submenu
+              process_key_input(submenu_action, ['alt'])
+            end
+
+          elsif x >= x0 && x < x0 + width - 1 &&
+                index >= 0 && index < items.length &&
+                items[index] != :separator
+
+            selected_action = popup[:actions][index]
+            popup[:selected_index] = index
+
+            return false if %i[sort_submenu study_submenu].include?(selected_action)
+
+            disabled_actions = popup[:disabled_actions] || []
+
+            unless disabled_actions.include?(selected_action)
+              @popup.close
+              @active_focus = :table
+              @last_focus = :table
+
+              selected_row = @context_menu_table_index || @table_state&.selected
+
+              case selected_action
+              when :add
+                handle_table_mutation('a', [], :table, selected_row)
+              when :edit
+                handle_table_mutation('e', [], :table, selected_row)
+              when :delete
+                handle_card_deletion(:backspace, false)
+              when :search
+                trigger_context_menu_search_replace(false)
+              when :replace
+                trigger_context_menu_search_replace(true)
+              when :undo
+                handle_undo_redo_shortcuts('z', true, false)
+              when :redo
+                handle_undo_redo_shortcuts('y', true, false)
+              end
+            end
+
+          else
+            @popup.close
+            @active_focus = :table
+            @last_focus = :table
+            @context_menu_node = nil
+
+            handle_mouse_menu_click(x, y) unless mouse_inside_region?(@table_panel_mouse_region, x, y)
+            handle_mouse_table_click(x, y, Array(raw_mods)) if mouse_inside_region?(@table_panel_mouse_region, x, y)
+          end
+
+          return false
+        end
+
+        items = popup[:items] || []
+
+        x0 = popup[:x].to_i
+        y0 = popup[:y].to_i
+        width = items.map { |item| item.to_s.length }.max.to_i + 4
+
+        submenu_items = popup[:submenu_items] || []
+
+        submenu_clicked = false
+
+        unless submenu_items.empty?
+          submenu_x = popup[:submenu_x] || (x0 + width - 1)
+          submenu_y = popup[:submenu_y] || (y0 + 1 + popup[:selected_index].to_i)
+          submenu_width = popup[:submenu_width] ||
+                          (submenu_items.map { |item| item.to_s.length }.max.to_i + 4)
+
+          submenu_index = y - submenu_y - 1
+
+          if x >= submenu_x && x < submenu_x + submenu_width - 1 &&
+             submenu_index >= 0 && submenu_index < submenu_items.length
+
+            study_key = popup[:submenu_actions][submenu_index]
+            selected_node = @context_menu_node
+
+            @popup.close
+            @active_focus = :tree
+            @last_focus = :tree
+            @context_menu_node = nil
+
+            @tree.selected_path = selected_node[:path]
+            sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
+
+            process_key_input(study_key, ['alt'])
+            submenu_clicked = true
+          end
+        end
+
+        index = y - y0 - 1
+
+        if !submenu_clicked && x >= x0 && x < x0 + width - 1 &&
+           index >= 0 && index < items.length &&
+           items[index] != :separator
+
+          popup[:selected_index] = index
+
+          selected_action = popup[:actions][index]
+          disabled_actions = popup[:disabled_actions] || []
+
+          # Een uitgeschakeld menu-item doet niets en laat het menu open.
+          unless disabled_actions.include?(selected_action)
+            selected_node = @context_menu_node
+
+            @popup.close
+            @active_focus = :tree
+            @last_focus = :tree
+            @context_menu_node = nil
+
+            case selected_action
+            when :add
+              execute_tree_add(selected_node)
+            when :rename
+              trigger_rename_popup('R', selected_node)
+            when :delete
+              handle_tree_delete_key
+            when :search
+              trigger_context_menu_search_replace(false)
+            when :replace
+              trigger_context_menu_search_replace(true)
+            when :undo
+              handle_undo_redo_shortcuts('z', true, false)
+            when :redo
+              handle_undo_redo_shortcuts('y', true, false)
+            when :toggle_expand
+              @selected_tree_paths = []
+              selected_index = @tree.visible_nodes.index do |item|
+                item[:path] == selected_node[:path]
+              end
+              @tree_state.select(selected_index) unless selected_index.nil?
+              @tree.selected_path = selected_node[:path]
+
+              @tree.toggle_expand(selected_node[:path])
+              @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
+              sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
+            end
+          end
+
+        else
+          clicked_inside_tree = mouse_inside_region?(@tree_mouse_region, x, y)
+
+          @popup.close
+          @context_menu_node = nil
+
+          if clicked_inside_tree
+            @active_focus = :tree
+            @last_focus = :tree
+            return false
+          end
+
+          # Klik buiten Tree: laat dezelfde muisklik normaal verwerken.
+          @active_focus = @last_focus || :tree
+
+          handled = handle_mouse_menu_click(x, y)
+
+          unless handled
+            tree_handled = handle_mouse_tree_click(x, y, Array(raw_mods))
+
+            unless tree_handled
+              if @active_focus == :study_focus_mode &&
+                 @current_study_mode == :drill
+                handle_mouse_drill_click(x, y)
+              else
+                handle_mouse_table_click(x, y, Array(raw_mods))
+              end
+            end
+          end
+
+          return false
+        end
+
+        false
+      else
+        handled = handle_mouse_menu_click(x, y)
+
+        unless handled
+          tree_handled = handle_mouse_tree_click(x, y, Array(raw_mods))
+
+          if tree_handled
+            @tree_long_press_started_at =
+              Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+            @tree_long_press_path = @tree&.selected_path
+            @tree_long_press_triggered = false
+          else
+            @tree_long_press_started_at = nil
+            @tree_long_press_path = nil
+            @tree_long_press_triggered = false
+
+            if @active_focus == :study_focus_mode &&
+               @current_study_mode == :drill
+              handle_mouse_drill_click(x, y)
+            else
+              handle_mouse_table_click(x, y, Array(raw_mods))
+            end
+          end
+        end
+
+        false
+      end
+
+    in { type: :mouse, kind: 'up', button: 'left' }
+      table_drop_target_path = @table_move_drop_target_path
+      tree_drop_target_path = @tree_move_drop_target_path
+
+      if @tree_move_dragging && tree_drop_target_path
+        moved_count = move_selected_tree_items(tree_drop_target_path)
+
+        if moved_count.positive?
+          @tree.refresh_nodes if @tree&.respond_to?(:refresh_nodes)
+          sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
+
+          @active_focus = :tree
+          @last_focus = :tree
+        end
+      elsif @table_move_dragging && table_drop_target_path
+        moved_count = move_selected_table_cards_to_deck(table_drop_target_path)
+
+        if moved_count.positive?
+          @tree.refresh_nodes if @tree&.respond_to?(:refresh_nodes)
+          sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
+
+          @active_focus = :table
+          @last_focus = :table
+        end
+      end
+
+      if @table_move_dragging &&
+         table_drop_target_path.nil? &&
+         @table_move_drag_start_index
+
+        @selected_table_rows = []
+        @selection_anchor = nil
+        @table_shift_selection_active = false
+      end
+
+      @tree_drag_selecting = false
+      @tree_drag_anchor = nil
+      @tree_drag_last_index = nil
+
+      @table_drag_selecting = false
+      @table_single_drag_pending = false
+      @table_drag_anchor = nil
+      @table_drag_last_index = nil
+
+      @tree_move_dragging = false
+      @tree_move_drag_start_path = nil
+      @tree_move_drop_target_path = nil
+
+      @table_move_dragging = false
+      @table_move_drag_start_index = nil
+      @table_move_drop_target_path = nil
+
+      @tree_long_press_started_at = nil
+      @tree_long_press_path = nil
+      @tree_long_press_triggered = false
+      false
+
+    in { type: :mouse, kind: 'drag', button: 'left', x:, y: }
+      @tree_long_press_started_at = nil
+      @tree_long_press_path = nil
+      @tree_long_press_triggered = false
+
+      if @table_single_drag_pending &&
+         mouse_inside_region?(@tree_mouse_region, x, y)
+
+        # Direct naar Tree: één kaart verplaatsen, zonder selectiemarker.
+        drag_start_index = @table_drag_anchor
+        @selected_table_rows = [drag_start_index] unless drag_start_index.nil?
+
+        @table_single_drag_pending = false
+        @table_drag_selecting = false
+        @table_move_dragging = true
+        @table_move_drag_start_index = drag_start_index
+
+        @table_drag_anchor = nil
+        @table_drag_last_index = nil
+
+        handle_mouse_table_move_drag(x, y)
+
+      elsif @table_single_drag_pending &&
+            mouse_inside_region?(@table_rows_mouse_region, x, y)
+
+        # Beweging binnen Table: gewone drag-select wordt actief.
+        handle_mouse_table_drag(x, y)
+
+      elsif @table_drag_selecting &&
+            mouse_inside_region?(@tree_mouse_region, x, y)
+
+        # Table → Tree na gewone drag-select: alleen de startkaart verplaatsen.
+        drag_start_index = @table_drag_anchor
+        @selected_table_rows = [drag_start_index] unless drag_start_index.nil?
+
+        @table_drag_selecting = false
+        @table_single_drag_pending = false
+        @table_drag_anchor = nil
+        @table_drag_last_index = nil
+
+        @table_move_dragging = true
+        @table_move_drag_start_index = drag_start_index
+
+        handle_mouse_table_move_drag(x, y)
+
+      elsif @table_move_dragging
+        handle_mouse_table_move_drag(x, y)
+
+      elsif @tree_move_dragging
+        handle_mouse_tree_move_drag(x, y)
+
+      elsif @tree_drag_selecting &&
+            !mouse_inside_region?(@tree_mouse_region, x, y)
+
+        @tree_drag_selecting = false
+        @tree_drag_anchor = nil
+        @tree_drag_last_index = nil
+        @selected_tree_paths = []
+        reset_tree_shift_selection
+
+        @tree_move_dragging = true
+        @tree_move_drag_start_path = @tree.selected_path&.dup
+
+        handle_mouse_tree_move_drag(x, y)
+
+      else
+        tree_drag_handled = handle_mouse_tree_drag(x, y)
+        handle_mouse_table_drag(x, y) unless tree_drag_handled
+      end
+
+      false
+
+    in { type: :mouse, kind: 'moved', x:, y: }
+      if @popup&.active? && @popup.active_popup[:type] == :context_menu
+        handle_mouse_context_menu_hover(x, y)
+      else
+        handle_mouse_menu_move(x, y)
+        handle_mouse_hover(x, y)
+      end
+      false
+
+    in { type: :mouse, kind: 'scroll_up', x:, y: }
+      @mouse_hover_active = false
+      handled = handle_mouse_tree_scroll(x, y, :up)
+      handled ||= handle_mouse_table_scroll(x, y, :up)
+      handled ||= handle_mouse_drill_scroll(x, y, :up)
+      handle_mouse_two_of_a_kind_scroll(x, y, :up) unless handled
+      handle_mouse_play_memory_scroll(x, y, :up) unless handled
+      false
+
+    in { type: :mouse, kind: 'scroll_down', x:, y: }
+      @mouse_hover_active = false
+      handled = handle_mouse_tree_scroll(x, y, :down)
+      handled ||= handle_mouse_table_scroll(x, y, :down)
+      handled ||= handle_mouse_drill_scroll(x, y, :down)
+      handle_mouse_two_of_a_kind_scroll(x, y, :down) unless handled
+      handle_mouse_play_memory_scroll(x, y, :down) unless handled
+      false
 
     else
       false
@@ -990,7 +1649,7 @@ class RatatuiRubyApp
     sequences = +''
 
     # =========================================================================
-    # 🎯 FINAL RESIZE CLEANUP
+    # FINAL RESIZE CLEANUP
     # 👉 \e[2J clears the active screen.
     # 👉 \e[3J clears the terminal's entire scrollback buffer (iTerm2-safe!).
     # 👉 \e[H moves the cursor back to the top-left corner at position 0,0.

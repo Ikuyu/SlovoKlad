@@ -104,6 +104,8 @@ module TwoOfAKindInputHandler
     return false unless @current_study_mode == :two_of_a_kind
     return false if @active_focus == :popup
 
+    @two_of_a_kind_mouse_scroll_active = false
+
     # Een afgelopen animatie opruimen.
     if @two_of_a_kind_draw_animation_until &&
        !two_of_a_kind_draw_animation_active?

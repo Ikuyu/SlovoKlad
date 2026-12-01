@@ -4,7 +4,9 @@ class PopupView
   def self.draw(frame, popup_data, tui = nil, keyboard_layout = nil)
     return if popup_data.nil?
 
-    if popup_data[:type] == :form
+    if popup_data[:type] == :context_menu
+      draw_context_menu(frame, popup_data)
+    elsif popup_data[:type] == :form
       draw_form_popup(frame, popup_data, keyboard_layout)
     else
       draw_text_popup(frame, popup_data, tui, keyboard_layout)
@@ -96,7 +98,7 @@ class PopupView
 
       padding_needed = target_space - line_width
 
-      # 🎯 GEÜPDATE: Plaats de '…' alleen als allow_ellipsis true is!
+      # GEÜPDATE: Plaats de '…' alleen als allow_ellipsis true is!
       ellipsis_char = allow_ellipsis ? '…' : ''
 
       logische_regel = if is_rtl_row
@@ -167,6 +169,8 @@ class PopupView
       message_visual_rows = layout[:message_visual_rows]
       scrollable_height = layout[:scrollable_height]
       max_scroll = layout[:max_scroll]
+      popup_data[:max_scroll] = max_scroll
+      popup_data[:scrollable_height] = scrollable_height
       show_scrollbar = layout[:show_scrollbar]
       show_more = layout[:show_more]
 
@@ -184,6 +188,9 @@ class PopupView
         dimensions[:full_width],
         box_height
       )
+
+      set_popup_mouse_close_region(popup_data, popup_area)
+      set_popup_mouse_back_region(popup_data, popup_area)
 
       contents_block = build_text_popup_block(popup_data, keyboard_layout)
 
@@ -266,6 +273,8 @@ class PopupView
       dimensions[:full_height]
     )
 
+    set_popup_mouse_close_region(popup_data, popup_area)
+
     contents_block = build_text_popup_block(popup_data, keyboard_layout)
 
     frame.render_widget(
@@ -314,7 +323,23 @@ class PopupView
       Unicode::DisplayWidth.of(row.to_s.gsub(/[\u200E\u200F\u2066-\u2069]/, ''))
     end.max || 1
 
-    required_width = longest_line_length + 4
+    title_width = Unicode::DisplayWidth.of(
+      popup_data[:title].to_s
+    )
+
+    is_help_page =
+      popup_data[:type] == :help &&
+      popup_data[:message].to_s !=
+      AppConfig.settings.language_string(:help_main).to_s
+
+    header_width = Unicode::DisplayWidth.of(
+      is_help_page ? ' ← | × ' : ' × '
+    )
+
+    required_width = [
+      longest_line_length + 4,
+      title_width + header_width + 3
+    ].max
 
     full_width = [
       required_width,
@@ -381,21 +406,53 @@ class PopupView
     visual_rows
   end
 
+  def self.set_popup_mouse_close_region(popup_data, popup_area)
+    popup_data[:mouse_close_region] = {
+      x: popup_area.x + popup_area.width - 3,
+      y: popup_area.y,
+      width: 1,
+      height: 1
+    }
+  end
+
+  def self.set_popup_mouse_back_region(popup_data, popup_area)
+    is_help_page =
+      popup_data[:type] == :help &&
+      popup_data[:message].to_s !=
+      AppConfig.settings.language_string(:help_main).to_s
+
+    unless is_help_page
+      popup_data.delete(:mouse_back_region)
+      return
+    end
+
+    popup_data[:mouse_back_region] = {
+      x: popup_area.x + popup_area.width - 7,
+      y: popup_area.y,
+      width: 1,
+      height: 1
+    }
+  end
+
   def self.build_text_popup_block(popup_data, keyboard_layout = nil)
     titles = []
 
-    if popup_data[:show_input_indicators] == true &&
-       !keyboard_layout.to_s.empty?
-      titles << {
-        content: "⌨ #{keyboard_layout}",
-        alignment: :right,
-        position: :top,
-        style: {
-          fg: AppConfig.settings.theme_item(:window_border),
-          bg: AppConfig.settings.theme_item(:background)
-        }
+    is_help_page =
+      popup_data[:type] == :help &&
+      popup_data[:message].to_s !=
+      AppConfig.settings.language_string(:help_main).to_s
+
+    header_text = is_help_page ? ' ← | × ' : ' × '
+
+    titles << {
+      content: header_text,
+      alignment: :right,
+      position: :top,
+      style: {
+        fg: AppConfig.settings.theme_item(:window_border),
+        bg: AppConfig.settings.theme_item(:background)
       }
-    end
+    }
 
     RatatuiRuby::Widgets::Block.new(
       title: popup_data[:title],
@@ -414,6 +471,177 @@ class PopupView
       borders: [:all],
       border_type: AppConfig.settings.corner
     )
+  end
+
+  def self.draw_context_menu(frame, popup_data)
+    items = popup_data[:items] || []
+    return if items.empty?
+
+    x = popup_data[:x].to_i
+    y = popup_data[:y].to_i
+    selected = popup_data[:selected_index].to_i
+    disabled_actions = popup_data[:disabled_actions] || []
+    actions = popup_data[:actions] || []
+
+    width = items.map { |item| item.to_s.length }.max + 4
+    height = items.length + 2
+
+    width = [width, frame.area.width].min
+    height = [height, frame.area.height].min
+
+    x = [[x, 0].max, frame.area.width - width].min
+    y = [[y, 0].max, frame.area.height - height].min
+
+    popup_data[:x] = x
+    popup_data[:y] = y
+
+    area = RatatuiRuby::Layout::Rect.new(x, y, width, height)
+
+    block = RatatuiRuby::Widgets::Block.new(
+      title: popup_data[:title] || 'Acties',
+      border_style: {
+        fg: AppConfig.settings.theme_item(:window_border),
+        bg: AppConfig.settings.theme_item(:background)
+      },
+      style: {
+        bg: AppConfig.settings.theme_item(:background)
+      },
+      borders: [:all],
+      border_type: AppConfig.settings.corner
+    )
+
+    frame.render_widget(RatatuiRuby::Widgets::Clear.new, area)
+    frame.render_widget(block, area)
+
+    inner = block.inner(area)
+
+    submenu_items_open = !(popup_data[:submenu_items] || []).empty?
+
+    lines = items.each_with_index.map do |item, index|
+      if item == :separator
+        span = RatatuiRuby::Text::Span.new(
+          content: '─' * inner.width,
+          style: {
+            fg: AppConfig.settings.theme_item(:foreground),
+            modifiers: [:dim],
+            bg: AppConfig.settings.theme_item(:background)
+          }
+        )
+
+        RatatuiRuby::Text::Line.new(spans: [span])
+      else
+        disabled = disabled_actions.include?(actions[index])
+
+        style = if disabled
+                  {
+                    fg: AppConfig.settings.theme_item(:foreground),
+                    bg: AppConfig.settings.theme_item(:background),
+                    modifiers: [:dim]
+                  }
+                elsif index == selected
+                  {
+                    fg: AppConfig.settings.theme_item(:foreground),
+                    bg: AppConfig.settings.theme_item(:selection_background),
+                    modifiers: submenu_items_open ? [:dim] : []
+                  }
+                else
+                  {
+                    fg: AppConfig.settings.theme_item(:foreground),
+                    bg: AppConfig.settings.theme_item(:background)
+                  }
+                end
+
+        span = RatatuiRuby::Text::Span.new(
+          content: " #{item.to_s.ljust(inner.width - 1)}",
+          style: style
+        )
+
+        RatatuiRuby::Text::Line.new(spans: [span])
+      end
+    end
+
+    paragraph = RatatuiRuby::Widgets::Paragraph.new(
+      text: lines,
+      wrap: false
+    )
+
+    frame.render_widget(paragraph, inner)
+
+    # Teken het Study-submenu indien geopend.
+    submenu_items = popup_data[:submenu_items] || []
+
+    return if submenu_items.empty?
+
+    submenu_x = x + width - 1
+    submenu_y = y + 1 + popup_data[:selected_index].to_i
+    submenu_width = submenu_items.map { |item| item.to_s.length }.max + 4
+    submenu_height = submenu_items.length + 2
+
+    submenu_x = x - submenu_width + 1 if submenu_x + submenu_width > frame.area.width
+
+    submenu_x = [[submenu_x, 0].max, frame.area.width - submenu_width].min
+    submenu_y = [[submenu_y, 0].max, frame.area.height - submenu_height].min
+
+    popup_data[:submenu_x] = submenu_x
+    popup_data[:submenu_y] = submenu_y
+    popup_data[:submenu_width] = submenu_width
+    popup_data[:submenu_height] = submenu_height
+
+    submenu_area = RatatuiRuby::Layout::Rect.new(
+      submenu_x, submenu_y,
+      submenu_width, submenu_height
+    )
+
+    submenu_block = RatatuiRuby::Widgets::Block.new(
+      title: '',
+      border_style: {
+        fg: AppConfig.settings.theme_item(:window_border),
+        bg: AppConfig.settings.theme_item(:background)
+      },
+      style: {
+        bg: AppConfig.settings.theme_item(:background)
+      },
+      borders: [:all],
+      border_type: AppConfig.settings.corner
+    )
+
+    frame.render_widget(RatatuiRuby::Widgets::Clear.new, submenu_area)
+    frame.render_widget(submenu_block, submenu_area)
+
+    submenu_inner = submenu_block.inner(submenu_area)
+    submenu_selected = popup_data[:submenu_selected_index].to_i
+    submenu_hovered = popup_data[:submenu_hovered] == true
+
+    submenu_lines = submenu_items.each_with_index.map do |item, index|
+      style = if submenu_hovered && index == submenu_selected
+                {
+                  fg: AppConfig.settings.theme_item(:foreground),
+                  bg: AppConfig.settings.theme_item(:selection_background),
+                  modifiers: []
+                }
+              else
+                {
+                  fg: AppConfig.settings.theme_item(:foreground),
+                  bg: AppConfig.settings.theme_item(:background)
+                }
+              end
+
+      RatatuiRuby::Text::Line.new(
+        spans: [
+          RatatuiRuby::Text::Span.new(
+            content: " #{item.to_s.ljust(submenu_inner.width - 1)}",
+            style: style
+          )
+        ]
+      )
+    end
+
+    submenu_paragraph = RatatuiRuby::Widgets::Paragraph.new(
+      text: submenu_lines,
+      wrap: false
+    )
+
+    frame.render_widget(submenu_paragraph, submenu_inner)
   end
 
   def self.calculate_help_scroll_layout(frame, popup_data, message_rows, footer_rows)
@@ -506,7 +734,7 @@ class PopupView
     settings_lines = popup_data && popup_data[:settings_lines]
 
     lines = visual_rows.map do |visual_row|
-      # 🎯 FIX: Niet meer opnieuw door visual_text halen, dat is al gebeurd in wrap_popup_row!
+      # FIX: Niet meer opnieuw door visual_text halen, dat is al gebeurd in wrap_popup_row!
       row = visual_row[:text]
 
       if row.empty?
@@ -572,6 +800,40 @@ class PopupView
         text_width,
         actual_scrollable_height
       )
+
+      popup_data[:mouse_scroll_region] = {
+        x: text_x,
+        y: text_area.y,
+        width: text_width,
+        height: actual_scrollable_height
+      }
+
+      popup_data[:mouse_help_topic_rows] = []
+
+      if popup_data[:type] == :help &&
+         popup_data[:message].to_s ==
+         AppConfig.settings.language_string(:help_main).to_s
+
+        visual_rows.each_with_index do |visual_row, index|
+          clean_text = visual_row[:text].to_s
+                                        .gsub(/[\u2066\u2069\u200E\u200F]/, '')
+                                        .strip
+
+          match = clean_text.match(/\A([1-8])\s*:/)
+          next unless match
+
+          visible_index = index - scroll_y.to_i
+          next if visible_index.negative?
+          next if visible_index >= actual_scrollable_height
+
+          popup_data[:mouse_help_topic_rows] << {
+            number: match[1],
+            x: text_x,
+            y: text_area.y + visible_index,
+            width: text_width
+          }
+        end
+      end
 
       paragraph = RatatuiRuby::Widgets::Paragraph.new(
         text: lines,
@@ -954,6 +1216,9 @@ class PopupView
 
     popup_height = calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field)
     popup_area = calculate_centered_rect(frame.area, 70, popup_height)
+
+    set_popup_mouse_close_region(popup_data, popup_area)
+
     contents_block = build_form_popup_block(popup_data, keyboard_layout)
 
     frame.render_widget(RatatuiRuby::Widgets::Clear.new, popup_area)
@@ -985,18 +1250,22 @@ class PopupView
   def self.build_form_popup_block(popup_data, keyboard_layout = nil)
     titles = []
 
-    if popup_data[:show_input_indicators] == true &&
-       !keyboard_layout.to_s.empty?
-      titles << {
-        content: " ⌨ #{keyboard_layout} ",
-        alignment: :right,
-        position: :top,
-        style: {
-          fg: AppConfig.settings.theme_item(:window_border),
-          bg: AppConfig.settings.theme_item(:background)
-        }
+    header_text = if popup_data[:show_input_indicators] == true &&
+                     !keyboard_layout.to_s.empty?
+                    " ⌨ #{keyboard_layout} | × "
+                  else
+                    ' × '
+                  end
+
+    titles << {
+      content: header_text,
+      alignment: :right,
+      position: :top,
+      style: {
+        fg: AppConfig.settings.theme_item(:window_border),
+        bg: AppConfig.settings.theme_item(:background)
       }
-    end
+    }
 
     RatatuiRuby::Widgets::Block.new(
       title: " #{popup_data[:title]} ",
@@ -1166,7 +1435,7 @@ class PopupView
     max_width = [field_inner_area.width.to_i, 1].max
     clusters = display_text.gsub(/[\u2066\u2069]/, '').grapheme_clusters
 
-    # 🎯 FIX: Gebruik Unicode::DisplayWidth voor het inactieve invoerveld
+    # FIX: Gebruik Unicode::DisplayWidth voor het inactieve invoerveld
     if Unicode::DisplayWidth.of(display_text) > max_width
       is_rtl = field_obj.direction == :rtl
       target_space = [max_width - 1, 0].max
@@ -1255,7 +1524,7 @@ class PopupView
     frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: line, alignment: input_field_alignment(field_obj)),
                         field_inner_area)
 
-    # 🎯 FIX: The hardware cursor call has been removed here.
+    # FIX: The hardware cursor call has been removed here.
     # De software-cursor (cursor_span) doet al al het werk viltstrak binnenshuis.
   end
 
@@ -1576,7 +1845,7 @@ class PopupView
       char.to_s.match?(/\A[\p{Latin}0-9\s[:punct:]]\z/)
     end
 
-    # 🎯 KOGELVRIJE EN SCHONE METHODE:
+    # KOGELVRIJE EN SCHONE METHODE:
     # Eén LRM marker aan de voorkant om de LTR basislijn te dwingen voor de terminal emulator.
     spans = []
 

@@ -23,7 +23,7 @@ class PopupManager
   def submit(form_data = {})
     return unless active?
 
-    # 🎯 FIX: Use the correct instance variable (@popup_callback)!
+    # FIX: Use the correct instance variable (@popup_callback)!
     block_outcome = if @popup_callback
                       @popup_callback.call(form_data)
                     else
@@ -31,7 +31,7 @@ class PopupManager
                     end
 
     # =========================================================================
-    # 🎯 THE ABSOLUTE FIREWALL: If the block returns 'false',
+    # THE ABSOLUTE FIREWALL: If the block returns 'false',
     # refuse to close the popup. The form remains open and intact.
     # =========================================================================
     return false if block_outcome == false

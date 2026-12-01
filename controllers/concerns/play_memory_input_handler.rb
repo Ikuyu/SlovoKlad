@@ -5,6 +5,7 @@ module PlayMemoryInputHandler
     @memory_cards = []
     @memory_scroll_offset = 0
     @memory_max_scroll = 0
+    @memory_mouse_scroll_active = false
     @memory_input_buffer = ''
     @memory_pending_match = nil
     @memory_search_text = nil
@@ -190,6 +191,8 @@ module PlayMemoryInputHandler
       end
     end
 
+    @memory_mouse_scroll_active = false
+
     # Navigation remains available while the timer is paused.
     max_scroll = @memory_max_scroll.to_i
     page_size = [@memory_visible_rows.to_i, 1].max
@@ -206,7 +209,16 @@ module PlayMemoryInputHandler
 
     when 'page_up', 'pageup', 'u'
       if is_page_up
-        @memory_scroll_offset = [@memory_scroll_offset - page_size, 0].max
+        current_offset = @memory_scroll_offset.to_i
+
+        target_offset =
+          if current_offset == max_scroll && (max_scroll % page_size).positive?
+            (max_scroll / page_size) * page_size
+          else
+            current_offset - page_size
+          end
+
+        @memory_scroll_offset = [target_offset, 0].max
         return true
       end
 

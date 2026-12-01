@@ -4,7 +4,7 @@ module FontStyleHelper
   private
 
   # =========================================================================
-  # 🎯 UNIVERSELE TAAL-GEÏSOLEERDE SPAN SPLITTER
+  # UNIVERSELE TAAL-GEÏSOLEERDE SPAN SPLITTER
   # 👉 Beschikbaar voor álle schermen (Tabel, Tree, Drill, Quiz, Memory, etc.)
   #    Vangt alle Latijnse letters met accenten (é, ë, ç, etc.) kogelvrij op.
   #    All digits, Western letters, spaces, and punctuation remain upright.

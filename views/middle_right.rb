@@ -6,18 +6,31 @@ def draw_middle_right_region(tui, frame, region)
   is_statusbar_search = defined?(@search_replace_origin_mode) && @search_replace_origin_mode == :command_mode
   is_command_mode     = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || defined?(@command_mode_visible) && @command_mode_visible
   has_active_error_alert = defined?(@status_message) && !@status_message.nil?
-  table_has_actual_focus = ((@active_focus.to_s == 'table') ||
-                             (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) &&
-                           !is_statusbar_search && !popup_is_displayed && !is_command_mode && !has_active_error_alert
 
-  menu_is_active = table_has_actual_focus && !popup_is_displayed
+  table_context_menu_open =
+    defined?(@popup) && @popup&.active? &&
+    @popup.active_popup[:type] == :context_menu &&
+    @popup.active_popup[:context_menu_source] == :table
+
+  table_has_actual_focus =
+    table_context_menu_open ||
+    (
+      (@active_focus.to_s == 'table' ||
+       (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) &&
+      !is_statusbar_search &&
+      !popup_is_displayed &&
+      !is_command_mode &&
+      !has_active_error_alert
+    )
+
+  menu_is_active = table_has_actual_focus
 
   colors = table_colors(menu_is_active)
   block = build_table_block(tui, colors)
   frame.render_widget(block, region)
 
   # =========================================================================
-  # 🎯 COUPLING FIX: HANDMATIGE TITEL MASKING BOVENOP DE BORDER
+  # COUPLING FIX: HANDMATIGE TITEL MASKING BOVENOP DE BORDER
   # =========================================================================
   # Bereken de exacte celcoördinaten op de bovenrand van de actieve regio (y = region.y)
   # We schuiven 2 cellen op naar rechts (x + 2) voor de strakke padding look
@@ -31,7 +44,7 @@ def draw_middle_right_region(tui, frame, region)
   accent_style = if %w[menu tree].include?(@active_focus.to_s)
                    tui.style(fg: settings.theme_item(:window_shortcut_section), modifiers: [:bold])
                  else
-                   # 🚨 Ruststand
+                   # Ruststand
                    tui.style(fg: settings.theme_item(:window_shortcut_section), modifiers: [:bold])
                  end
 
@@ -75,7 +88,8 @@ def draw_middle_right_region(tui, frame, region)
   )
 
   bg_color = settings.theme_item(:background)
-  style_junction = if popup_is_displayed || is_command_mode || has_active_error_alert
+
+  style_junction = if (popup_is_displayed && !table_context_menu_open) || is_command_mode || has_active_error_alert
                      { fg: settings.theme_item(:foreground), bg: bg_color, modifiers: [:dim] }
                    else
                      { fg: table_has_actual_focus ? settings.theme_item(:window_border) : settings.theme_item(:foreground), bg: bg_color,
@@ -90,7 +104,7 @@ def draw_middle_right_region(tui, frame, region)
 
   return unless @show_table_dividers == true
 
-  # 🎯 DYNAMIC ANKER TRACKING: Bereken exact waar de lijnen kruisen op basis van de echte kolomgrootte!
+  # DYNAMIC ANKER TRACKING: Bereken exact waar de lijnen kruisen op basis van de echte kolomgrootte!
   sep1_x = data_region.x + 1 + widths[:checkbox] + 1
   sep2_x = sep1_x + widths[:term] + 3
   sep3_x = sep2_x + widths[:context] + 3
@@ -113,13 +127,23 @@ def draw_middle_right_region(tui, frame, region)
 end
 
 def render_permanent_table_dividers(tui, frame, data_region, widths)
-  is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
+  table_context_menu_open =
+    defined?(@popup) && @popup&.active? &&
+    @popup.active_popup[:type] == :context_menu &&
+    @popup.active_popup[:context_menu_source] == :table
+
+  is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? && !table_context_menu_open
   has_active_error_alert = defined?(@status_message) && !@status_message.nil?
   is_command_mode = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || defined?(@command_mode_visible) && @command_mode_visible
-  table_has_focus = ((@active_focus.to_s == 'table') ||
-                        (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) &&
-                    !has_active_error_alert && !is_popup_active && !is_command_mode
-
+  table_has_focus =
+    table_context_menu_open ||
+    (
+      ((@active_focus.to_s == 'table') ||
+       (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) &&
+      !has_active_error_alert &&
+      !is_popup_active &&
+      !is_command_mode
+    )
   border_color = AppConfig.settings.theme_item(table_has_focus ? :window_border : :foreground)
 
   divider_style = {
@@ -225,6 +249,13 @@ def table_column_widths(data_region)
 end
 
 def render_table_header(tui, frame, region, widths, colors, settings)
+  @table_header_mouse_region = {
+    x: region.x,
+    y: region.y,
+    width: region.width,
+    height: region.height
+  }
+
   headers = [
     settings.language_string(:table_header_field1).to_s, # Study (Index 0)
     settings.language_string(:table_header_field2).to_s, # Term (Index 1)
@@ -276,7 +307,7 @@ def render_table_header(tui, frame, region, widths, colors, settings)
       )
 
       unless suffix.empty?
-        # 🎯 CHIRURGISCHE UITLIJNINGS-LINK
+        # CHIRURGISCHE UITLIJNINGS-LINK
         # If the suffix contains manual padding (starts with a space),
         # slaan we de standaard enkele spatie-padding over om layout clipping te vermijden!
         unless suffix.start_with?(' ')
@@ -352,7 +383,7 @@ def render_table_header(tui, frame, region, widths, colors, settings)
       tui.constraint(:length, study_width),
       tui.constraint(:length, widths[:term] + 3),
       tui.constraint(:length, widths[:context] + 3),
-      tui.constraint(:length, widths[:meaning] + 3) # 🎯 FIX: Spacing pariteit voor Meaning!
+      tui.constraint(:length, widths[:meaning] + 3) # FIX: Spacing pariteit voor Meaning!
     ],
     column_spacing: 0,
     highlight_symbol: '',
@@ -376,13 +407,17 @@ def render_table_header(tui, frame, region, widths, colors, settings)
 end
 
 def render_table_divider(tui, frame, region, color)
-  is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
+  table_context_menu_open =
+    defined?(@popup) && @popup&.active? &&
+    @popup.active_popup[:type] == :context_menu &&
+    @popup.active_popup[:context_menu_source] == :table
+
+  is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? && !table_context_menu_open
   has_active_error_alert = defined?(@status_message) && !@status_message.nil?
-
-  table_has_focus = ((@active_focus.to_s == 'table') ||
+  table_has_focus = table_context_menu_open ||
+                    (((@active_focus.to_s == 'table') ||
                       (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) &&
-                    !has_active_error_alert && !is_popup_active
-
+                     !has_active_error_alert && !is_popup_active)
   divider_modifiers = table_has_focus ? [] : [:dim]
 
   frame.render_widget(
@@ -392,6 +427,21 @@ def render_table_divider(tui, frame, region, color)
 end
 
 def render_table_data(tui, frame, data_region, widths, colors, settings, outer_region)
+  @table_panel_mouse_region = {
+    x: outer_region.x,
+    y: outer_region.y,
+    width: outer_region.width,
+    height: outer_region.height
+  }
+
+  @table_rows_mouse_region = {
+    x: data_region.x,
+    y: data_region.y,
+    width: data_region.width,
+    height: data_region.height
+  }
+
+  @table_column_widths = widths
   cards = active_cards_for_table
   has_search = @search_matches && @search_matches.any?
   table_popup_active = defined?(@popup) && @popup &&
@@ -533,7 +583,10 @@ def table_viewport(total_rows, page_size, has_search)
 
   offset = current_table_viewport_offset(has_search)
   offset = [[offset, 0].max, max_offset].min
-  offset = keep_table_cursor_visible(selected, offset, page_size, max_offset) if total_rows.positive?
+
+  if !@table_mouse_scroll_active && total_rows.positive?
+    offset = keep_table_cursor_visible(selected, offset, page_size, max_offset)
+  end
 
   @table_viewport_offset = offset
   @normal_page_viewport_start = offset unless has_search
@@ -577,7 +630,7 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
       end
     end
 
-  # 🎯 UNIVERSELE MEMORY GATEWAY:
+  # UNIVERSELE MEMORY GATEWAY:
   # Vraag live de handgeschreven status op van de actieve taal-omgeving.
   active_lang = AppConfig.settings.language || :ru
   is_handwritten = AppConfig.settings.handwritten?(active_lang)
@@ -588,14 +641,37 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
                         (defined?(@popup) && @popup&.active?)
     selected_row = !hide_table_cursor && selected == absolute_index
 
-    marked_row = lookup ? lookup.key?(absolute_index) : selected_rows.include?(absolute_index)
+    single_card_move =
+      @table_move_dragging && @table_move_drag_start_index &&
+      selected_rows.length == 1 &&
+      selected_rows.first == @table_move_drag_start_index
+
+    marked_row = !@table_single_drag_pending && !single_card_move &&
+                 (lookup ? lookup.key?(absolute_index) : selected_rows.include?(absolute_index))
     alternate_background = if settings.alternate_rows_enabled &&
                               alternate_table_rows_allowed? &&
                               absolute_index.odd?
                              alternate_table_row_background(colors[:background], colors[:foreground])
                            end
 
-    row_style = table_row_style(selected_row, visually_active, colors, alternate_background)
+    mouse_region = @table_rows_mouse_region
+
+    hovered_row =
+      @mouse_hover_active &&
+      mouse_region &&
+      @mouse_x &&
+      @mouse_y &&
+      @mouse_x >= mouse_region[:x] &&
+      @mouse_x < mouse_region[:x] + mouse_region[:width] &&
+      @mouse_y == mouse_region[:y] + screen_index
+
+    row_style = table_row_style(
+      selected_row,
+      visually_active,
+      colors,
+      alternate_background,
+      hovered_row
+    )
 
     is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
     is_command_mode = defined?(@active_focus) && @active_focus == :command_mode
@@ -627,7 +703,7 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
     # Sluis de universele boolean 3x door voor alle kolommen!
     cells = build_table_cells(
       card, widths, cell_style, highlight_style, search_regex, marked_row, settings, selected_row,
-      is_handwritten, is_handwritten, is_handwritten # 🟢 RECHTSTREEKSE SCHONE REEKS!
+      is_handwritten, is_handwritten, is_handwritten # RECHTSTREEKSE SCHONE REEKS!
     )
 
     tui.row(cells: cells, style: row_style)
@@ -646,9 +722,15 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
   is_command_mode   = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || defined?(@command_mode_visible) && @command_mode_visible
   has_error_alert   = defined?(@status_message) && !@status_message.nil?
 
-  table_has_focus = ((@active_focus.to_s == 'table') ||
-                    (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) &&
-                    !is_popup_active && !is_command_mode && !has_error_alert
+  table_context_menu_open =
+    defined?(@popup) && @popup&.active? &&
+    @popup.active_popup[:type] == :context_menu &&
+    @popup.active_popup[:context_menu_source] == :table
+
+  table_has_focus = table_context_menu_open ||
+                    (((@active_focus.to_s == 'table') ||
+                      (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) &&
+                     !is_popup_active && !is_command_mode && !has_error_alert)
 
   make_divider_line = lambda do
     if @show_table_dividers == true
@@ -704,7 +786,7 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
   cells << RatatuiRuby::Widgets::Cell.new(content: checkbox_line)
   cells << RatatuiRuby::Widgets::Cell.new(content: make_divider_line.call)
 
-  # 🟢 DOORGEGEVEN: Nu sturen we de pure handgeschreven boolean mee naar de cel!
+  # DOORGEGEVEN: Nu sturen we de pure handgeschreven boolean mee naar de cel!
   cells << highlighted_table_cell(card.term, widths[:term], row_style, highlight_style, search_regex, selected_row,
                                   term_hw)
   cells << RatatuiRuby::Widgets::Cell.new(content: make_divider_line.call)
@@ -937,7 +1019,7 @@ def highlighted_table_cell(raw_text, max_width, base_style, highlight_style, sea
   RatatuiRuby::Widgets::Cell.new(content: line)
 end
 
-# 🟢 DE ABSOLUTE DOORBRAAK: Voegt :italic rechtstreeks samen op het diepste Span-niveau!
+# DE ABSOLUTE DOORBRAAK: Voegt :italic rechtstreeks samen op het diepste Span-niveau!
 def highlighted_spans(text, base_style, highlight_style, regex, is_row_selected = false, is_handwritten = false)
   settings = AppConfig.settings
 
@@ -975,7 +1057,7 @@ def highlighted_spans(text, base_style, highlight_style, regex, is_row_selected 
     spans = []
     segment = +''
 
-    # 🎯 GRAPHEME CLUSTER PARSER: splitst zuiver op visuele letters incl. klinkers via grapheme_clusters
+    # GRAPHEME CLUSTER PARSER: splitst zuiver op visuele letters incl. klinkers via grapheme_clusters
     text.grapheme_clusters.each do |grapheme|
       # Kijk naar het eerste basiskarakter van het cluster voor de ASCII-check
       first_char = grapheme.chars.first
@@ -1174,17 +1256,29 @@ def alternate_table_row_background(background, foreground)
   rgb = background[1..].scan(/../).map { |value| value.to_i(16) }
   target = foreground[1..].scan(/../).map { |value| value.to_i(16) }
 
-  adjusted = rgb.zip(target).map { |value, tone| (value + (tone - value) * 0.15).round }
+  adjusted = rgb.zip(target).map do |value, tone|
+    (value + (tone - value) * 0.15).round
+  end
 
   format('#%02X%02X%02X', *adjusted)
 end
 
-def table_row_style(selected, visually_active, colors, alternate_background = nil)
+def table_row_style(selected, visually_active, colors, alternate_background = nil, hovered = false)
+  if !selected && hovered
+    return {
+      fg: colors[:foreground],
+      bg: tree_hover_background(
+        colors[:background],
+        colors[:foreground]
+      )
+    }
+  end
+
   return { bg: alternate_background } if !selected && alternate_background
   return {} unless selected
 
   # =========================================================================
-  # 🎯 TABELRIJ IS GEGARANDEERD GESELECTEERD:
+  # TABELRIJ IS GEGARANDEERD GESELECTEERD:
   # =========================================================================
   is_table_focused = visually_active || (@active_focus == :table || (@active_focus == :replace_mode && @last_focus == :table))
 
@@ -1198,7 +1292,7 @@ def table_row_style(selected, visually_active, colors, alternate_background = ni
                       (defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?) ||
                       %i[help about form].include?(active_popup_type)
 
-  # 🎯 COUPLING TRACE-BRANDMUUR:
+  # COUPLING TRACE-BRANDMUUR:
   # Inspecteer alle mogelijke historische registers om te bepalen of de Table
   # the absolute starting point of the current action chain.
   came_from_table =
@@ -1228,7 +1322,7 @@ def render_table_widget(tui, frame, region, widths, rows)
   constraints << tui.constraint(:length, widths[:divider])
   constraints << tui.constraint(:length, widths[:context])
   constraints << tui.constraint(:length, widths[:divider])
-  constraints << tui.constraint(:length, widths[:meaning] + 3) # 🎯 FIX: Spacing pariteit voor Meaning!
+  constraints << tui.constraint(:length, widths[:meaning] + 3) # FIX: Spacing pariteit voor Meaning!
 
   table = tui.table(
     rows: rows,
@@ -1245,9 +1339,15 @@ def render_table_scrollbar(tui, frame, region, total_rows, colors, visually_acti
 
   settings = AppConfig.settings
 
+  visible_height = [(@table_visible_height || region.height).to_i, 1].max
+  max_offset = [total_rows - visible_height, 0].max
+  current_offset = current_table_viewport_offset(
+    @search_matches && @search_matches.any?
+  )
+
   position =
-    if @table_state&.respond_to?(:selected)
-      (@table_state.selected || 0).to_i
+    if max_offset.positive?
+      (current_offset.to_f / max_offset * (total_rows - 1)).round
     else
       0
     end

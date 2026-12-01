@@ -46,6 +46,7 @@ module AppConfig
     corner: :rounded,
     last_opened_filename: nil,
     startup_screen_font_name: 'tubes.flf',
+    mouse_focus_on_hover: false,
     # collapsing_borders: true,
     study_strategy: :fronts_random # deze setting wordt niet opgeslagen; de gebruiker moet dit niet (nog) niet zelf kunnen aanpasen
   }.freeze
@@ -82,7 +83,7 @@ end
 class Settings
   attr_accessor :selected_marker_symbol, :language, :theme, :corner, :collapsing_borders, :beeps,
                 :rotation_indicator_enabled, :alternate_rows_enabled, :study_strategy, :last_opened_filename,
-                :custom_theme_name, :custom_theme_path, :startup_screen_font_name
+                :custom_theme_name, :custom_theme_path, :startup_screen_font_name, :mouse_focus_on_hover
   attr_reader :corrupt_on_load
 
   def initialize
@@ -93,12 +94,13 @@ class Settings
     @theme                      = AppConfig::SETTINGS[:theme]
     @corner                     = AppConfig::SETTINGS[:corner]
     @collapsing_borders         = AppConfig::SETTINGS[:collapsing_borders]
-    @beeps                      = true
-    @rotation_indicator_enabled = true
-    @alternate_rows_enabled     = true
+    @mouse_focus_on_hover       = AppConfig::SETTINGS[:mouse_focus_on_hover]
     @study_strategy             = AppConfig::SETTINGS[:study_strategy]
     @last_opened_filename       = AppConfig::SETTINGS[:last_opened_filename]
     @startup_screen_font_name   = AppConfig::SETTINGS[:startup_screen_font_name]
+    @beeps                      = true
+    @rotation_indicator_enabled = true
+    @alternate_rows_enabled     = true
     @handwritten_languages      = Hash.new(false) # begint leeg, maar ELKE taal die je opvraagt staat direct standaard op false!
     @custom_theme_name          = nil
     @custom_theme_path          = nil
@@ -202,6 +204,7 @@ class Settings
       beeps: @beeps,
       rotation_indicator_enabled: @rotation_indicator_enabled,
       alternate_rows_enabled: @alternate_rows_enabled,
+      mouse_focus_on_hover: @mouse_focus_on_hover,
       last_opened_filename: @last_opened_filename,
       startup_screen_font_name: @startup_screen_font_name,
       # collapsing_borders: @collapsing_borders
@@ -265,6 +268,7 @@ class Settings
     @beeps = valid_boolean(loaded_data[:beeps], true)
     @rotation_indicator_enabled = valid_boolean(loaded_data[:rotation_indicator_enabled], true)
     @alternate_rows_enabled = valid_boolean(loaded_data[:alternate_rows_enabled], true)
+    @mouse_focus_on_hover = valid_boolean(loaded_data[:mouse_focus_on_hover], AppConfig::SETTINGS[:mouse_focus_on_hover])
     @last_opened_filename = loaded_data[:last_opened_filename] || AppConfig::SETTINGS[:last_opened_filename]
     @startup_screen_font_name = loaded_data[:startup_screen_font_name] || AppConfig::SETTINGS[:startup_screen_font_name]
     @custom_theme_name = loaded_data[:custom_theme_name]

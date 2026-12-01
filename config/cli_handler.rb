@@ -75,7 +75,9 @@ module CliHandler
       skip_startup: false,
       speech_command: nil,
       speech_voice: nil,
-      speech_lang: nil
+      speech_lang: nil,
+      no_mouse: false,
+      no_beeps: false
     }
   end
 
@@ -141,6 +143,14 @@ module CliHandler
 
       opts.on('-s', '--skip-startup', 'Skip startup screen') do
         options[:skip_startup] = true
+      end
+
+      opts.on('--no-mouse', 'Disable mouse capture for this session') do
+        options[:no_mouse] = true
+      end
+
+      opts.on('--no-beeps', 'Disable beeps at startup for this session') do
+        options[:no_beeps] = true
       end
 
       opts.on('--speech-command COMMAND',
@@ -235,7 +245,7 @@ module CliHandler
   end
 
   private_class_method def self.validate_import_library_argument!(options, target_file)
-    # 🎯 FIREWALL: Skip this CSV check immediately for an APKG import!
+    # FIREWALL: Skip this CSV check immediately for an APKG import!
     return if options[:import_apkg]
 
     import_requested =
@@ -268,7 +278,7 @@ module CliHandler
     if File.exist?(target_file)
       open_result = db.open(target_file)
       if open_result.is_a?(StandardError)
-        # 🎯 FIX: Always mask the cryptic JSON error here as well.
+        # FIX: Always mask the cryptic JSON error here as well.
         error_msg = if File.zero?(target_file) || open_result.message.include?('end of input')
                       'Empty data file (0 bytes).'
                     else
@@ -297,7 +307,7 @@ module CliHandler
     check_result = test_db.open(target_file)
     return unless check_result.is_a?(StandardError)
 
-    # 🎯 FIX: Provide a clear English description for an empty file.
+    # FIX: Provide a clear English description for an empty file.
     error_msg = if File.zero?(target_file) || check_result.message.include?('end of input')
                   'Empty data file (0 bytes).'
                 else
@@ -388,7 +398,7 @@ module CliHandler
       if cards_imported.to_i.positive?
         db.save(target_file)
 
-        # 🎯 FIXED: The 'into X decks' phrasing has now been added correctly.
+        # FIXED: The 'into X decks' phrasing has now been added correctly.
         puts "\e[32mSuccess:\e[0m #{cards_imported} cards successfully imported into #{decks_imported} decks inside \"#{File.basename(target_file)}\"."
       else
         warn "\e[33mWarning:\e[0m No valid flashcard definitions extracted from package."
@@ -576,7 +586,7 @@ module CliHandler
 
       subject_name = 'New Subject' if subject_name.empty? || subject_name.include?('*')
 
-      # 🎯 FIX: The source name is now always set to "CSV".
+      # FIX: The source name is now always set to "CSV".
       source_name = 'CSV'
 
       # Check whether this Subject already exists in the database.

@@ -243,7 +243,7 @@ class RatatuiRubyApp
         RatatuiRuby::Layout::Rect.new(middle_sep_x_qz, region.y + 1, 1, 1)
       )
     else
-      # 🎯 DE DYNAMISCHE HERSTEL-BRANDMUUR BIJ UITSTAND:
+      # DE DYNAMISCHE HERSTEL-BRANDMUUR BIJ UITSTAND:
       frame.render_widget(
         tui.paragraph(text: '─', style: style_junction),
         RatatuiRuby::Layout::Rect.new(middle_sep_x_qz, region.y - 1, 1, 1)

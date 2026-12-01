@@ -29,7 +29,7 @@ module PopupInputHandler
       @last_tree_search_query  = nil
     end
 
-    # 3. 🎯 DE NIEUWE SYSTEM-WIDE SEARCH EN STATUSBAR REPARATIE:
+    # 3. DE NIEUWE SYSTEM-WIDE SEARCH EN STATUSBAR REPARATIE:
     # Clear all state from the All-Decks search here.
     @global_search_active           = false
     @global_search_query            = nil
@@ -45,7 +45,7 @@ module PopupInputHandler
     # 4. Synchroniseer beide componenten direct om de UI terug te brengen naar monochrome rust
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
 
-    # 🎯 Extra statusbalk-update trigger mocht je framework daar specifiek naar luisteren
+    # Extra statusbalk-update trigger mocht je framework daar specifiek naar luisteren
     update_statusbar_matches_count if respond_to?(:update_statusbar_matches_count, true)
   end
 
@@ -59,6 +59,23 @@ module PopupInputHandler
 
     # Bereid de popup-registers voor en open het venster vloeibaar
     prepare_search_replace_popup(origin_focus) if respond_to?(:prepare_search_replace_popup, true)
+    show_search_replace_popup(trigger, origin_focus)
+
+    true
+  end
+
+  def trigger_context_menu_search_replace(is_replace)
+    return false unless %i[tree table].include?(@active_focus)
+    return false unless search_replace_popup_allowed?
+
+    origin_focus = @active_focus
+
+    trigger = {
+      search: !is_replace,
+      replace: is_replace
+    }
+
+    prepare_search_replace_popup(origin_focus)
     show_search_replace_popup(trigger, origin_focus)
 
     true
@@ -110,7 +127,7 @@ module PopupInputHandler
     # Retrieve the language-independent field matrix, which contains :context_title_key.
     popup_fields = build_search_replace_popup_fields(is_replace_trigger)
 
-    # 🎯 SCHOON EN ENERGIERIEK:
+    # SCHOON EN ENERGIERIEK:
     # Pass an empty title because PopupView.draw_form_popup always replaces it
     # with the correctly translated language string.
     @popup.show(type: :form, title: '', fields: popup_fields) do |data|
@@ -163,7 +180,7 @@ module PopupInputHandler
     query_text = popup_field_text(data[:query])
     replace_text = is_replace_trigger ? popup_field_text(data[:replace]) : nil
 
-    # 🎯 FIX SEARCH/REPLACE POPUP: If the search field is empty, show a warning
+    # FIX SEARCH/REPLACE POPUP: If the search field is empty, show a warning
     # and pass 'next false' so the popup remains open.
     if query_text.empty?
       warn_for_empty_search_query(query_text)
@@ -470,11 +487,110 @@ module PopupInputHandler
     end
 
     is_menu_popup = %i[help info study_session_help].include?(popup_type)
+    is_context_menu = popup_type == :context_menu
 
+    if is_context_menu
+      popup = @popup.active_popup
+      submenu_open = !(popup[:submenu_items] || []).empty?
+      submenu_has_mouse_selection = popup[:submenu_hovered] == true
+
+      case key_str
+      when 'up'
+        if submenu_open && submenu_has_mouse_selection
+          count = popup[:submenu_items].length
+          if count > 0
+            popup[:submenu_selected_index] =
+              (popup[:submenu_selected_index].to_i - 1) % count
+          end
+        else
+          popup[:submenu_items] = []
+          popup[:submenu_hovered] = false
+          move_context_menu_selection(-1)
+        end
+        return true
+
+      when 'down'
+        if submenu_open && submenu_has_mouse_selection
+          count = popup[:submenu_items].length
+          if count > 0
+            popup[:submenu_selected_index] =
+              (popup[:submenu_selected_index].to_i + 1) % count
+          end
+        else
+          popup[:submenu_items] = []
+          popup[:submenu_hovered] = false
+          move_context_menu_selection(1)
+        end
+        return true
+
+      when 'right'
+        unless submenu_open
+          action = popup[:actions][popup[:selected_index].to_i]
+          configure_context_menu_submenu(popup, action)
+        end
+        return true
+
+      when 'left'
+        if submenu_open
+          popup[:submenu_items] = []
+          popup[:submenu_actions] = []
+          popup[:submenu_hovered] = false
+        end
+        return true
+
+      when 'enter'
+        if submenu_open
+          if popup[:submenu_hovered] == true
+            index = popup[:submenu_selected_index].to_i
+            submenu_action = popup[:submenu_actions][index]
+            source = popup[:context_menu_source]
+
+            @popup.close
+
+            if source == :table
+              @active_focus = :table
+              @last_focus = :table
+
+              if popup[:actions][popup[:selected_index].to_i] == :sort_submenu
+                handle_table_sorting(submenu_action)
+                @active_focus = :table
+                @last_focus = :table
+              else
+                process_key_input(submenu_action, ['alt'])
+              end
+            else
+              selected_node = @context_menu_node
+              @active_focus = :tree
+              @last_focus = :tree
+              @context_menu_node = nil
+
+              @tree.selected_path = selected_node[:path]
+              sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
+
+              process_key_input(submenu_action, ['alt'])
+            end
+          end
+        else
+          action = popup[:actions][popup[:selected_index].to_i]
+
+          if %i[study_submenu sort_submenu].include?(action)
+            configure_context_menu_submenu(popup, action)
+          else
+            @popup.close
+            @active_focus = popup[:context_menu_source] == :table ? :table : :tree
+            @last_focus = @active_focus
+          end
+        end
+        return true
+      end
+    end
     # =========================================================================
     # FIX 1: CONTEXT-AWARE ESCAPE & ANNULEER BRANDMUUR (HERSTELT FOCUS LOEPZUIVER)
     # =========================================================================
     if is_escape
+      popup = @popup.active_popup if @popup.respond_to?(:active_popup)
+      context_menu_source = popup[:context_menu_source] if popup && popup[:type] == :context_menu
+
       @popup.close if @popup.respond_to?(:close)
       @show_help = false if defined?(@show_help)
 
@@ -493,6 +609,39 @@ module PopupInputHandler
       elsif popup_type == :study_session_help
         @active_focus = :study_focus_mode
         @last_focus = :study_focus_mode
+      elsif is_context_menu
+        @active_focus = context_menu_source || :tree
+        @last_focus = @active_focus
+      elsif popup_type == :help
+        if defined?(@focus_before_help) && @focus_before_help == :menu
+          @active_focus = :menu
+          @last_focus = @menu_origin_focus || :tree
+          @menu_dropdown_open = true if defined?(@menu_dropdown_open)
+          @menu_submenu_pinned = true
+        else
+          start_target =
+            if defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor
+              @cockpit_panel_anchor
+            elsif defined?(@focus_before_help) && @focus_before_help &&
+                  @focus_before_help != :menu
+              @focus_before_help
+            elsif defined?(@menu_origin_focus) && @menu_origin_focus &&
+                  @menu_origin_focus != :menu
+              @menu_origin_focus
+            else
+              :tree
+            end
+
+          start_target = :tree if %i[menu popup command_mode].include?(start_target)
+
+          @menu_dropdown_open = false if defined?(@menu_dropdown_open)
+          @active_submenu_idx = 0 if defined?(@active_submenu_idx)
+          @active_focus = start_target
+          @last_focus = start_target
+        end
+
+        @focus_before_help = nil if defined?(@focus_before_help)
+
       elsif is_menu_popup
         @active_focus = :menu
         @last_focus = @menu_origin_focus || :tree
@@ -510,12 +659,12 @@ module PopupInputHandler
       @popup.close
       @show_help = false if defined?(@show_help)
 
-      # 🟢 Bepaal het absolute startpaneel van vóór het menu-bezoek
+      # Bepaal het absolute startpaneel van vóór het menu-bezoek
       start_target = defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor ? @cockpit_panel_anchor : nil
       start_target ||= defined?(@menu_origin_focus) && @menu_origin_focus && @menu_origin_focus != :menu ? @menu_origin_focus : :tree
       start_target = :tree if %i[menu popup command_mode].include?(start_target)
 
-      # 🟢 HARD-OVERRIDE BRANDMUUR: We zetten de dropdown DIRECT uit en
+      # HARD-OVERRIDE BRANDMUUR: We zetten de dropdown DIRECT uit en
       # overschrijven alle menu-registers met de startpositie.
       # Dit blokkeert elke poging van handle_menu_input om de focus te kapen!
       @menu_dropdown_open = false if defined?(@menu_dropdown_open)
@@ -623,45 +772,13 @@ module PopupInputHandler
   end
 
   def help_scroll_state(popup)
-    terminal_size = RatatuiRuby.terminal_size
-    terminal_width = terminal_size&.width || 80
-    terminal_height = terminal_size&.height || 24
-
-    footer_key =
-      popup[:footer_key] ||
-      (popup[:type] == :confirm ? :alert_cancel_ok : :alert_ok)
-
-    footer = AppConfig.settings.language_string(footer_key)
-
-    # Gebruik exact dezelfde splitsing als draw_text_popup.
-    # Do not use rstrip: trailing blank lines count too.
-    message_rows = popup[:message].to_s.split("\n")
-    message_rows = [''] if message_rows.empty?
-    footer_rows = [footer]
-
-    area = RatatuiRuby::Layout::Rect.new(
-      0,
-      0,
-      terminal_width,
-      terminal_height
-    )
-
-    frame = Struct.new(:area).new(area)
-
-    layout = PopupView.calculate_help_scroll_layout(
-      frame,
-      popup,
-      message_rows,
-      footer_rows
-    )
-
     scrollable_height = [
-      layout[:scrollable_height].to_i,
+      popup[:scrollable_height].to_i,
       1
     ].max
 
     max_scroll = [
-      layout[:max_scroll].to_i,
+      popup[:max_scroll].to_i,
       0
     ].max
 
@@ -706,6 +823,25 @@ module PopupInputHandler
     true
   end
 
+  def handle_mouse_help_scroll(popup, direction)
+    return false unless %i[help study_session_help].include?(popup[:type])
+
+    state = help_scroll_state(popup)
+    delta = direction == :up ? -1 : 1
+
+    popup[:scroll_y] = [
+      state[:current_scroll] + delta,
+      0
+    ].max
+
+    popup[:scroll_y] = [
+      popup[:scroll_y],
+      state[:max_scroll]
+    ].min
+
+    true
+  end
+
   def help_page_up_key?(key_raw, key_down, mods)
     (key_down == 'u' && mods[:ctrl]) ||
       %w[page_up pageup].include?(key_down) ||
@@ -715,8 +851,8 @@ module PopupInputHandler
   def help_page_down_key?(key_raw, key_down, mods)
     (key_down == 'd' && mods[:ctrl]) ||
       %w[page_down pagedown].include?(key_down) ||
-      %w[space].include?(key_down) || # 🎯 Spatiebalk-string herkenning
-      key_raw == ' ' || key_raw == :space || # 🎯 Rauwe spatie-karakters en symbolen
+      %w[space].include?(key_down) || # Spatiebalk-string herkenning
+      key_raw == ' ' || key_raw == :space || # Rauwe spatie-karakters en symbolen
       key_raw == "\x04"
   end
 
@@ -748,7 +884,7 @@ module PopupInputHandler
     result = handle_form_primary_key(key, key_down, mods, popup, fields, field_keys, current_key)
     return result unless result == :continue
 
-    # 🎯 FIX PART 1: Als het een pure letter/karakter is (lengte 1, zoals J of K),
+    # FIX PART 1: Als het een pure letter/karakter is (lengte 1, zoals J of K),
     # is het GEEN systeem- of navigatietoets, maar pure tekst.
     # We onderscheppen hem hier direct om Emacs-gijzeling te voorkomen.
     if key_str.length == 1 && !mods[:ctrl] && !mods[:alt] && current_field
@@ -893,7 +1029,7 @@ module PopupInputHandler
     base_before = @focus_before_help || :tree
 
     @active_focus = if base_before == :menu || @active_focus == :menu
-                      # 🟢 MENU ROUTE DETECTIE: Grijp de diepere herkomst van het actieve paneel
+                      # MENU ROUTE DETECTIE: Grijp de diepere herkomst van het actieve paneel
                       menu_origin || (defined?(@last_focus) && @last_focus != :popup ? @last_focus : :tree)
                     else
                       # 💤 Standaard route fallback
@@ -909,5 +1045,62 @@ module PopupInputHandler
     end
 
     @last_focus = @active_focus
+  end
+
+  def configure_context_menu_submenu(popup, action)
+    if popup[:context_menu_source] == :table
+      settings = AppConfig.settings
+
+      case action
+      when :sort_submenu
+        popup[:submenu_items] = [
+          settings.language_string(:table_header_field1),
+          settings.language_string(:table_header_field2),
+          settings.language_string(:table_header_field3),
+          settings.language_string(:table_header_field4)
+        ]
+        popup[:submenu_actions] = %w[1 2 3 4]
+
+      when :study_submenu
+        popup[:submenu_items] = [
+          settings.language_string(:study_drill_title),
+          settings.language_string(:study_quiz_title),
+          settings.language_string(:study_multiple_choice_title),
+          settings.language_string(:study_play_memory_title),
+          settings.language_string(:study_play_two_of_a_kind_title)
+        ]
+        popup[:submenu_actions] = %w[1 2 3 4 5]
+      end
+    elsif action == :study_submenu
+      popup[:submenu_items] = popup[:submenu_options] || []
+      popup[:submenu_actions] = popup[:submenu_actions] || []
+    else
+      return false
+    end
+
+    popup[:submenu_selected_index] = 0
+    popup[:submenu_hovered] = false
+    true
+  end
+
+  def move_context_menu_selection(direction)
+    popup = @popup.active_popup
+    items = popup[:items] || []
+    return if items.empty?
+
+    actions = popup[:actions] || []
+    disabled_actions = popup[:disabled_actions] || []
+
+    current = popup[:selected_index].to_i
+
+    items.length.times do
+      current = (current + direction) % items.length
+
+      next if items[current] == :separator
+      next if disabled_actions.include?(actions[current])
+
+      popup[:selected_index] = current
+      return
+    end
   end
 end

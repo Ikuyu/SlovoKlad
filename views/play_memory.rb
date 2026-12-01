@@ -30,7 +30,7 @@ class RatatuiRubyApp
     return if render_memory_completion_state(tui, frame, region, settings)
 
     # --------------------------------------------------
-    # 🎯 1. BOVENZIJDE: Header bar initialisatie
+    # 1. BOVENZIJDE: Header bar initialisatie
     # We reserveren exact 1 regel bovenin voor de gecentreerde inhoud.
     # --------------------------------------------------
     # Header: bij de start gecentreerd, daarna gesplitst.
@@ -161,10 +161,8 @@ class RatatuiRubyApp
     # Move the card start point (base_data_y) directly below the new divider (+2 offset from region.y).
     base_data_y = region.y + 2
     hard_boundary_y = @test_show_context ? (region.y + region.height - 2) : (region.y + region.height)
-
     start_x = region.x + 1
     start_y = base_data_y
-
     @memory_scroll_offset = [@memory_scroll_offset.to_i, 0].max
 
     # --------------------------------------------------
@@ -190,6 +188,13 @@ class RatatuiRubyApp
       hard_boundary_y - base_data_y,
       0
     ].max
+
+    @memory_mouse_region = {
+      x: region.x,
+      y: base_data_y,
+      width: region.width,
+      height: visible_window_height
+    }
 
     visible_rows = [
       ((visible_window_height + spacing_y).to_f / max_row_height).floor,
@@ -418,18 +423,16 @@ class RatatuiRubyApp
 
     # Grootte van de thumb op basis van de verhouding
     # tussen het totale aantal rijen en het zichtbare aantal rijen.
+    card_line_height = 3
+
     thumb_height = (
-      track_height.to_f * visible_rows / total_rows
+      track_height.to_f * (visible_rows * card_line_height) /
+      (total_rows * card_line_height)
     ).round
 
     thumb_height = [[thumb_height, 1].max, track_height].min
 
-    max_offset =
-      if total_rows > 0 && visible_rows > 0
-        (total_rows - 1).div(visible_rows) * visible_rows
-      else
-        0
-      end
+    max_offset = [total_rows - visible_rows, 0].max
     max_thumb_top = track_height - thumb_height
 
     current_offset = [
@@ -437,12 +440,8 @@ class RatatuiRubyApp
       max_offset
     ].min
 
-    # Calculate the thumb position.
-    # Bij de laatste scrollpositie eindigt hij exact onderaan.
     thumb_top = if max_offset.zero?
                   0
-                elsif current_offset == max_offset
-                  max_thumb_top
                 else
                   (
                     max_thumb_top.to_f * current_offset / max_offset

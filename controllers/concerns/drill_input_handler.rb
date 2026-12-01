@@ -15,8 +15,10 @@ module DrillInputHandler
       return true # Slik de toets onvoorwaardelijk in om doorlekken te stoppen!
     end
 
-    # 🚨 DEZE BEVEILIGING STAAT NU VEILIG HIERONDER:
+    # DEZE BEVEILIGING STAAT NU VEILIG HIERONDER:
     return false if @cards_to_test.nil? || @cards_to_test.empty?
+
+    @drill_mouse_scroll_active = false
 
     @test_current_idx ||= 0
     @test_show_meaning = false if @test_show_meaning.nil?
@@ -54,7 +56,7 @@ module DrillInputHandler
 
         if active_deck
           db_cards_list = active_deck.cards || []
-          # 🎯 IDENTITY MATCH FIX: We zoeken via de unieke equal? identiteit!
+          # IDENTITY MATCH FIX: We zoeken via de unieke equal? identiteit!
           db_card_row_idx = db_cards_list.index { |card| card.equal?(current_test_card) }
 
           if db_card_row_idx
@@ -81,7 +83,7 @@ module DrillInputHandler
         test_finished if respond_to?(:test_finished)
         @test_finished_waiting = true
       else
-        SoundManager.play(:exclude)  # 🎯 Alleen exclude als er nog kaarten overblijven!
+        SoundManager.play(:exclude)  # Alleen exclude als er nog kaarten overblijven!
         # Prepare the cursor and timer for the next card.
         prepare_drill_after_card_removal
       end
@@ -104,7 +106,7 @@ module DrillInputHandler
       else
         # Continue to the next row.
         @test_show_meaning = false
-        # 🎯 TIMED DRILL RESET: If the automatic timer is running, reset it now to a fresh x-second interval.
+        # TIMED DRILL RESET: If the automatic timer is running, reset it now to a fresh x-second interval.
         reset_drill_card_state
         move_drill_cursor(1, total_cards)
       end
@@ -141,7 +143,7 @@ module DrillInputHandler
         calculated_max_offset = [total_cards - visible_rows, 0].max
         is_bottom = raw_key_str == 'G' || normalized_modifiers.include?('shift')
 
-        # 🎯 COMPACTE STRUCTUUR: Inline toewijzing op basis van de hoofdletter-check
+        # COMPACTE STRUCTUUR: Inline toewijzing op basis van de hoofdletter-check
         @test_current_idx    = is_bottom ? total_cards - 1 : 0
         @test_drill_scroll_y = is_bottom ? calculated_max_offset : 0
 
@@ -193,7 +195,7 @@ module DrillInputHandler
         screen_row = [[screen_row, 0].max, visible_rows - 1].min
 
         if is_page_down
-          # 🎯 SMART BOUNDARY DOWN: Als de laatste regel al in beeld is,
+          # SMART BOUNDARY DOWN: Als de laatste regel al in beeld is,
           # spring dan direct naar de allerlaatste kaart zonder de scroll te muteren!
           if old_offset >= max_offset
             @test_current_idx = total_cards - 1
@@ -211,7 +213,7 @@ module DrillInputHandler
             end
           end
         else
-          # 🎯 SMART BOUNDARY UP: Als de eerste regel (index 0) al in beeld is,
+          # SMART BOUNDARY UP: Als de eerste regel (index 0) al in beeld is,
           # spring dan direct naar de allereerste kaart zonder te scrollen!
           if old_offset <= 0
             @test_current_idx = 0
@@ -258,7 +260,7 @@ module DrillInputHandler
           current_test_card = @cards_to_test[@test_current_idx]
 
           if current_test_card
-            # 🎯 IDENTITY MATCH REVOLUTIE:
+            # IDENTITY MATCH REVOLUTIE:
             # We zoeken niet meer naar gelijke tekst, maar naar exact HETZELFDE object
             # in het computergeheugen (.equal? of object_id). Dit lost duplicaat-fouten direct op!
             db_card_row_idx = db_cards_list.index { |card| card.equal?(current_test_card) }
@@ -313,7 +315,7 @@ module DrillInputHandler
       return true
 
       # =========================================================================
-      # 🎯 TOETS: t (LIVE DRILL-TIMER IN- / UITSCHAKELEN TIJDENS HET OEFENEN!)
+      # TOETS: t (LIVE DRILL-TIMER IN- / UITSCHAKELEN TIJDENS HET OEFENEN!)
       # =========================================================================
     when 't'
       return true if defined?(@test_timer_paused) && @test_timer_paused == true
@@ -351,7 +353,7 @@ module DrillInputHandler
       return true
 
     # =========================================================================
-    # 🎯 TOETS: s (UNIVERSELE DRILL-TIMER SNELHEIDS-SCHAKELAAR: 5" ➔ 4" ➔ 6" ➔ 5")
+    # TOETS: s (UNIVERSELE DRILL-TIMER SNELHEIDS-SCHAKELAAR: 5" ➔ 4" ➔ 6" ➔ 5")
     # =========================================================================
     when 's'
       return true if defined?(@test_timer_paused) && @test_timer_paused == true
@@ -396,7 +398,7 @@ module DrillInputHandler
   def reset_drill_card_state
     @test_show_meaning = false
 
-    # 🎯 FIX: Keep the scroll state following the cursor during Space/Enter updates.
+    # FIX: Keep the scroll state following the cursor during Space/Enter updates.
     visible_rows, = drill_page_metrics
     total_cards = @cards_to_test.length
     keep_drill_scroll_synchronized(visible_rows, total_cards)

@@ -36,11 +36,11 @@ class RatatuiRubyApp
     )
 
     # =========================================================================
-    # 🎯 STAP C: STRENG OPGEFORMATTEERDE EN TEXT-BEWUSTE ACCENT MATRIX
+    # STAP C: STRENG OPGEFORMATTEERDE EN TEXT-BEWUSTE ACCENT MATRIX
     # Split the brackets and colons from the main word.
     # =========================================================================
     accent_style = if popup_is_displayed
-                     # 🚨 POPUP OPEN: Dim the highlighted sections as well.
+                     # POPUP OPEN: Dim the highlighted sections as well.
                      tui.style(fg: settings.theme_item(:foreground),
                                bg: settings.theme_item(:background), modifiers: [:dim])
                    elsif !menu_has_focus

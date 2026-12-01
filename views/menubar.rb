@@ -41,7 +41,7 @@ class MenuBarView
       popup_is_displayed = (state[:active_focus].to_s == 'popup') ||
                            (app.instance_variable_get(:@popup)&.respond_to?(:active?) && app.instance_variable_get(:@popup).active?)
 
-      # 🎯 COCKPIT PARITEIT: Controleer of de geopende popup daadwerkelijk uit het menu is ontstaan
+      # COCKPIT PARITEIT: Controleer of de geopende popup daadwerkelijk uit het menu is ontstaan
       popup_from_menu =
         popup_is_displayed &&
         app.instance_variable_get(:@menu_dropdown_open) == true
@@ -195,7 +195,7 @@ class MenuBarView
       # Context van het submenu (de parent kolomkop); niet gehighlight
       spans << tui.span("#{menu_key} ›", submenu_parent_style(tui))
 
-      # 🎯 VERSCHUIVING 2: HET GEDEELTE NÁ HET '>' TEKEN
+      # VERSCHUIVING 2: HET GEDEELTE NÁ HET '>' TEKEN
       # When wide padding is enabled, add one extra space here so
       # de brede sub-highlights niet tegen het '›' teken aan plakken!
       spans << tui.span(' ', tui.style) if HIGHLIGHT_PADDING
@@ -224,15 +224,15 @@ class MenuBarView
     def main_menu_style(tui, menu_has_focus, popup_is_displayed, popup_from_menu, selected)
       settings = AppConfig.settings
       if menu_has_focus && selected
-        # 🟢 MENU ACTIEF EN GESELECTEERD -> Fel verlichte cursorbalk!
+        # MENU ACTIEF EN GESELECTEERD
         tui.style(
-          fg: settings.theme_item(:search_results_background),
+          fg: settings.theme_item(:foreground),
           bg: settings.theme_item(:selection_background)
         )
       elsif popup_from_menu && selected
         # 🟡 POPUP GEOPEND VANUIT HET MENU -> Toon de gedimde inactieve cursorbalk!
         tui.style(
-          fg: settings.theme_item(:search_results_background),
+          fg: settings.theme_item(:foreground),
           bg: settings.theme_item(:selection_background),
           modifiers: %i[dim]
         )
@@ -240,7 +240,7 @@ class MenuBarView
         # Menu is actief maar niet geselecteerd -> Helder wit
         tui.style(fg: settings.theme_item(:foreground))
       else
-        # 🚨 RUSTSTAND (Focus in Tree/Table) OF POPUP VANUIT HOOFDSCHERM (?, /, \)
+        # RUSTSTAND (Focus in Tree/Table) OF POPUP VANUIT HOOFDSCHERM (?, /, \)
         # Keep it dimmed in monochrome; do not show highlighted bars.
         tui.style(
           fg: settings.theme_item(:foreground),
@@ -256,15 +256,15 @@ class MenuBarView
       settings = AppConfig.settings
 
       if menu_has_focus && selected
-        # 🟢 DROPDOWN ACTIEF EN GEFOCUST -> Fel verlichte actieve cursorbalk
+        # DROPDOWN ACTIEF EN GEFOCUST
         tui.style(
-          fg: settings.theme_item(:search_results_background),
+          fg: settings.theme_item(:foreground),
           bg: settings.theme_item(:selection_background)
         )
       elsif popup_from_menu && selected
-        # 🟡 POPUP GEOPEND VANUIT DROPDOWN -> Toon de gedimde inactieve cursorbalk!
+        # POPUP GEOPEND VANUIT DROPDOWN
         tui.style(
-          fg: settings.theme_item(:search_results_background),
+          fg: settings.theme_item(:foreground),
           bg: settings.theme_item(:selection_background),
           modifiers: [:dim]
         )

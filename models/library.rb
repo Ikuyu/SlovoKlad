@@ -151,7 +151,7 @@ class Library
             card.study = card_hash.key?('study') ? card_hash['study'] : true
 
             # =========================================================================
-            # 🎯 SPACED REPETITION TYPE-BRANDMUUR (NIEUW):
+            # SPACED REPETITION TYPE-BRANDMUUR (NIEUW):
             # 👉 Eis 1: Zet de interval-fallback standaard netjes op 1 (Integer) in plaats van true!
             # 👉 Eis 2: Vertaal de platte JSON-string van next_review_at terug naar een echt Ruby Time-object!
             # =========================================================================
@@ -247,7 +247,7 @@ class Library
           anki_decks = JSON.parse(decks_json.to_s)
           anki_models = JSON.parse(models_json.to_s)
 
-          # 🎯 STAP 1: SCHONE TEMPLATE FIELD-MAPPING ENGINE
+          # STAP 1: SCHONE TEMPLATE FIELD-MAPPING ENGINE
           model_field_indices = {}
 
           anki_models.each do |model_id, model|
@@ -258,7 +258,7 @@ class Library
             qfmt = template['qfmt'].to_s
             afmt = template['afmt'].to_s
 
-            # 🟢 GECORRIGEERD: Loepzuivere en geldige Ruby-regex voor de {{veldnaam}} extractie!
+            # GECORRIGEERD: Loepzuivere en geldige Ruby-regex voor de {{veldnaam}} extractie!
             q_fields = qfmt.scan(%r{\{\{([^#/\}]+)\}\}}).flatten.map(&:strip)
             a_fields = afmt.scan(%r{\{\{([^#/\}]+)\}\}}).flatten.map(&:strip)
 
@@ -295,7 +295,7 @@ class Library
             }
           end
 
-          # 🎯 STAP 2: GESYNCHRONISEERDE 4-KOLOMS SQL INGESTIE
+          # STAP 2: GESYNCHRONISEERDE 4-KOLOMS SQL INGESTIE
           query = <<~SQL
             SELECT cards.did, notes.mid, notes.flds, notes.tags
             FROM cards
@@ -329,7 +329,7 @@ class Library
 
             next if term_clean.empty? || meaning_clean.empty?
 
-            # 🎯 DE AUTOMATISCHE 50-KAARTEN BREEKHAMER MET SCHONE STRAKKE NAAMGEVING:
+            # DE AUTOMATISCHE 50-KAARTEN BREEKHAMER MET SCHONE STRAKKE NAAMGEVING:
             deck_card_counter += 1
 
             # Bereken de actuele chunk index (1-50 = Deel 1, 51-100 = Deel 2, enz.)
@@ -436,7 +436,7 @@ class Library
     total_cards_processed = 0
 
     begin
-      # 🎯 GEFIXT: Loopt nu viltstrak over de subjects van DEZE library instantie!
+      # GEFIXT: Loopt nu viltstrak over de subjects van DEZE library instantie!
       @subjects.each do |subject|
         # \p{Alnum} matcht alle letters (ook Arabisch/Hebreeuws) en cijfers.
         sub_clean = subject.name.to_s.downcase.gsub(/[^\p{Alnum}\-_]/, '_').gsub(/_+/, '_')
@@ -577,7 +577,7 @@ class Deck
               ->(cards) { cards } # Fallback: return array unchanged
             end
 
-    # 🎯 INTELLIGENT ROTATION FILTER:
+    # INTELLIGENT ROTATION FILTER:
     # 1. Filter out already learned cards (study == false)
     active_pool = @cards.select { |card| card.study }
 
@@ -605,7 +605,7 @@ class Deck
       return false if is_memorized
     end
 
-    # 🟢 Als we hier belanden, staat elke kaart nog op true; er is NIETS veranderd!
+    # Als we hier belanden, staat elke kaart nog op true; er is NIETS veranderd!
     true
   end
 
@@ -671,7 +671,7 @@ class Deck
       clean_line = raw_line.strip
       next if clean_line.empty?
 
-      # 🎯 1. ANKI TSV DETECTOR & SPLITTER:
+      # 1. ANKI TSV DETECTOR & SPLITTER:
       # Anki natively exports to TSV (tab-separated text) files.
       # We check for tab formatting first to perfectly isolate rows.
       row = clean_line.split("\t").map(&:strip)
@@ -681,7 +681,7 @@ class Deck
 
       next if row.all?(&:empty?)
 
-      # 🎯 2. ANKI HTML & QUOTE STRIPPING:
+      # 2. ANKI HTML & QUOTE STRIPPING:
       # Filter out nested formatting, <div> structures, or wrapped double quotes
       row = row.map do |field|
         field.to_s
@@ -709,7 +709,7 @@ class Deck
         meaning = row[2]
       else
         if row.length > 3
-          # 🎯 ANKI MULTI-FIELD TAK: If an Anki file includes tags or optional columns,
+          # ANKI MULTI-FIELD TAK: If an Anki file includes tags or optional columns,
           # we strictly capture Field 1 as the Term and Field 2 as the Meaning.
           term    = row[0]
           meaning = row[1]
@@ -719,7 +719,7 @@ class Deck
         end
       end
 
-      # 🎯 SINGLE-POINT ENTRY AND INCREMENTOR:
+      # SINGLE-POINT ENTRY AND INCREMENTOR:
       if valid_card
         @cards << Card.new(term, context_value, meaning)
         imported_count += 1

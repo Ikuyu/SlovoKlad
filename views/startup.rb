@@ -144,13 +144,13 @@ module StartupView
                      modifiers: %i[dim] }
 
     # Safe status fallback when the .flf file is not yet present on disk.
-    # 🎯 FALLBACK 1: If the .flf file is missing from disk.
+    # FALLBACK 1: If the .flf file is missing from disk.
     if font_data.nil?
       fallback_lines = [
         "#{app_title}",
-        '', # 🟢 Lege regel voor ademruimte
+        '', # Lege regel voor ademruimte
         "[Font missing at: #{File.basename(font_path)}]",
-        '', # 🟢 Lege regel voor ademruimte
+        '', # Lege regel voor ademruimte
         '— Press any key to continue —'
       ]
 

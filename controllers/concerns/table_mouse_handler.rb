@@ -1,0 +1,533 @@
+module TableMouseHandler
+  def handle_mouse_table_click(x, y, modifiers = [])
+    return false if @active_focus == :study_focus_mode
+
+    close_tree_context_menu_for_panel_click
+
+    return false if %i[subject source].include?(@selected_tree_type)
+
+    header = @table_header_mouse_region
+
+    if header &&
+       x >= header[:x] &&
+       x < header[:x] + header[:width] &&
+       y >= header[:y] &&
+       y < header[:y] + header[:height]
+
+      # Als Table nog niet actief was: alleen focus activeren.
+      unless @active_focus == :table
+        @selected_tree_paths = []
+        reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection)
+        close_command_mode_for_mouse(:table)
+        @active_focus = :table
+        @last_focus = :table
+        return true
+      end
+
+      widths = @table_column_widths
+      return true unless widths
+
+      relative_x = x - header[:x]
+
+      study_width = widths[:checkbox] + (@show_table_dividers == true ? 2 : 3)
+      term_width = widths[:term] + 3
+      context_width = widths[:context] + 3
+
+      sort_key =
+        if relative_x < study_width
+          '1'
+        elsif relative_x < study_width + term_width
+          '2'
+        elsif relative_x < study_width + term_width + context_width
+          '3'
+        else
+          '4'
+        end
+
+      handle_table_sorting(sort_key)
+      return true
+    end
+
+    panel_region = @table_panel_mouse_region
+
+    if panel_region &&
+       x >= panel_region[:x] &&
+       x < panel_region[:x] + panel_region[:width] &&
+       y >= panel_region[:y] &&
+       y < panel_region[:y] + panel_region[:height]
+
+      rows_region = @table_rows_mouse_region
+
+      inside_rows =
+        rows_region &&
+        x >= rows_region[:x] &&
+        x < rows_region[:x] + rows_region[:width] &&
+        y >= rows_region[:y] &&
+        y < rows_region[:y] + rows_region[:height]
+
+      unless inside_rows
+        @selected_tree_paths = []
+        reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection)
+        close_command_mode_for_mouse(:table)
+        @active_focus = :table
+        @last_focus = :table
+        return true
+      end
+    end
+
+    mods = Array(modifiers).map { |modifier| modifier.to_s.downcase }
+    has_ctrl = mods.include?('ctrl') || mods.include?('control')
+    has_shift = mods.include?('shift')
+    @table_single_drag_pending = false if has_ctrl || has_shift
+
+    region = @table_rows_mouse_region
+    return false unless region
+    return false unless @table_state
+
+    return false unless x >= region[:x] &&
+                        x < region[:x] + region[:width] &&
+                        y >= region[:y] &&
+                        y < region[:y] + region[:height]
+
+    viewport_start = (@table_viewport_offset || 0).to_i
+    index = y - region[:y] + viewport_start
+
+    cards = active_cards_for_table
+
+    unless cards && index >= 0 && index < cards.length
+      @selected_tree_paths = []
+      reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection)
+      close_command_mode_for_mouse(:table)
+      @active_focus = :table
+      @last_focus = :table
+
+      return true
+    end
+
+    @selected_table_rows ||= []
+
+    if has_shift
+      @table_drag_selecting = false
+      @table_drag_anchor = nil
+      @table_drag_last_index = nil
+      unless @table_shift_selection_active && !@selection_anchor.nil?
+        @selection_anchor = @table_state.selected || index
+        @table_shift_selection_active = true
+      end
+
+      update_table_range_selection(@selection_anchor, index)
+    elsif has_ctrl
+      @table_drag_selecting = false
+      @table_drag_anchor = nil
+      @table_drag_last_index = nil
+      @table_shift_selection_active = false
+      toggle_mark(index)
+      @selection_anchor = index
+    else
+      selected_rows = @selected_table_rows || []
+
+      if selected_rows.include?(index)
+        # Klik op bestaande selectie: selectie behouden,
+        # verplaatsmodus voorbereiden.
+        @table_drag_selecting = false
+        @table_drag_anchor = nil
+        @table_drag_last_index = nil
+        @table_move_dragging = true
+        @table_move_drag_start_index = index
+      else
+        # Klik op niet-geselecteerde kaart: nieuwe selectie.
+        clear_table_range_selection
+        @selection_anchor = index
+        @table_shift_selection_active = false
+        @table_drag_selecting = true
+        @table_drag_anchor = index
+        @table_drag_last_index = index
+        @table_move_dragging = false
+        @table_move_drag_start_index = nil
+        @table_single_drag_pending = true
+      end
+    end
+
+    @table_state.select(index)
+
+    @selected_tree_paths = []
+    reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection)
+    close_command_mode_for_mouse(:table)
+    @active_focus = :table
+    @last_focus = :table
+
+    now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    previous_click = @table_last_click
+
+    is_double_click =
+      !has_ctrl && !has_shift &&
+      previous_click &&
+      previous_click[:index] == index &&
+      (now - previous_click[:time]) <= 0.35
+
+    if is_double_click
+      @table_last_click = nil
+      handle_table_mutation('enter', [], :table, index)
+    else
+      @table_last_click = {
+        index: index,
+        time: now
+      }
+    end
+
+    true
+  end
+
+  def handle_mouse_table_drag(x, y)
+    return false unless @table_drag_selecting
+    return false unless @table_state
+
+    @table_drag_x = x
+    @table_drag_y = y
+
+    region = @table_rows_mouse_region
+    return false unless region
+
+    top_y = region[:y]
+    bottom_y = region[:y] + region[:height] - 1
+    y = [[y, top_y].max, bottom_y].min
+
+    cards = active_cards_for_table
+    return false if cards.nil? || cards.empty?
+
+    viewport_start = current_table_viewport_offset(
+      @search_matches && @search_matches.any?
+    ).to_i
+
+    index = y - region[:y] + viewport_start
+    index = [[index, 0].max, cards.length - 1].min
+
+    return false if index == @table_drag_last_index
+
+    @table_single_drag_pending = false if index != @table_drag_anchor
+
+    update_table_range_selection(@selection_anchor, index)
+    @table_state.select(index)
+    @current_card_idx = index
+    @table_drag_last_index = index
+
+    true
+  end
+
+  def handle_mouse_table_move_drag(x, y)
+    return false unless @table_move_dragging
+
+    @table_move_drag_x = x
+    @table_move_drag_y = y
+
+    @mouse_x = x
+    @mouse_y = y
+    @mouse_hover_active = true
+
+    true
+  end
+
+  def check_table_mouse_drag_autoscroll
+    return unless @table_drag_selecting
+    return unless @table_state
+
+    region = @table_rows_mouse_region
+    return unless region
+
+    x = @table_drag_x
+    y = @table_drag_y
+    return if x.nil? || y.nil?
+
+    direction =
+      if y <= region[:y]
+        :up
+      elsif y >= region[:y] + region[:height] - 1
+        :down
+      end
+
+    return unless direction
+
+    now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    return if @table_drag_autoscroll_at &&
+              now - @table_drag_autoscroll_at < 0.1
+
+    scroll_x = [[x, region[:x]].max,
+                region[:x] + region[:width] - 1].min
+
+    scroll_y =
+      if direction == :up
+        region[:y]
+      else
+        region[:y] + region[:height] - 1
+      end
+
+    return unless handle_mouse_table_scroll(
+      scroll_x, scroll_y, direction
+    )
+
+    @table_drag_autoscroll_at = now
+    handle_mouse_table_drag(x, y)
+  end
+
+  def handle_mouse_table_scroll(x, y, direction)
+    return false if @active_focus == :study_focus_mode
+
+    region = @table_rows_mouse_region
+    return false unless region
+    return false unless @table_state
+
+    # Alleen scrollen binnen het gegevensgedeelte van de Table.
+    return false unless x >= region[:x] &&
+                        x < region[:x] + region[:width] &&
+                        y >= region[:y] &&
+                        y < region[:y] + region[:height]
+
+    cards = active_cards_for_table
+    return false if cards.nil? || cards.empty?
+
+    has_search = @search_matches && @search_matches.any?
+    total_rows = cards.length
+    visible_height = [(@table_visible_height || 1).to_i, 1].max
+    max_offset = [total_rows - visible_height, 0].max
+
+    current = current_table_viewport_offset(has_search)
+    new_offset = if direction == :up
+                   [current - 1, 0].max
+                 else
+                   [current + 1, max_offset].min
+                 end
+
+    set_table_viewport_offset(new_offset)
+
+    @table_mouse_scroll_active = true
+
+    # Houd de juiste viewportvariabele bij.
+    if has_search
+      @search_page_viewport_start = new_offset
+    else
+      @normal_page_viewport_start = new_offset
+    end
+
+    true
+  end
+
+  def handle_mouse_hover(x, y)
+    return false if @popup&.active?
+
+    @mouse_x = x
+    @mouse_y = y
+
+    if AppConfig.settings.mouse_focus_on_hover &&
+       mouse_inside_region?(@bottom_mouse_region, x, y) &&
+       @active_focus != :command_mode
+
+      @active_focus = :command_mode
+      @last_focus = :command_mode
+      @command_mode_visible = true
+      return true
+    end
+
+    return false if %i[menu startup_screen].include?(@active_focus)
+
+    inside_table = mouse_inside_region?(@table_panel_mouse_region, x, y)
+    inside_tree = mouse_inside_region?(@tree_mouse_region, x, y)
+    @mouse_hover_active = inside_table || inside_tree
+
+    return false unless AppConfig.settings.mouse_focus_on_hover
+
+    if inside_table
+      close_command_mode_for_mouse(:table)
+
+      if @active_focus == :tree
+        @selected_tree_paths = []
+        reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection)
+      end
+
+      return false if %i[subject source].include?(@selected_tree_type)
+
+      cards = active_cards_for_table
+
+      if cards && !cards.empty? && @table_state
+        selected = @table_state.selected
+
+        if selected.nil?
+          @table_state.select(0)
+        elsif selected.to_i < 0
+          @table_state.select(0)
+        elsif selected.to_i >= cards.length
+          @table_state.select(cards.length - 1)
+        end
+      end
+
+      close_command_mode_for_mouse(:table)
+
+      @active_focus = :table
+      @last_focus = :table
+      return true
+    elsif inside_tree
+      @sort_indicator_visible = false if @active_focus == :table
+      close_command_mode_for_mouse(:tree)
+
+      if @active_focus == :table
+        @selected_table_rows = []
+        @selection_anchor = nil
+        @table_shift_selection_active = false
+      end
+
+      @active_focus = :tree
+      @last_focus = :tree
+      return true
+    end
+
+    false
+  end
+
+  def move_selected_table_cards_to_deck(target_path)
+    return 0 unless target_path.is_a?(Array) && target_path.length == 3
+
+    selected_rows = Array(@selected_table_rows).uniq.sort
+    return 0 if selected_rows.empty?
+
+    source_cards = active_cards_for_table
+    return 0 unless source_cards && !source_cards.empty?
+
+    source_path = @tree&.selected_path
+    return 0 unless source_path.is_a?(Array) && source_path.length == 3
+
+    nodes = @tree&.visible_nodes || []
+
+    source_node = nodes.find { |node| node[:path] == source_path }
+    target_node = nodes.find { |node| node[:path] == target_path }
+
+    return 0 unless source_node && source_node[:type] == :deck
+    return 0 unless target_node && target_node[:type] == :deck
+
+    source_deck = source_node[:object]
+    target_deck = target_node[:object]
+
+    return 0 unless source_deck && target_deck
+    return 0 if source_deck.equal?(target_deck)
+
+    selected_cards = selected_rows.filter_map do |row|
+      source_cards[row] if row >= 0 && row < source_cards.length
+    end
+
+    return 0 if selected_cards.empty?
+
+    # Eén snapshot voor de volledige verplaatsing.
+    allow_snapshot!
+    save_history_snapshot(
+      target: { type: :tree, path: source_path.map(&:to_s) }
+    )
+
+    # Verwijder in omgekeerde indexvolgorde om indexverschuiving te voorkomen.
+    selected_rows.reverse_each do |row|
+      source_deck.cards.delete_at(row) if row >= 0 && row < source_deck.cards.length
+    end
+
+    # Voeg de kaarten in hun oorspronkelijke selectievolgorde toe.
+    target_deck.cards ||= []
+    target_deck.cards.concat(selected_cards)
+
+    @library_dirty = true
+
+    # Cache van actieve Table-kaarten invalidiseren.
+    @active_cards_cache_node = nil
+    @active_cards_cache_cards = nil
+
+    # Selectie opruimen na verplaatsing.
+    @selected_table_rows = []
+    @selection_anchor = nil
+    @table_shift_selection_active = false
+    @table_state.select(0) if @table_state
+
+    selected_cards.length
+  end
+
+  def mouse_inside_region?(region, x, y)
+    return false unless region
+
+    x >= region[:x] &&
+      x < region[:x] + region[:width] &&
+      y >= region[:y] &&
+      y < region[:y] + region[:height]
+  end
+
+  def handle_mouse_table_context_menu(x, y)
+    return true if @popup&.active? && @popup.active_popup[:type] == :context_menu
+
+    region = @table_panel_mouse_region
+    return false unless region
+    return false unless @table_rows_mouse_region
+    return false unless mouse_inside_region?(@table_panel_mouse_region, x, y)
+
+    rows_region = @table_rows_mouse_region
+    inside_rows =
+      x >= rows_region[:x] &&
+      x < rows_region[:x] + rows_region[:width] &&
+      y >= rows_region[:y] &&
+      y < rows_region[:y] + rows_region[:height]
+
+    if inside_rows
+      viewport_start = (@table_viewport_offset || 0).to_i
+      index = y - rows_region[:y] + viewport_start
+      cards = active_cards_for_table
+
+      return false unless cards && index >= 0 && index < cards.length
+
+      @context_menu_table_index = index
+    else
+      @selected_table_rows = []
+      @context_menu_table_index = nil
+      @table_state.select(nil) if @table_state
+    end
+
+    close_command_mode_for_mouse(:table)
+    @active_focus = :table
+    @last_focus = :table
+
+    settings = AppConfig.settings
+
+    @popup.show(title: '', type: :context_menu, alignment: :left) do |_form_data|
+      true
+    end
+
+    @popup.active_popup[:items] = [
+      settings.language_string(:table_context_undo),
+      settings.language_string(:table_context_redo),
+      :separator,
+      settings.language_string(:table_context_add),
+      settings.language_string(:table_context_rename),
+      settings.language_string(:table_context_delete),
+      settings.language_string(:table_context_sort),
+      :separator,
+      settings.language_string(:table_context_search),
+      settings.language_string(:table_context_replace),
+      :separator,
+      settings.language_string(:table_context_study)
+    ]
+
+    @popup.active_popup[:context_menu_source] = :table
+
+    @popup.active_popup[:actions] = [
+      :undo, :redo, nil, :add, :edit, :delete,
+      :sort_submenu, nil, :search, :replace, nil, :study_submenu
+    ]
+
+    @popup.active_popup[:disabled_actions] = []
+    @popup.active_popup[:submenu_items] = []
+    @popup.active_popup[:submenu_options] = []
+    @popup.active_popup[:submenu_actions] = []
+    @popup.active_popup[:selected_index] = 0
+    @popup.active_popup[:submenu_selected_index] = 0
+    @popup.active_popup[:submenu_hovered] = false
+    @popup.active_popup[:x] = x
+    @popup.active_popup[:y] = y
+
+    @popup.active_popup[:disabled_actions] << :undo if @undo_stack.nil? || @undo_stack.empty?
+    @popup.active_popup[:disabled_actions] << :redo if @redo_stack.nil? || @redo_stack.empty?
+
+    @active_focus = :popup
+    true
+  end
+end

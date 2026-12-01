@@ -1,8 +1,31 @@
 class RatatuiRubyApp
+  def tree_hover_background(background, foreground)
+    valid_color = /\A#(?:[0-9a-fA-F]{6})\z/
+
+    return nil unless background.is_a?(String) &&
+                      background.match?(valid_color)
+
+    return nil unless foreground.is_a?(String) &&
+                      foreground.match?(valid_color)
+
+    bg_rgb = background[1..].scan(/../).map { |value| value.to_i(16) }
+    fg_rgb = foreground[1..].scan(/../).map { |value| value.to_i(16) }
+
+    strength = 0.30
+
+    adjusted = bg_rgb.zip(fg_rgb).map do |bg, fg|
+      (bg + (fg - bg) * strength).round
+    end
+
+    format('#%02X%02X%02X', *adjusted)
+  end
+
   # =========================================================================
   # HELPER: BUILD INDIVIDUAL TREE ROWS WITH RIGHT-SIDE HIGHLIGHTING
   # =========================================================================
-  def build_tree_spans(node, is_selected, is_tree_visually_active, panel_width = nil)
+  def build_tree_spans(node, is_selected, is_tree_visually_active,
+                       panel_width = nil, is_hovered = false,
+                       is_drop_target = false)
     @selected_tree_paths ||= []
 
     prefix_string = build_tree_prefix_string(node)
@@ -13,6 +36,28 @@ class RatatuiRubyApp
       is_selected,
       is_tree_visually_active
     )
+
+    if is_hovered && !is_selected
+      settings = AppConfig.settings
+
+      hover_background = tree_hover_background(
+        settings.theme_item(:background),
+        settings.theme_item(:foreground)
+      )
+
+      base_style = base_style.dup
+      base_style[:bg] = hover_background if hover_background
+    end
+
+    if is_drop_target
+      settings = AppConfig.settings
+
+      base_style = {
+        fg: settings.theme_item(:selected_row_foreground),
+        bg: settings.theme_item(:selected_row_background),
+        modifiers: [:bold]
+      }
+    end
 
     # Meet de prefix in echte terminalcellen.
     direction_marks = /[\u200E\u200F\u202A-\u202E\u2066-\u2069]/
@@ -308,7 +353,7 @@ class RatatuiRubyApp
     indentation += '  ' if node[:type] == :deck
     icon = build_tree_icon(node)
 
-    # 🎯 FIX: Geen rondslingerende \u200E marker meer aan het einde,
+    # FIX: Geen rondslingerende \u200E marker meer aan het einde,
     # name isolation handles the bidi boundary from this point onward.
     "\u00A0#{mark_indicator}#{indentation}#{icon}"
   end
@@ -338,13 +383,21 @@ class RatatuiRubyApp
         @popup.respond_to?(:active?) && @popup.active?) ||
       (defined?(@active_focus) && @active_focus.to_s == 'popup')
 
+    tree_context_menu_open =
+      defined?(@popup) && @popup&.active? &&
+      @popup.active_popup[:type] == :context_menu &&
+      @popup.active_popup[:context_menu_source] != :table
+
     is_tree_focused =
-      !has_active_error_alert &&
-      !popup_is_active &&
+      tree_context_menu_open ||
       (
-        is_tree_visually_active ||
-        @active_focus == :tree ||
-        (@active_focus == :replace_mode && @last_focus == :tree)
+        !has_active_error_alert &&
+        !popup_is_active &&
+        (
+          is_tree_visually_active ||
+          @active_focus == :tree ||
+          (@active_focus == :replace_mode && @last_focus == :tree)
+        )
       )
 
     active_popup_type = begin
@@ -355,8 +408,8 @@ class RatatuiRubyApp
 
     is_overlay_active =
       has_active_error_alert ||
-      popup_is_active ||
-      %i[popup menu command_mode].include?(@active_focus) ||
+      (popup_is_active && !tree_context_menu_open) ||
+      (%i[popup menu command_mode].include?(@active_focus) && !tree_context_menu_open) ||
       %i[help about form].include?(active_popup_type)
 
     came_from_tree =
@@ -373,7 +426,8 @@ class RatatuiRubyApp
     return { fg: foreground, bg: background, modifiers: [:dim] } if is_overlay_active && came_from_table
 
     if is_overlay_active && came_from_tree
-      return is_selected ? { fg: fg, bg: bg, modifiers: [:dim] } : { fg: foreground, bg: background, modifiers: [:dim] }
+      return is_selected ? { fg: fg, bg: bg,
+                             modifiers: [:dim] } : { fg: foreground, bg: background, modifiers: [:dim] }
     end
 
     if is_tree_focused
@@ -431,7 +485,7 @@ class RatatuiRubyApp
     )
 
     spans << if is_global_match
-               # 🎯 THE DIM CONDITIONAL DISPATCHER:
+               # THE DIM CONDITIONAL DISPATCHER:
                # Setup base styling colors for your system-wide lookup indicators
                asterisk_style = {
                  fg: settings.theme_item(is_selected ? :selected_row_foreground : :window_shortcut_section),
@@ -603,7 +657,7 @@ class RatatuiRubyApp
     segment = +''
     highlighted = nil
 
-    # 🎯 STEP 2: FINE-GRAINED CHARACTER CHARACTER CLASSIFICATION
+    # STEP 2: FINE-GRAINED CHARACTER CHARACTER CLASSIFICATION
     # To prevent numbers and western structural keywords from tilting across ANY language,
     # we break the text string into clean structural character segments.
     is_latin_or_common = lambda do |char|
@@ -690,7 +744,7 @@ class RatatuiRubyApp
     return unless @library && @library.subjects
 
     # =========================================================================
-    # 🎯 NATUURLIJKE EN UNICODE-GENORMALISEERDE SORTEER-SLEUTEL (NIEUW)
+    # NATUURLIJKE EN UNICODE-GENORMALISEERDE SORTEER-SLEUTEL (NIEUW)
     # 👉 Splitst de namen op in letters en cijferreeksen.
     # Convert numbers to integers; normalize letters to NFC and lowercase them.
     # Dit lost de '1, 10, 2' sorteerfout voor de volle 100% numeriek op!
@@ -726,73 +780,191 @@ class RatatuiRubyApp
   # CORE VIEW ROUTER: DRAW MIDDLE LEFT REGION (LIBRARY TREE) WITH BORDER FIX
   # =========================================================================
   def draw_middle_left_region(tui, frame, region)
+    # Bewaar de schermpositie van het Tree-paneel voor muisklikken.
+    @tree_mouse_region = {
+      x: region.x,
+      y: region.y,
+      width: region.width,
+      height: region.height
+    }
+
     nodes = @tree.visible_nodes
     list_items = []
 
+    inner_y = region.y + 1
+    viewport_start = (@tree_mouse_viewport_start || 0).to_i
+
+    hover_index = if @mouse_x && @mouse_y &&
+                     @mouse_y >= inner_y &&
+                     @mouse_y < region.y + region.height - 1
+                    @mouse_y - inner_y + viewport_start
+                  end
+
+    drop_target_index = nil
+    @table_move_drop_target_path = nil
+    @tree_move_drop_target_path = nil
+
+    moving_tree_paths = Array(@selected_tree_paths).dup
+    moving_tree_paths = [@tree.selected_path] if moving_tree_paths.empty? && @tree&.selected_path
+
+    moving_tree_nodes = moving_tree_paths.filter_map do |path|
+      @tree.visible_nodes.find { |node| node[:path] == path }
+    end
+
+    moving_tree_types = moving_tree_nodes.map { |node| node[:type] }.uniq
+
+    if @tree_move_dragging &&
+       @mouse_x &&
+       @mouse_y &&
+       @mouse_x >= region.x + 1 &&
+       @mouse_x < region.x + region.width - 1 &&
+       @mouse_y >= inner_y &&
+       @mouse_y < region.y + region.height - 1
+
+      candidate_index = @mouse_y - inner_y + viewport_start
+      candidate = nodes[candidate_index] if candidate_index >= 0
+
+      valid_target =
+        if moving_tree_types == [:deck]
+          candidate && candidate[:type] == :source
+        elsif moving_tree_types == [:source]
+          candidate && candidate[:type] == :subject
+        else
+          false
+        end
+
+      same_parent = candidate && moving_tree_nodes.any? do |node|
+        node[:parent]&.id.to_s == candidate[:object]&.id.to_s
+      end
+
+      if valid_target && !same_parent
+        drop_target_index = candidate_index
+        @tree_move_drop_target_path = candidate[:path].dup
+      end
+    elsif @table_move_dragging &&
+          @mouse_x &&
+          @mouse_y &&
+          @mouse_x >= region.x + 1 &&
+          @mouse_x < region.x + region.width - 1 &&
+          @mouse_y >= inner_y &&
+          @mouse_y < region.y + region.height - 1
+
+      candidate_index = @mouse_y - inner_y + viewport_start
+
+      if candidate_index >= 0 && candidate_index < nodes.length &&
+         nodes[candidate_index][:type] == :deck
+        drop_target_index = candidate_index
+        @table_move_drop_target_path = nodes[candidate_index][:path].dup
+      end
+    end
+
+    if @table_move_dragging &&
+       @mouse_x &&
+       @mouse_y &&
+       @mouse_x >= region.x + 1 &&
+       @mouse_x < region.x + region.width - 1 &&
+       @mouse_y >= inner_y &&
+       @mouse_y < region.y + region.height - 1
+
+      candidate_index = @mouse_y - inner_y + viewport_start
+
+      if candidate_index >= 0 && candidate_index < nodes.length &&
+         nodes[candidate_index][:type] == :deck
+        drop_target_index = candidate_index
+        @table_move_drop_target_path = nodes[candidate_index][:path].dup
+      end
+    end
+
     panel_width = region.respond_to?(:width) ? region.width : region.area.width
 
-    popup_is_displayed = (defined?(@active_focus) && @active_focus.to_s == 'popup') ||
-                         (defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?)
+    settings = AppConfig.settings
+    bg_color = settings.theme_item(:background)
 
-    # The sidebar has focus only when :tree is selected and no popup is open.
-    is_statusbar_search = defined?(@search_replace_origin_mode) && @search_replace_origin_mode == :command_mode
+    popup_is_displayed =
+      (defined?(@active_focus) && @active_focus.to_s == 'popup') ||
+      (defined?(@popup) && @popup &&
+        @popup.respond_to?(:active?) && @popup.active?)
 
-    is_tree_visually_active = (@active_focus == :tree || (@active_focus == :replace_mode && @last_focus == :tree)) &&
-                              !popup_is_displayed && !is_statusbar_search
+    tree_context_menu_open =
+      defined?(@popup) && @popup&.active? &&
+      @popup.active_popup[:type] == :context_menu &&
+      @popup.active_popup[:context_menu_source] != :table
 
-    # 1. Iterate through all visible folders and decks using the stable build_tree_spans.
+    is_statusbar_search =
+      defined?(@search_replace_origin_mode) &&
+      @search_replace_origin_mode == :command_mode
+
+    is_tree_visually_active =
+      (
+        @active_focus == :tree ||
+        (@active_focus == :replace_mode && @last_focus == :tree) ||
+        tree_context_menu_open
+      ) &&
+      (!popup_is_displayed || tree_context_menu_open) &&
+      !is_statusbar_search
+
+    popup_from_menu =
+      !tree_context_menu_open &&
+      defined?(@active_focus) && @active_focus == :popup &&
+      defined?(@menu_origin_focus) && !@menu_origin_focus.nil?
+
+    # Bouw de Tree-regels op.
     nodes.each_with_index do |node, index|
-      current_cursor_row = defined?(@tree_state) && @tree_state ? @tree_state.selected : 0
+      current_cursor_row =
+        defined?(@tree_state) && @tree_state ? @tree_state.selected : 0
 
-      # De Tree-cursor is alleen zichtbaar wanneer de Tree daadwerkelijk focus heeft.
-      # Bij F10 blijft de selectiepositie behouden, maar verdwijnt de highlight.
+      hide_tree_cursor =
+        (%i[menu popup].include?(@active_focus) || popup_is_displayed) &&
+        !tree_context_menu_open
 
-      hide_tree_cursor = %i[menu popup].include?(@active_focus) || popup_is_displayed
       is_selected = !hide_tree_cursor && (index == current_cursor_row)
+
+      is_hovered = @mouse_hover_active &&
+                   index == hover_index &&
+                   @mouse_x >= region.x + 1 &&
+                   @mouse_x < region.x + region.width - 1 &&
+                   !is_selected
+
+      is_drop_target = index == drop_target_index
 
       line = build_tree_spans(
         node,
         is_selected,
         is_tree_visually_active,
-        panel_width - 2
+        panel_width - 2,
+        is_hovered,
+        is_drop_target
       )
 
       list_items << RatatuiRuby::Widgets::ListItem.new(content: line)
     end
 
-    settings = AppConfig.settings
-
-    bg_color = settings.theme_item(:background)
-
-    # =========================================================================
-    # STEP 1: DRAW A FULLY ISOLATED WINDOW BORDER (THE OUTER BLOCK)
-    # =========================================================================
-    # Dit blok tekent puur de buitenlijnen. Omdat hier GEEN bidi-tekst in staat,
-    # so the terminal can never reorder these borders or pull them to the right.
-
-    popup_from_menu = defined?(@active_focus) && @active_focus == :popup &&
-                      defined?(@menu_origin_focus) && !@menu_origin_focus.nil?
-
-    border_style = if popup_from_menu
-                     { fg: settings.theme_item(:foreground), modifiers: [:dim] }
-                   elsif is_tree_visually_active
-                     { fg: settings.theme_item(:window_border) }
-                   else
-                     { fg: settings.theme_item(:foreground), modifiers: [:dim] }
-                   end
+    # Teken de buitenrand.
+    border_style =
+      if popup_from_menu
+        { fg: settings.theme_item(:foreground), modifiers: [:dim] }
+      elsif is_tree_visually_active
+        { fg: settings.theme_item(:window_border) }
+      else
+        { fg: settings.theme_item(:foreground), modifiers: [:dim] }
+      end
 
     tree_block = tui.block(
       title: nil,
-      title_style: { fg: settings.theme_item(is_tree_visually_active && !popup_from_menu ? :window_title : :foreground),
-                     modifiers: popup_from_menu ? [:dim] : [] },
+      title_style: {
+        fg: settings.theme_item(
+          is_tree_visually_active && !popup_from_menu ? :window_title : :foreground
+        ),
+        modifiers: popup_from_menu ? [:dim] : []
+      },
       border_style: border_style,
-      style: { bg: settings.theme_item(:background) },
+      style: { bg: bg_color },
       borders: [:all],
       border_type: settings.corner
     )
+
     frame.render_widget(tree_block, region)
 
-    # Calculate the exact region on top of the upper border (y = region.y).
     title_area = RatatuiRuby::Layout::Rect.new(
       region.x + 2,
       region.y,
@@ -800,45 +972,43 @@ class RatatuiRubyApp
       1
     )
 
-    # =========================================================================
-    # 🎨 STAP 3: REAL-TIME REVERSED ACCENT PIPELINE
-    # - Focus is in :menu or :table -> Always highlight the brackets brightly. [14]
-    # - Focus is in the tree itself -> Show the brackets in plain white foreground.
-    # =========================================================================
-    accent_style = if %w[menu table].include?(@active_focus.to_s)
-                     tui.style(fg: settings.theme_item(:window_shortcut_section), modifiers: [:bold])
-                   else
-                     # 🚨 Ruststand
-                     tui.style(fg: settings.theme_item(:window_shortcut_section), modifiers: [:bold])
-                   end
+    accent_style = tui.style(
+      fg: settings.theme_item(:window_shortcut_section),
+      modifiers: [:bold]
+    )
 
-    # Het hoofdwoord "Library" dimt mee zodra de haken oplichten
-    text_style = if popup_from_menu || %w[menu table].include?(@active_focus.to_s)
-                   tui.style(fg: settings.theme_item(:window_title), modifiers: [:dim])
-                 else
-                   tui.style(fg: settings.theme_item(:window_title))
-                 end
+    text_style =
+      if popup_from_menu || %w[menu table].include?(@active_focus.to_s)
+        tui.style(fg: settings.theme_item(:window_title), modifiers: [:dim])
+      else
+        tui.style(fg: settings.theme_item(:window_title))
+      end
 
-    # Smeed de spans handmatig samen tot de definitieve titellijn
-    label, key = AppConfig.settings.language_string(:tree_title).split(/\s+/, 2)
+    label, key = settings.language_string(:tree_title).split(/\s+/, 2)
 
     title_spans = [
-      tui.span(" #{label} ", text_style), # Fel gekleurd bij Menu/Table, helder wit bij de rest!
+      tui.span(" #{label} ", text_style),
       tui.span("#{key} ", accent_style)
     ]
 
-    # We renderen de spans als een Paragraph widget. Dit omzeilt de focus-gijzeling van Ratatui compleet! [14]
     formatted_tree_title = RatatuiRuby::Text::Line.new(spans: title_spans)
-    frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: formatted_tree_title, alignment: :left), title_area)
+    frame.render_widget(
+      RatatuiRuby::Widgets::Paragraph.new(
+        text: formatted_tree_title,
+        alignment: :left
+      ),
+      title_area
+    )
 
-    # =========================================================================
-    # STAP 2: BEREKEN EEN IMMUTABLE BINNENREGIO (INNER AREA FIX)
-    # =========================================================================
-    # Haal de basiscoördinaten op uit de binnenkomende regio (of regio.area)
-    orig_rect = region.respond_to?(:area) && region.area.is_a?(RatatuiRuby::Layout::Rect) ? region.area : region
+    # Binnenregio voor de Tree-lijst.
+    orig_rect =
+      if region.respond_to?(:area) &&
+         region.area.is_a?(RatatuiRuby::Layout::Rect)
+        region.area
+      else
+        region
+      end
 
-    # Maak een gloednieuw onveranderlijk Rect-object aan met gecorrigeerde marges.
-    # Offset x and y by one cell, and reduce the width and height by two cells.
     inner_region = RatatuiRuby::Layout::Rect.new(
       [orig_rect.x + 1, 0].max,
       [orig_rect.y + 1, 0].max,
@@ -846,74 +1016,81 @@ class RatatuiRubyApp
       [orig_rect.height - 2, 1].max
     )
 
-    # =========================================================================
-    # STEP 3: RENDER THE LIST WIDGET INSIDE THE BORDER (WITHOUT ITS OWN BORDERS)
-    # =========================================================================
     tree_widget = tui.list(
       items: list_items,
       highlight_symbol: '',
-      # We laten het list-widget GEEN eigen block/borders tekenen.
-      # De lijst leeft nu 100% veilig in zijn eigen geïsoleerde binnenwereld.
       style: tui.style(bg: bg_color)
     )
 
-    # Tijdens Search/Replace mag Ratatui de ListState-viewport NIET zelf
-    # bepalen. Een stateful List rendert anders automatisch naar de selectie
-    # which could still scroll a deliberately preserved cursor row above or below
-    # eindigen. Render daarom exact de gewenste pagina als een gewone List.
-    is_tree_search_active = @tree_search_matches && @tree_search_matches.any? &&
-                            (@active_focus == :tree ||
-                             (@active_focus == :replace_mode && @last_focus == :tree))
+    is_tree_search_active =
+      @tree_search_matches && @tree_search_matches.any? &&
+      (
+        @active_focus == :tree ||
+        (@active_focus == :replace_mode && @last_focus == :tree)
+      )
 
-    tree_viewport_render_lock = if defined?(@tree_viewport_render_lock) && !@tree_viewport_render_lock.nil?
-                                  @tree_viewport_render_lock.to_i
-                                end
+    tree_viewport_render_lock =
+      if defined?(@tree_viewport_render_lock) &&
+         !@tree_viewport_render_lock.nil?
+        @tree_viewport_render_lock.to_i
+      end
 
-    is_tree_page_navigation_active = defined?(@tree_page_navigation_active) && @tree_page_navigation_active
+    is_tree_page_navigation_active =
+      (defined?(@tree_page_navigation_active) && @tree_page_navigation_active) ||
+      (defined?(@tree_mouse_scroll_active) && @tree_mouse_scroll_active)
 
-    if is_tree_search_active || is_tree_page_navigation_active || !tree_viewport_render_lock.nil?
+    if is_tree_search_active ||
+       is_tree_page_navigation_active ||
+       !tree_viewport_render_lock.nil?
+
       visible_height = [inner_region.height.to_i, 1].max
       max_offset = [list_items.length - visible_height, 0].max
 
-      retained_cursor_row = if defined?(@tree_search_last_target_index) &&
-                               @tree_search_last_target_index.to_i == @tree_state.selected.to_i &&
-                               defined?(@tree_search_cursor_row) && !@tree_search_cursor_row.nil?
-                              @tree_search_cursor_row.to_i
-                            end
+      retained_cursor_row =
+        if defined?(@tree_search_last_target_index) &&
+           @tree_search_last_target_index.to_i == @tree_state.selected.to_i &&
+           defined?(@tree_search_cursor_row) &&
+           !@tree_search_cursor_row.nil?
+          @tree_search_cursor_row.to_i
+        end
 
-      viewport_start = if !tree_viewport_render_lock.nil?
-                         tree_viewport_render_lock
-                       elsif retained_cursor_row
-                         @tree_state.selected.to_i - retained_cursor_row
-                       elsif defined?(@search_page_viewport_start) && !@search_page_viewport_start.nil?
-                         @search_page_viewport_start.to_i
-                       elsif defined?(@tree_page_viewport_start) && !@tree_page_viewport_start.nil?
-                         @tree_page_viewport_start.to_i
-                       elsif @tree_state&.respond_to?(:offset)
-                         @tree_state.offset.to_i
-                       else
-                         0
-                       end
+      viewport_start =
+        if !tree_viewport_render_lock.nil?
+          tree_viewport_render_lock
+        elsif retained_cursor_row
+          @tree_state.selected.to_i - retained_cursor_row
+        elsif defined?(@search_page_viewport_start) &&
+              !@search_page_viewport_start.nil?
+          @search_page_viewport_start.to_i
+        elsif defined?(@tree_page_viewport_start) &&
+              !@tree_page_viewport_start.nil?
+          @tree_page_viewport_start.to_i
+        elsif @tree_state&.respond_to?(:offset)
+          @tree_state.offset.to_i
+        else
+          0
+        end
 
       viewport_start = [[viewport_start, 0].max, max_offset].min
       visible_items = list_items[viewport_start, visible_height] || []
+      @tree_mouse_viewport_start = viewport_start
 
       search_tree_widget = tui.list(
         items: visible_items,
         highlight_symbol: '',
         style: tui.style(bg: bg_color)
       )
+
       frame.render_widget(search_tree_widget, inner_region)
       @tree_page_viewport_start = viewport_start
       @search_page_viewport_start = nil
       @tree_viewport_render_lock = nil unless tree_viewport_render_lock.nil?
     else
       frame.render_stateful_widget(tree_widget, inner_region, @tree_state)
+      @tree_mouse_viewport_start = (@tree_state&.offset || 0).to_i
     end
 
-    # =========================================================================
-    # SCROLLBAR LAYOUT (stays flush against the right edge)
-    # =========================================================================
+    # Scrollbar.
     usable_height = region.respond_to?(:height) ? region.height : region.area.height
     content_height = usable_height - 2
     @tree_visible_height = [content_height, 1].max
@@ -921,32 +1098,33 @@ class RatatuiRubyApp
     return unless nodes.length > content_height
 
     scrollbar_style =
-      if @active_focus == :tree
-        {
-          fg: settings.theme_item(:window_border)
-        }
+      if is_tree_visually_active
+        { fg: settings.theme_item(:window_border) }
       else
-        {
-          fg: settings.theme_item(:foreground),
-          modifiers: [:dim]
-        }
+        { fg: settings.theme_item(:foreground), modifiers: [:dim] }
       end
 
     scrollbar_widget = tui.scrollbar(
       content_length: nodes.length,
-      position: (defined?(@tree_state) && @tree_state ? @tree_state.selected : 0) || 0,
+      position: if @tree_mouse_scroll_active
+                  max_offset = [nodes.length - @tree_visible_height, 0].max
+                  current_offset = (@tree_page_viewport_start || 0).to_i
+
+                  if max_offset > 0
+                    (current_offset.to_f / max_offset * (nodes.length - 1)).round
+                  else
+                    0
+                  end
+                else
+                  (@tree_state&.selected || 0).to_i
+                end,
       orientation: :vertical_right,
       thumb_symbol: '┆',
       track_symbol: '│',
-      # begin_symbol: '╮',
       begin_symbol: settings.corner == :rounded ? '╮' : '┐',
       end_symbol: settings.corner == :rounded ? '╯' : '┘',
-      thumb_style: tui.style(
-        fg: scrollbar_style
-      ),
-      track_style: tui.style(
-        fg: scrollbar_style
-      )
+      thumb_style: tui.style(fg: scrollbar_style),
+      track_style: tui.style(fg: scrollbar_style)
     )
 
     frame.render_widget(scrollbar_widget, region)

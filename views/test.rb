@@ -76,7 +76,7 @@ module TestView
     canvas_height = region.height
     canvas_width  = region.width
 
-    # 🚨 1. ULTRA-COMPACTE BRANDMUUR TEGEN MINI-VENSTER CRASHES
+    # 1. ULTRA-COMPACTE BRANDMUUR TEGEN MINI-VENSTER CRASHES
     if canvas_height < 12 || canvas_width < 30
       mini_smiley = success ? '   (^_^)   ' : '   (T_T)   '
       center_y = region.y + (canvas_height / 2)
@@ -96,7 +96,7 @@ module TestView
     # =========================================================================
     max_safe_height = canvas_height - 2
 
-    # 🚨 DE GOUDEN GRENDEL: Pakt jouw handmatige radius, tenzij het venster te klein is!
+    # DE GOUDEN GRENDEL: Pakt jouw handmatige radius, tenzij het venster te klein is!
     active_radius = [radius.to_f, max_safe_height.to_f].min
 
     # Vanaf hier draait JOUW PURE CODE binnenskamers op de actieve radius!
