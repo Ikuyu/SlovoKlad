@@ -1177,6 +1177,10 @@ class RatatuiRubyApp
       end_form_popup_input_mouse_selection
       false
 
+    in { type: :mouse, kind: 'down', button: 'middle', x:, y: }
+      handle_mouse_two_of_a_kind_middle_click(x, y)
+      false
+
     in { type: :mouse, kind: 'down', button: 'right', x:, y: } if active_form_popup?
       handle_form_popup_context_menu(x, y)
       false
