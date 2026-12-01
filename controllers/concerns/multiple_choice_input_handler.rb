@@ -45,7 +45,12 @@ module MultipleChoiceInputHandler
     @test_current_idx ||= 0
     @test_current_idx = [[@test_current_idx, 0].max, @cards_to_test.length - 1].min
 
-    # Initialiseer de 4 opties stabiel voor deze kaart
+    # Zorg dat de opties bestaan voordat toetsenbord- of muisinvoer ze gebruikt.
+    unless defined?(@test_mc_options) && @test_mc_options.is_a?(Array) && @test_mc_options.length == 4
+      @test_mc_current_card_anchor = nil
+      initialize_multiple_choice_options
+    end
+
     @test_mc_answered ||= false
 
     # =========================================================================
