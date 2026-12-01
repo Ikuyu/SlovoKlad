@@ -30,6 +30,7 @@ module TwoOfAKindInputHandler
     @user_last_pair_until = nil
     @computer_last_pair_until = nil
     @two_of_a_kind_active_player = :user
+    @two_of_a_kind_can_ask_again = false
     @two_of_a_kind_show_start_message = true
     @two_of_a_kind_computer_question = nil
     @two_of_a_kind_waiting_for_answer = false
@@ -113,7 +114,7 @@ module TwoOfAKindInputHandler
     return 'WAIT...' if @two_of_a_kind_active_player == :computer
     return 'ENTER = START' if @two_of_a_kind_show_start_message
 
-    'ENTER = ASK'
+    @two_of_a_kind_can_ask_again ? 'ENTER = ASK AGAIN' : 'ENTER = ASK'
   end
 
   public
@@ -451,6 +452,7 @@ module TwoOfAKindInputHandler
 
       # De gebruiker behoudt zijn beurt.
       @two_of_a_kind_active_player = :user
+      @two_of_a_kind_can_ask_again = true
       @two_of_a_kind_computer_turn_pending = false
 
       # log_two_of_a_kind_state(
@@ -469,6 +471,7 @@ module TwoOfAKindInputHandler
       queue_two_of_a_kind_empty_hand(@user_hand, :user)
 
       @two_of_a_kind_active_player = :computer
+      @two_of_a_kind_can_ask_again = false
       @two_of_a_kind_computer_turn_pending = true
 
       # log_two_of_a_kind_state(
@@ -680,6 +683,7 @@ module TwoOfAKindInputHandler
     queue_two_of_a_kind_empty_hand(@computer_hand, :computer)
 
     @two_of_a_kind_active_player = :user
+    @two_of_a_kind_can_ask_again = false
 
     update_two_of_a_kind_header_and_context
     check_two_of_a_kind_game_over
