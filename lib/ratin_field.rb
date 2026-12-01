@@ -1866,6 +1866,36 @@ class RatinField
       tie_break = rtl ? -stop_column : stop_column
       [distance, tie_break, index]
     end
+
+    # A mouse selection should include the grapheme cell beneath the pointer,
+    # not stop at the nearest insertion boundary inside that cell.
+    if selecting == true && @visual_selection_anchor_position_index
+      anchor_column = positions[@visual_selection_anchor_position_index][:visual_column]
+      hovered_item = editor_visual_layout.find do |item|
+        item[:cell_width].to_i.positive? &&
+          target_column >= item[:cell_start] && target_column < item[:cell_end]
+      end
+
+      if hovered_item
+        target_edge = anchor_column <= hovered_item[:cell_start] ?
+          hovered_item[:cell_end] : hovered_item[:cell_start]
+        edge_candidates = positions.each_index.select do |index|
+          position = positions[index]
+          position[:visual_column] == target_edge &&
+            position[:bidi_level] == hovered_item[:bidi_level]
+        end
+        edge_candidates = positions.each_index.select do |index|
+          positions[index][:visual_column] == target_edge
+        end if edge_candidates.empty?
+
+        unless edge_candidates.empty?
+          selected = edge_candidates.min_by do |index|
+            (positions[index][:visual_column] - target_edge).abs
+          end
+        end
+      end
+    end
+
     stop = positions[selected]
     @cursor_index = stop[:logical_index]
     remember_visual_caret_position!(selected)
