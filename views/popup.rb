@@ -556,17 +556,19 @@ class PopupView
       else
         disabled = disabled_actions.include?(actions[index])
 
-        style = if disabled
-                  {
-                    fg: AppConfig.settings.theme_item(:foreground),
-                    bg: AppConfig.settings.theme_item(:background),
-                    modifiers: [:dim]
-                  }
-                elsif index == selected
+        is_selected = index == selected
+
+        style = if is_selected
                   {
                     fg: AppConfig.settings.theme_item(:foreground),
                     bg: AppConfig.settings.theme_item(:selection_background),
                     modifiers: submenu_items_open ? [:dim] : []
+                  }
+                elsif disabled
+                  {
+                    fg: AppConfig.settings.theme_item(:foreground),
+                    bg: AppConfig.settings.theme_item(:background),
+                    modifiers: [:dim]
                   }
                 else
                   {
@@ -575,8 +577,9 @@ class PopupView
                   }
                 end
 
+        marker = is_selected ? '›' : ' '
         span = RatatuiRuby::Text::Span.new(
-          content: " #{item.to_s.ljust(inner.width - 1)}",
+          content: "#{marker}#{item.to_s.ljust(inner.width - 1)}",
           style: style
         )
 
