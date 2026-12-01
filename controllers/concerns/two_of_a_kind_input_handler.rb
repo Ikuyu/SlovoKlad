@@ -619,6 +619,7 @@ module TwoOfAKindInputHandler
 
     unless matching_card
       trigger_system_beep # De gebruiker heeft de gevraagde kaart niet.
+      @two_of_a_kind_title_feedback = "TAB = I DON'T HAVE IT"
       @two_of_a_kind_waiting_for_answer = true
       update_two_of_a_kind_header_and_context
       return
