@@ -929,7 +929,7 @@ module PopupInputHandler
     true
   end
 
-  def handle_form_popup_input_mouse_click(x, y)
+  def handle_form_popup_input_mouse_click(x, y, shift: false)
     return false unless active_form_popup?
 
     popup = @popup.active_popup
@@ -956,7 +956,7 @@ module PopupInputHandler
       (x - previous_click[:x]).abs <= 1 &&
       (now - previous_click[:time]) <= 0.35
 
-    if is_double_click && field.respond_to?(:select_word_at_visual_column) &&
+    if !shift && is_double_click && field.respond_to?(:select_word_at_visual_column) &&
        field.select_word_at_visual_column(
          x - region[:x], region[:width], alignment: alignment
        )
@@ -969,7 +969,8 @@ module PopupInputHandler
       key: region[:key], x: x, y: y, time: now
     }
     field.place_cursor_at_visual_column(
-      x - region[:x], region[:width], alignment: alignment, selecting: :begin
+      x - region[:x], region[:width], alignment: alignment,
+      selecting: shift ? true : :begin
     )
     popup[:mouse_form_selection_key] = region[:key]
     true
