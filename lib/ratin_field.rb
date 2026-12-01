@@ -1836,6 +1836,34 @@ class RatinField
 
   # Delete exactly one codepoint adjacent to the visual caret. In particular,
   # never delete an entire grapheme just because it contains niqqud.
+  # Position the caret at a mouse-clicked visual column in the input viewport.
+  # The nearest FriBidi caret stop is used, preserving logical and visual affinity.
+  def place_cursor_at_visual_column(column, width, alignment: :left)
+    clear_selection
+    positions = visual_caret_positions
+    if positions.empty?
+      @cursor_index = 0
+      clear_visual_caret_position!
+      return
+    end
+
+    width = [width.to_i, 1].max
+    line_length = visual_content_width
+    update_viewport(width, line_length)
+    padding = alignment == :right && line_length < width ? width - line_length : 0
+    target_column = @viewport_start.to_i + column.to_i - padding
+    target_column = [[target_column, 0].max, line_length].min
+
+    selected = positions.each_index.min_by do |index|
+      [(positions[index][:visual_column] - target_column).abs, index]
+    end
+    stop = positions[selected]
+    @cursor_index = stop[:logical_index]
+    remember_visual_caret_position!(selected)
+    @editing_direction = @direction
+    @force_cursor_visible = true
+  end
+
   def delete_character_logical(direction, logical_direction: nil)
     return false if @text.empty?
 
