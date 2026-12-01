@@ -1196,7 +1196,6 @@ class RatatuiRubyApp
       @popup.active_popup[:x] = x
       @popup.active_popup[:y] = y
       @popup.active_popup[:context_menu_source] = :study_session
-      @active_focus = :popup
       false
 
     in { type: :mouse } if @popup&.active? && @popup.active_popup[:type] != :context_menu
