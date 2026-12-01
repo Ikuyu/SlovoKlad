@@ -1070,6 +1070,11 @@ class RatatuiRubyApp
 
       popup = @popup.active_popup
 
+      if popup[:form_context_menu]
+        handle_form_context_menu_mouse_click(x, y)
+        return false
+      end
+
       close_region = popup[:mouse_close_region]
 
       if close_region &&
