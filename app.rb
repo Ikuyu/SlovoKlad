@@ -1181,7 +1181,8 @@ class RatatuiRubyApp
       handle_form_popup_context_menu(x, y)
       false
 
-    in { type: :mouse, kind: 'down', button: 'right', x:, y: } if @active_focus == :study_focus_mode
+    in { type: :mouse, kind: 'down', button: 'right', x:, y: } if
+      @active_focus == :study_focus_mode || @current_study_mode == :multiple_choice
       settings = AppConfig.settings
       @popup.show(title: '', type: :context_menu, alignment: :left)
       @popup.active_popup[:items] = [settings.language_string(:study_session_exit)]
