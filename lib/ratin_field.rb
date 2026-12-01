@@ -1854,8 +1854,14 @@ class RatinField
     target_column = @viewport_start.to_i + column.to_i - padding
     target_column = [[target_column, 0].max, line_length].min
 
+    rtl = paragraph_direction(@text) == :rtl
     selected = positions.each_index.min_by do |index|
-      [(positions[index][:visual_column] - target_column).abs, index]
+      stop_column = positions[index][:visual_column]
+      distance = (stop_column - target_column).abs
+      # On RTL text, when a click falls exactly between two caret stops,
+      # prefer the stop on the visual right; LTR keeps the visual-left tie-break.
+      tie_break = rtl ? -stop_column : stop_column
+      [distance, tie_break, index]
     end
     stop = positions[selected]
     @cursor_index = stop[:logical_index]
