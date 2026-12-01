@@ -30,6 +30,7 @@ module TwoOfAKindInputHandler
     @user_last_pair_until = nil
     @computer_last_pair_until = nil
     @two_of_a_kind_active_player = :user
+    @two_of_a_kind_can_ask_again = false
     @two_of_a_kind_show_start_message = true
     @two_of_a_kind_computer_question = nil
     @two_of_a_kind_waiting_for_answer = false
@@ -98,12 +99,37 @@ module TwoOfAKindInputHandler
       "⧉:#{@user_score}#{user_last_pair} 🂠:#{@user_hand.length}"
   end
 
+  def two_of_a_kind_title_instruction
+    translations = AppTranslations::TRANSLATIONS[AppConfig::SETTINGS[:language]] ||
+                   AppTranslations::TRANSLATIONS[:en]
+    return '' if @two_of_a_kind_game_over
+    return @two_of_a_kind_title_feedback if @two_of_a_kind_title_feedback
+
+    if @two_of_a_kind_waiting_for_answer && @two_of_a_kind_computer_question
+      has_requested_card = @user_hand.any? do |card|
+        card[:id] == @two_of_a_kind_computer_question[:id]
+      end
+
+      key = has_requested_card ? :study_two_of_a_kind_title_give_card :
+                                 :study_two_of_a_kind_title_no_card
+      return translations[key]
+    end
+
+    return translations[:study_two_of_a_kind_title_wait] if @two_of_a_kind_active_player == :computer
+    return translations[:study_two_of_a_kind_title_start] if @two_of_a_kind_show_start_message
+
+    key = @two_of_a_kind_can_ask_again ? :study_two_of_a_kind_title_ask_again :
+                                         :study_two_of_a_kind_title_ask
+    translations[key]
+  end
+
   public
 
   def handle_two_of_a_kind_input(key, modifiers = [])
     return false unless @current_study_mode == :two_of_a_kind
     return false if @active_focus == :popup
 
+    @two_of_a_kind_title_feedback = nil
     @two_of_a_kind_mouse_scroll_active = false
 
     # Een afgelopen animatie opruimen.
@@ -432,6 +458,7 @@ module TwoOfAKindInputHandler
 
       # De gebruiker behoudt zijn beurt.
       @two_of_a_kind_active_player = :user
+      @two_of_a_kind_can_ask_again = true
       @two_of_a_kind_computer_turn_pending = false
 
       # log_two_of_a_kind_state(
@@ -450,6 +477,7 @@ module TwoOfAKindInputHandler
       queue_two_of_a_kind_empty_hand(@user_hand, :user)
 
       @two_of_a_kind_active_player = :computer
+      @two_of_a_kind_can_ask_again = false
       @two_of_a_kind_computer_turn_pending = true
 
       # log_two_of_a_kind_state(
@@ -591,8 +619,19 @@ module TwoOfAKindInputHandler
       return
     end
 
-    selected_card = @user_hand[@user_card_index]
-    return unless selected_card
+    matching_card = @user_hand.find do |card|
+      card[:id] == computer_question[:id]
+    end
+
+    unless matching_card
+      trigger_system_beep # De gebruiker heeft de gevraagde kaart niet.
+      @two_of_a_kind_title_feedback = "TAB = I DON'T HAVE IT"
+      @two_of_a_kind_waiting_for_answer = true
+      update_two_of_a_kind_header_and_context
+      return
+    end
+
+    selected_card = matching_card
 
     if selected_card[:id] == computer_question[:id]
       SoundManager.play(:right) # the user has the card
@@ -624,11 +663,6 @@ module TwoOfAKindInputHandler
       return
     end
 
-    trigger_system_beep # de gebruiker drukt op <enter> maar moet op tab drukken als hij de gevraagde kaart niet heeft
-
-    @two_of_a_kind_waiting_for_answer = true
-
-    update_two_of_a_kind_header_and_context
   end
 
   # process_two_of_a_kind_user_has_no_card wordt aangeroepen tijdens de computerbeurt,
@@ -639,17 +673,15 @@ module TwoOfAKindInputHandler
     computer_question = @two_of_a_kind_computer_question
     return unless computer_question
 
-    settings = AppConfig.settings
-
     matching_card = @user_hand.find do |card|
       card[:id] == computer_question[:id]
     end
 
     if matching_card
-      trigger_system_beep # gebruiker heeft de gevraagde kaart, maar ziet het over het hoofd
-
-      @status_message =
-        "#{settings.language_string(:statusbar_study_two_of_a_kind_warning)}!"
+      trigger_system_beep # De gebruiker heeft de gevraagde kaart, maar geeft aan van niet.
+      translations = AppTranslations::TRANSLATIONS[AppConfig::SETTINGS[:language]] ||
+                     AppTranslations::TRANSLATIONS[:en]
+      @two_of_a_kind_title_feedback = translations[:study_two_of_a_kind_title_you_have_it]
 
       update_two_of_a_kind_header_and_context
       return
@@ -665,6 +697,7 @@ module TwoOfAKindInputHandler
     queue_two_of_a_kind_empty_hand(@computer_hand, :computer)
 
     @two_of_a_kind_active_player = :user
+    @two_of_a_kind_can_ask_again = false
 
     update_two_of_a_kind_header_and_context
     check_two_of_a_kind_game_over
