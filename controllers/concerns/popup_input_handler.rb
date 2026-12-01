@@ -950,6 +950,7 @@ module PopupInputHandler
       x - region[:x], region[:width], alignment: alignment, selecting: :begin
     )
     popup[:mouse_form_selection_key] = region[:key]
+    popup[:mouse_form_selection_start_x] = x - region[:x]
     true
   end
 
@@ -971,7 +972,8 @@ module PopupInputHandler
     click_x = [[x.to_i, region[:x]].max, region[:x] + region[:width] - 1].min
     alignment = field.text.to_s.empty? || field.direction.to_s != 'rtl' ? :left : :right
     field.place_cursor_at_visual_column(
-      click_x - region[:x], region[:width], alignment: alignment, selecting: true
+      click_x - region[:x], region[:width], alignment: alignment, selecting: true,
+      selection_anchor_column: popup[:mouse_form_selection_start_x]
     )
     true
   end
@@ -982,6 +984,7 @@ module PopupInputHandler
     popup = @popup.active_popup
     was_selecting = !popup[:mouse_form_selection_key].nil?
     popup[:mouse_form_selection_key] = nil
+    popup[:mouse_form_selection_start_x] = nil
     was_selecting
   end
 
