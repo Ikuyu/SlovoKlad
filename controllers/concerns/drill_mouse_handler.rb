@@ -30,6 +30,11 @@ module DrillMouseHandler
   end
 
   def handle_mouse_drill_click(x, y)
+    unless @current_study_mode == :drill
+      @drill_last_mouse_clicked_index = nil
+      return false
+    end
+
     region = @drill_mouse_region
     return false unless region
     return false unless x >= region[:x] &&
@@ -41,7 +46,9 @@ module DrillMouseHandler
     return false unless index >= 0 && index < @cards_to_test.length
 
     return true if @test_timer_paused == true
+    return true if @drill_last_mouse_clicked_index == index
 
+    @drill_last_mouse_clicked_index = index
     @test_current_idx = index
     @test_show_meaning = true
     @drill_mouse_scroll_active = false
