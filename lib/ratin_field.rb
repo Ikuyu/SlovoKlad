@@ -1956,6 +1956,16 @@ class RatinField
       end
     end
 
+    # Use the same reverse-selection cursor placement for mouse drags as
+    # for Shift+Left: when dragging left in LTR text, draw the block caret
+    # over the character immediately to the left of the selection focus.
+    if selecting == true && @visual_selection_anchor_position_index &&
+       paragraph_direction(@text) == :ltr
+      anchor_column = positions[@visual_selection_anchor_position_index][:visual_column]
+      focus_column = positions[selected][:visual_column]
+      @keyboard_reverse_selection = anchor_column > focus_column
+    end
+
     stop = positions[selected]
     @cursor_index = stop[:logical_index]
     remember_visual_caret_position!(selected)
