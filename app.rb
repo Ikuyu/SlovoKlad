@@ -625,7 +625,6 @@ class RatatuiRubyApp
       check_tree_long_press
       check_tree_mouse_drag_autoscroll
       check_table_mouse_drag_autoscroll
-      check_pending_drill_mouse_click if respond_to?(:check_pending_drill_mouse_click)
 
       # TRIGGER LIVE RE-RENDER TICK WHENEVER THE CURSOR TOGGLES STATE:
       # If the clock interval elapsed, it flips the visibility register and triggers
@@ -1053,9 +1052,7 @@ class RatatuiRubyApp
       # smooth, fluid 0.5-second blink cycle without delaying user keystrokes!
       tui.poll_event(timeout: 0.05)
     elsif is_study_session_running
-      # Poll faster while a single click is pending, to distinguish it from a double-click.
-      timeout = @pending_drill_mouse_click ? 0.05 : 1.0
-      tui.poll_event(timeout: timeout)
+      tui.poll_event(timeout: 1.0)
     else
       # Idle energy-saving state (Library-tree/table): drop back to hours anchor
       current_timeout = @status_message ? 0.1 : 0.2
