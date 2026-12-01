@@ -8,6 +8,7 @@ class PopupView
       draw_context_menu(frame, popup_data)
     elsif popup_data[:type] == :form
       draw_form_popup(frame, popup_data, keyboard_layout)
+      draw_context_menu(frame, popup_data[:form_context_menu]) if popup_data[:form_context_menu]
     else
       draw_text_popup(frame, popup_data, tui, keyboard_layout)
     end
