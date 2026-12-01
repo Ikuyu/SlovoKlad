@@ -1007,6 +1007,7 @@ class RatinField
 
     if has_shift || mods.include?('shift')
       prepare_ltr_reverse_selection_anchor! if is_left_nav
+      prepare_rtl_forward_selection_anchor! if is_right_nav
       @keyboard_reverse_selection = is_left_nav &&
                                     paragraph_direction(@text) == :ltr
       begin_visual_selection_if_needed!
@@ -1055,6 +1056,41 @@ class RatinField
     @active_visual_caret_position_index = anchor_position
   end
   private :prepare_ltr_reverse_selection_anchor!
+
+  # In RTL text, Shift+Right moves visually right. Anchor at the visual
+  # left edge of the character under the block caret so the first step
+  # includes that character and the focus advances beyond the selection.
+  def prepare_rtl_forward_selection_anchor!
+    return unless @selection_start.nil? &&
+                  @visual_selection_anchor_position_index.nil? &&
+                  paragraph_direction(@text) == :rtl
+
+    positions = visual_caret_positions
+    current_position = active_visual_caret_position(positions)
+    current_position ||= positions.each_index.min_by do |index|
+      [(positions[index][:logical_index] - @cursor_index).abs, index]
+    end
+    return unless current_position
+
+    current_stop = positions[current_position]
+    item = editor_visual_layout.find do |entry|
+      entry[:cell_width].to_i.positive? &&
+        entry[:visual_index] == current_stop[:visual_index] &&
+        entry[:bidi_level].to_i.odd?
+    end
+    return unless item
+
+    anchor_position = positions.each_index.find do |index|
+      position = positions[index]
+      position[:visual_column] == item[:cell_start] &&
+        position[:bidi_level].to_i.odd?
+    end
+    return unless anchor_position
+
+    @cursor_index = positions[anchor_position][:logical_index]
+    @active_visual_caret_position_index = anchor_position
+  end
+  private :prepare_rtl_forward_selection_anchor!
 
   def handle_backspace_wipe(key_str, key_down, mods)
     is_ctrl_h    = (key_str == 'h' && (mods.include?('ctrl') || mods.include?('control'))) || key_str == "Char('\b')"
