@@ -488,10 +488,10 @@ module TwoOfAKindInputHandler
     #  kaart: drawn_card
     # )
 
-    # start_two_of_a_kind_draw_animation(player)
-    sleep(0.25)
+    # Keep the draw animation on the monotonic event-loop clock instead
+    # of blocking the application with sleep calls.
+    start_two_of_a_kind_draw_animation(player)
     SoundManager.play(:draw_card)
-    sleep(0.5)
 
     hand << drawn_card
 
@@ -525,9 +525,7 @@ module TwoOfAKindInputHandler
       score += 1
       pairs_found += 1
 
-      sleep(0.5)
       SoundManager.play(:right) # match from drawn card
-      sleep(0.5)
     end
 
     instance_variable_set(score_variable, score)
