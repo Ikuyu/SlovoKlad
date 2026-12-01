@@ -1838,8 +1838,8 @@ class RatinField
   # never delete an entire grapheme just because it contains niqqud.
   # Position the caret at a mouse-clicked visual column in the input viewport.
   # The nearest FriBidi caret stop is used, preserving logical and visual affinity.
-  def place_cursor_at_visual_column(column, width, alignment: :left)
-    clear_selection
+  def place_cursor_at_visual_column(column, width, alignment: :left, selecting: false)
+    clear_selection unless selecting
     positions = visual_caret_positions
     if positions.empty?
       @cursor_index = 0
@@ -1869,6 +1869,14 @@ class RatinField
     stop = positions[selected]
     @cursor_index = stop[:logical_index]
     remember_visual_caret_position!(selected)
+
+    if selecting
+      if @visual_selection_anchor_position_index.nil?
+        @visual_selection_anchor_position_index = selected
+        @selection_start = @cursor_index
+      end
+    end
+
     @editing_direction = @direction
     @force_cursor_visible = true
   end
