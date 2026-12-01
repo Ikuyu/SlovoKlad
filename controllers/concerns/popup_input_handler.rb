@@ -575,6 +575,9 @@ module PopupInputHandler
 
           if %i[study_submenu sort_submenu].include?(action)
             configure_context_menu_submenu(popup, action)
+          elsif popup[:context_menu_source] == :form
+            perform_form_context_menu_action(action)
+            restore_form_popup_after_context_menu
           else
             @popup.close
             @active_focus = popup[:context_menu_source] == :table ? :table : :tree
@@ -591,7 +594,11 @@ module PopupInputHandler
       popup = @popup.active_popup if @popup.respond_to?(:active_popup)
       context_menu_source = popup[:context_menu_source] if popup && popup[:type] == :context_menu
 
-      @popup.close if @popup.respond_to?(:close)
+      if is_context_menu && context_menu_source == :form
+        restore_form_popup_after_context_menu
+      else
+        @popup.close if @popup.respond_to?(:close)
+      end
       @show_help = false if defined?(@show_help)
 
       if (defined?(@last_focus) && @last_focus == :command_mode) ||
@@ -907,6 +914,121 @@ module PopupInputHandler
     end
 
     inject_form_text(current_field, key, modifiers)
+  end
+
+  def handle_form_popup_context_menu(x, y)
+    return false unless active_form_popup?
+
+    popup = @popup.active_popup
+    region = (popup[:mouse_form_field_regions] || []).find do |item|
+      x >= item[:x] && x < item[:x] + item[:width] &&
+        y >= item[:y] && y < item[:y] + item[:height]
+    end
+    return false unless region
+
+    fields = popup[:fields] || {}
+    field = fields[region[:key]]
+    return false unless field
+
+    popup[:form_focus] = region[:key]
+    focus_form_fields(fields, region[:key])
+
+    # A right-click inside an existing selection keeps that selection intact.
+    if field.selection_ranges.empty?
+      alignment = field.text.to_s.empty? || field.direction.to_s != 'rtl' ? :left : :right
+      field.place_cursor_at_visual_column(
+        x - region[:x], region[:width], alignment: alignment, selecting: :begin
+      )
+    end
+
+    @form_context_menu_previous_popup = popup
+    @form_context_menu_previous_callback = @popup.popup_callback
+    ranges = field.selection_ranges
+    has_selection = !ranges.empty?
+
+    settings = AppConfig.settings
+    @popup.show(title: '', type: :context_menu, alignment: :left) { true }
+    menu = @popup.active_popup
+    menu[:items] = [
+      settings.language_string(:form_context_cut),
+      settings.language_string(:form_context_copy),
+      settings.language_string(:form_context_paste)
+    ]
+    menu[:actions] = [:cut, :copy, :paste]
+    menu[:disabled_actions] = has_selection ? [] : %i[cut copy]
+    menu[:selected_index] = 0
+    menu[:submenu_items] = []
+    menu[:submenu_options] = []
+    menu[:submenu_actions] = []
+    menu[:submenu_hovered] = false
+    menu[:x] = x
+    menu[:y] = y
+    menu[:context_menu_source] = :form
+    menu[:form_field_key] = region[:key]
+    @active_focus = :popup
+    true
+  end
+
+  def handle_form_context_menu_mouse_click(x, y)
+    popup = @popup.active_popup
+    items = popup[:items] || []
+    x0 = popup[:x].to_i
+    y0 = popup[:y].to_i
+    width = items.map { |item| item.to_s.length }.max.to_i + 4
+    index = y - y0 - 1
+
+    if x >= x0 && x < x0 + width - 1 &&
+       index >= 0 && index < items.length && items[index] != :separator
+      action = popup[:actions][index]
+      popup[:selected_index] = index
+      perform_form_context_menu_action(action) unless
+        (popup[:disabled_actions] || []).include?(action)
+    end
+
+    restore_form_popup_after_context_menu
+  end
+
+  def perform_form_context_menu_action(action)
+    popup = @popup.active_popup
+    previous = @form_context_menu_previous_popup
+    return false unless previous
+
+    field = (previous[:fields] || {})[popup[:form_field_key]]
+    return false unless field
+
+    ranges = field.selection_ranges
+    selected_text = ranges.sort_by(&:first).map do |start_index, end_index|
+      field.text[start_index...end_index].to_s
+    end.join
+
+    case action
+    when :cut
+      return false if ranges.empty?
+
+      ClipboardManager.copy(selected_text, field.direction)
+      field.delete_selection
+    when :copy
+      return false if ranges.empty?
+
+      ClipboardManager.copy(selected_text, field.direction)
+    when :paste
+      pasted_text = ClipboardManager.paste.to_s
+      field.paste_text(pasted_text) unless pasted_text.empty?
+    end
+    true
+  end
+
+  def restore_form_popup_after_context_menu
+    previous = @form_context_menu_previous_popup
+    return false unless previous
+
+    @popup.instance_variable_set(:@active_popup, previous)
+    @popup.instance_variable_set(:@popup_callback, @form_context_menu_previous_callback)
+    @form_context_menu_previous_popup = nil
+    @form_context_menu_previous_callback = nil
+    @active_focus = :popup
+    @last_focus = :popup
+    true
   end
 
   def handle_form_popup_checkbox_mouse_click(x, y)
