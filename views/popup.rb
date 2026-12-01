@@ -1253,7 +1253,7 @@ class PopupView
 
     hint_chunk =
       if is_search_or_replace
-        render_search_replace_form(frame, content_area, fields, focus, has_replace, active_text)
+        render_search_replace_form(frame, content_area, fields, focus, has_replace, active_text, popup_data)
       else
         render_standard_form(frame, content_area, fields, field_keys, focus, active_text)
       end
@@ -1321,7 +1321,7 @@ class PopupView
     padded_chunks[1]
   end
 
-  def self.render_search_replace_form(frame, content_area, fields, focus, has_replace, active_text)
+  def self.render_search_replace_form(frame, content_area, fields, focus, has_replace, active_text, popup_data)
     constraints = []
     constraints << RatatuiRuby::Layout::Constraint.length(1) # Query veld
     constraints << RatatuiRuby::Layout::Constraint.length(1) if has_replace # Replace veld
@@ -1345,14 +1345,14 @@ class PopupView
 
     if fields.key?(:case_sensitive) || fields.key?(:regex) || fields.key?(:ignore_accents) || fields.key?(:global)
       current_chunk_idx = render_search_replace_checkboxes(frame, form_chunks, current_chunk_idx, fields, focus,
-                                                           active_text)
+                                                           active_text, popup_data)
     end
 
     current_chunk_idx += 1
     form_chunks[current_chunk_idx]
   end
 
-  def self.render_search_replace_checkboxes(frame, form_chunks, current_chunk_idx, fields, focus, active_text)
+  def self.render_search_replace_checkboxes(frame, form_chunks, current_chunk_idx, fields, focus, active_text, popup_data)
     settings = AppConfig.settings
 
     definitions = [
@@ -1373,6 +1373,8 @@ class PopupView
       form_chunks[current_chunk_idx], direction: :horizontal, constraints: constraints
     )
     current_chunk_idx += 1
+
+    popup_data[:mouse_checkbox_regions] = []
 
     definitions.each_with_index do |(f_key, label), index|
       field_obj = fields[f_key]
@@ -1395,9 +1397,14 @@ class PopupView
                                                       bg: settings.theme_item(:background) })
       end
 
+      checkbox_area = horizontal_chunks[index * 2]
+      popup_data[:mouse_checkbox_regions] << {
+        key: f_key, x: checkbox_area.x, y: checkbox_area.y,
+        width: checkbox_area.width, height: checkbox_area.height
+      }
       frame.render_widget(
-        RatatuiRuby::Widgets::Paragraph.new(text: RatatuiRuby::Text::Line.new(spans: spans),
-                                            alignment: :left), horizontal_chunks[index * 2]
+        RatatuiRuby::Widgets::Paragraph.new(text: RatatuiRuby::Text::Line.new(spans),
+                                            alignment: :left), checkbox_area
       )
     end
 
