@@ -108,7 +108,7 @@ module TwoOfAKindInputHandler
         card[:id] == @two_of_a_kind_computer_question[:id]
       end
 
-      return has_requested_card ? 'SELECT CARD · ENTER = YES' : "TAB = I DON'T HAVE IT"
+      return has_requested_card ? 'ENTER = GIVE CARD' : "TAB = I DON'T HAVE IT"
     end
 
     return 'WAIT...' if @two_of_a_kind_active_player == :computer
