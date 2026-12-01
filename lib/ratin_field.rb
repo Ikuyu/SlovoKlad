@@ -287,6 +287,7 @@ class RatinField
     @selection_start = nil
     @visual_selection_anchor_position_index = nil
     @keyboard_reverse_selection = false
+    @mouse_selection_anchor_item = nil
   end
 
   def begin_visual_selection_if_needed!
@@ -1923,6 +1924,33 @@ class RatinField
       [distance, tie_break, index]
     end
 
+    # On the first drag movement, move the anchor to the edge of the
+    # character where the mouse was pressed. The edge depends on drag
+    # direction, so the starting character is included in either direction.
+    if selecting == true && @mouse_selection_anchor_item
+      anchor_item = @mouse_selection_anchor_item
+      if target_column >= anchor_item[:cell_end] ||
+         target_column < anchor_item[:cell_start]
+        anchor_edge = target_column >= anchor_item[:cell_end] ?
+          anchor_item[:cell_start] : anchor_item[:cell_end]
+        anchor_candidates = positions.each_index.select do |index|
+          position = positions[index]
+          position[:visual_column] == anchor_edge &&
+            position[:bidi_level] == anchor_item[:bidi_level]
+        end
+        anchor_candidates = positions.each_index.select do |index|
+          positions[index][:visual_column] == anchor_edge
+        end if anchor_candidates.empty?
+
+        unless anchor_candidates.empty?
+          anchor_index = anchor_candidates.first
+          @visual_selection_anchor_position_index = anchor_index
+          @selection_start = positions[anchor_index][:logical_index]
+          @mouse_selection_anchor_item = nil
+        end
+      end
+    end
+
     # A mouse selection should include the grapheme cell beneath the pointer,
     # not stop at the nearest insertion boundary inside that cell.
     if selecting == true && @visual_selection_anchor_position_index
@@ -1974,6 +2002,13 @@ class RatinField
       if @visual_selection_anchor_position_index.nil?
         @visual_selection_anchor_position_index = selected
         @selection_start = @cursor_index
+      end
+      if selecting == :begin
+        @mouse_selection_anchor_item = editor_visual_layout.find do |item|
+          item[:cell_width].to_i.positive? &&
+            target_column >= item[:cell_start] &&
+            target_column < item[:cell_end]
+        end
       end
     end
 
