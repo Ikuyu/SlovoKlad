@@ -1061,7 +1061,8 @@ class RatatuiRubyApp
       # smooth, fluid 0.5-second blink cycle without delaying user keystrokes!
       tui.poll_event(timeout: 0.05)
     elsif is_study_session_running
-      tui.poll_event(timeout: 1.0)
+      # Keep study-session clocks and status updates responsive even without input.
+      tui.poll_event(timeout: 0.05)
     else
       # Idle energy-saving state (Library-tree/table): drop back to hours anchor
       current_timeout = @status_message ? 0.1 : 0.2
