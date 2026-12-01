@@ -585,6 +585,9 @@ module PopupInputHandler
           elsif popup[:context_menu_source] == :form
             perform_form_context_menu_action(action)
             restore_form_popup_after_context_menu
+          elsif popup[:context_menu_source] == :study_session
+            @popup.close
+            handle_study_session_exit(:escape, [], true)
           else
             @popup.close
             @active_focus = popup[:context_menu_source] == :table ? :table : :tree
@@ -609,6 +612,10 @@ module PopupInputHandler
         restore_form_popup_after_context_menu
       else
         @popup.close if @popup.respond_to?(:close)
+        if context_menu_source == :study_session
+          @active_focus = :study_focus_mode
+          @last_focus = :study_focus_mode
+        end
       end
       @show_help = false if defined?(@show_help)
 
