@@ -6,6 +6,20 @@ module MultipleChoiceInputHandler
   include TestInputHandler
   include FontStyleHelper
 
+  def handle_multiple_choice_mouse_click(x, y)
+    region = @multiple_choice_mouse_region
+    return false unless region
+    return false if @test_mc_answered == true
+    return false if @test_timer_paused == true
+
+    option_index = y.to_i - region[:y].to_i
+    return false unless option_index.between?(0, 3)
+    return false unless x.to_i >= region[:x].to_i &&
+                        x.to_i < region[:x].to_i + region[:width].to_i
+
+    handle_multiple_choice_input((option_index + 1).to_s)
+  end
+
   def handle_multiple_choice_input(key, modifiers = [])
     raw_key_str = key.to_s.sub(/\A:/, '')
     key_str     = raw_key_str.downcase
