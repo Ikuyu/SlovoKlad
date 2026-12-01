@@ -1605,7 +1605,8 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'moved', x:, y: }
-      if @popup&.active? && @popup.active_popup[:type] == :context_menu
+      if @popup&.active? &&
+         (@popup.active_popup[:type] == :context_menu || @popup.active_popup[:form_context_menu])
         handle_mouse_context_menu_hover(x, y)
       else
         handle_mouse_menu_move(x, y)
