@@ -1875,8 +1875,12 @@ class RatinField
       end
 
       if anchor_item && target_column != anchor_target_column
-        anchor_edge = target_column < anchor_target_column ?
-          anchor_item[:cell_end] : anchor_item[:cell_start]
+        anchor_edge =
+          if target_column < anchor_target_column
+            anchor_item[:cell_end]
+          else
+            anchor_item[:cell_start]
+          end
         anchor_candidates = positions.each_index.select do |index|
           position = positions[index]
           position[:visual_column] == anchor_edge &&
