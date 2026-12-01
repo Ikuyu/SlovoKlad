@@ -775,7 +775,7 @@ class RatatuiRubyApp
       0
     ].max
     instruction = instruction.to_s[0, available_instruction_width]
-    titlebar_text = instruction.empty? ? close_label : " #{instruction} #{close_label}"
+    titlebar_text = instruction.empty? ? close_label : " #{instruction} | #{close_label}"
     unless titlebar_text.empty?
       frame.render_widget(
         tui.paragraph(
