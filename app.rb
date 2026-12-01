@@ -1173,6 +1173,10 @@ class RatatuiRubyApp
       end_form_popup_input_mouse_selection
       false
 
+    in { type: :mouse, kind: 'down', button: 'right', x:, y: } if active_form_popup?
+      handle_form_popup_context_menu(x, y)
+      false
+
     in { type: :mouse } if @popup&.active? && @popup.active_popup[:type] != :context_menu
       @tree_long_press_started_at = nil
       @tree_long_press_path = nil
@@ -1231,6 +1235,11 @@ class RatatuiRubyApp
 
       if @popup&.active? && @popup.active_popup[:type] == :context_menu
         popup = @popup.active_popup
+
+        if popup[:context_menu_source] == :form
+          handle_form_context_menu_mouse_click(x, y)
+          return false
+        end
 
         if popup[:context_menu_source] == :table
           items = popup[:items] || []
