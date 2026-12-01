@@ -963,7 +963,7 @@ module PopupInputHandler
     ]
     menu[:actions] = [:cut, :copy, :paste]
     menu[:disabled_actions] = has_selection ? [] : %i[cut copy]
-    menu[:selected_index] = 0
+    menu[:selected_index] = has_selection ? 0 : 2
     menu[:submenu_items] = []
     menu[:submenu_options] = []
     menu[:submenu_actions] = []
