@@ -1219,8 +1219,9 @@ class PopupView
     settings = AppConfig.settings
     fields = popup_data[:fields] || {}
     field_keys = fields.keys
+    popup_data[:mouse_form_field_regions] = []
 
-    if field_keys.include?(:query)
+    if field_keys.include?(:query
       is_replace = field_keys.include?(:replace)
       has_all_checkbox = field_keys.include?(:global) # Gecreëerd door de tabel-focus
 
@@ -1255,7 +1256,7 @@ class PopupView
       if is_search_or_replace
         render_search_replace_form(frame, content_area, fields, focus, has_replace, active_text, popup_data)
       else
-        render_standard_form(frame, content_area, fields, field_keys, focus, active_text)
+        render_standard_form(frame, content_area, fields, field_keys, focus, active_text, popup_data)
       end
     render_form_popup_hint(frame, hint_chunk)
   end
@@ -1333,11 +1334,11 @@ class PopupView
     form_chunks = RatatuiRuby::Layout::Layout.split(content_area, direction: :vertical, constraints: constraints)
     current_chunk_idx = 0
 
-    render_single_input_field(frame, form_chunks[current_chunk_idx], fields[:query], :query == focus)
+    render_single_input_field(frame, form_chunks[current_chunk_idx], fields[:query], :query == focus, :query, popup_data)
     current_chunk_idx += 1
 
     if has_replace
-      render_single_input_field(frame, form_chunks[current_chunk_idx], fields[:replace], :replace == focus)
+      render_single_input_field(frame, form_chunks[current_chunk_idx], fields[:replace], :replace == focus, :replace, popup_data)
       current_chunk_idx += 1
     end
 
@@ -1411,14 +1412,14 @@ class PopupView
     current_chunk_idx
   end
 
-  def self.render_standard_form(frame, content_area, fields, field_keys, focus, active_text)
+  def self.render_standard_form(frame, content_area, fields, field_keys, focus, active_text, popup_data)
     constraints = field_keys.map { RatatuiRuby::Layout::Constraint.length(1) }
     constraints << RatatuiRuby::Layout::Constraint.length(1)
     constraints << RatatuiRuby::Layout::Constraint.length(1)
 
     form_chunks = RatatuiRuby::Layout::Layout.split(content_area, direction: :vertical, constraints: constraints)
     field_keys.each_with_index do |field_key, index|
-      render_single_input_field(frame, form_chunks[index], fields[field_key], field_key == focus)
+      render_single_input_field(frame, form_chunks[index], fields[field_key], field_key == focus, field_key, popup_data)
     end
     form_chunks.last
   end
@@ -1432,7 +1433,7 @@ class PopupView
     frame.render_widget(hint_p, hint_chunk)
   end
 
-  def self.render_single_input_field(frame, chunk, field_obj, is_focused)
+  def self.render_single_input_field(frame, chunk, field_obj, is_focused, field_key, popup_data)
     return unless field_obj
 
     field_block = RatatuiRuby::Widgets::Block.new(
@@ -1445,6 +1446,12 @@ class PopupView
     field_inner_area = field_block.inner(chunk)
 
     field_obj.set_editor_focus(is_focused)
+
+    popup_data[:mouse_form_field_regions] ||= []
+    popup_data[:mouse_form_field_regions] << {
+      key: field_key, x: field_inner_area.x, y: field_inner_area.y,
+      width: field_inner_area.width, height: field_inner_area.height
+    }
 
     field_obj.render_to_frame(
       frame,
