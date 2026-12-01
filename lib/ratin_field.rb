@@ -1877,8 +1877,12 @@ class RatinField
       end
 
       if hovered_item
-        target_edge = anchor_column <= hovered_item[:cell_start] ?
-          hovered_item[:cell_end] : hovered_item[:cell_start]
+        target_edge =
+          if anchor_column <= hovered_item[:cell_start]
+            hovered_item[:cell_end]
+          else
+            hovered_item[:cell_start]
+          end
         edge_candidates = positions.each_index.select do |index|
           position = positions[index]
           position[:visual_column] == target_edge &&
