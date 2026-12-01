@@ -990,10 +990,10 @@ module PopupInputHandler
 
     if x >= x0 && x < x0 + width - 1 &&
        index >= 0 && index < items.length && items[index] != :separator
-      action = popup[:actions][index]
-      popup[:selected_index] = index
+      action = menu[:actions][index]
+      menu[:selected_index] = index
       perform_form_context_menu_action(action) unless
-        (popup[:disabled_actions] || []).include?(action)
+        (menu[:disabled_actions] || []).include?(action)
     end
 
     restore_form_popup_after_context_menu
@@ -1311,7 +1311,8 @@ module PopupInputHandler
   end
 
   def move_context_menu_selection(direction)
-    popup = @popup.active_popup
+    active_popup = @popup.active_popup
+    popup = active_popup[:form_context_menu] || active_popup
     items = popup[:items] || []
     return if items.empty?
 
