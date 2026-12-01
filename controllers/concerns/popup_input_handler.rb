@@ -487,10 +487,12 @@ module PopupInputHandler
     end
 
     is_menu_popup = %i[help info study_session_help].include?(popup_type)
-    is_context_menu = popup_type == :context_menu
+    form_menu_overlay = @popup.active_popup[:form_context_menu]
+    is_form_context_menu = !form_menu_overlay.nil?
+    is_context_menu = popup_type == :context_menu || is_form_context_menu
 
     if is_context_menu
-      popup = @popup.active_popup
+      popup = form_menu_overlay || @popup.active_popup
       submenu_open = !(popup[:submenu_items] || []).empty?
       submenu_has_mouse_selection = popup[:submenu_hovered] == true
 
@@ -592,7 +594,11 @@ module PopupInputHandler
     # =========================================================================
     if is_escape
       popup = @popup.active_popup if @popup.respond_to?(:active_popup)
-      context_menu_source = popup[:context_menu_source] if popup && popup[:type] == :context_menu
+      context_menu_source = if popup && popup[:form_context_menu]
+                               :form
+                             elsif popup && popup[:type] == :context_menu
+                               popup[:context_menu_source]
+                             end
 
       if is_context_menu && context_menu_source == :form
         restore_form_popup_after_context_menu
@@ -941,14 +947,15 @@ module PopupInputHandler
       )
     end
 
-    @form_context_menu_previous_popup = popup
-    @form_context_menu_previous_callback = @popup.popup_callback
     ranges = field.selection_ranges
     has_selection = !ranges.empty?
 
     settings = AppConfig.settings
-    @popup.show(title: '', type: :context_menu, alignment: :left) { true }
-    menu = @popup.active_popup
+    menu = {
+      title: '',
+      type: :context_menu,
+      alignment: :left
+    }
     menu[:items] = [
       settings.language_string(:form_context_cut),
       settings.language_string(:form_context_copy),
@@ -965,15 +972,19 @@ module PopupInputHandler
     menu[:y] = y
     menu[:context_menu_source] = :form
     menu[:form_field_key] = region[:key]
+    popup[:form_context_menu] = menu
     @active_focus = :popup
     true
   end
 
   def handle_form_context_menu_mouse_click(x, y)
     popup = @popup.active_popup
-    items = popup[:items] || []
-    x0 = popup[:x].to_i
-    y0 = popup[:y].to_i
+    menu = popup && popup[:form_context_menu]
+    return false unless menu
+
+    items = menu[:items] || []
+    x0 = menu[:x].to_i
+    y0 = menu[:y].to_i
     width = items.map { |item| item.to_s.length }.max.to_i + 4
     index = y - y0 - 1
 
@@ -990,10 +1001,10 @@ module PopupInputHandler
 
   def perform_form_context_menu_action(action)
     popup = @popup.active_popup
-    previous = @form_context_menu_previous_popup
-    return false unless previous
+    menu = popup && popup[:form_context_menu]
+    return false unless menu
 
-    field = (previous[:fields] || {})[popup[:form_field_key]]
+    field = (popup[:fields] || {})[menu[:form_field_key]]
     return false unless field
 
     ranges = field.selection_ranges
@@ -1019,13 +1030,10 @@ module PopupInputHandler
   end
 
   def restore_form_popup_after_context_menu
-    previous = @form_context_menu_previous_popup
-    return false unless previous
+    popup = @popup.active_popup
+    return false unless popup && popup[:form_context_menu]
 
-    @popup.instance_variable_set(:@active_popup, previous)
-    @popup.instance_variable_set(:@popup_callback, @form_context_menu_previous_callback)
-    @form_context_menu_previous_popup = nil
-    @form_context_menu_previous_callback = nil
+    popup.delete(:form_context_menu)
     @active_focus = :popup
     @last_focus = :popup
     true
