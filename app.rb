@@ -1466,6 +1466,9 @@ class RatatuiRubyApp
               if @active_focus == :study_focus_mode &&
                  @current_study_mode == :drill
                 handle_mouse_drill_click(x, y)
+              elsif @active_focus == :study_focus_mode &&
+                    @current_study_mode == :quiz
+                handle_quiz_input('space')
               else
                 handle_mouse_table_click(x, y, Array(raw_mods))
               end
@@ -1496,6 +1499,9 @@ class RatatuiRubyApp
             if @active_focus == :study_focus_mode &&
                @current_study_mode == :drill
               handle_mouse_drill_click(x, y)
+            elsif @active_focus == :study_focus_mode &&
+                  @current_study_mode == :quiz
+              handle_quiz_input('space')
             else
               handle_mouse_table_click(x, y, Array(raw_mods))
             end
