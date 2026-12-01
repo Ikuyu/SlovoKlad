@@ -1950,7 +1950,7 @@ class RatinField
 
     clicked_item = items[clicked_index]
     is_word_item = lambda do |item|
-      item[:char].to_s.match?(/\\A[\\p{L}\\p{N}\\p{M}]+\\z/u)
+      item[:char].to_s.match?(/\A[\p{L}\p{N}\p{M}]+\z/u)
     end
     return false unless is_word_item.call(clicked_item)
 
