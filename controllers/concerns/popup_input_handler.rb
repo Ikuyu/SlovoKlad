@@ -617,7 +617,7 @@ module PopupInputHandler
         @active_focus = :study_focus_mode
         @last_focus = :study_focus_mode
       elsif is_context_menu
-        @active_focus = context_menu_source || :tree
+        @active_focus = context_menu_source == :form ? :popup : (context_menu_source || :tree)
         @last_focus = @active_focus
       elsif popup_type == :help
         if defined?(@focus_before_help) && @focus_before_help == :menu
