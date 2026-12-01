@@ -388,7 +388,8 @@ class RatatuiRubyApp
     has_alt_check = mods_check.include?('alt') || mods_check.include?('meta') || mods_check.include?('option')
     has_ctrl_check = mods_check.include?('ctrl') || mods_check.include?('control')
     has_shift_check = mods_check.include?('shift')
-    key_raw_check = key.to_s.strip.sub(/\A:/, '').downcase
+    raw_key_string = key.to_s.sub(/\A:/, '')
+    key_raw_check = raw_key_string == "\e" ? "\e" : raw_key_string.strip.downcase
 
     # Ctrl+Shift+C/V are aliases for the application's Ctrl+C/V actions.
     # Normalize them before any shortcut guards or focus-specific handlers run.
@@ -544,7 +545,7 @@ class RatatuiRubyApp
       modifiers << 'shift' unless modifiers.include?('shift')
     end
 
-    inline_raw_key = key.to_s.strip
+    inline_raw_key = raw_key_string == "\e" ? "\e" : raw_key_string.strip
     # RatatuiRuby may deliver navigation keys as symbols (e.g. :page_up).
     # Keep the original key for symbol comparisons, but normalize the textual
     # representation so both :page_up and 'page_up' follow the same route.
