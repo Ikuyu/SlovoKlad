@@ -45,6 +45,7 @@ module TestInputHandler
     @test_time_was_up_notified = nil
     @test_time_up_drawn        = nil
     @test_finished_waiting     = nil
+    @quiz_card_advance_pending = false
     @test_finished_drawn       = nil
 
     @test_time_left            = nil
@@ -194,7 +195,7 @@ module TestInputHandler
          (current_time - @quiz_meaning_shown_at) >= 1.0
 
         @quiz_meaning_shown_at = nil
-        remove_current_quiz_card(exclude: false)
+        @quiz_card_advance_pending = true
         return
       end
 
@@ -208,5 +209,15 @@ module TestInputHandler
         nil
       end
     end
+  end
+
+  # Voer de Quiz-kaartwissel apart uit nadat de eventloop invoer heeft verwerkt.
+  def handle_quiz_pending_card_advance
+    return unless @current_study_mode == :quiz && @quiz_card_advance_pending
+    return if @test_finished_waiting == true
+
+    @quiz_card_advance_pending = false
+    remove_current_quiz_card(exclude: false)
+    @table_changed = true
   end
 end
