@@ -1251,6 +1251,13 @@ class RatatuiRubyApp
 
 
     in { type: :mouse, kind: 'down', button: 'left', x:, y:, modifiers: raw_mods }
+      # Quiz uses the whole study canvas for answer reveal. Route its click
+      # before tree/table hit-testing so the underlying panels cannot consume it.
+      if @active_focus == :study_focus_mode && @current_study_mode == :quiz
+        handle_quiz_input('space')
+        return false
+      end
+
       if @active_focus == :study_focus_mode &&
          @current_study_mode == :multiple_choice &&
          handle_multiple_choice_mouse_click(x, y)
