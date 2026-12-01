@@ -679,7 +679,9 @@ module TwoOfAKindInputHandler
 
     if matching_card
       trigger_system_beep # De gebruiker heeft de gevraagde kaart, maar geeft aan van niet.
-      @two_of_a_kind_title_feedback = AppTranslations::TRANSLATIONS[AppConfig::SETTINGS[:language]][:study_two_of_a_kind_title_you_have_it]
+      translations = AppTranslations::TRANSLATIONS[AppConfig::SETTINGS[:language]] ||
+                     AppTranslations::TRANSLATIONS[:en]
+      @two_of_a_kind_title_feedback = translations[:study_two_of_a_kind_title_you_have_it]
 
       update_two_of_a_kind_header_and_context
       return
