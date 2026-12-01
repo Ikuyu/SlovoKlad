@@ -946,8 +946,43 @@ module PopupInputHandler
     popup[:form_focus] = region[:key]
     focus_form_fields(fields, region[:key])
     alignment = field.text.to_s.empty? || field.direction.to_s != 'rtl' ? :left : :right
-    field.place_cursor_at_visual_column(x - region[:x], region[:width], alignment: alignment)
+    field.place_cursor_at_visual_column(
+      x - region[:x], region[:width], alignment: alignment, selecting: :begin
+    )
+    popup[:mouse_form_selection_key] = region[:key]
     true
+  end
+
+  def handle_form_popup_input_mouse_drag(x, y)
+    return false unless active_form_popup?
+
+    popup = @popup.active_popup
+    field_key = popup[:mouse_form_selection_key]
+    return false unless field_key
+
+    region = (popup[:mouse_form_field_regions] || []).find do |item|
+      item[:key] == field_key
+    end
+    return false unless region
+
+    field = (popup[:fields] || {})[field_key]
+    return false unless field
+
+    click_x = [[x.to_i, region[:x]].max, region[:x] + region[:width] - 1].min
+    alignment = field.text.to_s.empty? || field.direction.to_s != 'rtl' ? :left : :right
+    field.place_cursor_at_visual_column(
+      click_x - region[:x], region[:width], alignment: alignment, selecting: true
+    )
+    true
+  end
+
+  def end_form_popup_input_mouse_selection
+    return false unless active_form_popup?
+
+    popup = @popup.active_popup
+    was_selecting = !popup[:mouse_form_selection_key].nil?
+    popup[:mouse_form_selection_key] = nil
+    was_selecting
   end
 
   def active_form_popup?
