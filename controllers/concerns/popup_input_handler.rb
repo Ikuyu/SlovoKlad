@@ -929,6 +929,25 @@ module PopupInputHandler
     true
   end
 
+  def handle_form_popup_input_mouse_click(x, y)
+    return false unless active_form_popup?
+
+    popup = @popup.active_popup
+    region = (popup[:mouse_form_field_regions] || []).find do |item|
+      x >= item[:x] && x < item[:x] + item[:width] &&
+        y >= item[:y] && y < item[:y] + item[:height]
+    end
+    return false unless region
+
+    fields = popup[:fields] || {}
+    field = fields[region[:key]]
+    return false unless field
+
+    popup[:form_focus] = region[:key]
+    focus_form_fields(fields, region[:key])
+    true
+  end
+
   def active_form_popup?
     @popup&.active_popup && @popup.active_popup[:type] == :form
   end
