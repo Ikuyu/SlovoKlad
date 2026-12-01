@@ -946,6 +946,28 @@ module PopupInputHandler
     popup[:form_focus] = region[:key]
     focus_form_fields(fields, region[:key])
     alignment = field.text.to_s.empty? || field.direction.to_s != 'rtl' ? :left : :right
+    now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    previous_click = popup[:last_mouse_form_click]
+
+    is_double_click =
+      previous_click &&
+      previous_click[:key] == region[:key] &&
+      previous_click[:y] == y &&
+      (x - previous_click[:x]).abs <= 1 &&
+      (now - previous_click[:time]) <= 0.35
+
+    if is_double_click && field.respond_to?(:select_word_at_visual_column) &&
+       field.select_word_at_visual_column(
+         x - region[:x], region[:width], alignment: alignment
+       )
+      popup[:last_mouse_form_click] = nil
+      popup[:mouse_form_selection_key] = nil
+      return true
+    end
+
+    popup[:last_mouse_form_click] = {
+      key: region[:key], x: x, y: y, time: now
+    }
     field.place_cursor_at_visual_column(
       x - region[:x], region[:width], alignment: alignment, selecting: :begin
     )
