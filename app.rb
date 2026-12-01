@@ -645,10 +645,14 @@ class RatatuiRubyApp
       handle_two_of_a_kind_start_action
 
       event = poll_application_event(tui)
-      next unless event
 
-      break if process_application_event(event)
-      next if @popup.active?
+      if event
+        break if process_application_event(event)
+        next if @popup.active?
+      end
+
+      # Verwerk een verlopen Quiz-antwoord pas nadat eventuele invoer is afgehandeld.
+      handle_quiz_pending_card_advance
     end
   end
 
