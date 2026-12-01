@@ -1247,6 +1247,12 @@ class RatatuiRubyApp
         return false
       end
 
+      if @active_focus == :study_focus_mode &&
+         @current_study_mode == :memory &&
+         handle_mouse_play_memory_click(x, y)
+        return false
+      end
+
       if @active_focus != :study_focus_mode &&
          mouse_inside_region?(@bottom_mouse_region, x, y)
         @popup.close if @popup&.active? && @popup.active_popup[:type] == :context_menu
