@@ -1020,8 +1020,7 @@ module PopupInputHandler
       return :continue unless ctrl_n
       return if @active_focus == :tree
 
-      direction = fields[current_key]&.direction == :rtl ? -1 : 1
-      cycle_form_field(popup, fields, field_keys, current_key, direction)
+      cycle_form_field(popup, fields, field_keys, current_key, 1)
       true
     when 'back_tab', 'backtab', "\e[z"
       return :continue if @active_focus == :tree
@@ -1032,8 +1031,7 @@ module PopupInputHandler
       return :continue unless ctrl_p
       return if @active_focus == :tree
 
-      direction = fields[current_key]&.direction == :rtl ? 1 : -1
-      cycle_form_field(popup, fields, field_keys, current_key, direction)
+      cycle_form_field(popup, fields, field_keys, current_key, -1)
       true
     when 'enter', "\r", "\n"
       @popup.submit(fields.transform_values(&:get_text)) if @popup.respond_to?(:submit)
