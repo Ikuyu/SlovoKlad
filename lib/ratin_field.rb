@@ -1941,9 +1941,12 @@ class RatinField
     line_length = visual_content_width
     update_viewport(width, line_length)
     padding = alignment == :right && line_length < width ? width - line_length : 0
-    target_column = @viewport_start.to_i + column.to_i - padding
+    pointer_column = @viewport_start.to_i + column.to_i - padding
+    pointer_column = [[pointer_column, 0].max, [line_length - 1, 0].max].min
+    target_column = pointer_column
     # In RTL rendering, a mouse cell identifies the character cell while the
-    # caret stop is represented by its boundary; shift to the next boundary.
+    # caret stop is represented by its boundary; shift only the caret target,
+    # never the hit-test column used to identify the character under the mouse.
     target_column += 1 if paragraph_direction(@text) == :rtl
     target_column = [[target_column, 0].max, line_length].min
 
@@ -1965,9 +1968,9 @@ class RatinField
     # direction, so the starting character is included in either direction.
     if selecting == true && @mouse_selection_anchor_item
       anchor_item = @mouse_selection_anchor_item
-      if target_column >= anchor_item[:cell_end] ||
-         target_column < anchor_item[:cell_start]
-        anchor_edge = target_column >= anchor_item[:cell_end] ?
+      if pointer_column >= anchor_item[:cell_end] ||
+         pointer_column < anchor_item[:cell_start]
+        anchor_edge = pointer_column >= anchor_item[:cell_end] ?
           anchor_item[:cell_start] : anchor_item[:cell_end]
         anchor_candidates = positions.each_index.select do |index|
           position = positions[index]
@@ -1993,7 +1996,7 @@ class RatinField
       anchor_column = positions[@visual_selection_anchor_position_index][:visual_column]
       hovered_item = editor_visual_layout.find do |item|
         item[:cell_width].to_i.positive? &&
-          target_column >= item[:cell_start] && target_column < item[:cell_end]
+          pointer_column >= item[:cell_start] && pointer_column < item[:cell_end]
       end
 
       if hovered_item
