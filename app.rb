@@ -1274,6 +1274,7 @@ class RatatuiRubyApp
 
           if x >= x0 && x < x0 + width - 1 && index == 0
             @popup.close
+            @active_focus = :study_focus_mode
             handle_study_session_exit(:escape, [], true)
           else
             @popup.close
