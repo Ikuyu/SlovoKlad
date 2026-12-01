@@ -236,7 +236,11 @@ class RatatuiRubyApp
       is_selected =
         [@memory_first_flipped_idx, @memory_second_flipped_idx].include?(idx)
 
-      border_style = {\n        fg: settings.theme_item(:window_border),\n        bg: background_color,\n        modifiers: is_selected ? [] : [:dim]\n      }
+      border_style = {
+        fg: settings.theme_item(:window_border),
+        bg: background_color,
+        modifiers: is_selected ? [] : [:dim]
+      }
 
       is_matching =
         card[:matched] ||
