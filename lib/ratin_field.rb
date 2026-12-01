@@ -1066,20 +1066,16 @@ class RatinField
                   paragraph_direction(@text) == :rtl
 
     positions = visual_caret_positions
-    current_position = active_visual_caret_position(positions)
-    current_position ||= positions.each_index.min_by do |index|
-      [(positions[index][:logical_index] - @cursor_index).abs, index]
-    end
-    return unless current_position
+    item_index = visual_cursor_item_index
+    return unless item_index.is_a?(Integer) &&
+                  item_index.between?(0, editor_visual_layout.length - 1)
 
-    current_stop = positions[current_position]
-    item = editor_visual_layout.find do |entry|
-      entry[:cell_width].to_i.positive? &&
-        entry[:visual_index] == current_stop[:visual_index] &&
-        entry[:bidi_level].to_i.odd?
-    end
-    return unless item
+    item = editor_visual_layout[item_index]
+    return unless item && item[:cell_width].to_i.positive? &&
+                  item[:bidi_level].to_i.odd?
 
+    # For an RTL grapheme, its visual-left edge is the boundary reached
+    # after including that grapheme while extending the selection rightward.
     anchor_position = positions.each_index.find do |index|
       position = positions[index]
       position[:visual_column] == item[:cell_start] &&
@@ -1090,7 +1086,7 @@ class RatinField
     @cursor_index = positions[anchor_position][:logical_index]
     @active_visual_caret_position_index = anchor_position
   end
-  private :prepare_rtl_forward_selection_anchor!
+
 
   def handle_backspace_wipe(key_str, key_down, mods)
     is_ctrl_h    = (key_str == 'h' && (mods.include?('ctrl') || mods.include?('control'))) || key_str == "Char('\b')"
