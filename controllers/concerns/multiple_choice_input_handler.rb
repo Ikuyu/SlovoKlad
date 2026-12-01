@@ -207,7 +207,10 @@ module MultipleChoiceInputHandler
   # 🎲 JOUW ONWRIKKBARE OPTIE GENERATOR (RICHTING MATRIX VOLLEDIG GESPIEGELD)
   # =========================================================================
   def initialize_multiple_choice_options
-    return if defined?(@test_mc_current_card_anchor) && @test_mc_current_card_anchor == @test_current_idx
+    return if defined?(@test_mc_current_card_anchor) &&
+              @test_mc_current_card_anchor == @test_current_idx &&
+              defined?(@test_mc_options) && @test_mc_options.is_a?(Array) &&
+              @test_mc_options.length == 4
 
     current_card = @cards_to_test[@test_current_idx]
     return unless current_card
