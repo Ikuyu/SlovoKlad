@@ -613,8 +613,18 @@ module TwoOfAKindInputHandler
       return
     end
 
-    selected_card = @user_hand[@user_card_index]
-    return unless selected_card
+    matching_card = @user_hand.find do |card|
+      card[:id] == computer_question[:id]
+    end
+
+    unless matching_card
+      trigger_system_beep # De gebruiker heeft de gevraagde kaart niet.
+      @two_of_a_kind_waiting_for_answer = true
+      update_two_of_a_kind_header_and_context
+      return
+    end
+
+    selected_card = matching_card
 
     if selected_card[:id] == computer_question[:id]
       SoundManager.play(:right) # the user has the card
@@ -646,11 +656,6 @@ module TwoOfAKindInputHandler
       return
     end
 
-    trigger_system_beep # de gebruiker drukt op <enter> maar moet op tab drukken als hij de gevraagde kaart niet heeft
-
-    @two_of_a_kind_waiting_for_answer = true
-
-    update_two_of_a_kind_header_and_context
   end
 
   # process_two_of_a_kind_user_has_no_card wordt aangeroepen tijdens de computerbeurt,
