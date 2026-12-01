@@ -236,15 +236,7 @@ class RatatuiRubyApp
       is_selected =
         [@memory_first_flipped_idx, @memory_second_flipped_idx].include?(idx)
 
-      study_session_context_menu_open =
-        defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? &&
-        @popup.active_popup&.dig(:context_menu_source) == :study_session
-
-      border_style = {
-        fg: settings.theme_item(:window_border),
-        bg: background_color,
-        modifiers: (is_selected || study_session_context_menu_open) ? [] : [:dim]
-      }
+      border_style = {\n        fg: settings.theme_item(:window_border),\n        bg: background_color,\n        modifiers: is_selected ? [] : [:dim]\n      }
 
       is_matching =
         card[:matched] ||
