@@ -1233,6 +1233,11 @@ class RatatuiRubyApp
       # Never let a click pass through an already visible popup to tree/table/study.
       false
 
+    in { type: :mouse, kind: 'down', button: 'right', x:, y: } if
+      @active_focus == :study_focus_mode
+      # Study sessions no longer expose a right-click context menu.
+      false
+
     in { type: :mouse, kind: 'down', button: 'right', x:, y: }
       if mouse_inside_region?(@table_panel_mouse_region, x, y)
         handle_mouse_table_context_menu(x, y)
