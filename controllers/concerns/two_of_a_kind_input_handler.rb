@@ -656,8 +656,6 @@ module TwoOfAKindInputHandler
     computer_question = @two_of_a_kind_computer_question
     return unless computer_question
 
-    settings = AppConfig.settings
-
     matching_card = @user_hand.find do |card|
       card[:id] == computer_question[:id]
     end
