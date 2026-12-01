@@ -577,9 +577,8 @@ class PopupView
                   }
                 end
 
-        marker = is_selected ? '›' : ' '
         span = RatatuiRuby::Text::Span.new(
-          content: "#{marker}#{item.to_s.ljust(inner.width - 1)}",
+          content: " #{item.to_s.ljust(inner.width - 1)}",
           style: style
         )
 
