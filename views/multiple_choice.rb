@@ -68,7 +68,8 @@ class RatatuiRubyApp
   end
 
   def multiple_choice_popup_active?
-    defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
+    defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? &&
+      @popup.active_popup&.dig(:context_menu_source) != :study_session
   end
 
   def render_multiple_choice_background(frame, region, bg_color)
