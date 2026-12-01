@@ -1161,6 +1161,16 @@ class RatatuiRubyApp
       @tree_long_press_triggered = false
       false
 
+    in { type: :mouse, kind: 'drag', button: 'left', x:, y: } if
+      @popup&.active? && @popup.active_popup[:type] == :form
+      handle_form_popup_input_mouse_drag(x, y)
+      false
+
+    in { type: :mouse, kind: 'up', button: 'left' } if
+      @popup&.active? && @popup.active_popup[:type] == :form
+      end_form_popup_input_mouse_selection
+      false
+
     in { type: :mouse } if @popup&.active? && @popup.active_popup[:type] != :context_menu
       @tree_long_press_started_at = nil
       @tree_long_press_path = nil
