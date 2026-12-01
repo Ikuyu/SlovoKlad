@@ -287,6 +287,7 @@ class RatinField
     @selection_start = nil
     @visual_selection_anchor_position_index = nil
     @keyboard_reverse_selection = false
+    @keyboard_rtl_forward_selection = false
     @mouse_selection_anchor_item = nil
   end
 
@@ -1010,6 +1011,8 @@ class RatinField
       prepare_rtl_forward_selection_anchor! if is_right_nav
       @keyboard_reverse_selection = is_left_nav &&
                                     paragraph_direction(@text) == :ltr
+      @keyboard_rtl_forward_selection = is_right_nav &&
+                                        paragraph_direction(@text) == :rtl
       begin_visual_selection_if_needed!
       @selection_start ||= @cursor_index
     else
@@ -1542,7 +1545,8 @@ class RatinField
         rtl_paragraph_left_run = paragraph_direction(@text) == :rtl &&
                                  layout.first &&
                                  layout.first[:bidi_level].to_i.odd?
-        if stop[:bidi_level].to_i.odd? && rtl_paragraph_left_run
+        if stop[:bidi_level].to_i.odd? && rtl_paragraph_left_run &&
+           !@keyboard_rtl_forward_selection
           rtl_items_at_boundary = layout.select do |item|
             item[:bidi_level].to_i.odd? &&
               (item[:logical_index] == @cursor_index ||
