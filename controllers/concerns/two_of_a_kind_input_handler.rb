@@ -100,6 +100,8 @@ module TwoOfAKindInputHandler
   end
 
   def two_of_a_kind_title_instruction
+    translations = AppTranslations::TRANSLATIONS[AppConfig::SETTINGS[:language]] ||
+                   AppTranslations::TRANSLATIONS[:en]
     return '' if @two_of_a_kind_game_over
     return @two_of_a_kind_title_feedback if @two_of_a_kind_title_feedback
 
@@ -108,13 +110,17 @@ module TwoOfAKindInputHandler
         card[:id] == @two_of_a_kind_computer_question[:id]
       end
 
-      return has_requested_card ? 'ENTER = GIVE CARD' : "TAB = I DON'T HAVE IT"
+      key = has_requested_card ? :study_two_of_a_kind_title_give_card :
+                                 :study_two_of_a_kind_title_no_card
+      return translations[key]
     end
 
-    return 'WAIT...' if @two_of_a_kind_active_player == :computer
-    return 'ENTER = START' if @two_of_a_kind_show_start_message
+    return translations[:study_two_of_a_kind_title_wait] if @two_of_a_kind_active_player == :computer
+    return translations[:study_two_of_a_kind_title_start] if @two_of_a_kind_show_start_message
 
-    @two_of_a_kind_can_ask_again ? 'ENTER = ASK AGAIN' : 'ENTER = ASK'
+    key = @two_of_a_kind_can_ask_again ? :study_two_of_a_kind_title_ask_again :
+                                         :study_two_of_a_kind_title_ask
+    translations[key]
   end
 
   public
@@ -673,7 +679,7 @@ module TwoOfAKindInputHandler
 
     if matching_card
       trigger_system_beep # De gebruiker heeft de gevraagde kaart, maar geeft aan van niet.
-      @two_of_a_kind_title_feedback = 'YOU HAVE IT!'
+      @two_of_a_kind_title_feedback = AppTranslations::TRANSLATIONS[AppConfig::SETTINGS[:language]][:study_two_of_a_kind_title_you_have_it]
 
       update_two_of_a_kind_header_and_context
       return
