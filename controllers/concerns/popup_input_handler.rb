@@ -945,6 +945,8 @@ module PopupInputHandler
 
     popup[:form_focus] = region[:key]
     focus_form_fields(fields, region[:key])
+    alignment = field.text.to_s.empty? || field.direction.to_s != 'rtl' ? :left : :right
+    field.place_cursor_at_visual_column(x - region[:x], region[:width], alignment: alignment)
     true
   end
 
