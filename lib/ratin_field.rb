@@ -1852,6 +1852,9 @@ class RatinField
     update_viewport(width, line_length)
     padding = alignment == :right && line_length < width ? width - line_length : 0
     target_column = @viewport_start.to_i + column.to_i - padding
+    # In RTL rendering, a mouse cell identifies the character cell while the
+    # caret stop is represented by its boundary; shift to the next boundary.
+    target_column += 1 if paragraph_direction(@text) == :rtl
     target_column = [[target_column, 0].max, line_length].min
 
     rtl = paragraph_direction(@text) == :rtl
