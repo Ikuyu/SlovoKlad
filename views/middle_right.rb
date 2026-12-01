@@ -446,9 +446,13 @@ def render_table_data(tui, frame, data_region, widths, colors, settings, outer_r
   has_search = @search_matches && @search_matches.any?
   table_popup_active = defined?(@popup) && @popup &&
                        @popup.respond_to?(:active?) && @popup.active?
-  visually_active = !table_popup_active &&
-                    (@active_focus == :table ||
-                     (@active_focus == :replace_mode && @last_focus == :table))
+  table_context_menu_open = table_popup_active &&
+                            @popup.active_popup[:type] == :context_menu &&
+                            @popup.active_popup[:context_menu_source] == :table
+  visually_active = table_context_menu_open ||
+                    (!table_popup_active &&
+                     (@active_focus == :table ||
+                      (@active_focus == :replace_mode && @last_focus == :table)))
   search_regex = table_search_regex(has_search)
   viewport = table_viewport(cards.length, data_region.height.to_i, has_search)
 
