@@ -1086,6 +1086,10 @@ class RatatuiRubyApp
         return false
       end
 
+      if handle_form_popup_input_mouse_click(x, y)
+        return false
+      end
+
       topic_rows = popup[:mouse_help_topic_rows] || []
 
       clicked_topic = topic_rows.find do |region|
