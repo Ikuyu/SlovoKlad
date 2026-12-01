@@ -1181,6 +1181,19 @@ class RatatuiRubyApp
       handle_form_popup_context_menu(x, y)
       false
 
+    in { type: :mouse, kind: 'down', button: 'right', x:, y: } if @active_focus == :study_focus_mode
+      settings = AppConfig.settings
+      @popup.show(title: '', type: :context_menu, alignment: :left)
+      @popup.active_popup[:items] = [settings.language_string(:study_session_exit)]
+      @popup.active_popup[:actions] = [:study_session_exit]
+      @popup.active_popup[:disabled_actions] = []
+      @popup.active_popup[:selected_index] = 0
+      @popup.active_popup[:x] = x
+      @popup.active_popup[:y] = y
+      @popup.active_popup[:context_menu_source] = :study_session
+      @active_focus = :popup
+      false
+
     in { type: :mouse } if @popup&.active? && @popup.active_popup[:type] != :context_menu
       @tree_long_press_started_at = nil
       @tree_long_press_path = nil
@@ -1242,6 +1255,24 @@ class RatatuiRubyApp
 
         if popup[:context_menu_source] == :form
           handle_form_context_menu_mouse_click(x, y)
+          return false
+        end
+
+        if popup[:context_menu_source] == :study_session
+          items = popup[:items] || []
+          x0 = popup[:x].to_i
+          y0 = popup[:y].to_i
+          width = items.map { |item| item.to_s.length }.max.to_i + 4
+          index = y - y0 - 1
+
+          if x >= x0 && x < x0 + width - 1 && index == 0
+            @popup.close
+            handle_study_session_exit(:escape, [], true)
+          else
+            @popup.close
+            @active_focus = :study_focus_mode
+            @last_focus = :study_focus_mode
+          end
           return false
         end
 
