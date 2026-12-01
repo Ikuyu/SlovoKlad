@@ -18,6 +18,7 @@ module TwoOfAKindMouseHandler
     @user_card_index = card_index
     @two_of_a_kind_mouse_scroll_active = false
     update_two_of_a_kind_header_and_context
+    handle_two_of_a_kind_input('enter')
     true
   end
 
