@@ -909,6 +909,26 @@ module PopupInputHandler
     inject_form_text(current_field, key, modifiers)
   end
 
+  def handle_form_popup_checkbox_mouse_click(x, y)
+    return false unless active_form_popup?
+
+    popup = @popup.active_popup
+    region = (popup[:mouse_checkbox_regions] || []).find do |item|
+      x >= item[:x] && x < item[:x] + item[:width] &&
+        y >= item[:y] && y < item[:y] + item[:height]
+    end
+    return false unless region
+
+    fields = popup[:fields] || {}
+    checkbox = fields[region[:key]]
+    return false unless checkbox && checkbox.respond_to?(:toggle)
+
+    popup[:form_focus] = region[:key]
+    focus_form_fields(fields, region[:key])
+    checkbox.toggle
+    true
+  end
+
   def active_form_popup?
     @popup&.active_popup && @popup.active_popup[:type] == :form
   end
