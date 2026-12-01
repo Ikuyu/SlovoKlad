@@ -717,6 +717,14 @@ class RatatuiRubyApp
       0, 0, frame.area.width, study_canvas_height
     )
 
+    # Mouse-hitbox van de zichtbare study-session laag (boven tree/table).
+    @study_session_mouse_region = {
+      x: study_canvas_region.x,
+      y: study_canvas_region.y,
+      width: study_canvas_region.width,
+      height: study_canvas_region.height
+    }
+
     study_title = study_mode_title
 
     is_popup_active = defined?(@popup) && @popup &&
@@ -1183,11 +1191,17 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'down', button: 'right', x:, y: } if active_form_popup?
+      # Form popups are the topmost layer and own their input-field context menu.
       handle_form_popup_context_menu(x, y)
       false
 
+    in { type: :mouse, kind: 'down', button: 'right', x:, y: } if @popup&.active?
+      # Never let a click pass through an already visible popup to tree/table/study.
+      false
+
     in { type: :mouse, kind: 'down', button: 'right', x:, y: } if
-      @active_focus == :study_focus_mode || @current_study_mode == :multiple_choice
+      @active_focus == :study_focus_mode &&
+      mouse_inside_region?(@study_session_mouse_region, x, y)
       settings = AppConfig.settings
       @popup.show(title: '', type: :context_menu, alignment: :left)
       @popup.active_popup[:items] = [settings.language_string(:study_session_exit)]
@@ -1199,16 +1213,10 @@ class RatatuiRubyApp
       @popup.active_popup[:context_menu_source] = :study_session
       false
 
-    in { type: :mouse } if @popup&.active? && @popup.active_popup[:type] != :context_menu
-      @tree_long_press_started_at = nil
-      @tree_long_press_path = nil
-      @tree_long_press_triggered = false
-      false
-
     in { type: :mouse, kind: 'down', button: 'right', x:, y: }
       if mouse_inside_region?(@table_panel_mouse_region, x, y)
         handle_mouse_table_context_menu(x, y)
-      else
+      elsif mouse_inside_region?(@tree_mouse_region, x, y)
         handle_mouse_tree_context_menu(x, y)
       end
       false
@@ -1236,13 +1244,6 @@ class RatatuiRubyApp
         false
       end
 
-    in { type: :mouse, kind: 'down', button: 'right', x:, y: }
-      if mouse_inside_region?(@table_panel_mouse_region, x, y)
-        handle_mouse_table_context_menu(x, y)
-      else
-        handle_mouse_tree_context_menu(x, y)
-      end
-      false
 
     in { type: :mouse, kind: 'down', button: 'left', x:, y:, modifiers: raw_mods }
       if @active_focus == :study_focus_mode &&
