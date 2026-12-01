@@ -1839,7 +1839,7 @@ class RatinField
   # Position the caret at a mouse-clicked visual column in the input viewport.
   # The nearest FriBidi caret stop is used, preserving logical and visual affinity.
   def place_cursor_at_visual_column(column, width, alignment: :left, selecting: false)
-    clear_selection unless selecting
+    clear_selection if !selecting || selecting == :begin
     positions = visual_caret_positions
     if positions.empty?
       @cursor_index = 0
