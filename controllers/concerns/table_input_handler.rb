@@ -1003,7 +1003,10 @@ module TableInputHandler
       return true # Slik de toetsaanslag in; er valt immers niets te openen
     end
 
-    selected_card = cards_list[context[:selected_row]]
+    selected_row = context[:selected_row]
+    return true unless selected_row.is_a?(Integer) && selected_row >= 0 && selected_row < cards_list.length
+
+    selected_card = cards_list[selected_row]
     return false unless selected_card
 
     fields = build_table_edit_fields(selected_card)

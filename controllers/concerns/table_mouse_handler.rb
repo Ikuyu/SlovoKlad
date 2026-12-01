@@ -541,6 +541,9 @@ module TableMouseHandler
 
     @popup.active_popup[:disabled_actions] << :undo if @undo_stack.nil? || @undo_stack.empty?
     @popup.active_popup[:disabled_actions] << :redo if @redo_stack.nil? || @redo_stack.empty?
+    if @context_menu_table_index.nil?
+      @popup.active_popup[:disabled_actions].concat(%i[edit delete])
+    end
 
     @active_focus = :popup
     true
