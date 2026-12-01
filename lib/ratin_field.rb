@@ -1949,14 +1949,17 @@ class RatinField
     return false unless clicked_index
 
     clicked_item = items[clicked_index]
-    return false if visual_whitespace_item?(clicked_item)
+    is_word_item = lambda do |item|
+      item[:char].to_s.match?(/\\A[\\p{L}\\p{N}\\p{M}]+\\z/u)
+    end
+    return false unless is_word_item.call(clicked_item)
 
     first_index = clicked_index
     first_index -= 1 while first_index.positive? &&
-                           !visual_whitespace_item?(items[first_index - 1])
+                           is_word_item.call(items[first_index - 1])
     last_index = clicked_index
     last_index += 1 while last_index < items.length - 1 &&
-                           !visual_whitespace_item?(items[last_index + 1])
+                           is_word_item.call(items[last_index + 1])
 
     left_column = items[first_index][:cell_start]
     right_column = items[last_index][:cell_end]
