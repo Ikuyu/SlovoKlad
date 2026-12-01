@@ -113,7 +113,7 @@ module TwoOfAKindInputHandler
     return 'WAIT...' if @two_of_a_kind_active_player == :computer
     return 'ENTER = START' if @two_of_a_kind_show_start_message
 
-    'SELECT CARD · ENTER = ASK'
+    'ENTER = ASK'
   end
 
   public
