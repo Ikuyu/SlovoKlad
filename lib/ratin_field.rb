@@ -1928,6 +1928,56 @@ class RatinField
   # never delete an entire grapheme just because it contains niqqud.
   # Position the caret at a mouse-clicked visual column in the input viewport.
   # The nearest FriBidi caret stop is used, preserving logical and visual affinity.
+  # Select the non-whitespace word under a mouse double-click.
+  # The range is built in visual order so RTL and mixed-direction text behave
+  # like the rest of the mouse selection code.
+  def select_word_at_visual_column(column, width, alignment: :left)
+    positions = visual_caret_positions
+    return false if positions.empty?
+
+    width = [width.to_i, 1].max
+    line_length = visual_content_width
+    update_viewport(width, line_length)
+    padding = alignment == :right && line_length < width ? width - line_length : 0
+    pointer_column = @viewport_start.to_i + column.to_i - padding
+    pointer_column = [[pointer_column, 0].max, [line_length - 1, 0].max].min
+
+    items = editor_visual_layout.select { |item| item[:cell_width].to_i.positive? }
+    clicked_index = items.index do |item|
+      pointer_column >= item[:cell_start] && pointer_column < item[:cell_end]
+    end
+    return false unless clicked_index
+
+    clicked_item = items[clicked_index]
+    return false if visual_whitespace_item?(clicked_item)
+
+    first_index = clicked_index
+    first_index -= 1 while first_index.positive? &&
+                           !visual_whitespace_item?(items[first_index - 1])
+    last_index = clicked_index
+    last_index += 1 while last_index < items.length - 1 &&
+                           !visual_whitespace_item?(items[last_index + 1])
+
+    left_column = items[first_index][:cell_start]
+    right_column = items[last_index][:cell_end]
+    anchor_index = positions.each_index.min_by do |index|
+      (positions[index][:visual_column] - left_column).abs
+    end
+    focus_index = positions.each_index.min_by do |index|
+      (positions[index][:visual_column] - right_column).abs
+    end
+    return false unless anchor_index && focus_index
+
+    clear_selection
+    @visual_selection_anchor_position_index = anchor_index
+    @selection_start = positions[anchor_index][:logical_index]
+    @active_visual_caret_position_index = focus_index
+    @cursor_index = positions[focus_index][:logical_index]
+    @editing_direction = @direction
+    @force_cursor_visible = true
+    true
+  end
+
   def place_cursor_at_visual_column(column, width, alignment: :left, selecting: false)
     clear_selection if !selecting || selecting == :begin
     positions = visual_caret_positions
