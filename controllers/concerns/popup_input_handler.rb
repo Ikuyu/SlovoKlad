@@ -1037,7 +1037,8 @@ module PopupInputHandler
       @popup.submit(fields.transform_values(&:get_text)) if @popup.respond_to?(:submit)
       true
     when 'esc', "\e", 'escape'
-      :continue
+      handle_popup_input(key, [])
+      true
     else
       :continue
     end
