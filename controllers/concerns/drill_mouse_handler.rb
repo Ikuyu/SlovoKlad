@@ -40,6 +40,15 @@ module DrillMouseHandler
     index = @drill_viewport_start.to_i + (y - region[:y])
     return false unless index >= 0 && index < @cards_to_test.length
 
+    now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    previous_click = @last_drill_mouse_click
+    if previous_click && previous_click[:index] == index &&
+       (now - previous_click[:time]) <= 0.35
+      @last_drill_mouse_click = nil
+      return true
+    end
+    @last_drill_mouse_click = { index: index, time: now }
+
     @test_show_meaning = false if index != @test_current_idx.to_i
     @test_current_idx = index
     @drill_mouse_scroll_active = false
