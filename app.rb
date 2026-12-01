@@ -720,14 +720,7 @@ class RatatuiRubyApp
     study_canvas_region = RatatuiRuby::Layout::Rect.new(
       0, 0, frame.area.width, study_canvas_height
     )
-
-    # Mouse-hitbox van de zichtbare study-session laag (boven tree/table).
-    @study_session_mouse_region = {
-      x: study_canvas_region.x,
-      y: study_canvas_region.y,
-      width: study_canvas_region.width,
-      height: study_canvas_region.height
-    }
+    @study_session_width = study_canvas_region.width
 
     study_title = study_mode_title
 
@@ -768,6 +761,37 @@ class RatatuiRubyApp
     study_inner_region ||= study_canvas_region
 
     frame.render_widget(study_block, study_canvas_region)
+
+    # Study-session instruction and close control share the top border.
+    close_label = '×'
+    instruction = if @current_study_mode == :two_of_a_kind &&
+                      respond_to?(:two_of_a_kind_title_instruction, true)
+                    two_of_a_kind_title_instruction
+                  else
+                    ''
+                  end
+    available_instruction_width = [
+      study_canvas_region.width - study_title.to_s.length - close_label.length - 6,
+      0
+    ].max
+    instruction = instruction.to_s[0, available_instruction_width]
+    titlebar_text = [instruction, close_label].reject(&:empty?).join('  ')
+    unless titlebar_text.empty?
+      frame.render_widget(
+        tui.paragraph(
+          text: titlebar_text,
+          alignment: :right,
+          wrap: false,
+          style: title_style
+        ),
+        RatatuiRuby::Layout::Rect.new(
+          study_canvas_region.x + 1,
+          study_canvas_region.y,
+          [study_canvas_region.width - 2, 0].max,
+          1
+        )
+      )
+    end
 
     # Minimale ruimte voor header, tabel en context.
     minimum_width = 20
@@ -810,6 +834,11 @@ class RatatuiRubyApp
     end
 
     render_study_content(tui, frame, study_inner_region)
+  end
+
+  def frame_width_for_study_close_hitbox
+    # Leave the final two terminal columns for the right border and padding.
+    [@study_session_width.to_i - 3, 0].max
   end
 
   def study_mode_title
@@ -1204,20 +1233,6 @@ class RatatuiRubyApp
       # Never let a click pass through an already visible popup to tree/table/study.
       false
 
-    in { type: :mouse, kind: 'down', button: 'right', x:, y: } if
-      @active_focus == :study_focus_mode &&
-      mouse_inside_region?(@study_session_mouse_region, x, y)
-      settings = AppConfig.settings
-      @popup.show(title: '', type: :context_menu, alignment: :left)
-      @popup.active_popup[:items] = [settings.language_string(:study_session_exit)]
-      @popup.active_popup[:actions] = [:study_session_exit]
-      @popup.active_popup[:disabled_actions] = []
-      @popup.active_popup[:selected_index] = 0
-      @popup.active_popup[:x] = x
-      @popup.active_popup[:y] = y
-      @popup.active_popup[:context_menu_source] = :study_session
-      false
-
     in { type: :mouse, kind: 'down', button: 'right', x:, y: }
       if mouse_inside_region?(@table_panel_mouse_region, x, y)
         handle_mouse_table_context_menu(x, y)
@@ -1251,6 +1266,16 @@ class RatatuiRubyApp
 
 
     in { type: :mouse, kind: 'down', button: 'left', x:, y:, modifiers: raw_mods }
+      # The × in the study-session title bar is the direct close control.
+      if @active_focus == :study_focus_mode &&
+         @current_study_mode &&
+         !(@popup&.active?) &&
+         y.zero? &&
+         x >= frame_width_for_study_close_hitbox
+        handle_study_session_exit(:escape, [], true)
+        return false
+      end
+
       # Quiz uses the whole study canvas for answer reveal. Route its click
       # before tree/table hit-testing so the underlying panels cannot consume it.
       if @active_focus == :study_focus_mode && @current_study_mode == :quiz
