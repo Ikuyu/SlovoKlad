@@ -1,4 +1,26 @@
 module TwoOfAKindMouseHandler
+  def handle_mouse_two_of_a_kind_click(x, y)
+    return false unless @active_focus == :study_focus_mode &&
+                        @current_study_mode == :two_of_a_kind
+    return false if @two_of_a_kind_active_player == :computer &&
+                    !@two_of_a_kind_waiting_for_answer
+
+    region = @two_of_a_kind_mouse_region
+    return false unless region
+    return false unless x >= region[:x] &&
+                        x < region[:x] + region[:width] &&
+                        y >= region[:y] &&
+                        y < region[:y] + region[:height]
+
+    card_index = @two_of_a_kind_scroll_y.to_i + (y - region[:y])
+    return false unless card_index >= 0 && card_index < @user_hand.length
+
+    @user_card_index = card_index
+    @two_of_a_kind_mouse_scroll_active = false
+    update_two_of_a_kind_header_and_context
+    true
+  end
+
   def handle_mouse_two_of_a_kind_scroll(x, y, direction)
     return false unless @active_focus == :study_focus_mode &&
                         @current_study_mode == :two_of_a_kind
