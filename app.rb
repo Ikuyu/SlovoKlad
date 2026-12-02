@@ -1536,7 +1536,7 @@ class RatatuiRubyApp
 
             study_key = popup[:submenu_actions][submenu_index]
             File.open('slovoklad-debug.log', 'a') do |log|
-              log.puts "[TREE-STUDY-DEBUG] mouse_click x=#{x} y=#{y} popup=#{popup[:x]},#{popup[:y]} selected=#{popup[:selected_index]} submenu=#{submenu_x},#{submenu_y},#{submenu_width} index=#{submenu_index} item=#{submenu_items[submenu_index].inspect} action=#{study_key.inspect} focus=#{@active_focus.inspect} tree_path=#{@tree&.selected_path.inspect}"
+              log.puts "[TREE-STUDY-DEBUG] mouse_click x=#{x} y=#{y} popup=#{popup[:x]},#{popup[:y]} selected=#{popup[:selected_index]} submenu=#{submenu_x},#{submenu_y},#{submenu_width} index=#{submenu_index} item=#{submenu_items[submenu_index].inspect} action=#{study_key.inspect} actions=#{popup[:submenu_actions].inspect} options=#{popup[:submenu_options].inspect} focus=#{@active_focus.inspect} tree_path=#{@tree&.selected_path.inspect}"
             end
             selected_node = @context_menu_node
 
