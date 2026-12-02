@@ -776,7 +776,11 @@ class RatatuiRubyApp
                     end
                   when :multiple_choice
                     if @quiz_has_started
-                      settings.language_string(:study_multiple_choice_title_instruction)
+                      if @test_mc_answered == true
+                        settings.language_string(:study_quiz_title_answer)
+                      else
+                        settings.language_string(:study_multiple_choice_title_instruction)
+                      end
                     else
                       ''
                     end
