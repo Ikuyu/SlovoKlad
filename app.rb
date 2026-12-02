@@ -1546,7 +1546,10 @@ class RatatuiRubyApp
             sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
 
             process_key_input(study_key, ['alt'])
-            submenu_clicked = true
+
+            # De muisklik heeft de study-actie al gestart; verwerk deze klik
+            # niet nogmaals als invoer voor de nieuw geopende studiesessie.
+            return false
           end
         end
 
