@@ -1340,6 +1340,7 @@ class RatatuiRubyApp
       end
 
       if @active_focus != :study_focus_mode &&
+         !@current_study_mode &&
          mouse_inside_region?(@bottom_mouse_region, x, y)
         @popup.close if @popup&.active? && @popup.active_popup[:type] == :context_menu
         @sort_indicator_visible = false if @active_focus == :table
