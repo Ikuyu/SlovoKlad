@@ -673,6 +673,17 @@ module NavigationInputHandler
     end
   end
 
+  def finalize_mouse_panel_switch(focus_before_switch)
+    return if focus_before_switch == @active_focus
+
+    if respond_to?(:exit_global_search_mode, true) &&
+       %i[tree table menu command_mode].include?(@active_focus)
+      exit_global_search_mode
+    end
+
+    finalize_navigation_switch(focus_before_switch)
+  end
+
   def finalize_navigation_switch(focus_before_switch)
     @last_focus = @active_focus
 
