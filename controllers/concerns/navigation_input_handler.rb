@@ -717,7 +717,9 @@ module NavigationInputHandler
     @last_replace_text = nil
     @last_case_sensitive = nil
     @last_regex = nil
-    return unless %i[tree menu].include?(@active_focus)
+    # Search/Replace ends whenever focus leaves its panel, including command mode
+    # and popup panels. Only keep the interaction while focus remains in table/replace.
+    return if %i[table replace_mode].include?(@active_focus)
 
     @interactively_replacing = false
     @replace_action_performed = false
