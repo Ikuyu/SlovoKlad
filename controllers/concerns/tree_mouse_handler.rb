@@ -468,12 +468,6 @@ module TreeMouseHandler
       popup[:submenu_actions] = new_submenu_actions
       popup[:submenu_hovered] = false
 
-      if popup[:context_menu_source] == :tree && action == :study_submenu
-        File.open('slovoklad-debug.log', 'a') do |log|
-          log.puts "[TREE-STUDY-DEBUG] hover_study popup_source=#{popup[:context_menu_source].inspect} main_index=#{index} action=#{action.inspect} submenu_items=#{popup[:submenu_items].inspect} submenu_actions=#{popup[:submenu_actions].inspect} submenu_options=#{popup[:submenu_options].inspect}"
-        end
-      end
-
       return changed
     end
 
