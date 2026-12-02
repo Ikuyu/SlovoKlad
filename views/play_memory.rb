@@ -101,14 +101,29 @@ class RatatuiRubyApp
         RatatuiRuby::Layout::Rect.new(middle_x, region.y, 1, 1)
       )
     else
-      # Keep the intro message centered without a middle divider.
-      header_text =
-        @memory_message ||
-        "#{settings.language_string(:statusbar_study_memory_init_msg)}!"
+      # Keep the regular split header visible before the first card is flipped.
+      middle_x = region.x + (region.width / 2)
+      left_rect = RatatuiRuby::Layout::Rect.new(
+        region.x + 1, region.y, [middle_x - region.x - 2, 1].max, 1
+      )
+      right_rect = RatatuiRuby::Layout::Rect.new(
+        middle_x + 2, region.y, [region.x + region.width - middle_x - 3, 1].max, 1
+      )
 
       render_memory_header_text(
-        tui, frame, header_rect, header_text, :center, settings,
+        tui, frame, left_rect, '', :left, settings,
         background_color, is_handwritten
+      )
+      render_memory_header_text(
+        tui, frame, right_rect, '', :right, settings,
+        background_color, is_handwritten
+      )
+      frame.render_widget(
+        tui.paragraph(
+          text: @show_table_dividers ? '│' : ' ',
+          style: { fg: settings.theme_item(:window_border) }
+        ),
+        RatatuiRuby::Layout::Rect.new(middle_x, region.y, 1, 1)
       )
     end
 
