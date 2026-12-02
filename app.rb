@@ -767,15 +767,16 @@ class RatatuiRubyApp
     instruction = case @current_study_mode
                   when :drill
                     settings.language_string(:study_drill_title_instruction)
-                  when :quiz, :multiple_choice
+                  when :quiz
                     if @quiz_has_started
-                      answer_is_shown = if @current_study_mode == :multiple_choice
-                                          @test_mc_answered == true
-                                        else
-                                          @test_show_meaning
-                                        end
-                      quiz_instruction_key = answer_is_shown ? :study_quiz_title_answer : :study_quiz_title_instruction
+                      quiz_instruction_key = @test_show_meaning ? :study_quiz_title_answer : :study_quiz_title_instruction
                       settings.language_string(quiz_instruction_key)
+                    else
+                      ''
+                    end
+                  when :multiple_choice
+                    if @quiz_has_started
+                      settings.language_string(:study_multiple_choice_title_instruction)
                     else
                       ''
                     end
