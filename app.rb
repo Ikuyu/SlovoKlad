@@ -764,6 +764,12 @@ class RatatuiRubyApp
 
     # Study-session instruction and close control share the top border.
     close_label = '×'
+    if %i[pair not_pair].include?(@memory_title_instruction) &&
+       @memory_title_instruction_expires_at &&
+       Process.clock_gettime(Process::CLOCK_MONOTONIC) >= @memory_title_instruction_expires_at
+      @memory_title_instruction = :turn_card
+      @memory_title_instruction_expires_at = nil
+    end
     instruction = case @current_study_mode
                   when :drill
                     settings.language_string(:study_drill_title_instruction)
