@@ -30,12 +30,8 @@ class RatatuiRubyApp
     return if render_memory_completion_state(tui, frame, region, settings)
 
     # --------------------------------------------------
-    # 1. BOVENZIJDE: Header bar initialisatie
-    # We reserveren exact 1 regel bovenin voor de gecentreerde inhoud.
+    # 1. BOVENZIJDE: standaard gesplitste header
     # --------------------------------------------------
-    # Header: bij de start gecentreerd, daarna gesplitst.
-    header_rect = RatatuiRuby::Layout::Rect.new(region.x, region.y, region.width, 1)
-
     active_idx =
       @memory_second_flipped_idx ||
       @memory_first_flipped_idx ||
