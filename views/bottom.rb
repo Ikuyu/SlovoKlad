@@ -187,13 +187,6 @@ def draw_bottom_region(tui, frame, region)
   is_test_active =
     defined?(@current_study_mode) &&
     %i[drill quiz multiple_choice memory two_of_a_kind].include?(@current_study_mode)
-  is_test_starting =
-    defined?(@test_starting) && @test_starting == true
-
-  is_two_of_a_kind_start_message =
-    @current_study_mode == :two_of_a_kind &&
-    @two_of_a_kind_show_start_message == true
-
   # 🔒 DE ROTSVASTE COCKPIT BREEDTE-ANKERS
   target_left_width = 26
   target_mid_width  = 25
@@ -202,22 +195,7 @@ def draw_bottom_region(tui, frame, region)
   # 1. DIRECT CALL TO THE SEGMENTED LINE HELPERS
   # =========================================================================
 
-  raw_left_spans, raw_middle_spans = if is_two_of_a_kind_start_message
-                                       shortcut_message =
-                                         settings.language_string(
-                                           :study_status_screen_play_two_of_a_kind_shortcuts
-                                         )
-
-                                       [
-                                         [span(shortcut_message, context[:default_style])],
-                                         []
-                                       ]
-
-                                     elsif is_test_starting
-                                       # Keep the status bar empty during the interstitial screen.
-                                       [[], []]
-
-                                     elsif is_test_active
+  raw_left_spans, raw_middle_spans = if is_test_active
                                        # --- VOORTGANGSBEREKENING ---
                                        total_start = (@test_progressbar_total || 1).to_f
 
