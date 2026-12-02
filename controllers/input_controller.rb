@@ -1387,6 +1387,7 @@ def handle_study_difficulty_input(key_raw_check, settings)
   # tussenscherm activeren en aftelling starten
   @test_starting = true
   @test_start_countdown = 3
+  @test_start_zero_visible_until = nil
 
   @test_start_countdown_deadline =
     Process.clock_gettime(Process::CLOCK_MONOTONIC) + 1.0
@@ -1532,6 +1533,7 @@ def handle_study_session_exit(key, modifiers, is_escape_action)
     @test_start_sound = nil
     @test_start_sound_deadline = nil
     @test_start_countdown_deadline = nil
+    @test_start_zero_visible_until = nil
     @test_starting = false
 
     exit_test_study_session if respond_to?(:exit_test_study_session, true)
