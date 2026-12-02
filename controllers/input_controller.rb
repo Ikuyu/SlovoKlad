@@ -1277,6 +1277,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
       @test_awaiting_difficulty = false
       @active_focus = :study_focus_mode
       @last_focus   = :study_focus_mode
+      @command_mode_visible = false
 
       # Initialiseer de kaarten voor Two of a Kind
       unless respond_to?(:initialize_two_of_a_kind, true) && initialize_two_of_a_kind(@cards_to_test)
@@ -1333,7 +1334,12 @@ def handle_study_difficulty_input(key_raw_check, settings)
   key_raw_check = key_raw_check.to_s
   return true unless %w[1 2 3].include?(key_raw_check)
 
-  # Statusbalk onmiddellijk wissen
+  # Restore the normal status bar immediately after difficulty selection.
+  @active_focus = :study_focus_mode
+  @last_focus = :study_focus_mode
+  @command_mode_visible = false
+
+  # Clear only the temporary difficulty prompt.
   @status_message = nil
   @status_message_expires_at = nil
 
