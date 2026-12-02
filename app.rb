@@ -1254,7 +1254,7 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'down', button: 'middle', x:, y: }
-      handle_mouse_two_of_a_kind_middle_click(x, y)
+      handle_study_session_middle_click(x, y)
       false
 
     in { type: :mouse, kind: 'down', button: 'right', x:, y: } if active_form_popup?
@@ -1775,6 +1775,28 @@ class RatatuiRubyApp
       handle_mouse_play_memory_scroll(x, y, :down) unless handled
       false
 
+    else
+      false
+    end
+  end
+
+  def handle_study_session_middle_click(x, y)
+    return false unless @active_focus == :study_focus_mode
+    return false if @popup&.active?
+
+    case @current_study_mode
+    when :drill
+      return false unless mouse_inside_region?(@drill_mouse_region, x, y)
+
+      handle_drill_input('tab')
+    when :quiz
+      handle_quiz_input('tab')
+    when :multiple_choice
+      return false unless mouse_inside_region?(@multiple_choice_mouse_region, x, y)
+
+      handle_multiple_choice_input('tab')
+    when :two_of_a_kind
+      handle_mouse_two_of_a_kind_middle_click(x, y)
     else
       false
     end
