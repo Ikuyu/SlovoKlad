@@ -1104,6 +1104,9 @@ end
 def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_check,
                                         popup_is_active, search_or_replace_active,
                                         is_already_studying, settings)
+  if has_alt_check && %w[1 2 3 4 5].include?(key_raw_check)
+    warn "[TREE-STUDY-DEBUG] initializer key=#{key_raw_check.inspect} alt=#{has_alt_check} focus=#{@active_focus.inspect} last_focus=#{@last_focus.inspect} popup=#{popup_is_active} searching=#{search_or_replace_active} studying=#{is_already_studying} tree_path=#{@tree&.selected_path.inspect}"
+  end
   # =========================================================================
   # UNIVERSELE INITIALISATIE-POORT (ALT+1..4 EN 't' VOOR TIMED DRILL)
   # Gecentraliseerd aan de absolute voordeur: start vanuit tree én tabel!
