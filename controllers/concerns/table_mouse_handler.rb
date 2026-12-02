@@ -333,6 +333,7 @@ module TableMouseHandler
   end
 
   def handle_mouse_hover(x, y)
+    focus_before_switch = @active_focus
     return false if @popup&.active?
 
     @mouse_x = x
@@ -401,6 +402,8 @@ module TableMouseHandler
     end
 
     false
+  ensure
+    finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
   end
 
   def move_selected_table_cards_to_deck(target_path)
@@ -475,6 +478,7 @@ module TableMouseHandler
   end
 
   def handle_mouse_table_context_menu(x, y)
+    focus_before_switch = @active_focus
     return true if @popup&.active? && @popup.active_popup[:type] == :context_menu
 
     region = @table_panel_mouse_region
@@ -553,5 +557,7 @@ module TableMouseHandler
 
     @active_focus = :popup
     true
+  ensure
+    finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
   end
 end
