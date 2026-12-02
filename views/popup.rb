@@ -1250,6 +1250,7 @@ class PopupView
 
     frame.render_widget(RatatuiRuby::Widgets::Clear.new, popup_area)
     frame.render_widget(contents_block, popup_area)
+    render_form_popup_titlebar(frame, popup_area, popup_data, keyboard_layout)
 
     inner_area = contents_block.inner(popup_area)
     content_area = calculate_form_popup_content_area(inner_area)
@@ -1275,28 +1276,8 @@ class PopupView
   end
 
   def self.build_form_popup_block(popup_data, keyboard_layout = nil)
-    titles = []
-
-    header_text = if popup_data[:show_input_indicators] == true &&
-                     !keyboard_layout.to_s.empty?
-                    " ⌨ #{keyboard_layout} | × "
-                  else
-                    ' × '
-                  end
-
-    titles << {
-      content: header_text,
-      alignment: :right,
-      position: :top,
-      style: {
-        fg: AppConfig.settings.theme_item(:window_border),
-        bg: AppConfig.settings.theme_item(:background)
-      }
-    }
-
     RatatuiRuby::Widgets::Block.new(
       title: " #{popup_data[:title]} ",
-      titles: titles,
       title_style: {
         fg: AppConfig.settings.theme_item(:window_title),
         bg: AppConfig.settings.theme_item(:background)
@@ -1310,6 +1291,36 @@ class PopupView
       },
       borders: [:all],
       border_type: AppConfig.settings.corner
+    )
+  end
+
+  def self.render_form_popup_titlebar(frame, popup_area, popup_data, keyboard_layout)
+    settings = AppConfig.settings
+    background = settings.theme_item(:background)
+    title_style = { fg: settings.theme_item(:window_title), bg: background }
+    border_style = { fg: settings.theme_item(:window_border), bg: background }
+
+    spans = []
+    if popup_data[:show_input_indicators] == true && !keyboard_layout.to_s.empty?
+      spans << RatatuiRuby::Text::Span.new(
+        content: " ⌨ #{keyboard_layout} | ",
+        style: title_style
+      )
+    end
+    spans << RatatuiRuby::Text::Span.new(content: '× ', style: border_style)
+
+    frame.render_widget(
+      RatatuiRuby::Widgets::Paragraph.new(
+        text: RatatuiRuby::Text::Line.new(spans: spans),
+        alignment: :right,
+        wrap: false
+      ),
+      RatatuiRuby::Layout::Rect.new(
+        popup_area.x + 1,
+        popup_area.y,
+        [popup_area.width - 2, 0].max,
+        1
+      )
     )
   end
 
