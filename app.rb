@@ -1827,6 +1827,7 @@ class RatatuiRubyApp
     @test_start_countdown_deadline = nil
     @test_start_zero_visible_until = nil
     @test_starting = false
+    @quiz_has_started = true if %i[quiz multiple_choice].include?(@current_study_mode)
   end
 
   def restore_terminal_state
