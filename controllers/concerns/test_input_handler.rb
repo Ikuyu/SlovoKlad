@@ -103,6 +103,8 @@ module TestInputHandler
   def handle_test_timer_tick
     return if @cards_to_test.nil? || @cards_to_test.empty?
     return if @test_finished_waiting == true
+    # Quiz and Multiple Choice timers must not include the startup countdown.
+    return if @test_starting == true
 
     current_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
