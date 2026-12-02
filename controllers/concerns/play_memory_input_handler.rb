@@ -426,6 +426,7 @@ module PlayMemoryInputHandler
 
         @memory_pending_match = [first_card, card]
         @memory_title_instruction = :pair
+        @memory_title_instruction_expires_at = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 1.0
 
         @memory_first_flipped_idx = nil
         @memory_second_flipped_idx = nil
@@ -443,9 +444,6 @@ module PlayMemoryInputHandler
 
           SoundManager.play(:finished)
           @test_finished_waiting = true
-          @memory_title_instruction_expires_at = nil
-        else
-          @memory_title_instruction_expires_at = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 1.0
         end
       else
         SoundManager.play(:wrong)
