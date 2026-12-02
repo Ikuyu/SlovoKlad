@@ -842,7 +842,7 @@ class RatatuiRubyApp
       0
     ].max
     required_instruction_width =
-      Unicode::DisplayWidth.of(instruction) + Unicode::DisplayWidth.of(close_label) + 3
+      Unicode::DisplayWidth.of(instruction) + Unicode::DisplayWidth.of(close_label) + 4
     instruction = '' if titlebar_right_width < required_instruction_width
     titlebar_spans = if instruction.empty?
                         [
