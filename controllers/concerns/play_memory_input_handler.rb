@@ -9,6 +9,8 @@ module PlayMemoryInputHandler
     @memory_input_buffer = ''
     @memory_pending_match = nil
     @memory_title_instruction = :turn_card
+    @memory_title_instruction_expires_at = nil
+    @memory_title_instruction = :turn_card
     @memory_search_text = nil
     @memory_message = "#{AppConfig.settings.language_string(:statusbar_study_memory_init_msg)}!"
 
@@ -376,6 +378,7 @@ module PlayMemoryInputHandler
       @memory_header_left_text = nil
       @memory_header_right_text = nil
       @memory_title_instruction = :turn_card
+      @memory_title_instruction_expires_at = nil
 
       idx = @memory_cards.index(card)
       return unless idx
@@ -408,6 +411,7 @@ module PlayMemoryInputHandler
       @memory_header_left_text = card[:content]
       @memory_header_right_text = nil
       @memory_title_instruction = :turn_next
+      @memory_title_instruction_expires_at = nil
 
     else
       # Tweede kaart: boodschap rechts.
@@ -440,10 +444,14 @@ module PlayMemoryInputHandler
 
           SoundManager.play(:finished)
           @test_finished_waiting = true
+          @memory_title_instruction_expires_at = nil
+        else
+          @memory_title_instruction_expires_at = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 1.0
         end
       else
         SoundManager.play(:wrong)
         @memory_title_instruction = :not_pair
+        @memory_title_instruction_expires_at = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 1.0
       end
     end
   end
