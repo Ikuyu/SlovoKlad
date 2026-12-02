@@ -4,6 +4,7 @@ module MenuMouseHandler
 
     # Titel en menubalk activeren allebei het hoofdmenu.
     if y == 0
+      focus_before_switch = @active_focus
       clear_panel_selections_for_menu_focus unless @active_focus == :menu
       @cockpit_panel_anchor ||= @active_focus unless @active_focus == :menu
       @menu_dropdown_open = false
@@ -13,12 +14,14 @@ module MenuMouseHandler
       @sort_indicator_visible = false if @active_focus == :table
       @active_focus = :menu
       @last_focus = :menu
+      finalize_mouse_menu_focus(focus_before_switch)
       return true
     end
 
     return false unless y == 1
 
     unless @active_focus == :menu
+      focus_before_switch = @active_focus
       clear_panel_selections_for_menu_focus
       @cockpit_panel_anchor = @active_focus
       @active_menu_idx = 0
@@ -28,6 +31,7 @@ module MenuMouseHandler
       @sort_indicator_visible = false if @active_focus == :table
       @active_focus = :menu
       @last_focus = :menu
+      finalize_mouse_menu_focus(focus_before_switch)
       return true
     end
 
@@ -125,6 +129,17 @@ module MenuMouseHandler
     @last_focus = :menu
 
     true
+  end
+
+  def finalize_mouse_menu_focus(focus_before_switch)
+    return if focus_before_switch == :menu
+
+    if respond_to?(:exit_global_search_mode, true) &&
+       %i[tree table menu command_mode].include?(@active_focus)
+      exit_global_search_mode
+    end
+
+    finalize_navigation_switch(focus_before_switch) if respond_to?(:finalize_navigation_switch, true)
   end
 
   def handle_mouse_menu_move(x, y)
