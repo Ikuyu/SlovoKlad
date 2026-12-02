@@ -810,14 +810,32 @@ class RatatuiRubyApp
     required_titlebar_width =
       study_title.to_s.length + instruction.length + close_label.length + 10
     instruction = '' if study_canvas_region.width < required_titlebar_width
-    titlebar_text = instruction.empty? ? " #{close_label}" : " #{instruction} | #{close_label}"
-    unless titlebar_text.empty?
+    titlebar_spans = if instruction.empty?
+                        [
+                          RatatuiRuby::Text::Span.new(
+                            content: " #{close_label}",
+                            style: border_style
+                          )
+                        ]
+                      else
+                        [
+                          RatatuiRuby::Text::Span.new(
+                            content: " #{instruction} | ",
+                            style: title_style
+                          ),
+                          RatatuiRuby::Text::Span.new(
+                            content: close_label,
+                            style: border_style
+                          )
+                        ]
+                      end
+    titlebar_line = RatatuiRuby::Text::Line.new(spans: titlebar_spans)
+    unless titlebar_spans.empty?
       frame.render_widget(
         tui.paragraph(
-          text: titlebar_text,
+          text: titlebar_line,
           alignment: :right,
-          wrap: false,
-          style: title_style
+          wrap: false
         ),
         RatatuiRuby::Layout::Rect.new(
           study_canvas_region.x + 1,
