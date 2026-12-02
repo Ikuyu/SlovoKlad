@@ -768,8 +768,7 @@ class RatatuiRubyApp
                   when :drill
                     settings.language_string(:study_drill_title_instruction)
                   when :quiz
-                    @quiz_has_revealed_answer = true if @test_show_meaning
-                    if @quiz_has_revealed_answer
+                    if @quiz_has_started
                       quiz_instruction_key = @test_show_meaning ? :study_quiz_title_answer : :study_quiz_title_instruction
                       settings.language_string(quiz_instruction_key)
                     else
