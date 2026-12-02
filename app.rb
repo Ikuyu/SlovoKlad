@@ -784,6 +784,14 @@ class RatatuiRubyApp
                     else
                       ''
                     end
+                  when :memory
+                    memory_instruction_key = {
+                      turn_card: :study_memory_title_turn_card,
+                      turn_next: :study_memory_title_turn_next,
+                      pair: :study_memory_title_pair,
+                      not_pair: :study_memory_title_not_pair
+                    }.fetch(@memory_title_instruction, :study_memory_title_turn_card)
+                    settings.language_string(memory_instruction_key)
                   when :two_of_a_kind
                     two_of_a_kind_title_instruction if respond_to?(:two_of_a_kind_title_instruction, true)
                   else
