@@ -11,7 +11,7 @@ module PlayMemoryInputHandler
     @memory_title_instruction = :turn_card
     @memory_title_instruction_expires_at = nil
     @memory_search_text = nil
-    @memory_message = "#{AppConfig.settings.language_string(:statusbar_study_memory_init_msg)}!"
+    @memory_message = nil
 
     cards.each do |card|
       @memory_cards << {
