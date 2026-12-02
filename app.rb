@@ -1530,10 +1530,15 @@ class RatatuiRubyApp
                           (submenu_items.map { |item| item.to_s.length }.max.to_i + 4)
 
           submenu_index = y - submenu_y - 1
+          hovered_index = popup[:submenu_selected_index].to_i
 
           if x >= submenu_x && x < submenu_x + submenu_width - 1 &&
              submenu_index >= 0 && submenu_index < submenu_items.length
 
+            # Gebruik de optie die de hover-handler daadwerkelijk heeft
+            # geselecteerd; zo blijven hover- en klikactie synchroon.
+            submenu_index = hovered_index if popup[:submenu_hovered] == true &&
+                                               hovered_index.between?(0, submenu_items.length - 1)
             study_key = popup[:submenu_actions][submenu_index]
             selected_node = @context_menu_node
 
