@@ -764,9 +764,11 @@ class RatatuiRubyApp
 
     # Study-session instruction and close control share the top border.
     close_label = '×'
-    instruction = if @current_study_mode == :two_of_a_kind &&
-                      respond_to?(:two_of_a_kind_title_instruction, true)
-                    two_of_a_kind_title_instruction
+    instruction = case @current_study_mode
+                  when :drill
+                    settings.language_string(:study_drill_title_instruction)
+                  when :two_of_a_kind
+                    two_of_a_kind_title_instruction if respond_to?(:two_of_a_kind_title_instruction, true)
                   else
                     ''
                   end
