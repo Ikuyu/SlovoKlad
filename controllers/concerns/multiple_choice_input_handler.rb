@@ -62,8 +62,6 @@ module MultipleChoiceInputHandler
       @test_selected_option_idx = key_str.to_i - 1
       @test_mc_answered = true
       @test_mc_answered_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      chosen_text = @test_mc_options[@test_selected_option_idx]
-
       # Choosing an option is the Multiple Choice equivalent of revealing
       # the answer in Quiz: use the same select sound.
       SoundManager.play(:select)
