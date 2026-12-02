@@ -722,7 +722,37 @@ class RatatuiRubyApp
     )
     @study_session_width = study_canvas_region.width
 
-    study_title = study_mode_title
+    study_title = study_mode_title.to_s
+
+    # The study views draw a T-junction at the top border where their
+    # columns meet. Keep the title and right-side controls on their own sides.
+    full_table_width = [study_canvas_region.width - 1, 1].max
+    available_table_width = full_table_width - 3
+    left_column_width = (available_table_width / 2).floor
+    titlebar_divider_x = if @current_study_mode == :memory
+                           study_canvas_region.x + (study_canvas_region.width / 2)
+                         else
+                           study_canvas_region.x + 1 + left_column_width
+                         end
+
+    max_title_width = [titlebar_divider_x - study_canvas_region.x - 4, 0].max
+    title_clusters = study_title.each_char.to_a
+    visible_title = +''
+    title_clusters.each do |character|
+      break if Unicode::DisplayWidth.of(visible_title + character) > max_title_width
+
+      visible_title << character
+    end
+    if visible_title != study_title && max_title_width.positive?
+      visible_title = +''
+      title_clusters.each do |character|
+        break if Unicode::DisplayWidth.of(visible_title + character + '…') > max_title_width
+
+        visible_title << character
+      end
+      visible_title << '…'
+    end
+    study_title = visible_title
 
     is_popup_active = defined?(@popup) && @popup &&
                       @popup.respond_to?(:active?) && @popup.active? &&
@@ -803,13 +833,17 @@ class RatatuiRubyApp
                   else
                     ''
                   end
-    # Toon de rechterinstructie alleen als de volledige tekst past naast
-    # de sessietitel. Zo kan deze nooit over de titel links heen lopen.
-    # Bij een smaller venster verdwijnt eerst de instructie; het kruisje blijft.
+    # Houd de T-kruising vrij: de rechtertekst begint pas rechts van de
+    # kolomscheiding. Bij weinig ruimte verdwijnt de instructie als eerste.
     instruction = instruction.to_s
-    required_titlebar_width =
-      study_title.to_s.length + instruction.length + close_label.length + 10
-    instruction = '' if study_canvas_region.width < required_titlebar_width
+    titlebar_right_x = titlebar_divider_x + 1
+    titlebar_right_width = [
+      study_canvas_region.x + study_canvas_region.width - titlebar_right_x - 1,
+      0
+    ].max
+    required_instruction_width =
+      Unicode::DisplayWidth.of(instruction) + Unicode::DisplayWidth.of(close_label) + 3
+    instruction = '' if titlebar_right_width < required_instruction_width
     titlebar_spans = if instruction.empty?
                         [
                           RatatuiRuby::Text::Span.new(
@@ -838,9 +872,9 @@ class RatatuiRubyApp
           wrap: false
         ),
         RatatuiRuby::Layout::Rect.new(
-          study_canvas_region.x + 1,
+          titlebar_right_x,
           study_canvas_region.y,
-          [study_canvas_region.width - 2, 0].max,
+          titlebar_right_width,
           1
         )
       )
