@@ -175,12 +175,14 @@ module MenuMouseHandler
     focus_changed = false
 
     unless @active_focus == :menu
+      focus_before_switch = @active_focus
       clear_panel_selections_for_menu_focus
       @cockpit_panel_anchor ||= @active_focus
       @active_menu_idx = 0
       close_command_mode_for_mouse(:menu)
       @active_focus = :menu
       @last_focus = :menu
+      finalize_mouse_menu_focus(focus_before_switch)
       focus_changed = true
     end
 
