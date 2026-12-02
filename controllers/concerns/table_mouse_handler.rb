@@ -90,7 +90,8 @@ module TableMouseHandler
                         y >= region[:y] &&
                         y < region[:y] + region[:height]
 
-    viewport_start = (@table_viewport_offset || 0).to_i
+    has_search_matches = @search_matches && @search_matches.any?
+    viewport_start = current_table_viewport_offset(has_search_matches).to_i
     index = y - region[:y] + viewport_start
 
     cards = active_cards_for_table
