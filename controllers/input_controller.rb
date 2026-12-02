@@ -1221,7 +1221,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
 
     @test_current_idx  = 0
     @test_show_meaning = false
-    @quiz_has_started = true if %i[quiz multiple_choice].include?(@current_study_mode)
+    @quiz_has_started = false if %i[quiz multiple_choice].include?(@current_study_mode)
 
     if @current_study_mode == :drill
       @test_awaiting_difficulty = false
