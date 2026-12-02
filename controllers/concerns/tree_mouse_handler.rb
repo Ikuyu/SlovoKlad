@@ -1,5 +1,6 @@
 module TreeMouseHandler
   def handle_mouse_tree_click(x, y, modifiers = [])
+    focus_before_switch = @active_focus
     mods = Array(modifiers).map { |modifier| modifier.to_s.downcase }
     has_ctrl = mods.include?('ctrl') || mods.include?('control')
     has_shift = mods.include?('shift')
@@ -150,9 +151,12 @@ module TreeMouseHandler
     end
 
     true
+  ensure
+    finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
   end
 
   def handle_mouse_tree_move_drag(x, y)
+    focus_before_switch = @active_focus
     return false unless @tree_move_dragging
 
     @tree_move_drag_x = x
@@ -163,6 +167,8 @@ module TreeMouseHandler
     @mouse_hover_active = true
 
     true
+  ensure
+    finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
   end
 
   def handle_mouse_tree_drag(x, y)
