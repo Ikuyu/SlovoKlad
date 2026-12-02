@@ -64,11 +64,9 @@ module MultipleChoiceInputHandler
       @test_mc_answered_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       chosen_text = @test_mc_options[@test_selected_option_idx]
 
-      if chosen_text == @test_mc_correct_answer
-        SoundManager.play(:right)
-      else
-        SoundManager.play(:wrong)
-      end
+      # Choosing an option is the Multiple Choice equivalent of revealing
+      # the answer in Quiz: use the same select sound.
+      SoundManager.play(:select)
 
       return true
     end
@@ -288,8 +286,12 @@ module MultipleChoiceInputHandler
       return
     end
 
-    # Play exclude als er op tab werd gedrukt
-    SoundManager.play(:exclude) if play_exclude_sound && !mark_as_learned
+    if play_exclude_sound && !mark_as_learned
+      SoundManager.play(:exclude)
+    else
+      # Moving to the next question mirrors drawing the next card in Quiz.
+      SoundManager.play(:next)
+    end
 
     # Correct the cursor and reset the interface for the next card.
     @test_current_idx = @cards_to_test.length - 1 if @test_current_idx >= @cards_to_test.length
