@@ -375,26 +375,7 @@ class RatatuiRubyApp
 
     rotation_symbol = active_bar_rotation_indicator_symbol(force: true)
 
-    # Header: bij aanvang de studiemelding tonen
-    if @two_of_a_kind_show_start_message
-      message = settings.language_string(:statusbar_study_two_of_a_kind_msg)
-
-      frame.render_widget(
-        tui.paragraph(
-          text: "#{message}!",
-          style: {
-            fg: settings.theme_item(:table_header_text),
-            bg: settings.theme_item(:background)
-          },
-          alignment: :center,
-          wrap: false
-        ),
-        RatatuiRuby::Layout::Rect.new(
-          region.x, region.y, region.width, 1
-        )
-      )
-    else
-      # Computer
+    # Always render the regular score and hand headers.
       frame.render_widget(
         tui.paragraph(text: left_pairs, style: computer_header_style, alignment: :left),
         RatatuiRuby::Layout::Rect.new(
@@ -462,7 +443,6 @@ class RatatuiRubyApp
         tui.paragraph(text: header_sep_char, style: style_dimmed),
         RatatuiRuby::Layout::Rect.new(middle_sep_x, region.y, 1, 1)
       )
-    end
 
     # Horizontale lijn onder de header
     frame.render_widget(
@@ -488,7 +468,7 @@ class RatatuiRubyApp
       RatatuiRuby::Layout::Rect.new(region.x + region.width, header_divider_y, 1, 1)
     )
 
-    if (@show_table_dividers == true) && !@two_of_a_kind_show_start_message
+    if @show_table_dividers == true
 
       frame.render_widget(
         tui.paragraph(text: '┬', style: style_dimmed),
