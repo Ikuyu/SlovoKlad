@@ -240,6 +240,7 @@ module TreeMouseHandler
   end
 
   def handle_mouse_tree_context_menu(x, y)
+    focus_before_switch = @active_focus
     return true if @popup&.active? && @popup.active_popup[:type] == :context_menu
 
     settings = AppConfig.settings
@@ -368,6 +369,8 @@ module TreeMouseHandler
     @active_focus = :popup
 
     true
+  ensure
+    finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
   end
 
   def handle_mouse_context_menu_hover(x, y)
