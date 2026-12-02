@@ -458,7 +458,7 @@ module TreeMouseHandler
         new_submenu_items =
           action == :study_submenu ? popup[:submenu_options] : []
         new_submenu_actions =
-          action == :study_submenu ? popup[:submenu_actions] : []
+          action == :study_submenu ? %w[1 2 3 4 5] : []
       end
 
       changed ||= popup[:submenu_items] != new_submenu_items
