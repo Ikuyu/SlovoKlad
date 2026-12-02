@@ -39,89 +39,48 @@ class RatatuiRubyApp
         @memory_cards.index(@memory_pending_match.first) if @memory_pending_match
       )
 
-    if active_idx && @memory_cards[active_idx]
-      left_text = @memory_header_left_text.to_s
-      right_text = @memory_header_right_text.to_s
+    # Always use the same split header layout, including before the first card is flipped.
+    left_text = @memory_header_left_text.to_s
+    right_text = @memory_header_right_text.to_s
 
-      middle_x = region.x + (region.width / 2)
+    middle_x = region.x + (region.width / 2)
+    left_width = middle_x - region.x - 2
+    right_width = (region.x + region.width - 1) - (middle_x + 2)
 
-      left_width = middle_x - region.x - 2
-      right_width = (region.x + region.width - 1) - (middle_x + 2)
+    left_rect = RatatuiRuby::Layout::Rect.new(
+      region.x + 1, region.y, [left_width, 1].max, 1
+    )
+    right_rect = RatatuiRuby::Layout::Rect.new(
+      middle_x + 2, region.y, [right_width, 1].max, 1
+    )
 
-      left_rect = RatatuiRuby::Layout::Rect.new(
-        region.x + 1, region.y, [left_width, 1].max, 1
-      )
+    left_color = settings.theme_item(:foreground)
+    right_color = settings.theme_item(:foreground)
 
-      right_rect = RatatuiRuby::Layout::Rect.new(
-        middle_x + 2, region.y, [right_width, 1].max, 1
-      )
+    crossed_out_right_text =
+      if @memory_second_flipped_idx &&
+         @memory_first_flipped_idx &&
+         @memory_cards[@memory_first_flipped_idx][:id] !=
+         @memory_cards[@memory_second_flipped_idx][:id]
+        right_text
+      end
 
-      # ----------------
-      # LEFT HEADER TEXT
-      # ----------------
-      left_color = settings.theme_item(:foreground) # must be the same as the key-combination color of the 1st pick
+    render_memory_header_text(
+      tui, frame, left_rect, left_text, :left, settings,
+      background_color, is_handwritten, left_color, []
+    )
+    render_memory_header_text(
+      tui, frame, right_rect, right_text, :right, settings,
+      background_color, is_handwritten, right_color, [], crossed_out_right_text
+    )
 
-      render_memory_header_text(
-        tui, frame, left_rect, left_text, :left, settings,
-        background_color, is_handwritten, left_color, []
-      )
-
-      # -----------------
-      # RIGHT HEADER TEXT
-      # -----------------
-      right_color = settings.theme_item(:foreground) # match color && memory_second_flipped_idx(key-combination color of the 2nd pick()
-
-      crossed_out_right_text =
-        if @memory_second_flipped_idx &&
-           @memory_first_flipped_idx &&
-           @memory_cards[@memory_first_flipped_idx][:id] !=
-           @memory_cards[@memory_second_flipped_idx][:id]
-          right_text
-        end
-
-      # right_modifiers = @memory_pending_match ? [:bold] : %i[bold reversed]
-
-      render_memory_header_text(
-        tui, frame, right_rect, right_text, :right, settings,
-        background_color, is_handwritten, right_color, [], crossed_out_right_text
-      )
-
-      # ------------------
-      # HORIZONTAL DIVIDER
-      # ------------------
-      frame.render_widget(
-        tui.paragraph(
-          text: @show_table_dividers ? '│' : ' ',
-          style: { fg: settings.theme_item(:window_border) }
-        ),
-        RatatuiRuby::Layout::Rect.new(middle_x, region.y, 1, 1)
-      )
-    else
-      # Keep the regular split header visible before the first card is flipped.
-      middle_x = region.x + (region.width / 2)
-      left_rect = RatatuiRuby::Layout::Rect.new(
-        region.x + 1, region.y, [middle_x - region.x - 2, 1].max, 1
-      )
-      right_rect = RatatuiRuby::Layout::Rect.new(
-        middle_x + 2, region.y, [region.x + region.width - middle_x - 3, 1].max, 1
-      )
-
-      render_memory_header_text(
-        tui, frame, left_rect, '', :left, settings,
-        background_color, is_handwritten
-      )
-      render_memory_header_text(
-        tui, frame, right_rect, '', :right, settings,
-        background_color, is_handwritten
-      )
-      frame.render_widget(
-        tui.paragraph(
-          text: @show_table_dividers ? '│' : ' ',
-          style: { fg: settings.theme_item(:window_border) }
-        ),
-        RatatuiRuby::Layout::Rect.new(middle_x, region.y, 1, 1)
-      )
-    end
+    frame.render_widget(
+      tui.paragraph(
+        text: @show_table_dividers ? '│' : ' ',
+        style: { fg: settings.theme_item(:window_border) }
+      ),
+      RatatuiRuby::Layout::Rect.new(middle_x, region.y, 1, 1)
+    )
 
     header_divider_y = region.y + 1
     style_dimmed = { fg: settings.theme_item(:window_border) }
@@ -145,20 +104,16 @@ class RatatuiRubyApp
       )
     )
 
-    if active_idx && @memory_cards[active_idx]
-      middle_x = region.x + (region.width / 2)
+    frame.render_widget(
+      tui.paragraph(text: @show_table_dividers ? '┴' : '─', style: style_dimmed),
+      RatatuiRuby::Layout::Rect.new(middle_x, header_divider_y, 1, 1)
+    )
 
+    if @show_table_dividers
       frame.render_widget(
-        tui.paragraph(text: @show_table_dividers ? '┴' : '─', style: style_dimmed),
-        RatatuiRuby::Layout::Rect.new(middle_x, header_divider_y, 1, 1)
+        tui.paragraph(text: '┬', style: style_dimmed),
+        RatatuiRuby::Layout::Rect.new(middle_x, region.y - 1, 1, 1)
       )
-
-      if @show_table_dividers
-        frame.render_widget(
-          tui.paragraph(text: @show_table_dividers ? '┬' : '─', style: style_dimmed),
-          RatatuiRuby::Layout::Rect.new(middle_x, region.y - 1, 1, 1)
-        )
-      end
     end
 
     # ---------------------------------------------------------------------------------
