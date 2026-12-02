@@ -287,7 +287,6 @@ module TreeMouseHandler
       @tree_state.selected = index if @tree_state.respond_to?(:selected=)
       @tree.selected_path = node[:path]
       @selected_tree_type = node[:type]
-      @selected_tree_paths = []
     end
 
     close_command_mode_for_mouse(:tree)
