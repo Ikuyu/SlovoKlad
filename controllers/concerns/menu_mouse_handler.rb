@@ -1,5 +1,6 @@
 module MenuMouseHandler
   def handle_mouse_menu_click(x, y)
+    focus_before_switch = @active_focus
     close_tree_context_menu_for_panel_click
 
     # Titel en menubalk activeren allebei het hoofdmenu.
@@ -14,7 +15,6 @@ module MenuMouseHandler
       @sort_indicator_visible = false if @active_focus == :table
       @active_focus = :menu
       @last_focus = :menu
-      finalize_mouse_menu_focus(focus_before_switch)
       return true
     end
 
@@ -31,7 +31,6 @@ module MenuMouseHandler
       @sort_indicator_visible = false if @active_focus == :table
       @active_focus = :menu
       @last_focus = :menu
-      finalize_mouse_menu_focus(focus_before_switch)
       return true
     end
 
@@ -129,20 +128,12 @@ module MenuMouseHandler
     @last_focus = :menu
 
     true
-  end
-
-  def finalize_mouse_menu_focus(focus_before_switch)
-    return if focus_before_switch == :menu
-
-    if respond_to?(:exit_global_search_mode, true) &&
-       %i[tree table menu command_mode].include?(@active_focus)
-      exit_global_search_mode
-    end
-
-    finalize_navigation_switch(focus_before_switch) if respond_to?(:finalize_navigation_switch, true)
+  ensure
+    finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
   end
 
   def handle_mouse_menu_move(x, y)
+    focus_before_switch = @active_focus
     if @menu_submenu_pinned
       return false if y > 2
 
@@ -182,7 +173,6 @@ module MenuMouseHandler
       close_command_mode_for_mouse(:menu)
       @active_focus = :menu
       @last_focus = :menu
-      finalize_mouse_menu_focus(focus_before_switch)
       focus_changed = true
     end
 
@@ -243,6 +233,8 @@ module MenuMouseHandler
     end
 
     focus_changed
+  ensure
+    finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
   end
 
   def clear_panel_selections_for_menu_focus
