@@ -1,5 +1,6 @@
 module TableMouseHandler
   def handle_mouse_table_click(x, y, modifiers = [])
+    focus_before_switch = @active_focus
     return false if @active_focus == :study_focus_mode
 
     close_tree_context_menu_for_panel_click
@@ -89,7 +90,8 @@ module TableMouseHandler
                         y >= region[:y] &&
                         y < region[:y] + region[:height]
 
-    viewport_start = (@table_viewport_offset || 0).to_i
+    has_search_matches = @search_matches && @search_matches.any?
+    viewport_start = current_table_viewport_offset(has_search_matches).to_i
     index = y - region[:y] + viewport_start
 
     cards = active_cards_for_table
@@ -103,6 +105,12 @@ module TableMouseHandler
 
       return true
     end
+
+    # Tijdens Table Search/Replace zijn alleen gevonden rijen aanklikbaar.
+    table_search_active = @search_matches && @search_matches.any? &&
+                          (@active_focus == :table ||
+                           (@active_focus == :replace_mode && @last_focus == :table))
+    return true if table_search_active && !@search_matches.include?(index)
 
     @selected_table_rows ||= []
 
@@ -191,6 +199,8 @@ module TableMouseHandler
     end
 
     true
+  ensure
+    finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
   end
 
   def handle_mouse_table_drag(x, y)
@@ -230,6 +240,7 @@ module TableMouseHandler
   end
 
   def handle_mouse_table_move_drag(x, y)
+    focus_before_switch = @active_focus
     return false unless @table_move_dragging
 
     @table_move_drag_x = x
@@ -240,6 +251,8 @@ module TableMouseHandler
     @mouse_hover_active = true
 
     true
+  ensure
+    finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
   end
 
   def check_table_mouse_drag_autoscroll
@@ -327,6 +340,7 @@ module TableMouseHandler
   end
 
   def handle_mouse_hover(x, y)
+    focus_before_switch = @active_focus
     return false if @popup&.active?
 
     @mouse_x = x
@@ -395,6 +409,8 @@ module TableMouseHandler
     end
 
     false
+  ensure
+    finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
   end
 
   def move_selected_table_cards_to_deck(target_path)
@@ -469,6 +485,7 @@ module TableMouseHandler
   end
 
   def handle_mouse_table_context_menu(x, y)
+    focus_before_switch = @active_focus
     return true if @popup&.active? && @popup.active_popup[:type] == :context_menu
 
     region = @table_panel_mouse_region
@@ -492,9 +509,8 @@ module TableMouseHandler
 
       @context_menu_table_index = index
     else
-      @selected_table_rows = []
+      # Contextmenu openen mag de bestaande bulkselectie niet wissen.
       @context_menu_table_index = nil
-      @table_state.select(nil) if @table_state
     end
 
     close_command_mode_for_mouse(:table)
@@ -547,5 +563,7 @@ module TableMouseHandler
 
     @active_focus = :popup
     true
+  ensure
+    finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
   end
 end

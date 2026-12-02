@@ -673,10 +673,25 @@ module NavigationInputHandler
     end
   end
 
-  def finalize_navigation_switch(focus_before_switch)
+  def finalize_mouse_panel_switch(focus_before_switch)
+    return if focus_before_switch == @active_focus
+
+    if respond_to?(:exit_global_search_mode, true) &&
+       %i[tree table menu command_mode].include?(@active_focus)
+      exit_global_search_mode
+    end
+
+    finalize_navigation_switch(focus_before_switch, play_rotation_indicator: @active_focus != :popup)
+  end
+
+  def finalize_navigation_switch(focus_before_switch, play_rotation_indicator: true)
     @last_focus = @active_focus
 
-    if @active_focus != :command_mode && focus_before_switch != :command_mode
+    context_menu_open = @active_focus == :popup &&
+                        @popup&.active? &&
+                        @popup.active_popup[:type] == :context_menu
+
+    unless context_menu_open || @active_focus == :command_mode || focus_before_switch == :command_mode
       @selected_table_rows = []
       @selected_tree_paths = []
     end
@@ -688,7 +703,7 @@ module NavigationInputHandler
     cleanup_table_search_on_navigation(focus_before_switch)
     cleanup_tree_search_on_navigation(focus_before_switch)
 
-    activate_rotation_indicator if focus_before_switch != @active_focus
+    activate_rotation_indicator if play_rotation_indicator && focus_before_switch != @active_focus
 
     @sort_indicator_visible = false if @active_focus == :table && focus_before_switch != :table
     @last_focus = @active_focus
@@ -706,7 +721,9 @@ module NavigationInputHandler
     @last_replace_text = nil
     @last_case_sensitive = nil
     @last_regex = nil
-    return unless %i[tree menu].include?(@active_focus)
+    # Search/Replace ends whenever focus leaves its panel, including command mode
+    # and popup panels. Only keep the interaction while focus remains in table/replace.
+    return if %i[table replace_mode].include?(@active_focus)
 
     @interactively_replacing = false
     @replace_action_performed = false

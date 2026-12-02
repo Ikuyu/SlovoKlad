@@ -1395,12 +1395,14 @@ class RatatuiRubyApp
 
       if @active_focus != :study_focus_mode &&
          !@current_study_mode &&
+         !(@popup&.active? && @popup.active_popup[:type] == :context_menu) &&
          mouse_inside_region?(@bottom_mouse_region, x, y)
-        @popup.close if @popup&.active? && @popup.active_popup[:type] == :context_menu
+        focus_before_switch = @active_focus
         @sort_indicator_visible = false if @active_focus == :table
         @active_focus = :command_mode
         @last_focus = :command_mode
         @command_mode_visible = true
+        finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
         return false
       end
 
@@ -1544,7 +1546,10 @@ class RatatuiRubyApp
             sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
 
             process_key_input(study_key, ['alt'])
-            submenu_clicked = true
+
+            # De muisklik heeft de study-actie al gestart; verwerk deze klik
+            # niet nogmaals als invoer voor de nieuw geopende studiesessie.
+            return false
           end
         end
 
