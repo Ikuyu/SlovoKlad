@@ -509,9 +509,8 @@ module TableMouseHandler
 
       @context_menu_table_index = index
     else
-      @selected_table_rows = []
+      # Contextmenu openen mag de bestaande bulkselectie niet wissen.
       @context_menu_table_index = nil
-      @table_state.select(nil) if @table_state
     end
 
     close_command_mode_for_mouse(:table)
