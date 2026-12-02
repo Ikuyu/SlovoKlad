@@ -23,7 +23,7 @@ Install GNU FriBidi for your platform:
 * Debian/Ubuntu: `sudo apt install libfribidi0`
 * Fedora: `sudo dnf install fribidi`
 * Arch Linux: `sudo pacman -S fribidi`
-* Windows (MSYS2 MinGW 64-bit): `pacman -S mingw-w64-x86_64-fribidi`; ensure `C:\msys64\mingw64\bin` is on PATH so Ruby can find the DLL.
+* Windows (MSYS2 MinGW 64-bit): `pacman -S mingw-w64-x86_64-fribidi`; ensure `C:\\msys64\\mingw64\\bin` is on PATH so Ruby can find the DLL.
 
 ## 2.2 Install Mise
 
@@ -131,7 +131,7 @@ Make sure `rcedit` is installed and available in `PATH` before running the build
 Run the executable from PowerShell:
 
 ```powershell
-.\dist\windows\Slovoklad.exe
+.\\dist\\windows\\Slovoklad.exe
 ```
 
 ### Cross-platform builds
@@ -198,6 +198,8 @@ These settings allow iTerm2 to forward right-click and Control-click events to S
 - **Right-click** opens the SlovoKlad tree context menu.
 - **Ctrl+left-click** adds or removes individual items from the tree selection.
 - **Shift+left-click** selects a contiguous range of tree items. iTerm2 must forward the Shift-click event to the application for this to work.
+
+In **Two of a Kind**, you can also use the **middle mouse button (middle-click)** on a word to open it in a new tab. On macOS, if your mouse or trackpad does not provide a middle-click action, you can use the [MiddleClick](https://github.com/artginzburg/MiddleClick) utility to map a gesture to a middle-click.
 
 ### Fonts and writing styles
 
@@ -276,11 +278,11 @@ If you want to use a fast, local neural TTS engine like Piper without relying on
 
 ```bash
 # Example wrapper or launch command using a local Piper ONNX model
-bundle exec ruby app.rb \
-  --skip-startup \
-  --speech-command 'echo "{text}" | piper --model "./models/ru_RU-irina-medium.onnx" --output_file /tmp/piper_speech.wav && afplay /tmp/piper_speech.wav' \
-  --speech-voice 'irina' \
-  --speech-lang 'ru' \
+bundle exec ruby app.rb \\
+  --skip-startup \\
+  --speech-command 'echo "{text}" | piper --model "./models/ru_RU-irina-medium.onnx" --output_file /tmp/piper_speech.wav && afplay /tmp/piper_speech.wav' \\
+  --speech-voice 'irina' \\
+  --speech-lang 'ru' \\
   languages.json
   ```
 
