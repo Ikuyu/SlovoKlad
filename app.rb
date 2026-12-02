@@ -1765,27 +1765,37 @@ class RatatuiRubyApp
 
   def handle_test_start_transition
     return unless @test_starting
-    return unless @test_start_countdown_deadline
 
     now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
-    return if now < @test_start_countdown_deadline
+    if @test_start_countdown.to_i.positive?
+      return unless @test_start_countdown_deadline
+      return if now < @test_start_countdown_deadline
 
-    @test_start_countdown -= 1
+      @test_start_countdown -= 1
 
-    if @test_start_countdown <= 0
-      # The countdown has ended; also wait for the sound to finish.
-      return if @test_start_sound_deadline && now < @test_start_sound_deadline
+      if @test_start_countdown.positive?
+        @test_start_countdown_deadline = now + 1.0
+        return
+      end
 
-      @test_last_tick_time = now
-
-      @test_start_sound = nil
-      @test_start_sound_deadline = nil
+      # Give zero its own visible frame before switching to the first question.
       @test_start_countdown_deadline = nil
-      @test_starting = false
-    else
-      @test_start_countdown_deadline = now + 1.0
+      @test_start_zero_visible_until = now + 0.6
+      return
     end
+
+    return if @test_start_zero_visible_until && now < @test_start_zero_visible_until
+    # The countdown has ended; also wait for the sound to finish.
+    return if @test_start_sound_deadline && now < @test_start_sound_deadline
+
+    @test_last_tick_time = now
+
+    @test_start_sound = nil
+    @test_start_sound_deadline = nil
+    @test_start_countdown_deadline = nil
+    @test_start_zero_visible_until = nil
+    @test_starting = false
   end
 
   def restore_terminal_state
