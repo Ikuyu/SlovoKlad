@@ -376,73 +376,74 @@ class RatatuiRubyApp
     rotation_symbol = active_bar_rotation_indicator_symbol(force: true)
 
     # Always render the regular score and hand headers.
+    frame.render_widget(
+      tui.paragraph(text: left_pairs, style: computer_header_style, alignment: :left),
+      RatatuiRuby::Layout::Rect.new(
+        region.x + 1, region.y, half_width / 2, 1
+      )
+    )
+
+    frame.render_widget(
+      tui.paragraph(text: left_hand, style: computer_header_style, alignment: :right),
+      RatatuiRuby::Layout::Rect.new(
+        region.x + (half_width / 2), region.y,
+        half_width - (half_width / 2) - 1, 1
+      )
+    )
+
+    if computer_animating
       frame.render_widget(
-        tui.paragraph(text: left_pairs, style: computer_header_style, alignment: :left),
+        tui.paragraph(
+          text: rotation_symbol,
+          style: computer_header_style,
+          alignment: :center
+        ),
         RatatuiRuby::Layout::Rect.new(
-          region.x + 1, region.y, half_width / 2, 1
+          region.x + 1, region.y, half_width - 1, 1
         )
       )
+    end
 
+    # Gebruiker
+    right_start_x = middle_sep_x + 2
+    right_width = region.width - half_width - 1
+
+    frame.render_widget(
+      tui.paragraph(text: right_pairs, style: user_header_style, alignment: :left),
+      RatatuiRuby::Layout::Rect.new(
+        right_start_x, region.y, right_width / 2, 1
+      )
+    )
+
+    frame.render_widget(
+      tui.paragraph(text: right_hand, style: user_header_style, alignment: :right),
+      RatatuiRuby::Layout::Rect.new(
+        right_start_x + (right_width / 2), region.y,
+        right_width - (right_width / 2) - 2, 1
+      )
+    )
+
+    if user_animating
       frame.render_widget(
-        tui.paragraph(text: left_hand, style: computer_header_style, alignment: :right),
+        tui.paragraph(
+          text: rotation_symbol,
+          style: user_header_style,
+          alignment: :center
+        ),
         RatatuiRuby::Layout::Rect.new(
-          region.x + (half_width / 2), region.y,
-          half_width - (half_width / 2) - 1, 1
+          right_start_x, region.y, right_width - 2, 1
         )
       )
+    end
 
-      if computer_animating
-        frame.render_widget(
-          tui.paragraph(
-            text: rotation_symbol,
-            style: computer_header_style,
-            alignment: :center
-          ),
-          RatatuiRuby::Layout::Rect.new(
-            region.x + 1, region.y, half_width - 1, 1
-          )
-        )
-      end
+    # Middelste divider alleen bij de normale header
+    header_sep_char = @show_table_dividers == true ? '│' : ' '
 
-      # Gebruiker
-      right_start_x = middle_sep_x + 2
-      right_width = region.width - half_width - 1
+    frame.render_widget(
+      tui.paragraph(text: header_sep_char, style: style_dimmed),
+      RatatuiRuby::Layout::Rect.new(middle_sep_x, region.y, 1, 1)
+    )
 
-      frame.render_widget(
-        tui.paragraph(text: right_pairs, style: user_header_style, alignment: :left),
-        RatatuiRuby::Layout::Rect.new(
-          right_start_x, region.y, right_width / 2, 1
-        )
-      )
-
-      frame.render_widget(
-        tui.paragraph(text: right_hand, style: user_header_style, alignment: :right),
-        RatatuiRuby::Layout::Rect.new(
-          right_start_x + (right_width / 2), region.y,
-          right_width - (right_width / 2) - 2, 1
-        )
-      )
-
-      if user_animating
-        frame.render_widget(
-          tui.paragraph(
-            text: rotation_symbol,
-            style: user_header_style,
-            alignment: :center
-          ),
-          RatatuiRuby::Layout::Rect.new(
-            right_start_x, region.y, right_width - 2, 1
-          )
-        )
-      end
-
-      # Middelste divider alleen bij de normale header
-      header_sep_char = @show_table_dividers == true ? '│' : ' '
-
-      frame.render_widget(
-        tui.paragraph(text: header_sep_char, style: style_dimmed),
-        RatatuiRuby::Layout::Rect.new(middle_sep_x, region.y, 1, 1)
-      )
 
     # Horizontale lijn onder de header
     frame.render_widget(
