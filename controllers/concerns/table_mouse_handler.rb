@@ -105,6 +105,12 @@ module TableMouseHandler
       return true
     end
 
+    # Tijdens Table Search/Replace zijn alleen gevonden rijen aanklikbaar.
+    table_search_active = @search_matches && @search_matches.any? &&
+                          (@active_focus == :table ||
+                           (@active_focus == :replace_mode && @last_focus == :table))
+    return true if table_search_active && !@search_matches.include?(index)
+
     @selected_table_rows ||= []
 
     if has_shift
