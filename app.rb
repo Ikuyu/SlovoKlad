@@ -1540,7 +1540,10 @@ class RatatuiRubyApp
 
             unless tree_handled
               if @active_focus == :study_focus_mode &&
-                 @current_study_mode == :drill
+                 @test_finished_waiting == true
+                handle_study_session_exit('enter', [], false)
+              elsif @active_focus == :study_focus_mode &&
+                    @current_study_mode == :drill
                 handle_mouse_drill_click(x, y)
               elsif @active_focus == :study_focus_mode &&
                     @current_study_mode == :quiz
