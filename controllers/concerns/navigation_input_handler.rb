@@ -681,10 +681,10 @@ module NavigationInputHandler
       exit_global_search_mode
     end
 
-    finalize_navigation_switch(focus_before_switch)
+    finalize_navigation_switch(focus_before_switch, play_rotation_indicator: @active_focus != :popup)
   end
 
-  def finalize_navigation_switch(focus_before_switch)
+  def finalize_navigation_switch(focus_before_switch, play_rotation_indicator: true)
     @last_focus = @active_focus
 
     if @active_focus != :command_mode && focus_before_switch != :command_mode
@@ -699,7 +699,7 @@ module NavigationInputHandler
     cleanup_table_search_on_navigation(focus_before_switch)
     cleanup_tree_search_on_navigation(focus_before_switch)
 
-    activate_rotation_indicator if focus_before_switch != @active_focus
+    activate_rotation_indicator if play_rotation_indicator && focus_before_switch != @active_focus
 
     @sort_indicator_visible = false if @active_focus == :table && focus_before_switch != :table
     @last_focus = @active_focus
