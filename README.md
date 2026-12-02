@@ -199,7 +199,7 @@ These settings allow iTerm2 to forward right-click and Control-click events to S
 - **Ctrl+left-click** adds or removes individual items from the tree selection.
 - **Shift+left-click** selects a contiguous range of tree items. iTerm2 must forward the Shift-click event to the application for this to work.
 
-In **Drill**, **Quiz**, **Multiple Choice**, and **Two of a Kind**, you can use the **middle mouse button (middle-click)** to exclude the current card, just like pressing **Tab**. On macOS, if your mouse or trackpad does not provide a middle-click action, you can use the [MiddleClick](https://github.com/artginzburg/MiddleClick) utility to map a gesture to a middle-click.
+In **Drill**, **Quiz**, **Multiple Choice**, and **Two of a Kind**, you can use the **middle mouse button (middle-click)** to perform the same action as pressing **Tab**. On macOS, if your mouse or trackpad does not provide a middle-click action, you can use the [MiddleClick](https://github.com/artginzburg/MiddleClick) utility to map a gesture to a middle-click.
 
 ### Fonts and writing styles
 
