@@ -59,6 +59,12 @@ module TreeMouseHandler
     node = nodes[index]
     path = node[:path]
 
+    # Tijdens Tree Search/Replace zijn alleen gevonden regels aanklikbaar.
+    tree_search_active = @tree_search_matches && @tree_search_matches.any? &&
+                         (@active_focus == :tree ||
+                          (@active_focus == :replace_mode && @last_focus == :tree))
+    return true if tree_search_active && !@tree_search_matches.include?(path)
+
     existing_selection = Array(@selected_tree_paths).dup
     existing_selection = [@tree.selected_path] if existing_selection.empty?
 
