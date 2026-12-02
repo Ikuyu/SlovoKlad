@@ -1395,9 +1395,9 @@ class RatatuiRubyApp
 
       if @active_focus != :study_focus_mode &&
          !@current_study_mode &&
+         !(@popup&.active? && @popup.active_popup[:type] == :context_menu) &&
          mouse_inside_region?(@bottom_mouse_region, x, y)
         focus_before_switch = @active_focus
-        @popup.close if @popup&.active? && @popup.active_popup[:type] == :context_menu
         @sort_indicator_visible = false if @active_focus == :table
         @active_focus = :command_mode
         @last_focus = :command_mode
