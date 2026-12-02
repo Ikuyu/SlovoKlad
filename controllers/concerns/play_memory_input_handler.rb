@@ -11,7 +11,6 @@ module PlayMemoryInputHandler
     @memory_title_instruction = :turn_card
     @memory_title_instruction_expires_at = nil
     @memory_search_text = nil
-    @memory_message = nil
 
     cards.each do |card|
       @memory_cards << {
@@ -400,7 +399,6 @@ module PlayMemoryInputHandler
     end
 
     card[:flipped] = true
-    @memory_message = nil
 
     if @memory_first_flipped_idx.nil?
       SoundManager.play(:select)
@@ -431,7 +429,6 @@ module PlayMemoryInputHandler
         @memory_first_flipped_idx = nil
         @memory_second_flipped_idx = nil
 
-        @memory_message = card[:content]
 
         if @memory_cards.all? { |c| c[:matched] }
           @memory_pending_match.each do |matched_card|
