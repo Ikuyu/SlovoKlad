@@ -767,6 +767,9 @@ class RatatuiRubyApp
     instruction = case @current_study_mode
                   when :drill
                     settings.language_string(:study_drill_title_instruction)
+                  when :quiz
+                    quiz_instruction_key = @test_show_meaning ? :study_quiz_title_answer : :study_quiz_title_instruction
+                    settings.language_string(quiz_instruction_key)
                   when :two_of_a_kind
                     two_of_a_kind_title_instruction if respond_to?(:two_of_a_kind_title_instruction, true)
                   else
