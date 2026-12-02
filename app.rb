@@ -763,7 +763,7 @@ class RatatuiRubyApp
     frame.render_widget(study_block, study_canvas_region)
 
     # Study-session instruction and close control share the top border.
-    close_label = '×'
+    close_label = '× '
     if %i[pair not_pair].include?(@memory_title_instruction) &&
        @memory_title_instruction_expires_at &&
        Process.clock_gettime(Process::CLOCK_MONOTONIC) >= @memory_title_instruction_expires_at
