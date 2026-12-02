@@ -8,6 +8,7 @@ module PlayMemoryInputHandler
     @memory_mouse_scroll_active = false
     @memory_input_buffer = ''
     @memory_pending_match = nil
+    @memory_title_instruction = :turn_card
     @memory_search_text = nil
     @memory_message = "#{AppConfig.settings.language_string(:statusbar_study_memory_init_msg)}!"
 
@@ -374,6 +375,7 @@ module PlayMemoryInputHandler
       @memory_search_card = nil
       @memory_header_left_text = nil
       @memory_header_right_text = nil
+      @memory_title_instruction = :turn_card
 
       idx = @memory_cards.index(card)
       return unless idx
@@ -405,6 +407,7 @@ module PlayMemoryInputHandler
       @memory_search_card = card
       @memory_header_left_text = card[:content]
       @memory_header_right_text = nil
+      @memory_title_instruction = :turn_next
 
     else
       # Tweede kaart: boodschap rechts.
@@ -419,6 +422,7 @@ module PlayMemoryInputHandler
         SoundManager.play(:right)
 
         @memory_pending_match = [first_card, card]
+        @memory_title_instruction = :pair
 
         @memory_first_flipped_idx = nil
         @memory_second_flipped_idx = nil
@@ -439,6 +443,7 @@ module PlayMemoryInputHandler
         end
       else
         SoundManager.play(:wrong)
+        @memory_title_instruction = :not_pair
       end
     end
   end
