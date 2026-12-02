@@ -807,7 +807,15 @@ class RatatuiRubyApp
       study_canvas_region.width - study_title.to_s.length - close_label.length - 6,
       0
     ].max
-    instruction = instruction.to_s[0, available_instruction_width]
+
+    # Voorkom half afgebroken instructies wanneer het venster smal wordt.
+    # De sessietitel en het sluitkruisje krijgen dan voorrang.
+    minimum_instruction_width = 8
+    instruction = if available_instruction_width >= minimum_instruction_width
+                    instruction.to_s[0, available_instruction_width]
+                  else
+                    ''
+                  end
     titlebar_text = instruction.empty? ? " #{close_label}" : " #{instruction} | #{close_label}"
     unless titlebar_text.empty?
       frame.render_widget(
