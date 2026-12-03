@@ -194,32 +194,52 @@ module StartupView
     background = bg_color || fallback[:background]
     background = candidates.first unless parse_rgb.call(background)
 
-    best_mapping = source_colors
-    best_score = nil
-    # Assign distinct available palette colors where possible. If a theme has
-    # fewer unique colors than source keys, only the remaining roles reuse one.
-    slots = [candidates.length, keys.length].min
-    keys.combination(slots) do |assigned_keys|
-      keys_permutations = assigned_keys.permutation
-      keys_permutations.each do |ordered_keys|
-        # Initialize every role with a valid palette color before scoring
-        # any neighboring pair; some themes may contain non-hex or missing values.
-        mapping = keys.to_h { |key| [key, candidates.first] }
-        ordered_keys.each_with_index { |key, index| mapping[key] = candidates[index] }
-        (keys - assigned_keys).each do |key|
-          mapping[key] = candidates.max_by do |candidate|
-            trial = mapping.merge(key => candidate)
-            pair_scores = adjacent_pairs.map { |left, right| contrast_score.call(trial[left], trial[right]) }
-            [pair_scores.min || 0.0, pair_scores.sum]
+    # Start with the theme's original role assignments where possible.
+    # Then improve one role at a time. This avoids factorial permutation
+    # searches while keeping a single shared mapping per theme-item key.
+    mapping = keys.each_with_index.to_h do |key, index|
+      original = source_colors[key]
+      [key, candidates.include?(original) ? original : candidates[index % candidates.length]]
+    end
+
+    score_mapping = lambda do |candidate_mapping|
+      pair_scores = adjacent_pairs.map do |left, right|
+        contrast_score.call(candidate_mapping[left], candidate_mapping[right])
+      end
+      background_scores = keys.map do |key|
+        contrast_score.call(candidate_mapping[key], background)
+      end
+      scores = pair_scores + background_scores
+      [(scores.min || 0.0), scores.sum]
+    end
+
+    best_score = score_mapping.call(mapping)
+    loop do
+      improved = false
+      keys.each do |key|
+        current_color = mapping[key]
+        local_mapping = mapping
+        local_score = best_score
+        candidates.each do |candidate|
+          next if candidate == current_color
+
+          trial = mapping.merge(key => candidate)
+          trial_score = score_mapping.call(trial)
+          if (trial_score <=> local_score).positive?
+            local_mapping = trial
+            local_score = trial_score
           end
         end
-        pair_scores = adjacent_pairs.map { |left, right| contrast_score.call(mapping[left], mapping[right]) }
-        background_scores = keys.map { |key| contrast_score.call(mapping[key], background) }
-        score = [[(pair_scores + background_scores).min || 0.0], pair_scores.sum + background_scores.sum]
-        best_mapping = mapping if best_score.nil? || (score <=> best_score).positive?
-        best_score = score if best_score.nil? || (score <=> best_score).positive?
+        if (local_score <=> best_score).positive?
+          mapping = local_mapping
+          best_score = local_score
+          improved = true
+        end
       end
+      break unless improved
     end
+
+    best_mapping = mapping
     @startup_contrast_palette_cache = { key: cache_key, mapping: best_mapping }
     best_mapping
   end
