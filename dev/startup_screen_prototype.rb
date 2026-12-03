@@ -99,7 +99,7 @@ def pixel_word(word)
   glyphs.first.length.times.map { |row| glyphs.map { |glyph| glyph[row] }.join(' ') }
 end
 
-def startup_bar(width, accent_color, colors)
+def startup_bar(width, accent_color, colors, block: '██')
   # Three separate zones: left block, segmented middle block, right block.
   # The middle block itself uses three colors.
   gap = 2
@@ -110,13 +110,13 @@ def startup_bar(width, accent_color, colors)
   middle_right = middle_width - middle_left - middle_accent
 
   [
-    paint('█' * outer_width, colors[:outer_left]),
+    paint(block * outer_width, colors[:outer_left]),
     ' ' * gap,
-    paint('█' * middle_left, colors[:middle_left]),
-    paint('█' * middle_accent, accent_color),
-    paint('█' * middle_right, colors[:right]),
+    paint(block * middle_left, colors[:middle_left]),
+    paint(block * middle_accent, accent_color),
+    paint(block * middle_right, colors[:right]),
     ' ' * gap,
-    paint('█' * outer_width, colors[:right])
+    paint(block * outer_width, colors[:right])
   ].join
 end
 
@@ -145,7 +145,8 @@ bar_width -= bar_width % HORIZONTAL_SCALE
 bar_width = [bar_width, logo_width].max
 top_bar = startup_bar(bar_width, top_accent, bar_colors)
 first_lower_bar = startup_bar(bar_width, first_lower_accent, bar_colors)
-lower_bar = startup_bar(bar_width, lower_accent, bar_colors)
+thin_lower_bar = startup_bar(bar_width, lower_accent, bar_colors, block: '▁')
+solid_lower_bar = startup_bar(bar_width, lower_accent, bar_colors)
 lines = []
 bar_left = (width - bar_width) / 2
 bar_right = width - bar_width - bar_left
@@ -155,8 +156,8 @@ lines << ''
 logo.each { |line| lines << paint(line.center(width), foreground) }
 lines << ''
 lines << center_bar.call(first_lower_bar)
-lines << center_bar.call(lower_bar)
-lines << center_bar.call(lower_bar)
+lines << center_bar.call(thin_lower_bar)
+lines << center_bar.call(solid_lower_bar)
 
 puts
 lines.each { |line| puts line }
