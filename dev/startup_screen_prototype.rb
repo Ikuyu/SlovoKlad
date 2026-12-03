@@ -136,9 +136,9 @@ segmented_bar = colored_bar(bar_width, ratios, '██', bar_colors, gaps: true)
 thin_solid_bar = colored_bar(bar_width, ratios, '▁▁', bar_colors)
 solid_bar = colored_bar(bar_width, ratios, '██', bar_colors)
 lines = []
-2.times { lines << segmented_bar.center(width) }
+bar_left = (width - bar_width) / 2\nbar_right = width - bar_width - bar_left\ncenter_bar = ->(bar) { (' ' * bar_left) + bar + (' ' * bar_right) }\n2.times { lines << center_bar.call(segmented_bar) }
 lines << ''
-logo.each { |line| lines << paint(line, foreground).center(width) }
+logo.each { |line| lines << paint(line.center(width), foreground) }
 lines << ''
 lines << segmented_bar.center(width)
 lines << thin_solid_bar.center(width)
