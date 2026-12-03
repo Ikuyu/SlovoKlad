@@ -917,7 +917,14 @@ class RatatuiRubyApp
         (%i[menu popup].include?(@active_focus) || popup_is_displayed) &&
         !tree_context_menu_open
 
-      is_selected = !hide_tree_cursor && (index == current_cursor_row)
+      menu_from_tree =
+        @active_focus == :menu &&
+        (@menu_origin_focus == :tree || @cockpit_panel_anchor == :tree)
+
+      # Keep the originating Tree row's visual selection while the menu is
+      # active, without moving focus back to the Tree or drawing a cursor.
+      is_selected =
+        index == current_cursor_row && (!hide_tree_cursor || menu_from_tree)
 
       is_hovered = @mouse_hover_active &&
                    index == hover_index &&
