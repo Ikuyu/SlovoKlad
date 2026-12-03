@@ -277,6 +277,30 @@ module StartupView
 
     if @startup_screen_custom_logo != false
       return if render_custom_startup_logo(tui, frame, region, bg_color)
+
+      fallback_lines = [
+        "#{app_title}",
+        '',
+        '[Window too small for logo]',
+        '',
+        '— Press any key to continue —'
+      ]
+      text_style = { fg: AppConfig.settings.theme_item(:table_header_text), bg: bg_color,
+                     modifiers: [:bold] }
+      prompt_style = { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color,
+                       modifiers: %i[dim] }
+      start_y = region.y + [((reg_height - fallback_lines.length) / 2).floor, 0].max
+      fallback_lines.each_with_index do |line_content, idx|
+        line_w = line_content.length
+        centered_x = region.x + [((reg_width - line_w) / 2).floor, 0].max
+        next unless (start_y + idx) < (region.y + reg_height)
+
+        frame.render_widget(
+          tui.paragraph(text: line_content, style: idx.zero? ? text_style : prompt_style),
+          RatatuiRuby::Layout::Rect.new(centered_x, start_y + idx, [line_w, reg_width].min, 1)
+        )
+      end
+      return
     end
 
     configured_font = AppConfig.settings.startup_screen_font_name || 'colossal.flf'
