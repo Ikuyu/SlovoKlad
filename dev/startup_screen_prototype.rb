@@ -16,14 +16,28 @@ PIXEL_FONT = {
 }.freeze
 
 WORD = 'SLOVOKLAD'
-HORIZONTAL_SCALE = 2
 
-def pixel_word(word)
-  glyphs = word.chars.map do |char|
-    PIXEL_FONT.fetch(char).map { |row| row.chars.map { |pixel| pixel * HORIZONTAL_SCALE }.join }
+def expand_vertical_strokes(glyph)
+  rows = glyph.map(&:chars)
+  vertical_columns = rows.first.each_index.select do |column|
+    rows.each_cons(2).any? do |upper, lower|
+      upper[column] == '1' && lower[column] == '1'
+    end
   end
 
-  7.times.map { |row| glyphs.map { |glyph| glyph[row] }.join(' ') }
+  rows.map do |row|
+    row.each_with_index.map do |pixel, column|
+      pixel * (vertical_columns.include?(column) ? 2 : 1)
+    end.join
+  end
+end
+
+def pixel_word(word)
+  glyphs = word.chars.map { |char| expand_vertical_strokes(PIXEL_FONT.fetch(char)) }
+
+  7.times.map do |row|
+    glyphs.map { |glyph| glyph[row] }.join(' ')
+  end
 end
 
 def bar_line(width, ratios)
@@ -35,8 +49,8 @@ def bar_line(width, ratios)
   ('█' * first) + (' ' * gap) + ('█' * second) + (' ' * gap) + ('█' * third)
 end
 
-width = ENV.fetch('COLUMNS', '120').to_i
-width = 120 if width < 60
+width = ENV.fetch('COLUMNS', '80').to_i
+width = 80 if width.zero?
 logo = pixel_word(WORD).map { |row| row.tr('1', '█').tr('0', ' ') }
 logo_width = logo.first.length
 if logo_width > width
