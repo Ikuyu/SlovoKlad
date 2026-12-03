@@ -664,7 +664,7 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
 
     # A context menu shows the target row as the cursor; hide the bulk-selection
     # marker while the menu is open, matching the Tree panel behavior.
-    marked_row = !table_context_menu_open &&
+    marked_row = (!table_context_menu_open || selected_rows.length > 1) &&
                  !@table_single_drag_pending && !single_card_move &&
                  (lookup ? lookup.key?(absolute_index) : selected_rows.include?(absolute_index))
     alternate_background = if settings.alternate_rows_enabled &&
