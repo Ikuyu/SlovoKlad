@@ -86,6 +86,7 @@ module MenuMouseHandler
 
       if x >= header_start_x && x < header_start_x + header_width && y == 1
         @menu_dropdown_open = false
+        @menu_submenu_pinned = false
         @active_submenu_idx = 0
         @active_focus = :menu
         @last_focus = :menu
@@ -137,11 +138,9 @@ module MenuMouseHandler
     return false if @popup&.active?
 
     focus_before_switch = @active_focus
-    if @menu_submenu_pinned
-      return false if y > 2
-
-      @menu_submenu_pinned = false
-    end
+    # A submenu restored after closing Help/About stays pinned until the
+    # user explicitly clicks its header to return to the main menu.
+    return false if @menu_submenu_pinned
 
     # Buiten het volledige menugebied: focus teruggeven.
     if y > 2

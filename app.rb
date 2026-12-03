@@ -1225,7 +1225,16 @@ class RatatuiRubyApp
          y >= close_region[:y] &&
          y < close_region[:y] + close_region[:height]
 
+        # Preserve the menu origin before the popup handler can clear it.
+        # Mouse close must pin both Help and About submenus exactly like Escape.
+        return_to_menu = @focus_before_help == :menu
         handle_popup_input(:escape)
+        if return_to_menu
+          @active_focus = :menu
+          @last_focus = @menu_origin_focus || :tree
+          @menu_dropdown_open = true
+          @menu_submenu_pinned = true
+        end
         return false
       end
 
@@ -1823,6 +1832,10 @@ class RatatuiRubyApp
       if @popup&.active? &&
          (@popup.active_popup[:type] == :context_menu || @popup.active_popup[:form_context_menu])
         handle_mouse_context_menu_hover(x, y)
+      elsif @menu_submenu_pinned
+        # While a Help/About submenu is pinned, ignore all mouse-move hover
+        # processing. The explicit submenu-header click still closes it.
+        false
       else
         handle_mouse_menu_move(x, y)
         handle_mouse_hover(x, y)
