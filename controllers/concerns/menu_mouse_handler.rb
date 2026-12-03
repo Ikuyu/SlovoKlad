@@ -145,10 +145,12 @@ module MenuMouseHandler
     # Buiten het volledige menugebied: focus teruggeven.
     if y > 2
       if @active_focus == :menu || @menu_dropdown_open
+        # Without hover-focus, moving outside the menu must not dismiss an
+        # explicitly opened submenu or change the active menu focus.
+        return false unless AppConfig.settings.mouse_focus_on_hover
+
         @menu_dropdown_open = false
         @active_submenu_idx = 0
-
-        return false unless AppConfig.settings.mouse_focus_on_hover
 
         target = @cockpit_panel_anchor || :tree
         target = :tree if %i[menu popup command_mode].include?(target)
