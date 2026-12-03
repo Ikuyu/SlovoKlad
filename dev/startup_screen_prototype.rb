@@ -103,8 +103,8 @@ def continuous_three_color_bar(width, colors, block: '██')
   total_cells = width / HORIZONTAL_SCALE
   first = total_cells / 3
   second = total_cells / 3
-  third = total_cells - first - second - 1
-  second += 1
+  third = total_cells - first - second + 1
+  second -= 1
 
   [
     paint(block * first, colors[0]),
@@ -164,7 +164,7 @@ first_lower_bar = startup_bar(bar_width, first_lower_accent, lower_bar_colors)
 lower_three_colors = [
   foreground,
   foreground,
-  theme.fetch(:window_shortcut_section, AppThemes::THEME_DATA[:default][:window_shortcut_section])
+  lower_accent
 ]
 thin_lower_bar = continuous_three_color_bar(bar_width, lower_three_colors, block: '▁▁')
 solid_lower_bar = continuous_three_color_bar(bar_width, lower_three_colors)
