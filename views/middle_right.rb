@@ -662,7 +662,10 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
       selected_rows.length == 1 &&
       selected_rows.first == @table_move_drag_start_index
 
-    marked_row = !@table_single_drag_pending && !single_card_move &&
+    # A context menu shows the target row as the cursor; hide the bulk-selection
+    # marker while the menu is open, matching the Tree panel behavior.
+    marked_row = !table_context_menu_open &&
+                 !@table_single_drag_pending && !single_card_move &&
                  (lookup ? lookup.key?(absolute_index) : selected_rows.include?(absolute_index))
     alternate_background = if settings.alternate_rows_enabled &&
                               alternate_table_rows_allowed? &&
