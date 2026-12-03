@@ -30,15 +30,15 @@ def pixel_word(word)
   glyphs.first.length.times.map { |row| glyphs.map { |glyph| glyph[row] }.join(' ') }
 end
 
-def bar_line(width, ratios)
+def bar_line(width, ratios, block: '██')
   pixel_gap = 2
   usable_pixels = (width - (pixel_gap * 2)) / HORIZONTAL_SCALE
   first = (usable_pixels * ratios[0]).round
   second = (usable_pixels * ratios[1]).round
   third = usable_pixels - first - second
 
-  ('██' * first) + (' ' * pixel_gap) +
-    ('██' * second) + (' ' * pixel_gap) + ('██' * third)
+  (block * first) + (' ' * pixel_gap) +
+    (block * second) + (' ' * pixel_gap) + (block * third)
 end
 
 width = ENV.fetch('COLUMNS', '100').to_i
@@ -53,14 +53,14 @@ end
 bar_width = (width * LOGO_SCALE).round
 bar_width -= bar_width % HORIZONTAL_SCALE
 bar_width = [bar_width, logo_width].max
-top_bar = bar_line(bar_width, [0.23, 0.54, 0.23])
+thin_bar = bar_line(bar_width, [0.23, 0.54, 0.23], block: '▁▁')
 solid_bar = '██' * (bar_width / HORIZONTAL_SCALE)
 lines = []
-2.times { lines << top_bar.center(width) }
+2.times { lines << thin_bar.center(width) }
 lines << ''
 logo.each { |line| lines << line.center(width) }
 lines << ''
-lines << top_bar.center(width)
+lines << thin_bar.center(width)
 2.times { lines << solid_bar.center(width) }
 
 puts
