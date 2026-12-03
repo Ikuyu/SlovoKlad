@@ -162,9 +162,9 @@ bar_width = [bar_width, logo_width].max
 top_bar = startup_bar(bar_width, top_accent, bar_colors)
 first_lower_bar = startup_bar(bar_width, first_lower_accent, lower_bar_colors)
 lower_three_colors = [
-  foreground,
-  theme.fetch(:window_title, AppThemes::THEME_DATA[:default][:window_title]),
-  theme.fetch(:window_shortcut_section, AppThemes::THEME_DATA[:default][:window_shortcut_section])
+  theme.fetch(:table_header_text, AppThemes::THEME_DATA[:default][:table_header_text]),
+  theme.fetch(:selected_row_background, AppThemes::THEME_DATA[:default][:selected_row_background]),
+  theme.fetch(:window_border, AppThemes::THEME_DATA[:default][:window_border])
 ]
 thin_lower_bar = continuous_three_color_bar(bar_width, lower_three_colors, block: '▁▁')
 solid_lower_bar = continuous_three_color_bar(bar_width, lower_three_colors)
