@@ -1423,6 +1423,12 @@ class RatatuiRubyApp
          !(@popup&.active? && @popup.active_popup[:type] == :context_menu) &&
          mouse_inside_region?(@bottom_mouse_region, x, y)
         focus_before_switch = @active_focus
+        # Preserve the panel that owned focus before the command line was
+        # activated with the mouse, just as the ':' keyboard shortcut does.
+        if %i[tree table].include?(focus_before_switch)
+          @menu_origin_focus = focus_before_switch
+          @cockpit_panel_anchor = focus_before_switch
+        end
         @sort_indicator_visible = false if @active_focus == :table
         @active_focus = :command_mode
         @last_focus = :command_mode
