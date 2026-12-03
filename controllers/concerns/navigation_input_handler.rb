@@ -321,6 +321,8 @@ module NavigationInputHandler
       activate_rotation_indicator(play_sound: false)
     else
       @rotation_indicator_countdown = 0
+      @rotation_indicator_expires_at = nil
+      @rotation_indicator_sound_at = nil
     end
 
     SoundManager.play(settings.rotation_indicator_enabled ? :toggle : :off)
