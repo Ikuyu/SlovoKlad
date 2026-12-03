@@ -62,6 +62,7 @@ module MenuMouseHandler
                 @menu_dropdown_open = true
               else
                 @menu_dropdown_open = false
+                @menu_submenu_pinned = false
                 @active_submenu_idx = 0
                 @active_focus = @menu_origin_focus || @cockpit_panel_anchor || :tree
                 @last_focus = @active_focus
