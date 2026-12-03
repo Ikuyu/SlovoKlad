@@ -1042,9 +1042,21 @@ class RatatuiRubyApp
       [orig_rect.height - 2, 1].max
     )
 
+    tree_overlay_active =
+      hide_tree_cursor ||
+      tree_context_menu_open ||
+      table_context_menu_open
+
     tree_widget = tui.list(
       items: list_items,
       highlight_symbol: '',
+      highlight_style: if tree_overlay_active
+                         tui.style(
+                           fg: settings.theme_item(:foreground),
+                           bg: bg_color,
+                           modifiers: [:dim]
+                         )
+                       end,
       style: tui.style(bg: bg_color)
     )
 
