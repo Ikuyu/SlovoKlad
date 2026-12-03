@@ -153,15 +153,26 @@ module StartupView
     colors = colors.select { |value| parse_rgb.call(value) }
     return colors.first(5) if colors.length < 5
 
-    rgb_distance = lambda do |left, right|
+    luminance = lambda do |value|
+      channels = parse_rgb.call(value).map do |channel|
+        channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055)**2.4
+      end
+      channels.zip([0.2126, 0.7152, 0.0722]).sum { |channel, weight| channel * weight }
+    end
+    contrast_score = lambda do |left, right|
       a = parse_rgb.call(left)
       b = parse_rgb.call(right)
-      Math.sqrt(a.zip(b).sum { |x, y| (x - y)**2 }) / Math.sqrt(3.0)
+      color_distance = Math.sqrt(a.zip(b).sum { |x, y| (x - y)**2 }) / Math.sqrt(3.0)
+      light_a = luminance.call(left)
+      light_b = luminance.call(right)
+      ratio = ( [light_a, light_b].max + 0.05 ) / ( [light_a, light_b].min + 0.05 )
+      # Blend perceptual brightness contrast (WCAG ratio) with RGB separation.
+      0.55 * color_distance + 0.45 * [[(ratio - 1.0) / 6.0, 0.0].max, 1.0].min
     end
     background = bg_color || fallback[:background]
     colors.permutation(5).max_by do |order|
-      neighbor_scores = order.each_cons(2).map { |a, b| rgb_distance.call(a, b) }
-      background_scores = order.map { |color| rgb_distance.call(color, background) }
+      neighbor_scores = order.each_cons(2).map { |a, b| contrast_score.call(a, b) }
+      background_scores = order.map { |color| contrast_score.call(color, background) }
       [([neighbor_scores.min, background_scores.min].min), neighbor_scores.sum + background_scores.sum]
     end
   end
