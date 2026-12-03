@@ -165,7 +165,11 @@ lower_accent = theme.fetch(:selected_row_background, AppThemes::THEME_DATA[:defa
 
 width = ENV.fetch('COLUMNS', '100').to_i
 width = 100 if width.zero?
+yellow = theme.fetch(:search_results_background, AppThemes::THEME_DATA[:default][:search_results_background])
 logo_letter_colors = {
+  0 => yellow,
+  1 => yellow,
+  2 => yellow,
   3 => theme.fetch(:window_shortcut_section, AppThemes::THEME_DATA[:default][:window_shortcut_section]),
   4 => theme.fetch(:selected_row_background, AppThemes::THEME_DATA[:default][:selected_row_background]),
   5 => theme.fetch(:window_title, AppThemes::THEME_DATA[:default][:window_title])
