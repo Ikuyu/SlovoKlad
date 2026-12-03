@@ -37,9 +37,25 @@ class RatatuiRubyApp
       is_tree_visually_active
     )
 
+    tree_context_target =
+      is_selected &&
+      defined?(@popup) && @popup&.active? &&
+      @popup.active_popup[:type] == :context_menu &&
+      @popup.active_popup[:context_menu_source] != :table
+
+    # Keep the context-menu target identifiable with a subdued cursor.
+    if tree_context_target
+      settings = AppConfig.settings
+      base_style = {
+        fg: settings.theme_item(:selected_row_foreground),
+        bg: settings.theme_item(:selected_row_background),
+        modifiers: [:dim]
+      }
+    end
+
     # Keep the selected Tree-symbol colors while masking only the row
     # background that would otherwise make the hidden cursor visible.
-    if is_selected && hide_selection_background
+    if is_selected && hide_selection_background && !tree_context_target
       base_style = base_style.dup
       base_style[:bg] = AppConfig.settings.theme_item(:background)
     end
@@ -415,8 +431,8 @@ class RatatuiRubyApp
 
     is_overlay_active =
       has_active_error_alert ||
-      (popup_is_active && !tree_context_menu_open) ||
-      (%i[popup menu command_mode].include?(@active_focus) && !tree_context_menu_open) ||
+      popup_is_active ||
+      %i[popup menu command_mode].include?(@active_focus) ||
       %i[help about form].include?(active_popup_type)
 
     came_from_tree =
@@ -430,11 +446,14 @@ class RatatuiRubyApp
       (defined?(@menu_origin_focus) && @menu_origin_focus == :table) ||
       (defined?(@last_focus) && @last_focus == :table)
 
-    return { fg: foreground, bg: background, modifiers: [:dim] } if is_overlay_active && came_from_table
+    # When the command line is opened from the Tree, retain its selected
+    # row as a dimmed cursor, matching the Table's overlay behavior.
+    if is_overlay_active
+      if is_selected && @active_focus == :command_mode && came_from_tree
+        return { fg: fg, bg: bg, modifiers: [:dim] }
+      end
 
-    if is_overlay_active && came_from_tree
-      return is_selected ? { fg: fg, bg: bg,
-                             modifiers: [:dim] } : { fg: foreground, bg: background, modifiers: [:dim] }
+      return { fg: foreground, bg: background, modifiers: [:dim] }
     end
 
     if is_tree_focused
@@ -909,16 +928,29 @@ class RatatuiRubyApp
     is_tree_visually_active =
       (
         @active_focus == :tree ||
-        (@active_focus == :replace_mode && @last_focus == :tree) ||
-        tree_context_menu_open
+        (@active_focus == :replace_mode && @last_focus == :tree)
       ) &&
-      (!popup_is_displayed || tree_context_menu_open) &&
+      !popup_is_displayed &&
       !is_statusbar_search
 
     popup_from_menu =
       !tree_context_menu_open &&
       defined?(@active_focus) && @active_focus == :popup &&
       defined?(@menu_origin_focus) && !@menu_origin_focus.nil?
+
+    # De ingebouwde lijstselectie moet ook buiten de rij-opbouw weten
+    # wanneer de Tree achter een popup of menu staat.
+    tree_overlay_active =
+      popup_is_displayed || %i[menu popup].include?(@active_focus) ||
+      tree_context_menu_open || table_context_menu_open
+
+    # The context menu stores its actual Tree target separately from the
+    # keyboard cursor. Use that target so right-clicking any row keeps it marked.
+    tree_context_target_index =
+      if tree_context_menu_open &&
+         defined?(@context_menu_node) && @context_menu_node
+        nodes.index { |node| node[:path] == @context_menu_node[:path] }
+      end
 
     # Bouw de Tree-regels op.
     nodes.each_with_index do |node, index|
@@ -940,10 +972,15 @@ class RatatuiRubyApp
       # Preserve the selected Tree row for menus opened from either panel.
       # Its cursor background is masked while the panel keeps its dim state.
       is_selected =
-        index == current_cursor_row &&
-        (!hide_tree_cursor || menu_from_tree || menu_from_table)
+        if tree_context_menu_open
+          index == tree_context_target_index
+        else
+          index == current_cursor_row &&
+            (!hide_tree_cursor || menu_from_tree || menu_from_table)
+        end
 
-      is_hovered = @mouse_hover_active &&
+      is_hovered = !tree_context_menu_open && !table_context_menu_open &&
+                   @mouse_hover_active &&
                    index == hover_index &&
                    @mouse_x >= region.x + 1 &&
                    @mouse_x < region.x + region.width - 1 &&
@@ -1045,6 +1082,13 @@ class RatatuiRubyApp
     tree_widget = tui.list(
       items: list_items,
       highlight_symbol: '',
+      highlight_style: if tree_overlay_active
+                         tui.style(
+                           fg: settings.theme_item(:foreground),
+                           bg: bg_color,
+                           modifiers: [:dim]
+                         )
+                       end,
       style: tui.style(bg: bg_color)
     )
 
@@ -1067,6 +1111,7 @@ class RatatuiRubyApp
 
     if is_tree_search_active ||
        is_tree_page_navigation_active ||
+       tree_context_menu_open ||
        !tree_viewport_render_lock.nil?
 
       visible_height = [inner_region.height.to_i, 1].max

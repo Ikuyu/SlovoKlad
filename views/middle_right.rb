@@ -647,16 +647,25 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
 
   cards.each_with_index.map do |card, screen_index|
     absolute_index = offset + screen_index
+    table_context_menu_open =
+      defined?(@popup) && @popup&.active? &&
+      @popup.active_popup[:type] == :context_menu &&
+      @popup.active_popup[:context_menu_source] == :table
+
     hide_table_cursor = %i[menu popup].include?(@active_focus) ||
                         (defined?(@popup) && @popup&.active?)
-    selected_row = !hide_table_cursor && selected == absolute_index
+    selected_row = (table_context_menu_open || !hide_table_cursor) &&
+                   selected == absolute_index
 
     single_card_move =
       @table_move_dragging && @table_move_drag_start_index &&
       selected_rows.length == 1 &&
       selected_rows.first == @table_move_drag_start_index
 
-    marked_row = !@table_single_drag_pending && !single_card_move &&
+    # A context menu shows the target row as the cursor; hide the bulk-selection
+    # marker while the menu is open, matching the Tree panel behavior.
+    marked_row = (!table_context_menu_open || selected_rows.length > 1) &&
+                 !@table_single_drag_pending && !single_card_move &&
                  (lookup ? lookup.key?(absolute_index) : selected_rows.include?(absolute_index))
     alternate_background = if settings.alternate_rows_enabled &&
                               alternate_table_rows_allowed? &&
@@ -667,6 +676,9 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
     mouse_region = @table_rows_mouse_region
 
     hovered_row =
+      !table_context_menu_open &&
+      @active_focus.to_s != 'command_mode' &&
+      !@command_mode_visible &&
       @mouse_hover_active &&
       mouse_region &&
       @mouse_x &&
@@ -701,7 +713,9 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
       overlay_origin_is_table
 
     cell_style =
-      if selected_row && is_overlay_from_here
+      if table_context_menu_open && selected_row
+        { fg: colors[:selected_row_foreground], modifiers: [:dim] }
+      elsif selected_row && is_overlay_from_here
         { fg: colors[:selected_row_foreground], modifiers: visually_active ? [] : [:dim] }
       elsif visually_active && selected_row
         { fg: colors[:selected_fg], modifiers: [] }
@@ -1321,7 +1335,15 @@ def table_row_style(selected, visually_active, colors, alternate_background = ni
         (defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor == :table)
     end
 
-  if is_table_focused
+  table_context_menu_open =
+    defined?(@popup) && @popup&.active? &&
+    @popup.active_popup[:type] == :context_menu &&
+    @popup.active_popup[:context_menu_source] == :table
+
+  if table_context_menu_open
+    # Match the Tree context target: retain the row highlight, but dim it.
+    { fg: colors[:selected_fg], bg: colors[:selected_bg], modifiers: [:dim] }
+  elsif is_table_focused
     # 1. Actieve stand: Table heeft focus ➔ Felle cursorbalk!
     { fg: colors[:selected_fg], bg: colors[:selected_bg] }
   elsif is_overlay_active && came_from_table
