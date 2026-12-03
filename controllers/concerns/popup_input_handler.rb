@@ -671,6 +671,8 @@ module PopupInputHandler
         @active_focus = :menu
         @last_focus = @menu_origin_focus || :tree
         @menu_dropdown_open = true if defined?(@menu_dropdown_open)
+        @menu_submenu_pinned = true if defined?(@menu_submenu_pinned) &&
+                                       defined?(@focus_before_help) && @focus_before_help == :menu
       else
         # Reguliere formulieren vallen terug op hun historische focus
         @active_focus = defined?(@last_focus) && @last_focus != :popup ? @last_focus : :tree

@@ -133,6 +133,9 @@ module MenuMouseHandler
   end
 
   def handle_mouse_menu_move(x, y)
+    # Een zichtbare popup beheert de muis; hover mag het onderliggende menu niet sluiten.
+    return false if @popup&.active?
+
     focus_before_switch = @active_focus
     if @menu_submenu_pinned
       return false if y > 2
