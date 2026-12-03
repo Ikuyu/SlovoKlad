@@ -1225,9 +1225,16 @@ class RatatuiRubyApp
          y >= close_region[:y] &&
          y < close_region[:y] + close_region[:height]
 
-        # Mouse close behaves like Escape: close the popup, but keep the
-        # Help/About submenu open until the user explicitly returns to the main menu.
+        # Preserve the menu origin before the popup handler can clear it.
+        # Mouse close must pin both Help and About submenus exactly like Escape.
+        return_to_menu = @focus_before_help == :menu
         handle_popup_input(:escape)
+        if return_to_menu
+          @active_focus = :menu
+          @last_focus = @menu_origin_focus || :tree
+          @menu_dropdown_open = true
+          @menu_submenu_pinned = true
+        end
         return false
       end
 
