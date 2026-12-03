@@ -1710,6 +1710,8 @@ module StatusbarInputHandler
       activate_rotation_indicator(play_sound: false)
     else
       @rotation_indicator_countdown = 0
+      @rotation_indicator_expires_at = nil
+      @rotation_indicator_sound_at = nil
     end
 
     settings.save if settings.respond_to?(:save)
