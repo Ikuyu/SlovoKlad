@@ -2,6 +2,10 @@ module NavigationInputHandler
   private
 
   def activate_menu_focus
+    unless @active_focus == :menu
+      @menu_origin_focus = @active_focus
+      @cockpit_panel_anchor = @active_focus
+    end
     @sort_indicator_visible = false if @active_focus == :table
     @active_focus = :menu
     @active_menu_idx = 0
