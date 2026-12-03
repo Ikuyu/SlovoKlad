@@ -149,8 +149,6 @@ module StartupView
       match && match[1].scan(/../).map { |part| part.to_i(16) / 255.0 }
     end
     colors = colors.select { |value| parse_rgb.call(value) }
-    colors = (colors + theme_keys.map { |key| fallback[key] }).uniq
-    colors = colors.select { |value| parse_rgb.call(value) }
     return colors.first(5) if colors.length < 5
 
     luminance = lambda do |value|
