@@ -191,8 +191,14 @@ end
 def build_table_block(tui, colors)
   settings = AppConfig.settings
 
+  table_context_menu_open =
+    defined?(@popup) && @popup&.active? &&
+    @popup.active_popup[:type] == :context_menu &&
+    @popup.active_popup[:context_menu_source] == :table
+
   popup_from_menu = defined?(@active_focus) && @active_focus == :popup &&
-                    defined?(@menu_origin_focus) && !@menu_origin_focus.nil?
+                    defined?(@menu_origin_focus) && !@menu_origin_focus.nil? &&
+                    !table_context_menu_open
 
   border_style = if popup_from_menu
                    { fg: settings.theme_item(:foreground), modifiers: [:dim] }
@@ -681,10 +687,18 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
     is_command_mode = defined?(@active_focus) && @active_focus == :command_mode
     is_statusbar_search = defined?(@search_replace_origin_mode) && @search_replace_origin_mode == :command_mode
 
-    is_overlay_from_here = (is_popup_active || is_command_mode || is_statusbar_search) &&
-                           ((defined?(@focus_before_help) && @focus_before_help == :table) ||
-                            (defined?(@last_focus) && @last_focus == :table) ||
-                            (defined?(@menu_origin_focus) && @menu_origin_focus == :table))
+    overlay_origin_is_table =
+      if is_command_mode
+        defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor == :table
+      else
+        (defined?(@focus_before_help) && @focus_before_help == :table) ||
+          (defined?(@last_focus) && @last_focus == :table) ||
+          (defined?(@menu_origin_focus) && @menu_origin_focus == :table)
+      end
+
+    is_overlay_from_here =
+      (is_popup_active || is_command_mode || is_statusbar_search) &&
+      overlay_origin_is_table
 
     cell_style =
       if selected_row && is_overlay_from_here
@@ -1300,8 +1314,12 @@ def table_row_style(selected, visually_active, colors, alternate_background = ni
   # Inspecteer alle mogelijke historische registers om te bepalen of de Table
   # the absolute starting point of the current action chain.
   came_from_table =
-    (defined?(@focus_before_help) && @focus_before_help == :table) ||
-    (defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor == :table)
+    if @active_focus == :command_mode
+      defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor == :table
+    else
+      (defined?(@focus_before_help) && @focus_before_help == :table) ||
+        (defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor == :table)
+    end
 
   if is_table_focused
     # 1. Actieve stand: Table heeft focus ➔ Felle cursorbalk!
