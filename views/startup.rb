@@ -225,7 +225,6 @@ module StartupView
   def render_custom_startup_logo(tui, frame, region, bg_color)
     settings = AppConfig.settings
     fallback = AppThemes::THEME_DATA[:default]
-    color = ->(key) { settings.theme_item(key) || fallback[key] }
     contrast_palette = startup_contrast_palette(settings, fallback, bg_color)
     color = ->(key) { contrast_palette[key] || settings.theme_item(key) || fallback[key] }
     foreground = color.call(:foreground)
