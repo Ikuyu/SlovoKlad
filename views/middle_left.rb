@@ -47,7 +47,7 @@ class RatatuiRubyApp
     if tree_context_target
       settings = AppConfig.settings
       base_style = {
-        fg: settings.theme_item(:selected_row_foreground),
+        fg: settings.theme_item(:foreground),
         bg: settings.theme_item(:selected_row_background),
         modifiers: [:dim]
       }
