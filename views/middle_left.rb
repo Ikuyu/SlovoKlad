@@ -415,8 +415,8 @@ class RatatuiRubyApp
 
     is_overlay_active =
       has_active_error_alert ||
-      (popup_is_active && !tree_context_menu_open) ||
-      (%i[popup menu command_mode].include?(@active_focus) && !tree_context_menu_open) ||
+      popup_is_active ||
+      %i[popup menu command_mode].include?(@active_focus) ||
       %i[help about form].include?(active_popup_type)
 
     came_from_tree =
@@ -434,7 +434,7 @@ class RatatuiRubyApp
     # whether it was opened from the Tree, Table, or menu. Keep the cursor
     # row on the normal panel background and dim the Tree symbol as well;
     # never retain the selected-row highlight behind a popup.
-    if is_overlay_active && (came_from_tree || came_from_table)
+    if is_overlay_active
       return { fg: foreground, bg: background, modifiers: [:dim] }
     end
 
@@ -910,10 +910,9 @@ class RatatuiRubyApp
     is_tree_visually_active =
       (
         @active_focus == :tree ||
-        (@active_focus == :replace_mode && @last_focus == :tree) ||
-        tree_context_menu_open
+        (@active_focus == :replace_mode && @last_focus == :tree)
       ) &&
-      (!popup_is_displayed || tree_context_menu_open) &&
+      !popup_is_displayed &&
       !is_statusbar_search
 
     popup_from_menu =
