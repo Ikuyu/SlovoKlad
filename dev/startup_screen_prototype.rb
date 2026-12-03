@@ -31,12 +31,14 @@ def pixel_word(word)
 end
 
 def bar_line(width, ratios)
-  gap = 2
-  usable = width - (gap * 2)
-  first = (usable * ratios[0]).round
-  second = (usable * ratios[1]).round
-  third = usable - first - second
-  ('█' * first) + (' ' * gap) + ('█' * second) + (' ' * gap) + ('█' * third)
+  pixel_gap = 2
+  usable_pixels = (width - (pixel_gap * 2)) / HORIZONTAL_SCALE
+  first = (usable_pixels * ratios[0]).round
+  second = (usable_pixels * ratios[1]).round
+  third = usable_pixels - first - second
+
+  ('██' * first) + (' ' * pixel_gap) +
+    ('██' * second) + (' ' * pixel_gap) + ('██' * third)
 end
 
 width = ENV.fetch('COLUMNS', '100').to_i
@@ -49,6 +51,7 @@ if logo_width > width
 end
 
 bar_width = (width * LOGO_SCALE).round
+bar_width -= bar_width % HORIZONTAL_SCALE
 bar_width = [bar_width, logo_width].max
 lines = []
 lines << bar_line(bar_width, [0.23, 0.54, 0.23]).center(width)
