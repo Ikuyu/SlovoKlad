@@ -942,6 +942,14 @@ class RatatuiRubyApp
       popup_is_displayed || %i[menu popup].include?(@active_focus) ||
       tree_context_menu_open || table_context_menu_open
 
+    # The context menu stores its actual Tree target separately from the
+    # keyboard cursor. Use that target so right-clicking any row keeps it marked.
+    tree_context_target_index =
+      if tree_context_menu_open &&
+         defined?(@context_menu_node) && @context_menu_node
+        nodes.index { |node| node[:path] == @context_menu_node[:path] }
+      end
+
     # Bouw de Tree-regels op.
     nodes.each_with_index do |node, index|
       current_cursor_row =
@@ -962,8 +970,12 @@ class RatatuiRubyApp
       # Preserve the selected Tree row for menus opened from either panel.
       # Its cursor background is masked while the panel keeps its dim state.
       is_selected =
-        index == current_cursor_row &&
-        (!hide_tree_cursor || menu_from_tree || menu_from_table)
+        if tree_context_menu_open
+          index == tree_context_target_index
+        else
+          index == current_cursor_row &&
+            (!hide_tree_cursor || menu_from_tree || menu_from_table)
+        end
 
       is_hovered = !tree_context_menu_open && !table_context_menu_open &&
                    @mouse_hover_active &&
