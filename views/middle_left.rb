@@ -913,14 +913,9 @@ class RatatuiRubyApp
       current_cursor_row =
         defined?(@tree_state) && @tree_state ? @tree_state.selected : 0
 
-      menu_opened_from_tree =
-        @active_focus == :menu &&
-        (@menu_origin_focus == :tree || @cockpit_panel_anchor == :tree)
-
       hide_tree_cursor =
         (%i[menu popup].include?(@active_focus) || popup_is_displayed) &&
-        !tree_context_menu_open &&
-        !menu_opened_from_tree
+        !tree_context_menu_open
 
       is_selected = !hide_tree_cursor && (index == current_cursor_row)
 
