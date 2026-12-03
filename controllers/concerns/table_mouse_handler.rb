@@ -521,6 +521,19 @@ module TableMouseHandler
       return false unless cards && index >= 0 && index < cards.length
 
       @context_menu_table_index = index
+
+      # Match Tree behavior: right-click selects an unselected row, while
+      # preserving an existing multi-row selection when its row is targeted.
+      @selected_table_rows ||= []
+      unless @selected_table_rows.include?(index)
+        clear_table_range_selection
+        @selected_table_rows = [index]
+        @selection_anchor = index
+        @table_shift_selection_active = false
+      end
+
+      @table_state.select(index)
+      @current_card_idx = index
     else
       # Contextmenu openen mag de bestaande bulkselectie niet wissen.
       @context_menu_table_index = nil
