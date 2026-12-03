@@ -1109,6 +1109,7 @@ class RatatuiRubyApp
 
     if is_tree_search_active ||
        is_tree_page_navigation_active ||
+       tree_context_menu_open ||
        !tree_viewport_render_lock.nil?
 
       visible_height = [inner_region.height.to_i, 1].max
