@@ -647,9 +647,15 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
 
   cards.each_with_index.map do |card, screen_index|
     absolute_index = offset + screen_index
+    table_context_menu_open =
+      defined?(@popup) && @popup&.active? &&
+      @popup.active_popup[:type] == :context_menu &&
+      @popup.active_popup[:context_menu_source] == :table
+
     hide_table_cursor = %i[menu popup].include?(@active_focus) ||
                         (defined?(@popup) && @popup&.active?)
-    selected_row = !hide_table_cursor && selected == absolute_index
+    selected_row = (table_context_menu_open || !hide_table_cursor) &&
+                   selected == absolute_index
 
     single_card_move =
       @table_move_dragging && @table_move_drag_start_index &&
@@ -667,6 +673,7 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
     mouse_region = @table_rows_mouse_region
 
     hovered_row =
+      !table_context_menu_open &&
       @mouse_hover_active &&
       mouse_region &&
       @mouse_x &&
