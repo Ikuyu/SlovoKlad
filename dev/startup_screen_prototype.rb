@@ -99,7 +99,7 @@ def pixel_word(word)
   glyphs.first.length.times.map { |row| glyphs.map { |glyph| glyph[row] }.join(' ') }
 end
 
-def colored_pixel_word(word, default_color, first_group_color, second_group_color)
+def colored_pixel_word(word, default_color, letter_colors)
   glyphs = word.chars.map do |char|
     PIXEL_FONT.fetch(char).map do |row|
       row.chars.map { |pixel| pixel * HORIZONTAL_SCALE }.join.tr('1', '█').tr('0', ' ')
@@ -108,18 +108,10 @@ def colored_pixel_word(word, default_color, first_group_color, second_group_colo
 
   glyphs.first.length.times.map do |row|
     glyphs.each_with_index.map do |glyph, index|
-      color = if index < 3
-                first_group_color || default_color
-              elsif index < 6
-                second_group_color || default_color
-              else
-                default_color
-              end
-      paint(glyph[row], color)
+      paint(glyph[row], letter_colors.fetch(index, default_color))
     end.join(' ')
   end
 end
-
 def continuous_three_color_bar(width, colors, block: '██')
   total_cells = width / HORIZONTAL_SCALE
   usable_cells = (width - 4) / HORIZONTAL_SCALE
@@ -173,17 +165,12 @@ lower_accent = theme.fetch(:selected_row_background, AppThemes::THEME_DATA[:defa
 
 width = ENV.fetch('COLUMNS', '100').to_i
 width = 100 if width.zero?
-used_theme_keys = %i[
-  window_border table_header_text foreground window_title
-  window_shortcut_section selected_row_background
-  background cursor_text cursor_color selection_background
-]
-already_used_colors = used_theme_keys.filter_map { |key| theme[key] }.uniq
-unused_logo_colors = theme.reject { |key, _value| used_theme_keys.include?(key) }
-                           .values.compact.uniq
-                           .reject { |color| already_used_colors.include?(color) }
-first_logo_color, second_logo_color = unused_logo_colors.first(2)
-logo = colored_pixel_word(WORD, foreground, first_logo_color, second_logo_color)
+logo_letter_colors = {
+  3 => theme.fetch(:window_shortcut_section, AppThemes::THEME_DATA[:default][:window_shortcut_section]),
+  4 => theme.fetch(:selected_row_background, AppThemes::THEME_DATA[:default][:selected_row_background]),
+  5 => theme.fetch(:window_title, AppThemes::THEME_DATA[:default][:window_title])
+}
+logo = colored_pixel_word(WORD, foreground, logo_letter_colors)
 logo_width = pixel_word(WORD).first.length
 if logo_width > width
   warn "Terminal width must be at least #{logo_width} columns (current: #{width})."
