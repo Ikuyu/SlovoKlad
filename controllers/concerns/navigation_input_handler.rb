@@ -741,9 +741,6 @@ module NavigationInputHandler
   def activate_rotation_indicator(play_sound: true)
     return unless AppConfig.settings.rotation_indicator_enabled
 
-    @rotation_indicator_countdown = 8
-    @animation_tick ||= 0
-    @rotation_indicator_play_sound = play_sound
-    @rotation_indicator_sound_played = false
+    trigger_rotation_indicator(play_sound: play_sound)
   end
 end
