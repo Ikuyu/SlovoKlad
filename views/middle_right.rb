@@ -677,6 +677,8 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
 
     hovered_row =
       !table_context_menu_open &&
+      @active_focus.to_s != 'command_mode' &&
+      !@command_mode_visible &&
       @mouse_hover_active &&
       mouse_region &&
       @mouse_x &&
