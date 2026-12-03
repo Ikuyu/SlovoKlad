@@ -99,25 +99,37 @@ def pixel_word(word)
   glyphs.first.length.times.map { |row| glyphs.map { |glyph| glyph[row] }.join(' ') }
 end
 
-def colored_bar(width, ratios, block, colors, gaps: false)
-  pixel_gap = gaps ? 2 : 0
-  usable_pixels = (width - (pixel_gap * 2)) / HORIZONTAL_SCALE
-  first = (usable_pixels * ratios[0]).round
-  second = (usable_pixels * ratios[1]).round
-  third = usable_pixels - first - second
-  lengths = [first, second, third]
+def startup_bar(width, accent_color, colors)
+  # Three separate zones: left block, segmented middle block, right block.
+  # The middle block itself uses three colors.
+  gap = 2
+  outer_width = ((width - (gap * 2)) * 0.23).round
+  middle_width = width - (outer_width * 2) - (gap * 2)
+  middle_left = (middle_width * 0.17).round
+  middle_accent = (middle_width * 0.65).round
+  middle_right = middle_width - middle_left - middle_accent
 
-  parts = lengths.each_with_index.map do |length, index|
-    paint(block * length, colors[index])
-  end
-  gaps ? [parts[0], ' ' * pixel_gap, parts[1], ' ' * pixel_gap, parts[2]].join : parts.join
+  [
+    paint('█' * outer_width, colors[:outer_left]),
+    ' ' * gap,
+    paint('█' * middle_left, colors[:middle_left]),
+    paint('█' * middle_accent, accent_color),
+    paint('█' * middle_right, colors[:right]),
+    ' ' * gap,
+    paint('█' * outer_width, colors[:right])
+  ].join
 end
 
 theme = active_theme_colors
 foreground = theme.fetch(:foreground, AppThemes::THEME_DATA[:default][:foreground])
-bar_colors = %i[window_border window_title window_shortcut_section].map do |key|
-  theme.fetch(key, AppThemes::THEME_DATA[:default].fetch(key))
-end
+bar_colors = {
+  outer_left: theme.fetch(:window_border, AppThemes::THEME_DATA[:default][:window_border]),
+  middle_left: theme.fetch(:table_header_text, AppThemes::THEME_DATA[:default][:table_header_text]),
+  right: theme.fetch(:foreground, AppThemes::THEME_DATA[:default][:foreground])
+}
+top_accent = theme.fetch(:window_title, AppThemes::THEME_DATA[:default][:window_title])
+first_lower_accent = theme.fetch(:window_shortcut_section, AppThemes::THEME_DATA[:default][:window_shortcut_section])
+lower_accent = theme.fetch(:selected_row_background, AppThemes::THEME_DATA[:default][:selected_row_background])
 
 width = ENV.fetch('COLUMNS', '100').to_i
 width = 100 if width.zero?
@@ -131,21 +143,20 @@ end
 bar_width = (width * LOGO_SCALE).round
 bar_width -= bar_width % HORIZONTAL_SCALE
 bar_width = [bar_width, logo_width].max
-ratios = [0.23, 0.54, 0.23]
-segmented_bar = colored_bar(bar_width, ratios, '██', bar_colors, gaps: true)
-thin_solid_bar = colored_bar(bar_width, ratios, '▁▁', bar_colors)
-solid_bar = colored_bar(bar_width, ratios, '██', bar_colors)
+top_bar = startup_bar(bar_width, top_accent, bar_colors)
+first_lower_bar = startup_bar(bar_width, first_lower_accent, bar_colors)
+lower_bar = startup_bar(bar_width, lower_accent, bar_colors)
 lines = []
 bar_left = (width - bar_width) / 2
 bar_right = width - bar_width - bar_left
 center_bar = ->(bar) { (' ' * bar_left) + bar + (' ' * bar_right) }
-3.times { lines << center_bar.call(segmented_bar) }
+3.times { lines << center_bar.call(top_bar) }
 lines << ''
 logo.each { |line| lines << paint(line.center(width), foreground) }
 lines << ''
-lines << center_bar.call(segmented_bar)
-lines << center_bar.call(thin_solid_bar)
-lines << center_bar.call(solid_bar)
+lines << center_bar.call(first_lower_bar)
+lines << center_bar.call(lower_bar)
+lines << center_bar.call(lower_bar)
 
 puts
 lines.each { |line| puts line }
