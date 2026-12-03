@@ -711,7 +711,9 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
       overlay_origin_is_table
 
     cell_style =
-      if selected_row && is_overlay_from_here
+      if table_context_menu_open && selected_row
+        { fg: colors[:selected_row_foreground], modifiers: [:dim] }
+      elsif selected_row && is_overlay_from_here
         { fg: colors[:selected_row_foreground], modifiers: visually_active ? [] : [:dim] }
       elsif visually_active && selected_row
         { fg: colors[:selected_fg], modifiers: [] }
@@ -1331,7 +1333,15 @@ def table_row_style(selected, visually_active, colors, alternate_background = ni
         (defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor == :table)
     end
 
-  if is_table_focused
+  table_context_menu_open =
+    defined?(@popup) && @popup&.active? &&
+    @popup.active_popup[:type] == :context_menu &&
+    @popup.active_popup[:context_menu_source] == :table
+
+  if table_context_menu_open
+    # Match the Tree context target: retain the row highlight, but dim it.
+    { fg: colors[:selected_fg], bg: colors[:selected_bg], modifiers: [:dim] }
+  elsif is_table_focused
     # 1. Actieve stand: Table heeft focus ➔ Felle cursorbalk!
     { fg: colors[:selected_fg], bg: colors[:selected_bg] }
   elsif is_overlay_active && came_from_table
