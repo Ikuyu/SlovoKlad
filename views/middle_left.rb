@@ -920,6 +920,12 @@ class RatatuiRubyApp
       defined?(@active_focus) && @active_focus == :popup &&
       defined?(@menu_origin_focus) && !@menu_origin_focus.nil?
 
+    # De ingebouwde lijstselectie moet ook buiten de rij-opbouw weten
+    # wanneer de Tree achter een popup of menu staat.
+    tree_overlay_active =
+      popup_is_displayed || %i[menu popup].include?(@active_focus) ||
+      tree_context_menu_open || table_context_menu_open
+
     # Bouw de Tree-regels op.
     nodes.each_with_index do |node, index|
       current_cursor_row =
@@ -1041,11 +1047,6 @@ class RatatuiRubyApp
       [orig_rect.width - 2, 1].max,
       [orig_rect.height - 2, 1].max
     )
-
-    tree_overlay_active =
-      hide_tree_cursor ||
-      tree_context_menu_open ||
-      table_context_menu_open
 
     tree_widget = tui.list(
       items: list_items,
