@@ -153,7 +153,7 @@ module StartupView
     # startup roles. This keeps distinctive theme colors (e.g. yellow, purple
     # and blue) available for the logo and bars. The background itself is
     # excluded because these candidates are assigned to foreground roles.
-    theme_name = (settings.theme || :default).to_s.gsub(/\\A:/, '').to_sym
+    theme_name = (settings.theme || :default).to_s.gsub(/\A:/, '').to_sym
     theme_table = AppThemes::THEME_DATA[theme_name] || {}
     all_theme_colors = theme_table.reject { |key, _value| key.to_sym == :background }.values
     if settings.respond_to?(:theme_items) && settings.theme_items
@@ -161,7 +161,7 @@ module StartupView
     end
     candidates = all_theme_colors.compact.uniq
     parse_rgb = lambda do |value|
-      match = value.to_s.match(/\\A#?([0-9a-fA-F]{6})\\z/)
+      match = value.to_s.match(/\A#?([0-9a-fA-F]{6})\z/)
       match && match[1].scan(/../).map { |part| part.to_i(16) / 255.0 }
     end
     candidates = candidates.select { |value| parse_rgb.call(value) }
