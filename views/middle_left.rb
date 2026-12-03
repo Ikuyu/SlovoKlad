@@ -392,7 +392,8 @@ class RatatuiRubyApp
 
     tree_context_menu_open =
       defined?(@popup) && @popup&.active? &&
-      @popup.active_popup[:type] == :context_menu
+      @popup.active_popup[:type] == :context_menu &&
+      @popup.active_popup[:context_menu_source] != :table
 
     is_tree_focused =
       tree_context_menu_open ||
@@ -891,9 +892,15 @@ class RatatuiRubyApp
       (defined?(@popup) && @popup &&
         @popup.respond_to?(:active?) && @popup.active?)
 
+    table_context_menu_open =
+      defined?(@popup) && @popup&.active? &&
+      @popup.active_popup[:type] == :context_menu &&
+      @popup.active_popup[:context_menu_source] == :table
+
     tree_context_menu_open =
       defined?(@popup) && @popup&.active? &&
-      @popup.active_popup[:type] == :context_menu
+      @popup.active_popup[:type] == :context_menu &&
+      !table_context_menu_open
 
     is_statusbar_search =
       defined?(@search_replace_origin_mode) &&
@@ -920,7 +927,7 @@ class RatatuiRubyApp
 
       hide_tree_cursor =
         (%i[menu popup].include?(@active_focus) || popup_is_displayed) &&
-        !tree_context_menu_open
+        !(tree_context_menu_open || table_context_menu_open)
 
       menu_from_tree =
         @active_focus == :menu &&
@@ -946,7 +953,7 @@ class RatatuiRubyApp
         panel_width - 2,
         is_hovered,
         is_drop_target,
-        menu_from_tree || tree_context_menu_open
+        menu_from_tree || tree_context_menu_open || table_context_menu_open
       )
 
       list_items << RatatuiRuby::Widgets::ListItem.new(content: line)
