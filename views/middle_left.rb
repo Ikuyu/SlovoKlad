@@ -933,10 +933,15 @@ class RatatuiRubyApp
         @active_focus == :menu &&
         (@menu_origin_focus == :tree || @cockpit_panel_anchor == :tree)
 
-      # Keep the originating Tree row's visual selection while the menu is
-      # active, without moving focus back to the Tree or drawing a cursor.
+      menu_from_table =
+        @active_focus == :menu &&
+        (@menu_origin_focus == :table || @cockpit_panel_anchor == :table)
+
+      # Preserve the selected Tree row for menus opened from either panel.
+      # Its cursor background is masked while the panel keeps its dim state.
       is_selected =
-        index == current_cursor_row && (!hide_tree_cursor || menu_from_tree)
+        index == current_cursor_row &&
+        (!hide_tree_cursor || menu_from_tree || menu_from_table)
 
       is_hovered = @mouse_hover_active &&
                    index == hover_index &&
@@ -953,7 +958,8 @@ class RatatuiRubyApp
         panel_width - 2,
         is_hovered,
         is_drop_target,
-        menu_from_tree || tree_context_menu_open || table_context_menu_open
+        menu_from_tree || menu_from_table ||
+          tree_context_menu_open || table_context_menu_open
       )
 
       list_items << RatatuiRuby::Widgets::ListItem.new(content: line)
