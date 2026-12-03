@@ -99,6 +99,19 @@ def pixel_word(word)
   glyphs.first.length.times.map { |row| glyphs.map { |glyph| glyph[row] }.join(' ') }
 end
 
+def continuous_three_color_bar(width, colors, block: '██')
+  total_cells = width / HORIZONTAL_SCALE
+  first = total_cells / 3
+  second = total_cells / 3
+  third = total_cells - first - second
+
+  [
+    paint(block * first, colors[0]),
+    paint(block * second, colors[1]),
+    paint(block * third, colors[2])
+  ].join
+end
+
 def startup_bar(width, accent_color, colors, block: '██')
   # Three separate zones: left block, segmented middle block, right block.
   # The middle block itself uses three colors.
@@ -147,8 +160,13 @@ bar_width -= bar_width % HORIZONTAL_SCALE
 bar_width = [bar_width, logo_width].max
 top_bar = startup_bar(bar_width, top_accent, bar_colors)
 first_lower_bar = startup_bar(bar_width, first_lower_accent, lower_bar_colors)
-thin_lower_bar = startup_bar(bar_width, lower_accent, lower_bar_colors, block: '▁▁')
-solid_lower_bar = startup_bar(bar_width, lower_accent, lower_bar_colors)
+lower_three_colors = [
+  theme.fetch(:window_border, AppThemes::THEME_DATA[:default][:window_border]),
+  theme.fetch(:window_title, AppThemes::THEME_DATA[:default][:window_title]),
+  theme.fetch(:window_shortcut_section, AppThemes::THEME_DATA[:default][:window_shortcut_section])
+]
+thin_lower_bar = continuous_three_color_bar(bar_width, lower_three_colors, block: '▁▁')
+solid_lower_bar = continuous_three_color_bar(bar_width, lower_three_colors)
 lines = []
 bar_left = (width - bar_width) / 2
 bar_right = width - bar_width - bar_left
