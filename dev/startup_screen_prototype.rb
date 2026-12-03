@@ -103,8 +103,9 @@ def startup_bar(width, accent_color, colors, block: '██')
   # Three separate zones: left block, segmented middle block, right block.
   # The middle block itself uses three colors.
   gap = 2
-  outer_width = ((width - (gap * 2)) * 0.23).round
-  middle_width = width - (outer_width * 2) - (gap * 2)
+  usable_cells = (width - (gap * 2)) / HORIZONTAL_SCALE
+  outer_width = (usable_cells * 0.23).round
+  middle_width = usable_cells - (outer_width * 2)
   middle_left = (middle_width * 0.17).round
   middle_accent = (middle_width * 0.65).round
   middle_right = middle_width - middle_left - middle_accent
@@ -145,7 +146,7 @@ bar_width -= bar_width % HORIZONTAL_SCALE
 bar_width = [bar_width, logo_width].max
 top_bar = startup_bar(bar_width, top_accent, bar_colors)
 first_lower_bar = startup_bar(bar_width, first_lower_accent, bar_colors)
-thin_lower_bar = startup_bar(bar_width, lower_accent, bar_colors, block: '▁')
+thin_lower_bar = startup_bar(bar_width, lower_accent, bar_colors, block: '▁▁')
 solid_lower_bar = startup_bar(bar_width, lower_accent, bar_colors)
 lines = []
 bar_left = (width - bar_width) / 2
