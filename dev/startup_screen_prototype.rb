@@ -1,9 +1,14 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Standalone monochrome startup-screen layout preview.
+# Standalone startup-screen layout preview using the active SlovoKlad theme.
 # Run from the repository root: ruby dev/startup_screen_prototype.rb
-# No application settings or files are changed.
+# Reads existing settings and theme files; does not change them.
+
+require 'yaml'
+require 'rbconfig'
+require_relative '../config/themes'
+require_relative '../config/terminal_theme_resolver'
 
 PIXEL_FONT = {
   'A' => %w[0110 1001 1111 1001 1001],
@@ -18,6 +23,71 @@ PIXEL_FONT = {
 WORD = 'SLOVOKLAD'
 HORIZONTAL_SCALE = 2
 LOGO_SCALE = 0.72
+ANSI_RESET = "\e[0m"
+
+def settings_path(app_name)
+  file_name = 'settings.yml'
+  if Gem.win_platform?
+    File.join(ENV['APPDATA'] || File.join(Dir.home, 'AppData', 'Roaming'), app_name, file_name)
+  elsif RbConfig::CONFIG['host_os'] =~ /mac|darwin/i
+    File.join(Dir.home, 'Library', 'Application Support', app_name, file_name)
+  else
+    File.join(ENV['XDG_CONFIG_HOME'] || File.join(Dir.home, '.config'), app_name, file_name)
+  end
+end
+
+def active_theme_colors
+  app_info = YAML.safe_load(File.read('app_info.yml'), permitted_classes: [], aliases: false) || {}
+  app_name = app_info.fetch('app_name')
+  settings_file = settings_path(app_name)
+  saved = if File.file?(settings_file)
+            YAML.safe_load(File.read(settings_file), permitted_classes: [Symbol], aliases: true, symbolize_names: true) || {}
+          else
+            {}
+          end
+  theme_name = (saved[:theme] || :terminal).to_s.sub(/\A:/, '').to_sym
+  fallback = AppThemes::THEME_DATA.fetch(:default)
+
+  if AppThemes::THEME_DATA.key?(theme_name)
+    if theme_name == :terminal
+      resolver = TerminalThemeResolver.new
+      resolver.load_colors
+      colors = resolver.resolve(AppThemes::THEME_DATA[:terminal], fallback)
+      resolver.apply_terminal_contrast(colors)
+    else
+      AppThemes::THEME_DATA.fetch(theme_name)
+    end
+  else
+    custom_path = saved[:custom_theme_path].to_s
+    if !custom_path.empty? && File.file?(custom_path)
+      custom = eval("(\n#{File.read(custom_path)}\n)", nil, custom_path) # rubocop:disable Security/Eval
+      custom.is_a?(Hash) ? fallback.merge(custom.transform_keys(&:to_sym)) : fallback
+    else
+      fallback
+    end
+  end
+rescue StandardError => e
+  warn "Could not load active theme (#{e.message}); using the default theme."
+  AppThemes::THEME_DATA.fetch(:default)
+end
+
+def ansi_foreground(color)
+  value = color.to_s
+  if value.match?(/\A#(?:[0-9a-f]{6}|[0-9a-f]{3})\z/i)
+    hex = value.delete_prefix('#')
+    hex = hex.chars.map { |char| char * 2 }.join if hex.length == 3
+    rgb = hex.scan(/../).map { |channel| channel.to_i(16) }
+    "\e[38;2;#{rgb.join(';')}m"
+  elsif color.is_a?(Integer)
+    "\e[38;5;#{color}m"
+  else
+    ''
+  end
+end
+
+def paint(text, color)
+  "#{ansi_foreground(color)}#{text}#{ANSI_RESET}"
+end
 
 def pixel_word(word)
   glyphs = word.chars.map do |char|
@@ -26,19 +96,27 @@ def pixel_word(word)
     end
   end
 
-  # Compact five-row letters, retaining the bold double-width pixels.
   glyphs.first.length.times.map { |row| glyphs.map { |glyph| glyph[row] }.join(' ') }
 end
 
-def bar_line(width, ratios)
-  pixel_gap = 2
+def colored_bar(width, ratios, block, colors, gaps: false)
+  pixel_gap = gaps ? 2 : 0
   usable_pixels = (width - (pixel_gap * 2)) / HORIZONTAL_SCALE
   first = (usable_pixels * ratios[0]).round
   second = (usable_pixels * ratios[1]).round
   third = usable_pixels - first - second
+  lengths = [first, second, third]
 
-  ('██' * first) + (' ' * pixel_gap) +
-    ('██' * second) + (' ' * pixel_gap) + ('██' * third)
+  parts = lengths.each_with_index.map do |length, index|
+    paint(block * length, colors[index])
+  end
+  gaps ? [parts[0], ' ' * pixel_gap, parts[1], ' ' * pixel_gap, parts[2]].join : parts.join
+end
+
+theme = active_theme_colors
+foreground = theme.fetch(:foreground, AppThemes::THEME_DATA[:default][:foreground])
+bar_colors = %i[window_border window_title window_shortcut_section].map do |key|
+  theme.fetch(key, AppThemes::THEME_DATA[:default].fetch(key))
 end
 
 width = ENV.fetch('COLUMNS', '100').to_i
@@ -53,13 +131,14 @@ end
 bar_width = (width * LOGO_SCALE).round
 bar_width -= bar_width % HORIZONTAL_SCALE
 bar_width = [bar_width, logo_width].max
-segmented_bar = bar_line(bar_width, [0.23, 0.54, 0.23])
-thin_solid_bar = '▁▁' * (bar_width / HORIZONTAL_SCALE)
-solid_bar = '██' * (bar_width / HORIZONTAL_SCALE)
+ratios = [0.23, 0.54, 0.23]
+segmented_bar = colored_bar(bar_width, ratios, '██', bar_colors, gaps: true)
+thin_solid_bar = colored_bar(bar_width, ratios, '▁▁', bar_colors)
+solid_bar = colored_bar(bar_width, ratios, '██', bar_colors)
 lines = []
 2.times { lines << segmented_bar.center(width) }
 lines << ''
-logo.each { |line| lines << line.center(width) }
+logo.each { |line| lines << paint(line, foreground).center(width) }
 lines << ''
 lines << segmented_bar.center(width)
 lines << thin_solid_bar.center(width)
