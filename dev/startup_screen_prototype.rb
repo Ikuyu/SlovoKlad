@@ -6,13 +6,13 @@
 # No application settings or files are changed.
 
 PIXEL_FONT = {
-  'A' => %w[01110 10001 10001 11111 10001 10001 10001],
-  'D' => %w[11110 10001 10001 10001 10001 10001 11110],
-  'K' => %w[10001 10010 10100 11000 10100 10010 10001],
-  'L' => %w[10000 10000 10000 10000 10000 10000 11111],
-  'O' => %w[01110 10001 10001 10001 10001 10001 01110],
-  'S' => %w[01111 10000 10000 01110 00001 00001 11110],
-  'V' => %w[10001 10001 10001 10001 01010 01010 00100]
+  'A' => %w[0110 1001 1111 1001 1001],
+  'D' => %w[1110 1001 1001 1001 1110],
+  'K' => %w[1001 1010 1100 1010 1001],
+  'L' => %w[1000 1000 1000 1000 1111],
+  'O' => %w[0110 1001 1001 1001 0110],
+  'S' => %w[0111 1000 0110 0001 1110],
+  'V' => %w[1001 1001 1001 0110 0110]
 }.freeze
 
 WORD = 'SLOVOKLAD'
@@ -26,8 +26,8 @@ def pixel_word(word)
     end
   end
 
-  # Keep the bold double-width strokes, but tighten the gaps between letters.
-  7.times.map { |row| glyphs.map { |glyph| glyph[row].rstrip }.join(' ') }
+  # Compact five-row letters, retaining the bold double-width pixels.
+  glyphs.first.length.times.map { |row| glyphs.map { |glyph| glyph[row] }.join(' ') }
 end
 
 def bar_line(width, ratios)
@@ -48,8 +48,6 @@ if logo_width > width
   exit 1
 end
 
-# The previous bold version was designed around 120 columns. Use a narrower
-# canvas and proportionally shorter bars for a more compact overall mark.
 bar_width = (width * LOGO_SCALE).round
 bar_width = [bar_width, logo_width].max
 lines = []
