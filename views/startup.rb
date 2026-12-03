@@ -116,6 +116,110 @@ module StartupView
     [banner_lines, total_width, height]
   end
 
+  STARTUP_PIXEL_FONT = {
+    'A' => %w[0110 1001 1111 1001 1001],
+    'D' => %w[1110 1001 1001 1001 1110],
+    'K' => %w[1001 1010 1100 1010 1001],
+    'L' => %w[1000 1000 1000 1000 1111],
+    'O' => %w[0110 1001 1001 1001 0110],
+    'S' => %w[0111 1000 0110 0001 1110],
+    'V' => %w[1001 1001 1001 0110 0110]
+  }.freeze
+
+  def startup_span(content, fg, bg_color)
+    RatatuiRuby::Text::Span.new(content: content, style: { fg: fg, bg: bg_color, modifiers: [:bold] })
+  end
+
+  def startup_line_from_segments(segments, bg_color)
+    RatatuiRuby::Text::Line.new(spans: segments.map { |content, color| startup_span(content, color, bg_color) })
+  end
+
+  def render_custom_startup_logo(tui, frame, region, bg_color)
+    settings = AppConfig.settings
+    fallback = AppThemes::THEME_DATA[:default]
+    color = ->(key) { settings.theme_item(key) || fallback[key] }
+    foreground = color.call(:foreground)
+    yellow = color.call(:search_results_background)
+    purple = color.call(:window_shortcut_section)
+    red = color.call(:selected_row_background)
+    green = color.call(:window_title)
+    width = region.width.to_i
+    height = region.height.to_i
+    word = 'SLOVOKLAD'
+    glyphs = word.chars.map do |char|
+      STARTUP_PIXEL_FONT.fetch(char).map { |row| row.chars.map { |pixel| pixel * 2 }.join.tr('1', '█').tr('0', ' ') }
+    end
+    logo_width = glyphs.sum { |glyph| glyph.first.length } + glyphs.length - 1
+    return false if width < logo_width || height < 13
+
+    logo_colors = [yellow, yellow, yellow, purple, red, green, foreground, foreground, foreground]
+    bar_width = (width * 0.72).floor
+    bar_width = [bar_width, logo_width].max
+    bar_width = [bar_width, width].min
+    bar_left = region.x + ((width - bar_width) / 2)
+    top_colors = [color.call(:window_border), color.call(:table_header_text), color.call(:window_title),
+                  foreground, foreground]
+    lower_colors = [color.call(:window_border), color.call(:table_header_text),
+                    color.call(:window_shortcut_section), foreground, foreground]
+
+    make_segmented_bar = lambda do |accent, outer_left, middle_left, right|
+      gap = 2
+      usable = [bar_width - (gap * 2), 3].max
+      outer = (usable * 0.23).round
+      middle = [usable - outer * 2, 1].max
+      left_mid = (middle * 0.17).round
+      accent_mid = (middle * 0.65).round
+      right_mid = [middle - left_mid - accent_mid, 0].max
+      [
+        ["█" * outer, outer_left], [' ' * gap, bg_color],
+        ["█" * left_mid, middle_left], ["█" * accent_mid, accent],
+        ["█" * right_mid, right], [' ' * gap, bg_color],
+        ["█" * outer, right]
+      ]
+    end
+
+    rows = []
+    3.times { rows << make_segmented_bar.call(top_colors[2], top_colors[0], top_colors[1], top_colors[3]) }
+    rows << nil
+    5.times do |row|
+      segments = []
+      glyphs.each_with_index do |glyph, index|
+        segments << [glyph[row], logo_colors[index]]
+        segments << [' ', bg_color] unless index == glyphs.length - 1
+      end
+      rows << segments
+    end
+    rows << nil
+    bottom_colors = [color.call(:table_header_text), red, foreground]
+    total = bar_width
+    first = (total * 0.23).round
+    second = (total * 0.50).round
+    third = total - first - second
+    rows << [["█" * first, bottom_colors[0]], ["█" * second, bottom_colors[1]], ["█" * third, bottom_colors[2]]]
+    rows << [["▁" * first, bottom_colors[0]], ["▁" * second, bottom_colors[1]], ["▁" * third, bottom_colors[2]]]
+    rows << [["█" * first, bottom_colors[0]], ["█" * second, bottom_colors[1]], ["█" * third, bottom_colors[2]]]
+
+    start_y = region.y + ((height - rows.length) / 2)
+    rows.each_with_index do |segments, index|
+      next unless segments
+      content_width = segments.sum { |text, _| text.length }
+      x = if index < 3 || index >= 9
+            bar_left
+          else
+            region.x + ((width - content_width) / 2)
+          end
+      line = startup_line_from_segments(segments, bg_color)
+      frame.render_widget(tui.paragraph(text: line), RatatuiRuby::Layout::Rect.new(x, start_y + index, content_width, 1))
+    end
+
+    prompt = '— Press any key to continue —'
+    prompt_x = region.x + ((width - prompt.length) / 2)
+    prompt_style = { fg: color.call(:window_shortcut_section), bg: bg_color, modifiers: [:dim] }
+    frame.render_widget(tui.paragraph(text: prompt, style: prompt_style),
+                         RatatuiRuby::Layout::Rect.new(prompt_x, start_y + rows.length + 1, prompt.length, 1)) if start_y + rows.length + 1 < region.y + height
+    true
+  end
+
   def render_startup_screen_view(tui, frame, region)
     unless @startup_chime_played
       SoundManager.play(:chime)
@@ -131,6 +235,10 @@ module StartupView
     app_title = @app_name.to_s
     reg_width = region.width.to_i
     reg_height = region.height.to_i
+
+    if @startup_screen_custom_logo != false
+      return if render_custom_startup_logo(tui, frame, region, bg_color)
+    end
 
     configured_font = AppConfig.settings.startup_screen_font_name || 'colossal.flf'
     font_path = File.expand_path(
