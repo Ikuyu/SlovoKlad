@@ -147,39 +147,70 @@ module StartupView
     height = region.height.to_i
     word = 'SLOVOKLAD'
     glyphs = word.chars.map do |char|
-      STARTUP_PIXEL_FONT.fetch(char).map { |row| row.chars.map { |pixel| pixel * 2 }.join.tr('1', '█').tr('0', ' ') }
+      STARTUP_PIXEL_FONT.fetch(char).map do |row|
+        row.chars.map { |pixel| pixel * 2 }.join.tr('1', '█').tr('0', ' ')
+      end
     end
     logo_width = glyphs.sum { |glyph| glyph.first.length } + glyphs.length - 1
-    return false if width < logo_width || height < 13
+    return false if width < logo_width || height < 12
 
     logo_colors = [yellow, yellow, yellow, purple, red, green, foreground, foreground, foreground]
-    bar_width = (width * 0.72).floor
+    bar_width = (width * 0.72).round
+    bar_width -= bar_width % 2
     bar_width = [bar_width, logo_width].max
-    bar_width = [bar_width, width].min
-    bar_left = region.x + ((width - bar_width) / 2)
-    top_colors = [color.call(:window_border), color.call(:table_header_text), color.call(:window_title),
-                  foreground, foreground]
-    lower_colors = [color.call(:window_border), color.call(:table_header_text),
-                    color.call(:window_shortcut_section), foreground, foreground]
+    bar_left = (width - bar_width) / 2
 
-    make_segmented_bar = lambda do |accent, outer_left, middle_left, right|
+    top_colors = {
+      outer_left: color.call(:window_border),
+      middle_left: color.call(:table_header_text),
+      right: foreground
+    }
+    lower_colors = top_colors.dup
+    top_accent = color.call(:window_title)
+    lower_accent = purple
+
+    make_segmented_bar = lambda do |accent_color, colors|
       gap = 2
-      usable = [bar_width - (gap * 2), 3].max
-      outer = (usable * 0.23).round
-      middle = [usable - outer * 2, 1].max
-      left_mid = (middle * 0.17).round
-      accent_mid = (middle * 0.65).round
-      right_mid = [middle - left_mid - accent_mid, 0].max
+      usable_cells = (bar_width - (gap * 2)) / 2
+      outer_width = (usable_cells * 0.23).round
+      middle_width = usable_cells - (outer_width * 2)
+      middle_left = (middle_width * 0.17).round
+      middle_accent = (middle_width * 0.65).round + 1
+      middle_right = middle_width - middle_left - middle_accent
+
       [
-        ["█" * outer, outer_left], [' ' * gap, bg_color],
-        ["█" * left_mid, middle_left], ["█" * accent_mid, accent],
-        ["█" * right_mid, right], [' ' * gap, bg_color],
-        ["█" * outer, right]
+        ["██" * outer_width, colors[:outer_left]],
+        [' ' * gap, bg_color],
+        ["██" * middle_left, colors[:middle_left]],
+        ["██" * middle_accent, accent_color],
+        ["██" * middle_right, colors[:right]],
+        [' ' * gap, bg_color],
+        ["██" * outer_width, colors[:right]]
       ]
     end
 
+    lower_three_colors = [color.call(:table_header_text), red, foreground]
+    total_cells = bar_width / 2
+    usable_cells = (bar_width - 4) / 2
+    outer_width = (usable_cells * 0.23).round
+    middle_width = usable_cells - (outer_width * 2)
+    middle_segment = (middle_width * 0.65).round + 1
+    remaining = total_cells - middle_segment
+    first_width = remaining / 2
+    third_width = remaining - first_width
+    continuous_segments = [
+      ["██" * first_width, lower_three_colors[0]],
+      ["██" * middle_segment, lower_three_colors[1]],
+      ["██" * third_width, lower_three_colors[2]]
+    ]
+    thin_segments = [
+      ["▁▁" * first_width, lower_three_colors[0]],
+      ["▁▁" * middle_segment, lower_three_colors[1]],
+      ["▁▁" * third_width, lower_three_colors[2]]
+    ]
+
     rows = []
-    3.times { rows << make_segmented_bar.call(top_colors[2], top_colors[0], top_colors[1], top_colors[3]) }
+    3.times { rows << make_segmented_bar.call(top_accent, top_colors) }
     rows << nil
     5.times do |row|
       segments = []
@@ -190,33 +221,41 @@ module StartupView
       rows << segments
     end
     rows << nil
-    bottom_colors = [color.call(:table_header_text), red, foreground]
-    total = bar_width
-    first = (total * 0.23).round
-    second = (total * 0.50).round
-    third = total - first - second
-    rows << [["█" * first, bottom_colors[0]], ["█" * second, bottom_colors[1]], ["█" * third, bottom_colors[2]]]
-    rows << [["▁" * first, bottom_colors[0]], ["▁" * second, bottom_colors[1]], ["▁" * third, bottom_colors[2]]]
-    rows << [["█" * first, bottom_colors[0]], ["█" * second, bottom_colors[1]], ["█" * third, bottom_colors[2]]]
+    rows << make_segmented_bar.call(lower_accent, lower_colors)
+    rows << thin_segments
+    rows << continuous_segments
 
     start_y = region.y + ((height - rows.length) / 2)
     rows.each_with_index do |segments, index|
       next unless segments
+
       content_width = segments.sum { |text, _| text.length }
       x = if index < 3 || index >= 9
-            bar_left
+            region.x + bar_left
           else
             region.x + ((width - content_width) / 2)
           end
-      line = startup_line_from_segments(segments, bg_color)
-      frame.render_widget(tui.paragraph(text: line), RatatuiRuby::Layout::Rect.new(x, start_y + index, content_width, 1))
+      line = RatatuiRuby::Text::Line.new(
+        spans: segments.map do |text, fg|
+          RatatuiRuby::Text::Span.new(content: text, style: { fg: fg, bg: bg_color, modifiers: [:bold] })
+        end
+      )
+      frame.render_widget(
+        tui.paragraph(text: line),
+        RatatuiRuby::Layout::Rect.new(x, start_y + index, content_width, 1)
+      )
     end
 
     prompt = '— Press any key to continue —'
     prompt_x = region.x + ((width - prompt.length) / 2)
     prompt_style = { fg: color.call(:window_shortcut_section), bg: bg_color, modifiers: [:dim] }
-    frame.render_widget(tui.paragraph(text: prompt, style: prompt_style),
-                         RatatuiRuby::Layout::Rect.new(prompt_x, start_y + rows.length + 1, prompt.length, 1)) if start_y + rows.length + 1 < region.y + height
+    prompt_y = start_y + rows.length + 1
+    if prompt_y < region.y + height
+      frame.render_widget(
+        tui.paragraph(text: prompt, style: prompt_style),
+        RatatuiRuby::Layout::Rect.new(prompt_x, prompt_y, prompt.length, 1)
+      )
+    end
     true
   end
 
