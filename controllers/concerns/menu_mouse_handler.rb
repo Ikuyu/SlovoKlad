@@ -62,6 +62,7 @@ module MenuMouseHandler
                 @menu_dropdown_open = true
               else
                 @menu_dropdown_open = false
+                @menu_submenu_pinned = false
                 @active_submenu_idx = 0
                 @active_focus = @menu_origin_focus || @cockpit_panel_anchor || :tree
                 @last_focus = @active_focus
@@ -107,12 +108,16 @@ module MenuMouseHandler
            @menu_dropdown_open &&
            @active_menu_idx == index
           @menu_dropdown_open = false
+          @menu_submenu_pinned = false
         else
           @active_menu_idx = index
           @active_submenu_idx = 0
           @menu_dropdown_open = true
           @active_focus = :menu
           @last_focus = :menu
+          # With hover-focus disabled, keep a clicked-open submenu pinned.
+          # Mouse movement must not dismiss it when leaving the menu panel.
+          @menu_submenu_pinned = !AppConfig.settings.mouse_focus_on_hover
         end
 
         return true
@@ -124,6 +129,7 @@ module MenuMouseHandler
     # Klik op lege ruimte in de menubalk activeert het hoofdmenu.
     @cockpit_panel_anchor ||= @active_focus unless @active_focus == :menu
     @menu_dropdown_open = false
+    @menu_submenu_pinned = false
     @active_submenu_idx = 0
     @active_focus = :menu
     @last_focus = :menu
@@ -145,10 +151,12 @@ module MenuMouseHandler
     # Buiten het volledige menugebied: focus teruggeven.
     if y > 2
       if @active_focus == :menu || @menu_dropdown_open
+        # Without hover-focus, moving outside the menu must not dismiss an
+        # explicitly opened submenu or change the active menu focus.
+        return false unless AppConfig.settings.mouse_focus_on_hover
+
         @menu_dropdown_open = false
         @active_submenu_idx = 0
-
-        return false unless AppConfig.settings.mouse_focus_on_hover
 
         target = @cockpit_panel_anchor || :tree
         target = :tree if %i[menu popup command_mode].include?(target)
