@@ -1328,12 +1328,10 @@ def table_row_style(selected, visually_active, colors, alternate_background = ni
   # Inspecteer alle mogelijke historische registers om te bepalen of de Table
   # the absolute starting point of the current action chain.
   came_from_table =
-    if @active_focus == :command_mode
-      defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor == :table
-    else
-      (defined?(@focus_before_help) && @focus_before_help == :table) ||
-        (defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor == :table)
-    end
+    (defined?(@focus_before_help) && @focus_before_help == :table) ||
+    (defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor == :table) ||
+    (defined?(@menu_origin_focus) && @menu_origin_focus == :table) ||
+    (defined?(@last_focus) && @last_focus == :table)
 
   table_context_menu_open =
     defined?(@popup) && @popup&.active? &&
