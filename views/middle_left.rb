@@ -392,8 +392,7 @@ class RatatuiRubyApp
 
     tree_context_menu_open =
       defined?(@popup) && @popup&.active? &&
-      @popup.active_popup[:type] == :context_menu &&
-      @popup.active_popup[:context_menu_source] != :table
+      @popup.active_popup[:type] == :context_menu
 
     is_tree_focused =
       tree_context_menu_open ||
