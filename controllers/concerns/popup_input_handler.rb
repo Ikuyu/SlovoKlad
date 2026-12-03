@@ -686,29 +686,22 @@ module PopupInputHandler
       @popup.close
       @show_help = false if defined?(@show_help)
 
-      if defined?(@focus_before_help) && @focus_before_help == :menu
-        # Een popup vanuit de menubalk hoort terug te keren naar hetzelfde
-        # geopende submenu, ongeacht of Help of About werd getoond.
-        @active_focus = :menu
-        @last_focus = @menu_origin_focus || :tree
-        @menu_dropdown_open = true if defined?(@menu_dropdown_open)
-        @menu_submenu_pinned = true
-        @focus_before_help = nil
-      else
-        # Bepaal het absolute startpaneel van vóór het menu-bezoek
-        start_target = defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor ? @cockpit_panel_anchor : nil
-        start_target ||= defined?(@menu_origin_focus) && @menu_origin_focus && @menu_origin_focus != :menu ? @menu_origin_focus : :tree
-        start_target = :tree if %i[menu popup command_mode].include?(start_target)
+      # Bepaal het absolute startpaneel van vóór het menu-bezoek
+      start_target = defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor ? @cockpit_panel_anchor : nil
+      start_target ||= defined?(@menu_origin_focus) && @menu_origin_focus && @menu_origin_focus != :menu ? @menu_origin_focus : :tree
+      start_target = :tree if %i[menu popup command_mode].include?(start_target)
 
-        @menu_dropdown_open = false if defined?(@menu_dropdown_open)
-        @active_submenu_idx = 0 if defined?(@active_submenu_idx)
-        @menu_origin_focus  = start_target if defined?(@menu_origin_focus)
-        @cockpit_panel_anchor = start_target if defined?(@cockpit_panel_anchor)
-        @focus_before_help = start_target if defined?(@focus_before_help)
+      # HARD-OVERRIDE BRANDMUUR: We zetten de dropdown DIRECT uit en
+      # overschrijven alle menu-registers met de startpositie.
+      # Dit blokkeert elke poging van handle_menu_input om de focus te kapen!
+      @menu_dropdown_open = false if defined?(@menu_dropdown_open)
+      @active_submenu_idx = 0 if defined?(@active_submenu_idx)
+      @menu_origin_focus  = start_target if defined?(@menu_origin_focus)
+      @cockpit_panel_anchor = start_target if defined?(@cockpit_panel_anchor)
+      @focus_before_help = start_target if defined?(@focus_before_help)
 
-        @active_focus = start_target
-        @last_focus   = start_target
-      end
+      @active_focus = start_target
+      @last_focus   = start_target
 
       @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
 
