@@ -486,6 +486,10 @@ module TableMouseHandler
 
   def handle_mouse_table_context_menu(x, y)
     focus_before_switch = @active_focus
+    # Opening a panel context menu supersedes a pinned Help/About submenu.
+    @menu_dropdown_open = false
+    @menu_submenu_pinned = false
+    @active_submenu_idx = 0
     return true if @popup&.active? && @popup.active_popup[:type] == :context_menu
 
     region = @table_panel_mouse_region
