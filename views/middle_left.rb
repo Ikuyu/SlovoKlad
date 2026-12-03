@@ -446,11 +446,13 @@ class RatatuiRubyApp
       (defined?(@menu_origin_focus) && @menu_origin_focus == :table) ||
       (defined?(@last_focus) && @last_focus == :table)
 
-    # A popup always makes the Tree a background panel, regardless of
-    # whether it was opened from the Tree, Table, or menu. Keep the cursor
-    # row on the normal panel background and dim the Tree symbol as well;
-    # never retain the selected-row highlight behind a popup.
+    # When the command line is opened from the Tree, retain its selected
+    # row as a dimmed cursor, matching the Table's overlay behavior.
     if is_overlay_active
+      if is_selected && @active_focus == :command_mode && came_from_tree
+        return { fg: fg, bg: bg, modifiers: [:dim] }
+      end
+
       return { fg: foreground, bg: background, modifiers: [:dim] }
     end
 
