@@ -103,7 +103,8 @@ def continuous_three_color_bar(width, colors, block: '██')
   total_cells = width / HORIZONTAL_SCALE
   first = total_cells / 3
   second = total_cells / 3
-  third = total_cells - first - second
+  third = total_cells - first - second + 1
+  second -= 1
 
   [
     paint(block * first, colors[0]),
@@ -161,7 +162,7 @@ bar_width = [bar_width, logo_width].max
 top_bar = startup_bar(bar_width, top_accent, bar_colors)
 first_lower_bar = startup_bar(bar_width, first_lower_accent, lower_bar_colors)
 lower_three_colors = [
-  theme.fetch(:window_border, AppThemes::THEME_DATA[:default][:window_border]),
+  foreground,
   theme.fetch(:window_title, AppThemes::THEME_DATA[:default][:window_title]),
   theme.fetch(:window_shortcut_section, AppThemes::THEME_DATA[:default][:window_shortcut_section])
 ]
