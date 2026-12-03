@@ -101,9 +101,13 @@ end
 
 def continuous_three_color_bar(width, colors, block: '██')
   total_cells = width / HORIZONTAL_SCALE
-  first = total_cells / 3
-  second = ((total_cells - 2) * 0.65).round
-  third = total_cells - first - second
+  usable_cells = (width - 4) / HORIZONTAL_SCALE
+  outer_width = (usable_cells * 0.23).round
+  middle_width = usable_cells - (outer_width * 2)
+  second = (middle_width * 0.65).round + 1
+  remaining = total_cells - second
+  first = remaining / 2
+  third = remaining - first
 
   [
     paint(block * first, colors[0]),
