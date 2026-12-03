@@ -1803,8 +1803,10 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
     @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
     @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
 
+    # Return to the panel that opened command mode. In particular,
+    # ':' from the menu must restore menu focus rather than falling back to Tree.
     @active_focus = @menu_origin_focus || @last_focus || :tree
-    @active_focus = :tree if %i[menu popup command_mode].include?(@active_focus)
+    @active_focus = :tree if %i[popup command_mode].include?(@active_focus)
     @last_focus = @active_focus
     @menu_origin_focus = nil
     @focus_before_help = nil if defined?(@focus_before_help)
