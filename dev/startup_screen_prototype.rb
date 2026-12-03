@@ -163,7 +163,7 @@ top_bar = startup_bar(bar_width, top_accent, bar_colors)
 first_lower_bar = startup_bar(bar_width, first_lower_accent, lower_bar_colors)
 lower_three_colors = [
   foreground,
-  theme.fetch(:window_title, AppThemes::THEME_DATA[:default][:window_title]),
+  foreground,
   theme.fetch(:window_shortcut_section, AppThemes::THEME_DATA[:default][:window_shortcut_section])
 ]
 thin_lower_bar = continuous_three_color_bar(bar_width, lower_three_colors, block: '▁▁')
