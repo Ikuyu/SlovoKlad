@@ -145,13 +145,20 @@ module StartupView
       window_shortcut_section window_title window_border table_header_text
     ]
     source_colors = keys.to_h { |key| [key, settings.theme_item(key) || fallback[key]] }
+    cache_key = [source_colors, bg_color]
+    return @startup_contrast_palette_cache[:mapping] if
+      @startup_contrast_palette_cache && @startup_contrast_palette_cache[:key] == cache_key
+
     candidates = source_colors.values.compact.uniq
     parse_rgb = lambda do |value|
       match = value.to_s.match(/\A#?([0-9a-fA-F]{6})\z/)
       match && match[1].scan(/../).map { |part| part.to_i(16) / 255.0 }
     end
     candidates = candidates.select { |value| parse_rgb.call(value) }
-    return source_colors if candidates.empty?
+    if candidates.empty?
+      @startup_contrast_palette_cache = { key: cache_key, mapping: source_colors }
+      return source_colors
+    end
 
     luminance = lambda do |value|
       channels = parse_rgb.call(value).map do |channel|
@@ -211,6 +218,7 @@ module StartupView
         best_score = score if best_score.nil? || (score <=> best_score).positive?
       end
     end
+    @startup_contrast_palette_cache = { key: cache_key, mapping: best_mapping }
     best_mapping
   end
 
