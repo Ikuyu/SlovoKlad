@@ -1825,6 +1825,10 @@ class RatatuiRubyApp
       if @popup&.active? &&
          (@popup.active_popup[:type] == :context_menu || @popup.active_popup[:form_context_menu])
         handle_mouse_context_menu_hover(x, y)
+      elsif @menu_submenu_pinned
+        # While a Help/About submenu is pinned, ignore all mouse-move hover
+        # processing. The explicit submenu-header click still closes it.
+        false
       else
         handle_mouse_menu_move(x, y)
         handle_mouse_hover(x, y)
