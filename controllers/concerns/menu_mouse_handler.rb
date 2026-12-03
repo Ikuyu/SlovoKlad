@@ -7,7 +7,10 @@ module MenuMouseHandler
     if y == 0
       focus_before_switch = @active_focus
       clear_panel_selections_for_menu_focus unless @active_focus == :menu
-      @cockpit_panel_anchor ||= @active_focus unless @active_focus == :menu
+      unless @active_focus == :menu
+        @cockpit_panel_anchor = @active_focus
+        @menu_origin_focus = @active_focus
+      end
       @menu_dropdown_open = false
       @active_submenu_idx = 0
       @active_menu_idx = 0
@@ -24,6 +27,7 @@ module MenuMouseHandler
       focus_before_switch = @active_focus
       clear_panel_selections_for_menu_focus
       @cockpit_panel_anchor = @active_focus
+      @menu_origin_focus = @active_focus
       @active_menu_idx = 0
       @menu_dropdown_open = false
       @active_submenu_idx = 0
@@ -102,7 +106,10 @@ module MenuMouseHandler
       menu_width = Unicode::DisplayWidth.of(" #{menu_key} ")
 
       if x >= cursor_x && x < cursor_x + menu_width
-        @cockpit_panel_anchor ||= @active_focus unless @active_focus == :menu
+        unless @active_focus == :menu
+          @cockpit_panel_anchor = @active_focus
+          @menu_origin_focus = @active_focus
+        end
 
         if @active_focus == :menu &&
            @menu_dropdown_open &&
@@ -127,7 +134,10 @@ module MenuMouseHandler
     end
 
     # Klik op lege ruimte in de menubalk activeert het hoofdmenu.
-    @cockpit_panel_anchor ||= @active_focus unless @active_focus == :menu
+    unless @active_focus == :menu
+      @cockpit_panel_anchor = @active_focus
+      @menu_origin_focus = @active_focus
+    end
     @menu_dropdown_open = false
     @menu_submenu_pinned = false
     @active_submenu_idx = 0
@@ -178,7 +188,8 @@ module MenuMouseHandler
     unless @active_focus == :menu
       focus_before_switch = @active_focus
       clear_panel_selections_for_menu_focus
-      @cockpit_panel_anchor ||= @active_focus
+      @cockpit_panel_anchor = @active_focus
+      @menu_origin_focus = @active_focus
       @active_menu_idx = 0
       close_command_mode_for_mouse(:menu)
       @active_focus = :menu
@@ -228,7 +239,10 @@ module MenuMouseHandler
       menu_width = Unicode::DisplayWidth.of(" #{menu_key} ")
 
       if x >= cursor_x && x < cursor_x + menu_width
-        @cockpit_panel_anchor ||= @active_focus unless @active_focus == :menu
+        unless @active_focus == :menu
+          @cockpit_panel_anchor = @active_focus
+          @menu_origin_focus = @active_focus
+        end
 
         @active_focus = :menu
         @last_focus = :menu

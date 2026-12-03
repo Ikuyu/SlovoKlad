@@ -25,7 +25,7 @@ class RatatuiRubyApp
   # =========================================================================
   def build_tree_spans(node, is_selected, is_tree_visually_active,
                        panel_width = nil, is_hovered = false,
-                       is_drop_target = false)
+                       is_drop_target = false, hide_selection_background = false)
     @selected_tree_paths ||= []
 
     prefix_string = build_tree_prefix_string(node)
@@ -36,6 +36,13 @@ class RatatuiRubyApp
       is_selected,
       is_tree_visually_active
     )
+
+    # Keep the selected Tree-symbol colors while masking only the row
+    # background that would otherwise make the hidden cursor visible.
+    if is_selected && hide_selection_background
+      base_style = base_style.dup
+      base_style[:bg] = AppConfig.settings.theme_item(:background)
+    end
 
     if is_hovered && !is_selected
       settings = AppConfig.settings
@@ -917,7 +924,14 @@ class RatatuiRubyApp
         (%i[menu popup].include?(@active_focus) || popup_is_displayed) &&
         !tree_context_menu_open
 
-      is_selected = !hide_tree_cursor && (index == current_cursor_row)
+      menu_from_tree =
+        @active_focus == :menu &&
+        (@menu_origin_focus == :tree || @cockpit_panel_anchor == :tree)
+
+      # Keep the originating Tree row's visual selection while the menu is
+      # active, without moving focus back to the Tree or drawing a cursor.
+      is_selected =
+        index == current_cursor_row && (!hide_tree_cursor || menu_from_tree)
 
       is_hovered = @mouse_hover_active &&
                    index == hover_index &&
@@ -933,7 +947,8 @@ class RatatuiRubyApp
         is_tree_visually_active,
         panel_width - 2,
         is_hovered,
-        is_drop_target
+        is_drop_target,
+        menu_from_tree
       )
 
       list_items << RatatuiRuby::Widgets::ListItem.new(content: line)

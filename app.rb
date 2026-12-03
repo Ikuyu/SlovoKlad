@@ -1234,6 +1234,9 @@ class RatatuiRubyApp
           @last_focus = @menu_origin_focus || :tree
           @menu_dropdown_open = true
           @menu_submenu_pinned = true
+          # The menu origin has been restored; do not let the next popup
+          # inherit the previous Help/About focus context.
+          @focus_before_help = nil
         end
         return false
       end

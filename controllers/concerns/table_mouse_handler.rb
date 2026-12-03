@@ -485,7 +485,20 @@ module TableMouseHandler
   end
 
   def handle_mouse_table_context_menu(x, y)
+    # Mouse-closing Help/About leaves focus on the menu bar while the
+    # original panel remains in @last_focus. Restore that panel before the
+    # context-menu transition so normal panel cleanup/dimming is preserved.
+    if @active_focus == :menu && @menu_submenu_pinned
+      restored_focus = @last_focus || @menu_origin_focus || :tree
+      restored_focus = :tree if %i[menu popup command_mode].include?(restored_focus)
+      @active_focus = restored_focus
+    end
+
     focus_before_switch = @active_focus
+    # Opening a panel context menu supersedes a pinned Help/About submenu.
+    @menu_dropdown_open = false
+    @menu_submenu_pinned = false
+    @active_submenu_idx = 0
     return true if @popup&.active? && @popup.active_popup[:type] == :context_menu
 
     region = @table_panel_mouse_region
