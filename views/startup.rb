@@ -134,15 +134,46 @@ module StartupView
     RatatuiRuby::Text::Line.new(spans: segments.map { |content, color| startup_span(content, color, bg_color) })
   end
 
+  # Pick a palette order that maximizes the weakest contrast between neighboring
+  # logo/bar colors, while also keeping every chosen color distinct from the background.
+  # This uses only colors supplied by the active theme, including user-defined themes.
+  def startup_contrast_palette(settings, fallback, bg_color)
+    theme_keys = %i[
+      foreground search_results_background selected_row_background
+      window_shortcut_section window_title window_border table_header_text
+      selected_row_foreground
+    ]
+    colors = theme_keys.map { |key| settings.theme_item(key) || fallback[key] }.compact.uniq
+    parse_rgb = lambda do |value|
+      match = value.to_s.match(/\\A#?([0-9a-fA-F]{6})\\z/)
+      match && match[1].scan(/../).map { |part| part.to_i(16) / 255.0 }
+    end
+    colors = colors.select { |value| parse_rgb.call(value) }
+    colors = (colors + theme_keys.map { |key| fallback[key] }).uniq
+    colors = colors.select { |value| parse_rgb.call(value) }
+    return colors.first(5) if colors.length < 5
+
+    rgb_distance = lambda do |left, right|
+      a = parse_rgb.call(left)
+      b = parse_rgb.call(right)
+      Math.sqrt(a.zip(b).sum { |x, y| (x - y)**2 }) / Math.sqrt(3.0)
+    end
+    background = bg_color || fallback[:background]
+    colors.permutation(5).max_by do |order|
+      neighbor_scores = order.each_cons(2).map { |a, b| rgb_distance.call(a, b) }
+      background_scores = order.map { |color| rgb_distance.call(color, background) }
+      [([neighbor_scores.min, background_scores.min].min), neighbor_scores.sum + background_scores.sum]
+    end
+  end
+
   def render_custom_startup_logo(tui, frame, region, bg_color)
     settings = AppConfig.settings
     fallback = AppThemes::THEME_DATA[:default]
     color = ->(key) { settings.theme_item(key) || fallback[key] }
-    foreground = color.call(:foreground)
-    yellow = color.call(:search_results_background)
-    purple = color.call(:window_shortcut_section)
-    red = color.call(:selected_row_background)
-    green = color.call(:window_title)
+    contrast_colors = startup_contrast_palette(settings, fallback, bg_color)
+    # The ordered palette is chosen dynamically: neighboring logo/bar segments
+    # receive the most distinguishable available theme colors.
+    c1, c2, c3, c4, c5 = contrast_colors
     width = region.width.to_i
     height = region.height.to_i
     word = 'SLOVOKLAD'
@@ -154,20 +185,24 @@ module StartupView
     logo_width = glyphs.sum { |glyph| glyph.first.length } + glyphs.length - 1
     return false if width < logo_width || height < 12
 
-    logo_colors = [yellow, yellow, yellow, purple, red, green, foreground, foreground, foreground]
+    logo_colors = [c1, c1, c1, c2, c3, c4, c5, c5, c5]
     bar_width = (width * 0.72).round
     bar_width -= bar_width % 2
     bar_width = [bar_width, logo_width].max
     bar_left = (width - bar_width) / 2
 
     top_colors = {
-      outer_left: color.call(:window_border),
-      middle_left: color.call(:table_header_text),
-      right: foreground
+      outer_left: c1,
+      middle_left: c2,
+      right: c4
     }
-    lower_colors = top_colors.dup
-    top_accent = color.call(:window_title)
-    lower_accent = purple
+    lower_colors = {
+      outer_left: c4,
+      middle_left: c2,
+      right: c1
+    }
+    top_accent = c3
+    lower_accent = c5
 
     make_segmented_bar = lambda do |accent_color, colors|
       gap = 2
@@ -189,7 +224,7 @@ module StartupView
       ]
     end
 
-    lower_three_colors = [color.call(:table_header_text), red, foreground]
+    lower_three_colors = [c1, c2, c3]
     total_cells = bar_width / 2
     usable_cells = (bar_width - 4) / 2
     outer_width = (usable_cells * 0.23).round
