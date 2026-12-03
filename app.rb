@@ -1225,16 +1225,9 @@ class RatatuiRubyApp
          y >= close_region[:y] &&
          y < close_region[:y] + close_region[:height]
 
-        # Closing a Help/About popup with the mouse also closes its menu submenu.
-        # Keyboard Escape keeps the submenu open through handle_popup_input.
-        was_menu_popup = %i[help info].include?(popup[:type]) &&
-                         defined?(@focus_before_help) && @focus_before_help == :menu
+        # Mouse close behaves like Escape: close the popup, but keep the
+        # Help/About submenu open until the user explicitly returns to the main menu.
         handle_popup_input(:escape)
-        if was_menu_popup
-          @menu_dropdown_open = false
-          @menu_submenu_pinned = false if defined?(@menu_submenu_pinned)
-          @active_submenu_idx = 0 if defined?(@active_submenu_idx)
-        end
         return false
       end
 
