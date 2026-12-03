@@ -178,8 +178,10 @@ used_theme_keys = %i[
   window_shortcut_section selected_row_background
   background cursor_text cursor_color selection_background
 ]
+already_used_colors = used_theme_keys.filter_map { |key| theme[key] }.uniq
 unused_logo_colors = theme.reject { |key, _value| used_theme_keys.include?(key) }
                            .values.compact.uniq
+                           .reject { |color| already_used_colors.include?(color) }
 first_logo_color, second_logo_color = unused_logo_colors.first(2)
 logo = colored_pixel_word(WORD, foreground, first_logo_color, second_logo_color)
 logo_width = pixel_word(WORD).first.length
