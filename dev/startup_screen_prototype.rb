@@ -1,11 +1,9 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Standalone monochrome layout prototype for the SlovoKlad startup screen.
-# Run from the repository root with: ruby dev/startup_screen_prototype.rb
-# This intentionally does not load the application or change user settings.
-
-require 'io/console'
+# Standalone monochrome startup-screen layout preview.
+# Run from the repository root: ruby dev/startup_screen_prototype.rb
+# No application settings or files are changed.
 
 PIXEL_FONT = {
   'A' => %w[01110 10001 10001 11111 10001 10001 10001],
@@ -21,57 +19,35 @@ WORD = 'SLOVOKLAD'
 
 def pixel_word(word)
   glyphs = word.chars.map { |char| PIXEL_FONT.fetch(char) }
-  7.times.map do |row|
-    glyphs.map { |glyph| glyph[row] }.join('0')
-  end
+  7.times.map { |row| glyphs.map { |glyph| glyph[row] }.join('0') }
 end
 
-def centered(text, width)
-  text.center(width)
+def bar_line(width, ratios)
+  gap = 2
+  usable = width - (gap * 2)
+  first = (usable * ratios[0]).round
+  second = (usable * ratios[1]).round
+  third = usable - first - second
+  ('█' * first) + (' ' * gap) + ('█' * second) + (' ' * gap) + ('█' * third)
 end
 
-def draw_bar(width, left:, middle:, right:)
-  inner = width - 4
-  left_width = (inner * left).round
-  middle_width = (inner * middle).round
-  right_width = inner - left_width - middle_width
-  '  ' + ('█' * left_width) + '  ' + ('█' * middle_width) + '  ' +
-    ('█' * right_width) + '  '
+width = ENV.fetch('COLUMNS', '80').to_i
+width = 80 if width < 60
+logo = pixel_word(WORD).map { |row| row.tr('1', '█').tr('0', ' ') }
+logo_width = logo.first.length
+if logo_width > width
+  warn "Terminal width must be at least #{logo_width} columns (current: #{width})."
+  exit 1
 end
 
-def render
-  width, height = IO.console.winsize
-  width = [width, 60].max
-  height = [height, 15].max
+lines = []
+lines << bar_line(width, [0.23, 0.54, 0.23]).center(width)
+lines << ''
+logo.each { |row| lines << row.center(width) }
+lines << ''
+lines << bar_line(width, [0.23, 0.54, 0.23]).center(width)
+lines << bar_line(width, [0.33, 0.34, 0.33]).center(width)
 
-  # Use a compact 1-cell bitmap font so the complete word fits in a normal
-  # terminal. Each bitmap row is vertically doubled for a substantial logo.
-  logo = pixel_word(WORD)
-  logo_width = logo.first.length
-  top = [((height - 13) / 2), 1].max
-
-  lines = Array.new(height) { ' ' * width }
-  lines[top] = centered(draw_bar(width, left: 0.23, middle: 0.54, right: 0.23), width)
-  lines[top + 1] = centered(' ' * [width - 4, 1].max, width)
-
-  logo.each_with_index do |row, index|
-    rendered = row.tr('1', '█').tr('0', ' ')
-    lines[top + 2 + (index * 2)] = centered(rendered, width)
-    lines[top + 3 + (index * 2)] = centered(rendered, width)
-  end
-
-  lines[top + 16] = centered(draw_bar(width, left: 0.23, middle: 0.54, right: 0.23), width) if top + 16 < height
-  lines[top + 17] = centered(draw_bar(width, left: 0.33, middle: 0.34, right: 0.33), width) if top + 17 < height
-
-  print "\e[2J\e[H"
-  lines.each { |line| puts line[0, width] }
-  puts
-  puts centered('Monochrome layout prototype  •  Press any key to close', width)
-end
-
-begin
-  render
-  STDIN.getch
-ensure
-  print "\e[0m\e[2J\e[H"
-end
+puts
+lines.each { |line| puts line }
+puts
