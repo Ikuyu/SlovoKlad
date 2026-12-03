@@ -202,7 +202,9 @@ module StartupView
     keys.combination(slots) do |assigned_keys|
       keys_permutations = assigned_keys.permutation
       keys_permutations.each do |ordered_keys|
-        mapping = source_colors.dup
+        # Initialize every role with a valid palette color before scoring
+        # any neighboring pair; some themes may contain non-hex or missing values.
+        mapping = keys.to_h { |key| [key, candidates.first] }
         ordered_keys.each_with_index { |key, index| mapping[key] = candidates[index] }
         (keys - assigned_keys).each do |key|
           mapping[key] = candidates.max_by do |candidate|
