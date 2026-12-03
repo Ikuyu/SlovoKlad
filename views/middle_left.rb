@@ -25,7 +25,7 @@ class RatatuiRubyApp
   # =========================================================================
   def build_tree_spans(node, is_selected, is_tree_visually_active,
                        panel_width = nil, is_hovered = false,
-                       is_drop_target = false)
+                       is_drop_target = false, hide_selection_background = false)
     @selected_tree_paths ||= []
 
     prefix_string = build_tree_prefix_string(node)
@@ -36,6 +36,13 @@ class RatatuiRubyApp
       is_selected,
       is_tree_visually_active
     )
+
+    # Keep the selected Tree-symbol colors while masking only the row
+    # background that would otherwise make the hidden cursor visible.
+    if is_selected && hide_selection_background
+      base_style = base_style.dup
+      base_style[:bg] = AppConfig.settings.theme_item(:background)
+    end
 
     if is_hovered && !is_selected
       settings = AppConfig.settings
@@ -940,7 +947,8 @@ class RatatuiRubyApp
         is_tree_visually_active,
         panel_width - 2,
         is_hovered,
-        is_drop_target
+        is_drop_target,
+        menu_from_tree
       )
 
       list_items << RatatuiRuby::Widgets::ListItem.new(content: line)
