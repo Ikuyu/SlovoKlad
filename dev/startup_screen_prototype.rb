@@ -107,7 +107,7 @@ def startup_bar(width, accent_color, colors, block: '██')
   outer_width = (usable_cells * 0.23).round
   middle_width = usable_cells - (outer_width * 2)
   middle_left = (middle_width * 0.17).round
-  middle_accent = (middle_width * 0.65).round
+  middle_accent = (middle_width * 0.65).round + 1
   middle_right = middle_width - middle_left - middle_accent
 
   [
@@ -128,6 +128,7 @@ bar_colors = {
   middle_left: theme.fetch(:table_header_text, AppThemes::THEME_DATA[:default][:table_header_text]),
   right: theme.fetch(:foreground, AppThemes::THEME_DATA[:default][:foreground])
 }
+lower_bar_colors = bar_colors.merge(outer_left: foreground)
 top_accent = theme.fetch(:window_title, AppThemes::THEME_DATA[:default][:window_title])
 first_lower_accent = theme.fetch(:window_shortcut_section, AppThemes::THEME_DATA[:default][:window_shortcut_section])
 lower_accent = theme.fetch(:selected_row_background, AppThemes::THEME_DATA[:default][:selected_row_background])
@@ -145,9 +146,9 @@ bar_width = (width * LOGO_SCALE).round
 bar_width -= bar_width % HORIZONTAL_SCALE
 bar_width = [bar_width, logo_width].max
 top_bar = startup_bar(bar_width, top_accent, bar_colors)
-first_lower_bar = startup_bar(bar_width, first_lower_accent, bar_colors)
-thin_lower_bar = startup_bar(bar_width, lower_accent, bar_colors, block: '▁▁')
-solid_lower_bar = startup_bar(bar_width, lower_accent, bar_colors)
+first_lower_bar = startup_bar(bar_width, first_lower_accent, lower_bar_colors)
+thin_lower_bar = startup_bar(bar_width, lower_accent, lower_bar_colors, block: '▁▁')
+solid_lower_bar = startup_bar(bar_width, lower_accent, lower_bar_colors)
 lines = []
 bar_left = (width - bar_width) / 2
 bar_right = width - bar_width - bar_left
