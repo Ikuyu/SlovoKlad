@@ -99,21 +99,6 @@ def pixel_word(word)
   glyphs.first.length.times.map { |row| glyphs.map { |glyph| glyph[row] }.join(' ') }
 end
 
-def colored_pixel_word(word, default_color, final_color)
-  glyphs = word.chars.map do |char|
-    PIXEL_FONT.fetch(char).map do |row|
-      row.chars.map { |pixel| pixel * HORIZONTAL_SCALE }.join.tr('1', '█').tr('0', ' ')
-    end
-  end
-
-  glyphs.first.length.times.map do |row|
-    glyphs.each_with_index.map do |glyph, index|
-      color = index >= glyphs.length - 3 ? final_color : default_color
-      paint(glyph[row], color)
-    end.join(' ')
-  end
-end
-
 def continuous_three_color_bar(width, colors, block: '██')
   total_cells = width / HORIZONTAL_SCALE
   usable_cells = (width - 4) / HORIZONTAL_SCALE
@@ -169,8 +154,6 @@ width = ENV.fetch('COLUMNS', '100').to_i
 width = 100 if width.zero?
 logo = pixel_word(WORD).map { |row| row.tr('1', '█').tr('0', ' ') }
 logo_width = logo.first.length
-logo_blue = theme.fetch(:window_border, AppThemes::THEME_DATA[:default][:window_border])
-colored_logo = colored_pixel_word(WORD, foreground, logo_blue)
 if logo_width > width
   warn "Terminal width must be at least #{logo_width} columns (current: #{width})."
   exit 1
@@ -194,10 +177,7 @@ bar_right = width - bar_width - bar_left
 center_bar = ->(bar) { (' ' * bar_left) + bar + (' ' * bar_right) }
 3.times { lines << center_bar.call(top_bar) }
 lines << ''
-logo_padding = (width - logo_width) / 2
-colored_logo.each do |line|
-  lines << (' ' * logo_padding) + line + (' ' * (width - logo_width - logo_padding))
-end
+logo.each { |line| lines << paint(line.center(width), foreground) }
 lines << ''
 lines << center_bar.call(first_lower_bar)
 lines << center_bar.call(thin_lower_bar)
