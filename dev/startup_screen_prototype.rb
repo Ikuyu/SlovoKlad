@@ -145,7 +145,7 @@ bar_colors = {
   middle_left: theme.fetch(:table_header_text, AppThemes::THEME_DATA[:default][:table_header_text]),
   right: theme.fetch(:foreground, AppThemes::THEME_DATA[:default][:foreground])
 }
-lower_bar_colors = bar_colors.merge(outer_left: foreground)
+lower_bar_colors = bar_colors.merge(outer_left: theme.fetch(:window_border, AppThemes::THEME_DATA[:default][:window_border]))
 top_accent = theme.fetch(:window_title, AppThemes::THEME_DATA[:default][:window_title])
 first_lower_accent = theme.fetch(:window_shortcut_section, AppThemes::THEME_DATA[:default][:window_shortcut_section])
 lower_accent = theme.fetch(:selected_row_background, AppThemes::THEME_DATA[:default][:selected_row_background])
