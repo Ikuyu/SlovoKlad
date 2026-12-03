@@ -145,7 +145,7 @@ module StartupView
     ]
     colors = theme_keys.map { |key| settings.theme_item(key) || fallback[key] }.compact.uniq
     parse_rgb = lambda do |value|
-      match = value.to_s.match(/\\A#?([0-9a-fA-F]{6})\\z/)
+      match = value.to_s.match(/\A#?([0-9a-fA-F]{6})\z/)
       match && match[1].scan(/../).map { |part| part.to_i(16) / 255.0 }
     end
     colors = colors.select { |value| parse_rgb.call(value) }
