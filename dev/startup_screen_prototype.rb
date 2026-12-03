@@ -140,9 +140,9 @@ bar_left = (width - bar_width) / 2\nbar_right = width - bar_width - bar_left\nce
 lines << ''
 logo.each { |line| lines << paint(line.center(width), foreground) }
 lines << ''
-lines << segmented_bar.center(width)
-lines << thin_solid_bar.center(width)
-lines << solid_bar.center(width)
+lines << center_bar.call(segmented_bar)
+lines << center_bar.call(thin_solid_bar)
+lines << center_bar.call(solid_bar)
 
 puts
 lines.each { |line| puts line }
