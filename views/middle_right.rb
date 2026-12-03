@@ -191,8 +191,14 @@ end
 def build_table_block(tui, colors)
   settings = AppConfig.settings
 
+  table_context_menu_open =
+    defined?(@popup) && @popup&.active? &&
+    @popup.active_popup[:type] == :context_menu &&
+    @popup.active_popup[:context_menu_source] == :table
+
   popup_from_menu = defined?(@active_focus) && @active_focus == :popup &&
-                    defined?(@menu_origin_focus) && !@menu_origin_focus.nil?
+                    defined?(@menu_origin_focus) && !@menu_origin_focus.nil? &&
+                    !table_context_menu_open
 
   border_style = if popup_from_menu
                    { fg: settings.theme_item(:foreground), modifiers: [:dim] }
