@@ -1835,6 +1835,11 @@ class RatatuiRubyApp
       if @popup&.active? &&
          (@popup.active_popup[:type] == :context_menu || @popup.active_popup[:form_context_menu])
         handle_mouse_context_menu_hover(x, y)
+      elsif @popup&.active? &&
+            %i[help study_session_help].include?(@popup.active_popup[:type])
+        # Help is a passive overlay: mouse movement must not change panel focus
+        # or interfere with the selection underneath it.
+        false
       elsif @menu_submenu_pinned
         # While a Help/About submenu is pinned, ignore all mouse-move hover
         # processing. The explicit submenu-header click still closes it.
