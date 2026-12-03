@@ -187,6 +187,11 @@ class RatatuiRubyApp
 
   # Sluit of annuleert de popup en herstelt focus, timerstatus en navigatiestatus.
   def handle_popup_escape_input(key, modifiers, origin_focus)
+    active_popup = @popup.respond_to?(:active_popup) ? @popup.active_popup : nil
+    table_context_menu = active_popup.is_a?(Hash) &&
+                         active_popup[:type] == :context_menu &&
+                         active_popup[:context_menu_source] == :table
+
     # Onthoud exact welk paneel op de achtergrond actief was vòòr de wipe
     backup_origin = defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor ? @cockpit_panel_anchor : (origin_focus || :tree)
 
@@ -199,7 +204,16 @@ class RatatuiRubyApp
 
     handle_popup_input(key, modifiers)
 
-    if defined?(@focus_before_help) && @focus_before_help == :study_focus_mode
+    if table_context_menu
+      # The popup handler closes the menu, but this outer Escape pipeline
+      # must also preserve the panel that owned the context menu.
+      @active_focus = :table
+      @last_focus = :table
+      @cockpit_panel_anchor = nil
+      @menu_origin_focus = nil
+      @menu_dropdown_open = false
+      @active_submenu_idx = 0
+    elsif defined?(@focus_before_help) && @focus_before_help == :study_focus_mode
       restore_study_timer_after_help
 
       @active_focus = :study_focus_mode
