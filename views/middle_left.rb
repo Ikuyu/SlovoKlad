@@ -946,7 +946,7 @@ class RatatuiRubyApp
         panel_width - 2,
         is_hovered,
         is_drop_target,
-        menu_from_tree
+        menu_from_tree || tree_context_menu_open
       )
 
       list_items << RatatuiRuby::Widgets::ListItem.new(content: line)
