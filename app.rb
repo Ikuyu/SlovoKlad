@@ -50,6 +50,7 @@ end
 
 class RatatuiRubyApp
   EVENT_WAIT_TIMEOUT = 3600.0
+  ROTATION_INDICATOR_DURATION = 0.5
 
   include LibraryHistoryManager
   include StartupView
@@ -303,6 +304,8 @@ class RatatuiRubyApp
 
     @animation_tick = 0
     @rotation_indicator_countdown = 0
+    @rotation_indicator_expires_at = nil
+    @rotation_indicator_sound_at = nil
 
     @test_starting = false
     @test_start_sound = nil
@@ -515,25 +518,35 @@ class RatatuiRubyApp
   # It keeps the rotation indicator counting down smoothly.
 
   def handle_rotation_indicator_tick
-    return unless defined?(@rotation_indicator_countdown) && @rotation_indicator_countdown.to_i > 0
+    return unless @rotation_indicator_expires_at
 
-    @animation_tick ||= 0
-    @animation_tick += 1
-    @rotation_indicator_countdown -= 1
+    now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    @animation_tick = (now * 16).to_i
 
-    return unless @rotation_indicator_countdown == 4
-    return if @rotation_indicator_sound_played
+    if @rotation_indicator_sound_at && now >= @rotation_indicator_sound_at
+      SoundManager.play(:switch) if @rotation_indicator_play_sound
+      @rotation_indicator_sound_at = nil
+    end
 
-    SoundManager.play(:switch) if @rotation_indicator_play_sound
-
-    @rotation_indicator_sound_played = true
+    if now >= @rotation_indicator_expires_at
+      @rotation_indicator_countdown = 0
+      @rotation_indicator_expires_at = nil
+      @rotation_indicator_sound_at = nil
+    else
+      @rotation_indicator_countdown = 1
+    end
   end
 
-  # UNIVERSAL TRIGGER:
-  def trigger_rotation_indicator
+  # Central timing for every keyboard and mouse panel switch.
+  def trigger_rotation_indicator(play_sound: false)
     return unless AppConfig.settings.rotation_indicator_enabled
 
-    @rotation_indicator_countdown = 8
+    now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    @rotation_indicator_expires_at = now + ROTATION_INDICATOR_DURATION
+    @rotation_indicator_sound_at = now + (ROTATION_INDICATOR_DURATION / 2.0)
+    @rotation_indicator_play_sound = play_sound
+    @rotation_indicator_countdown = 1
+    @animation_tick = (now * 16).to_i
   end
 
   # CONDITIONAL MENU BAR ROTATION INDICATOR:
