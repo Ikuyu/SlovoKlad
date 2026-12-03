@@ -53,8 +53,10 @@ end
 bar_width = (width * LOGO_SCALE).round
 bar_width -= bar_width % HORIZONTAL_SCALE
 bar_width = [bar_width, logo_width].max
+top_bar = bar_line(bar_width, [0.23, 0.54, 0.23])
 lines = []
-lines << bar_line(bar_width, [0.23, 0.54, 0.23]).center(width)
+lines << top_bar.center(width)
+lines << top_bar.center(width)
 lines << ''
 logo.each { |line| lines << line.center(width) }
 lines << ''
