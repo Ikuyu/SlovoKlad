@@ -37,9 +37,25 @@ class RatatuiRubyApp
       is_tree_visually_active
     )
 
+    tree_context_target =
+      is_selected &&
+      defined?(@popup) && @popup&.active? &&
+      @popup.active_popup[:type] == :context_menu &&
+      @popup.active_popup[:context_menu_source] != :table
+
+    # Keep the context-menu target identifiable with a subdued cursor.
+    if tree_context_target
+      settings = AppConfig.settings
+      base_style = {
+        fg: settings.theme_item(:selected_row_foreground),
+        bg: settings.theme_item(:selected_row_background),
+        modifiers: [:dim]
+      }
+    end
+
     # Keep the selected Tree-symbol colors while masking only the row
     # background that would otherwise make the hidden cursor visible.
-    if is_selected && hide_selection_background
+    if is_selected && hide_selection_background && !tree_context_target
       base_style = base_style.dup
       base_style[:bg] = AppConfig.settings.theme_item(:background)
     end
@@ -949,7 +965,8 @@ class RatatuiRubyApp
         index == current_cursor_row &&
         (!hide_tree_cursor || menu_from_tree || menu_from_table)
 
-      is_hovered = @mouse_hover_active &&
+      is_hovered = !tree_context_menu_open && !table_context_menu_open &&
+                   @mouse_hover_active &&
                    index == hover_index &&
                    @mouse_x >= region.x + 1 &&
                    @mouse_x < region.x + region.width - 1 &&
