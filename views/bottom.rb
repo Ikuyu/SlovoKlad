@@ -1187,7 +1187,7 @@ def normal_segmented_line(context)
                         end
 
   middle = [
-    span("⌨:#{os_keyboard_layout}   →:#{selected_row_number}   #{indicator}   #{marked_text(context)}   M:#{strat_code}",
+    span("⌨:#{os_keyboard_layout}   →:#{selected_row_number}   #{indicator}   #{marked_text(context, indicator_focus)}   M:#{strat_code}",
          context[:default_style])
   ]
 
@@ -1250,8 +1250,8 @@ def current_match_info(context)
   end
 end
 
-def marked_text(context)
-  count = @active_focus == :tree ? (@selected_tree_paths || []).length : (@selected_table_rows || []).length
+def marked_text(context, focus = @active_focus)
+  count = focus == :tree ? (@selected_tree_paths || []).length : (@selected_table_rows || []).length
   count > 0 ? "▍:#{count}" : '▍:-'
 end
 
