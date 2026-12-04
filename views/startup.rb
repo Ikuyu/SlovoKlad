@@ -143,9 +143,9 @@ module StartupView
     keys = %i[
       foreground search_results_background selected_row_background
       window_shortcut_section window_title window_border table_header_text
+      studysessions_answer selection_background
     ]
     source_colors = keys.to_h { |key| [key, settings.theme_item(key) || fallback[key]] }
-    cache_key = [source_colors, bg_color]
     return @startup_contrast_palette_cache[:mapping] if
       @startup_contrast_palette_cache && @startup_contrast_palette_cache[:key] == cache_key
 
@@ -165,6 +165,7 @@ module StartupView
       match && match[1].scan(/../).map { |part| part.to_i(16) / 255.0 }
     end
     candidates = candidates.select { |value| parse_rgb.call(value) }
+    cache_key = [source_colors, candidates, bg_color]
     # Keep a safe fallback for themes that expose only terminal color names.
     candidates = source_colors.values.compact.uniq.select { |value| parse_rgb.call(value) } if candidates.empty?
     if candidates.empty?
@@ -196,12 +197,14 @@ module StartupView
       %i[window_title foreground],
       %i[window_border table_header_text],
       %i[table_header_text window_title],
-      %i[window_title foreground],
+      %i[window_title studysessions_answer],
+      %i[studysessions_answer foreground],
+      %i[selection_background window_border],
       %i[table_header_text window_shortcut_section],
       %i[window_shortcut_section foreground],
       %i[foreground window_border],
       %i[table_header_text selected_row_background],
-      %i[selected_row_background foreground]
+      %i[selected_row_background selection_background]
     ]
     background = bg_color || fallback[:background]
     background = candidates.first unless parse_rgb.call(background)
@@ -209,9 +212,25 @@ module StartupView
     # Start with the theme's original role assignments where possible.
     # Then improve one role at a time. This avoids factorial permutation
     # searches while keeping a single shared mapping per theme-item key.
+    # Seed with distinct palette entries first, so every available theme color
+    # can appear when there are at least as many colors as startup roles.
     mapping = keys.each_with_index.to_h do |key, index|
       original = source_colors[key]
-      [key, candidates.include?(original) ? original : candidates[index % candidates.length]]
+      chosen = if original && candidates.include?(original) && !keys.take(index).any? { |used| mapping_value = source_colors[used]; mapping_value == original }
+                 original
+               else
+                 candidates[index % candidates.length]
+               end
+      [key, chosen]
+    end
+    # Resolve any collisions in the seed with unused palette entries.
+    used = []
+    keys.each do |key|
+      if used.include?(mapping[key])
+        replacement = candidates.find { |candidate| !used.include?(candidate) }
+        mapping[key] = replacement if replacement
+      end
+      used << mapping[key]
     end
 
     score_mapping = lambda do |candidate_mapping|
@@ -222,7 +241,8 @@ module StartupView
         contrast_score.call(candidate_mapping[key], background)
       end
       scores = pair_scores + background_scores
-      [(scores.min || 0.0), scores.sum]
+      unique_count = candidate_mapping.values.uniq.length
+      [unique_count, (scores.min || 0.0), scores.sum]
     end
 
     best_score = score_mapping.call(mapping)
@@ -288,7 +308,13 @@ module StartupView
       middle_left: color.call(:table_header_text),
       right: foreground
     }
-    lower_colors = top_colors.dup
+    lower_colors = {
+      outer_left: color.call(:selection_background),
+      middle_left: color.call(:table_header_text),
+      middle_right: color.call(:studysessions_answer),
+      right: foreground
+    }
+    top_colors[:middle_right] = color.call(:studysessions_answer)
     top_accent = green
     lower_accent = purple
 
@@ -306,13 +332,13 @@ module StartupView
         [' ' * gap, bg_color],
         ["██" * middle_left, colors[:middle_left]],
         ["██" * middle_accent, accent_color],
-        ["██" * middle_right, colors[:right]],
+        ["██" * middle_right, colors[:middle_right] || colors[:right]],
         [' ' * gap, bg_color],
         ["██" * outer_width, colors[:right]]
       ]
     end
 
-    lower_three_colors = [color.call(:table_header_text), red, foreground]
+    lower_three_colors = [color.call(:table_header_text), red, color.call(:selection_background)]
     total_cells = bar_width / 2
     usable_cells = (bar_width - 4) / 2
     outer_width = (usable_cells * 0.23).round
