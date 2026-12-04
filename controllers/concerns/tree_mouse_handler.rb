@@ -1,6 +1,8 @@
 module TreeMouseHandler
   def handle_mouse_tree_click(x, y, modifiers = [])
     focus_before_switch = @active_focus
+    close_tree_context_menu_for_panel_click
+
     mods = Array(modifiers).map { |modifier| modifier.to_s.downcase }
     has_ctrl = mods.include?('ctrl') || mods.include?('control')
     has_shift = mods.include?('shift')
