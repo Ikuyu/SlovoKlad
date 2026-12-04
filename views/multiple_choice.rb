@@ -110,8 +110,11 @@ class RatatuiRubyApp
   def render_multiple_choice_frame(tui, frame, region, bg_color, is_popup_active)
     # Teken de tab-balken bovenin (altijd op de voorkant-stand)
     header_text_color = AppConfig.settings.theme_item(:table_header_text)
-    style_active = multiple_choice_header_style(header_text_color, bg_color, dim: is_popup_active)
-    style_dimmed = multiple_choice_header_style(header_text_color, bg_color, dim: true)
+    wrong_pair = multiple_choice_wrong_pair?
+    style_active = multiple_choice_header_style(header_text_color, bg_color, dim: is_popup_active,
+                                                 crossed_out: wrong_pair)
+    style_dimmed = multiple_choice_header_style(header_text_color, bg_color, dim: true,
+                                                 crossed_out: wrong_pair)
 
     front_active = false
     back_active  = false
@@ -221,9 +224,12 @@ class RatatuiRubyApp
     )
   end
 
-  def multiple_choice_header_style(fg_color, bg_color, dim: false)
+  def multiple_choice_header_style(fg_color, bg_color, dim: false, crossed_out: false)
     style = { fg: fg_color, bg: bg_color }
-    style[:modifiers] = [:dim] if dim
+    modifiers = []
+    modifiers << :dim if dim
+    modifiers << :crossed_out if crossed_out
+    style[:modifiers] = modifiers unless modifiers.empty?
     style
   end
 
@@ -243,8 +249,10 @@ class RatatuiRubyApp
   def render_multiple_choice_question(tui, frame, region, bg_color, is_popup_active,
                                       current_direction, term_value, mean_value,
                                       fixed_x, fixed_w, start_y)
+    wrong_pair = multiple_choice_wrong_pair?
     style_base_left = multiple_choice_question_style(
-      :studysessions_question, bg_color, is_popup_active, bold: true
+      :studysessions_question, bg_color, is_popup_active, bold: true,
+      crossed_out: wrong_pair
     )
 
     header_text = @test_show_meaning ? AppConfig.settings.language_string(:study_answer) : AppConfig.settings.language_string(:study_question)
@@ -308,10 +316,6 @@ class RatatuiRubyApp
     end
 
     display_width = Unicode::DisplayWidth.of(display_text)
-    chosen_text = @test_mc_options[@test_selected_option_idx] if @test_selected_option_idx
-    wrong_pair = @test_mc_answered == true &&
-                 chosen_text.to_s != @test_mc_correct_answer.to_s
-
     formatted_mc_content_style = multiple_choice_question_style(
       :studysessions_answer, bg_color, is_popup_active, crossed_out: wrong_pair
     )
@@ -353,6 +357,13 @@ class RatatuiRubyApp
       tui.paragraph(text: "\u2069", style: formatted_mc_content_style),
       RatatuiRuby::Layout::Rect.new(current_qx, start_y + 2, 0, 1)
     )
+  end
+
+  def multiple_choice_wrong_pair?
+    return false unless @test_mc_answered == true
+
+    chosen_text = @test_mc_options[@test_selected_option_idx] if @test_selected_option_idx
+    chosen_text.to_s != @test_mc_correct_answer.to_s
   end
 
   def multiple_choice_active_question_text(current_direction, term_value, mean_value)
