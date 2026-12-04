@@ -1132,12 +1132,23 @@ def normal_segmented_line(context)
   popup_is_help_view = defined?(@popup) && @popup && @popup.active? &&
                        @popup.active_popup && @popup.active_popup[:type] == :help
 
+  # While a Tree/Table context menu is open, keep showing the pagination
+  # for the panel that owns the menu instead of treating :popup as the focus.
+  context_menu_source =
+    if defined?(@popup) && @popup&.active? &&
+       @popup.active_popup.is_a?(Hash) &&
+       @popup.active_popup[:type] == :context_menu &&
+       %i[tree table].include?(@popup.active_popup[:context_menu_source])
+      @popup.active_popup[:context_menu_source]
+    end
+  indicator_focus = context_menu_source || @active_focus
+
   indicator = if popup_is_help_view
                 # HELPSCHERM ACTIVE STAND:
                 curr_p = defined?(@popup_current_page) && @popup_current_page ? @popup_current_page : 1
                 tot_p  = defined?(@popup_total_pages) && @popup_total_pages ? @popup_total_pages : 1
                 "‹#{curr_p}/#{tot_p}›"
-              elsif @active_focus == :table && context[:deck_selected] && context[:selected_deck_cards] > 0
+              elsif indicator_focus == :table && context[:deck_selected] && context[:selected_deck_cards] > 0
                 table_ctx = table_pagination_context(context)
 
                 if table_ctx
@@ -1145,7 +1156,7 @@ def normal_segmented_line(context)
                 else
                   '‹1/1›'
                 end
-              elsif @active_focus == :tree && respond_to?(:tree_pagination_context, true)
+              elsif indicator_focus == :tree && respond_to?(:tree_pagination_context, true)
                 # 🌲 TREE PAGINERING POORT: Haal de actuele data live op uit jouw methode!
                 tree_ctx = tree_pagination_context
                 if tree_ctx && tree_ctx[:total_pages] > 0
@@ -1165,10 +1176,10 @@ def normal_segmented_line(context)
   }
   active_strat = AppConfig.settings.study_strategy || :fronts_random
   strat_code = strategy_labels[active_strat] || AppConfig.settings.language_string(:study_modus_front)
-  selected_row_number = if @active_focus == :tree
+  selected_row_number = if indicator_focus == :tree
                           tree_context = tree_pagination_context
                           tree_context ? tree_context[:selected_row] + 1 : '-'
-                        elsif @active_focus == :table && context[:deck_selected] && @table_state&.respond_to?(:selected)
+                        elsif indicator_focus == :table && context[:deck_selected] && @table_state&.respond_to?(:selected)
                           selected = @table_state.selected
                           selected.nil? ? '-' : selected.to_i + 1
                         else
