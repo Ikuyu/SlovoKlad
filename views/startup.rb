@@ -441,8 +441,8 @@ module StartupView
     rows << thin_segments
     rows << continuous_segments
 
-    # Center the logo, five-row gap, and dismiss prompt as one composition.
-    prompt_gap = 3
+    # Center the logo, two-row gap, and dismiss prompt as one composition.
+    prompt_gap = 2
     composition_height = rows.length + prompt_gap + 1
     return false if height < composition_height
 
@@ -470,7 +470,7 @@ module StartupView
     prompt = '— Press any key to continue —'
     prompt_x = region.x + ((width - prompt.length) / 2)
     prompt_style = { fg: color.call(:window_shortcut_section), bg: bg_color, modifiers: [:dim] }
-    # Leave three empty rows between the logo and the dismiss prompt.
+    # Leave two empty rows between the logo and the dismiss prompt.
     prompt_y = start_y + rows.length + prompt_gap
     if prompt_y < region.y + height
       frame.render_widget(
@@ -497,7 +497,7 @@ module StartupView
     reg_width = region.width.to_i
     reg_height = region.height.to_i
 
-    if @startup_screen_custom_logo != false
+    if AppConfig.settings.startup_screen_use_custom_logo != false
       return if render_custom_startup_logo(tui, frame, region, bg_color)
 
       fallback_lines = [
@@ -602,7 +602,7 @@ module StartupView
       return
     end
 
-    start_y = region.y + ((reg_height - (effective_visual_height + 4)) / 2).floor
+    start_y = region.y + ((reg_height - (effective_visual_height + 3)) / 2).floor
     prompt_style = { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color,
                      modifiers: %i[dim] }
 
@@ -626,14 +626,14 @@ module StartupView
     #  RatatuiRuby::Layout::Rect.new(font_msg_x, start_y + effective_visual_height + 1, font_msg_w, 1)
     # )
 
-    # Leave three empty rows between the font banner and the dismiss prompt.
+    # Leave two empty rows between the font banner and the dismiss prompt.
     prompt_msg = '— Press any key to continue —'
     prompt_w = prompt_msg.length
     prompt_x = region.x + ((reg_width - prompt_w) / 2).floor
 
     frame.render_widget(
       tui.paragraph(text: prompt_msg, style: prompt_style),
-      RatatuiRuby::Layout::Rect.new(prompt_x, start_y + effective_visual_height + 4, prompt_w, 1)
+      RatatuiRuby::Layout::Rect.new(prompt_x, start_y + effective_visual_height + 3, prompt_w, 1)
     )
   end
 end
