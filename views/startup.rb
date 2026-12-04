@@ -442,7 +442,7 @@ module StartupView
     rows << continuous_segments
 
     # Center the logo, five-row gap, and dismiss prompt as one composition.
-    prompt_gap = 5
+    prompt_gap = 3
     composition_height = rows.length + prompt_gap + 1
     return false if height < composition_height
 
@@ -470,7 +470,7 @@ module StartupView
     prompt = '— Press any key to continue —'
     prompt_x = region.x + ((width - prompt.length) / 2)
     prompt_style = { fg: color.call(:window_shortcut_section), bg: bg_color, modifiers: [:dim] }
-    # Leave five empty rows between the logo and the dismiss prompt.
+    # Leave three empty rows between the logo and the dismiss prompt.
     prompt_y = start_y + rows.length + prompt_gap
     if prompt_y < region.y + height
       frame.render_widget(
