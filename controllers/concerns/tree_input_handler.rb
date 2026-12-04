@@ -8,8 +8,17 @@ module TreeInputHandler
       @current_subject_idx = 0
       @current_source_idx  = 0
       @current_deck_idx    = 0
+      @selected_tree_type = nil
       return
     end
+
+    # Keep the click guard in Table in sync with the same persistent path
+    # used to resolve the active subject/source/deck indices.
+    @selected_tree_type = case @tree.selected_path.length
+                          when 1 then :subject
+                          when 2 then :source
+                          when 3 then :deck
+                          end
 
     # Extract only the levels that are actually available.
     sub_id_str  = @tree.selected_path[0]
