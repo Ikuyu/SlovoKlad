@@ -7,6 +7,12 @@ class TerminalThemeResolver
     @colors = {}
   end
 
+  def ansi_palette
+    @colors.each_with_object({}) do |(key, value), palette|
+      palette[key.delete_prefix('ansi.').to_i] = value if key.match?(/\\Aansi\\.\\d+\\z/) && value
+    end
+  end
+
   def load_colors
     return @colors unless File.exist?('/dev/tty')
 
