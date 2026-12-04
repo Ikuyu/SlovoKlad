@@ -3,7 +3,7 @@ module TableMouseHandler
     focus_before_switch = @active_focus
     return false if @active_focus == :study_focus_mode
 
-    close_tree_context_menu_for_panel_click
+    close_tree_context_menu_for_panel_click(:table)
 
     return false if %i[subject source].include?(@selected_tree_type)
 
