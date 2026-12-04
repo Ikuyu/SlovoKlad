@@ -60,7 +60,13 @@ def draw_bottom_region(tui, frame, region)
     @popup.active_popup[:type] == :context_menu &&
     @popup.active_popup[:context_menu_source] == :study_session
 
-  popup_is_displayed = !study_session_context_menu &&
+  panel_context_menu =
+    defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? &&
+    @popup.active_popup.is_a?(Hash) &&
+    @popup.active_popup[:type] == :context_menu &&
+    %i[tree table].include?(@popup.active_popup[:context_menu_source])
+
+  popup_is_displayed = !study_session_context_menu && !panel_context_menu &&
                        ((defined?(@active_focus) && @active_focus.to_s == 'popup') ||
                         (defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?))
 
