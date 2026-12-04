@@ -169,6 +169,41 @@ module StartupView
       [key, value]
     end
 
+    # Use the supplied iTerm2 palettes as coherent role references for the
+    # terminal theme. Keep the live terminal foreground/background, but use
+    # the matching dark/light palette for the six decorative startup roles.
+    if theme_name == :terminal
+      terminal_background = parse_rgb.call(bg_color || fallback[:background])
+      background_brightness = if terminal_background
+                                terminal_background[0] * 0.2126 +
+                                  terminal_background[1] * 0.7152 +
+                                  terminal_background[2] * 0.0722
+                              else
+                                0.0
+                              end
+
+      iterm_palette = if background_brightness >= 0.5
+                        {
+                          window_border: '#5555ff',
+                          window_title: '#bb0000',
+                          window_shortcut_section: '#000000',
+                          table_header_text: '#bb00bb',
+                          selected_row_background: '#00bbbb',
+                          search_results_background: '#0000bb'
+                        }
+                      else
+                        {
+                          window_border: '#5555ff',
+                          window_title: '#F0776D',
+                          window_shortcut_section: '#ffff55',
+                          table_header_text: '#ff55ff',
+                          selected_row_background: '#00bbbb',
+                          search_results_background: '#55ff55'
+                        }
+                      end
+      iterm_palette.each { |key, value| source_colors[key] = value }
+    end
+
     all_theme_colors = theme_table.reject { |key, _value| key.to_sym == :background }.values
     if settings.respond_to?(:theme_items) && settings.theme_items
       all_theme_colors.concat(
