@@ -138,35 +138,69 @@ module StartupView
   # logo/bar colors, while also keeping every chosen color distinct from the background.
   # This uses only colors supplied by the active theme, including user-defined themes.
   def startup_contrast_palette(settings, fallback, bg_color)
-    # Keep the original theme-item relationships intact: each source key gets
-    # one replacement color, and every UI element using that key shares it.
+    # Preserve the seven original theme-item relationships: each key has one
+    # shared replacement color wherever that key is used in the startup screen.
     keys = %i[
       foreground search_results_background selected_row_background
       window_shortcut_section window_title window_border table_header_text
     ]
-    source_colors = keys.to_h { |key| [key, settings.theme_item(key) || fallback[key]] }
 
-    # Use the complete active theme palette as candidates, not only the original
-    # startup roles. This keeps distinctive theme colors (e.g. yellow, purple
-    # and blue) available for the logo and bars. The background itself is
-    # excluded because these candidates are assigned to foreground roles.
-    theme_name = (settings.theme || :default).to_s.gsub(/\A:/, '').to_sym
+    theme_name = (settings.theme || :default).to_s.gsub(/\\A:/, '').to_sym
     theme_table = AppThemes::THEME_DATA[theme_name] || {}
-    all_theme_colors = theme_table.reject { |key, _value| key.to_sym == :background }.values
-    if settings.respond_to?(:theme_items) && settings.theme_items
-      all_theme_colors.concat(settings.theme_items.reject { |key, _value| key.to_sym == :background }.values)
-    end
-    candidates = all_theme_colors.compact.uniq
+    terminal_palette = if settings.respond_to?(:theme_items)
+                         settings.theme_items.each_with_object({}) do |(key, value), palette|
+                           match = key.to_s.match(/\\Astartup_palette_ansi_(\\d+)\\z/)
+                           palette[match[1].to_i] = value if match
+                         end
+                       else
+                         {}
+                       end
+
     parse_rgb = lambda do |value|
-      match = value.to_s.match(/\A#?([0-9a-fA-F]{6})\z/)
+      match = value.to_s.match(/\\A#?([0-9a-fA-F]{6})\\z/)
       match && match[1].scan(/../).map { |part| part.to_i(16) / 255.0 }
     end
-    candidates = candidates.select { |value| parse_rgb.call(value) }
-    # Keep a safe fallback for themes that expose only terminal color names.
+
+    # Terminal theme roles may be ANSI indices. Resolve those to the actual
+    # colors queried from the running terminal before scoring them.
+    source_colors = keys.to_h do |key|
+      value = settings.theme_item(key) || fallback[key]
+      value = terminal_palette[value] if value.is_a?(Integer) && terminal_palette.key?(value)
+      [key, value]
+    end
+
+    all_theme_colors = theme_table.reject { |key, _value| key.to_sym == :background }.values
+    if settings.respond_to?(:theme_items) && settings.theme_items
+      all_theme_colors.concat(
+        settings.theme_items.reject { |key, _value| key.to_sym == :background }.values
+      )
+    end
+    all_theme_colors.concat(terminal_palette.values)
+
+    # In Terminal mode, use the bundled theme files as a reference palette
+    # when the terminal reports only part of its ANSI palette.
+    if theme_name == :terminal
+      Dir[File.expand_path('../themes/*.theme.rb', __dir__)].each do |path|
+        begin
+          all_theme_colors.concat(File.read(path).scan(/#[0-9a-fA-F]{6}/))
+        rescue SystemCallError
+          next
+        end
+      end
+    end
+
+    candidates = all_theme_colors.compact.uniq.select { |value| parse_rgb.call(value) }
+    candidates.concat(source_colors.values.compact.select { |value| parse_rgb.call(value) })
+    candidates.uniq!
     candidates = source_colors.values.compact.uniq.select { |value| parse_rgb.call(value) } if candidates.empty?
-    cache_key = [source_colors, candidates, bg_color]
+
+    background = bg_color || fallback[:background]
+    background = candidates.first unless parse_rgb.call(background)
+
+    cache_key = [theme_name, source_colors, candidates, background]
     return @startup_contrast_palette_cache[:mapping] if
       @startup_contrast_palette_cache && @startup_contrast_palette_cache[:key] == cache_key
+
     if candidates.empty?
       @startup_contrast_palette_cache = { key: cache_key, mapping: source_colors }
       return source_colors
@@ -178,17 +212,21 @@ module StartupView
       end
       channels.zip([0.2126, 0.7152, 0.0722]).sum { |channel, weight| channel * weight }
     end
+
+    contrast_ratio = lambda do |left, right|
+      light_left = luminance.call(left)
+      light_right = luminance.call(right)
+      ([light_left, light_right].max + 0.05) / ([light_left, light_right].min + 0.05)
+    end
+
     contrast_score = lambda do |left, right|
       a = parse_rgb.call(left)
       b = parse_rgb.call(right)
-      color_distance = Math.sqrt(a.zip(b).sum { |x, y| (x - y)**2 }) / Math.sqrt(3.0)
-      light_a = luminance.call(left)
-      light_b = luminance.call(right)
-      ratio = ([light_a, light_b].max + 0.05) / ([light_a, light_b].min + 0.05)
-      0.55 * color_distance + 0.45 * [[(ratio - 1.0) / 6.0, 0.0].max, 1.0].min
+      distance = Math.sqrt(a.zip(b).sum { |x, y| (x - y)**2 }) / Math.sqrt(3.0)
+      ratio = contrast_ratio.call(left, right)
+      0.55 * distance + 0.45 * [[(ratio - 1.0) / 6.0, 0.0].max, 1.0].min
     end
 
-    # These are the actual neighboring color roles in the logo and bars.
     adjacent_pairs = [
       %i[search_results_background window_shortcut_section],
       %i[window_shortcut_section selected_row_background],
@@ -196,27 +234,31 @@ module StartupView
       %i[window_title foreground],
       %i[window_border table_header_text],
       %i[table_header_text window_title],
-      %i[window_title foreground],
       %i[table_header_text window_shortcut_section],
       %i[window_shortcut_section foreground],
       %i[foreground window_border],
       %i[table_header_text selected_row_background],
       %i[selected_row_background foreground]
     ]
-    background = bg_color || fallback[:background]
-    background = candidates.first unless parse_rgb.call(background)
 
-    # Start with the theme's original role assignments where possible.
-    # Then improve one role at a time. This avoids factorial permutation
-    # searches while keeping a single shared mapping per theme-item key.
-    # Seed with distinct palette entries first, so every available theme color
-    # can appear when there are at least as many colors as startup roles.
+    # Never choose a foreground color that is too close to the screen
+    # background. 3:1 is the minimum for the large, bold logo and bars.
+    readable_candidates = candidates.select do |candidate|
+      contrast_ratio.call(candidate, background) >= 3.0
+    end
+    if readable_candidates.empty?
+      best_background_ratio = candidates.map { |candidate| contrast_ratio.call(candidate, background) }.max
+      readable_candidates = candidates.select do |candidate|
+        contrast_ratio.call(candidate, background) == best_background_ratio
+      end
+    end
+
     mapping = {}
     keys.each_with_index do |key, index|
       original = source_colors[key]
-      chosen = original if original && candidates.include?(original) && !mapping.value?(original)
-      chosen ||= candidates.find { |candidate| !mapping.value?(candidate) }
-      chosen ||= candidates[index % candidates.length]
+      chosen = original if original && readable_candidates.include?(original) && !mapping.value?(original)
+      chosen ||= readable_candidates.find { |candidate| !mapping.value?(candidate) }
+      chosen ||= readable_candidates[index % readable_candidates.length]
       mapping[key] = chosen
     end
 
@@ -224,23 +266,21 @@ module StartupView
       pair_scores = adjacent_pairs.map do |left, right|
         contrast_score.call(candidate_mapping[left], candidate_mapping[right])
       end
-      background_scores = keys.map do |key|
-        contrast_score.call(candidate_mapping[key], background)
+      background_ratios = keys.map do |key|
+        contrast_ratio.call(candidate_mapping[key], background)
       end
-      scores = pair_scores + background_scores
-      unique_count = candidate_mapping.values.uniq.length
-      [unique_count, (scores.min || 0.0), scores.sum]
+      [candidate_mapping.values.uniq.length, (pair_scores.min || 0.0),
+       (background_ratios.min || 0.0), pair_scores.sum]
     end
 
     best_score = score_mapping.call(mapping)
     loop do
       improved = false
       keys.each do |key|
-        current_color = mapping[key]
         local_mapping = mapping
         local_score = best_score
-        candidates.each do |candidate|
-          next if candidate == current_color
+        readable_candidates.each do |candidate|
+          next if candidate == mapping[key]
 
           trial = mapping.merge(key => candidate)
           trial_score = score_mapping.call(trial)
@@ -258,9 +298,8 @@ module StartupView
       break unless improved
     end
 
-    best_mapping = mapping
-    @startup_contrast_palette_cache = { key: cache_key, mapping: best_mapping }
-    best_mapping
+    @startup_contrast_palette_cache = { key: cache_key, mapping: mapping }
+    mapping
   end
 
   def render_custom_startup_logo(tui, frame, region, bg_color)
