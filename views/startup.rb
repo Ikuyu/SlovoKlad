@@ -214,23 +214,13 @@ module StartupView
     # searches while keeping a single shared mapping per theme-item key.
     # Seed with distinct palette entries first, so every available theme color
     # can appear when there are at least as many colors as startup roles.
-    mapping = keys.each_with_index.to_h do |key, index|
+    mapping = {}
+    keys.each_with_index do |key, index|
       original = source_colors[key]
-      chosen = if original && candidates.include?(original) && !keys.take(index).any? { |used| mapping_value = source_colors[used]; mapping_value == original }
-                 original
-               else
-                 candidates[index % candidates.length]
-               end
-      [key, chosen]
-    end
-    # Resolve any collisions in the seed with unused palette entries.
-    used = []
-    keys.each do |key|
-      if used.include?(mapping[key])
-        replacement = candidates.find { |candidate| !used.include?(candidate) }
-        mapping[key] = replacement if replacement
-      end
-      used << mapping[key]
+      chosen = original if original && candidates.include?(original) && !mapping.value?(original)
+      chosen ||= candidates.find { |candidate| !mapping.value?(candidate) }
+      chosen ||= candidates[index % candidates.length]
+      mapping[key] = chosen
     end
 
     score_mapping = lambda do |candidate_mapping|
