@@ -368,7 +368,7 @@ module StartupView
       end
     end
     logo_width = glyphs.sum { |glyph| glyph.first.length } + glyphs.length - 1
-    return false if width < logo_width || height < 12
+    return false if width < logo_width
 
     logo_colors = [yellow, yellow, yellow, purple, red, green, foreground, foreground, foreground]
     bar_width = (width * 0.72).round
@@ -441,7 +441,12 @@ module StartupView
     rows << thin_segments
     rows << continuous_segments
 
-    start_y = region.y + ((height - rows.length) / 2)
+    # Center the logo, three-row gap, and dismiss prompt as one composition.
+    prompt_gap = 3
+    composition_height = rows.length + prompt_gap + 1
+    return false if height < composition_height
+
+    start_y = region.y + ((height - composition_height) / 2)
     rows.each_with_index do |segments, index|
       next unless segments
 
@@ -465,7 +470,8 @@ module StartupView
     prompt = '— Press any key to continue —'
     prompt_x = region.x + ((width - prompt.length) / 2)
     prompt_style = { fg: color.call(:window_shortcut_section), bg: bg_color, modifiers: [:dim] }
-    prompt_y = start_y + rows.length + 1
+    # Leave three empty rows between the logo and the dismiss prompt.
+    prompt_y = start_y + rows.length + prompt_gap
     if prompt_y < region.y + height
       frame.render_widget(
         tui.paragraph(text: prompt, style: prompt_style),
@@ -491,7 +497,7 @@ module StartupView
     reg_width = region.width.to_i
     reg_height = region.height.to_i
 
-    if @startup_screen_custom_logo != false
+    if AppConfig.settings.startup_screen_use_custom_logo != false
       return if render_custom_startup_logo(tui, frame, region, bg_color)
 
       fallback_lines = [
@@ -596,16 +602,43 @@ module StartupView
       return
     end
 
-    start_y = region.y + ((reg_height - (effective_visual_height + 4)) / 2).floor
+    start_y = region.y + ((reg_height - (effective_visual_height + 3)) / 2).floor
     prompt_style = { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color,
                      modifiers: %i[dim] }
 
-    final_ascii_lines.each_with_index do |line_content, line_idx|
-      next if line_idx >= effective_visual_height
+    # Match each font glyph to the same color role used by the custom logo:
+    # S/L/O use yellow, V purple, O red, K green, and the remaining letters foreground.
+    contrast_palette = startup_contrast_palette(
+      AppConfig.settings, AppThemes::THEME_DATA[:default], bg_color
+    )
+    font_colors = [
+      contrast_palette[:search_results_background],
+      contrast_palette[:search_results_background],
+      contrast_palette[:search_results_background],
+      contrast_palette[:window_shortcut_section],
+      contrast_palette[:selected_row_background],
+      contrast_palette[:window_title],
+      contrast_palette[:foreground],
+      contrast_palette[:foreground],
+      contrast_palette[:foreground]
+    ]
+    glyph_widths = app_title.each_char.map do |char|
+      font_data[:matrix].key?(char) ? font_data[:matrix][char].map(&:length).max : 4
+    end
+
+    effective_visual_height.times do |line_idx|
+      next_segments = []
+      app_title.each_char.with_index do |char, char_idx|
+        glyph_rows = font_data[:matrix][char]
+        glyph_line = glyph_rows ? glyph_rows[line_idx].to_s : ''
+        glyph_line = glyph_line.ljust(glyph_widths[char_idx])
+        next_segments << [glyph_line, font_colors[[char_idx, font_colors.length - 1].min]]
+        next_segments << [' ', bg_color] if char_idx < app_title.length - 1
+      end
 
       centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
       frame.render_widget(
-        tui.paragraph(text: line_content, style: text_style),
+        tui.paragraph(text: startup_line_from_segments(next_segments, bg_color)),
         RatatuiRuby::Layout::Rect.new(centered_x, start_y + line_idx, total_ascii_width, 1)
       )
     end
@@ -620,14 +653,14 @@ module StartupView
     #  RatatuiRuby::Layout::Rect.new(font_msg_x, start_y + effective_visual_height + 1, font_msg_w, 1)
     # )
 
-    # Keep the dismiss prompt exactly 3 rows below the effective height.
+    # Leave two empty rows between the font banner and the dismiss prompt.
     prompt_msg = '— Press any key to continue —'
     prompt_w = prompt_msg.length
     prompt_x = region.x + ((reg_width - prompt_w) / 2).floor
 
     frame.render_widget(
       tui.paragraph(text: prompt_msg, style: prompt_style),
-      RatatuiRuby::Layout::Rect.new(prompt_x, start_y + effective_visual_height + 6, prompt_w, 1)
+      RatatuiRuby::Layout::Rect.new(prompt_x, start_y + effective_visual_height + 3, prompt_w, 1)
     )
   end
 end

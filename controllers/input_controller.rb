@@ -745,19 +745,22 @@ def handle_startup_screen_input(key)
     SoundManager.stop(:chime)
     # Vooruit door de lettertypen
     cycle_startup_screen_font(1)
-    @startup_screen_custom_logo = false
+    settings.startup_screen_use_custom_logo = false
+    settings.save
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
 
   when 'F'
     SoundManager.stop(:chime)
     # Achteruit door de lettertypen (Shift+f)
     cycle_startup_screen_font(-1)
-    @startup_screen_custom_logo = false
+    settings.startup_screen_use_custom_logo = false
+    settings.save
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
 
   when 'r', 'R'
     SoundManager.stop(:chime)
-    @startup_screen_custom_logo = true
+    settings.startup_screen_use_custom_logo = true
+    settings.save
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
 
   when 't'
