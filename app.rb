@@ -1348,7 +1348,17 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'down', button: 'right', x:, y: } if @popup&.active?
-      # Never let a click pass through an already visible popup to tree/table/study.
+      # A context-menu click in the other panel replaces the current panel menu.
+      # Other popup types remain modal and keep owning mouse input.
+      if @popup.active_popup[:type] == :context_menu
+        source = @popup.active_popup[:context_menu_source]
+
+        if mouse_inside_region?(@table_panel_mouse_region, x, y) && source != :table
+          handle_mouse_table_context_menu(x, y)
+        elsif mouse_inside_region?(@tree_mouse_region, x, y) && source != :tree
+          handle_mouse_tree_context_menu(x, y)
+        end
+      end
       false
 
     in { type: :mouse, kind: 'down', button: 'right', x:, y: } if
