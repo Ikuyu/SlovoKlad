@@ -57,17 +57,18 @@ class RatatuiRubyApp
     left_color = settings.theme_item(:foreground)
     right_color = settings.theme_item(:foreground)
 
-    crossed_out_right_text =
-      if @memory_second_flipped_idx &&
-         @memory_first_flipped_idx &&
-         @memory_cards[@memory_first_flipped_idx][:id] !=
-         @memory_cards[@memory_second_flipped_idx][:id]
-        right_text
-      end
+    wrong_pair =
+      @memory_second_flipped_idx &&
+      @memory_first_flipped_idx &&
+      @memory_cards[@memory_first_flipped_idx][:id] !=
+      @memory_cards[@memory_second_flipped_idx][:id]
+
+    crossed_out_left_text = wrong_pair ? left_text : nil
+    crossed_out_right_text = wrong_pair ? right_text : nil
 
     render_memory_header_text(
       tui, frame, left_rect, left_text, :left, settings,
-      background_color, is_handwritten, left_color, []
+      background_color, is_handwritten, left_color, [], crossed_out_left_text
     )
     render_memory_header_text(
       tui, frame, right_rect, right_text, :right, settings,
@@ -222,17 +223,12 @@ class RatatuiRubyApp
             bg: background_color,
             modifiers: []
           }
-        elsif card[:flipped] && idx == @memory_first_flipped_idx
+        elsif card[:flipped] &&
+              [@memory_first_flipped_idx, @memory_second_flipped_idx].include?(idx)
           {
-            fg: settings.theme_item(:foreground), # key-combination color of the 1st pick
+            fg: settings.theme_item(:foreground), # selected cards in the current pair
             bg: background_color,
-            modifiers: []
-          }
-        elsif card[:flipped] && idx == @memory_second_flipped_idx
-          {
-            fg: settings.theme_item(:foreground), # key-combination color of the 2nd pick
-            bg: background_color,
-            modifiers: [:crossed_out]
+            modifiers: wrong_pair ? [:crossed_out] : []
           }
         else
           {
