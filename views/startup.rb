@@ -465,7 +465,8 @@ module StartupView
     prompt = '— Press any key to continue —'
     prompt_x = region.x + ((width - prompt.length) / 2)
     prompt_style = { fg: color.call(:window_shortcut_section), bg: bg_color, modifiers: [:dim] }
-    prompt_y = start_y + rows.length + 1
+    # Leave five empty rows between the logo and the dismiss prompt.
+    prompt_y = start_y + rows.length + 5
     if prompt_y < region.y + height
       frame.render_widget(
         tui.paragraph(text: prompt, style: prompt_style),
