@@ -180,13 +180,16 @@ module StartupView
     # In Terminal mode, use the bundled theme files as a reference palette
     # when the terminal reports only part of its ANSI palette.
     if theme_name == :terminal
-      Dir[File.expand_path('../themes/*.theme.rb', __dir__)].each do |path|
+      @startup_theme_reference_palette ||= Dir[
+        File.expand_path('../themes/*.theme.rb', __dir__)
+      ].flat_map do |path|
         begin
-          all_theme_colors.concat(File.read(path).scan(/#[0-9a-fA-F]{6}/))
+          File.read(path).scan(/#[0-9a-fA-F]{6}/)
         rescue SystemCallError
-          next
+          []
         end
-      end
+      end.uniq
+      all_theme_colors.concat(@startup_theme_reference_palette)
     end
 
     candidates = all_theme_colors.compact.uniq.select { |value| parse_rgb.call(value) }
