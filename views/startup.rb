@@ -145,11 +145,11 @@ module StartupView
       window_shortcut_section window_title window_border table_header_text
     ]
 
-    theme_name = (settings.theme || :default).to_s.gsub(/\\A:/, '').to_sym
+    theme_name = (settings.theme || :default).to_s.gsub(/\A:/, '').to_sym
     theme_table = AppThemes::THEME_DATA[theme_name] || {}
     terminal_palette = if settings.respond_to?(:theme_items)
                          settings.theme_items.each_with_object({}) do |(key, value), palette|
-                           match = key.to_s.match(/\\Astartup_palette_ansi_(\\d+)\\z/)
+                           match = key.to_s.match(/\Astartup_palette_ansi_(\\d+)\\z/)
                            palette[match[1].to_i] = value if match
                          end
                        else
@@ -157,7 +157,7 @@ module StartupView
                        end
 
     parse_rgb = lambda do |value|
-      match = value.to_s.match(/\\A#?([0-9a-fA-F]{6})\\z/)
+      match = value.to_s.match(/\A#?([0-9a-fA-F]{6})\\z/)
       match && match[1].scan(/../).map { |part| part.to_i(16) / 255.0 }
     end
 
