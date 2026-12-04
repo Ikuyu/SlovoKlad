@@ -15,6 +15,7 @@ slovoklad
 /models/ru_RU*.*
 /test/
 /assets/logo.pxd
+/assets/logo-iterm2-colors.webp
 
 # Editor- en besturingssysteembestanden
 .DS_Store
