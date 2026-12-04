@@ -103,10 +103,18 @@ class RatatuiRubyApp
 
     highlight_style = build_tree_highlight_style(base_style)
 
+    tree_context_menu_open =
+      defined?(@popup) && @popup&.active? &&
+      @popup.active_popup[:type] == :context_menu &&
+      @popup.active_popup[:context_menu_source] != :table
+
+    # Keep Tree symbols fully bright while their own context menu is open.
+    prefix_visually_active = is_tree_visually_active || tree_context_menu_open
+
     prefix_spans = build_tree_prefix_spans(
       node,
       is_selected,
-      is_tree_visually_active,
+      prefix_visually_active,
       is_node_marked,
       base_style
     )
