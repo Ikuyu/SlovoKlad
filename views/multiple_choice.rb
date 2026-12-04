@@ -308,8 +308,12 @@ class RatatuiRubyApp
     end
 
     display_width = Unicode::DisplayWidth.of(display_text)
+    chosen_text = @test_mc_options[@test_selected_option_idx] if @test_selected_option_idx
+    wrong_pair = @test_mc_answered == true &&
+                 chosen_text.to_s != @test_mc_correct_answer.to_s
+
     formatted_mc_content_style = multiple_choice_question_style(
-      :studysessions_answer, bg_color, is_popup_active
+      :studysessions_answer, bg_color, is_popup_active, crossed_out: wrong_pair
     )
 
     active_lang = AppConfig.settings.language
@@ -356,7 +360,8 @@ class RatatuiRubyApp
     question_is_term ? term_value : mean_value
   end
 
-  def multiple_choice_question_style(theme_key, bg_color, is_popup_active, bold: false)
+  def multiple_choice_question_style(theme_key, bg_color, is_popup_active, bold: false,
+                                      crossed_out: false)
     style = {
       fg: AppConfig.settings.theme_item(theme_key),
       bg: bg_color
@@ -364,6 +369,7 @@ class RatatuiRubyApp
     modifiers = []
     modifiers << :dim if is_popup_active
     modifiers << :bold if bold
+    modifiers << :crossed_out if crossed_out
     style[:modifiers] = modifiers unless modifiers.empty?
     style
   end
