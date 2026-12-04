@@ -3,7 +3,7 @@ module TableMouseHandler
     focus_before_switch = @active_focus
     return false if @active_focus == :study_focus_mode
 
-    close_tree_context_menu_for_panel_click
+    close_tree_context_menu_for_panel_click(:table)
 
     return false if %i[subject source].include?(@selected_tree_type)
 
@@ -499,7 +499,12 @@ module TableMouseHandler
     @menu_dropdown_open = false
     @menu_submenu_pinned = false
     @active_submenu_idx = 0
-    return true if @popup&.active? && @popup.active_popup[:type] == :context_menu
+    if @popup&.active? && @popup.active_popup[:type] == :context_menu
+      return true if @popup.active_popup[:context_menu_source] == :table
+
+      # Een contextmenu uit het andere paneel vervangen door dit paneelmenu.
+      @popup.close
+    end
 
     region = @table_panel_mouse_region
     return false unless region
@@ -522,16 +527,8 @@ module TableMouseHandler
 
       @context_menu_table_index = index
 
-      # Match Tree behavior: right-click selects an unselected row, while
-      # preserving an existing multi-row selection when its row is targeted.
-      @selected_table_rows ||= []
-      unless @selected_table_rows.include?(index)
-        clear_table_range_selection
-        @selected_table_rows = [index]
-        @selection_anchor = index
-        @table_shift_selection_active = false
-      end
-
+      # Match Tree behavior: set the context-menu target/cursor without
+      # turning an unselected row into a bulk-selection.
       @table_state.select(index)
       @current_card_idx = index
     else

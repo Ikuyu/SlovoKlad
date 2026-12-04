@@ -713,7 +713,7 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
 
     cell_style =
       if table_context_menu_open && selected_row
-        { fg: colors[:selected_row_foreground], modifiers: [:dim] }
+        { fg: colors[:selected_fg], modifiers: [] }
       elsif selected_row && is_overlay_from_here
         { fg: colors[:selected_row_foreground], modifiers: visually_active ? [] : [:dim] }
       elsif visually_active && selected_row
@@ -1337,8 +1337,8 @@ def table_row_style(selected, visually_active, colors, alternate_background = ni
     @popup.active_popup[:context_menu_source] == :table
 
   if table_context_menu_open
-    # Keep the selected row background, but use the normal foreground and dim it.
-    { fg: colors[:foreground], bg: colors[:selected_bg], modifiers: [:dim] }
+    # Keep the selected row at normal brightness while the context menu is open.
+    { fg: colors[:selected_fg], bg: colors[:selected_bg], modifiers: [] }
   elsif is_table_focused
     # 1. Actieve stand: Table heeft focus ➔ Felle cursorbalk!
     { fg: colors[:selected_fg], bg: colors[:selected_bg] }

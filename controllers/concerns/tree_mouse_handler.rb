@@ -1,6 +1,25 @@
 module TreeMouseHandler
   def handle_mouse_tree_click(x, y, modifiers = [])
     focus_before_switch = @active_focus
+    region = @tree_mouse_region
+
+    # Een klik ergens binnen het Tree-paneel sluit een contextmenu uit de
+    # Table en draagt de focus over naar de Tree, ook op de rand/titel.
+    if region &&
+       x >= region[:x] &&
+       x < region[:x] + region[:width] &&
+       y >= region[:y] &&
+       y < region[:y] + region[:height] &&
+       @popup&.active? &&
+       @popup.active_popup[:type] == :context_menu &&
+       @popup.active_popup[:context_menu_source] == :table
+      @popup.close
+      @active_focus = :tree
+      @last_focus = :tree
+    else
+      close_tree_context_menu_for_panel_click(:tree)
+    end
+
     mods = Array(modifiers).map { |modifier| modifier.to_s.downcase }
     has_ctrl = mods.include?('ctrl') || mods.include?('control')
     has_shift = mods.include?('shift')
@@ -260,7 +279,12 @@ module TreeMouseHandler
     @menu_dropdown_open = false
     @menu_submenu_pinned = false
     @active_submenu_idx = 0
-    return true if @popup&.active? && @popup.active_popup[:type] == :context_menu
+    if @popup&.active? && @popup.active_popup[:type] == :context_menu
+      return true if @popup.active_popup[:context_menu_source] == :tree
+
+      # Een contextmenu uit het andere paneel vervangen door dit paneelmenu.
+      @popup.close
+    end
 
     settings = AppConfig.settings
 
@@ -487,9 +511,10 @@ module TreeMouseHandler
     false
   end
 
-  def close_tree_context_menu_for_panel_click
+  def close_tree_context_menu_for_panel_click(target_panel = nil)
     return false unless @popup&.active?
     return false unless @popup.active_popup[:type] == :context_menu
+    return false if target_panel && @popup.active_popup[:context_menu_source] == target_panel
 
     @popup.close
     true

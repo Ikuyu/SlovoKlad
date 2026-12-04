@@ -1348,7 +1348,17 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'down', button: 'right', x:, y: } if @popup&.active?
-      # Never let a click pass through an already visible popup to tree/table/study.
+      # A context-menu click in the other panel replaces the current panel menu.
+      # Other popup types remain modal and keep owning mouse input.
+      if @popup.active_popup[:type] == :context_menu
+        source = @popup.active_popup[:context_menu_source]
+
+        if mouse_inside_region?(@table_panel_mouse_region, x, y) && source != :table
+          handle_mouse_table_context_menu(x, y)
+        elsif mouse_inside_region?(@tree_mouse_region, x, y) && source != :tree
+          handle_mouse_tree_context_menu(x, y)
+        end
+      end
       false
 
     in { type: :mouse, kind: 'down', button: 'right', x:, y: } if
@@ -1389,6 +1399,12 @@ class RatatuiRubyApp
 
 
     in { type: :mouse, kind: 'down', button: 'left', x:, y:, modifiers: raw_mods }
+      # Any left-click on the startup screen continues to the main Tree view.
+      if @active_focus == :startup_screen
+        handle_startup_screen_input(:continue)
+        return false
+      end
+
       # The × in the study-session title bar is the direct close control.
       if @active_focus == :study_focus_mode &&
          @current_study_mode &&
@@ -1543,8 +1559,13 @@ class RatatuiRubyApp
             @last_focus = :table
             @context_menu_node = nil
 
-            handle_mouse_menu_click(x, y) unless mouse_inside_region?(@table_panel_mouse_region, x, y)
-            handle_mouse_table_click(x, y, Array(raw_mods)) if mouse_inside_region?(@table_panel_mouse_region, x, y)
+            if mouse_inside_region?(@tree_mouse_region, x, y)
+              handle_mouse_tree_click(x, y, Array(raw_mods))
+            elsif mouse_inside_region?(@table_panel_mouse_region, x, y)
+              handle_mouse_table_click(x, y, Array(raw_mods))
+            else
+              handle_mouse_menu_click(x, y)
+            end
           end
 
           return false
