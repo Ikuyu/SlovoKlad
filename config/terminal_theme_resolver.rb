@@ -9,7 +9,7 @@ class TerminalThemeResolver
 
   def ansi_palette
     @colors.each_with_object({}) do |(key, value), palette|
-      palette[key.delete_prefix('ansi.').to_i] = value if key.match?(/\\Aansi\\.\\d+\\z/) && value
+      palette[key.delete_prefix('ansi.').to_i] = value if key.match?(/\Aansi\\.\\d+\\z/) && value
     end
   end
 
