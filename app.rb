@@ -1553,8 +1553,13 @@ class RatatuiRubyApp
             @last_focus = :table
             @context_menu_node = nil
 
-            handle_mouse_menu_click(x, y) unless mouse_inside_region?(@table_panel_mouse_region, x, y)
-            handle_mouse_table_click(x, y, Array(raw_mods)) if mouse_inside_region?(@table_panel_mouse_region, x, y)
+            if mouse_inside_region?(@tree_mouse_region, x, y)
+              handle_mouse_tree_click(x, y, Array(raw_mods))
+            elsif mouse_inside_region?(@table_panel_mouse_region, x, y)
+              handle_mouse_table_click(x, y, Array(raw_mods))
+            else
+              handle_mouse_menu_click(x, y)
+            end
           end
 
           return false
