@@ -146,8 +146,6 @@ module StartupView
       studysessions_answer selection_background
     ]
     source_colors = keys.to_h { |key| [key, settings.theme_item(key) || fallback[key]] }
-    return @startup_contrast_palette_cache[:mapping] if
-      @startup_contrast_palette_cache && @startup_contrast_palette_cache[:key] == cache_key
 
     # Use the complete active theme palette as candidates, not only the seven
     # startup roles. This keeps distinctive theme colors (e.g. yellow, purple
@@ -165,9 +163,11 @@ module StartupView
       match && match[1].scan(/../).map { |part| part.to_i(16) / 255.0 }
     end
     candidates = candidates.select { |value| parse_rgb.call(value) }
-    cache_key = [source_colors, candidates, bg_color]
     # Keep a safe fallback for themes that expose only terminal color names.
     candidates = source_colors.values.compact.uniq.select { |value| parse_rgb.call(value) } if candidates.empty?
+    cache_key = [source_colors, candidates, bg_color]
+    return @startup_contrast_palette_cache[:mapping] if
+      @startup_contrast_palette_cache && @startup_contrast_palette_cache[:key] == cache_key
     if candidates.empty?
       @startup_contrast_palette_cache = { key: cache_key, mapping: source_colors }
       return source_colors
