@@ -186,6 +186,12 @@ class RatatuiRubyApp
     resolved.each do |key, color|
       settings.set_theme_item(key, color)
     end
+
+    # Keep the terminal's actual ANSI colors available to the startup contrast
+    # picker, without changing the colors used by the rest of the interface.
+    resolver.ansi_palette.each do |index, color|
+      settings.set_theme_item("startup_palette_ansi_#{index}", color)
+    end
   end
 
   def load_tui_app_info
@@ -1423,6 +1429,12 @@ class RatatuiRubyApp
          !(@popup&.active? && @popup.active_popup[:type] == :context_menu) &&
          mouse_inside_region?(@bottom_mouse_region, x, y)
         focus_before_switch = @active_focus
+        # Preserve the panel that owned focus before the command line was
+        # activated with the mouse, just as the ':' keyboard shortcut does.
+        if %i[tree table].include?(focus_before_switch)
+          @menu_origin_focus = focus_before_switch
+          @cockpit_panel_anchor = focus_before_switch
+        end
         @sort_indicator_visible = false if @active_focus == :table
         @active_focus = :command_mode
         @last_focus = :command_mode
@@ -1835,6 +1847,11 @@ class RatatuiRubyApp
       if @popup&.active? &&
          (@popup.active_popup[:type] == :context_menu || @popup.active_popup[:form_context_menu])
         handle_mouse_context_menu_hover(x, y)
+      elsif @popup&.active? &&
+            %i[help study_session_help].include?(@popup.active_popup[:type])
+        # Help is a passive overlay: mouse movement must not change panel focus
+        # or interfere with the selection underneath it.
+        false
       elsif @menu_submenu_pinned
         # While a Help/About submenu is pinned, ignore all mouse-move hover
         # processing. The explicit submenu-header click still closes it.

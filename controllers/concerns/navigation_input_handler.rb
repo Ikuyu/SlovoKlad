@@ -436,6 +436,9 @@ module NavigationInputHandler
     @focus_before_help = @active_focus unless @focus_before_help == :menu
     @menu_origin_focus ||= :menu if @active_focus == :menu
 
+    # Opening Help clears any multi-selection, just like other popups.
+    clear_panel_selections_for_menu_focus if respond_to?(:clear_panel_selections_for_menu_focus)
+
     @popup.show(
       title: " #{AppConfig.settings.language_string(:help_main_title)} ",
       message: AppConfig.settings.language_string(:help_main),

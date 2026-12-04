@@ -497,8 +497,7 @@ def render_table_data(tui, frame, data_region, widths, colors, settings, outer_r
         widths[:context],
         widths[:divider],
         widths[:meaning] + 3
-      ].each_with_index.map do |width, cell_index|
-        content = cell_index.odd? ? divider : ' ' * width.to_i
+      ].each_with_index.map do |width, cell_index|        content = cell_index.odd? ? divider : ' ' * width.to_i
         RatatuiRuby::Widgets::Cell.new(content: content)
       end
 
@@ -997,7 +996,6 @@ def highlighted_table_cell(raw_text, max_width, base_style, highlight_style, sea
         prefix_text = ''
       end
     end
-
     visible_layout = retained_layout
     visual_text = prefix_text +
                   visible_layout.map { |item| item[:char] }.join +
@@ -1328,12 +1326,10 @@ def table_row_style(selected, visually_active, colors, alternate_background = ni
   # Inspecteer alle mogelijke historische registers om te bepalen of de Table
   # the absolute starting point of the current action chain.
   came_from_table =
-    if @active_focus == :command_mode
-      defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor == :table
-    else
-      (defined?(@focus_before_help) && @focus_before_help == :table) ||
-        (defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor == :table)
-    end
+    (defined?(@focus_before_help) && @focus_before_help == :table) ||
+    (defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor == :table) ||
+    (defined?(@menu_origin_focus) && @menu_origin_focus == :table) ||
+    (defined?(@last_focus) && @last_focus == :table)
 
   table_context_menu_open =
     defined?(@popup) && @popup&.active? &&
@@ -1341,8 +1337,8 @@ def table_row_style(selected, visually_active, colors, alternate_background = ni
     @popup.active_popup[:context_menu_source] == :table
 
   if table_context_menu_open
-    # Match the Tree context target: retain the row highlight, but dim it.
-    { fg: colors[:selected_fg], bg: colors[:selected_bg], modifiers: [:dim] }
+    # Keep the selected row background, but use the normal foreground and dim it.
+    { fg: colors[:foreground], bg: colors[:selected_bg], modifiers: [:dim] }
   elsif is_table_focused
     # 1. Actieve stand: Table heeft focus ➔ Felle cursorbalk!
     { fg: colors[:selected_fg], bg: colors[:selected_bg] }

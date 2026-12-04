@@ -535,6 +535,7 @@ class RatatuiRubyApp
                  bg: row_bg
                }
                indicator_style[:modifiers] = [:dim] unless is_selected
+               indicator_style[:modifiers] = [:dim] if Array(row_style[:modifiers]).include?(:dim)
 
                RatatuiRuby::Text::Span.new(content: '▍', style: indicator_style)
              else
