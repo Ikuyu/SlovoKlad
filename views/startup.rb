@@ -626,14 +626,14 @@ module StartupView
     #  RatatuiRuby::Layout::Rect.new(font_msg_x, start_y + effective_visual_height + 1, font_msg_w, 1)
     # )
 
-    # Keep the dismiss prompt exactly 3 rows below the effective height.
+    # Leave three empty rows between the font banner and the dismiss prompt.
     prompt_msg = '— Press any key to continue —'
     prompt_w = prompt_msg.length
     prompt_x = region.x + ((reg_width - prompt_w) / 2).floor
 
     frame.render_widget(
       tui.paragraph(text: prompt_msg, style: prompt_style),
-      RatatuiRuby::Layout::Rect.new(prompt_x, start_y + effective_visual_height + 6, prompt_w, 1)
+      RatatuiRuby::Layout::Rect.new(prompt_x, start_y + effective_visual_height + 4, prompt_w, 1)
     )
   end
 end
