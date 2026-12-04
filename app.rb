@@ -1399,6 +1399,12 @@ class RatatuiRubyApp
 
 
     in { type: :mouse, kind: 'down', button: 'left', x:, y:, modifiers: raw_mods }
+      # Any left-click on the startup screen continues to the main Tree view.
+      if @active_focus == :startup_screen
+        handle_startup_screen_input(:continue)
+        return false
+      end
+
       # The × in the study-session title bar is the direct close control.
       if @active_focus == :study_focus_mode &&
          @current_study_mode &&
