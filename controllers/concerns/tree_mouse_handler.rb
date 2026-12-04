@@ -1,16 +1,4 @@
 module TreeMouseHandler
-  def table_selection_should_clear_for_tree_focus?
-    table_context_menu_open =
-      @popup&.active? &&
-      @popup.active_popup[:type] == :context_menu &&
-      @popup.active_popup[:context_menu_source] == :table
-
-    @active_focus == :table ||
-      @last_focus == :table ||
-      @menu_origin_focus == :table ||
-      table_context_menu_open
-  end
-
   def handle_mouse_tree_click(x, y, modifiers = [])
     focus_before_switch = @active_focus
     mods = Array(modifiers).map { |modifier| modifier.to_s.downcase }
@@ -26,7 +14,7 @@ module TreeMouseHandler
        x < region[:x] + region[:width] &&
        y == region[:y]
 
-      if table_selection_should_clear_for_tree_focus?
+      if @active_focus == :table
         @selected_table_rows = []
         @selection_anchor = nil
         @table_shift_selection_active = false
@@ -34,7 +22,7 @@ module TreeMouseHandler
 
       close_command_mode_for_mouse(:tree)
 
-      @sort_indicator_visible = false if table_selection_should_clear_for_tree_focus?
+      @sort_indicator_visible = false if @active_focus == :table
       @active_focus = :tree
       @last_focus = :tree
 
@@ -133,7 +121,7 @@ module TreeMouseHandler
       @tree_viewport_render_lock = viewport_start
     end
 
-    if table_selection_should_clear_for_tree_focus?
+    if @active_focus == :table
       @selected_table_rows = []
       @selection_anchor = nil
       @table_shift_selection_active = false
