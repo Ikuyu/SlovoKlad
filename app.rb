@@ -186,6 +186,12 @@ class RatatuiRubyApp
     resolved.each do |key, color|
       settings.set_theme_item(key, color)
     end
+
+    # Keep the terminal's actual ANSI colors available to the startup contrast
+    # picker, without changing the colors used by the rest of the interface.
+    resolver.ansi_palette.each do |index, color|
+      settings.set_theme_item("startup_palette_ansi_#{index}", color)
+    end
   end
 
   def load_tui_app_info
