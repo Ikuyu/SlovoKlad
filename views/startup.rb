@@ -222,10 +222,14 @@ module StartupView
       ([light_left, light_right].max + 0.05) / ([light_left, light_right].min + 0.05)
     end
 
-    contrast_score = lambda do |left, right|
+    color_distance = lambda do |left, right|
       a = parse_rgb.call(left)
       b = parse_rgb.call(right)
-      distance = Math.sqrt(a.zip(b).sum { |x, y| (x - y)**2 }) / Math.sqrt(3.0)
+      Math.sqrt(a.zip(b).sum { |x, y| (x - y)**2 }) / Math.sqrt(3.0)
+    end
+
+    contrast_score = lambda do |left, right|
+      distance = color_distance.call(left, right)
       ratio = contrast_ratio.call(left, right)
       0.55 * distance + 0.45 * [[(ratio - 1.0) / 6.0, 0.0].max, 1.0].min
     end
@@ -244,10 +248,12 @@ module StartupView
       %i[selected_row_background foreground]
     ]
 
-    # Never choose a foreground color that is too close to the screen
-    # background. 3:1 is the minimum for the large, bold logo and bars.
+    # Accept either sufficient luminance contrast or clear chromatic
+    # separation from the background. The latter keeps distinctive theme
+    # colors (e.g. the Default theme's red) without allowing white-on-white.
     readable_candidates = candidates.select do |candidate|
-      contrast_ratio.call(candidate, background) >= 3.0
+      contrast_ratio.call(candidate, background) >= 3.0 ||
+        color_distance.call(candidate, background) >= 0.35
     end
     if readable_candidates.empty?
       best_background_ratio = candidates.map { |candidate| contrast_ratio.call(candidate, background) }.max
