@@ -713,7 +713,7 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
 
     cell_style =
       if table_context_menu_open && selected_row
-        { fg: colors[:selected_row_foreground], modifiers: [:dim] }
+        { fg: colors[:selected_fg], modifiers: [] }
       elsif selected_row && is_overlay_from_here
         { fg: colors[:selected_row_foreground], modifiers: visually_active ? [] : [:dim] }
       elsif visually_active && selected_row
