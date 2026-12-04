@@ -1,7 +1,7 @@
 module TreeMouseHandler
   def handle_mouse_tree_click(x, y, modifiers = [])
     focus_before_switch = @active_focus
-    close_tree_context_menu_for_panel_click
+    close_tree_context_menu_for_panel_click(:tree)
 
     mods = Array(modifiers).map { |modifier| modifier.to_s.downcase }
     has_ctrl = mods.include?('ctrl') || mods.include?('control')
@@ -489,9 +489,10 @@ module TreeMouseHandler
     false
   end
 
-  def close_tree_context_menu_for_panel_click
+  def close_tree_context_menu_for_panel_click(target_panel = nil)
     return false unless @popup&.active?
     return false unless @popup.active_popup[:type] == :context_menu
+    return false if target_panel && @popup.active_popup[:context_menu_source] == target_panel
 
     @popup.close
     true
