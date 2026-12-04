@@ -989,6 +989,8 @@ class RatatuiRubyApp
         end
 
       is_hovered = !tree_context_menu_open && !table_context_menu_open &&
+                   @active_focus.to_s != 'command_mode' &&
+                   !@command_mode_visible &&
                    @mouse_hover_active &&
                    index == hover_index &&
                    @mouse_x >= region.x + 1 &&
