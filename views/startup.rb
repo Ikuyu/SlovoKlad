@@ -368,7 +368,7 @@ module StartupView
       end
     end
     logo_width = glyphs.sum { |glyph| glyph.first.length } + glyphs.length - 1
-    return false if width < logo_width || height < 12
+    return false if width < logo_width
 
     logo_colors = [yellow, yellow, yellow, purple, red, green, foreground, foreground, foreground]
     bar_width = (width * 0.72).round
@@ -441,7 +441,12 @@ module StartupView
     rows << thin_segments
     rows << continuous_segments
 
-    start_y = region.y + ((height - rows.length) / 2)
+    # Center the logo, five-row gap, and dismiss prompt as one composition.
+    prompt_gap = 5
+    composition_height = rows.length + prompt_gap + 1
+    return false if height < composition_height
+
+    start_y = region.y + ((height - composition_height) / 2)
     rows.each_with_index do |segments, index|
       next unless segments
 
@@ -466,7 +471,7 @@ module StartupView
     prompt_x = region.x + ((width - prompt.length) / 2)
     prompt_style = { fg: color.call(:window_shortcut_section), bg: bg_color, modifiers: [:dim] }
     # Leave five empty rows between the logo and the dismiss prompt.
-    prompt_y = start_y + rows.length + 5
+    prompt_y = start_y + rows.length + prompt_gap
     if prompt_y < region.y + height
       frame.render_widget(
         tui.paragraph(text: prompt, style: prompt_style),
