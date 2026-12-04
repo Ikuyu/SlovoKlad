@@ -426,7 +426,7 @@ class RatatuiRubyApp
       return true if dismissing_command_message && is_enter_while_dismissing
     end
 
-    return handle_startup_screen_input(key) if @active_focus == :startup_screen
+    return handle_startup_screen_input(key, has_shift: has_shift_check) if @active_focus == :startup_screen
 
     # 1. CENTRALE SHORTCUT BRANDMUUR Sluis:
     return true if intercept_form_control_shortcuts(key, key_raw_check, has_ctrl_check, modifiers)
@@ -737,7 +737,7 @@ def exit_global_search_mode
   @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
 end
 
-def handle_startup_screen_input(key)
+def handle_startup_screen_input(key, has_shift: false)
   settings = AppConfig.settings
 
   case key
@@ -757,11 +757,16 @@ def handle_startup_screen_input(key)
     settings.save
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
 
-  when 'r', 'R'
-    SoundManager.stop(:chime)
-    settings.startup_screen_use_custom_logo = true
-    settings.save
-    @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
+  when 'r'
+    unless has_shift
+      SoundManager.stop(:chime)
+      settings.startup_screen_use_custom_logo = true
+      settings.save
+      @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
+    end
+
+  when 'R'
+    # Shift+R is deliberately not a reset shortcut.
 
   when 't'
     SoundManager.stop(:chime)
