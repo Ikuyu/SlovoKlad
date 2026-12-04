@@ -147,7 +147,7 @@ module StartupView
     ]
     source_colors = keys.to_h { |key| [key, settings.theme_item(key) || fallback[key]] }
 
-    # Use the complete active theme palette as candidates, not only the seven
+    # Use the complete active theme palette as candidates, not only the original
     # startup roles. This keeps distinctive theme colors (e.g. yellow, purple
     # and blue) available for the logo and bars. The background itself is
     # excluded because these candidates are assigned to foreground roles.
