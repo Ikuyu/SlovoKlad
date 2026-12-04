@@ -606,12 +606,39 @@ module StartupView
     prompt_style = { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color,
                      modifiers: %i[dim] }
 
-    final_ascii_lines.each_with_index do |line_content, line_idx|
-      next if line_idx >= effective_visual_height
+    # Match each font glyph to the same color role used by the custom logo:
+    # S/L/O use yellow, V purple, O red, K green, and the remaining letters foreground.
+    contrast_palette = startup_contrast_palette(
+      AppConfig.settings, AppThemes::THEME_DATA[:default], bg_color
+    )
+    font_colors = [
+      contrast_palette[:search_results_background],
+      contrast_palette[:search_results_background],
+      contrast_palette[:search_results_background],
+      contrast_palette[:window_shortcut_section],
+      contrast_palette[:selected_row_background],
+      contrast_palette[:window_title],
+      contrast_palette[:foreground],
+      contrast_palette[:foreground],
+      contrast_palette[:foreground]
+    ]
+    glyph_widths = app_title.each_char.map do |char|
+      font_data[:matrix].key?(char) ? font_data[:matrix][char].map(&:length).max : 4
+    end
+
+    effective_visual_height.times do |line_idx|
+      next_segments = []
+      app_title.each_char.with_index do |char, char_idx|
+        glyph_rows = font_data[:matrix][char]
+        glyph_line = glyph_rows ? glyph_rows[line_idx].to_s : ''
+        glyph_line = glyph_line.ljust(glyph_widths[char_idx])
+        next_segments << [glyph_line, font_colors[[char_idx, font_colors.length - 1].min]]
+        next_segments << [' ', bg_color] if char_idx < app_title.length - 1
+      end
 
       centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
       frame.render_widget(
-        tui.paragraph(text: line_content, style: text_style),
+        tui.paragraph(text: startup_line_from_segments(next_segments, bg_color)),
         RatatuiRuby::Layout::Rect.new(centered_x, start_y + line_idx, total_ascii_width, 1)
       )
     end
