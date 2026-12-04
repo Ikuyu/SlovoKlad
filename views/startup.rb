@@ -272,8 +272,11 @@ module StartupView
       background_ratios = keys.map do |key|
         contrast_ratio.call(candidate_mapping[key], background)
       end
-      [candidate_mapping.values.uniq.length, (pair_scores.min || 0.0),
-       (background_ratios.min || 0.0), pair_scores.sum]
+      original_role_matches = keys.count do |key|
+        candidate_mapping[key] == source_colors[key]
+      end
+      [candidate_mapping.values.uniq.length, original_role_matches,
+       (pair_scores.min || 0.0), (background_ratios.min || 0.0), pair_scores.sum]
     end
 
     best_score = score_mapping.call(mapping)
