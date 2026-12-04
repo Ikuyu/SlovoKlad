@@ -49,7 +49,7 @@ class RatatuiRubyApp
       base_style = {
         fg: settings.theme_item(:selected_row_foreground),
         bg: settings.theme_item(:selected_row_background),
-        modifiers: [:dim]
+        modifiers: []
       }
     end
 
@@ -431,8 +431,8 @@ class RatatuiRubyApp
 
     is_overlay_active =
       has_active_error_alert ||
-      popup_is_active ||
-      %i[popup menu command_mode].include?(@active_focus) ||
+      (popup_is_active && !tree_context_menu_open) ||
+      (%i[popup menu command_mode].include?(@active_focus) && !tree_context_menu_open) ||
       %i[help about form].include?(active_popup_type)
 
     came_from_tree =
@@ -1005,7 +1005,9 @@ class RatatuiRubyApp
 
     # Teken de buitenrand.
     border_style =
-      if popup_from_menu
+      if tree_context_menu_open
+        { fg: settings.theme_item(:window_border) }
+      elsif popup_from_menu
         { fg: settings.theme_item(:foreground), modifiers: [:dim] }
       elsif is_tree_visually_active
         { fg: settings.theme_item(:window_border) }
@@ -1087,7 +1089,7 @@ class RatatuiRubyApp
                          tui.style(
                            fg: settings.theme_item(:foreground),
                            bg: bg_color,
-                           modifiers: [:dim]
+                           modifiers: tree_context_menu_open ? [] : [:dim]
                          )
                        end,
       style: tui.style(bg: bg_color)
