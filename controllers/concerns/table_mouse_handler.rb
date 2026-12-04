@@ -499,7 +499,12 @@ module TableMouseHandler
     @menu_dropdown_open = false
     @menu_submenu_pinned = false
     @active_submenu_idx = 0
-    return true if @popup&.active? && @popup.active_popup[:type] == :context_menu
+    if @popup&.active? && @popup.active_popup[:type] == :context_menu
+      return true if @popup.active_popup[:context_menu_source] == :table
+
+      # Een contextmenu uit het andere paneel vervangen door dit paneelmenu.
+      @popup.close
+    end
 
     region = @table_panel_mouse_region
     return false unless region
