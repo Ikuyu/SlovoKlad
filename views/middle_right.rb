@@ -1353,13 +1353,6 @@ def table_row_style(selected, visually_active, colors, alternate_background = ni
     style = { fg: colors[:foreground], modifiers: [:dim] }
     style[:bg] = alternate_background if alternate_background
     style
-  end.tap do |style|
-    if hovered
-      style[:bg] = tree_hover_background(
-        colors[:background],
-        colors[:foreground]
-      )
-    end
   end
 end
 
