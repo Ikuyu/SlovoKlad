@@ -1677,6 +1677,7 @@ module StatusbarInputHandler
     if @cli_no_sounds_override
       target_state = true
       @cli_no_sounds_override = false
+      CliHandler.options[:no_sounds] = false if defined?(CliHandler) && CliHandler.options.respond_to?(:[]=)
     else
       target_state = !current_state
     end
