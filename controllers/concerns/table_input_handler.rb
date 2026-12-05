@@ -998,7 +998,7 @@ module TableInputHandler
           settings.language_string(:statusbar_deck_empty)
         ].join(': ')
 
-        trigger_statusbar_message("#{error_msg}!", type: :warning, beep: settings.beeps)
+        trigger_statusbar_message("#{error_msg}!", type: :warning, beep: settings.sounds)
       end
       return true # Slik de toetsaanslag in; er valt immers niets te openen
     end
