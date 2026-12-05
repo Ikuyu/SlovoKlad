@@ -247,7 +247,7 @@ module AppTranslations
       about_message: <<~TEXT,
         %<app_name>s
 
-        TUI dashboard study-aid
+        Terminal-based flashcard and study tool
 
         Version %<app_version>s
 
@@ -723,9 +723,9 @@ module AppTranslations
       about_message: <<~TEXT,
         %<app_name>s
 
-        TUI dashboard studiehulp
+        Terminalapplicatie voor leren en overhoren
 
-        Version %<app_version>s
+        Versie %<app_version>s
 
         Ontwikkeld met Ruby %<ruby_version>s
         Gebruikt Ratatui Ruby %<ratatui_ruby_version>s
