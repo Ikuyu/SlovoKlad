@@ -42,7 +42,7 @@ def log_event(event, request_started=None, **details):
     print(line, file=sys.stderr, flush=True)
     try:
         with LOG_PATH.open("a", encoding="utf-8") as log_file:
-            log_file.write(line + "\\n")
+            log_file.write(line + "\n")
     except OSError as error:
         print(f"Could not write TTS timing log {LOG_PATH}: {error}", file=sys.stderr, flush=True)
 
