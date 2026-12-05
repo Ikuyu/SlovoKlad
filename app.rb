@@ -602,6 +602,8 @@ class RatatuiRubyApp
     end
   end
 
+  NATIVE_MOUSE_POINTER_REFRESH_INTERVAL = 2.0
+
   def set_native_mouse_pointer
     shape = native_mouse_pointer_shape
     return unless shape
@@ -610,6 +612,19 @@ class RatatuiRubyApp
     $stdout.flush
 
     @native_mouse_pointer_shape_set = true
+    @native_mouse_pointer_last_set_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  end
+
+  # Some terminal emulators or TUI operations can replace the native pointer
+  # shape while the app is running. Reassert it occasionally, not on every frame.
+  def refresh_native_mouse_pointer
+    return unless @native_mouse_pointer_shape_set
+
+    now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    last_set_at = @native_mouse_pointer_last_set_at || 0.0
+    return if now - last_set_at < NATIVE_MOUSE_POINTER_REFRESH_INTERVAL
+
+    set_native_mouse_pointer
   end
 
   def reset_native_mouse_pointer
@@ -637,6 +652,7 @@ class RatatuiRubyApp
 
   def run_event_loop(tui)
     loop do
+      refresh_native_mouse_pointer
       handle_test_start_transition
       handle_rotation_indicator_tick
       handle_test_timer_tick
