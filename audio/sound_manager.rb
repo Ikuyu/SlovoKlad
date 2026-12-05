@@ -5,6 +5,7 @@ require 'shellwords'
 require 'json'
 require 'base64'
 require 'tempfile'
+require 'time'
 
 module SoundManager
   class << self
@@ -192,7 +193,9 @@ module SoundManager
                               channel_active: !source.channel.nil?)
             source.stop if source.channel
           end
-        rescue StandardError
+        rescue StandardError => error
+          log_speech_timing('ruby_playback_error', started_at: request_started,
+                            error: "#{error.class}: #{error.message}")
           reset_persistent_worker(io)
         ensure
           @speech_audio_source = nil if @speech_audio_source.equal?(source)
