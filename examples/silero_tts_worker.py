@@ -17,32 +17,6 @@ import torch
 
 MODEL_ID = "v5_6_ru"
 SAMPLE_RATE = 24000
-LOG_PATH = Path(os.environ.get(
-    "SLOVOKLAD_TTS_LOG",
-    "/tmp/slovoklad-silero-timing.log",
-))
-
-
-def log_event(event, request_started=None, **details):
-    """Write diagnostics without interfering with the worker's JSON protocol."""
-    now = time.perf_counter()
-    record = {
-        "timestamp": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
-        "event": event,
-    }
-    if request_started is not None:
-        record["request_elapsed_seconds"] = round(now - request_started, 3)
-    record.update(details)
-
-    line = json.dumps(record, ensure_ascii=False)
-    print(line, file=sys.stderr, flush=True)
-    try:
-        with LOG_PATH.open("a", encoding="utf-8") as log_file:
-            log_file.write(line + "\n")
-    except OSError as error:
-        print(f"Could not write TTS timing log {LOG_PATH}: {error}", file=sys.stderr, flush=True)
-
-
 def main():
     speaker = sys.argv[1] if len(sys.argv) > 1 else "xenia"
     language = sys.argv[2] if len(sys.argv) > 2 else "ru"
