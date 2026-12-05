@@ -184,10 +184,12 @@ module SoundManager
                               channel_active: !source.channel.nil?)
 
             playback_started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-            playback_deadline = playback_started + clip.duration.to_f + 5.0
-            while source.channel && !@shutting_down &&
+            # AudioSource#channel is cleared by a native callback. Do not rely on
+            # that callback for timing: wait for the known clip duration instead.
+            playback_deadline = playback_started + clip.duration.to_f + 0.1
+            while !@shutting_down &&
                   Process.clock_gettime(Process::CLOCK_MONOTONIC) < playback_deadline
-              sleep 0.02
+              sleep 0.01
             end
             log_speech_timing('ruby_playback_wait_finished', started_at: playback_started,
                               channel_active: !source.channel.nil?)
