@@ -27,8 +27,9 @@ def handle_menu_input(key, _modifiers = [])
   case key_str
   when 'escape'
     if @menu_dropdown_open
-      # Close the submenu while keeping the current main-menu selection.
+      # Closing a submenu returns the main-menu selection to SlovoKlad.
       @menu_dropdown_open = false
+      @active_menu_idx = 0
       @active_submenu_idx = 0
     else
       SoundManager.play(:switch)
