@@ -301,7 +301,7 @@ module AppTranslations
         :?                  : Show help
         :reset              : Reset selected deck
         :dedup              : Remove duplicate cards
-        :beeps              : Toggle beeps
+        :sounds             : Toggle all sounds
         :rotation-indicator : Toggle rotation indicator
         :hover-focus        : Toggle focus follows mouse
         :langs              : Show available languages
@@ -776,7 +776,7 @@ module AppTranslations
         :?                  : Toon help
         :reset              : Reset geselecteerde kaartenbak
         :dedup              : Dubbele kaarten verwijderen
-        :beeps              : Zet pieptonen aan/uit
+        :sounds             : Zet alle geluiden aan/uit
         :rotation-indicator : Zet rotatie-indicator aan/uit
         :hover-focus        : Zet focus volgen bij muisbeweging aan/uit
         :langs              : Toon beschikbare talen
