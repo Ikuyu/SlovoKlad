@@ -302,7 +302,6 @@ class RatatuiRubyApp
     @statusbar_field.placeholder = ''
 
     @quit_requested = false
-    @beeps = true
     @command_mode_visible = false
     @library_dirty = false
 
