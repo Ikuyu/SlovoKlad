@@ -1546,6 +1546,10 @@ class RatatuiRubyApp
                 trigger_context_menu_search_replace(false)
               when :replace
                 trigger_context_menu_search_replace(true)
+              when :play
+                cards = active_cards_for_table
+                card = cards && cards[selected_row]
+                speak_term(card.term) if card
               when :undo
                 handle_undo_redo_shortcuts('z', true, false)
               when :redo
