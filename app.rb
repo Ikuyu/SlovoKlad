@@ -1554,6 +1554,10 @@ class RatatuiRubyApp
             end
 
           else
+            @mouse_x = x
+            @mouse_y = y
+            @mouse_hover_active = true
+
             @popup.close
             @active_focus = :table
             @last_focus = :table
@@ -1661,6 +1665,10 @@ class RatatuiRubyApp
           end
 
         else
+          @mouse_x = x
+          @mouse_y = y
+          @mouse_hover_active = true
+
           clicked_inside_tree = mouse_inside_region?(@tree_mouse_region, x, y)
 
           @popup.close
