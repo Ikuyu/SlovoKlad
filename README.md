@@ -132,12 +132,17 @@ A local offline engine such as [Piper](https://github.com/rhasspy/piper) can als
 Engines that take a long time to initialize (for example, neural TTS models) can run as a persistent worker instead of being started for every card. Prefix the command with `persistent:`:
 
 ```bash
+python3 -m venv .venv-silero
+.venv-silero/bin/pip install torch soundfile
+
 bundle exec ruby app.rb \
-  --speech-command 'persistent:python3 silero_worker.py {voice} {lang}' \
+  --speech-command 'persistent:.venv-silero/bin/python examples/silero_tts_worker.py {voice} {lang}' \
   --speech-voice 'xenia' \
   --speech-lang 'ru' \
   languages.json
 ```
+
+The repository includes `examples/silero_tts_worker.py` as a macOS example for Silero v5.6 Russian voices. The first run downloads/loads the model; subsequent cards reuse the already-loaded model.
 
 A persistent worker must:
 
