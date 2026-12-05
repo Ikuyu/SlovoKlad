@@ -60,7 +60,7 @@ class RatatuiRubyApp
       base_style[:bg] = AppConfig.settings.theme_item(:background)
     end
 
-    if is_hovered
+    if is_hovered && !is_selected
       settings = AppConfig.settings
 
       hover_background = tree_hover_background(
