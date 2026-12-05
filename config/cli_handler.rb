@@ -77,7 +77,7 @@ module CliHandler
       speech_voice: nil,
       speech_lang: nil,
       no_mouse: false,
-      no_beeps: false
+      no_sounds: false
     }
   end
 
@@ -149,8 +149,8 @@ module CliHandler
         options[:no_mouse] = true
       end
 
-      opts.on('--no-beeps', 'Disable beeps at startup for this session') do
-        options[:no_beeps] = true
+      opts.on('--no-sounds', 'Disable all sounds at startup for this session') do
+        options[:no_sounds] = true
       end
 
       opts.on('--speech-command COMMAND',
