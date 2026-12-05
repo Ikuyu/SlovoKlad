@@ -1669,6 +1669,7 @@ class RatatuiRubyApp
           if clicked_inside_tree
             @active_focus = :tree
             @last_focus = :tree
+            handle_mouse_tree_click(x, y, Array(raw_mods))
             return false
           end
 
