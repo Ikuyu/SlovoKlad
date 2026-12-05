@@ -5,7 +5,6 @@ require 'shellwords'
 require 'json'
 require 'base64'
 require 'tempfile'
-require 'time'
 
 module SoundManager
   class << self
@@ -121,20 +120,6 @@ module SoundManager
       raise ArgumentError, e.message.include?('speech_') ? e.message : 'speech_command_invalid'
     end
 
-    def log_speech_timing(event, started_at: nil, **details)
-      record = {
-        timestamp: Time.now.utc.iso8601(3),
-        event: event
-      }
-      record[:elapsed_seconds] = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at).round(3) if started_at
-      record.merge!(details)
-
-      log_path = ENV.fetch('SLOVOKLAD_TTS_LOG', '/tmp/slovoklad-silero-timing.log')
-      File.open(log_path, 'a') { |file| file.puts(JSON.generate(record)) }
-    rescue StandardError
-      nil
-    end
-
     # Persistent workers read one JSON object per line and return synthesized WAV
     # data as base64. Ruby handles playback through the native_audio backend.
     def execute_persistent_say(command, normalized_word)
@@ -150,38 +135,26 @@ module SoundManager
 
       @persistent_thread = Thread.new do
         source = nil
-        request_started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
         begin
           io.puts(JSON.generate(text: normalized_word))
           response = io.gets
-          log_speech_timing('ruby_worker_response_received', started_at: request_started,
-                            response_bytes: response&.bytesize)
           raise IOError, 'Persistent speech worker closed its output' unless response
 
           acknowledgement = JSON.parse(response)
           raise IOError, 'Persistent speech worker reported an error' unless acknowledgement['ok'] == true
 
-          decode_started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
           wav_data = Base64.strict_decode64(acknowledgement.fetch('audio_wav_base64'))
-          log_speech_timing('ruby_wav_decoded', started_at: decode_started, wav_bytes: wav_data.bytesize)
 
           Tempfile.create(['slovoklad-speech-', '.wav']) do |wav_file|
             wav_file.binmode
             wav_file.write(wav_data)
             wav_file.flush
-            log_speech_timing('ruby_tempfile_written', started_at: decode_started)
 
-            clip_started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
             clip = NativeAudio::Clip.new(wav_file.path)
-            log_speech_timing('ruby_clip_created', started_at: clip_started,
-                              clip_duration: (clip.duration.to_f rescue nil))
             source = NativeAudio::AudioSource.new(clip)
             @speech_audio_source = source
 
-            play_started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
             source.play
-            log_speech_timing('ruby_source_play_returned', started_at: play_started,
-                              channel_active: !source.channel.nil?)
 
             playback_started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
             # AudioSource#channel is cleared by a native callback. Do not rely on
@@ -191,13 +164,9 @@ module SoundManager
                   Process.clock_gettime(Process::CLOCK_MONOTONIC) < playback_deadline
               sleep 0.01
             end
-            log_speech_timing('ruby_playback_wait_finished', started_at: playback_started,
-                              channel_active: !source.channel.nil?)
             source.stop if source.channel
           end
         rescue StandardError => error
-          log_speech_timing('ruby_playback_error', started_at: request_started,
-                            error: "#{error.class}: #{error.message}")
           reset_persistent_worker(io)
         ensure
           @speech_audio_source = nil if @speech_audio_source.equal?(source)
