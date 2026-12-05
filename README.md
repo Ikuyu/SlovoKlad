@@ -151,7 +151,7 @@ A persistent worker must:
 3. Write exactly one JSON acknowledgement line to standard output after playback finishes: `{"ok":true}`.
 4. Keep running for the next request. Send diagnostics to standard error, not standard output.
 
-The worker is started on the first spoken card and stays alive, so it can load its model once and reuse it. The first utterance may still take longer while the model initializes. SlovoKlad stops the worker and its child processes when the application exits. The `{voice}` and `{lang}` placeholders are expanded when the worker starts.
+The worker is started on the first spoken card and stays alive, so it can load its model once and reuse it. The first utterance may still take longer while the model initializes. SlovoKlad stops the worker and its child processes when the application exits. The `{voice}` and `{lang}` placeholders are expanded when the worker starts. The example worker records timing details (model loading, synthesis, WAV writing, and playback) in `/tmp/slovoklad-silero-timing.log`; set `SLOVOKLAD_TTS_LOG` to choose another log file. The log is separate from the terminal UI.
 
 ## Build a standalone application
 
