@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Transparante achtergrond; de groene vorm heeft een radius van 200 px. -->
+  <rect width="512" height="512" rx="68" fill="#65B99F"/>
+
+  <rect x="62" y="62" width="388" height="388" rx="68" fill="#101B50"/>
+
+  <!-- Terminal prompt -->
+  <path d="M107 147 L148 171 L107 195"
+        fill="none" stroke="#294A86" stroke-width="17"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M166 203 H208"
+        fill="none" stroke="#C8D6E8" stroke-width="17"
+        stroke-linecap="round"/>
+
+  <!-- Tekst en pijl -->
+  <text x="91" y="300"
+        font-family="Arial Rounded MT Bold, system-ui, sans-serif"
+        font-size="55" font-weight="900" fill="#AD2424">hola</text>
+  <text x="219" y="300"
+        font-family="system-ui, sans-serif"
+        font-size="54" font-weight="700" fill="#D0B98F">→</text>
+  <text x="288" y="300"
+        font-family="Arial Rounded MT Bold, system-ui, sans-serif"
+        font-size="55" font-weight="900" fill="#929BCB">hello</text>
+</svg>
