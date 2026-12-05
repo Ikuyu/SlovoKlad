@@ -2,16 +2,17 @@
 """Persistent Silero v5.6 Russian TTS worker for SlovoKlad.
 
 Protocol: read one JSON object per stdin line with a "text" field, synthesize
-and play it, then write one {"ok": true} acknowledgement line to stdout.
+a WAV in memory, then write one JSON response containing the base64-encoded WAV.
+Ruby handles playback through SlovoKlad's existing native_audio library.
 Keep stdout reserved for protocol messages; diagnostics and timings go to stderr
 and to /tmp/slovoklad-silero-timing.log (or SLOVOKLAD_TTS_LOG).
 """
 
+import base64
+import io
 import json
 import os
-import subprocess
 import sys
-import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -71,7 +72,6 @@ def main():
 
     for line in sys.stdin:
         request_started = time.perf_counter()
-        wav_path = None
         try:
             request = json.loads(line)
             text = str(request["text"])
@@ -91,33 +91,28 @@ def main():
                 audio_seconds=round(len(audio) / SAMPLE_RATE, 3),
             )
 
-            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as wav:
-                wav_path = Path(wav.name)
-
-            write_started = time.perf_counter()
-            sf.write(str(wav_path), audio.numpy(), SAMPLE_RATE)
+            encode_started = time.perf_counter()
+            wav_buffer = io.BytesIO()
+            sf.write(
+                wav_buffer,
+                audio.numpy(),
+                SAMPLE_RATE,
+                format="WAV",
+                subtype="PCM_16",
+            )
+            wav_data = wav_buffer.getvalue()
+            encoded_audio = base64.b64encode(wav_data).decode("ascii")
             log_event(
-                "wav_write_finished",
+                "wav_encode_finished",
                 request_started,
-                wav_write_seconds=round(time.perf_counter() - write_started, 3),
+                wav_encode_seconds=round(time.perf_counter() - encode_started, 3),
+                wav_bytes=len(wav_data),
             )
 
-            playback_started = time.perf_counter()
-            log_event("playback_started", request_started)
-            subprocess.run(
-                ["afplay", str(wav_path)],
-                check=True,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+            print(
+                json.dumps({"ok": True, "audio_wav_base64": encoded_audio}),
+                flush=True,
             )
-            log_event(
-                "playback_finished",
-                request_started,
-                playback_seconds=round(time.perf_counter() - playback_started, 3),
-                total_request_seconds=round(time.perf_counter() - request_started, 3),
-            )
-
-            print(json.dumps({"ok": True}), flush=True)
         except Exception as error:
             log_event(
                 "request_failed",
@@ -126,10 +121,7 @@ def main():
                 total_request_seconds=round(time.perf_counter() - request_started, 3),
             )
             print(f"Silero worker error: {error}", file=sys.stderr, flush=True)
-            print(json.dumps({"ok": False}), flush=True)
-        finally:
-            if wav_path is not None:
-                wav_path.unlink(missing_ok=True)
+            print(json.dumps({"ok": False, "error": str(error)}), flush=True)
 
 
 if __name__ == "__main__":
