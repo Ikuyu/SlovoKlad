@@ -120,8 +120,8 @@ module SoundManager
       raise ArgumentError, e.message.include?('speech_') ? e.message : 'speech_command_invalid'
     end
 
-    # Persistent workers read one JSON object per line from stdin and must write
-    # one JSON acknowledgement line to stdout after each utterance has finished.
+    # Persistent workers read one JSON object per line and return synthesized WAV
+    # data as base64. Ruby handles playback through the native_audio backend.
     def execute_persistent_say(command, normalized_word)
       io = @persistent_io
       unless io && !io.closed?
