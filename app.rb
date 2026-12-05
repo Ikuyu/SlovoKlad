@@ -260,7 +260,7 @@ class RatatuiRubyApp
   end
 
   def initialize_application_state
-    @cli_no_beeps_override = defined?(CliHandler) && CliHandler.options[:no_beeps] == true
+    @cli_no_sounds_override = defined?(CliHandler) && CliHandler.options[:no_sounds] == true
     @test_show_context = true
     @show_table_dividers = true
     @current_sort_col = :none
@@ -302,7 +302,6 @@ class RatatuiRubyApp
     @statusbar_field.placeholder = ''
 
     @quit_requested = false
-    @beeps = true
     @command_mode_visible = false
     @library_dirty = false
 

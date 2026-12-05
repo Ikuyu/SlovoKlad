@@ -82,7 +82,7 @@ end
 
 # The Settings class is only required for loading and saving the stettings
 class Settings
-  attr_accessor :selected_marker_symbol, :language, :theme, :corner, :collapsing_borders, :beeps,
+  attr_accessor :selected_marker_symbol, :language, :theme, :corner, :collapsing_borders, :sounds,
                 :rotation_indicator_enabled, :alternate_rows_enabled, :study_strategy, :last_opened_filename,
                 :custom_theme_name, :custom_theme_path, :startup_screen_font_name, :startup_screen_use_custom_logo,
                 :mouse_focus_on_hover
@@ -101,7 +101,7 @@ class Settings
     @last_opened_filename       = AppConfig::SETTINGS[:last_opened_filename]
     @startup_screen_font_name   = AppConfig::SETTINGS[:startup_screen_font_name]
     @startup_screen_use_custom_logo = AppConfig::SETTINGS[:startup_screen_use_custom_logo]
-    @beeps                      = true
+    @sounds                      = true
     @rotation_indicator_enabled = true
     @alternate_rows_enabled     = true
     @handwritten_languages      = Hash.new(false) # begint leeg, maar ELKE taal die je opvraagt staat direct standaard op false!
@@ -204,7 +204,7 @@ class Settings
       language: @language,
       theme: @theme,
       corner: @corner,
-      beeps: @beeps,
+      sounds: @sounds,
       rotation_indicator_enabled: @rotation_indicator_enabled,
       alternate_rows_enabled: @alternate_rows_enabled,
       mouse_focus_on_hover: @mouse_focus_on_hover,
@@ -269,7 +269,7 @@ class Settings
       AppConfig::SETTINGS[:corner]
     )
 
-    @beeps = valid_boolean(loaded_data[:beeps], true)
+    @sounds = valid_boolean((loaded_data.key?(:sounds) ? loaded_data[:sounds] : loaded_data[:beeps]), true)
     @rotation_indicator_enabled = valid_boolean(loaded_data[:rotation_indicator_enabled], true)
     @alternate_rows_enabled = valid_boolean(loaded_data[:alternate_rows_enabled], true)
     @mouse_focus_on_hover = valid_boolean(loaded_data[:mouse_focus_on_hover], AppConfig::SETTINGS[:mouse_focus_on_hover])
