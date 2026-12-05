@@ -72,7 +72,9 @@ module SoundManager
       final_command.gsub!('{lang}', lang.to_s) if lang
 
       Thread.new do
-        system('bash', '-c', final_command)
+        # Keep external TTS output out of the terminal UI. This also suppresses
+        # output from child processes started by the speech command.
+        system('bash', '-c', final_command, out: File::NULL, err: File::NULL)
       ensure
         self.speaking = false
       end
