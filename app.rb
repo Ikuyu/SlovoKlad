@@ -605,6 +605,8 @@ class RatatuiRubyApp
   NATIVE_MOUSE_POINTER_REFRESH_INTERVAL = 2.0
 
   def set_native_mouse_pointer
+    return if CliHandler.options[:no_mouse]
+
     shape = native_mouse_pointer_shape
     return unless shape
 
