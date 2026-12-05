@@ -166,7 +166,7 @@ module SoundManager
             end
             source.stop if source.channel
           end
-        rescue StandardError => error
+        rescue StandardError
           reset_persistent_worker(io)
         ensure
           @speech_audio_source = nil if @speech_audio_source.equal?(source)
