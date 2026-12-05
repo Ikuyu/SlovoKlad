@@ -514,6 +514,7 @@ class RatatuiRubyApp
         # puts message
       end
     ensure
+      SoundManager.shutdown
       restore_terminal_state
     end
   end
