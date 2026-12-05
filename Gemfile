@@ -12,6 +12,7 @@ gem 'ffi'
 gem 'unicode-display_width'
 
 gem 'native_audio'
+gem 'base64'
 
 gem 'clipboard'
 gem 'ratatui_ruby', '~> 1.5.2'
