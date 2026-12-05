@@ -60,7 +60,7 @@ class RatatuiRubyApp
       base_style[:bg] = AppConfig.settings.theme_item(:background)
     end
 
-    if is_hovered && !is_selected
+    if is_hovered
       settings = AppConfig.settings
 
       hover_background = tree_hover_background(
@@ -994,8 +994,7 @@ class RatatuiRubyApp
                    @mouse_hover_active &&
                    index == hover_index &&
                    @mouse_x >= region.x + 1 &&
-                   @mouse_x < region.x + region.width - 1 &&
-                   !is_selected
+                   @mouse_x < region.x + region.width - 1
 
       is_drop_target = index == drop_target_index
 

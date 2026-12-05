@@ -1294,18 +1294,20 @@ def alternate_table_row_background(background, foreground)
 end
 
 def table_row_style(selected, visually_active, colors, alternate_background = nil, hovered = false)
-  if !selected && hovered
-    return {
-      fg: colors[:foreground],
-      bg: tree_hover_background(
-        colors[:background],
-        colors[:foreground]
-      )
-    }
-  end
+  unless selected
+    if hovered
+      return {
+        fg: colors[:foreground],
+        bg: tree_hover_background(
+          colors[:background],
+          colors[:foreground]
+        )
+      }
+    end
 
-  return { bg: alternate_background } if !selected && alternate_background
-  return {} unless selected
+    return { bg: alternate_background } if alternate_background
+    return {}
+  end
 
   # =========================================================================
   # TABELRIJ IS GEGARANDEERD GESELECTEERD:
@@ -1351,6 +1353,13 @@ def table_row_style(selected, visually_active, colors, alternate_background = ni
     style = { fg: colors[:foreground], modifiers: [:dim] }
     style[:bg] = alternate_background if alternate_background
     style
+  end.tap do |style|
+    if hovered
+      style[:bg] = tree_hover_background(
+        colors[:background],
+        colors[:foreground]
+      )
+    end
   end
 end
 
