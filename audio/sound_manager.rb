@@ -3,6 +3,8 @@
 require 'native_audio'
 require 'shellwords'
 require 'json'
+require 'base64'
+require 'tempfile'
 
 module SoundManager
   class << self
@@ -56,6 +58,9 @@ module SoundManager
       process_ids = active_process_groups.keys
       process_ids << @persistent_pid if @persistent_pid
       process_ids.uniq.each { |pid| terminate_process_group(pid) }
+
+      @speech_audio_source&.stop
+      @speech_audio_source = nil
 
       io = @persistent_io
       @persistent_io = nil
@@ -129,6 +134,7 @@ module SoundManager
       end
 
       @persistent_thread = Thread.new do
+        source = nil
         begin
           io.puts(JSON.generate(text: normalized_word))
           response = io.gets
@@ -136,9 +142,30 @@ module SoundManager
 
           acknowledgement = JSON.parse(response)
           raise IOError, 'Persistent speech worker reported an error' unless acknowledgement['ok'] == true
+
+          wav_data = Base64.strict_decode64(acknowledgement.fetch('audio_wav_base64'))
+          Tempfile.create(['slovoklad-speech-', '.wav']) do |wav_file|
+            wav_file.binmode
+            wav_file.write(wav_data)
+            wav_file.flush
+
+            clip = NativeAudio::Clip.new(wav_file.path)
+            source = NativeAudio::AudioSource.new(clip)
+            @speech_audio_source = source
+            source.play
+
+            playback_deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + clip.duration.to_f + 5.0
+            while source.channel && !@shutting_down &&
+                  Process.clock_gettime(Process::CLOCK_MONOTONIC) < playback_deadline
+              sleep 0.02
+            end
+
+            source.stop if source.channel
+          end
         rescue StandardError
           reset_persistent_worker(io)
         ensure
+          @speech_audio_source = nil if @speech_audio_source.equal?(source)
           self.speaking = false
         end
       end
