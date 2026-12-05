@@ -142,16 +142,16 @@ bundle exec ruby app.rb \
   languages.json
 ```
 
-The repository includes `examples/silero_tts_worker.py` as a macOS example for Silero v5.6 Russian voices. The first run downloads/loads the model; subsequent cards reuse the already-loaded model.
+The repository includes `examples/silero_tts_worker.py` as an example for Silero v5.6 Russian voices. The first run downloads/loads the model; subsequent cards reuse the already-loaded model. Python only synthesizes the WAV data; SlovoKlad receives it and plays it through its existing Ruby `native_audio` backend. No separate audio player such as `afplay` or FFmpeg is required.
 
 A persistent worker must:
 
 1. Read newline-delimited JSON objects from standard input. Each request has a `text` field, for example `{"text":"Привет" }`.
-2. Synthesize and play that utterance.
-3. Write exactly one JSON acknowledgement line to standard output after playback finishes: `{"ok":true}`.
+2. Synthesize the utterance and return one JSON line containing `{"ok":true,"audio_wav_base64":"..."}`.
+3. SlovoKlad decodes the WAV data and plays it through Ruby's `native_audio` backend. The application considers the utterance complete when playback finishes.
 4. Keep running for the next request. Send diagnostics to standard error, not standard output.
 
-The worker is started on the first spoken card and stays alive, so it can load its model once and reuse it. The first utterance may still take longer while the model initializes. SlovoKlad stops the worker and its child processes when the application exits. The `{voice}` and `{lang}` placeholders are expanded when the worker starts. The example worker records timing details (model loading, synthesis, WAV writing, and playback) in `/tmp/slovoklad-silero-timing.log`; set `SLOVOKLAD_TTS_LOG` to choose another log file. The log is separate from the terminal UI.
+The worker is started on the first spoken card and stays alive, so it can load its model once and reuse it. The first utterance may still take longer while the model initializes. Ruby manages audio playback and stops it when the application exits. SlovoKlad stops the worker and its child processes when the application exits. The `{voice}` and `{lang}` placeholders are expanded when the worker starts. The example worker records timing details (model loading, synthesis, and WAV encoding) in `/tmp/slovoklad-silero-timing.log`; set `SLOVOKLAD_TTS_LOG` to choose another log file. The log is separate from the terminal UI.
 
 ## Build a standalone application
 
