@@ -558,6 +558,8 @@ module TableMouseHandler
       settings.language_string(:table_context_search),
       settings.language_string(:table_context_replace),
       :separator,
+      settings.language_string(:table_context_speak),
+      :separator,
       settings.language_string(:table_context_study)
     ]
 
@@ -565,7 +567,7 @@ module TableMouseHandler
 
     @popup.active_popup[:actions] = [
       :undo, :redo, nil, :add, :edit, :delete,
-      :sort_submenu, nil, :search, :replace, nil, :study_submenu
+      :sort_submenu, nil, :search, :replace, nil, :play, nil, :study_submenu
     ]
 
     @popup.active_popup[:disabled_actions] = []
@@ -581,7 +583,7 @@ module TableMouseHandler
     @popup.active_popup[:disabled_actions] << :undo if @undo_stack.nil? || @undo_stack.empty?
     @popup.active_popup[:disabled_actions] << :redo if @redo_stack.nil? || @redo_stack.empty?
     if @context_menu_table_index.nil?
-      @popup.active_popup[:disabled_actions].concat(%i[edit delete])
+      @popup.active_popup[:disabled_actions].concat(%i[edit delete play])
     end
 
     @active_focus = :popup
