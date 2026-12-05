@@ -558,7 +558,7 @@ module TableMouseHandler
       settings.language_string(:table_context_search),
       settings.language_string(:table_context_replace),
       :separator,
-      'Play (=)',
+      settings.language_string(:table_context_speak),
       settings.language_string(:table_context_study)
     ]
 
