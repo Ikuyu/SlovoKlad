@@ -558,6 +558,7 @@ module TableMouseHandler
       settings.language_string(:table_context_search),
       settings.language_string(:table_context_replace),
       :separator,
+      'Play (=)',
       settings.language_string(:table_context_study)
     ]
 
@@ -565,7 +566,7 @@ module TableMouseHandler
 
     @popup.active_popup[:actions] = [
       :undo, :redo, nil, :add, :edit, :delete,
-      :sort_submenu, nil, :search, :replace, nil, :study_submenu
+      :sort_submenu, nil, :search, :replace, nil, :play, :study_submenu
     ]
 
     @popup.active_popup[:disabled_actions] = []
