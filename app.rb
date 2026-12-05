@@ -1211,6 +1211,13 @@ class RatatuiRubyApp
   def process_application_event(event)
     return if CliHandler.options[:no_mouse] && event.is_a?(RatatuiRuby::Event::Mouse)
 
+    # A mouse click starts a new interaction just like a keypress: dismiss any
+    # transient status message immediately instead of making the user wait.
+    if event.is_a?(Hash) && event[:type] == :mouse && event[:kind] == 'down'
+      @status_message = nil
+      @status_message_expires_at = nil
+    end
+
     case event
     in { type: :mouse,   kind: 'down', button: 'left', x:, y:, **mouse_data } if
       @popup&.active? && @popup.active_popup[:type] != :context_menu
