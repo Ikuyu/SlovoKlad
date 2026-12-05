@@ -133,7 +133,7 @@ Engines that take a long time to initialize (for example, neural TTS models) can
 
 ```bash
 python3 -m venv .venv-silero
-.venv-silero/bin/pip install torch soundfile
+.venv-silero/bin/pip install torch soundfile omegaconf
 
 bundle exec ruby app.rb \
   --speech-command 'persistent:.venv-silero/bin/python examples/silero_tts_worker.py {voice} {lang}' \
