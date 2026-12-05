@@ -97,6 +97,9 @@ module SoundManager
     public
 
     def play(type)
+      return if defined?(AppConfig) && AppConfig.settings.respond_to?(:sounds) && AppConfig.settings.sounds == false
+      return if defined?(CliHandler) && CliHandler.options[:no_sounds] == true
+
       normalized_type = type.to_sym
 
       filename =

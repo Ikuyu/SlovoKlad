@@ -92,6 +92,7 @@ module MenuMouseHandler
       if x >= header_start_x && x < header_start_x + header_width && y == 1
         @menu_dropdown_open = false
         @menu_submenu_pinned = false
+        @active_menu_idx = 0
         @active_submenu_idx = 0
         @active_focus = :menu
         @last_focus = :menu
@@ -116,6 +117,7 @@ module MenuMouseHandler
            @active_menu_idx == index
           @menu_dropdown_open = false
           @menu_submenu_pinned = false
+          @active_menu_idx = 0
         else
           @active_menu_idx = index
           @active_submenu_idx = 0

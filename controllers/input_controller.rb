@@ -1341,7 +1341,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
 
       if respond_to?(:trigger_statusbar_message)
         trigger_statusbar_message("#{settings.language_string(:statusbar_difficulty)}: #{settings.language_string(:statusbar_levels)}.",
-                                  type: :warning, beep: settings.beeps, expires: false)
+                                  type: :warning, beep: settings.sounds, expires: false)
       end
       return true
     end
@@ -1755,17 +1755,17 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
 
       if respond_to?(:trigger_statusbar_message, true)
         if defined?(@awaiting_export_format_selection) && !@awaiting_export_format_selection.nil?
-          trigger_statusbar_message("#{settings.language_string(:statusbar_choose_format)}: #{settings.language_string(:statusbar_format)}", type: :warning, beep: settings.beeps,
+          trigger_statusbar_message("#{settings.language_string(:statusbar_choose_format)}: #{settings.language_string(:statusbar_format)}", type: :warning, beep: settings.sounds,
                                                                                                                                              expires: false)
         elsif defined?(@awaiting_export_header_selection) && !@awaiting_export_header_selection.nil?
           trigger_statusbar_message(settings.language_string(:statusbar_include_header), type: :warning,
-                                                                                         beep: settings.beeps, expires: false)
+                                                                                         beep: settings.sounds, expires: false)
         elsif defined?(@awaiting_import_confirmation) && !@awaiting_import_confirmation.nil?
           trigger_statusbar_message("#{settings.language_string(:statusbar_deck_not_empty)}!", type: :warning,
-                                                                                               beep: settings.beeps, expires: false)
+                                                                                               beep: settings.sounds, expires: false)
         else
           trigger_statusbar_message(settings.language_string(:statusbar_unexpected_extension),
-                                    type: :warning, beep: settings.beeps, expires: false)
+                                    type: :warning, beep: settings.sounds, expires: false)
         end
       end
       return true

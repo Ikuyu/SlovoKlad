@@ -86,8 +86,8 @@ module AppTranslations
       statusbar_table_error: 'Table error',
       statusbar_deck_empty: 'empty deck',
       statusbar_save_confirmation: 'Save anyway? (y/n)',
-      statusbar_beeps_on: 'Beeps: on',
-      statusbar_beeps_off: 'Beeps: off',
+      statusbar_sounds_on: 'Sounds: on',
+      statusbar_sounds_off: 'Sounds: off',
       statusbar_rotation_indicator_on: 'Rotation indicator: on',
       statusbar_rotation_indicator_off: 'Rotation indicator: off',
       statusbar_hover_focus_on: 'Hover focus: on',
@@ -301,7 +301,7 @@ module AppTranslations
         :?                  : Show help
         :reset              : Reset selected deck
         :dedup              : Remove duplicate cards
-        :beeps              : Toggle beeps
+        :sounds             : Toggle all sounds
         :rotation-indicator : Toggle rotation indicator
         :hover-focus        : Toggle focus follows mouse
         :langs              : Show available languages
@@ -561,8 +561,8 @@ module AppTranslations
       statusbar_table_error: 'Fout in tabel',
       statusbar_deck_empty: 'lege kaartenbak',
       statusbar_save_confirmation: 'Toch opslaan? (y/n)',
-      statusbar_beeps_on: 'Pieptonen: aan',
-      statusbar_beeps_off: 'Pieptonen: uit',
+      statusbar_sounds_on: 'Geluiden: aan',
+      statusbar_sounds_off: 'Geluiden: uit',
       statusbar_rotation_indicator_on: 'Rotatie-indicator: aan',
       statusbar_rotation_indicator_off: 'Rotatie-indicator: uit',
       statusbar_hover_focus_on: 'Hoverfocus: aan',
@@ -776,7 +776,7 @@ module AppTranslations
         :?                  : Toon help
         :reset              : Reset geselecteerde kaartenbak
         :dedup              : Dubbele kaarten verwijderen
-        :beeps              : Zet pieptonen aan/uit
+        :sounds             : Zet alle geluiden aan/uit
         :rotation-indicator : Zet rotatie-indicator aan/uit
         :hover-focus        : Zet focus volgen bij muisbeweging aan/uit
         :langs              : Toon beschikbare talen

@@ -260,7 +260,7 @@ class RatatuiRubyApp
   end
 
   def initialize_application_state
-    @cli_no_beeps_override = defined?(CliHandler) && CliHandler.options[:no_beeps] == true
+    @cli_no_sounds_override = defined?(CliHandler) && CliHandler.options[:no_sounds] == true
     @test_show_context = true
     @show_table_dividers = true
     @current_sort_col = :none
@@ -302,7 +302,6 @@ class RatatuiRubyApp
     @statusbar_field.placeholder = ''
 
     @quit_requested = false
-    @beeps = true
     @command_mode_visible = false
     @library_dirty = false
 
@@ -1212,6 +1211,13 @@ class RatatuiRubyApp
   def process_application_event(event)
     return if CliHandler.options[:no_mouse] && event.is_a?(RatatuiRuby::Event::Mouse)
 
+    # A mouse click starts a new interaction just like a keypress: dismiss any
+    # transient status message immediately instead of making the user wait.
+    if event in { type: :mouse, kind: 'down' }
+      @status_message = nil
+      @status_message_expires_at = nil
+    end
+
     case event
     in { type: :mouse,   kind: 'down', button: 'left', x:, y:, **mouse_data } if
       @popup&.active? && @popup.active_popup[:type] != :context_menu
@@ -1238,6 +1244,10 @@ class RatatuiRubyApp
         if return_to_menu
           @active_focus = :menu
           @last_focus = @menu_origin_focus || :tree
+          # Return to the first main-menu item (SlovoKlad), not the Help
+          # item that opened the Help/About popup.
+          @active_menu_idx = 0
+          @active_submenu_idx = 0
           @menu_dropdown_open = true
           @menu_submenu_pinned = true
           # The menu origin has been restored; do not let the next popup
