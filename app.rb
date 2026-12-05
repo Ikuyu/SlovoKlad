@@ -1213,7 +1213,7 @@ class RatatuiRubyApp
 
     # A mouse click starts a new interaction just like a keypress: dismiss any
     # transient status message immediately instead of making the user wait.
-    if event.is_a?(Hash) && event[:type] == :mouse && event[:kind] == 'down'
+    if event in { type: :mouse, kind: 'down' }
       @status_message = nil
       @status_message_expires_at = nil
     end
