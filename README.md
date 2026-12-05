@@ -127,6 +127,27 @@ bundle exec ruby app.rb --speech-command 'espeak -v {voice} "{text}"' --speech-v
 
 A local offline engine such as [Piper](https://github.com/rhasspy/piper) can also be used by configuring `--speech-command` to pass the text to Piper and play its generated audio.
 
+### Persistent speech workers
+
+Engines that take a long time to initialize (for example, neural TTS models) can run as a persistent worker instead of being started for every card. Prefix the command with `persistent:`:
+
+```bash
+bundle exec ruby app.rb \
+  --speech-command 'persistent:python3 silero_worker.py {voice} {lang}' \
+  --speech-voice 'xenia' \
+  --speech-lang 'ru' \
+  languages.json
+```
+
+A persistent worker must:
+
+1. Read newline-delimited JSON objects from standard input. Each request has a `text` field, for example `{"text":"Привет" }`.
+2. Synthesize and play that utterance.
+3. Write exactly one JSON acknowledgement line to standard output after playback finishes: `{"ok":true}`.
+4. Keep running for the next request. Send diagnostics to standard error, not standard output.
+
+The worker is started on the first spoken card and stays alive, so it can load its model once and reuse it. The first utterance may still take longer while the model initializes. SlovoKlad stops the worker and its child processes when the application exits. The `{voice}` and `{lang}` placeholders are expanded when the worker starts.
+
 ## Build a standalone application
 
 SlovoKlad can be packaged with [Tebako](https://github.com/tamatebako/tebako). Install Ruby, Mise, Tebako, the application dependencies, and ImageMagick, then run:
