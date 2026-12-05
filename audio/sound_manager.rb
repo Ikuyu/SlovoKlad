@@ -30,6 +30,9 @@ module SoundManager
     end
 
     def say(word, command:, voice: nil, lang: nil)
+      return if defined?(AppConfig) && AppConfig.settings.respond_to?(:sounds) && AppConfig.settings.sounds == false
+      return if defined?(CliHandler) && CliHandler.options[:no_sounds] == true
+
       raise ArgumentError, 'speech_not_configured' if command.to_s.empty?
 
       # Als we al aan het spreken zijn, slaan we dit woord op in de wachtrij.
