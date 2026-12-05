@@ -19,8 +19,9 @@ module NotificationHandler
     end
   end
 
-  def trigger_statusbar_message(msg, type: :error, beep: true, expires: true)
-    # 1. Start de hoorbare BEEP/Bell asynchroon op de achtergrond
+  def trigger_statusbar_message(msg, type: :error, beep: nil, expires: true)
+    # Beep by default only for warnings and errors; informational feedback stays silent.
+    beep = %i[warning warn error].include?(type.to_s.downcase.to_sym) if beep.nil?
 
     if beep && !@cli_no_beeps_override && defined?(AppConfig) && AppConfig.settings.respond_to?(:beeps) && AppConfig.settings.beeps == true
       trigger_system_beep
