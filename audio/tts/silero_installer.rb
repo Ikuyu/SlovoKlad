@@ -73,10 +73,12 @@ module Tts
                    end
 
       candidates.each do |candidate|
-        _out, _err, status = Open3.capture3(*candidate, '--version')
-        return candidate if status.success?
-      rescue Errno::ENOENT
-        next
+        begin
+          _out, _err, status = Open3.capture3(*candidate, '--version')
+          return candidate if status.success?
+        rescue Errno::ENOENT
+          next
+        end
       end
 
       raise 'Python 3 was not found. Install Python 3 and retry, or pass --python PATH.'
