@@ -5,6 +5,7 @@ require 'fileutils'
 require 'shellwords'
 require_relative '../audio/tts/engine_registry'
 require_relative '../audio/tts/silero_installer'
+require_relative '../audio/tts/piper_installer'
 
 module SlovoKladTts
   module_function
@@ -26,6 +27,8 @@ module SlovoKladTts
       uninstall_engine(argv)
     when 'voices'
       list_engine_voices(argv)
+    when 'download'
+      download_engine_voice(argv)
     when 'voice'
       configure_engine_voice(argv)
     when 'command'
@@ -42,15 +45,20 @@ module SlovoKladTts
           ruby bin/slovoklad-tts installed
           ruby bin/slovoklad-tts where
           ruby bin/slovoklad-tts install silero [--python PATH] [--voice VOICE]
+          ruby bin/slovoklad-tts install piper [--python PATH] [--voice VOICE]
           ruby bin/slovoklad-tts voices silero
-          ruby bin/slovoklad-tts voice silero [VOICE]
-          ruby bin/slovoklad-tts command silero
+          ruby bin/slovoklad-tts voices piper [LANG]
+          ruby bin/slovoklad-tts voice silero|piper [VOICE]
+          ruby bin/slovoklad-tts download piper VOICE
+          ruby bin/slovoklad-tts command silero|piper
           ruby bin/slovoklad-tts uninstall silero [--yes]
 
         Silero is currently the first managed installer. It creates an isolated
         Python environment, installs PyTorch and audio dependencies, downloads
         the Russian v5.6 model, and installs the persistent worker.
         The installer lets you choose a default voice; press Enter for xenia.
+        Piper installs piper-tts in its own Python environment and downloads
+        a voice model. Its default language filter is Russian (ru_RU).
       HELP
       0
     else
@@ -89,8 +97,8 @@ module SlovoKladTts
 
   def install_engine(args)
     engine = args.shift
-    unless engine == 'silero'
-      raise ArgumentError, "No installer is available for #{engine || '(no engine specified)'}. Silero is currently supported."
+    unless %w[silero piper].include?(engine)
+      raise ArgumentError, "No installer is available for #{engine || '(no engine specified)'}. Silero and Piper are currently supported."
     end
 
     python = nil
@@ -109,59 +117,82 @@ module SlovoKladTts
       end
     end
 
-    Tts::SileroInstaller.new(python: python, voice: voice).install
+    installer = if engine == 'silero'
+                  Tts::SileroInstaller.new(python: python, voice: voice)
+                else
+                  Tts::PiperInstaller.new(python: python, voice: voice)
+                end
+    installer.install
   end
 
   def uninstall_engine(args)
     engine = args.shift
-    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts uninstall silero [--yes]' unless engine == 'silero'
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts uninstall silero|piper [--yes]' unless %w[silero piper].include?(engine)
 
     force = args.delete('--yes')
     raise ArgumentError, "Unknown uninstall option: #{args.first}" unless args.empty?
 
-    root = Tts::EngineRegistry.engine_root('silero')
-    entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == 'silero' }
+    root = Tts::EngineRegistry.engine_root(engine)
+    entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
     managed_installation = Tts::EngineRegistry.installed?(entry)
-    cached_models = Tts::SileroInstaller.cached_model_paths
+    cached_models = engine == 'silero' ? Tts::SileroInstaller.cached_model_paths : []
 
     unless managed_installation || !cached_models.empty?
-      raise ArgumentError, 'No managed Silero installation or cached Silero model was found.'
+      raise ArgumentError, "No managed #{engine.capitalize} installation or cached model was found."
     end
 
     unless force
-      print 'Remove the managed Silero installation and its cached model files? [y/N] '
+      print "Remove the managed #{engine.capitalize} installation#{' and its cached model files' if engine == 'silero'}? [y/N] "
       answer = $stdin.gets.to_s.strip.downcase
       return 1 unless %w[y yes].include?(answer)
     end
 
     FileUtils.rm_rf(root) if managed_installation
     cached_models.each { |path| FileUtils.rm_rf(path) }
-    puts 'Managed Silero installation and cached Silero model files removed.'
-    puts 'The shared Python package download cache was retained.'
+    puts "#{engine.capitalize} managed installation removed."
+    if engine == 'silero'
+      cached_models.each { |path| FileUtils.rm_rf(path) }
+      puts 'Cached Silero model files removed; the shared Python package download cache was retained.'
+    end
     0
   end
 
   def list_engine_voices(args)
     engine = args.shift
-    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts voices silero' unless engine == 'silero'
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts voices silero|piper [LANG]' unless %w[silero piper].include?(engine)
 
     entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
-    raise ArgumentError, 'Silero is not installed.' unless Tts::EngineRegistry.installed?(entry)
+    raise ArgumentError, "#{engine.capitalize} is not installed." unless Tts::EngineRegistry.installed?(entry)
 
-    selected = Tts::EngineRegistry.configuration(engine)['voice'] || Tts::SileroInstaller.default_voice
-    puts 'Available Silero Russian voices:'
-    Tts::SileroInstaller.available_voices.each do |voice|
-      puts "  #{voice}#{' (default)' if voice == selected}"
+    selected = Tts::EngineRegistry.configuration(engine)['voice']
+    if engine == 'silero'
+      puts 'Available installed Silero Russian voices:'
+      Tts::SileroInstaller.available_voices.each do |voice|
+        puts "  #{voice}#{' (default)' if voice == selected}"
+      end
+    else
+      language = args.shift || Tts::PiperInstaller::DEFAULT_LANGUAGE
+      raise ArgumentError, "Unknown option: #{args.first}" unless args.empty?
+      python = engine_python_path('piper')
+      installed = Tts::PiperInstaller.installed_voices
+      available = Tts::PiperInstaller.available_voices(python, language)
+      puts "Piper voices for #{language} (installed voices marked):"
+      available.each do |voice|
+        flags = []
+        flags << 'installed' if installed.include?(voice)
+        flags << 'default' if voice == selected
+        puts "  #{voice}#{flags.empty? ? '' : " (#{flags.join(', ')})"}"
+      end
     end
     0
   end
 
   def configure_engine_voice(args)
     engine = args.shift
-    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts voice silero [VOICE]' unless engine == 'silero'
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts voice silero|piper [VOICE]' unless %w[silero piper].include?(engine)
 
     entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
-    raise ArgumentError, 'Silero is not installed.' unless Tts::EngineRegistry.installed?(entry)
+    raise ArgumentError, "#{engine.capitalize} is not installed." unless Tts::EngineRegistry.installed?(entry)
 
     selected = args.shift
     raise ArgumentError, "Unknown option: #{args.first}" unless args.empty?
@@ -169,31 +200,74 @@ module SlovoKladTts
     unless selected
       current = Tts::EngineRegistry.configuration(engine)['voice'] || Tts::SileroInstaller.default_voice
       puts "Default Silero voice: #{current}"
-      puts "Change it with: ruby bin/slovoklad-tts voice silero VOICE"
+      puts "Change it with: ruby bin/slovoklad-tts voice #{engine} VOICE"
       return 0
     end
 
-    unless Tts::SileroInstaller.available_voices.include?(selected)
-      raise ArgumentError, "Unknown Silero voice: #{selected}. Available voices: #{Tts::SileroInstaller.available_voices.join(', ')}"
+    valid_voices = if engine == 'silero'
+                     Tts::SileroInstaller.available_voices
+                   else
+                     Tts::PiperInstaller.installed_voices
+                   end
+    unless valid_voices.include?(selected)
+      raise ArgumentError, "Voice #{selected} is not installed or available for #{engine}. Use 'voices #{engine}' to list voices."
     end
 
     Tts::EngineRegistry.update_configuration(engine, 'voice' => selected)
-    puts "Default Silero voice set to: #{selected}"
+    puts "Default #{engine.capitalize} voice set to: #{selected}"
     0
+  end
+
+  def download_engine_voice(args)
+    engine = args.shift
+    voice = args.shift
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts download piper VOICE' unless engine == 'piper' && voice && args.empty?
+
+    entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == 'piper' }
+    raise ArgumentError, 'Piper is not installed.' unless Tts::EngineRegistry.installed?(entry)
+
+    python = engine_python_path('piper')
+    voices_dir = File.join(Tts::EngineRegistry.engine_root('piper'), 'voices')
+    model = Tts::PiperInstaller.download_voice(python, voices_dir, voice)
+    puts "Downloaded Piper voice: #{voice}"
+    puts "Model: #{model}"
+    0
+  end
+
+  def engine_python_path(engine)
+    root = Tts::EngineRegistry.engine_root(engine)
+    path = if Gem.win_platform?
+             File.join(root, 'venv', 'Scripts', 'python.exe')
+           else
+             File.join(root, 'venv', 'bin', 'python')
+           end
+    raise "Managed Python interpreter not found: #{path}" unless File.file?(path)
+
+    path
   end
 
   def show_engine_command(args)
     engine = args.shift
-    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts command silero' unless engine == 'silero'
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts command silero|piper' unless %w[silero piper].include?(engine)
 
-    entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == 'silero' }
-    raise ArgumentError, 'Silero is not installed. Run: ruby bin/slovoklad-tts install silero' unless Tts::EngineRegistry.installed?(entry)
+    entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
+    raise ArgumentError, "#{engine.capitalize} is not installed. Run: ruby bin/slovoklad-tts install #{engine}" unless Tts::EngineRegistry.installed?(entry)
 
-    root = Tts::EngineRegistry.engine_root('silero')
-    voice = Tts::EngineRegistry.configuration('silero')['voice'] || Tts::SileroInstaller.default_voice
-    python = Gem.win_platform? ? File.join(root, 'venv', 'Scripts', 'python.exe') : File.join(root, 'venv', 'bin', 'python')
-    worker = File.join(root, 'silero_tts_worker.py')
-    speech_command = "persistent:#{Shellwords.escape(python)} #{Shellwords.escape(worker)} #{Shellwords.escape(voice)} ru"
+    root = Tts::EngineRegistry.engine_root(engine)
+    voice = Tts::EngineRegistry.configuration(engine)['voice']
+    python = engine_python_path(engine)
+    if engine == 'silero'
+      voice ||= Tts::SileroInstaller.default_voice
+      worker = File.join(root, 'silero_tts_worker.py')
+      arguments = "#{Shellwords.escape(voice)} ru"
+    else
+      raise 'No default Piper voice is configured.' if voice.to_s.empty?
+      worker = File.join(root, 'piper_tts_worker.py')
+      model = File.join(root, 'voices', "#{voice}.onnx")
+      raise "Piper voice model is missing: #{model}" unless File.file?(model)
+      arguments = Shellwords.escape(model)
+    end
+    speech_command = "persistent:#{Shellwords.escape(python)} #{Shellwords.escape(worker)} #{arguments}"
 
     # Print only the value so callers can safely use command substitution.
     puts speech_command
