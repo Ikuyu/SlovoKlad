@@ -17,33 +17,16 @@
 - Practise with several study modes: **Drill**, **Quiz**, **Multiple Choice**, **Play Memory**, and **Two of a Kind**.
 - Use text-to-speech (TTS) with system voices or a local speech engine.
 - Work with right-to-left languages, including Arabic and Hebrew (see the limitations below).
-- Use keyboard shortcuts, mouse interaction, and built-in contextual help.
+- Use keyboard shortcuts, mouse interaction, and built-in help.
 
 ## Screenshots
-
-### The workspace
 
 <p align="center">
   <img src="screenshots/startup_screen.gif" alt="SlovoKlad startup screen" width="720">
 </p>
 
 <p align="center">
-  <img src="screenshots/tree.png" alt="Vocabulary tree" width="49%">
-  <img src="screenshots/table.png" alt="Vocabulary table" width="49%">
-</p>
-
-### Study modes
-
-<p align="center">
-  <img src="screenshots/drill.png" alt="Drill study mode" width="49%">
-  <img src="screenshots/quiz.png" alt="Quiz study mode" width="49%">
-</p>
-<p align="center">
-  <img src="screenshots/multiple_choice.png" alt="Multiple Choice study mode" width="49%">
-  <img src="screenshots/play_memory.png" alt="Play Memory study mode" width="49%">
-</p>
-<p align="center">
-  <img src="screenshots/two_of_a_kind.png" alt="Two of a Kind study mode" width="49%">
+  <img src="screenshots/about.png" alt="SlovoKlad About screen" width="720">
 </p>
 
 ## Quick start
@@ -95,6 +78,8 @@ To use **Alt** shortcuts, configure the Option key to act as Meta:
 
 The repository includes [an iTerm2 keymap](SlovoKlad.itermkeymap) and a [Ghostty configuration example](ghostty-config.txt).
 
+In iTerm2, import the keymap from **Settings → Profiles → Keys → Key Mappings → Presets → Import** and select `SlovoKlad.itermkeymap`. SlovoKlad uses **Alt+1** through **Alt+5** to start study sessions. iTerm2 normally reserves **Command+1** through **Command+5** for switching tabs; the supplied keymap maps those combinations to the corresponding application shortcuts instead. This means those Command-number combinations will no longer switch tabs in a profile using the imported keymap.
+
 For iTerm2 mouse context menus and modifier-click selection, enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu** under **Settings → Pointer → General**.
 
 ## Study modes and guides
@@ -111,9 +96,11 @@ Press **?** in the application to open built-in help. During a study session, **
 
 ## Text-to-speech
 
-SlovoKlad can pronounce terms using a configurable speech command and voice.
+SlovoKlad can pronounce terms using a configurable speech command and voice. Speech engines are optional: SlovoKlad does not bundle speech models or require a particular TTS runtime.
 
-For traditional system commands such as macOS `say` or Linux `espeak`, provide both the `{text}` and `{voice}` placeholders. Custom local engines such as Piper only need the `{text}` placeholder.
+The speech command is launched directly by SlovoKlad, without invoking Bash or another shell. Use an executable followed by its arguments; shell features such as pipes, redirects, and variable expansion are not supported. Quote arguments containing spaces. SlovoKlad parses the configured command once, then substitutes `{text}`, `{voice}`, and `{lang}` inside the individual arguments. The spoken text is therefore passed as argument data, not parsed as command syntax. On Windows, forward slashes can be used in executable paths to avoid shell-style backslash escaping.
+
+For traditional system commands such as macOS `say` or Linux `espeak`, provide both the `{text}` and `{voice}` placeholders. Custom local engines only need the `{text}` placeholder.
 
 Examples:
 
@@ -125,7 +112,77 @@ bundle exec ruby app.rb --speech-command 'say -v {voice} {text}' --speech-voice 
 bundle exec ruby app.rb --speech-command 'espeak -v {voice} "{text}"' --speech-voice 'ru' languages.json
 ```
 
-A local offline engine such as [Piper](https://github.com/rhasspy/piper) can also be used by configuring `--speech-command` to pass the text to Piper and play its generated audio.
+### Managed speech engines
+
+The `bin/slovoklad-tts` utility installs and manages the supported local speech engines. It creates isolated Python environments and stores them outside the repository. You do not need to install their Python packages, runtimes, or voice models manually.
+
+Run the utility from the project directory. On **macOS and Linux**:
+
+```bash
+./bin/slovoklad-tts help
+./bin/slovoklad-tts list
+./bin/slovoklad-tts install silero
+./bin/slovoklad-tts installed
+```
+
+On **Windows**, invoke the Ruby script through Ruby:
+
+```powershell
+ruby bin/slovoklad-tts help
+ruby bin/slovoklad-tts list
+ruby bin/slovoklad-tts install silero
+ruby bin/slovoklad-tts installed
+```
+
+Use `./bin/slovoklad-tts help` (or `ruby bin/slovoklad-tts help` on Windows) for the complete command list and options. The utility guides you through selecting languages and voices. Use its `voices`, `voice`, `languages`, and `language` commands to inspect or change the selections, and `uninstall` to remove a managed engine.
+
+After installing an engine, ask the utility for the SlovoKlad speech command:
+
+```bash
+TTS_COMMAND="$(./bin/slovoklad-tts command silero)"
+bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice xenia --speech-lang ru languages.json
+```
+
+In PowerShell, capture the command in a variable:
+
+```powershell
+$TTS_COMMAND = ruby bin/slovoklad-tts command silero
+bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice xenia --speech-lang ru languages.json
+```
+
+Replace the engine name, voice, and language with the values for the engine you installed. The `command` subcommand prints the configured command for the selected engine; pass it to SlovoKlad with `--speech-command`.
+
+The catalogue currently includes:
+
+- **Silero** — neural Russian speech using the `v5_6_ru` model. Available voices: `aidar`, `baya`, `kseniya`, `xenia`, and `eugene`.
+- **Piper** — neural speech with downloadable ONNX voice models and a broad language catalogue. The Piper runtime package is GPL-3.0-or-later; individual voice models have their own licenses, so review the model card before use.
+- **Kokoro** — Kokoro-82M language variants for American and British English, Spanish, French, Hindi, Italian, Brazilian Portuguese, Japanese, and Mandarin Chinese. The official model does not include Russian. Spanish, French, Hindi, Italian, and Portuguese require eSpeak NG to be installed separately and available on `PATH`; the utility explains this prerequisite.
+
+The three catalogue entries are supported integration targets, not an exclusive list. You can also configure another compatible speech program or your own persistent worker with `--speech-command`.
+
+### Custom persistent workers
+
+Persistent speech workers are supported for neural engines that benefit from keeping a model loaded between cards. A worker communicates with SlovoKlad over JSON lines and returns synthesized WAV audio; it can be implemented in the runtime required by the engine (for example, Python). SlovoKlad starts and stops the worker.
+
+For a custom persistent worker, SlovoKlad writes one JSON request per line:
+
+```json
+{"text":"Привет, мир"}
+```
+
+The worker responds with one JSON object per line. It may first announce that model loading has finished:
+
+```json
+{"ready":true}
+```
+
+It then returns the synthesized WAV data as base64:
+
+```json
+{"ok":true,"audio_wav_base64":"..."}
+```
+
+A worker may omit the readiness message if it does not need a separate model-loading phase.
 
 ## Build a standalone application
 
@@ -141,14 +198,114 @@ The build script detects the host operating system and creates the corresponding
 - **Linux:** ImageMagick generates the PNG icon. Run `./dist/linux/install.sh` to install the application in your user menu, or launch `./dist/linux/Slovoklad` directly.
 - **Windows:** ImageMagick generates the ICO icon, and [rcedit](https://github.com/electron/rcedit) must be installed and available on `PATH`.
 
+## Input-field keyboard shortcuts
+
+The following shortcuts are available while editing text fields. Some key combinations depend on your terminal emulator and keyboard configuration.
+
+### Editing
+
+| Shortcut | Action |
+|---|---|
+| `Control+X` | Cut the selected text and copy it to the system clipboard. |
+| `Control+Y`, `Control+Shift+Z` | Redo. `Control+Shift+Z` is not supported by every terminal. |
+| `Control+Z` | Undo. |
+| `Control+T` | Swap the character behind the insertion point with the character in front of it. |
+
+### Navigation
+
+| Shortcut | Action |
+|---|---|
+| `Control+F`, `→` | Move one character forwards. |
+| `Control+B`, `←` | Move one character backwards. |
+| `Fn+↑`, `Fn+←`, `Alt+↑`, `Control+A` | Move to the beginning of the line. |
+| `Fn+↓`, `Fn+→`, `Alt+↓`, `Control+E` | Move to the end of the line. |
+| `Alt+F`, `Alt+←` | Move to the beginning of the previous word. |
+| `Alt+B`, `Alt+→` | Move to the end of the next word. |
+| `Control+L` | Centre the insertion point in the text. |
+| `Tab`, `Control+P` | Move to the next input field. |
+| `Backtab`, `Control+N` | Move to the previous input field. |
+
+### Removing text
+
+| Shortcut | Action |
+|---|---|
+| `Control+W`, `Alt+Backspace` | Delete the word to the left of the insertion point. |
+| `Alt+D`, `Fn+Alt+Backspace` | Delete the word to the right of the insertion point. |
+| `Control+H`, `Backspace` | Delete the character to the left of the insertion point. |
+| `Control+D`, `Fn+Backspace` | Delete the character to the right of the insertion point. |
+| `Control+K` | Delete text from the insertion point to the end of the line. |
+| `Control+U` | Delete text from the insertion point to the beginning of the line. |
+
+### Selecting text
+
+| Shortcut | Action |
+|---|---|
+| `Control+Shift+A` | Select all text. |
+| `Shift+↑`, `Fn+Shift+↑`, `Fn+Shift+←`, `Alt+Shift+↑` | Extend the selection to the beginning of the line. |
+| `Shift+↓`, `Fn+Shift+↓`, `Fn+Shift+→`, `Alt+Shift+↓` | Extend the selection to the end of the line. |
+| `Control+Shift+F`, `Shift+→` | Extend the selection one character to the right. |
+| `Control+Shift+B`, `Shift+←` | Extend the selection one character to the left. |
+| `Alt+Shift+F`, `Alt+Shift+→` | Extend the selection to the end of the current word; press again to include the next word. |
+| `Alt+Shift+B`, `Alt+Shift+←` | Extend the selection to the beginning of the current word; press again to include the previous word. |
+| `Control+Shift+L` | Extend the selection to the centre of the text. |
+
+## Mouse interaction
+
+In iTerm2, enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu** under **Settings → Pointer → General**. This allows SlovoKlad to receive these clicks instead of having iTerm2 consume them.
+
+- **Right-click** opens the SlovoKlad context menu.
+- **Ctrl+left-click** adds or removes individual items from the tree selection.
+- **Shift+left-click** selects a contiguous range of tree items. The terminal must forward Shift-click events to the application.
+- In **Drill**, **Quiz**, **Multiple Choice**, and **Two of a Kind**, **middle-click** performs the same action as pressing **Tab**.
+
+On macOS, some trackpads and mice do not provide a middle-click gesture. The third-party [MiddleClick](https://github.com/artginzburg/MiddleClick) utility can map a gesture to a middle-click.
+
+## Fonts and writing styles
+
+For Hebrew and Cyrillic, handwritten letters can look different from their printed forms. SlovoKlad can switch between writing styles with **F3** (toggle handwritten lettering), provided the selected font supports the relevant characters.
+
+For iTerm2, the previous recommended setup uses:
+
+1. **JetBrains Mono Regular** as the regular font.
+2. **Victor Mono Regular** as the Non-ASCII Font.
+3. In **Manage Special Exceptions for this Font**, add the range `U+2500`–`U+259F` and assign it to JetBrains Mono (or the font used for the box-drawing characters).
+
+Restart iTerm2 after changing the font configuration.
+
+On macOS, install the fonts with Homebrew:
+
+```bash
+brew install --cask font-victor-mono
+brew install --cask font-jetbrains-mono
+```
+
+For Ghostty, the repository's [configuration example](ghostty-config.txt) includes the font setup:
+
+```ini
+font-family = "JetBrains Mono", "Victor Mono"
+font-style = "Regular"
+font-style-italic = "Italic"
+```
+
+Font rendering can vary by terminal, operating system, and installed font version.
+
+## Additional terminal configuration
+
+For iTerm2, turn off **Settings → Profiles → Terminal → Save lines to scrollback in alternate screen mode** if you encounter scrollback problems while using SlovoKlad.
+
+The repository's [Ghostty configuration example](ghostty-config.txt) contains additional SlovoKlad-related settings and key bindings. Review it before copying it into `~/.config/ghostty/config`, because it also contains personal appearance settings such as theme, background, and font size.
+
+## Right-to-left text
+
+SlovoKlad manages the terminal's bidirectional-text mode itself; the RTL setting in iTerm2 does not need to be enabled for the application's own handling. Arabic rendering has been reported to work in the tested iTerm2 and Ghostty setups without an additional manual Arabic-shaping step. Rendering and editing behavior can still vary, especially in mixed-direction text; see [Known limitations](#known-limitations).
+
 ## Keyboard shortcuts and configuration
 
 SlovoKlad includes extensive shortcuts for navigation, editing, selection, and study sessions. Use the built-in help (**?**) for the current context.
 
-For additional terminal setup, see:
+To import the supplied key bindings in **iTerm2**, open **Settings → Profiles → Keys → Key Mappings → Presets → Import** and select [`SlovoKlad.itermkeymap`](SlovoKlad.itermkeymap).
 
-- [iTerm2 key bindings](SlovoKlad.itermkeymap)
-- [Ghostty configuration](ghostty-config.txt)
+For additional Ghostty settings, see the [Ghostty configuration example](ghostty-config.txt).
 
 To inspect all command-line options:
 

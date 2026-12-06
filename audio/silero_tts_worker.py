@@ -32,6 +32,7 @@ def main():
         model="silero_tts",
         language="ru",
         speaker=MODEL_ID,
+        trust_repo=True,
     )
     model.to(torch.device("cpu"))
     print(json.dumps({"ready": True}), flush=True)

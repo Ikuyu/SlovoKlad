@@ -1,0 +1,33 @@
+name: Ruby syntax checks
+
+on:
+  push:
+    branches:
+      - main
+      - feature/cross-platform-tts-manager
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  syntax:
+    name: Ruby syntax (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+          - windows-latest
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Check TTS command syntax
+        run: ruby -c bin/slovoklad-tts

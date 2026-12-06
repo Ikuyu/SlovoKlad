@@ -5,6 +5,7 @@ require 'shellwords'
 require 'json'
 require 'base64'
 require 'tempfile'
+require 'tmpdir'
 
 module SoundManager
   class << self
@@ -68,6 +69,8 @@ module SoundManager
       io.close unless io.nil? || io.closed?
       @persistent_thread&.join(0.5)
       @persistent_thread&.kill if @persistent_thread&.alive?
+      @persistent_worker_log&.close unless @persistent_worker_log&.closed?
+      @persistent_worker_log = nil
 
       @speaking = false
       true
@@ -88,7 +91,10 @@ module SoundManager
       template_args = Shellwords.split(command_body)
 
       unless persistent
-        if command.include?('say') || command.include?('espeak')
+        executable = File.basename(template_args.first).downcase.sub(/\.exe\z/, '')
+        system_voice_command = %w[say espeak espeak-ng].include?(executable)
+
+        if system_voice_command
           unless template_args.include?('{text}') && template_args.include?('{voice}')
             raise ArgumentError, 'speech_missing_placeholders'
           end
@@ -98,18 +104,21 @@ module SoundManager
         end
       end
 
-      final_command = command_body.dup
-      final_command.gsub!('{text}', normalize_word(word, lang: lang)) unless persistent
-      final_command.gsub!('{voice}', voice.to_s) if voice
-      final_command.gsub!('{lang}', lang.to_s) if lang
+      final_args = template_args.map do |argument|
+        value = argument.dup
+        value.gsub!('{text}', normalize_word(word, lang: lang)) unless persistent
+        value.gsub!('{voice}', voice.to_s) if voice
+        value.gsub!('{lang}', lang.to_s) if lang
+        value
+      end
 
       self.speaking = true
 
       if persistent
-        return execute_persistent_say(final_command, normalize_word(word, lang: lang), on_loading: on_loading, on_ready: on_ready)
+        return execute_persistent_say(final_args, normalize_word(word, lang: lang), on_loading: on_loading, on_ready: on_ready)
       end
 
-      execute_one_shot_say(final_command)
+      execute_one_shot_say(final_args)
       nil
     rescue Errno::ENOENT => e
       self.speaking = false
@@ -121,11 +130,11 @@ module SoundManager
 
     # Persistent workers read one JSON object per line and return synthesized WAV
     # data as base64. Ruby handles playback through the native_audio backend.
-    def execute_persistent_say(command, normalized_word, on_loading: nil, on_ready: nil)
+    def execute_persistent_say(command_args, normalized_word, on_loading: nil, on_ready: nil)
       io = @persistent_io
       worker_started = !(io && !io.closed?)
       if worker_started
-        io = IO.popen(['bash', '-c', command], 'r+', pgroup: true, err: File::NULL)
+        io = IO.popen(command_args, 'r+', **process_group_options, err: persistent_worker_log)
         raise Errno::ENOENT, 'Could not start persistent speech command' unless io
 
         io.sync = true
@@ -143,7 +152,7 @@ module SoundManager
           response = io.gets
           raise IOError, 'Persistent speech worker closed its output' unless response
 
-          acknowledgement = JSON.parse(response)
+          acknowledgement = read_persistent_response(io, response)
           # New workers may announce readiness before returning the first audio.
           # Workers using the original protocol remain compatible.
           if acknowledgement['ready'] == true
@@ -151,13 +160,20 @@ module SoundManager
             ready_notified = true
             response = io.gets
             raise IOError, 'Persistent speech worker closed its output' unless response
-            acknowledgement = JSON.parse(response)
+            acknowledgement = read_persistent_response(io, response)
           end
           if worker_started && !ready_notified
             on_ready&.call
             ready_notified = true
           end
-          raise IOError, 'Persistent speech worker reported an error' unless acknowledgement['ok'] == true
+          unless acknowledgement['ok'] == true
+            # A synthesis error does not mean the model process is unusable.
+            # Keep it alive so the next card does not reload the model.
+            log = persistent_worker_log
+            log.puts "Persistent speech worker returned an error: #{acknowledgement['error']}"
+            log.flush
+            next
+          end
 
           wav_data = Base64.strict_decode64(acknowledgement.fetch('audio_wav_base64'))
 
@@ -182,7 +198,8 @@ module SoundManager
             end
             source.stop if source.channel
           end
-        rescue StandardError
+        rescue StandardError => error
+          log_persistent_worker_error(error)
           reset_persistent_worker(io)
         ensure
           on_ready&.call if worker_started && !ready_notified
@@ -194,12 +211,12 @@ module SoundManager
       worker_started ? :loading : nil
     end
 
-    def execute_one_shot_say(command)
+    def execute_one_shot_say(command_args)
       pid = Process.spawn(
-        'bash', '-c', command,
+        *command_args,
         out: File::NULL,
         err: File::NULL,
-        pgroup: true
+        **process_group_options
       )
       active_process_groups[pid] = true
 
@@ -215,6 +232,39 @@ module SoundManager
       end
     end
 
+    def read_persistent_response(io, first_line = nil)
+      line = first_line
+      loop do
+        raise IOError, 'Persistent speech worker closed its output' unless line
+
+        begin
+          response = JSON.parse(line)
+          return response if response.is_a?(Hash)
+        rescue JSON::ParserError
+          log = persistent_worker_log
+          log.puts "Ignored non-JSON output from speech worker: #{line.strip}"
+          log.flush
+        end
+
+        line = io.gets
+      end
+    end
+
+    def persistent_worker_log
+      @persistent_worker_log_path ||= File.join(Dir.tmpdir, "slovoklad-tts-worker-#{Process.pid}.log")
+      @persistent_worker_log ||= File.open(@persistent_worker_log_path, 'a').tap { |file| file.sync = true }
+    end
+
+    def log_persistent_worker_error(error)
+      log = persistent_worker_log
+      log.puts
+      log.puts "SlovoKlad persistent speech worker failed: #{error.class}: #{error.message}"
+      log.puts error.backtrace if error.backtrace
+      log.flush
+    rescue StandardError
+      nil
+    end
+
     def reset_persistent_worker(io)
       pid = io.pid
       if @persistent_io.equal?(io)
@@ -228,12 +278,20 @@ module SoundManager
       nil
     end
 
+    def process_group_options
+      Gem.win_platform? ? {} : { pgroup: true }
+    end
+
     def terminate_process_group(pid)
       return unless pid
 
-      Process.kill('TERM', -pid)
-      sleep 0.2
-      Process.kill('KILL', -pid)
+      if Gem.win_platform?
+        Process.kill('KILL', pid)
+      else
+        Process.kill('TERM', -pid)
+        sleep 0.2
+        Process.kill('KILL', -pid)
+      end
     rescue Errno::ESRCH, Errno::ECHILD
       nil
     end

@@ -1,5 +1,6 @@
 require 'fileutils'
 require 'optparse'
+require 'shellwords'
 require 'yaml'
 require 'ffi'
 require_relative '../lib/ratin_field'
@@ -26,14 +27,26 @@ module CliHandler
           warn "\e[31mError:\e[0m Persistent speech command cannot be empty."
           exit(1)
         end
-      elsif cmd.include?('say') || cmd.include?('espeak')
-        unless cmd.include?('{text}') && cmd.include?('{voice}')
-          warn "\e[31mError:\e[0m Speech template for 'say' or 'espeak' must include both {text} and {voice}."
+      else
+        begin
+          command_args = Shellwords.split(cmd)
+        rescue ArgumentError
+          warn "\e[31mError:\e[0m Invalid speech command quoting."
           exit(1)
         end
-      elsif !cmd.include?('{text}')
-        warn "\e[31mError:\e[0m Speech template must include at least {text}."
-        exit(1)
+
+        executable = File.basename(command_args.first.to_s).downcase.sub(/\.exe\z/, '')
+        system_voice_command = %w[say espeak espeak-ng].include?(executable)
+
+        if system_voice_command
+          unless command_args.include?('{text}') && command_args.include?('{voice}')
+            warn "\e[31mError:\e[0m Speech template for 'say', 'espeak', or 'espeak-ng' must include both {text} and {voice}."
+            exit(1)
+          end
+        elsif !command_args.include?('{text}')
+          warn "\e[31mError:\e[0m Speech template must include at least {text}."
+          exit(1)
+        end
       end
     end
 
