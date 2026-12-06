@@ -122,10 +122,12 @@ class Library
         existing_mode = File.stat(expanded_target).mode & 0o777
         File.chmod(existing_mode, temp_path)
       end
-    end
 
-    File.rename(temp_path, expanded_target)
-    temp_path = nil
+      # Rename before leaving the Tempfile block: Tempfile.create unlinks
+      # the temporary path automatically when its block exits.
+      File.rename(temp_path, expanded_target)
+      temp_path = nil
+    end
 
     # Best-effort directory sync; not supported on every platform/filesystem.
     begin
