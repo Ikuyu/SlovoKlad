@@ -131,6 +131,26 @@ A local offline engine such as [Piper](https://github.com/rhasspy/piper) can als
 
 Persistent speech workers are also supported for neural engines that benefit from keeping a model loaded between cards. A persistent worker communicates with SlovoKlad over JSON lines and returns synthesized WAV audio; the worker can be implemented in the runtime required by the engine (for example, Python). The worker is started and stopped by SlovoKlad.
 
+For a custom persistent worker, SlovoKlad writes one JSON request per line, with the text to pronounce:
+
+```json
+{"text":"Привет, мир"}
+```
+
+The worker responds with one JSON object per line. It may first announce that model loading has finished:
+
+```json
+{"ready":true}
+```
+
+It then returns the synthesized WAV data as base64:
+
+```json
+{"ok":true,"audio_wav_base64":"..."}
+```
+
+A worker may omit the readiness message if it does not need a separate model-loading phase.
+
 ### Optional TTS engine manager
 
 The `slovoklad-tts` utility is entirely optional. It is a convenience tool for users who want to inspect SlovoKlad's catalogue of four supported local-engine integrations: Piper, Silero, Kokoro, and Qwen3-TTS. You do not need to install or use this utility to use text-to-speech in SlovoKlad.
