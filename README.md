@@ -185,6 +185,18 @@ On Windows, you can for example use:
 ruby bin/slovoklad-tts install silero --python python
 ```
 
+During installation, the utility lists the available Russian voices and asks which one should be the default. Press Enter to accept `xenia`, or provide a voice with `--voice`, for example `--voice baya`. The selected voice is saved in the managed engine configuration outside the repository.
+
+After installation, inspect and change the voice with:
+
+```bash
+ruby bin/slovoklad-tts voices silero
+ruby bin/slovoklad-tts voice silero
+ruby bin/slovoklad-tts voice silero baya
+```
+
+The first command lists available voices and marks the default. The second displays the current default; the third changes it. The generated speech command always uses the saved default voice.
+
 After installation, run:
 
 ```bash
@@ -202,7 +214,7 @@ bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice xenia --s
 
 The generated value already contains the managed Python interpreter and worker paths. Keep `--speech-voice` and `--speech-lang` as separate SlovoKlad options.
 
-The current default is the Russian voice `xenia`. The Silero worker also supports `aidar`, `baya`, `kseniya`, and `eugene`; change the speaker argument in the generated persistent command to select another voice.
+Silero currently provides the Russian voices `aidar`, `baya`, `kseniya`, `xenia`, and `eugene`. You can change the default at any time with `ruby bin/slovoklad-tts voice silero VOICE`; run `voices silero` to see the available names. The `command silero` output follows the saved selection automatically.
 
 To remove the managed Silero installation:
 
