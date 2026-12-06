@@ -113,7 +113,7 @@ Press **?** in the application to open built-in help. During a study session, **
 
 SlovoKlad can pronounce terms using a configurable speech command and voice. Speech engines are optional: SlovoKlad does not bundle speech models or require a particular TTS runtime.
 
-The speech command is launched directly by SlovoKlad, without invoking Bash or another shell. Use an executable followed by its arguments; shell features such as pipes, redirects, and variable expansion are not supported. Quote arguments containing spaces. On Windows, forward slashes can be used in executable paths to avoid shell-style backslash escaping.
+The speech command is launched directly by SlovoKlad, without invoking Bash or another shell. Use an executable followed by its arguments; shell features such as pipes, redirects, and variable expansion are not supported. Quote arguments containing spaces. SlovoKlad parses the configured command once, then substitutes `{text}`, `{voice}`, and `{lang}` inside the individual arguments. The spoken text is therefore passed as argument data, not parsed as command syntax. On Windows, forward slashes can be used in executable paths to avoid shell-style backslash escaping.
 
 For traditional system commands such as macOS `say` or Linux `espeak`, provide both the `{text}` and `{voice}` placeholders. Custom local engines such as Piper only need the `{text}` placeholder.
 
