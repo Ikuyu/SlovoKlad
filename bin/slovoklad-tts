@@ -484,4 +484,4 @@ module SlovoKladTts
   end
 end
 
-exit(SlovoKladTts.run(ARGV))
+exit(SlovoKladTts.run(ARGV)) if $PROGRAM_NAME == __FILE__
