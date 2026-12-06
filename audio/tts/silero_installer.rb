@@ -7,6 +7,8 @@ require 'shellwords'
 module Tts
   class SileroInstaller
     PACKAGE_NAMES = %w[torch soundfile omegaconf].freeze
+    VOICES = %w[aidar baya kseniya xenia eugene].freeze
+    DEFAULT_VOICE = 'xenia'
     MODEL_WARMUP = <<~PYTHON.freeze
       import torch
       model, _ = torch.hub.load(
@@ -19,6 +21,14 @@ module Tts
       model.to(torch.device("cpu"))
       print("Silero Russian model is ready.")
     PYTHON
+
+    def self.available_voices
+      VOICES
+    end
+
+    def self.default_voice
+      DEFAULT_VOICE
+    end
 
     def self.cached_model_paths
       torch_hub_dirs = []
@@ -39,8 +49,9 @@ module Tts
       end.uniq
     end
 
-    def initialize(python: nil)
+    def initialize(python: nil, voice: nil)
       @requested_python = python
+      @requested_voice = voice
     end
 
     def install
@@ -64,16 +75,17 @@ module Tts
       puts 'Downloading and checking the Silero Russian model...'
       run!(python, '-c', MODEL_WARMUP)
 
-      File.write(File.join(root, '.slovoklad-engine.yml'), <<~MARKER)
-        engine: silero
-        model: v5_6_ru
-        speaker: xenia
-        language: ru
-      MARKER
+      selected_voice = choose_voice
+      EngineRegistry.update_configuration('silero',
+        'engine' => 'silero',
+        'model' => 'v5_6_ru',
+        'voice' => selected_voice,
+        'language' => 'ru'
+      )
 
       puts
       puts "Silero installed in: #{root}"
-      puts 'Default voice: xenia (Russian)'
+      puts "Default voice: #{selected_voice} (Russian)"
       puts 'Use the command shown by: ruby bin/slovoklad-tts command silero'
       0
     rescue StandardError
@@ -82,6 +94,29 @@ module Tts
     end
 
     private
+
+    def choose_voice
+      if @requested_voice
+        unless VOICES.include?(@requested_voice)
+          raise ArgumentError, "Unknown Silero voice: #{@requested_voice}. Available voices: #{VOICES.join(', ')}"
+        end
+        return @requested_voice
+      end
+
+      puts
+      puts 'Available Silero Russian voices:'
+      VOICES.each { |voice| puts "  #{voice}#{' (default)' if voice == DEFAULT_VOICE}" }
+
+      return DEFAULT_VOICE unless $stdin.tty?
+
+      print "Choose a voice [#{DEFAULT_VOICE}]: "
+      answer = $stdin.gets.to_s.strip
+      selected = answer.empty? ? DEFAULT_VOICE : answer
+      unless VOICES.include?(selected)
+        raise ArgumentError, "Unknown Silero voice: #{selected}. Available voices: #{VOICES.join(', ')}"
+      end
+      selected
+    end
 
     def find_python
       candidates = if @requested_python && !@requested_python.empty?
