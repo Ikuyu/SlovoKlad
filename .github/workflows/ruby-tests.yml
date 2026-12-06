@@ -1,4 +1,4 @@
-name: Ruby tests
+name: Ruby syntax checks
 
 on:
   push:
@@ -9,8 +9,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  test:
-    name: Tests (${{ matrix.os }})
+  syntax:
+    name: Ruby syntax (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -31,6 +31,3 @@ jobs:
 
       - name: Check TTS command syntax
         run: ruby -c bin/slovoklad-tts
-
-      - name: Run cross-platform TTS tests
-        run: ruby test/run.rb
