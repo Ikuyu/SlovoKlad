@@ -27,13 +27,6 @@ module Tts
         description: 'Compact multilingual neural text-to-speech with language-specific voices.',
         runtime: 'Python',
         languages: 'American/British English, Japanese, Chinese, Spanish, French, Hindi, Italian, Portuguese'
-      ),
-      Engine.new(
-        id: 'qwen3',
-        name: 'Qwen3-TTS',
-        description: 'Multilingual neural speech synthesis with higher resource requirements.',
-        runtime: 'Python; backend depends on platform',
-        languages: 'Multilingual, including Russian'
       )
     ].freeze
 
