@@ -152,7 +152,7 @@ module SoundManager
           response = io.gets
           raise IOError, 'Persistent speech worker closed its output' unless response
 
-          acknowledgement = JSON.parse(response)
+          acknowledgement = read_persistent_response(io, response)
           # New workers may announce readiness before returning the first audio.
           # Workers using the original protocol remain compatible.
           if acknowledgement['ready'] == true
@@ -160,7 +160,7 @@ module SoundManager
             ready_notified = true
             response = io.gets
             raise IOError, 'Persistent speech worker closed its output' unless response
-            acknowledgement = JSON.parse(response)
+            acknowledgement = read_persistent_response(io, response)
           end
           if worker_started && !ready_notified
             on_ready&.call
@@ -172,7 +172,6 @@ module SoundManager
             log = persistent_worker_log
             log.puts "Persistent speech worker returned an error: #{acknowledgement['error']}"
             log.flush
-            warn "Persistent speech worker error; diagnostics: #{@persistent_worker_log_path}"
             next
           end
 
@@ -233,6 +232,24 @@ module SoundManager
       end
     end
 
+    def read_persistent_response(io, first_line = nil)
+      line = first_line
+      loop do
+        raise IOError, 'Persistent speech worker closed its output' unless line
+
+        begin
+          response = JSON.parse(line)
+          return response if response.is_a?(Hash)
+        rescue JSON::ParserError
+          log = persistent_worker_log
+          log.puts "Ignored non-JSON output from speech worker: #{line.strip}"
+          log.flush
+        end
+
+        line = io.gets
+      end
+    end
+
     def persistent_worker_log
       @persistent_worker_log_path ||= File.join(Dir.tmpdir, "slovoklad-tts-worker-#{Process.pid}.log")
       @persistent_worker_log ||= File.open(@persistent_worker_log_path, 'a').tap { |file| file.sync = true }
@@ -244,9 +261,8 @@ module SoundManager
       log.puts "SlovoKlad persistent speech worker failed: #{error.class}: #{error.message}"
       log.puts error.backtrace if error.backtrace
       log.flush
-      warn "Persistent speech worker failed; diagnostics: #{@persistent_worker_log_path}"
     rescue StandardError
-      warn "Persistent speech worker failed: #{error.class}: #{error.message}"
+      nil
     end
 
     def reset_persistent_worker(io)
