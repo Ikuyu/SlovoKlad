@@ -88,7 +88,7 @@ module SoundManager
       template_args = Shellwords.split(command_body)
 
       unless persistent
-        executable = File.basename(template_args.first).downcase.sub(/\.exe\\z/, '')
+        executable = File.basename(template_args.first).downcase.sub(/\.exe\z/, '')
         system_voice_command = %w[say espeak espeak-ng].include?(executable)
 
         if system_voice_command
