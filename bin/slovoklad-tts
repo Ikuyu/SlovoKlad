@@ -180,7 +180,8 @@ module SlovoKladTts
     entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
     raise ArgumentError, "#{engine.capitalize} is not installed." unless Tts::EngineRegistry.installed?(entry)
 
-    selected = Tts::EngineRegistry.configuration(engine)['voice']
+    selected_config = Tts::EngineRegistry.configuration(engine)
+    selected = engine == 'qwen3' ? selected_config['speaker'] : selected_config['voice']
     if engine == 'silero'
       puts 'Available installed Silero Russian voices:'
       Tts::SileroInstaller.available_voices.each do |voice|
@@ -278,7 +279,8 @@ module SlovoKladTts
 
     unless selected
       fallback = engine == 'silero' ? Tts::SileroInstaller.default_voice : '(not set)'
-      current = Tts::EngineRegistry.configuration(engine)['voice'] || fallback
+      config = Tts::EngineRegistry.configuration(engine)
+      current = (engine == 'qwen3' ? config['speaker'] : config['voice']) || fallback
       puts "Default #{engine.capitalize} voice: #{current}"
       puts "Change it with: ruby bin/slovoklad-tts voice #{engine} VOICE"
       return 0
