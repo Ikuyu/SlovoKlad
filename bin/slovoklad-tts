@@ -19,7 +19,7 @@ module SlovoKladTts
       0
     when 'help', '--help', '-h'
       puts <<~HELP
-        Optional SlovoKlad TTS engine catalogue
+        SlovoKlad TTS engine catalogue
 
         This utility is optional. You can configure any compatible speech
         engine yourself with SlovoKlad's --speech-command option, or provide
