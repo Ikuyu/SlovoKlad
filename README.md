@@ -131,7 +131,17 @@ A local offline engine such as [Piper](https://github.com/rhasspy/piper) can als
 
 Persistent speech workers are also supported for neural engines that benefit from keeping a model loaded between cards. A persistent worker communicates with SlovoKlad over JSON lines and returns synthesized WAV audio; the worker can be implemented in the runtime required by the engine (for example, Python). The worker is started and stopped by SlovoKlad.
 
-The TTS engine manager is being developed as an optional layer for managing supported local engines. The initial targets are Piper, Silero, Kokoro, and Qwen3-TTS. Each engine will remain optional and independently installable; model files and language runtimes will stay outside the SlovoKlad repository.
+The optional TTS engine manager is being developed for four local engines: Piper, Silero, Kokoro, and Qwen3-TTS. Each engine remains optional; model files and language runtimes are kept outside the SlovoKlad repository.
+
+The engine catalogue and managed data directory can be inspected with:
+
+```bash
+ruby bin/slovoklad-tts list
+ruby bin/slovoklad-tts installed
+ruby bin/slovoklad-tts where
+```
+
+The manager currently provides the catalogue and platform-specific storage location. Automated installation and removal are not enabled yet: these will be added only after the runtime, model, platform, and licence requirements of each engine have been verified.
 
 ## Build a standalone application
 
