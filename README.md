@@ -131,9 +131,13 @@ A local offline engine such as [Piper](https://github.com/rhasspy/piper) can als
 
 Persistent speech workers are also supported for neural engines that benefit from keeping a model loaded between cards. A persistent worker communicates with SlovoKlad over JSON lines and returns synthesized WAV audio; the worker can be implemented in the runtime required by the engine (for example, Python). The worker is started and stopped by SlovoKlad.
 
-The optional TTS engine manager is being developed for four local engines: Piper, Silero, Kokoro, and Qwen3-TTS. Each engine remains optional; model files and language runtimes are kept outside the SlovoKlad repository.
+### Optional TTS engine manager
 
-The engine catalogue and managed data directory can be inspected with:
+The `slovoklad-tts` utility is entirely optional. It is a convenience tool for users who want to inspect SlovoKlad's catalogue of four supported local-engine integrations: Piper, Silero, Kokoro, and Qwen3-TTS. You do not need to install or use this utility to use text-to-speech in SlovoKlad.
+
+You are **not limited to these four engines**. You can install, manage, and configure another speech engine yourself, then connect it to SlovoKlad with `--speech-command`. You can also provide your own persistent worker, as long as it follows the JSON-lines request and WAV-response protocol described above. SlovoKlad does not require the engine to appear in the `slovoklad-tts` catalogue.
+
+For users who choose to use the optional utility, the current commands are:
 
 ```bash
 ruby bin/slovoklad-tts list
@@ -141,7 +145,7 @@ ruby bin/slovoklad-tts installed
 ruby bin/slovoklad-tts where
 ```
 
-The manager currently provides the catalogue and platform-specific storage location. Automated installation and removal are not enabled yet: these will be added only after the runtime, model, platform, and licence requirements of each engine have been verified.
+At present, the utility provides the engine catalogue and platform-specific storage location only. Automated installation and removal are not enabled yet. Model files and language runtimes are kept outside the SlovoKlad repository, whether you manage them yourself or use a future managed installer.
 
 ## Build a standalone application
 
