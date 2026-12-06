@@ -18,19 +18,22 @@ module CliHandler
     parser = build_option_parser(options)
     parse_cli_arguments!(parser)
 
-    # Flexibele controle: alleen verplicht voor say/espeak, elders is {text} voldoende
+    # A persistent worker receives each utterance as a JSON line on stdin.
     cmd = options[:speech_command].to_s
     unless cmd.empty?
-      if cmd.include?('say') || cmd.include?('espeak')
+      if cmd.start_with?('persistent:')
+        if cmd.delete_prefix('persistent:').strip.empty?
+          warn "\e[31mError:\e[0m Persistent speech command cannot be empty."
+          exit(1)
+        end
+      elsif cmd.include?('say') || cmd.include?('espeak')
         unless cmd.include?('{text}') && cmd.include?('{voice}')
           warn "\e[31mError:\e[0m Speech template for 'say' or 'espeak' must include both {text} and {voice}."
           exit(1)
         end
-      else
-        unless cmd.include?('{text}')
-          warn "\e[31mError:\e[0m Speech template must include at least {text}."
-          exit(1)
-        end
+      elsif !cmd.include?('{text}')
+        warn "\e[31mError:\e[0m Speech template must include at least {text}."
+        exit(1)
       end
     end
 
@@ -154,7 +157,7 @@ module CliHandler
       end
 
       opts.on('--speech-command COMMAND',
-              'Speech command template using {text} (and optionally {voice} for say/espeak)') do |command|
+              'Speech command using {text}, or persistent:COMMAND for a JSON-lines worker') do |command|
         options[:speech_command] = command
       end
 

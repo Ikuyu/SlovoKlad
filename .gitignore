@@ -1,6 +1,7 @@
 # Geheimen en lokale instellingen
 
 # Tijdelijke bestanden
+silero_tts_worker.py
 *.log
 test.json
 todo.txt
@@ -12,7 +13,6 @@ config/settings.yml
 build.rbs
 /dist/
 slovoklad
-/models/ru_RU*.*
 /test/
 
 # Editor- en besturingssysteembestanden

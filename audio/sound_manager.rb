@@ -2,6 +2,9 @@
 
 require 'native_audio'
 require 'shellwords'
+require 'json'
+require 'base64'
+require 'tempfile'
 
 module SoundManager
   class << self
@@ -12,11 +15,15 @@ module SoundManager
     def speaking=(value)
       @speaking = value
       # Zodra het spreken klaar is, starten we direct de wachtrij als die er is!
-      process_queue unless value
+      process_queue unless value || @shutting_down
     end
 
     def active_sources
       @active_sources ||= {}
+    end
+
+    def active_process_groups
+      @active_process_groups ||= {}
     end
 
     def normalize_word(word, lang:)
@@ -29,54 +36,80 @@ module SoundManager
       text.unicode_normalize(:nfc)
     end
 
-    def say(word, command:, voice: nil, lang: nil)
+    def say(word, command:, voice: nil, lang: nil, on_loading: nil, on_ready: nil)
       raise ArgumentError, 'speech_not_configured' if command.to_s.empty?
+      return if @shutting_down
 
       # Als we al aan het spreken zijn, slaan we dit woord op in de wachtrij.
       # Druk je twee keer snel, dan wordt de 'pending' netjes overschreven naar het nieuwste woord.
       if speaking?
-        @pending_speech = { word: word, command: command, voice: voice, lang: lang }
+        @pending_speech = { word: word, command: command, voice: voice, lang: lang, on_loading: on_loading, on_ready: on_ready }
         return
       end
 
-      execute_say(word, command: command, voice: voice, lang: lang)
+      execute_say(word, command: command, voice: voice, lang: lang, on_loading: on_loading, on_ready: on_ready)
+    end
+
+    # Stop all speech subprocesses before the terminal is restored.
+    def shutdown
+      @shutting_down = true
+      @pending_speech = nil
+
+      process_ids = active_process_groups.keys
+      process_ids << @persistent_pid if @persistent_pid
+      process_ids.uniq.each { |pid| terminate_process_group(pid) }
+
+      @speech_audio_source&.stop
+      @speech_audio_source = nil
+
+      io = @persistent_io
+      @persistent_io = nil
+      @persistent_pid = nil
+      io.close unless io.nil? || io.closed?
+      @persistent_thread&.join(0.5)
+      @persistent_thread&.kill if @persistent_thread&.alive?
+
+      @speaking = false
+      true
+    rescue StandardError
+      false
     end
 
     private
 
-    def execute_say(word, command:, voice: nil, lang: nil)
-      self.speaking = true
+    def execute_say(word, command:, voice: nil, lang: nil, on_loading: nil, on_ready: nil)
+      raise ArgumentError, 'speech_not_configured' if command.to_s.empty?
+      raise ArgumentError, 'speech_not_configured' if @shutting_down
 
-      normalized_word = normalize_word(word, lang: lang)
-      template_args = Shellwords.split(command)
+      persistent = command.start_with?('persistent:')
+      command_body = persistent ? command.delete_prefix('persistent:').strip : command
+      raise ArgumentError, 'speech_command_invalid' if command_body.empty?
 
-      if command.include?('say') || command.include?('espeak')
-        unless template_args.include?('{text}') && template_args.include?('{voice}')
-          self.speaking = false
-          raise ArgumentError, 'speech_missing_placeholders'
-        end
-        if voice.to_s.empty?
-          self.speaking = false
-          raise ArgumentError, 'speech_not_configured'
-        end
-      else
-        unless template_args.include?('{text}')
-          self.speaking = false
+      template_args = Shellwords.split(command_body)
+
+      unless persistent
+        if command.include?('say') || command.include?('espeak')
+          unless template_args.include?('{text}') && template_args.include?('{voice}')
+            raise ArgumentError, 'speech_missing_placeholders'
+          end
+          raise ArgumentError, 'speech_not_configured' if voice.to_s.empty?
+        elsif !template_args.include?('{text}')
           raise ArgumentError, 'speech_missing_placeholders'
         end
       end
 
-      final_command = command.dup
-      final_command.gsub!('{text}', normalized_word)
+      final_command = command_body.dup
+      final_command.gsub!('{text}', normalize_word(word, lang: lang)) unless persistent
       final_command.gsub!('{voice}', voice.to_s) if voice
       final_command.gsub!('{lang}', lang.to_s) if lang
 
-      Thread.new do
-        system('bash', '-c', final_command)
-      ensure
-        self.speaking = false
+      self.speaking = true
+
+      if persistent
+        return execute_persistent_say(final_command, normalize_word(word, lang: lang), on_loading: on_loading, on_ready: on_ready)
       end
 
+      execute_one_shot_say(final_command)
       nil
     rescue Errno::ENOENT => e
       self.speaking = false
@@ -86,12 +119,131 @@ module SoundManager
       raise ArgumentError, e.message.include?('speech_') ? e.message : 'speech_command_invalid'
     end
 
+    # Persistent workers read one JSON object per line and return synthesized WAV
+    # data as base64. Ruby handles playback through the native_audio backend.
+    def execute_persistent_say(command, normalized_word, on_loading: nil, on_ready: nil)
+      io = @persistent_io
+      worker_started = !(io && !io.closed?)
+      if worker_started
+        io = IO.popen(['bash', '-c', command], 'r+', pgroup: true, err: File::NULL)
+        raise Errno::ENOENT, 'Could not start persistent speech command' unless io
+
+        io.sync = true
+        @persistent_io = io
+        @persistent_pid = io.pid
+      end
+
+      on_loading&.call if worker_started
+
+      @persistent_thread = Thread.new do
+        source = nil
+        ready_notified = false
+        begin
+          io.puts(JSON.generate(text: normalized_word))
+          response = io.gets
+          raise IOError, 'Persistent speech worker closed its output' unless response
+
+          acknowledgement = JSON.parse(response)
+          # New workers may announce readiness before returning the first audio.
+          # Workers using the original protocol remain compatible.
+          if acknowledgement['ready'] == true
+            on_ready&.call
+            ready_notified = true
+            response = io.gets
+            raise IOError, 'Persistent speech worker closed its output' unless response
+            acknowledgement = JSON.parse(response)
+          end
+          if worker_started && !ready_notified
+            on_ready&.call
+            ready_notified = true
+          end
+          raise IOError, 'Persistent speech worker reported an error' unless acknowledgement['ok'] == true
+
+          wav_data = Base64.strict_decode64(acknowledgement.fetch('audio_wav_base64'))
+
+          Tempfile.create(['slovoklad-speech-', '.wav']) do |wav_file|
+            wav_file.binmode
+            wav_file.write(wav_data)
+            wav_file.flush
+
+            clip = NativeAudio::Clip.new(wav_file.path)
+            source = NativeAudio::AudioSource.new(clip)
+            @speech_audio_source = source
+
+            source.play
+
+            playback_started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+            # AudioSource#channel is cleared by a native callback. Do not rely on
+            # that callback for timing: wait for the known clip duration instead.
+            playback_deadline = playback_started + clip.duration.to_f + 0.1
+            while !@shutting_down &&
+                  Process.clock_gettime(Process::CLOCK_MONOTONIC) < playback_deadline
+              sleep 0.01
+            end
+            source.stop if source.channel
+          end
+        rescue StandardError
+          reset_persistent_worker(io)
+        ensure
+          on_ready&.call if worker_started && !ready_notified
+          @speech_audio_source = nil if @speech_audio_source.equal?(source)
+          self.speaking = false
+        end
+      end
+
+      worker_started ? :loading : nil
+    end
+
+    def execute_one_shot_say(command)
+      pid = Process.spawn(
+        'bash', '-c', command,
+        out: File::NULL,
+        err: File::NULL,
+        pgroup: true
+      )
+      active_process_groups[pid] = true
+
+      Thread.new do
+        begin
+          Process.wait(pid)
+        rescue Errno::ECHILD
+          # The process group may already have been stopped during shutdown.
+        ensure
+          active_process_groups.delete(pid)
+          self.speaking = false
+        end
+      end
+    end
+
+    def reset_persistent_worker(io)
+      pid = io.pid
+      if @persistent_io.equal?(io)
+        @persistent_io = nil
+        @persistent_pid = nil
+      end
+
+      io.close unless io.closed?
+      terminate_process_group(pid)
+    rescue StandardError
+      nil
+    end
+
+    def terminate_process_group(pid)
+      return unless pid
+
+      Process.kill('TERM', -pid)
+      sleep 0.2
+      Process.kill('KILL', -pid)
+    rescue Errno::ESRCH, Errno::ECHILD
+      nil
+    end
+
     def process_queue
-      return unless @pending_speech
+      return if @shutting_down || !@pending_speech
 
       args = @pending_speech
       @pending_speech = nil
-      execute_say(args[:word], command: args[:command], voice: args[:voice], lang: args[:lang])
+      execute_say(args[:word], command: args[:command], voice: args[:voice], lang: args[:lang], on_loading: args[:on_loading], on_ready: args[:on_ready])
     end
 
     public
