@@ -106,11 +106,10 @@ module SoundManager
       self.speaking = true
 
       if persistent
-        execute_persistent_say(final_command, normalize_word(word, lang: lang))
-      else
-        execute_one_shot_say(final_command)
+        return execute_persistent_say(final_command, normalize_word(word, lang: lang))
       end
 
+      execute_one_shot_say(final_command)
       nil
     rescue Errno::ENOENT => e
       self.speaking = false
@@ -124,7 +123,8 @@ module SoundManager
     # data as base64. Ruby handles playback through the native_audio backend.
     def execute_persistent_say(command, normalized_word)
       io = @persistent_io
-      unless io && !io.closed?
+      worker_started = !(io && !io.closed?)
+      if worker_started
         io = IO.popen(['bash', '-c', command], 'r+', pgroup: true, err: File::NULL)
         raise Errno::ENOENT, 'Could not start persistent speech command' unless io
 
@@ -136,6 +136,12 @@ module SoundManager
       @persistent_thread = Thread.new do
         source = nil
         begin
+          if worker_started
+            ready_line = io.gets
+            ready_message = JSON.parse(ready_line) if ready_line
+            raise IOError, 'Persistent speech worker failed to initialize' unless ready_message&.fetch('ready', false)
+          end
+
           io.puts(JSON.generate(text: normalized_word))
           response = io.gets
           raise IOError, 'Persistent speech worker closed its output' unless response
@@ -173,6 +179,8 @@ module SoundManager
           self.speaking = false
         end
       end
+
+      worker_started ? :loading : nil
     end
 
     def execute_one_shot_say(command)
