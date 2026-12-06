@@ -56,9 +56,9 @@ module SlovoKladTts
           ruby bin/slovoklad-tts command silero|piper
           ruby bin/slovoklad-tts uninstall silero|piper [--yes]
 
-        Silero is currently the first managed installer. It creates an isolated
-        Python environment, installs PyTorch and audio dependencies, downloads
-        the Russian v5.6 model, and installs the persistent worker.
+        Silero and Piper are managed installers. Silero installs PyTorch and
+        its Russian v5.6 model; Piper installs piper-tts and selected ONNX
+        voice models. Both use persistent workers.
         The installer lets you choose a default voice; press Enter for xenia.
         Piper installs piper-tts in its own Python environment and downloads
         a voice model. Its default language filter is Russian (ru_RU).
