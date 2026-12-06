@@ -69,6 +69,7 @@ class RatatuiRubyApp
     initialize_application_state
     initialize_initial_selection
     initialize_history
+    show_library_load_warning
   end
 
   def initialize_runtime_objects
@@ -224,13 +225,35 @@ class RatatuiRubyApp
     # This is the same logic that works inside the app.
     # =========================================================================
     db = Library.new
-    db.open(last_file) if File.exist?(last_file)
+    if File.exist?(last_file)
+      open_result = db.open(last_file)
+      @library_load_error = { filename: last_file, error: open_result } if open_result.is_a?(StandardError)
+    end
     db
-  rescue StandardError
+  rescue StandardError => e
+    @library_load_error = { filename: last_file, error: e }
     Library.new
   end
 
+  def show_library_load_warning
+    return unless @library_load_error
+
+    filename = @library_load_error[:filename]
+    error = @library_load_error[:error]
+    warning = "Could not load library \"#{filename}\": #{error.message}. The file was left unchanged; an empty library was opened instead."
+
+    if @popup&.active?
+      current_message = @popup.active_popup[:message].to_s
+      @popup.active_popup[:message] = [current_message, warning].reject(&:empty?).join("\n\n")
+    else
+      @popup.show(title: ' Library load error ', message: warning, type: :info)
+    end
+  end
+
   def initialize_empty_library
+    # Do not silently load a different workspace when the configured one failed.
+    return if @library_load_error
+
     # 1. Clear any damaged subjects array.
     @library.subjects = []
 
