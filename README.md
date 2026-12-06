@@ -100,7 +100,7 @@ SlovoKlad can pronounce terms using a configurable speech command and voice. Spe
 
 The speech command is launched directly by SlovoKlad, without invoking Bash or another shell. Use an executable followed by its arguments; shell features such as pipes, redirects, and variable expansion are not supported. Quote arguments containing spaces. SlovoKlad parses the configured command once, then substitutes `{text}`, `{voice}`, and `{lang}` inside the individual arguments. The spoken text is therefore passed as argument data, not parsed as command syntax. On Windows, forward slashes can be used in executable paths to avoid shell-style backslash escaping.
 
-For traditional system commands such as macOS `say` or Linux `espeak`, provide both the `{text}` and `{voice}` placeholders. Custom local engines such as Piper only need the `{text}` placeholder.
+For traditional system commands such as macOS `say` or Linux `espeak`, provide both the `{text}` and `{voice}` placeholders. Custom local engines only need the `{text}` placeholder.
 
 Examples:
 
@@ -112,11 +112,59 @@ bundle exec ruby app.rb --speech-command 'say -v {voice} {text}' --speech-voice 
 bundle exec ruby app.rb --speech-command 'espeak -v {voice} "{text}"' --speech-voice 'ru' languages.json
 ```
 
-A local offline engine such as [Piper](https://github.com/rhasspy/piper) can also be used by configuring `--speech-command` to pass the text to Piper and play its generated audio.
+### Managed speech engines
 
-Persistent speech workers are also supported for neural engines that benefit from keeping a model loaded between cards. A persistent worker communicates with SlovoKlad over JSON lines and returns synthesized WAV audio; the worker can be implemented in the runtime required by the engine (for example, Python). The worker is started and stopped by SlovoKlad.
+The `bin/slovoklad-tts` utility installs and manages the supported local speech engines. It creates isolated Python environments and stores them outside the repository. You do not need to install their Python packages, runtimes, or voice models manually.
 
-For a custom persistent worker, SlovoKlad writes one JSON request per line, with the text to pronounce:
+Run the utility from the project directory. On **macOS and Linux**:
+
+```bash
+./bin/slovoklad-tts help
+./bin/slovoklad-tts list
+./bin/slovoklad-tts install silero
+./bin/slovoklad-tts installed
+```
+
+On **Windows**, invoke the Ruby script through Ruby:
+
+```powershell
+ruby bin/slovoklad-tts help
+ruby bin/slovoklad-tts list
+ruby bin/slovoklad-tts install silero
+ruby bin/slovoklad-tts installed
+```
+
+Use `./bin/slovoklad-tts help` (or `ruby bin/slovoklad-tts help` on Windows) for the complete command list and options. The utility guides you through selecting languages and voices. Use its `voices`, `voice`, `languages`, and `language` commands to inspect or change the selections, and `uninstall` to remove a managed engine.
+
+After installing an engine, ask the utility for the SlovoKlad speech command:
+
+```bash
+TTS_COMMAND="$(./bin/slovoklad-tts command silero)"
+bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice xenia --speech-lang ru languages.json
+```
+
+In PowerShell, capture the command in a variable:
+
+```powershell
+$TTS_COMMAND = ruby bin/slovoklad-tts command silero
+bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice xenia --speech-lang ru languages.json
+```
+
+Replace the engine name, voice, and language with the values for the engine you installed. The `command` subcommand prints the configured command for the selected engine; pass it to SlovoKlad with `--speech-command`.
+
+The catalogue currently includes:
+
+- **Silero** — neural Russian speech using the `v5_6_ru` model. Available voices: `aidar`, `baya`, `kseniya`, `xenia`, and `eugene`.
+- **Piper** — neural speech with downloadable ONNX voice models and a broad language catalogue. The Piper runtime package is GPL-3.0-or-later; individual voice models have their own licenses, so review the model card before use.
+- **Kokoro** — Kokoro-82M language variants for American and British English, Spanish, French, Hindi, Italian, Brazilian Portuguese, Japanese, and Mandarin Chinese. The official model does not include Russian. Spanish, French, Hindi, Italian, and Portuguese require eSpeak NG to be installed separately and available on `PATH`; the utility explains this prerequisite.
+
+The three catalogue entries are supported integration targets, not an exclusive list. You can also configure another compatible speech program or your own persistent worker with `--speech-command`.
+
+### Custom persistent workers
+
+Persistent speech workers are supported for neural engines that benefit from keeping a model loaded between cards. A worker communicates with SlovoKlad over JSON lines and returns synthesized WAV audio; it can be implemented in the runtime required by the engine (for example, Python). SlovoKlad starts and stops the worker.
+
+For a custom persistent worker, SlovoKlad writes one JSON request per line:
 
 ```json
 {"text":"Привет, мир"}
@@ -135,208 +183,6 @@ It then returns the synthesized WAV data as base64:
 ```
 
 A worker may omit the readiness message if it does not need a separate model-loading phase.
-
-### Optional TTS engine utility
-
-The `slovoklad-tts` command is an **optional helper**, not a requirement for SlovoKlad's speech feature. SlovoKlad can use any compatible speech program or a custom persistent worker configured with `--speech-command`. An engine does not have to be listed here.
-
-The built-in catalogue currently lists three local TTS integrations:
-
-- **Piper** — Python package with ONNX voice models.
-- **Silero** — Python and PyTorch.
-- **Kokoro** — Python runtime.
-
-Run the helper from the project directory. On **macOS and Linux**, scripts in `bin/` are executable directly:
-
-```bash
-./bin/slovoklad-tts help
-./bin/slovoklad-tts list
-./bin/slovoklad-tts installed
-./bin/slovoklad-tts where
-```
-
-On **Windows**, run the Ruby script through Ruby:
-
-```powershell
-ruby bin/slovoklad-tts help
-ruby bin/slovoklad-tts list
-ruby bin/slovoklad-tts installed
-ruby bin/slovoklad-tts where
-```
-
-The executable permission is stored in Git, so on macOS and Linux it is retained after cloning the repository. No `chmod` step is normally needed.
-
-When using **PowerShell** to capture the generated speech command, use a PowerShell variable rather than Bash command substitution. For example, for Silero:
-
-```powershell
-$TTS_COMMAND = ruby bin/slovoklad-tts command silero
-bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice xenia --speech-lang ru languages.json
-```
-
-Replace the engine name, voice, and language with the values for the engine you installed.
-
-
-The installers create isolated Python environments outside the repository. If a compatible Python interpreter is missing, the utility explains how to install the required version for your operating system and how to select it with `--python`.
-
-### Install Piper
-
-Piper is installed from the current OHF-Voice Piper project (https://github.com/OHF-Voice/piper1-gpl) using the piper-tts Python package. The installer creates an isolated environment outside the repository and downloads the selected ONNX voice model and its configuration. Piper's runtime package is GPL-3.0-or-later; individual voice models have their own licenses, so review the model card before using a voice.
-
-```bash
-ruby bin/slovoklad-tts install piper
-```
-
-The installer retrieves Piper's voice catalogue, then asks you to choose a language and a voice from that language. There is no single language default. For non-interactive installation, specify a voice explicitly:
-
-```bash
-ruby bin/slovoklad-tts install piper --voice en_US-lessac-medium
-```
-
-Or, for example, choose a Russian voice:
-
-```bash
-ruby bin/slovoklad-tts install piper --voice ru_RU-irina-medium
-```
-
-List voices already installed locally (this works offline), or browse the downloadable catalogue. Omitting the language lists all available voices; a language code filters the list:
-
-```bash
-ruby bin/slovoklad-tts voices piper
-ruby bin/slovoklad-tts available piper
-ruby bin/slovoklad-tts available piper ru_RU
-ruby bin/slovoklad-tts available piper en_US
-```
-
-The catalogue marks downloaded voices and the current default.
-
-Download additional voices into the managed installation and select one of the downloaded voices as the default:
-
-```bash
-ruby bin/slovoklad-tts download piper ru_RU-ruslan-medium
-ruby bin/slovoklad-tts voice piper ru_RU-ruslan-medium
-ruby bin/slovoklad-tts voice piper
-```
-
-The generated command uses the selected ONNX model and keeps it loaded between cards:
-
-```bash
-ruby bin/slovoklad-tts command piper
-```
-
-Use the printed value as --speech-command. Set --speech-voice and --speech-lang separately when starting SlovoKlad, for example:
-
-```bash
-TTS_COMMAND="$(ruby bin/slovoklad-tts command piper)"
-bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice en_US-lessac-medium --speech-lang en languages.json
-```
-
-To remove the managed Piper environment and downloaded voice models:
-
-```bash
-ruby bin/slovoklad-tts uninstall piper
-```
-
-### Install Silero
-
-The Silero installer requires an installed Python 3 interpreter and an internet connection. The installer creates an isolated virtual environment outside the Git repository, installs PyTorch and the audio dependencies, downloads the Silero Russian v5.6 model, and copies the persistent worker into the managed engine directory.
-
-```bash
-ruby bin/slovoklad-tts install silero
-```
-
-If Python is not found automatically, specify its executable:
-
-```bash
-ruby bin/slovoklad-tts install silero --python /path/to/python3
-```
-
-On Windows, you can for example use:
-
-```powershell
-ruby bin/slovoklad-tts install silero --python python
-```
-
-During installation, the utility lists the available Russian voices and asks which one should be the default. Press Enter to accept `xenia`, or provide a voice with `--voice`, for example `--voice baya`. The selected voice is saved in the managed engine configuration outside the repository.
-
-After installation, inspect and change the voice with:
-
-```bash
-ruby bin/slovoklad-tts voices silero
-ruby bin/slovoklad-tts voice silero
-ruby bin/slovoklad-tts voice silero baya
-```
-
-The first command lists available voices and marks the default. The second displays the current default; the third changes it. The generated speech command always uses the saved default voice.
-
-After installation, run:
-
-```bash
-ruby bin/slovoklad-tts command silero
-```
-
-This command prints **only the value for SlovoKlad's `--speech-command` option**. It is not a complete SlovoKlad command. Copy the printed `persistent:...` value and use it as the argument to `--speech-command` when starting SlovoKlad.
-
-For convenience, you can capture the printed value in a shell variable and pass it directly:
-
-```bash
-TTS_COMMAND="$(ruby bin/slovoklad-tts command silero)"
-bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice xenia --speech-lang ru languages.json
-```
-
-The generated value already contains the managed Python interpreter and worker paths. Keep `--speech-voice` and `--speech-lang` as separate SlovoKlad options.
-
-The managed Silero integration currently supports Russian only, using the `v5_6_ru` model. Its voices are `aidar`, `baya`, `kseniya`, `xenia`, and `eugene`. You can change the default at any time with `ruby bin/slovoklad-tts voice silero VOICE`; run `voices silero` to see the available names. The `command silero` output follows the saved selection automatically.
-
-To remove the managed Silero installation:
-
-```bash
-ruby bin/slovoklad-tts uninstall silero
-```
-
-The command asks for confirmation. Add `--yes` to skip the prompt. It removes the managed virtual environment and worker, plus the cached Silero repository and Russian v5.6 model file from Torch Hub. It leaves the shared Python package download cache and unrelated Torch models untouched. You can run the command again to clean up Silero model files even if the managed installation has already been removed.
-
-### Install Kokoro
-
-Kokoro's official Kokoro-82M release provides nine language variants: American and British English, Spanish, French, Hindi, Italian, Brazilian Portuguese, Japanese, and Mandarin Chinese. The installer lets you choose the language code and a matching voice. Japanese and Chinese support packages are installed in the isolated environment. Spanish, French, Hindi, Italian, and Portuguese also require `espeak-ng` to be installed separately and available on `PATH`. On macOS use `brew install espeak-ng`; on Debian or Ubuntu use `sudo apt install espeak-ng`. On Windows, install an eSpeak NG build and add its executable directory to `PATH`.
-
-```bash
-ruby bin/slovoklad-tts install kokoro
-```
-
-Choose a language code from the list shown during installation, then choose one of its voices. For a non-interactive installation, specify both:
-
-```bash
-ruby bin/slovoklad-tts install kokoro --language a --voice af_heart
-```
-
-Inspect or change the language and voice:
-
-```bash
-ruby bin/slovoklad-tts languages kokoro
-ruby bin/slovoklad-tts language kokoro
-ruby bin/slovoklad-tts language kokoro b
-ruby bin/slovoklad-tts voices kokoro
-ruby bin/slovoklad-tts voice kokoro bf_emma
-```
-
-Generate the persistent command and start SlovoKlad:
-
-```bash
-TTS_COMMAND="$(ruby bin/slovoklad-tts command kokoro)"
-bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice af_heart --speech-lang a languages.json
-```
-
-To remove the managed Kokoro environment and downloaded model/voice cache:
-
-```bash
-ruby bin/slovoklad-tts uninstall kokoro
-```
-
-The official Kokoro-82M model does not include Russian. A separate community Russian port exists with its own G2P pipeline, voices, and OpenRAIL model license; it is not included in this managed installer. The current Silero integration is the managed Russian option.
-
-### Other engines
-
-The three catalogue entries are supported integration targets, not an exclusive list. You can use any compatible engine or your own persistent worker, even if it is not listed. TTS runtimes and model files are stored outside the SlovoKlad Git repository.
 
 ## Build a standalone application
 
