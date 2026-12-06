@@ -84,4 +84,28 @@ class TtsCliTest < Minitest::Test
       end
     end
   end
+  def test_piper_command_preserves_paths_containing_spaces
+    Dir.mktmpdir('slovoklad tts cli') do |root|
+      python_dir = Gem.win_platform? ? 'Scripts' : 'bin'
+      python_name = Gem.win_platform? ? 'python.exe' : 'python'
+      python = File.join(root, 'venv', python_dir, python_name)
+      worker = File.join(root, 'piper_tts_worker.py')
+      model = File.join(root, 'voices', 'en_US-lessac-medium.onnx')
+      [python, worker, model].each do |path|
+        FileUtils.mkdir_p(File.dirname(path))
+        File.write(path, '')
+      end
+
+      Tts::EngineRegistry.stub(:engine_root, root) do
+        Tts::EngineRegistry.stub(:installed?, true) do
+          Tts::EngineRegistry.stub(:configuration, { 'voice' => 'en_US-lessac-medium' }) do
+            output, = capture_io { assert_equal 0, SlovoKladTts.show_engine_command(['piper']) }
+            command = output.strip.delete_prefix('persistent:')
+            assert_equal [python, worker, model], Shellwords.split(command)
+          end
+        end
+      end
+    end
+  end
+
 end
