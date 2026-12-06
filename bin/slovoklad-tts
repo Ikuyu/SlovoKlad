@@ -109,19 +109,24 @@ module SlovoKladTts
     raise ArgumentError, "Unknown uninstall option: #{args.first}" unless args.empty?
 
     root = Tts::EngineRegistry.engine_root('silero')
-    unless Tts::EngineRegistry.installed?(Tts::EngineRegistry::ENGINES.find { |item| item.id == 'silero' })
-      raise ArgumentError, 'Silero is not installed by SlovoKlad.'
+    entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == 'silero' }
+    managed_installation = Tts::EngineRegistry.installed?(entry)
+    cached_models = Tts::SileroInstaller.cached_model_paths
+
+    unless managed_installation || !cached_models.empty?
+      raise ArgumentError, 'No managed Silero installation or cached Silero model was found.'
     end
 
     unless force
-      print "Remove the managed Silero installation at #{root}? [y/N] "
+      print 'Remove the managed Silero installation and its cached model files? [y/N] '
       answer = $stdin.gets.to_s.strip.downcase
       return 1 unless %w[y yes].include?(answer)
     end
 
-    FileUtils.rm_rf(root)
-    puts 'Managed Silero installation removed.'
-    puts 'The shared Python package/model cache, if any, was not removed.'
+    FileUtils.rm_rf(root) if managed_installation
+    cached_models.each { |path| FileUtils.rm_rf(path) }
+    puts 'Managed Silero installation and cached Silero model files removed.'
+    puts 'The shared Python package download cache and unrelated Torch models were left untouched.'
     0
   end
 
