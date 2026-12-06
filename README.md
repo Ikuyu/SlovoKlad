@@ -78,6 +78,8 @@ To use **Alt** shortcuts, configure the Option key to act as Meta:
 
 The repository includes [an iTerm2 keymap](SlovoKlad.itermkeymap) and a [Ghostty configuration example](ghostty-config.txt).
 
+In iTerm2, import the keymap from **Settings → Profiles → Keys → Key Mappings → Presets → Import** and select `SlovoKlad.itermkeymap`. SlovoKlad uses **Alt+1** through **Alt+5** to start study sessions. iTerm2 normally reserves **Command+1** through **Command+5** for switching tabs; the supplied keymap maps those combinations to the corresponding application shortcuts instead. This means those Command-number combinations will no longer switch tabs in a profile using the imported keymap.
+
 For iTerm2 mouse context menus and modifier-click selection, enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu** under **Settings → Pointer → General**.
 
 ## Study modes and guides
