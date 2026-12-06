@@ -134,10 +134,17 @@ module Tts
 
     def check_espeak!(language)
       return unless ESPEAK_LANGUAGES.include?(language)
-      return if system('espeak-ng', '--version', out: File::NULL, err: File::NULL)
-      return if Gem.win_platform? && system('espeak-ng.exe', '--version', out: File::NULL, err: File::NULL)
+      return if executable_available?('espeak-ng')
+      return if Gem.win_platform? && executable_available?('espeak-ng.exe')
 
       raise 'This Kokoro language requires espeak-ng. Install espeak-ng for your operating system, add it to PATH, then retry.'
+    end
+
+    def executable_available?(name)
+      _output, _error, status = Open3.capture3(name, '--version')
+      status.success?
+    rescue Errno::ENOENT
+      false
     end
 
     def find_python
