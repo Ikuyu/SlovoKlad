@@ -112,10 +112,17 @@ module Tts
       print "Choose a voice [#{DEFAULT_VOICE}]: "
       answer = $stdin.gets.to_s.strip
       selected = answer.empty? ? DEFAULT_VOICE : answer
-      unless VOICES.include?(selected)
-        raise ArgumentError, "Unknown Silero voice: #{selected}. Available voices: #{VOICES.join(', ')}"
+      loop do
+        return DEFAULT_VOICE if selected.empty?
+        return selected if VOICES.include?(selected)
+
+        puts "Unknown Silero voice: #{selected}. Available voices: #{VOICES.join(', ')}."
+        print "Choose a voice [#{DEFAULT_VOICE}]: "
+        answer = $stdin.gets
+        raise 'Input cancelled while choosing a Silero voice.' unless answer
+
+        selected = answer.strip
       end
-      selected
     end
 
     def find_python
