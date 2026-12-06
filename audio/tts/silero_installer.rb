@@ -24,6 +24,7 @@ module Tts
     end
 
     def install
+      created = false
       root = EngineRegistry.engine_root('silero')
       raise "Silero is already installed at #{root}" if EngineRegistry.installed?(EngineRegistry::ENGINES.find { |item| item.id == 'silero' })
 
@@ -32,6 +33,7 @@ module Tts
 
       python_command = find_python
       FileUtils.mkdir_p(root)
+      created = true
       venv_dir = File.join(root, 'venv')
       run!(*python_command, '-m', 'venv', venv_dir)
 
@@ -55,7 +57,7 @@ module Tts
       puts 'Use the command shown by: ruby bin/slovoklad-tts command silero'
       0
     rescue StandardError
-      FileUtils.rm_rf(root) if root && File.directory?(root)
+      FileUtils.rm_rf(root) if created && root && File.directory?(root)
       raise
     end
 
@@ -94,7 +96,7 @@ module Tts
     def run!(*command)
       puts "+ #{command.map { |part| Shellwords.escape(part) }.join(' ')}"
       success = system(*command)
-      raise "Command failed (exit status #{$CHILD_STATUS&.exitstatus || 'unknown'})." unless success
+      raise "Command failed (exit status #{$?&.exitstatus || 'unknown'})." unless success
     end
   end
 end
