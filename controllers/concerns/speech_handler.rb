@@ -6,12 +6,20 @@ module SpeechHandler
     opts = CliHandler.options
 
     begin
-      SoundManager.say(
+      result = SoundManager.say(
         term.to_s,
         command: opts[:speech_command],
         voice: opts[:speech_voice],
         lang: opts[:speech_lang]
       )
+
+      if result == :loading
+        context_receiver.trigger_statusbar_message(
+          "#{settings.language_string(:statusbar_speech_engine_loading)}!",
+          type: :info,
+          beep: false
+        )
+      end
     rescue ArgumentError => e
       msg_key = case e.message
                 when 'speech_not_configured' then :statusbar_speech_command_not_configured
