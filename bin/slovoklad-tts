@@ -67,9 +67,10 @@ module SlovoKladTts
           ruby bin/slovoklad-tts command silero|piper|qwen3|kokoro
           ruby bin/slovoklad-tts uninstall silero|piper|qwen3|kokoro [--yes]
 
-        Silero and Piper are managed installers. Silero installs PyTorch and
+        All four engines have managed installers. Silero installs PyTorch and
         its Russian v5.6 model; Piper installs piper-tts and selected ONNX
-        voice models. Qwen3-TTS installs its multilingual 0.6B CustomVoice model.
+        voice models; Kokoro installs Kokoro-82M; Qwen3-TTS installs its
+        multilingual 0.6B CustomVoice model.
         All four use persistent workers. Silero currently provides Russian only;
         Piper, Kokoro, and Qwen3-TTS offer multiple languages.
       HELP
