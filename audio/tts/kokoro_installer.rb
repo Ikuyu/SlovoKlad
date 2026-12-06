@@ -161,7 +161,7 @@ module Tts
           version, _err, status = Open3.capture3(*candidate, '--version')
           next unless status.success?
 
-          match = version.match(/Python (\\d+)\\.(\\d+)/)
+          match = version.match(/Python (\d+)\.(\d+)/)
           next unless match
 
           major = match[1].to_i
