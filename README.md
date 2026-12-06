@@ -166,40 +166,7 @@ ruby bin/slovoklad-tts where
 The executable permission is stored in Git, so on macOS and Linux it is retained after cloning the repository. No `chmod` step is normally needed.
 
 
-### Python runtime requirements
-
-The managed Piper, Silero, Kokoro, and Qwen3-TTS installers create their own virtual environments. You do not need to install Python packages yourself, but you do need a compatible Python interpreter on the computer where you run `slovoklad-tts`.
-
-Python version requirements differ by engine:
-
-- **Piper and Silero:** Python 3.
-- **Kokoro:** Python 3.10–3.12.
-- **Qwen3-TTS:** Python 3.12.
-
-Install Python on the same operating system where SlovoKlad runs:
-
-| Platform | Install Python |
-|---|---|
-| macOS (Homebrew) | `brew install python@3.12` |
-| Windows (winget) | `winget install --id Python.Python.3.12 -e` |
-| Debian / Ubuntu | `sudo apt update && sudo apt install python3 python3-venv python3-pip` |
-| Fedora | `sudo dnf install python3 python3-pip` |
-| Arch Linux | `sudo pacman -S python python-pip` |
-
-For Kokoro and Qwen3-TTS, make sure the installed interpreter matches the version listed above. Linux distributions may provide different Python versions depending on their release; use the distribution's package instructions if you need a specific version. On Windows, enable the option to add Python to PATH in the installer if you use the python command.
-
-The installers try to find a suitable Python interpreter automatically. If more than one version is installed, or Python is not on `PATH`, pass its executable path with `--python`. For example:
-
-```bash
-# macOS
-ruby bin/slovoklad-tts install kokoro --python /opt/homebrew/bin/python3.12
-
-# Linux
-ruby bin/slovoklad-tts install kokoro --python /usr/bin/python3.12
-
-# Windows PowerShell
-ruby bin/slovoklad-tts install kokoro --python python
-```
+The installers create isolated Python environments outside the repository. If a compatible Python interpreter is missing, the utility explains how to install the required version for your operating system and how to select it with `--python`.
 
 ### Install Piper
 
