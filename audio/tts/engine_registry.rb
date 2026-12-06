@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require 'fileutils'
-
 module Tts
   module EngineRegistry
     Engine = Struct.new(:id, :name, :description, :runtime, :languages, keyword_init: true)
