@@ -251,7 +251,10 @@ module SlovoKladTts
     raise ArgumentError, "Unsupported #{engine} language: #{selected}. Available: #{languages.join(', ')}" unless languages.include?(selected)
 
     updates = { 'language' => selected }
-    updates['voice'] = Tts::KokoroInstaller::VOICES.fetch(selected).first if engine == 'kokoro'
+    if engine == 'kokoro'
+      updates['voice'] = Tts::KokoroInstaller::VOICES.fetch(selected).first
+      updates['voices'] = Tts::KokoroInstaller::VOICES.fetch(selected)
+    end
     Tts::EngineRegistry.update_configuration(engine, updates)
     puts "Default #{engine == 'qwen3' ? 'Qwen3-TTS' : 'Kokoro'} language set to: #{selected}"
     0
@@ -270,7 +273,8 @@ module SlovoKladTts
     installed = Tts::PiperInstaller.installed_voices
     selected = Tts::EngineRegistry.configuration('piper')['voice']
     available = Tts::PiperInstaller.available_voices(python, language)
-    puts "Available Piper voices for #{language} (installed voices marked):"
+    label = language ? language : "all languages"
+    puts "Available Piper voices for #{label} (installed voices marked):"
     available.each do |voice|
       flags = []
       flags << 'installed' if installed.include?(voice)
