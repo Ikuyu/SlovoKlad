@@ -75,7 +75,7 @@ module Tts
       candidates.each do |candidate|
         begin
           version, _err, status = Open3.capture3(*candidate, '--version')
-          return candidate if status.success? && version.match?(/\\APython 3\\./)
+          return candidate if status.success? && version.start_with?('Python 3.')
         rescue Errno::ENOENT
           next
         end
