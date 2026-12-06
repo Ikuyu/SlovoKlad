@@ -143,7 +143,7 @@ The built-in catalogue currently lists four local TTS integrations:
 - **Piper** — Python package with ONNX voice models.
 - **Silero** — Python and PyTorch.
 - **Kokoro** — Python runtime.
-- **Qwen3-TTS** — Python runtime; the recommended backend may depend on the platform.
+- **Qwen3-TTS** — multilingual Python runtime with preset speakers.
 
 Run the helper from the project directory. On **macOS and Linux**, scripts in `bin/` are executable directly:
 
@@ -282,12 +282,51 @@ To remove the managed Silero installation:
 
 The command asks for confirmation. Add `--yes` to skip the prompt. It removes the managed virtual environment and worker, plus the cached Silero repository and Russian v5.6 model file from Torch Hub. It leaves the shared Python package download cache and unrelated Torch models untouched. You can run the command again to clean up Silero model files even if the managed installation has already been removed.
 
+### Install Qwen3-TTS
+
+Qwen3-TTS offers ten languages and nine preset speakers. SlovoKlad uses the smaller 0.6B CustomVoice model as its initial managed option. The installer recommends Python 3.12 or newer, creates an isolated environment, and downloads the model into the managed Qwen3 directory. The model download is several gigabytes and the first initialization can take time.
+
+```bash
+ruby bin/slovoklad-tts install qwen3
+```
+
+During installation, choose one of the model's supported languages and speakers. For a non-interactive installation, specify both:
+
+```bash
+ruby bin/slovoklad-tts install qwen3 --language Russian --speaker Ryan
+```
+
+Inspect or change the language and speaker:
+
+```bash
+ruby bin/slovoklad-tts languages qwen3
+ruby bin/slovoklad-tts language qwen3
+ruby bin/slovoklad-tts language qwen3 English
+ruby bin/slovoklad-tts voices qwen3
+ruby bin/slovoklad-tts voice qwen3 Ryan
+```
+
+Generate the persistent speech command and pass it to SlovoKlad:
+
+```bash
+ruby bin/slovoklad-tts command qwen3
+TTS_COMMAND="$(ruby bin/slovoklad-tts command qwen3)"
+bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice Ryan --speech-lang English languages.json
+```
+
+To remove the managed Qwen3 environment and its downloaded model cache:
+
+```bash
+ruby bin/slovoklad-tts uninstall qwen3
+```
+
+The official Qwen3-TTS project documents ten supported languages and nine preset speakers. The model is loaded once by a persistent worker and remains ready between cards. Actual speed and memory use depend on the computer and backend; this integration has not yet been verified on every supported operating system.
+
 ### Other engines
 
-Kokoro and Qwen3-TTS are listed in the catalogue, but their managed installers are not implemented yet. Their runtime, model, platform, and licensing requirements need separate handling. Until then, install and maintain them yourself and connect them through `--speech-command`.
+Kokoro is listed in the catalogue, but its managed installer is not implemented yet. The available Russian Kokoro port is a separate community model with its own voices and OpenRAIL model license; it should be offered as a Russian language pack, not as the only Kokoro option. Other language support should use the corresponding official or community model and its own voice catalogue.
 
 The four catalogue entries are supported integration targets, not an exclusive list. You can use any compatible engine or your own persistent worker, even if it is not listed. TTS runtimes and model files are stored outside the SlovoKlad Git repository.
-
 
 ## Build a standalone application
 
