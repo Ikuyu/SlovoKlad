@@ -111,7 +111,9 @@ Press **?** in the application to open built-in help. During a study session, **
 
 ## Text-to-speech
 
-SlovoKlad can pronounce terms using a configurable speech command and voice.
+SlovoKlad can pronounce terms using a configurable speech command and voice. Speech engines are optional: SlovoKlad does not bundle speech models or require a particular TTS runtime.
+
+The speech command is launched directly by SlovoKlad, without invoking Bash or another shell. Use an executable followed by its arguments; shell features such as pipes, redirects, and variable expansion are not supported. Quote arguments containing spaces. SlovoKlad parses the configured command once, then substitutes `{text}`, `{voice}`, and `{lang}` inside the individual arguments. The spoken text is therefore passed as argument data, not parsed as command syntax. On Windows, forward slashes can be used in executable paths to avoid shell-style backslash escaping.
 
 For traditional system commands such as macOS `say` or Linux `espeak`, provide both the `{text}` and `{voice}` placeholders. Custom local engines such as Piper only need the `{text}` placeholder.
 
@@ -126,6 +128,44 @@ bundle exec ruby app.rb --speech-command 'espeak -v {voice} "{text}"' --speech-v
 ```
 
 A local offline engine such as [Piper](https://github.com/rhasspy/piper) can also be used by configuring `--speech-command` to pass the text to Piper and play its generated audio.
+
+Persistent speech workers are also supported for neural engines that benefit from keeping a model loaded between cards. A persistent worker communicates with SlovoKlad over JSON lines and returns synthesized WAV audio; the worker can be implemented in the runtime required by the engine (for example, Python). The worker is started and stopped by SlovoKlad.
+
+For a custom persistent worker, SlovoKlad writes one JSON request per line, with the text to pronounce:
+
+```json
+{"text":"Привет, мир"}
+```
+
+The worker responds with one JSON object per line. It may first announce that model loading has finished:
+
+```json
+{"ready":true}
+```
+
+It then returns the synthesized WAV data as base64:
+
+```json
+{"ok":true,"audio_wav_base64":"..."}
+```
+
+A worker may omit the readiness message if it does not need a separate model-loading phase.
+
+### Optional TTS engine manager
+
+The `slovoklad-tts` utility is entirely optional. It is a convenience tool for users who want to inspect SlovoKlad's catalogue of four supported local-engine integrations: Piper, Silero, Kokoro, and Qwen3-TTS. You do not need to install or use this utility to use text-to-speech in SlovoKlad.
+
+You are **not limited to these four engines**. You can install, manage, and configure another speech engine yourself, then connect it to SlovoKlad with `--speech-command`. You can also provide your own persistent worker, as long as it follows the JSON-lines request and WAV-response protocol described above. SlovoKlad does not require the engine to appear in the `slovoklad-tts` catalogue.
+
+For users who choose to use the optional utility, the current commands are:
+
+```bash
+ruby bin/slovoklad-tts list
+ruby bin/slovoklad-tts installed
+ruby bin/slovoklad-tts where
+```
+
+At present, the utility provides the engine catalogue and platform-specific storage location only. Automated installation and removal are not enabled yet. Model files and language runtimes are kept outside the SlovoKlad repository, whether you manage them yourself or use a future managed installer.
 
 ## Build a standalone application
 

@@ -1,0 +1,71 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative '../audio/tts/engine_registry'
+
+module SlovoKladTts
+  module_function
+
+  def run(argv)
+    command = argv.shift || 'help'
+
+    case command
+    when 'list'
+      list_engines
+    when 'installed'
+      list_installed
+    when 'where'
+      puts Tts::EngineRegistry.data_root
+    when 'help', '--help', '-h'
+      puts <<~HELP
+        Optional SlovoKlad TTS engine catalogue
+
+        This utility is optional. You can configure any compatible speech
+        engine yourself with SlovoKlad's --speech-command option, or provide
+        your own persistent worker. Engines do not have to appear in this list.
+
+        Usage:
+          ruby bin/slovoklad-tts list       List catalogued engines
+          ruby bin/slovoklad-tts installed  List engines installed by SlovoKlad
+          ruby bin/slovoklad-tts where      Show the managed engine directory
+          ruby bin/slovoklad-tts help       Show this help
+
+        Engine installation commands will be added after each engine's
+        platform-specific runtime, model, and licensing requirements are verified.
+      HELP
+    else
+      warn "Unknown command: #{command}"
+      warn "Run 'ruby bin/slovoklad-tts help' for usage."
+      1
+    end
+  rescue ArgumentError => e
+    warn e.message
+    1
+  end
+
+  def list_engines
+    Tts::EngineRegistry::ENGINES.each do |engine|
+      state = Tts::EngineRegistry.installed?(engine) ? 'managed install found' : 'not managed'
+      puts format('%-9s %-12s %s', engine.id, state, engine.description)
+      puts "          Runtime: #{engine.runtime}"
+    end
+    puts
+    puts "Managed engine directory: #{Tts::EngineRegistry.data_root}"
+    0
+  end
+
+  def list_installed
+    engines = Tts::EngineRegistry::ENGINES.select do |engine|
+      Tts::EngineRegistry.installed?(engine)
+    end
+
+    if engines.empty?
+      puts 'No TTS engines have been installed by SlovoKlad.'
+    else
+      engines.each { |engine| puts "#{engine.id} (#{Tts::EngineRegistry.engine_root(engine.id)})" }
+    end
+    0
+  end
+end
+
+exit(SlovoKladTts.run(ARGV))
