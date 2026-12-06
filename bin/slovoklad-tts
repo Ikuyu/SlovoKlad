@@ -137,11 +137,8 @@ module SlovoKladTts
     worker = File.join(root, 'silero_tts_worker.py')
     speech_command = "persistent:#{Shellwords.escape(python)} #{Shellwords.escape(worker)} xenia ru"
 
-    puts 'Use these SlovoKlad options:'
-    puts "--speech-command #{Shellwords.escape(speech_command)}"
-    puts "--speech-voice xenia --speech-lang ru"
-    puts
-    puts 'Add them to your usual app.rb command before the vocabulary filename.'
+    # Print only the value so callers can safely use command substitution.
+    puts speech_command
     0
   end
 end
