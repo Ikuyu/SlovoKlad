@@ -34,6 +34,7 @@ def main():
         speaker=MODEL_ID,
     )
     model.to(torch.device("cpu"))
+    print(json.dumps({"ready": True}), flush=True)
 
     for line in sys.stdin:
         try:
