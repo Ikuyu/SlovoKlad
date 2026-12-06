@@ -129,13 +129,13 @@ module SlovoKladTts
       case option
       when '--python'
         python = args.shift
-        raise ArgumentError, '--python requires an executable path.' if python.nil? || python.empty?
+        raise ArgumentError, '--python requires an executable path (not another option).' if python.nil? || python.empty? || python.start_with?('--')
       when '--voice', '--speaker'
         voice = args.shift
-        raise ArgumentError, "#{option} requires a voice or speaker name." if voice.nil? || voice.empty?
+        raise ArgumentError, "#{option} requires a voice or speaker name (not another option)." if voice.nil? || voice.empty? || voice.start_with?('--')
       when '--language'
         language = args.shift
-        raise ArgumentError, '--language requires a language name.' if language.nil? || language.empty?
+        raise ArgumentError, '--language requires a language code (not another option).' if language.nil? || language.empty? || language.start_with?('--')
       else
         raise ArgumentError, "Unknown install option: #{option}"
       end
@@ -264,6 +264,7 @@ module SlovoKladTts
     selected_config = Tts::EngineRegistry.configuration(engine)
     selected = selected_config['voice']
     if engine == 'silero'
+      require_no_extra_args!(args, 'voices silero')
       puts 'Available installed Silero Russian voices:'
       Tts::SileroInstaller.available_voices.each do |voice|
         puts "  #{voice}#{' (default)' if voice == selected}"
@@ -424,6 +425,7 @@ module SlovoKladTts
   def show_engine_command(args)
     engine = args.shift
     raise ArgumentError, 'Usage: ruby bin/slovoklad-tts command silero|piper|kokoro' unless %w[silero piper kokoro].include?(engine)
+    require_no_extra_args!(args, 'command')
 
     entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
     raise ArgumentError, "#{engine.capitalize} is not installed. Run: ruby bin/slovoklad-tts install #{engine}" unless Tts::EngineRegistry.installed?(entry)
