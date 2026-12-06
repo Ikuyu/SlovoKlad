@@ -20,6 +20,25 @@ module Tts
       print("Silero Russian model is ready.")
     PYTHON
 
+    def self.cached_model_paths
+      torch_hub_dirs = []
+      torch_home = ENV['TORCH_HOME'].to_s
+      xdg_cache = ENV['XDG_CACHE_HOME'].to_s
+
+      torch_hub_dirs << File.join(torch_home, 'hub') unless torch_home.empty?
+      torch_hub_dirs << File.join(xdg_cache, 'torch', 'hub') unless xdg_cache.empty?
+      torch_hub_dirs << File.join(Dir.home, '.cache', 'torch', 'hub')
+
+      torch_hub_dirs.uniq.flat_map do |hub_dir|
+        next [] unless File.directory?(hub_dir)
+
+        repo_dirs = Dir.glob(File.join(hub_dir, 'snakers4_silero-models_*'))
+        checkpoints = File.join(hub_dir, 'checkpoints')
+        model_files = File.directory?(checkpoints) ? Dir.glob(File.join(checkpoints, 'v5_6_ru.pt')) : []
+        repo_dirs + model_files
+      end.uniq
+    end
+
     def initialize(python: nil)
       @requested_python = python
     end
