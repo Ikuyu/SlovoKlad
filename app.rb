@@ -251,9 +251,6 @@ class RatatuiRubyApp
   end
 
   def initialize_empty_library
-    # Do not silently load a different workspace when the configured one failed.
-    return if @library_load_error
-
     # 1. Clear any damaged subjects array.
     @library.subjects = []
 
@@ -265,6 +262,10 @@ class RatatuiRubyApp
     new_src.decks << new_deck
     new_sub.sources << new_src
     @library.subjects << new_sub
+
+    # Keep this safe default when the configured workspace failed to load;
+    # do not silently replace it with a different file.
+    return if @library_load_error
 
     # 3. THE RECONSTRUCTION LOCK:
     # Try to open the file defensively. If opening fails or leaves the subjects array
