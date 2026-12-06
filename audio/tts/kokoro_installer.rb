@@ -107,11 +107,16 @@ module Tts
       puts
       puts 'Available Kokoro languages:'
       LANGUAGES.each { |code, name| puts "  #{code}  #{name}" }
-      print 'Choose language code: '
-      selected = $stdin.gets.to_s.strip
-      raise 'A Kokoro language code is required.' unless LANGUAGES.key?(selected)
+      loop do
+        print 'Choose language code: '
+        selected = $stdin.gets
+        raise 'Input cancelled while choosing a Kokoro language.' unless selected
 
-      selected
+        selected = selected.strip
+        return selected if LANGUAGES.key?(selected)
+
+        puts "Invalid language code: #{selected.empty? ? '(empty)' : selected}. Choose one of: #{LANGUAGES.keys.join(', ')}."
+      end
     end
 
     def choose_voice(language)
