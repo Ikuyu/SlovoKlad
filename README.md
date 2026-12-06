@@ -228,7 +228,7 @@ ruby bin/slovoklad-tts uninstall piper
 The Silero installer requires an installed Python 3 interpreter and an internet connection. The installer creates an isolated virtual environment outside the Git repository, installs PyTorch and the audio dependencies, downloads the Silero Russian v5.6 model, and copies the persistent worker into the managed engine directory.
 
 ```bash
-./bin/slovoklad-tts install silero
+ruby bin/slovoklad-tts install silero
 ```
 
 If Python is not found automatically, specify its executable:
@@ -277,7 +277,7 @@ The managed Silero integration currently supports Russian only, using the `v5_6_
 To remove the managed Silero installation:
 
 ```bash
-./bin/slovoklad-tts uninstall silero
+ruby bin/slovoklad-tts uninstall silero
 ```
 
 The command asks for confirmation. Add `--yes` to skip the prompt. It removes the managed virtual environment and worker, plus the cached Silero repository and Russian v5.6 model file from Torch Hub. It leaves the shared Python package download cache and unrelated Torch models untouched. You can run the command again to clean up Silero model files even if the managed installation has already been removed.
@@ -293,7 +293,7 @@ ruby bin/slovoklad-tts install qwen3
 During installation, choose one of the model's supported languages and speakers. For a non-interactive installation, specify both:
 
 ```bash
-ruby bin/slovoklad-tts install qwen3 --language Russian --speaker Ryan
+ruby bin/slovoklad-tts install qwen3 --language English --speaker Ryan
 ```
 
 Inspect or change the language and speaker:
