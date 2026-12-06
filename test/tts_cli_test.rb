@@ -5,7 +5,7 @@ require 'minitest/mock'
 require 'stringio'
 require 'tmpdir'
 require 'fileutils'
-require_relative '../bin/slovoklad-tts'
+load File.expand_path('../bin/slovoklad-tts', __dir__)
 
 class TtsCliTest < Minitest::Test
   def with_stdin(input)
