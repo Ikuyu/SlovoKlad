@@ -6,6 +6,7 @@ import io
 import json
 import os
 import sys
+from contextlib import redirect_stdout
 
 if len(sys.argv) != 4:
     raise ValueError("Usage: qwen3_tts_worker.py LANGUAGE SPEAKER HF_CACHE")
@@ -13,8 +14,9 @@ if len(sys.argv) != 4:
 LANGUAGE, SPEAKER, CACHE_ROOT = sys.argv[1:4]
 os.environ["HF_HOME"] = CACHE_ROOT
 
-import soundfile as sf
-from qwen_tts import Qwen3TTSModel
+with redirect_stdout(sys.stderr):
+    import soundfile as sf
+    from qwen_tts import Qwen3TTSModel
 
 MODEL_ID = "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice"
 
@@ -22,18 +24,22 @@ MODEL_ID = "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice"
 def main():
     language = LANGUAGE
     speaker = SPEAKER
-    model = Qwen3TTSModel.from_pretrained(MODEL_ID)
+    # Keep library progress output away from stdout: stdout is the JSON-lines protocol.
+    with redirect_stdout(sys.stderr):
+        model = Qwen3TTSModel.from_pretrained(MODEL_ID)
     print(json.dumps({"ready": True}), flush=True)
 
     for line in sys.stdin:
         try:
             request = json.loads(line)
             text = str(request["text"])
-            wavs, sample_rate = model.generate_custom_voice(
-                text=text,
-                language=language,
-                speaker=speaker,
-            )
+            # Third-party libraries may print progress to stdout. Preserve the worker protocol.
+            with redirect_stdout(sys.stderr):
+                wavs, sample_rate = model.generate_custom_voice(
+                    text=text,
+                    language=language,
+                    speaker=speaker,
+                )
             wav_buffer = io.BytesIO()
             sf.write(wav_buffer, wavs[0], sample_rate, format="WAV", subtype="PCM_16")
             encoded = base64.b64encode(wav_buffer.getvalue()).decode("ascii")
