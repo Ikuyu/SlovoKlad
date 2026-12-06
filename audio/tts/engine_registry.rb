@@ -19,7 +19,7 @@ module Tts
         name: 'Silero',
         description: 'Local neural speech synthesis; Russian is a primary use case.',
         runtime: 'Python and PyTorch',
-        languages: 'Multiple languages; model/version dependent'
+        languages: 'Russian (v5_6_ru integration)'
       ),
       Engine.new(
         id: 'kokoro',
