@@ -16,10 +16,13 @@ module SlovoKladTts
 
     case command
     when 'list'
+      require_no_extra_args!(argv, 'list')
       list_engines
     when 'installed'
+      require_no_extra_args!(argv, 'installed')
       list_installed
     when 'where'
+      require_no_extra_args!(argv, 'where')
       puts Tts::EngineRegistry.data_root
       0
     when 'install'
@@ -80,6 +83,12 @@ module SlovoKladTts
   rescue ArgumentError, RuntimeError => e
     warn e.message
     1
+  end
+
+  def require_no_extra_args!(args, command)
+    return if args.empty?
+
+    raise ArgumentError, "Unexpected argument(s) for '#{command}': #{args.join(' ')}. Run 'ruby bin/slovoklad-tts help' for usage."
   end
 
   def list_engines
@@ -214,7 +223,7 @@ module SlovoKladTts
     raise ArgumentError, 'Usage: ruby bin/slovoklad-tts uninstall silero|piper|kokoro [--yes]' unless %w[silero piper kokoro].include?(engine)
 
     force = args.delete('--yes')
-    raise ArgumentError, "Unknown uninstall option: #{args.first}" unless args.empty?
+    require_no_extra_args!(args, 'uninstall')
 
     root = Tts::EngineRegistry.engine_root(engine)
     entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
