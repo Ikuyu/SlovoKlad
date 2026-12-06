@@ -1,0 +1,181 @@
+# frozen_string_literal: true
+
+require 'fileutils'
+require 'json'
+require 'open3'
+require 'shellwords'
+
+module Tts
+  class KokoroInstaller
+    PACKAGE_NAMES = ['kokoro>=0.9.2,<1', 'soundfile', 'misaki[ja]', 'misaki[zh]'].freeze
+    LANGUAGES = {
+      'a' => 'American English',
+      'b' => 'British English',
+      'e' => 'Spanish',
+      'f' => 'French',
+      'h' => 'Hindi',
+      'i' => 'Italian',
+      'j' => 'Japanese',
+      'p' => 'Brazilian Portuguese',
+      'z' => 'Mandarin Chinese'
+    }.freeze
+    VOICES = {
+      'a' => %w[af_heart af_alloy af_aoede af_bella af_jessica af_kore af_nicole af_nova af_river af_sarah af_sky am_adam am_echo am_eric am_fenrir am_liam am_michael am_onyx am_puck am_santa],
+      'b' => %w[bf_alice bf_emma bf_isabella bf_lily bm_daniel bm_fable bm_george bm_lewis],
+      'e' => %w[ef_dora em_alex em_santa],
+      'f' => %w[ff_siwis],
+      'h' => %w[hf_alpha hf_beta hm_omega hm_psi],
+      'i' => %w[if_sara im_nicola],
+      'j' => %w[jf_alpha jf_gongitsune jf_nezumi jf_tebukuro jm_kumo],
+      'p' => %w[pf_dora pm_alex pm_santa],
+      'z' => %w[zf_xiaobei zf_xiaoni zf_xiaoxiao zf_xiaoyi zm_yunjian zm_yunxi zm_yunxia zm_yunyang]
+    }.freeze
+    ESPEAK_LANGUAGES = %w[e f h i p].freeze
+    MODEL_WARMUP = <<~PYTHON.freeze
+      import sys
+      from kokoro import KPipeline
+      pipeline = KPipeline(lang_code=sys.argv[1])
+      pipeline.load_voice(sys.argv[2])
+      print("Kokoro model and voice are ready.")
+    PYTHON
+
+    def initialize(python: nil, language: nil, voice: nil)
+      @requested_python = python
+      @requested_language = language
+      @requested_voice = voice
+    end
+
+    def install
+      root = EngineRegistry.engine_root('kokoro')
+      entry = EngineRegistry::ENGINES.find { |item| item.id == 'kokoro' }
+      raise "Kokoro is already installed at #{root}" if EngineRegistry.installed?(entry)
+
+      source_worker = File.expand_path('../kokoro_tts_worker.py', __dir__)
+      raise "Kokoro worker not found: #{source_worker}" unless File.file?(source_worker)
+
+      python_command = find_python
+      FileUtils.mkdir_p(root)
+      venv_dir = File.join(root, 'venv')
+      run!(*python_command, '-m', 'venv', venv_dir)
+      python = venv_python(venv_dir)
+      run!(python, '-m', 'pip', 'install', '--upgrade', 'pip')
+      run!(python, '-m', 'pip', 'install', *PACKAGE_NAMES)
+
+      language = choose_language
+      check_espeak!(language)
+      voice = choose_voice(language)
+      puts 'Downloading the Kokoro model and selected voice...'
+      env = { 'HF_HOME' => File.join(root, 'huggingface'), 'PYTORCH_ENABLE_MPS_FALLBACK' => '1' }
+      output, error, status = Open3.capture3(env, python, '-c', MODEL_WARMUP, language, voice)
+      raise "Could not load Kokoro model and voice: #{[output, error].join("\n").strip}" unless status.success?
+
+      FileUtils.cp(source_worker, File.join(root, 'kokoro_tts_worker.py'))
+      EngineRegistry.update_configuration('kokoro',
+        'engine' => 'kokoro',
+        'model' => 'hexgrad/Kokoro-82M',
+        'language' => language,
+        'language_name' => LANGUAGES.fetch(language),
+        'voice' => voice,
+        'languages' => LANGUAGES.keys,
+        'voices' => VOICES.fetch(language)
+      )
+
+      puts
+      puts "Kokoro installed in: #{root}"
+      puts "Language: #{LANGUAGES.fetch(language)} (#{language})"
+      puts "Default voice: #{voice}"
+      puts 'Use: ruby bin/slovoklad-tts command kokoro'
+      0
+    rescue StandardError
+      FileUtils.rm_rf(root) if root && File.directory?(root) && !EngineRegistry.installed?(EngineRegistry::ENGINES.find { |item| item.id == 'kokoro' })
+      raise
+    end
+
+    private
+
+    def choose_language
+      if @requested_language
+        raise "Unsupported Kokoro language code: #{@requested_language}. Available codes: #{LANGUAGES.keys.join(', ')}" unless LANGUAGES.key?(@requested_language)
+        return @requested_language
+      end
+      unless $stdin.tty?
+        raise "Choose a Kokoro language with --language. Available codes: #{LANGUAGES.keys.join(', ')}."
+      end
+
+      puts
+      puts 'Available Kokoro languages:'
+      LANGUAGES.each { |code, name| puts "  #{code}  #{name}" }
+      print 'Choose language code: '
+      selected = $stdin.gets.to_s.strip
+      raise 'A Kokoro language code is required.' unless LANGUAGES.key?(selected)
+
+      selected
+    end
+
+    def choose_voice(language)
+      voices = VOICES.fetch(language)
+      if @requested_voice
+        raise "Voice #{@requested_voice} is not available for #{LANGUAGES.fetch(language)}." unless voices.include?(@requested_voice)
+        return @requested_voice
+      end
+      unless $stdin.tty?
+        raise "Choose a Kokoro voice with --voice. Available: #{voices.join(', ')}."
+      end
+
+      puts
+      puts "Available Kokoro voices for #{LANGUAGES.fetch(language)}:"
+      voices.each { |voice| puts "  #{voice}" }
+      print 'Choose voice: '
+      selected = $stdin.gets.to_s.strip
+      raise 'A Kokoro voice is required.' unless voices.include?(selected)
+
+      selected
+    end
+
+    def check_espeak!(language)
+      return unless ESPEAK_LANGUAGES.include?(language)
+      return if system('espeak-ng', '--version', out: File::NULL, err: File::NULL)
+      return if Gem.win_platform? && system('espeak-ng.exe', '--version', out: File::NULL, err: File::NULL)
+
+      raise 'This Kokoro language requires espeak-ng. Install espeak-ng for your operating system, add it to PATH, then retry.'
+    end
+
+    def find_python
+      candidates = if @requested_python && !@requested_python.empty?
+                     [[@requested_python]]
+                   elsif Gem.win_platform?
+                     [['py', '-3'], ['python'], ['python3']]
+                   else
+                     [['python3'], ['python']]
+                   end
+
+      candidates.each do |candidate|
+        begin
+          version, _err, status = Open3.capture3(*candidate, '--version')
+          return candidate if status.success? && version.start_with?('Python 3.')
+        rescue Errno::ENOENT
+          next
+        end
+      end
+
+      raise 'Python 3 was not found. Install Python 3 and retry, or pass --python PATH.'
+    end
+
+    def venv_python(venv_dir)
+      path = if Gem.win_platform?
+               File.join(venv_dir, 'Scripts', 'python.exe')
+             else
+               File.join(venv_dir, 'bin', 'python')
+             end
+      raise "Python virtual environment was not created: #{path}" unless File.file?(path)
+
+      path
+    end
+
+    def run!(*command)
+      puts "+ #{command.map { |part| Shellwords.escape(part) }.join(' ')}"
+      success = system(*command)
+      raise "Command failed (exit status #{$?&.exitstatus || 'unknown'})." unless success
+    end
+  end
+end
