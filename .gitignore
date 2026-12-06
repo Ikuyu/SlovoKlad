@@ -1,5 +1,8 @@
 # Geheimen en lokale instellingen
 
+# Lokale Python-omgeving voor Silero TTS
+/.venv-silero/
+
 # Tijdelijke bestanden
 silero_tts_worker.py
 *.log
