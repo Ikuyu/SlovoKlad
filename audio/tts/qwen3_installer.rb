@@ -14,8 +14,8 @@ module Tts
       from qwen_tts import Qwen3TTSModel
       model = Qwen3TTSModel.from_pretrained("#{MODEL_ID}")
       print(json.dumps({
-          "languages": model.model.get_supported_languages(),
-          "speakers": model.model.get_supported_speakers(),
+          "languages": list(model.model.get_supported_languages()),
+          "speakers": list(model.model.get_supported_speakers()),
       }))
     PYTHON
 
