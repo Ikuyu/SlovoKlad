@@ -88,7 +88,10 @@ module SoundManager
       template_args = Shellwords.split(command_body)
 
       unless persistent
-        if command.include?('say') || command.include?('espeak')
+        executable = File.basename(template_args.first).downcase.sub(/\.exe\\z/, '')
+        system_voice_command = %w[say espeak espeak-ng].include?(executable)
+
+        if system_voice_command
           unless template_args.include?('{text}') && template_args.include?('{voice}')
             raise ArgumentError, 'speech_missing_placeholders'
           end
