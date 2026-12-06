@@ -68,6 +68,8 @@ module SoundManager
       io.close unless io.nil? || io.closed?
       @persistent_thread&.join(0.5)
       @persistent_thread&.kill if @persistent_thread&.alive?
+      @persistent_worker_log&.close unless @persistent_worker_log&.closed?
+      @persistent_worker_log = nil
 
       @speaking = false
       true
@@ -131,7 +133,7 @@ module SoundManager
       io = @persistent_io
       worker_started = !(io && !io.closed?)
       if worker_started
-        io = IO.popen(command_args, 'r+', **process_group_options, err: File::NULL)
+        io = IO.popen(command_args, 'r+', **process_group_options, err: persistent_worker_log)
         raise Errno::ENOENT, 'Could not start persistent speech command' unless io
 
         io.sync = true
@@ -193,7 +195,8 @@ module SoundManager
             end
             source.stop if source.channel
           end
-        rescue StandardError
+        rescue StandardError => error
+          log_persistent_worker_error(error)
           reset_persistent_worker(io)
         ensure
           on_ready&.call if worker_started && !ready_notified
@@ -224,6 +227,22 @@ module SoundManager
           self.speaking = false
         end
       end
+    end
+
+    def persistent_worker_log
+      @persistent_worker_log_path ||= File.join(Dir.tmpdir, "slovoklad-tts-worker-#{Process.pid}.log")
+      @persistent_worker_log ||= File.open(@persistent_worker_log_path, 'a').tap { |file| file.sync = true }
+    end
+
+    def log_persistent_worker_error(error)
+      log = persistent_worker_log
+      log.puts
+      log.puts "SlovoKlad persistent speech worker failed: #{error.class}: #{error.message}"
+      log.puts error.backtrace if error.backtrace
+      log.flush
+      warn "Persistent speech worker failed; diagnostics: #{@persistent_worker_log_path}"
+    rescue StandardError
+      warn "Persistent speech worker failed: #{error.class}: #{error.message}"
     end
 
     def reset_persistent_worker(io)
