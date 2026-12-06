@@ -137,6 +137,7 @@ module SoundManager
 
       @persistent_thread = Thread.new do
         source = nil
+        ready_notified = false
         begin
           io.puts(JSON.generate(text: normalized_word))
           response = io.gets
@@ -147,11 +148,15 @@ module SoundManager
           # Workers using the original protocol remain compatible.
           if acknowledgement['ready'] == true
             on_ready&.call
+            ready_notified = true
             response = io.gets
             raise IOError, 'Persistent speech worker closed its output' unless response
             acknowledgement = JSON.parse(response)
           end
-          on_ready&.call if worker_started && acknowledgement['ready'] != true
+          if worker_started && !ready_notified
+            on_ready&.call
+            ready_notified = true
+          end
           raise IOError, 'Persistent speech worker reported an error' unless acknowledgement['ok'] == true
 
           wav_data = Base64.strict_decode64(acknowledgement.fetch('audio_wav_base64'))
@@ -180,6 +185,7 @@ module SoundManager
         rescue StandardError
           reset_persistent_worker(io)
         ensure
+          on_ready&.call if worker_started && !ready_notified
           @speech_audio_source = nil if @speech_audio_source.equal?(source)
           self.speaking = false
         end
