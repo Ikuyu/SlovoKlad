@@ -24,6 +24,10 @@ module SlovoKladTts
       install_engine(argv)
     when 'uninstall', 'remove'
       uninstall_engine(argv)
+    when 'voices'
+      list_engine_voices(argv)
+    when 'voice'
+      configure_engine_voice(argv)
     when 'command'
       show_engine_command(argv)
     when 'help', '--help', '-h'
@@ -37,13 +41,16 @@ module SlovoKladTts
           ruby bin/slovoklad-tts list
           ruby bin/slovoklad-tts installed
           ruby bin/slovoklad-tts where
-          ruby bin/slovoklad-tts install silero [--python PATH]
-          ruby bin/slovoklad-tts uninstall silero [--yes]
+          ruby bin/slovoklad-tts install silero [--python PATH] [--voice VOICE]
+          ruby bin/slovoklad-tts voices silero
+          ruby bin/slovoklad-tts voice silero [VOICE]
           ruby bin/slovoklad-tts command silero
+          ruby bin/slovoklad-tts uninstall silero [--yes]
 
         Silero is currently the first managed installer. It creates an isolated
         Python environment, installs PyTorch and audio dependencies, downloads
         the Russian v5.6 model, and installs the persistent worker.
+        The installer lets you choose a default voice; press Enter for xenia.
       HELP
       0
     else
@@ -87,18 +94,22 @@ module SlovoKladTts
     end
 
     python = nil
+    voice = nil
     until args.empty?
       option = args.shift
       case option
       when '--python'
         python = args.shift
         raise ArgumentError, '--python requires an executable path.' if python.nil? || python.empty?
+      when '--voice'
+        voice = args.shift
+        raise ArgumentError, '--voice requires a voice name.' if voice.nil? || voice.empty?
       else
         raise ArgumentError, "Unknown install option: #{option}"
       end
     end
 
-    Tts::SileroInstaller.new(python: python).install
+    Tts::SileroInstaller.new(python: python, voice: voice).install
   end
 
   def uninstall_engine(args)
@@ -130,6 +141,47 @@ module SlovoKladTts
     0
   end
 
+  def list_engine_voices(args)
+    engine = args.shift
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts voices silero' unless engine == 'silero'
+
+    entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
+    raise ArgumentError, 'Silero is not installed.' unless Tts::EngineRegistry.installed?(entry)
+
+    selected = Tts::EngineRegistry.configuration(engine)['voice'] || Tts::SileroInstaller.default_voice
+    puts 'Available Silero Russian voices:'
+    Tts::SileroInstaller.available_voices.each do |voice|
+      puts "  #{voice}#{' (default)' if voice == selected}"
+    end
+    0
+  end
+
+  def configure_engine_voice(args)
+    engine = args.shift
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts voice silero [VOICE]' unless engine == 'silero'
+
+    entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
+    raise ArgumentError, 'Silero is not installed.' unless Tts::EngineRegistry.installed?(entry)
+
+    selected = args.shift
+    raise ArgumentError, "Unknown option: #{args.first}" unless args.empty?
+
+    unless selected
+      current = Tts::EngineRegistry.configuration(engine)['voice'] || Tts::SileroInstaller.default_voice
+      puts "Default Silero voice: #{current}"
+      puts "Change it with: ruby bin/slovoklad-tts voice silero VOICE"
+      return 0
+    end
+
+    unless Tts::SileroInstaller.available_voices.include?(selected)
+      raise ArgumentError, "Unknown Silero voice: #{selected}. Available voices: #{Tts::SileroInstaller.available_voices.join(', ')}"
+    end
+
+    Tts::EngineRegistry.update_configuration(engine, 'voice' => selected)
+    puts "Default Silero voice set to: #{selected}"
+    0
+  end
+
   def show_engine_command(args)
     engine = args.shift
     raise ArgumentError, 'Usage: ruby bin/slovoklad-tts command silero' unless engine == 'silero'
@@ -138,9 +190,10 @@ module SlovoKladTts
     raise ArgumentError, 'Silero is not installed. Run: ruby bin/slovoklad-tts install silero' unless Tts::EngineRegistry.installed?(entry)
 
     root = Tts::EngineRegistry.engine_root('silero')
+    voice = Tts::EngineRegistry.configuration('silero')['voice'] || Tts::SileroInstaller.default_voice
     python = Gem.win_platform? ? File.join(root, 'venv', 'Scripts', 'python.exe') : File.join(root, 'venv', 'bin', 'python')
     worker = File.join(root, 'silero_tts_worker.py')
-    speech_command = "persistent:#{Shellwords.escape(python)} #{Shellwords.escape(worker)} xenia ru"
+    speech_command = "persistent:#{Shellwords.escape(python)} #{Shellwords.escape(worker)} #{Shellwords.escape(voice)} ru"
 
     # Print only the value so callers can safely use command substitution.
     puts speech_command
