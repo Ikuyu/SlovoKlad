@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.10.13
+
+- **Speech synthesis:** Add support for persistent external speech workers, allowing neural TTS engines such as Silero to load once and stay ready between cards.
+- **Speech playback:** Return synthesized WAV audio to SlovoKlad for playback through its native audio backend, and cleanly stop worker processes when the application exits.
+- **Loading feedback:** Keep an informative status message visible while a persistent speech worker initializes, then clear it when the model is ready.
+- **Terminal output:** Suppress stdout and stderr from external speech commands so their output does not interfere with the terminal interface.
+
 ## v0.10.12
 
 - **Mouse pointer:** Reassert the native terminal mouse pointer during runtime, while respecting `--no-mouse`.
