@@ -42,7 +42,7 @@ module AppConfig
   SETTINGS = {
     marker_symbol: :cross,
     language: :en,
-    theme: :terminal,
+    theme: :default,
     corner: :rounded,
     last_opened_filename: nil,
     startup_screen_font_name: 'tubes.flf',
