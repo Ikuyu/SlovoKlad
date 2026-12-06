@@ -145,21 +145,32 @@ The built-in catalogue currently lists four local TTS integrations:
 - **Kokoro** — Python runtime.
 - **Qwen3-TTS** — Python runtime; the recommended backend may depend on the platform.
 
-Run the helper from the project directory:
+Run the helper from the project directory. On **macOS and Linux**, scripts in `bin/` are executable directly:
 
 ```bash
+./bin/slovoklad-tts help
+./bin/slovoklad-tts list
+./bin/slovoklad-tts installed
+./bin/slovoklad-tts where
+```
+
+On **Windows**, run the Ruby script through Ruby:
+
+```powershell
 ruby bin/slovoklad-tts help
 ruby bin/slovoklad-tts list
 ruby bin/slovoklad-tts installed
 ruby bin/slovoklad-tts where
 ```
 
+The executable permission is stored in Git, so on macOS and Linux it is retained after cloning the repository. No `chmod` step is normally needed.
+
 ### Install Silero
 
 Silero is the first engine with a managed installer. It requires an installed Python 3 interpreter and an internet connection. The installer creates an isolated virtual environment outside the Git repository, installs PyTorch and the audio dependencies, downloads the Silero Russian v5.6 model, and copies the persistent worker into the managed engine directory.
 
 ```bash
-ruby bin/slovoklad-tts install silero
+./bin/slovoklad-tts install silero
 ```
 
 If Python is not found automatically, specify its executable:
@@ -177,7 +188,7 @@ ruby bin/slovoklad-tts install silero --python python
 After installation, ask the helper for the exact SlovoKlad options:
 
 ```bash
-ruby bin/slovoklad-tts command silero
+./bin/slovoklad-tts command silero
 ```
 
 The current default is the Russian voice `xenia`. The Silero worker also supports `aidar`, `baya`, `kseniya`, and `eugene`; change the speaker argument in the generated persistent command to select another voice.
@@ -185,7 +196,7 @@ The current default is the Russian voice `xenia`. The Silero worker also support
 To remove the managed Silero installation:
 
 ```bash
-ruby bin/slovoklad-tts uninstall silero
+./bin/slovoklad-tts uninstall silero
 ```
 
 The command asks for confirmation. Add `--yes` to skip the prompt. It removes the managed virtual environment and worker, but deliberately leaves shared Python caches and downloaded Torch Hub cache data untouched.
