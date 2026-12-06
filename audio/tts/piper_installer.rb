@@ -103,10 +103,16 @@ module Tts
       puts
       puts 'Available Piper languages:'
       languages.each { |language| puts "  #{language}" }
-      print 'Choose language code: '
-      language = $stdin.gets.to_s.strip
-      raise 'A language code is required.' if language.empty?
-      raise "No Piper voices found for language #{language}." unless languages.include?(language)
+      loop do
+        print 'Choose language code: '
+        answer = $stdin.gets
+        raise 'Input cancelled while choosing a Piper language.' unless answer
+
+        language = answer.strip
+        break if languages.include?(language)
+
+        puts "Unknown language code: #{language.empty? ? '(empty)' : language}. Available languages: #{languages.join(', ')}."
+      end
 
       language_voices = voices.select { |voice| voice.start_with?("#{language}-") }
       default_voice = DEFAULT_VOICE_BY_LANGUAGE[language]
@@ -115,12 +121,17 @@ module Tts
       puts
       puts "Available Piper voices for #{language}:"
       language_voices.each { |voice| puts "  #{voice}#{' (default)' if voice == default_voice}" }
-      print "Choose voice [#{default_voice}]: "
-      answer = $stdin.gets.to_s.strip
-      selected = answer.empty? ? default_voice : answer
-      raise "Unknown Piper voice for #{language}: #{selected}" unless language_voices.include?(selected)
+      loop do
+        print "Choose voice [#{default_voice}]: "
+        answer = $stdin.gets
+        raise 'Input cancelled while choosing a Piper voice.' unless answer
 
-      selected
+        selected = answer.strip
+        selected = default_voice if selected.empty?
+        return selected if language_voices.include?(selected)
+
+        puts "Unknown voice for #{language}: #{selected}. Choose one of: #{language_voices.join(', ')}."
+      end
     end
 
     def download_voice!(python, voices_dir, voice)
