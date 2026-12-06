@@ -162,6 +162,7 @@ module SlovoKladTts
       if RUBY_PLATFORM.include?('darwin')
         puts 'Example for macOS using Homebrew:'
         puts '  brew install python@3.12'
+        puts
         puts 'If you use another installation method, pass the Python executable path with --python.'
       elsif Gem.win_platform?
         puts 'Example for Windows using winget:'
