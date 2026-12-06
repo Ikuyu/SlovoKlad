@@ -84,6 +84,15 @@ module NotificationHandler
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
   end
 
+  def clear_statusbar_message(expected_message)
+    return false unless @status_message == expected_message
+
+    @status_message = nil
+    @status_message_expires_at = nil
+    @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
+    true
+  end
+
   # Once the renderer has shown the message, the next keypress clears it immediately
   # instead of waiting for the timer.
   def active_statusbar_message
