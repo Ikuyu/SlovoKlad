@@ -163,7 +163,12 @@ module SoundManager
             on_ready&.call
             ready_notified = true
           end
-          raise IOError, 'Persistent speech worker reported an error' unless acknowledgement['ok'] == true
+          unless acknowledgement['ok'] == true
+            # A synthesis error does not mean the model process is unusable.
+            # Keep it alive so the next card does not reload the model.
+            warn "Persistent speech worker error: #{acknowledgement['error']}"
+            next
+          end
 
           wav_data = Base64.strict_decode64(acknowledgement.fetch('audio_wav_base64'))
 
