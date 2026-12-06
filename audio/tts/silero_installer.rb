@@ -59,6 +59,7 @@ module Tts
       root = EngineRegistry.engine_root('silero')
       raise "Silero is already installed at #{root}" if EngineRegistry.installed?(EngineRegistry::ENGINES.find { |item| item.id == 'silero' })
 
+      selected_voice = choose_voice
       source_worker = File.expand_path('../silero_tts_worker.py', __dir__)
       raise "Silero worker not found: #{source_worker}" unless File.file?(source_worker)
 
@@ -75,7 +76,6 @@ module Tts
       puts 'Downloading and checking the Silero Russian model...'
       run!(python, '-c', MODEL_WARMUP)
 
-      selected_voice = choose_voice
       EngineRegistry.update_configuration('silero',
         'engine' => 'silero',
         'model' => 'v5_6_ru',
