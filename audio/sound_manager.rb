@@ -98,18 +98,21 @@ module SoundManager
         end
       end
 
-      final_command = command_body.dup
-      final_command.gsub!('{text}', normalize_word(word, lang: lang)) unless persistent
-      final_command.gsub!('{voice}', voice.to_s) if voice
-      final_command.gsub!('{lang}', lang.to_s) if lang
+      final_args = template_args.map do |argument|
+        value = argument.dup
+        value.gsub!('{text}', normalize_word(word, lang: lang)) unless persistent
+        value.gsub!('{voice}', voice.to_s) if voice
+        value.gsub!('{lang}', lang.to_s) if lang
+        value
+      end
 
       self.speaking = true
 
       if persistent
-        return execute_persistent_say(final_command, normalize_word(word, lang: lang), on_loading: on_loading, on_ready: on_ready)
+        return execute_persistent_say(final_args, normalize_word(word, lang: lang), on_loading: on_loading, on_ready: on_ready)
       end
 
-      execute_one_shot_say(final_command)
+      execute_one_shot_say(final_args)
       nil
     rescue Errno::ENOENT => e
       self.speaking = false
@@ -121,11 +124,11 @@ module SoundManager
 
     # Persistent workers read one JSON object per line and return synthesized WAV
     # data as base64. Ruby handles playback through the native_audio backend.
-    def execute_persistent_say(command, normalized_word, on_loading: nil, on_ready: nil)
+    def execute_persistent_say(command_args, normalized_word, on_loading: nil, on_ready: nil)
       io = @persistent_io
       worker_started = !(io && !io.closed?)
       if worker_started
-        io = IO.popen(Shellwords.split(command), 'r+', **process_group_options, err: File::NULL)
+        io = IO.popen(command_args, 'r+', **process_group_options, err: File::NULL)
         raise Errno::ENOENT, 'Could not start persistent speech command' unless io
 
         io.sync = true
@@ -194,9 +197,9 @@ module SoundManager
       worker_started ? :loading : nil
     end
 
-    def execute_one_shot_say(command)
+    def execute_one_shot_say(command_args)
       pid = Process.spawn(
-        *Shellwords.split(command),
+        *command_args,
         out: File::NULL,
         err: File::NULL,
         **process_group_options
