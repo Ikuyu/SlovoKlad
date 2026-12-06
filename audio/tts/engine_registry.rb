@@ -1,0 +1,67 @@
+# frozen_string_literal: true
+
+require 'fileutils'
+
+module Tts
+  module EngineRegistry
+    Engine = Struct.new(:id, :name, :description, :runtime, :languages, keyword_init: true)
+
+    ENGINES = [
+      Engine.new(
+        id: 'piper',
+        name: 'Piper',
+        description: 'Lightweight local neural text-to-speech.',
+        runtime: 'Native executable',
+        languages: 'Depends on the selected voice model'
+      ),
+      Engine.new(
+        id: 'silero',
+        name: 'Silero',
+        description: 'Local neural speech synthesis; Russian is a primary use case.',
+        runtime: 'Python and PyTorch',
+        languages: 'Multiple languages; model/version dependent'
+      ),
+      Engine.new(
+        id: 'kokoro',
+        name: 'Kokoro',
+        description: 'Compact neural text-to-speech; Russian currently relies on community models.',
+        runtime: 'Python',
+        languages: 'Model dependent'
+      ),
+      Engine.new(
+        id: 'qwen3',
+        name: 'Qwen3-TTS',
+        description: 'Multilingual neural speech synthesis with higher resource requirements.',
+        runtime: 'Python; backend depends on platform',
+        languages: 'Multilingual, including Russian'
+      )
+    ].freeze
+
+    module_function
+
+    def data_root
+      if Gem.win_platform?
+        base = ENV['LOCALAPPDATA'].to_s
+        base = File.join(Dir.home, 'AppData', 'Local') if base.empty?
+      elsif RUBY_PLATFORM.include?('darwin')
+        base = File.join(Dir.home, 'Library', 'Application Support')
+      else
+        base = ENV['XDG_DATA_HOME'].to_s
+        base = File.join(Dir.home, '.local', 'share') if base.empty?
+      end
+
+      File.join(base, 'SlovoKlad', 'tts')
+    end
+
+    def engine_root(id)
+      engine = ENGINES.find { |item| item.id == id.to_s }
+      raise ArgumentError, "Unknown TTS engine: #{id}" unless engine
+
+      File.join(data_root, engine.id)
+    end
+
+    def installed?(engine)
+      File.file?(File.join(engine_root(engine.id), '.slovoklad-engine.yml'))
+    end
+  end
+end
