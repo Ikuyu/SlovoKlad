@@ -185,18 +185,22 @@ On Windows, you can for example use:
 ruby bin/slovoklad-tts install silero --python python
 ```
 
-After installation, the helper prints the persistent speech-command value only:
+After installation, run:
 
 ```bash
 ./bin/slovoklad-tts command silero
 ```
 
-You can capture it in a shell variable and pass it to SlovoKlad:
+This command prints **only the value for SlovoKlad's `--speech-command` option**. It is not a complete SlovoKlad command. Copy the printed `persistent:...` value and use it as the argument to `--speech-command` when starting SlovoKlad.
+
+For convenience, you can capture the printed value in a shell variable and pass it directly:
 
 ```bash
 TTS_COMMAND="$(./bin/slovoklad-tts command silero)"
 bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice xenia --speech-lang ru languages.json
 ```
+
+The generated value already contains the managed Python interpreter and worker paths. Keep `--speech-voice` and `--speech-lang` as separate SlovoKlad options.
 
 The current default is the Russian voice `xenia`. The Silero worker also supports `aidar`, `baya`, `kseniya`, and `eugene`; change the speaker argument in the generated persistent command to select another voice.
 
