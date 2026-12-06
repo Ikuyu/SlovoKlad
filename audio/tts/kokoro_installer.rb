@@ -53,6 +53,11 @@ module Tts
       source_worker = File.expand_path('../kokoro_tts_worker.py', __dir__)
       raise "Kokoro worker not found: #{source_worker}" unless File.file?(source_worker)
 
+      # Validate all user selections before creating an environment or downloading packages.
+      language = choose_language
+      check_espeak!(language)
+      voice = choose_voice(language)
+
       python_command = find_python
       FileUtils.mkdir_p(root)
       venv_dir = File.join(root, 'venv')
@@ -61,9 +66,6 @@ module Tts
       run!(python, '-m', 'pip', 'install', '--upgrade', 'pip')
       run!(python, '-m', 'pip', 'install', *PACKAGE_NAMES)
 
-      language = choose_language
-      check_espeak!(language)
-      voice = choose_voice(language)
       puts 'Downloading the Kokoro model and selected voice...'
       env = { 'HF_HOME' => File.join(root, 'huggingface'), 'PYTORCH_ENABLE_MPS_FALLBACK' => '1' }
       output, error, status = Open3.capture3(env, python, '-c', MODEL_WARMUP, language, voice)
@@ -125,11 +127,16 @@ module Tts
       puts
       puts "Available Kokoro voices for #{LANGUAGES.fetch(language)}:"
       voices.each { |voice| puts "  #{voice}" }
-      print 'Choose voice: '
-      selected = $stdin.gets.to_s.strip
-      raise 'A Kokoro voice is required.' unless voices.include?(selected)
+      loop do
+        print 'Choose voice: '
+        selected = $stdin.gets
+        raise 'Input cancelled while choosing a Kokoro voice.' unless selected
 
-      selected
+        selected = selected.strip
+        return selected if voices.include?(selected)
+
+        puts "Invalid voice: #{selected.empty? ? '(empty)' : selected}. Choose one of: #{voices.join(', ')}."
+      end
     end
 
     def check_espeak!(language)
