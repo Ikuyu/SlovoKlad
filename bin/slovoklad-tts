@@ -155,9 +155,14 @@ module SlovoKladTts
   end
 
   def print_python_install_help(engine, error_message)
-    if engine == 'kokoro'
-      puts 'Kokoro requires Python 3.10–3.12.'
-      puts 'Install the latest Python version supported by Kokoro, then retry.'
+    if %w[kokoro qwen3].include?(engine)
+      if engine == 'kokoro'
+        puts 'Kokoro requires Python 3.10–3.12.'
+        puts 'Install the latest Python version supported by Kokoro, then retry.'
+      else
+        puts 'Qwen3-TTS requires Python 3.12.'
+        puts 'Install Python 3.12, then retry.'
+      end
       puts
       if RUBY_PLATFORM.include?('darwin')
         puts 'Example for macOS using Homebrew:'
@@ -167,54 +172,51 @@ module SlovoKladTts
       elsif Gem.win_platform?
         puts 'Example for Windows using winget:'
         puts '  winget install --id Python.Python.3.12 -e'
+        puts
         puts 'If you use another installation method, pass the path to python.exe with --python.'
       elsif File.exist?('/etc/debian_version')
         puts 'Example for Debian / Ubuntu:'
         puts '  sudo apt update && sudo apt install python3.12 python3.12-venv'
+        puts
         puts 'If you use another installation method, pass the Python executable path with --python.'
       elsif File.exist?('/etc/fedora-release')
         puts 'Example for Fedora:'
         puts '  sudo dnf install python3.12'
+        puts
         puts 'If you use another installation method, pass the Python executable path with --python.'
       else
-        puts 'Install a supported Python version using your operating system’s package manager or another trusted method.'
+        puts 'Install Python 3.12 using your operating system’s package manager or another trusted method.'
+        puts
         puts 'Then pass its executable path with --python.'
       end
       return
     end
 
-    requirement = engine == 'qwen3' ? 'Python 3.12' : 'Python 3'
-
     puts
-    puts "Install #{requirement} on this computer, then run the install command again."
+    puts 'Install Python 3 on this computer, then run the install command again.'
     puts 'Choose the instructions for your operating system:'
 
     if Gem.win_platform?
-      package_version = engine == 'qwen3' ? '3.12' : '3.12'
-      puts "  Windows (winget): winget install --id Python.Python.#{package_version} -e"
+      puts '  Windows (winget): winget install --id Python.Python.3.12 -e'
       puts "  Then select it with: ruby bin/slovoklad-tts install #{engine} --python python"
       puts '  If Python is not on PATH, pass the full path to python.exe with --python.'
     elsif RUBY_PLATFORM.include?('darwin')
-      package_version = engine == 'qwen3' ? '3.12' : '3'
-      puts "  macOS (Homebrew): brew install python@#{package_version}"
-      puts "  Then retry, or specify: --python \"$(brew --prefix python@#{package_version})/bin/python#{package_version}\""
+      puts '  macOS (Homebrew): brew install python'
+      puts '  Then retry with: --python python3'
     elsif File.exist?('/etc/debian_version')
-      version = engine == 'qwen3' ? '3.12' : '3'
-      puts "  Debian / Ubuntu: sudo apt update && sudo apt install python#{version} python#{version}-venv python3-pip"
-      puts "  Then retry with: --python python#{version}"
+      puts '  Debian / Ubuntu: sudo apt update && sudo apt install python3 python3-venv python3-pip'
+      puts '  Then retry with: --python python3'
     elsif File.exist?('/etc/fedora-release')
-      version = engine == 'qwen3' ? '3.12' : '3'
-      puts "  Fedora: sudo dnf install python#{version}"
-      puts "  Then retry with: --python python#{version}"
+      puts '  Fedora: sudo dnf install python3'
+      puts '  Then retry with: --python python3'
     else
-      version = engine == 'qwen3' ? '3.12' : '3'
-      puts "  Linux: install #{requirement} using your distribution's package manager."
+      puts '  Linux: install Python 3 using your distribution’s package manager.'
       puts '  Arch Linux: sudo pacman -S python'
-      puts "  Then retry with: --python python#{version}"
+      puts '  Then retry with: --python python3'
     end
 
     puts
-    puts "If Python is already installed, pass its executable path using --python."
+    puts 'If Python is already installed, pass its executable path using --python.'
   end
 
   def uninstall_engine(args)
