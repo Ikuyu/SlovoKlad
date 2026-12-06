@@ -171,7 +171,7 @@ module SlovoKladTts
       package_version = version == '3' ? '3.12' : version
       puts "  Windows (winget): winget install --id Python.Python.#{package_version} -e"
       puts "  Then select it with: ruby bin/slovoklad-tts install #{engine} --python python"
-      puts '  You can also use the Python launcher, for example: --python "py -3.12"'
+      puts '  If Python is not on PATH, pass the full path to python.exe with --python.'
     elsif RUBY_PLATFORM.include?('darwin')
       package_version = engine == 'kokoro' || engine == 'qwen3' ? '3.12' : '3'
       puts "  macOS (Homebrew): brew install python@#{package_version}"
