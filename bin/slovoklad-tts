@@ -172,8 +172,13 @@ module SlovoKladTts
     FileUtils.rm_rf(root) if managed_installation
     cached_models.each { |path| FileUtils.rm_rf(path) } if engine == 'silero'
     puts "#{engine.capitalize} managed installation removed."
-    if engine == 'silero'
+    case engine
+    when 'piper'
+      puts 'All downloaded Piper voice models and their configuration files have been removed.'
+    when 'silero'
       puts 'Cached Silero model files removed; the shared Python package download cache was retained.'
+    when 'kokoro', 'qwen3'
+      puts "The managed #{engine.capitalize} model files and voice data have been removed."
     end
     0
   end
