@@ -83,6 +83,31 @@ module SlovoKladTts
   rescue ArgumentError, RuntimeError => e
     warn e.message
     1
+  rescue Interrupt
+    warn "\\nCancelled."
+    130
+  end
+
+  # Ask a yes/no question until the input is valid. Empty input uses the
+  # supplied default; EOF safely declines, and Ctrl+C is handled by run.
+  def prompt_yes_no(question, default:)
+    choices = default ? '[Y/n]' : '[y/N]'
+    loop do
+      print "#{question} #{choices} "
+      answer = $stdin.gets
+      return default unless answer
+
+      case answer.strip.downcase
+      when 'y', 'yes'
+        return true
+      when 'n', 'no'
+        return false
+      when ''
+        return default
+      else
+        puts "Please enter y or n (yes or no)."
+      end
+    end
   end
 
   def require_no_extra_args!(args, command)
@@ -235,9 +260,8 @@ module SlovoKladTts
     end
 
     unless force
-      print "Remove the managed #{engine.capitalize} installation#{' and its cached model files' if engine == 'silero'}? [y/N] "
-      answer = $stdin.gets.to_s.strip.downcase
-      return 1 unless %w[y yes].include?(answer)
+      prompt = "Remove the managed #{engine.capitalize} installation#{' and its cached model files' if engine == 'silero'}?"
+      return 1 unless prompt_yes_no(prompt, default: false)
     end
 
     FileUtils.rm_rf(root) if managed_installation
