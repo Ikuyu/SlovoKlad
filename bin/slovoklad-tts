@@ -6,7 +6,6 @@ require 'shellwords'
 require_relative '../audio/tts/engine_registry'
 require_relative '../audio/tts/silero_installer'
 require_relative '../audio/tts/piper_installer'
-require_relative '../audio/tts/qwen3_installer'
 require_relative '../audio/tts/kokoro_installer'
 
 module SlovoKladTts
@@ -54,25 +53,23 @@ module SlovoKladTts
           ruby bin/slovoklad-tts where
           ruby bin/slovoklad-tts install silero [--python PATH] [--voice VOICE]
           ruby bin/slovoklad-tts install piper [--python PATH] [--voice VOICE]
-          ruby bin/slovoklad-tts install qwen3 [--python PATH] [--language LANGUAGE] [--speaker SPEAKER]
           ruby bin/slovoklad-tts install kokoro [--python PATH] [--language CODE] [--voice VOICE]
           ruby bin/slovoklad-tts voices silero
           ruby bin/slovoklad-tts voices piper [LANG]
-          ruby bin/slovoklad-tts voices qwen3|kokoro
-          ruby bin/slovoklad-tts languages qwen3|kokoro
+          ruby bin/slovoklad-tts voices kokoro
+          ruby bin/slovoklad-tts languages kokoro
           ruby bin/slovoklad-tts available piper [LANG]
-          ruby bin/slovoklad-tts voice silero|piper|qwen3|kokoro [VOICE]
-          ruby bin/slovoklad-tts language qwen3|kokoro [LANGUAGE]
+          ruby bin/slovoklad-tts voice silero|piper|kokoro [VOICE]
+          ruby bin/slovoklad-tts language kokoro [LANGUAGE]
           ruby bin/slovoklad-tts download piper VOICE
-          ruby bin/slovoklad-tts command silero|piper|qwen3|kokoro
-          ruby bin/slovoklad-tts uninstall silero|piper|qwen3|kokoro [--yes]
+          ruby bin/slovoklad-tts command silero|piper|kokoro
+          ruby bin/slovoklad-tts uninstall silero|piper|kokoro [--yes]
 
-        All four engines have managed installers. Silero installs PyTorch and
-        its Russian v5.6 model; Piper installs piper-tts and selected ONNX
-        voice models; Kokoro installs Kokoro-82M; Qwen3-TTS installs its
-        multilingual 0.6B CustomVoice model.
-        All four use persistent workers. Silero currently provides Russian only;
-        Piper, Kokoro, and Qwen3-TTS offer multiple languages.
+        All three engines have managed installers and persistent workers.
+        Silero installs PyTorch and its Russian v5.6 model; Piper installs
+        piper-tts and selected ONNX voice models; Kokoro installs Kokoro-82M.
+        Silero currently provides Russian only; Piper and Kokoro offer multiple
+        languages.
       HELP
       0
     else
@@ -111,8 +108,8 @@ module SlovoKladTts
 
   def install_engine(args)
     engine = args.shift
-    unless %w[silero piper qwen3 kokoro].include?(engine)
-      raise ArgumentError, "No installer is available for #{engine || '(no engine specified)'}. Silero, Piper, Qwen3-TTS, and Kokoro are currently supported."
+    unless %w[silero piper kokoro].include?(engine)
+      raise ArgumentError, "No installer is available for #{engine || '(no engine specified)'}. Silero, Piper, and Kokoro are currently supported."
     end
 
     python = nil
@@ -139,8 +136,6 @@ module SlovoKladTts
                   Tts::SileroInstaller.new(python: python, voice: voice)
                 elsif engine == 'piper'
                   Tts::PiperInstaller.new(python: python, voice: voice)
-                elsif engine == 'qwen3'
-                  Tts::Qwen3Installer.new(python: python, language: language, speaker: voice)
                 else
                   Tts::KokoroInstaller.new(python: python, language: language, voice: voice)
                 end
@@ -155,14 +150,9 @@ module SlovoKladTts
   end
 
   def print_python_install_help(engine, error_message)
-    if %w[kokoro qwen3].include?(engine)
-      if engine == 'kokoro'
-        puts 'Kokoro requires Python 3.10–3.12.'
-        puts 'Install the latest Python version supported by Kokoro, then retry.'
-      else
-        puts 'Qwen3-TTS requires Python 3.12.'
-        puts 'Install Python 3.12, then retry.'
-      end
+    if engine == 'kokoro'
+      puts 'Kokoro requires Python 3.10–3.12.'
+      puts 'Install the latest Python version supported by Kokoro, then retry.'
       puts
       if RUBY_PLATFORM.include?('darwin')
         puts 'Example for macOS using Homebrew:'
@@ -249,7 +239,7 @@ module SlovoKladTts
       puts 'All downloaded Piper voice models and their configuration files have been removed.'
     when 'silero'
       puts 'Cached Silero model files removed; the shared Python package download cache was retained.'
-    when 'kokoro', 'qwen3'
+    when 'kokoro'
       puts "The managed #{engine.capitalize} model files and voice data have been removed."
     end
     0
@@ -263,17 +253,12 @@ module SlovoKladTts
     raise ArgumentError, "#{engine.capitalize} is not installed." unless Tts::EngineRegistry.installed?(entry)
 
     selected_config = Tts::EngineRegistry.configuration(engine)
-    selected = engine == 'qwen3' ? selected_config['speaker'] : selected_config['voice']
+    selected = selected_config['voice']
     if engine == 'silero'
       puts 'Available installed Silero Russian voices:'
       Tts::SileroInstaller.available_voices.each do |voice|
         puts "  #{voice}#{' (default)' if voice == selected}"
       end
-    elsif engine == 'qwen3'
-      raise ArgumentError, "Unknown option: #{args.first}" unless args.empty?
-      speakers = Tts::EngineRegistry.configuration('qwen3')['speakers'] || []
-      puts 'Available Qwen3-TTS speakers:'
-      speakers.each { |speaker| puts "  #{speaker}#{' (default)' if speaker == selected}" }
     elsif engine == 'kokoro'
       raise ArgumentError, "Unknown option: #{args.first}" unless args.empty?
       voices = Tts::EngineRegistry.configuration('kokoro')['voices'] || []
@@ -296,13 +281,13 @@ module SlovoKladTts
 
   def list_engine_languages(args)
     engine = args.shift
-    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts languages qwen3|kokoro' unless %w[qwen3 kokoro].include?(engine) && args.empty?
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts languages kokoro' unless engine == 'kokoro' && args.empty?
 
     entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
     raise ArgumentError, "#{engine.capitalize} is not installed." unless Tts::EngineRegistry.installed?(entry)
 
     config = Tts::EngineRegistry.configuration(engine)
-    label = engine == 'qwen3' ? 'Qwen3-TTS' : 'Kokoro'
+    label = 'Kokoro'
     puts "Available #{label} languages (default: #{config['language']}):"
     Array(config['languages']).each { |language| puts "  #{language}" }
     0
@@ -310,7 +295,7 @@ module SlovoKladTts
 
   def configure_engine_language(args)
     engine = args.shift
-    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts language qwen3|kokoro [LANGUAGE]' unless %w[qwen3 kokoro].include?(engine)
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts language kokoro [LANGUAGE]' unless engine == 'kokoro'
 
     entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
     raise ArgumentError, "#{engine.capitalize} is not installed." unless Tts::EngineRegistry.installed?(entry)
@@ -319,7 +304,7 @@ module SlovoKladTts
     raise ArgumentError, "Unknown option: #{args.first}" unless args.empty?
 
     unless selected
-      label = engine == 'qwen3' ? 'Qwen3-TTS' : 'Kokoro'
+      label = 'Kokoro'
       puts "Default #{label} language: #{config['language']}"
       puts "Change it with: ruby bin/slovoklad-tts language #{engine} LANGUAGE"
       return 0
@@ -334,7 +319,7 @@ module SlovoKladTts
       updates['voices'] = Tts::KokoroInstaller::VOICES.fetch(selected)
     end
     Tts::EngineRegistry.update_configuration(engine, updates)
-    puts "Default #{engine == 'qwen3' ? 'Qwen3-TTS' : 'Kokoro'} language set to: #{selected}"
+    puts "Default Kokoro language set to: #{selected}"
     0
   end
 
@@ -375,7 +360,7 @@ module SlovoKladTts
     unless selected
       fallback = engine == 'silero' ? Tts::SileroInstaller.default_voice : '(not set)'
       config = Tts::EngineRegistry.configuration(engine)
-      current = (engine == 'qwen3' ? config['speaker'] : config['voice']) || fallback
+      current = config['voice'] || fallback
       puts "Default #{engine.capitalize} voice: #{current}"
       puts "Change it with: ruby bin/slovoklad-tts voice #{engine} VOICE"
       return 0
@@ -396,7 +381,6 @@ module SlovoKladTts
 
     updates = { 'voice' => selected }
     updates['language'] = selected.split('-', 2).first if engine == 'piper'
-    updates['speaker'] = selected if engine == 'qwen3'
     Tts::EngineRegistry.update_configuration(engine, updates)
     puts "Default #{engine.capitalize} voice set to: #{selected}"
     0
@@ -444,14 +428,6 @@ module SlovoKladTts
       voice ||= Tts::SileroInstaller.default_voice
       worker = File.join(root, 'silero_tts_worker.py')
       arguments = "#{Shellwords.escape(voice)} ru"
-    elsif engine == 'qwen3'
-      config = Tts::EngineRegistry.configuration('qwen3')
-      language = config['language']
-      speaker = config['speaker']
-      raise 'No Qwen3-TTS language or speaker is configured.' if language.to_s.empty? || speaker.to_s.empty?
-      worker = File.join(root, 'qwen3_tts_worker.py')
-      cache = File.join(root, 'huggingface')
-      arguments = [language, speaker, cache].map { |part| Shellwords.escape(part) }.join(' ')
     elsif engine == 'kokoro'
       config = Tts::EngineRegistry.configuration('kokoro')
       language = config['language']
