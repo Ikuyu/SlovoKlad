@@ -173,17 +173,24 @@ Piper is installed from the current OHF-Voice Piper project (https://github.com/
 ruby bin/slovoklad-tts install piper
 ```
 
-The installer lists available Russian (ru_RU) voices and asks which one should be the default. Press Enter to select ru_RU-irina-medium, or pass a voice explicitly:
+The installer retrieves Piper's voice catalogue, then asks you to choose a language and a voice from that language. There is no single language default. For non-interactive installation, specify a voice explicitly:
+
+```bash
+ruby bin/slovoklad-tts install piper --voice en_US-lessac-medium
+```
+
+Or, for example, choose a Russian voice:
 
 ```bash
 ruby bin/slovoklad-tts install piper --voice ru_RU-irina-medium
 ```
 
-List voices already installed locally (this works offline), or browse the downloadable catalogue for Russian or another language code:
+List voices already installed locally (this works offline), or browse the downloadable catalogue. Omitting the language lists all available voices; a language code filters the list:
 
 ```bash
 ruby bin/slovoklad-tts voices piper
 ruby bin/slovoklad-tts available piper
+ruby bin/slovoklad-tts available piper ru_RU
 ruby bin/slovoklad-tts available piper en_US
 ```
 
@@ -207,7 +214,7 @@ Use the printed value as --speech-command. Set --speech-voice and --speech-lang 
 
 ```bash
 TTS_COMMAND="$(ruby bin/slovoklad-tts command piper)"
-bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice ru_RU-irina-medium --speech-lang ru languages.json
+bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice en_US-lessac-medium --speech-lang en languages.json
 ```
 
 To remove the managed Piper environment and downloaded voice models:
@@ -265,7 +272,7 @@ bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice xenia --s
 
 The generated value already contains the managed Python interpreter and worker paths. Keep `--speech-voice` and `--speech-lang` as separate SlovoKlad options.
 
-Silero currently provides the Russian voices `aidar`, `baya`, `kseniya`, `xenia`, and `eugene`. You can change the default at any time with `ruby bin/slovoklad-tts voice silero VOICE`; run `voices silero` to see the available names. The `command silero` output follows the saved selection automatically.
+The managed Silero integration currently supports Russian only, using the `v5_6_ru` model. Its voices are `aidar`, `baya`, `kseniya`, `xenia`, and `eugene`. You can change the default at any time with `ruby bin/slovoklad-tts voice silero VOICE`; run `voices silero` to see the available names. The `command silero` output follows the saved selection automatically.
 
 To remove the managed Silero installation:
 
