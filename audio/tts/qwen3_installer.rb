@@ -51,7 +51,9 @@ module Tts
         'engine' => 'qwen3',
         'model' => MODEL_ID,
         'language' => language,
-        'speaker' => speaker
+        'speaker' => speaker,
+        'languages' => info.fetch('languages'),
+        'speakers' => info.fetch('speakers')
       )
 
       puts
