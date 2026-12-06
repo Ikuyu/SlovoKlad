@@ -36,18 +36,18 @@ module SoundManager
       text.unicode_normalize(:nfc)
     end
 
-    def say(word, command:, voice: nil, lang: nil)
+    def say(word, command:, voice: nil, lang: nil, on_loading: nil, on_ready: nil)
       raise ArgumentError, 'speech_not_configured' if command.to_s.empty?
       return if @shutting_down
 
       # Als we al aan het spreken zijn, slaan we dit woord op in de wachtrij.
       # Druk je twee keer snel, dan wordt de 'pending' netjes overschreven naar het nieuwste woord.
       if speaking?
-        @pending_speech = { word: word, command: command, voice: voice, lang: lang }
+        @pending_speech = { word: word, command: command, voice: voice, lang: lang, on_loading: on_loading, on_ready: on_ready }
         return
       end
 
-      execute_say(word, command: command, voice: voice, lang: lang)
+      execute_say(word, command: command, voice: voice, lang: lang, on_loading: on_loading, on_ready: on_ready)
     end
 
     # Stop all speech subprocesses before the terminal is restored.
@@ -77,7 +77,7 @@ module SoundManager
 
     private
 
-    def execute_say(word, command:, voice: nil, lang: nil)
+    def execute_say(word, command:, voice: nil, lang: nil, on_loading: nil, on_ready: nil)
       raise ArgumentError, 'speech_not_configured' if command.to_s.empty?
       raise ArgumentError, 'speech_not_configured' if @shutting_down
 
@@ -106,7 +106,7 @@ module SoundManager
       self.speaking = true
 
       if persistent
-        return execute_persistent_say(final_command, normalize_word(word, lang: lang))
+        return execute_persistent_say(final_command, normalize_word(word, lang: lang), on_loading: on_loading, on_ready: on_ready)
       end
 
       execute_one_shot_say(final_command)
@@ -121,7 +121,7 @@ module SoundManager
 
     # Persistent workers read one JSON object per line and return synthesized WAV
     # data as base64. Ruby handles playback through the native_audio backend.
-    def execute_persistent_say(command, normalized_word)
+    def execute_persistent_say(command, normalized_word, on_loading: nil, on_ready: nil)
       io = @persistent_io
       worker_started = !(io && !io.closed?)
       if worker_started
@@ -132,6 +132,8 @@ module SoundManager
         @persistent_io = io
         @persistent_pid = io.pid
       end
+
+      on_loading&.call if worker_started
 
       @persistent_thread = Thread.new do
         source = nil
@@ -144,10 +146,12 @@ module SoundManager
           # New workers may announce readiness before returning the first audio.
           # Workers using the original protocol remain compatible.
           if acknowledgement['ready'] == true
+            on_ready&.call
             response = io.gets
             raise IOError, 'Persistent speech worker closed its output' unless response
             acknowledgement = JSON.parse(response)
           end
+          on_ready&.call if worker_started && acknowledgement['ready'] != true
           raise IOError, 'Persistent speech worker reported an error' unless acknowledgement['ok'] == true
 
           wav_data = Base64.strict_decode64(acknowledgement.fetch('audio_wav_base64'))
@@ -233,7 +237,7 @@ module SoundManager
 
       args = @pending_speech
       @pending_speech = nil
-      execute_say(args[:word], command: args[:command], voice: args[:voice], lang: args[:lang])
+      execute_say(args[:word], command: args[:command], voice: args[:voice], lang: args[:lang], on_loading: args[:on_loading], on_ready: args[:on_ready])
     end
 
     public
