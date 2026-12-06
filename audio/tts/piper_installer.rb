@@ -7,8 +7,10 @@ require 'shellwords'
 module Tts
   class PiperInstaller
     PACKAGE_NAME = 'piper-tts>=1.9.0,<2'
-    DEFAULT_VOICE = 'ru_RU-irina-medium'
-    DEFAULT_LANGUAGE = 'ru_RU'
+    DEFAULT_VOICE_BY_LANGUAGE = {
+      'en_US' => 'en_US-lessac-medium',
+      'ru_RU' => 'ru_RU-irina-medium'
+    }.freeze
 
     def initialize(python: nil, voice: nil)
       @requested_python = python
@@ -33,7 +35,7 @@ module Tts
 
       voices_dir = File.join(root, 'voices')
       FileUtils.mkdir_p(voices_dir)
-      selected_voice = choose_voice(python, voices_dir)
+      selected_voice = choose_voice(python)
       download_voice!(python, voices_dir, selected_voice)
       FileUtils.cp(source_worker, File.join(root, 'piper_tts_worker.py'))
 
@@ -54,7 +56,7 @@ module Tts
       raise
     end
 
-    def self.available_voices(python, language = DEFAULT_LANGUAGE)
+    def self.available_voices(python, language = nil)
       output, error, status = Open3.capture3(python, '-m', 'piper_tts.download_voices')
       raise "Could not retrieve Piper voice catalogue: #{error.strip}" unless status.success?
 
@@ -84,25 +86,39 @@ module Tts
 
     private
 
-    def choose_voice(python, voices_dir)
-      voices = self.class.available_voices(python, DEFAULT_LANGUAGE)
-      raise "No Piper voices found for language #{DEFAULT_LANGUAGE}." if voices.empty?
+    def choose_voice(python)
+      voices = self.class.available_voices(python)
+      raise 'No Piper voices were found in the online catalogue.' if voices.empty?
 
       if @requested_voice
-        raise "Unknown Piper voice: #{@requested_voice}. Run 'ruby bin/slovoklad-tts voices piper' to list Russian voices." unless voices.include?(@requested_voice)
+        raise "Unknown Piper voice: #{@requested_voice}. Run 'ruby bin/slovoklad-tts available piper' to list voices." unless voices.include?(@requested_voice)
         return @requested_voice
       end
 
-      puts
-      puts "Available Piper #{DEFAULT_LANGUAGE} voices:"
-      voices.each { |voice| puts "  #{voice}#{' (default)' if voice == DEFAULT_VOICE}" }
-      return DEFAULT_VOICE if ! $stdin.tty? && voices.include?(DEFAULT_VOICE)
-      return voices.first unless $stdin.tty?
+      languages = voices.map { |voice| voice.split('-', 2).first }.uniq.sort
+      unless $stdin.tty?
+        raise "Choose a Piper voice explicitly with --voice. Available languages: #{languages.join(', ')}."
+      end
 
-      print "Choose a voice [#{DEFAULT_VOICE}]: "
+      puts
+      puts 'Available Piper languages:'
+      languages.each { |language| puts "  #{language}" }
+      print 'Choose language code: '
+      language = $stdin.gets.to_s.strip
+      raise 'A language code is required.' if language.empty?
+      raise "No Piper voices found for language #{language}." unless languages.include?(language)
+
+      language_voices = voices.select { |voice| voice.start_with?("#{language}-") }
+      default_voice = DEFAULT_VOICE_BY_LANGUAGE[language]
+      default_voice = language_voices.first unless language_voices.include?(default_voice)
+
+      puts
+      puts "Available Piper voices for #{language}:"
+      language_voices.each { |voice| puts "  #{voice}#{' (default)' if voice == default_voice}" }
+      print "Choose voice [#{default_voice}]: "
       answer = $stdin.gets.to_s.strip
-      selected = answer.empty? ? DEFAULT_VOICE : answer
-      raise "Unknown Piper voice: #{selected}" unless voices.include?(selected)
+      selected = answer.empty? ? default_voice : answer
+      raise "Unknown Piper voice for #{language}: #{selected}" unless language_voices.include?(selected)
 
       selected
     end
