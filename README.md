@@ -468,6 +468,16 @@ bundle install
 
 Be aware that `bundle update` may update dependency versions within the constraints in the Gemfile and change the lockfile. Review the resulting changes before committing them.
 
+### Running the automated tests
+
+The test suite uses Ruby's Minitest library and can be run without installing the application's runtime gems:
+
+```bash
+ruby test/run.rb
+```
+
+GitHub Actions runs this suite on Windows, macOS, and Linux for changes to the project.
+
 ## Keyboard shortcuts and configuration
 
 SlovoKlad includes extensive shortcuts for navigation, editing, selection, and study sessions. Use the built-in help (**?**) for the current context.
