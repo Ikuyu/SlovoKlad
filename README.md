@@ -341,6 +341,122 @@ The build script detects the host operating system and creates the corresponding
 - **Linux:** ImageMagick generates the PNG icon. Run `./dist/linux/install.sh` to install the application in your user menu, or launch `./dist/linux/Slovoklad` directly.
 - **Windows:** ImageMagick generates the ICO icon, and [rcedit](https://github.com/electron/rcedit) must be installed and available on `PATH`.
 
+## Input-field keyboard shortcuts
+
+The following shortcuts are available while editing text fields. Some key combinations depend on your terminal emulator and keyboard configuration.
+
+### Editing
+
+| Shortcut | Action |
+|---|---|
+| `Control+X` | Cut the selected text and copy it to the system clipboard. |
+| `Control+Y`, `Control+Shift+Z` | Redo. `Control+Shift+Z` is not supported by every terminal. |
+| `Control+Z` | Undo. |
+| `Control+T` | Swap the character behind the insertion point with the character in front of it. |
+
+### Navigation
+
+| Shortcut | Action |
+|---|---|
+| `Control+F`, `→` | Move one character forwards. |
+| `Control+B`, `←` | Move one character backwards. |
+| `Fn+↑`, `Fn+←`, `Alt+↑`, `Control+A` | Move to the beginning of the line. |
+| `Fn+↓`, `Fn+→`, `Alt+↓`, `Control+E` | Move to the end of the line. |
+| `Alt+F`, `Alt+←` | Move to the beginning of the previous word. |
+| `Alt+B`, `Alt+→` | Move to the end of the next word. |
+| `Control+L` | Centre the insertion point in the text. |
+| `Tab`, `Control+P` | Move to the next input field. |
+| `Backtab`, `Control+N` | Move to the previous input field. |
+
+### Removing text
+
+| Shortcut | Action |
+|---|---|
+| `Control+W`, `Alt+Backspace` | Delete the word to the left of the insertion point. |
+| `Alt+D`, `Fn+Alt+Backspace` | Delete the word to the right of the insertion point. |
+| `Control+H`, `Backspace` | Delete the character to the left of the insertion point. |
+| `Control+D`, `Fn+Backspace` | Delete the character to the right of the insertion point. |
+| `Control+K` | Delete text from the insertion point to the end of the line. |
+| `Control+U` | Delete text from the insertion point to the beginning of the line. |
+
+### Selecting text
+
+| Shortcut | Action |
+|---|---|
+| `Control+Shift+A` | Select all text. |
+| `Shift+↑`, `Fn+Shift+↑`, `Fn+Shift+←`, `Alt+Shift+↑` | Extend the selection to the beginning of the line. |
+| `Shift+↓`, `Fn+Shift+↓`, `Fn+Shift+→`, `Alt+Shift+↓` | Extend the selection to the end of the line. |
+| `Control+Shift+F`, `Shift+→` | Extend the selection one character to the right. |
+| `Control+Shift+B`, `Shift+←` | Extend the selection one character to the left. |
+| `Alt+Shift+F`, `Alt+Shift+→` | Extend the selection to the end of the current word; press again to include the next word. |
+| `Alt+Shift+B`, `Alt+Shift+←` | Extend the selection to the beginning of the current word; press again to include the previous word. |
+| `Control+Shift+L` | Extend the selection to the centre of the text. |
+
+## Mouse interaction
+
+In iTerm2, enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu** under **Settings → Pointer → General**. This allows SlovoKlad to receive these clicks instead of having iTerm2 consume them.
+
+- **Right-click** opens the SlovoKlad context menu.
+- **Ctrl+left-click** adds or removes individual items from the tree selection.
+- **Shift+left-click** selects a contiguous range of tree items. The terminal must forward Shift-click events to the application.
+- In **Drill**, **Quiz**, **Multiple Choice**, and **Two of a Kind**, **middle-click** performs the same action as pressing **Tab**.
+
+On macOS, some trackpads and mice do not provide a middle-click gesture. The third-party [MiddleClick](https://github.com/artginzburg/MiddleClick) utility can map a gesture to a middle-click.
+
+## Fonts and writing styles
+
+For Hebrew and Cyrillic, handwritten letters can look different from their printed forms. SlovoKlad can switch between writing styles with **F3** (toggle handwritten lettering), provided the selected font supports the relevant characters.
+
+For iTerm2, the previous recommended setup uses:
+
+1. **JetBrains Mono Regular** as the regular font.
+2. **Victor Mono Regular** as the Non-ASCII Font.
+3. In **Manage Special Exceptions for this Font**, add the range `U+2500`–`U+259F` and assign it to JetBrains Mono (or the font used for the box-drawing characters).
+
+Restart iTerm2 after changing the font configuration.
+
+On macOS, install the fonts with Homebrew:
+
+```bash
+brew install --cask font-victor-mono
+brew install --cask font-jetbrains-mono
+```
+
+For Ghostty, the repository's [configuration example](ghostty-config.txt) includes the font setup:
+
+```ini
+font-family = "JetBrains Mono", "Victor Mono"
+font-style = "Regular"
+font-style-italic = "Italic"
+```
+
+Font rendering can vary by terminal, operating system, and installed font version.
+
+## Additional terminal configuration
+
+For iTerm2, turn off **Settings → Profiles → Terminal → Save lines to scrollback in alternate screen mode** if you encounter scrollback problems while using SlovoKlad.
+
+The repository's [Ghostty configuration example](ghostty-config.txt) contains additional SlovoKlad-related settings and key bindings. Review it before copying it into `~/.config/ghostty/config`, because it also contains personal appearance settings such as theme, background, and font size.
+
+## Right-to-left text
+
+SlovoKlad manages the terminal's bidirectional-text mode itself; the RTL setting in iTerm2 does not need to be enabled for the application's own handling. Arabic rendering has been reported to work in the tested iTerm2 and Ghostty setups without an additional manual Arabic-shaping step. Rendering and editing behavior can still vary, especially in mixed-direction text; see [Known limitations](#known-limitations).
+
+## Updating development tools and dependencies
+
+For a development checkout using Homebrew and Mise, the following commands update the local toolchain and Ruby dependencies:
+
+```bash
+brew update
+brew upgrade mise fribidi
+mise upgrade ruby
+bundle update --bundler
+bundle update
+bundle install
+```
+
+Be aware that `bundle update` may update dependency versions within the constraints in the Gemfile and change the lockfile. Review the resulting changes before committing them.
+
 ## Keyboard shortcuts and configuration
 
 SlovoKlad includes extensive shortcuts for navigation, editing, selection, and study sessions. Use the built-in help (**?**) for the current context.
