@@ -8,6 +8,7 @@ require_relative '../audio/tts/silero_installer'
 require_relative '../audio/tts/piper_installer'
 require_relative '../audio/tts/qwen3_installer'
 require_relative '../audio/tts/kokoro_installer'
+require_relative '../audio/tts/kokoro_installer'
 
 module SlovoKladTts
   module_function
@@ -56,15 +57,16 @@ module SlovoKladTts
           ruby bin/slovoklad-tts install piper [--python PATH] [--voice VOICE]
           ruby bin/slovoklad-tts install qwen3 [--python PATH] [--language LANGUAGE] [--speaker SPEAKER]
           ruby bin/slovoklad-tts install kokoro [--python PATH] [--language CODE] [--voice VOICE]
+          ruby bin/slovoklad-tts install kokoro [--python PATH] [--language CODE] [--voice VOICE]
           ruby bin/slovoklad-tts voices silero
           ruby bin/slovoklad-tts voices piper [LANG]
-          ruby bin/slovoklad-tts voices qwen3|kokoro
-          ruby bin/slovoklad-tts languages qwen3|kokoro
+          ruby bin/slovoklad-tts voices qwen3|kokoro|kokoro
+          ruby bin/slovoklad-tts languages qwen3|kokoro|kokoro
           ruby bin/slovoklad-tts available piper [LANG]
           ruby bin/slovoklad-tts voice silero|piper|qwen3|kokoro [VOICE]
           ruby bin/slovoklad-tts language qwen3|kokoro [LANGUAGE]
           ruby bin/slovoklad-tts download piper VOICE
-          ruby bin/slovoklad-tts command silero|piper|qwen3|kokoro
+          ruby bin/slovoklad-tts command silero|piper|qwen3|kokoro|kokoro
           ruby bin/slovoklad-tts uninstall silero|piper|qwen3|kokoro [--yes]
 
         Silero and Piper are managed installers. Silero installs PyTorch and
@@ -148,7 +150,7 @@ module SlovoKladTts
 
   def uninstall_engine(args)
     engine = args.shift
-    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts uninstall silero|piper|qwen3 [--yes]' unless %w[silero piper qwen3 kokoro].include?(engine)
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts uninstall silero|piper|qwen3|kokoro [--yes]' unless %w[silero piper qwen3 kokoro].include?(engine)
 
     force = args.delete('--yes')
     raise ArgumentError, "Unknown uninstall option: #{args.first}" unless args.empty?
@@ -281,7 +283,7 @@ module SlovoKladTts
 
   def configure_engine_voice(args)
     engine = args.shift
-    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts voice silero|piper|qwen3 [VOICE]' unless %w[silero piper qwen3 kokoro].include?(engine)
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts voice silero|piper|qwen3|kokoro [VOICE]' unless %w[silero piper qwen3 kokoro].include?(engine)
 
     entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
     raise ArgumentError, "#{engine.capitalize} is not installed." unless Tts::EngineRegistry.installed?(entry)
@@ -369,6 +371,14 @@ module SlovoKladTts
       worker = File.join(root, 'qwen3_tts_worker.py')
       cache = File.join(root, 'huggingface')
       arguments = [language, speaker, cache].map { |part| Shellwords.escape(part) }.join(' ')
+    elsif engine == 'kokoro'
+      config = Tts::EngineRegistry.configuration('kokoro')
+      language = config['language']
+      voice = config['voice']
+      raise 'No Kokoro language or voice is configured.' if language.to_s.empty? || voice.to_s.empty?
+      worker = File.join(root, 'kokoro_tts_worker.py')
+      cache = File.join(root, 'huggingface')
+      arguments = [language, voice, cache].map { |part| Shellwords.escape(part) }.join(' ')
     elsif engine == 'kokoro'
       config = Tts::EngineRegistry.configuration('kokoro')
       language = config['language']
