@@ -324,7 +324,7 @@ The official Qwen3-TTS project documents ten supported languages and nine preset
 
 ### Install Kokoro
 
-Kokoro's official Kokoro-82M release provides nine language variants: American and British English, Spanish, French, Hindi, Italian, Brazilian Portuguese, Japanese, and Mandarin Chinese. The installer lets you choose the language code and a matching voice. Japanese and Chinese support packages are installed in the isolated environment. Spanish, French, Hindi, Italian, and Portuguese also require `espeak-ng` to be installed separately and available on `PATH`.
+Kokoro's official Kokoro-82M release provides nine language variants: American and British English, Spanish, French, Hindi, Italian, Brazilian Portuguese, Japanese, and Mandarin Chinese. The installer lets you choose the language code and a matching voice. Japanese and Chinese support packages are installed in the isolated environment. Spanish, French, Hindi, Italian, and Portuguese also require `espeak-ng` to be installed separately and available on `PATH`. On macOS use `brew install espeak-ng`; on Debian or Ubuntu use `sudo apt install espeak-ng`. On Windows, install an eSpeak NG build and add its executable directory to `PATH`.
 
 ```bash
 ruby bin/slovoklad-tts install kokoro
