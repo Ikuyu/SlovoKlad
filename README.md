@@ -21,29 +21,12 @@
 
 ## Screenshots
 
-### The workspace
-
 <p align="center">
   <img src="screenshots/startup_screen.gif" alt="SlovoKlad startup screen" width="720">
 </p>
 
 <p align="center">
-  <img src="screenshots/tree.png" alt="Vocabulary tree" width="49%">
-  <img src="screenshots/table.png" alt="Vocabulary table" width="49%">
-</p>
-
-### Study modes
-
-<p align="center">
-  <img src="screenshots/drill.png" alt="Drill study mode" width="49%">
-  <img src="screenshots/quiz.png" alt="Quiz study mode" width="49%">
-</p>
-<p align="center">
-  <img src="screenshots/multiple_choice.png" alt="Multiple Choice study mode" width="49%">
-  <img src="screenshots/play_memory.png" alt="Play Memory study mode" width="49%">
-</p>
-<p align="center">
-  <img src="screenshots/two_of_a_kind.png" alt="Two of a Kind study mode" width="49%">
+  <img src="screenshots/about.png" alt="SlovoKlad About screen" width="720">
 </p>
 
 ## Quick start
@@ -151,21 +134,34 @@ It then returns the synthesized WAV data as base64:
 
 A worker may omit the readiness message if it does not need a separate model-loading phase.
 
-### Optional TTS engine manager
+### Optional TTS engine utility
 
-The `slovoklad-tts` utility is entirely optional. It is a convenience tool for users who want to inspect SlovoKlad's catalogue of four supported local-engine integrations: Piper, Silero, Kokoro, and Qwen3-TTS. You do not need to install or use this utility to use text-to-speech in SlovoKlad.
+The `slovoklad-tts` command is an **optional helper**, not a requirement for SlovoKlad's speech feature. SlovoKlad can use any compatible speech program or a custom persistent worker configured with `--speech-command`. An engine does not have to be listed here.
 
-You are **not limited to these four engines**. You can install, manage, and configure another speech engine yourself, then connect it to SlovoKlad with `--speech-command`. You can also provide your own persistent worker, as long as it follows the JSON-lines request and WAV-response protocol described above. SlovoKlad does not require the engine to appear in the `slovoklad-tts` catalogue.
+The built-in catalogue currently lists four local TTS integrations:
 
-For users who choose to use the optional utility, the current commands are:
+- **Piper** — standalone executable.
+- **Silero** — Python and PyTorch.
+- **Kokoro** — Python runtime.
+- **Qwen3-TTS** — Python runtime; the recommended backend may depend on the platform.
+
+Run the helper from the project directory:
 
 ```bash
+ruby bin/slovoklad-tts help
 ruby bin/slovoklad-tts list
 ruby bin/slovoklad-tts installed
 ruby bin/slovoklad-tts where
 ```
 
-At present, the utility provides the engine catalogue and platform-specific storage location only. Automated installation and removal are not enabled yet. Model files and language runtimes are kept outside the SlovoKlad repository, whether you manage them yourself or use a future managed installer.
+What these commands do:
+
+- `list` shows the catalogue and whether a managed installation is detected.
+- `installed` lists engines with a SlovoKlad-managed installation marker.
+- `where` prints the directory reserved for managed TTS engines.
+
+**Important:** this is currently an inventory and location tool. It does not install, update, or uninstall engines yet. The four catalogue entries are supported integration targets, not an exclusive list. You can continue to install and maintain any engine yourself and connect it through `--speech-command`. TTS runtimes and model files are stored outside the SlovoKlad Git repository.
+
 
 ## Build a standalone application
 
