@@ -1,7 +1,10 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+require 'fileutils'
+require 'shellwords'
 require_relative '../audio/tts/engine_registry'
+require_relative '../audio/tts/silero_installer'
 
 module SlovoKladTts
   module_function
@@ -17,22 +20,30 @@ module SlovoKladTts
     when 'where'
       puts Tts::EngineRegistry.data_root
       0
+    when 'install'
+      install_engine(argv)
+    when 'uninstall', 'remove'
+      uninstall_engine(argv)
+    when 'command'
+      show_engine_command(argv)
     when 'help', '--help', '-h'
       puts <<~HELP
         SlovoKlad TTS engine catalogue
 
-        This utility is optional. You can configure any compatible speech
-        engine yourself with SlovoKlad's --speech-command option, or provide
-        your own persistent worker. Engines do not have to appear in this list.
+        This utility is optional. SlovoKlad can use any compatible speech
+        engine through --speech-command, including engines not listed here.
 
         Usage:
-          ruby bin/slovoklad-tts list       List catalogued engines
-          ruby bin/slovoklad-tts installed  List engines installed by SlovoKlad
-          ruby bin/slovoklad-tts where      Show the managed engine directory
-          ruby bin/slovoklad-tts help       Show this help
+          ruby bin/slovoklad-tts list
+          ruby bin/slovoklad-tts installed
+          ruby bin/slovoklad-tts where
+          ruby bin/slovoklad-tts install silero [--python PATH]
+          ruby bin/slovoklad-tts uninstall silero [--yes]
+          ruby bin/slovoklad-tts command silero
 
-        Engine installation commands will be added after each engine's
-        platform-specific runtime, model, and licensing requirements are verified.
+        Silero is currently the first managed installer. It creates an isolated
+        Python environment, installs PyTorch and audio dependencies, downloads
+        the Russian v5.6 model, and installs the persistent worker.
       HELP
       0
     else
@@ -40,15 +51,15 @@ module SlovoKladTts
       warn "Run 'ruby bin/slovoklad-tts help' for usage."
       1
     end
-  rescue ArgumentError => e
+  rescue ArgumentError, RuntimeError => e
     warn e.message
     1
   end
 
   def list_engines
     Tts::EngineRegistry::ENGINES.each do |engine|
-      state = Tts::EngineRegistry.installed?(engine) ? 'managed install found' : 'not managed'
-      puts format('%-9s %-12s %s', engine.id, state, engine.description)
+      state = Tts::EngineRegistry.installed?(engine) ? 'installed' : 'not installed'
+      puts format('%-9s %-14s %s', engine.id, state, engine.description)
       puts "          Runtime: #{engine.runtime}"
     end
     puts
@@ -66,6 +77,71 @@ module SlovoKladTts
     else
       engines.each { |engine| puts "#{engine.id} (#{Tts::EngineRegistry.engine_root(engine.id)})" }
     end
+    0
+  end
+
+  def install_engine(args)
+    engine = args.shift
+    unless engine == 'silero'
+      raise ArgumentError, "No installer is available for #{engine || '(no engine specified)'}. Silero is currently supported."
+    end
+
+    python = nil
+    until args.empty?
+      option = args.shift
+      case option
+      when '--python'
+        python = args.shift
+        raise ArgumentError, '--python requires an executable path.' if python.nil? || python.empty?
+      else
+        raise ArgumentError, "Unknown install option: #{option}"
+      end
+    end
+
+    Tts::SileroInstaller.new(python: python).install
+  end
+
+  def uninstall_engine(args)
+    engine = args.shift
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts uninstall silero [--yes]' unless engine == 'silero'
+
+    force = args.delete('--yes')
+    raise ArgumentError, "Unknown uninstall option: #{args.first}" unless args.empty?
+
+    root = Tts::EngineRegistry.engine_root('silero')
+    unless Tts::EngineRegistry.installed?(Tts::EngineRegistry::ENGINES.find { |item| item.id == 'silero' })
+      raise ArgumentError, 'Silero is not installed by SlovoKlad.'
+    end
+
+    unless force
+      print "Remove the managed Silero installation at #{root}? [y/N] "
+      answer = $stdin.gets.to_s.strip.downcase
+      return 1 unless %w[y yes].include?(answer)
+    end
+
+    FileUtils.rm_rf(root)
+    puts 'Managed Silero installation removed.'
+    puts 'The shared Python package/model cache, if any, was not removed.'
+    0
+  end
+
+  def show_engine_command(args)
+    engine = args.shift
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts command silero' unless engine == 'silero'
+
+    entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == 'silero' }
+    raise ArgumentError, 'Silero is not installed. Run: ruby bin/slovoklad-tts install silero' unless Tts::EngineRegistry.installed?(entry)
+
+    root = Tts::EngineRegistry.engine_root('silero')
+    python = Gem.win_platform? ? File.join(root, 'venv', 'Scripts', 'python.exe') : File.join(root, 'venv', 'bin', 'python')
+    worker = File.join(root, 'silero_tts_worker.py')
+    speech_command = "persistent:#{Shellwords.escape(python)} #{Shellwords.escape(worker)} xenia ru"
+
+    puts 'Use these SlovoKlad options:'
+    puts "--speech-command #{Shellwords.escape(speech_command)}"
+    puts "--speech-voice xenia --speech-lang ru"
+    puts
+    puts 'Add them to your usual app.rb command before the vocabulary filename.'
     0
   end
 end
