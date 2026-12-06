@@ -16,9 +16,12 @@
   <text x="91" y="300"
         font-family="Arial Rounded MT Bold, system-ui, sans-serif"
         font-size="55" font-weight="900" fill="#AD2424">hola</text>
-  <text x="219" y="300"
-        font-family="system-ui, sans-serif"
-        font-size="54" font-weight="700" fill="#D0B98F">→</text>
+  <path d="M231 282 H257 M251 270 L264 282 L251 294"
+        fill="none"
+        stroke="#FFD067"
+        stroke-width="9"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
   <text x="288" y="300"
         font-family="Arial Rounded MT Bold, system-ui, sans-serif"
         font-size="55" font-weight="900" fill="#929BCB">hello</text>
