@@ -165,6 +165,42 @@ ruby bin/slovoklad-tts where
 
 The executable permission is stored in Git, so on macOS and Linux it is retained after cloning the repository. No `chmod` step is normally needed.
 
+
+### Python runtime requirements
+
+The managed Piper, Silero, Kokoro, and Qwen3-TTS installers create their own virtual environments. You do not need to install Python packages yourself, but you do need a compatible Python interpreter on the computer where you run `slovoklad-tts`.
+
+Python version requirements differ by engine:
+
+- **Piper and Silero:** Python 3.
+- **Kokoro:** Python 3.10–3.12.
+- **Qwen3-TTS:** Python 3.12.
+
+Install Python on the same operating system where SlovoKlad runs:
+
+| Platform | Install Python |
+|---|---|
+| macOS (Homebrew) | `brew install python@3.12` |
+| Windows (winget) | `winget install --id Python.Python.3.12 -e` |
+| Debian / Ubuntu | `sudo apt update && sudo apt install python3 python3-venv python3-pip` |
+| Fedora | `sudo dnf install python3 python3-pip` |
+| Arch Linux | `sudo pacman -S python python-pip` |
+
+For Kokoro and Qwen3-TTS, make sure the installed interpreter matches the version listed above. Linux distributions may provide different Python versions depending on their release; use the distribution's package instructions if you need a specific version. On Windows, enable the option to add Python to PATH in the installer if you use the python command.
+
+The installers try to find a suitable Python interpreter automatically. If more than one version is installed, or Python is not on `PATH`, pass its executable path with `--python`. For example:
+
+```bash
+# macOS
+ruby bin/slovoklad-tts install kokoro --python /opt/homebrew/bin/python3.12
+
+# Linux
+ruby bin/slovoklad-tts install kokoro --python /usr/bin/python3.12
+
+# Windows PowerShell
+ruby bin/slovoklad-tts install kokoro --python python
+```
+
 ### Install Piper
 
 Piper is installed from the current OHF-Voice Piper project (https://github.com/OHF-Voice/piper1-gpl) using the piper-tts Python package. The installer creates an isolated environment outside the repository and downloads the selected ONNX voice model and its configuration. Piper's runtime package is GPL-3.0-or-later; individual voice models have their own licenses, so review the model card before using a voice.
@@ -284,7 +320,7 @@ The command asks for confirmation. Add `--yes` to skip the prompt. It removes th
 
 ### Install Qwen3-TTS
 
-Qwen3-TTS offers ten languages and nine preset speakers. SlovoKlad uses the smaller 0.6B CustomVoice model as its initial managed option. The installer recommends Python 3.12 or newer, creates an isolated environment, and downloads the model into the managed Qwen3 directory. The model download is several gigabytes and the first initialization can take time.
+Qwen3-TTS offers ten languages and nine preset speakers. SlovoKlad uses the smaller 0.6B CustomVoice model as its initial managed option. The installer requires Python 3.12, creates an isolated environment, and downloads the model into the managed Qwen3 directory. The model download is several gigabytes and the first initialization can take time.
 
 ```bash
 ruby bin/slovoklad-tts install qwen3
