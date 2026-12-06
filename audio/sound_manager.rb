@@ -125,7 +125,7 @@ module SoundManager
       io = @persistent_io
       worker_started = !(io && !io.closed?)
       if worker_started
-        io = IO.popen(template_args, 'r+', **process_group_options, err: File::NULL)
+        io = IO.popen(Shellwords.split(command), 'r+', **process_group_options, err: File::NULL)
         raise Errno::ENOENT, 'Could not start persistent speech command' unless io
 
         io.sync = true
