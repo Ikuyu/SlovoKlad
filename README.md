@@ -166,6 +166,15 @@ ruby bin/slovoklad-tts where
 
 The executable permission is stored in Git, so on macOS and Linux it is retained after cloning the repository. No `chmod` step is normally needed.
 
+When using **PowerShell** to capture the generated speech command, use a PowerShell variable rather than Bash command substitution. For example, for Silero:
+
+```powershell
+$TTS_COMMAND = ruby bin/slovoklad-tts command silero
+bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice xenia --speech-lang ru languages.json
+```
+
+Replace the engine name, voice, and language with the values for the engine you installed.
+
 
 The installers create isolated Python environments outside the repository. If a compatible Python interpreter is missing, the utility explains how to install the required version for your operating system and how to select it with `--python`.
 
