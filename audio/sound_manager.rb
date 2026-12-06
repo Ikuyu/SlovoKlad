@@ -5,6 +5,7 @@ require 'shellwords'
 require 'json'
 require 'base64'
 require 'tempfile'
+require 'tmpdir'
 
 module SoundManager
   class << self
