@@ -136,13 +136,13 @@ python3 -m venv .venv-silero
 .venv-silero/bin/pip install torch soundfile omegaconf
 
 bundle exec ruby app.rb \
-  --speech-command 'persistent:.venv-silero/bin/python examples/silero_tts_worker.py {voice} {lang}' \
+  --speech-command 'persistent:.venv-silero/bin/python audio/silero_tts_worker.py {voice} {lang}' \
   --speech-voice 'xenia' \
   --speech-lang 'ru' \
   languages.json
 ```
 
-The repository includes `examples/silero_tts_worker.py` as an example for Silero v5.6 Russian voices. The first run downloads/loads the model; subsequent cards reuse the already-loaded model. Python only synthesizes the WAV data; SlovoKlad receives it and plays it through its existing Ruby `native_audio` backend. No separate audio player such as `afplay` or FFmpeg is required.
+The repository includes `audio/silero_tts_worker.py`, a persistent worker for Silero v5.6 Russian voices. The first run downloads/loads the model; subsequent cards reuse the already-loaded model. Python only synthesizes the WAV data; SlovoKlad receives it and plays it through its existing Ruby `native_audio` backend. No separate audio player such as `afplay` or FFmpeg is required.
 
 A persistent worker must:
 
