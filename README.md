@@ -188,7 +188,7 @@ ruby bin/slovoklad-tts install silero --python python
 After installation, run:
 
 ```bash
-./bin/slovoklad-tts command silero
+ruby bin/slovoklad-tts command silero
 ```
 
 This command prints **only the value for SlovoKlad's `--speech-command` option**. It is not a complete SlovoKlad command. Copy the printed `persistent:...` value and use it as the argument to `--speech-command` when starting SlovoKlad.
@@ -196,7 +196,7 @@ This command prints **only the value for SlovoKlad's `--speech-command` option**
 For convenience, you can capture the printed value in a shell variable and pass it directly:
 
 ```bash
-TTS_COMMAND="$(./bin/slovoklad-tts command silero)"
+TTS_COMMAND="$(ruby bin/slovoklad-tts command silero)"
 bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice xenia --speech-lang ru languages.json
 ```
 
