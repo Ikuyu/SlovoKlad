@@ -151,21 +151,35 @@ module Tts
       candidates = if @requested_python && !@requested_python.empty?
                      [[@requested_python]]
                    elsif Gem.win_platform?
-                     [['py', '-3'], ['python'], ['python3']]
+                     [['py', '-3.12'], ['py', '-3.11'], ['py', '-3.10'], ['python3.12'], ['python3.11'], ['python3.10'], ['python']]
                    else
-                     [['python3'], ['python']]
+                     [['python3.12'], ['python3.11'], ['python3.10'], ['python3'], ['python']]
                    end
 
       candidates.each do |candidate|
         begin
           version, _err, status = Open3.capture3(*candidate, '--version')
-          return candidate if status.success? && version.start_with?('Python 3.')
+          next unless status.success?
+
+          match = version.match(/Python (\\d+)\\.(\\d+)/)
+          next unless match
+
+          major = match[1].to_i
+          minor = match[2].to_i
+          if major == 3 && (10..12).cover?(minor)
+            puts "Using #{version.strip} for Kokoro."
+            return candidate
+          end
         rescue Errno::ENOENT
           next
         end
       end
 
-      raise 'Python 3 was not found. Install Python 3 and retry, or pass --python PATH.'
+      if @requested_python && !@requested_python.empty?
+        raise "Kokoro requires Python 3.10–3.12; #{@requested_python} is not a supported interpreter. Pass --python with a compatible Python executable."
+      end
+
+      raise 'Kokoro requires Python 3.10–3.12. Install Python 3.10, 3.11, or 3.12, then retry (for example: brew install python@3.12).'
     end
 
     def venv_python(venv_dir)
