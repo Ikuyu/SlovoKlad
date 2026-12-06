@@ -211,7 +211,7 @@ module SlovoKladTts
 
   def uninstall_engine(args)
     engine = args.shift
-    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts uninstall silero|piper|qwen3|kokoro [--yes]' unless %w[silero piper qwen3 kokoro].include?(engine)
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts uninstall silero|piper|kokoro [--yes]' unless %w[silero piper kokoro].include?(engine)
 
     force = args.delete('--yes')
     raise ArgumentError, "Unknown uninstall option: #{args.first}" unless args.empty?
@@ -247,7 +247,7 @@ module SlovoKladTts
 
   def list_engine_voices(args)
     engine = args.shift
-    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts voices silero|piper|qwen3|kokoro [LANG]' unless %w[silero piper qwen3 kokoro].include?(engine)
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts voices silero|piper|kokoro [LANG]' unless %w[silero piper kokoro].include?(engine)
 
     entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
     raise ArgumentError, "#{engine.capitalize} is not installed." unless Tts::EngineRegistry.installed?(entry)
@@ -349,7 +349,7 @@ module SlovoKladTts
 
   def configure_engine_voice(args)
     engine = args.shift
-    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts voice silero|piper|qwen3|kokoro [VOICE]' unless %w[silero piper qwen3 kokoro].include?(engine)
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts voice silero|piper|kokoro [VOICE]' unless %w[silero piper kokoro].include?(engine)
 
     entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
     raise ArgumentError, "#{engine.capitalize} is not installed." unless Tts::EngineRegistry.installed?(entry)
@@ -416,7 +416,7 @@ module SlovoKladTts
 
   def show_engine_command(args)
     engine = args.shift
-    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts command silero|piper|qwen3|kokoro' unless %w[silero piper qwen3 kokoro].include?(engine)
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts command silero|piper|kokoro' unless %w[silero piper kokoro].include?(engine)
 
     entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
     raise ArgumentError, "#{engine.capitalize} is not installed. Run: ruby bin/slovoklad-tts install #{engine}" unless Tts::EngineRegistry.installed?(entry)
