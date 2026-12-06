@@ -1,4 +1,4 @@
-# frozen_string_literal: true
+<sub># frozen_string_literal: true
 
 require 'minitest/autorun'
 require 'minitest/mock'
@@ -85,3 +85,4 @@ class TtsCliTest < Minitest::Test
     end
   end
 end
+</sub>
