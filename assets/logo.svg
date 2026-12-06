@@ -16,7 +16,7 @@
   <text x="91" y="300"
         font-family="Arial Rounded MT Bold, system-ui, sans-serif"
         font-size="55" font-weight="900" fill="#AD2424">hola</text>
-  <path d="M231 282 H257 M251 270 L264 282 L251 294"
+  <path d="M231 285 H257 M251 273 L264 285 L251 297"
         fill="none"
         stroke="#FFD067"
         stroke-width="9"
