@@ -11,7 +11,7 @@ module Tts
         id: 'piper',
         name: 'Piper',
         description: 'Lightweight local neural text-to-speech.',
-        runtime: 'Native executable',
+        runtime: 'Python (piper-tts)',
         languages: 'Depends on the selected voice model'
       ),
       Engine.new(
