@@ -165,6 +165,54 @@ ruby bin/slovoklad-tts where
 
 The executable permission is stored in Git, so on macOS and Linux it is retained after cloning the repository. No `chmod` step is normally needed.
 
+### Install Piper
+
+Piper is installed from the current OHF-Voice Piper project (https://github.com/OHF-Voice/piper1-gpl) using the piper-tts Python package. The installer creates an isolated environment outside the repository and downloads the selected ONNX voice model and its configuration. Piper's runtime package is GPL-3.0-or-later; individual voice models have their own licenses, so review the model card before using a voice.
+
+```bash
+ruby bin/slovoklad-tts install piper
+```
+
+The installer lists available Russian (ru_RU) voices and asks which one should be the default. Press Enter to select ru_RU-irina-medium, or pass a voice explicitly:
+
+```bash
+ruby bin/slovoklad-tts install piper --voice ru_RU-irina-medium
+```
+
+List the Piper voice catalogue for Russian (or another language code), see which voices are already downloaded, and mark the current default:
+
+```bash
+ruby bin/slovoklad-tts voices piper
+ruby bin/slovoklad-tts voices piper en_US
+```
+
+Download additional voices into the managed installation and select one of the downloaded voices as the default:
+
+```bash
+ruby bin/slovoklad-tts download piper ru_RU-ruslan-medium
+ruby bin/slovoklad-tts voice piper ru_RU-ruslan-medium
+ruby bin/slovoklad-tts voice piper
+```
+
+The generated command uses the selected ONNX model and keeps it loaded between cards:
+
+```bash
+ruby bin/slovoklad-tts command piper
+```
+
+Use the printed value as --speech-command. Set --speech-voice and --speech-lang separately when starting SlovoKlad, for example:
+
+```bash
+TTS_COMMAND="$(ruby bin/slovoklad-tts command piper)"
+bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice ru_RU-irina-medium --speech-lang ru languages.json
+```
+
+To remove the managed Piper environment and downloaded voice models:
+
+```bash
+ruby bin/slovoklad-tts uninstall piper
+```
+
 ### Install Silero
 
 Silero is the first engine with a managed installer. It requires an installed Python 3 interpreter and an internet connection. The installer creates an isolated virtual environment outside the Git repository, installs PyTorch and the audio dependencies, downloads the Silero Russian v5.6 model, and copies the persistent worker into the managed engine directory.
@@ -226,7 +274,7 @@ The command asks for confirmation. Add `--yes` to skip the prompt. It removes th
 
 ### Other engines
 
-Piper, Kokoro, and Qwen3-TTS are listed in the catalogue, but their installers are not implemented yet. Their runtime, model, platform, and licensing requirements need separate handling. Until then, install and maintain them yourself and connect them through `--speech-command`.
+Kokoro and Qwen3-TTS are listed in the catalogue, but their managed installers are not implemented yet. Their runtime, model, platform, and licensing requirements need separate handling. Until then, install and maintain them yourself and connect them through `--speech-command`.
 
 The four catalogue entries are supported integration targets, not an exclusive list. You can use any compatible engine or your own persistent worker, even if it is not listed. TTS runtimes and model files are stored outside the SlovoKlad Git repository.
 
