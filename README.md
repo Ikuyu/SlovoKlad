@@ -140,7 +140,7 @@ The `slovoklad-tts` command is an **optional helper**, not a requirement for Slo
 
 The built-in catalogue currently lists four local TTS integrations:
 
-- **Piper** — standalone executable.
+- **Piper** — Python package with ONNX voice models.
 - **Silero** — Python and PyTorch.
 - **Kokoro** — Python runtime.
 - **Qwen3-TTS** — Python runtime; the recommended backend may depend on the platform.
