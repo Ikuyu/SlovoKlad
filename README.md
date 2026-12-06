@@ -179,12 +179,15 @@ The installer lists available Russian (ru_RU) voices and asks which one should b
 ruby bin/slovoklad-tts install piper --voice ru_RU-irina-medium
 ```
 
-List the Piper voice catalogue for Russian (or another language code), see which voices are already downloaded, and mark the current default:
+List voices already installed locally (this works offline), or browse the downloadable catalogue for Russian or another language code:
 
 ```bash
 ruby bin/slovoklad-tts voices piper
-ruby bin/slovoklad-tts voices piper en_US
+ruby bin/slovoklad-tts available piper
+ruby bin/slovoklad-tts available piper en_US
 ```
+
+The catalogue marks downloaded voices and the current default.
 
 Download additional voices into the managed installation and select one of the downloaded voices as the default:
 
