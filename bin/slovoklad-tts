@@ -126,7 +126,7 @@ module SlovoKladTts
     FileUtils.rm_rf(root) if managed_installation
     cached_models.each { |path| FileUtils.rm_rf(path) }
     puts 'Managed Silero installation and cached Silero model files removed.'
-    puts 'The shared Python package download cache and unrelated Torch models were left untouched.'
+    puts 'The shared Python package download cache was retained.'
     0
   end
 
