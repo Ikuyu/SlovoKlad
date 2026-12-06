@@ -322,9 +322,46 @@ ruby bin/slovoklad-tts uninstall qwen3
 
 The official Qwen3-TTS project documents ten supported languages and nine preset speakers. The model is loaded once by a persistent worker and remains ready between cards. Actual speed and memory use depend on the computer and backend; this integration has not yet been verified on every supported operating system.
 
-### Other engines
+### Install Kokoro
 
-Kokoro is listed in the catalogue, but its managed installer is not implemented yet. The available Russian Kokoro port is a separate community model with its own voices and OpenRAIL model license; it should be offered as a Russian language pack, not as the only Kokoro option. Other language support should use the corresponding official or community model and its own voice catalogue.
+Kokoro's official Kokoro-82M release provides nine language variants: American and British English, Spanish, French, Hindi, Italian, Brazilian Portuguese, Japanese, and Mandarin Chinese. The installer lets you choose the language code and a matching voice. Japanese and Chinese support packages are installed in the isolated environment. Spanish, French, Hindi, Italian, and Portuguese also require `espeak-ng` to be installed separately and available on `PATH`.
+
+```bash
+ruby bin/slovoklad-tts install kokoro
+```
+
+Choose a language code from the list shown during installation, then choose one of its voices. For a non-interactive installation, specify both:
+
+```bash
+ruby bin/slovoklad-tts install kokoro --language a --voice af_heart
+```
+
+Inspect or change the language and voice:
+
+```bash
+ruby bin/slovoklad-tts languages kokoro
+ruby bin/slovoklad-tts language kokoro
+ruby bin/slovoklad-tts language kokoro b
+ruby bin/slovoklad-tts voices kokoro
+ruby bin/slovoklad-tts voice kokoro bf_emma
+```
+
+Generate the persistent command and start SlovoKlad:
+
+```bash
+TTS_COMMAND="$(ruby bin/slovoklad-tts command kokoro)"
+bundle exec ruby app.rb --speech-command "$TTS_COMMAND" --speech-voice af_heart --speech-lang a languages.json
+```
+
+To remove the managed Kokoro environment and downloaded model/voice cache:
+
+```bash
+ruby bin/slovoklad-tts uninstall kokoro
+```
+
+The official Kokoro-82M model does not include Russian. A separate community Russian port exists with its own G2P pipeline, voices, and OpenRAIL model license; it is not included in this managed installer. Qwen3-TTS and the current Silero integration are the managed options for Russian.
+
+### Other engines
 
 The four catalogue entries are supported integration targets, not an exclusive list. You can use any compatible engine or your own persistent worker, even if it is not listed. TTS runtimes and model files are stored outside the SlovoKlad Git repository.
 
