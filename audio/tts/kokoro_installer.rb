@@ -179,7 +179,7 @@ module Tts
         raise "Kokoro requires Python 3.10–3.12; #{@requested_python} is not a supported interpreter. Pass --python with a compatible Python executable."
       end
 
-      raise 'Kokoro requires Python 3.10–3.12. Install Python 3.10, 3.11, or 3.12, then retry (for example: brew install python@3.12).'
+      raise 'Kokoro requires Python 3.10–3.12. Install the latest version of Python, then retry (for example: brew install python@3.12).'
     end
 
     def venv_python(venv_dir)
