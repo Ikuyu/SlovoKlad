@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'minitest/autorun'
+require 'minitest/mock'
 require 'tmpdir'
 require 'fileutils'
 require 'yaml'
@@ -8,6 +9,10 @@ require_relative '../audio/tts/engine_registry'
 
 class EngineRegistryTest < Minitest::Test
   Registry = Tts::EngineRegistry
+
+  def normalized(path)
+    path.tr('\\\\', '/')
+  end
 
   def test_windows_uses_local_app_data
     root = Registry.data_root(
@@ -17,7 +22,7 @@ class EngineRegistryTest < Minitest::Test
       home: 'C:/Users/Ada'
     )
 
-    assert_equal 'C:/Users/Ada/AppData/Local/SlovoKlad/tts', root
+    assert_equal 'C:/Users/Ada/AppData/Local/SlovoKlad/tts', normalized(root)
   end
 
   def test_windows_falls_back_to_user_profile
@@ -28,7 +33,7 @@ class EngineRegistryTest < Minitest::Test
       home: 'C:/Users/Ada'
     )
 
-    assert_equal 'C:/Users/Ada/AppData/Local/SlovoKlad/tts', root
+    assert_equal 'C:/Users/Ada/AppData/Local/SlovoKlad/tts', normalized(root)
   end
 
   def test_macos_uses_application_support
