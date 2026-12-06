@@ -370,8 +370,6 @@ module SlovoKladTts
                      Tts::SileroInstaller.available_voices
                    elsif engine == 'piper'
                      Tts::PiperInstaller.installed_voices
-                   elsif engine == 'qwen3'
-                     Array(Tts::EngineRegistry.configuration('qwen3')['speakers'])
                    else
                      Array(Tts::EngineRegistry.configuration('kokoro')['voices'])
                    end
