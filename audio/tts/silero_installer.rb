@@ -1,0 +1,100 @@
+# frozen_string_literal: true
+
+require 'fileutils'
+require 'open3'
+require 'shellwords'
+
+module Tts
+  class SileroInstaller
+    PACKAGE_NAMES = %w[torch soundfile omegaconf].freeze
+    MODEL_WARMUP = <<~PYTHON.freeze
+      import torch
+      model, _ = torch.hub.load(
+          repo_or_dir="snakers4/silero-models",
+          model="silero_tts",
+          language="ru",
+          speaker="v5_6_ru",
+      )
+      model.to(torch.device("cpu"))
+      print("Silero Russian model is ready.")
+    PYTHON
+
+    def initialize(python: nil)
+      @requested_python = python
+    end
+
+    def install
+      root = EngineRegistry.engine_root('silero')
+      raise "Silero is already installed at #{root}" if EngineRegistry.installed?(EngineRegistry::ENGINES.find { |item| item.id == 'silero' })
+
+      source_worker = File.expand_path('../silero_tts_worker.py', __dir__)
+      raise "Silero worker not found: #{source_worker}" unless File.file?(source_worker)
+
+      python_command = find_python
+      FileUtils.mkdir_p(root)
+      venv_dir = File.join(root, 'venv')
+      run!(*python_command, '-m', 'venv', venv_dir)
+
+      python = venv_python(venv_dir)
+      run!(python, '-m', 'pip', 'install', *PACKAGE_NAMES)
+      FileUtils.cp(source_worker, File.join(root, 'silero_tts_worker.py'))
+
+      puts 'Downloading and checking the Silero Russian model...'
+      run!(python, '-c', MODEL_WARMUP)
+
+      File.write(File.join(root, '.slovoklad-engine.yml'), <<~MARKER)
+        engine: silero
+        model: v5_6_ru
+        speaker: xenia
+        language: ru
+      MARKER
+
+      puts
+      puts "Silero installed in: #{root}"
+      puts 'Default voice: xenia (Russian)'
+      puts 'Use the command shown by: ruby bin/slovoklad-tts command silero'
+      0
+    rescue StandardError
+      FileUtils.rm_rf(root) if root && File.directory?(root)
+      raise
+    end
+
+    private
+
+    def find_python
+      candidates = if @requested_python && !@requested_python.empty?
+                     [[@requested_python]]
+                   elsif Gem.win_platform?
+                     [['py', '-3'], ['python'], ['python3']]
+                   else
+                     [['python3'], ['python']]
+                   end
+
+      candidates.each do |candidate|
+        _out, _err, status = Open3.capture3(*candidate, '--version')
+        return candidate if status.success?
+      rescue Errno::ENOENT
+        next
+      end
+
+      raise 'Python 3 was not found. Install Python 3 and retry, or pass --python PATH.'
+    end
+
+    def venv_python(venv_dir)
+      path = if Gem.win_platform?
+               File.join(venv_dir, 'Scripts', 'python.exe')
+             else
+               File.join(venv_dir, 'bin', 'python')
+             end
+      raise "Python virtual environment was not created: #{path}" unless File.file?(path)
+
+      path
+    end
+
+    def run!(*command)
+      puts "+ #{command.map { |part| Shellwords.escape(part) }.join(' ')}"
+      success = system(*command)
+      raise "Command failed (exit status #{$CHILD_STATUS&.exitstatus || 'unknown'})." unless success
+    end
+  end
+end
