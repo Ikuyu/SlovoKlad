@@ -1,6 +1,7 @@
 # Geheimen en lokale instellingen
 
 # Tijdelijke bestanden
+silero_tts_worker.py
 *.log
 test.json
 todo.txt
