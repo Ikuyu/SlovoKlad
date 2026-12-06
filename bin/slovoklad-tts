@@ -18,10 +18,14 @@ module SlovoKladTts
       puts Tts::EngineRegistry.data_root
     when 'help', '--help', '-h'
       puts <<~HELP
-        SlovoKlad TTS engine manager
+        Optional SlovoKlad TTS engine catalogue
+
+        This utility is optional. You can configure any compatible speech
+        engine yourself with SlovoKlad's --speech-command option, or provide
+        your own persistent worker. Engines do not have to appear in this list.
 
         Usage:
-          ruby bin/slovoklad-tts list       List supported engines
+          ruby bin/slovoklad-tts list       List catalogued engines
           ruby bin/slovoklad-tts installed  List engines installed by SlovoKlad
           ruby bin/slovoklad-tts where      Show the managed engine directory
           ruby bin/slovoklad-tts help       Show this help
