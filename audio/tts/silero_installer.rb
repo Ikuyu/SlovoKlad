@@ -110,8 +110,11 @@ module Tts
       return DEFAULT_VOICE unless $stdin.tty?
 
       print "Choose a voice [#{DEFAULT_VOICE}]: "
-      answer = $stdin.gets.to_s.strip
-      selected = answer.empty? ? DEFAULT_VOICE : answer
+      answer = $stdin.gets
+      raise 'Input cancelled while choosing a Silero voice.' unless answer
+
+      selected = answer.strip
+      selected = DEFAULT_VOICE if selected.empty?
       loop do
         return DEFAULT_VOICE if selected.empty?
         return selected if VOICES.include?(selected)
