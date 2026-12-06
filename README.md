@@ -111,7 +111,9 @@ Press **?** in the application to open built-in help. During a study session, **
 
 ## Text-to-speech
 
-SlovoKlad can pronounce terms using a configurable speech command and voice.
+SlovoKlad can pronounce terms using a configurable speech command and voice. Speech engines are optional: SlovoKlad does not bundle speech models or require a particular TTS runtime.
+
+The speech command is launched directly by SlovoKlad, without invoking Bash or another shell. Use an executable followed by its arguments; shell features such as pipes, redirects, and variable expansion are not supported. Quote arguments containing spaces. On Windows, forward slashes can be used in executable paths to avoid shell-style backslash escaping.
 
 For traditional system commands such as macOS `say` or Linux `espeak`, provide both the `{text}` and `{voice}` placeholders. Custom local engines such as Piper only need the `{text}` placeholder.
 
@@ -126,6 +128,10 @@ bundle exec ruby app.rb --speech-command 'espeak -v {voice} "{text}"' --speech-v
 ```
 
 A local offline engine such as [Piper](https://github.com/rhasspy/piper) can also be used by configuring `--speech-command` to pass the text to Piper and play its generated audio.
+
+Persistent speech workers are also supported for neural engines that benefit from keeping a model loaded between cards. A persistent worker communicates with SlovoKlad over JSON lines and returns synthesized WAV audio; the worker can be implemented in the runtime required by the engine (for example, Python). The worker is started and stopped by SlovoKlad.
+
+The TTS engine manager is being developed as an optional layer for managing supported local engines. The initial targets are Piper, Silero, Kokoro, and Qwen3-TTS. Each engine will remain optional and independently installable; model files and language runtimes will stay outside the SlovoKlad repository.
 
 ## Build a standalone application
 
