@@ -27,6 +27,8 @@ module SlovoKladTts
       uninstall_engine(argv)
     when 'voices'
       list_engine_voices(argv)
+    when 'available'
+      list_available_engine_voices(argv)
     when 'download'
       download_engine_voice(argv)
     when 'voice'
@@ -48,10 +50,11 @@ module SlovoKladTts
           ruby bin/slovoklad-tts install piper [--python PATH] [--voice VOICE]
           ruby bin/slovoklad-tts voices silero
           ruby bin/slovoklad-tts voices piper [LANG]
+          ruby bin/slovoklad-tts available piper [LANG]
           ruby bin/slovoklad-tts voice silero|piper [VOICE]
           ruby bin/slovoklad-tts download piper VOICE
           ruby bin/slovoklad-tts command silero|piper
-          ruby bin/slovoklad-tts uninstall silero [--yes]
+          ruby bin/slovoklad-tts uninstall silero|piper [--yes]
 
         Silero is currently the first managed installer. It creates an isolated
         Python environment, installs PyTorch and audio dependencies, downloads
@@ -170,18 +173,39 @@ module SlovoKladTts
         puts "  #{voice}#{' (default)' if voice == selected}"
       end
     else
-      language = args.shift || Tts::PiperInstaller::DEFAULT_LANGUAGE
+      language = args.shift
       raise ArgumentError, "Unknown option: #{args.first}" unless args.empty?
-      python = engine_python_path('piper')
       installed = Tts::PiperInstaller.installed_voices
-      available = Tts::PiperInstaller.available_voices(python, language)
-      puts "Piper voices for #{language} (installed voices marked):"
-      available.each do |voice|
-        flags = []
-        flags << 'installed' if installed.include?(voice)
-        flags << 'default' if voice == selected
-        puts "  #{voice}#{flags.empty? ? '' : " (#{flags.join(', ')})"}"
+      installed.select! { |voice| language.nil? || voice.start_with?("#{language}-") }
+      if installed.empty?
+        puts 'No matching Piper voices are installed. Use: ruby bin/slovoklad-tts available piper'
+      else
+        puts 'Installed Piper voices:'
+        installed.each { |voice| puts "  #{voice}#{' (default)' if voice == selected}" }
       end
+    end
+    0
+  end
+
+  def list_available_engine_voices(args)
+    engine = args.shift
+    raise ArgumentError, 'Usage: ruby bin/slovoklad-tts available piper [LANG]' unless engine == 'piper'
+
+    entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
+    raise ArgumentError, 'Piper is not installed.' unless Tts::EngineRegistry.installed?(entry)
+
+    language = args.shift || Tts::PiperInstaller::DEFAULT_LANGUAGE
+    raise ArgumentError, "Unknown option: #{args.first}" unless args.empty?
+    python = engine_python_path('piper')
+    installed = Tts::PiperInstaller.installed_voices
+    selected = Tts::EngineRegistry.configuration('piper')['voice']
+    available = Tts::PiperInstaller.available_voices(python, language)
+    puts "Available Piper voices for #{language} (installed voices marked):"
+    available.each do |voice|
+      flags = []
+      flags << 'installed' if installed.include?(voice)
+      flags << 'default' if voice == selected
+      puts "  #{voice}#{flags.empty? ? '' : " (#{flags.join(', ')})"}"
     end
     0
   end
