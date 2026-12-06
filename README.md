@@ -154,13 +154,47 @@ ruby bin/slovoklad-tts installed
 ruby bin/slovoklad-tts where
 ```
 
-What these commands do:
+### Install Silero
 
-- `list` shows the catalogue and whether a managed installation is detected.
-- `installed` lists engines with a SlovoKlad-managed installation marker.
-- `where` prints the directory reserved for managed TTS engines.
+Silero is the first engine with a managed installer. It requires an installed Python 3 interpreter and an internet connection. The installer creates an isolated virtual environment outside the Git repository, installs PyTorch and the audio dependencies, downloads the Silero Russian v5.6 model, and copies the persistent worker into the managed engine directory.
 
-**Important:** this is currently an inventory and location tool. It does not install, update, or uninstall engines yet. The four catalogue entries are supported integration targets, not an exclusive list. You can continue to install and maintain any engine yourself and connect it through `--speech-command`. TTS runtimes and model files are stored outside the SlovoKlad Git repository.
+```bash
+ruby bin/slovoklad-tts install silero
+```
+
+If Python is not found automatically, specify its executable:
+
+```bash
+ruby bin/slovoklad-tts install silero --python /path/to/python3
+```
+
+On Windows, you can for example use:
+
+```powershell
+ruby bin/slovoklad-tts install silero --python python
+```
+
+After installation, ask the helper for the exact SlovoKlad options:
+
+```bash
+ruby bin/slovoklad-tts command silero
+```
+
+The current default is the Russian voice `xenia`. The Silero worker also supports `aidar`, `baya`, `kseniya`, and `eugene`; change the speaker argument in the generated persistent command to select another voice.
+
+To remove the managed Silero installation:
+
+```bash
+ruby bin/slovoklad-tts uninstall silero
+```
+
+The command asks for confirmation. Add `--yes` to skip the prompt. It removes the managed virtual environment and worker, but deliberately leaves shared Python caches and downloaded Torch Hub cache data untouched.
+
+### Other engines
+
+Piper, Kokoro, and Qwen3-TTS are listed in the catalogue, but their installers are not implemented yet. Their runtime, model, platform, and licensing requirements need separate handling. Until then, install and maintain them yourself and connect them through `--speech-command`.
+
+The four catalogue entries are supported integration targets, not an exclusive list. You can use any compatible engine or your own persistent worker, even if it is not listed. TTS runtimes and model files are stored outside the SlovoKlad Git repository.
 
 
 ## Build a standalone application
