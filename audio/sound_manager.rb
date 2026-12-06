@@ -125,7 +125,7 @@ module SoundManager
       io = @persistent_io
       worker_started = !(io && !io.closed?)
       if worker_started
-        io = IO.popen(['bash', '-c', command], 'r+', pgroup: true, err: File::NULL)
+        io = IO.popen(template_args, 'r+', **process_group_options, err: File::NULL)
         raise Errno::ENOENT, 'Could not start persistent speech command' unless io
 
         io.sync = true
@@ -196,10 +196,10 @@ module SoundManager
 
     def execute_one_shot_say(command)
       pid = Process.spawn(
-        'bash', '-c', command,
+        *Shellwords.split(command),
         out: File::NULL,
         err: File::NULL,
-        pgroup: true
+        **process_group_options
       )
       active_process_groups[pid] = true
 
@@ -228,12 +228,20 @@ module SoundManager
       nil
     end
 
+    def process_group_options
+      Gem.win_platform? ? {} : { pgroup: true }
+    end
+
     def terminate_process_group(pid)
       return unless pid
 
-      Process.kill('TERM', -pid)
-      sleep 0.2
-      Process.kill('KILL', -pid)
+      if Gem.win_platform?
+        Process.kill('KILL', pid)
+      else
+        Process.kill('TERM', -pid)
+        sleep 0.2
+        Process.kill('KILL', -pid)
+      end
     rescue Errno::ESRCH, Errno::ECHILD
       nil
     end
