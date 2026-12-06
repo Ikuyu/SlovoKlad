@@ -7,6 +7,12 @@ import json
 import os
 import sys
 
+if len(sys.argv) != 4:
+    raise ValueError("Usage: qwen3_tts_worker.py LANGUAGE SPEAKER HF_CACHE")
+
+LANGUAGE, SPEAKER, CACHE_ROOT = sys.argv[1:4]
+os.environ["HF_HOME"] = CACHE_ROOT
+
 import soundfile as sf
 from qwen_tts import Qwen3TTSModel
 
@@ -14,12 +20,8 @@ MODEL_ID = "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice"
 
 
 def main():
-    if len(sys.argv) != 4:
-        raise ValueError("Usage: qwen3_tts_worker.py LANGUAGE SPEAKER HF_CACHE")
-
-    language, speaker, cache_root = sys.argv[1:4]
-    os.environ["HF_HOME"] = cache_root
-
+    language = LANGUAGE
+    speaker = SPEAKER
     model = Qwen3TTSModel.from_pretrained(MODEL_ID)
     print(json.dumps({"ready": True}), flush=True)
 
