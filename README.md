@@ -225,7 +225,7 @@ ruby bin/slovoklad-tts uninstall piper
 
 ### Install Silero
 
-Silero is the first engine with a managed installer. It requires an installed Python 3 interpreter and an internet connection. The installer creates an isolated virtual environment outside the Git repository, installs PyTorch and the audio dependencies, downloads the Silero Russian v5.6 model, and copies the persistent worker into the managed engine directory.
+The Silero installer requires an installed Python 3 interpreter and an internet connection. The installer creates an isolated virtual environment outside the Git repository, installs PyTorch and the audio dependencies, downloads the Silero Russian v5.6 model, and copies the persistent worker into the managed engine directory.
 
 ```bash
 ./bin/slovoklad-tts install silero
