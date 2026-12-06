@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'yaml'
+require 'fileutils'
 
 module Tts
   module EngineRegistry
@@ -32,15 +33,15 @@ module Tts
 
     module_function
 
-    def data_root
-      if Gem.win_platform?
-        base = ENV['LOCALAPPDATA'].to_s
-        base = File.join(Dir.home, 'AppData', 'Local') if base.empty?
-      elsif RUBY_PLATFORM.include?('darwin')
-        base = File.join(Dir.home, 'Library', 'Application Support')
+    def data_root(platform: RUBY_PLATFORM, windows: Gem.win_platform?, env: ENV, home: Dir.home)
+      if windows
+        base = env['LOCALAPPDATA'].to_s
+        base = File.join(home, 'AppData', 'Local') if base.empty?
+      elsif platform.include?('darwin')
+        base = File.join(home, 'Library', 'Application Support')
       else
-        base = ENV['XDG_DATA_HOME'].to_s
-        base = File.join(Dir.home, '.local', 'share') if base.empty?
+        base = env['XDG_DATA_HOME'].to_s
+        base = File.join(home, '.local', 'share') if base.empty?
       end
 
       File.join(base, 'SlovoKlad', 'tts')
@@ -69,6 +70,7 @@ module Tts
     def update_configuration(id, values)
       path = File.join(engine_root(id), '.slovoklad-engine.yml')
       current = configuration(id)
+      FileUtils.mkdir_p(File.dirname(path))
       File.write(path, YAML.dump(current.merge(values.transform_keys(&:to_s))))
     end
   end
