@@ -211,7 +211,8 @@ class RatatuiRubyApp
 
   def load_library
     # Retrieve the last-opened workspace directly from persistent settings.
-    last_file = AppConfig.settings.last_opened_filename
+    configured_last_file = AppConfig.settings.last_opened_filename
+    last_file = configured_last_file
 
     if last_file.nil? || last_file.to_s.strip.empty?
       fallback_name = defined?(@app_name) && @app_name ? "#{@app_name.to_s.downcase}.json" : "#{@app_name}.json"
@@ -228,6 +229,11 @@ class RatatuiRubyApp
     if File.exist?(last_file)
       open_result = db.open(last_file)
       @library_load_error = { filename: last_file, error: open_result } if open_result.is_a?(StandardError)
+    elsif configured_last_file && !configured_last_file.to_s.strip.empty?
+      @library_load_error = {
+        filename: last_file,
+        error: Errno::ENOENT.new("Library file not found: #{last_file}")
+      }
     end
     db
   rescue StandardError => e
@@ -240,7 +246,7 @@ class RatatuiRubyApp
 
     filename = @library_load_error[:filename]
     error = @library_load_error[:error]
-    warning = "Could not load library \"#{filename}\": #{error.message}. The file was left unchanged; an empty library was opened instead."
+    warning = "Could not load library \"#{filename}\": #{error.message}. The selected file was left unchanged; a default workspace is available instead."
 
     if @popup&.active?
       current_message = @popup.active_popup[:message].to_s
