@@ -12,7 +12,6 @@ config/settings.yml
 build.rbs
 /dist/
 slovoklad
-/models/ru_RU*.*
 /test/
 
 # Editor- en besturingssysteembestanden
