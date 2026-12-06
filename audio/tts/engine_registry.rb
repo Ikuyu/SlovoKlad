@@ -24,9 +24,9 @@ module Tts
       Engine.new(
         id: 'kokoro',
         name: 'Kokoro',
-        description: 'Compact neural text-to-speech; Russian currently relies on community models.',
+        description: 'Compact multilingual neural text-to-speech with language-specific voices.',
         runtime: 'Python',
-        languages: 'Model dependent'
+        languages: 'American/British English, Japanese, Chinese, Spanish, French, Hindi, Italian, Portuguese'
       ),
       Engine.new(
         id: 'qwen3',
