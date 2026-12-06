@@ -144,7 +144,60 @@ module SlovoKladTts
                 else
                   Tts::KokoroInstaller.new(python: python, language: language, voice: voice)
                 end
-    installer.install
+    begin
+      installer.install
+    rescue RuntimeError => e
+      raise unless e.message.match?(/Python.*(?:not found|requires|was not found)|requires Python/i)
+
+      warn e.message
+      print_python_install_help(engine)
+      1
+    end
+  end
+
+  def print_python_install_help(engine)
+    requirement = case engine
+                  when 'kokoro' then 'Python 3.10, 3.11, or 3.12'
+                  when 'qwen3' then 'Python 3.12'
+                  else 'Python 3'
+                  end
+
+    puts
+    puts "Install #{requirement} on this computer, then run the install command again."
+    puts 'Choose the instructions for your operating system:'
+
+    if Gem.win_platform?
+      version = engine == 'kokoro' ? '3.12' : (engine == 'qwen3' ? '3.12' : '3')
+      package_version = version == '3' ? '3.12' : version
+      puts "  Windows (winget): winget install --id Python.Python.#{package_version} -e"
+      puts "  Then select it with: ruby bin/slovoklad-tts install #{engine} --python python"
+      puts '  You can also use the Python launcher, for example: --python "py -3.12"'
+    elsif RUBY_PLATFORM.include?('darwin')
+      package_version = engine == 'kokoro' || engine == 'qwen3' ? '3.12' : '3'
+      puts "  macOS (Homebrew): brew install python@#{package_version}"
+      puts "  Then retry, or specify: --python \"$(brew --prefix python@#{package_version})/bin/python#{package_version}\""
+    elsif File.exist?('/etc/debian_version')
+      if engine == 'qwen3' || engine == 'kokoro'
+        version = engine == 'qwen3' ? '3.12' : '3.12'
+        puts "  Debian / Ubuntu: sudo apt update && sudo apt install python#{version} python#{version}-venv python3-pip"
+        puts "  If that version is not available in your release, install a compatible Python #{version} from your distribution's package sources."
+      else
+        puts '  Debian / Ubuntu: sudo apt update && sudo apt install python3 python3-venv python3-pip'
+      end
+      puts "  Then retry with: --python python3"
+    elsif File.exist?('/etc/fedora-release')
+      version = engine == 'qwen3' || engine == 'kokoro' ? '3.12' : '3'
+      puts "  Fedora: sudo dnf install python#{version}"
+      puts "  Then retry with: --python python#{version}"
+    else
+      version = engine == 'qwen3' || engine == 'kokoro' ? '3.12' : '3'
+      puts "  Linux: install #{requirement} using your distribution's package manager."
+      puts "  Arch Linux: sudo pacman -S python"
+      puts "  Then retry with: --python python#{version}"
+    end
+
+    puts
+    puts "If Python is already installed, pass its executable path using --python."
   end
 
   def uninstall_engine(args)
