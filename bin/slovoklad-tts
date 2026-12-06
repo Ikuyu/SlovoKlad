@@ -59,9 +59,9 @@ module SlovoKladTts
         Silero and Piper are managed installers. Silero installs PyTorch and
         its Russian v5.6 model; Piper installs piper-tts and selected ONNX
         voice models. Both use persistent workers.
-        The installer lets you choose a default voice; press Enter for xenia.
-        Piper installs piper-tts in its own Python environment and downloads
-        a voice model. Its default language filter is Russian (ru_RU).
+        Silero currently provides Russian voices only. Piper supports multiple
+        languages; choose a language and voice during interactive installation,
+        or pass --voice explicitly for non-interactive use.
       HELP
       0
     else
@@ -194,7 +194,7 @@ module SlovoKladTts
     entry = Tts::EngineRegistry::ENGINES.find { |item| item.id == engine }
     raise ArgumentError, 'Piper is not installed.' unless Tts::EngineRegistry.installed?(entry)
 
-    language = args.shift || Tts::PiperInstaller::DEFAULT_LANGUAGE
+    language = args.shift
     raise ArgumentError, "Unknown option: #{args.first}" unless args.empty?
     python = engine_python_path('piper')
     installed = Tts::PiperInstaller.installed_voices
@@ -237,7 +237,9 @@ module SlovoKladTts
       raise ArgumentError, "Voice #{selected} is not installed or available for #{engine}. Use 'voices #{engine}' to list voices."
     end
 
-    Tts::EngineRegistry.update_configuration(engine, 'voice' => selected)
+    updates = { 'voice' => selected }
+    updates['language'] = selected.split('-', 2).first if engine == 'piper'
+    Tts::EngineRegistry.update_configuration(engine, updates)
     puts "Default #{engine.capitalize} voice set to: #{selected}"
     0
   end
