@@ -44,8 +44,9 @@ module CliHandler
             exit(1)
           end
         elsif !command_args.include?('{text}')
-        warn "\e[31mError:\e[0m Speech template must include at least {text}."
-        exit(1)
+          warn "\e[31mError:\e[0m Speech template must include at least {text}."
+          exit(1)
+        end
       end
     end
 
