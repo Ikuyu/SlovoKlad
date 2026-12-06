@@ -303,10 +303,9 @@ SlovoKlad manages the terminal's bidirectional-text mode itself; the RTL setting
 
 SlovoKlad includes extensive shortcuts for navigation, editing, selection, and study sessions. Use the built-in help (**?**) for the current context.
 
-For additional terminal setup, see:
+To import the supplied key bindings in **iTerm2**, open **Settings → Profiles → Keys → Key Mappings → Presets → Import** and select [`SlovoKlad.itermkeymap`](SlovoKlad.itermkeymap).
 
-- [iTerm2 key bindings](SlovoKlad.itermkeymap)
-- [Ghostty configuration](ghostty-config.txt)
+For additional Ghostty settings, see the [Ghostty configuration example](ghostty-config.txt).
 
 To inspect all command-line options:
 
