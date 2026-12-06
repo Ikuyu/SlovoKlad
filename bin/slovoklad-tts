@@ -84,7 +84,7 @@ module SlovoKladTts
     warn e.message
     1
   rescue Interrupt
-    warn "Cancelled."
+    warn "\nOperation cancelled."
     130
   end
 
