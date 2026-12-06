@@ -89,7 +89,6 @@ module NotificationHandler
 
     @status_message = nil
     @status_message_expires_at = nil
-    @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
     true
   end
 
