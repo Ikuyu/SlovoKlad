@@ -16,6 +16,7 @@ module SlovoKladTts
       list_installed
     when 'where'
       puts Tts::EngineRegistry.data_root
+      0
     when 'help', '--help', '-h'
       puts <<~HELP
         Optional SlovoKlad TTS engine catalogue
@@ -33,6 +34,7 @@ module SlovoKladTts
         Engine installation commands will be added after each engine's
         platform-specific runtime, model, and licensing requirements are verified.
       HELP
+      0
     else
       warn "Unknown command: #{command}"
       warn "Run 'ruby bin/slovoklad-tts help' for usage."
