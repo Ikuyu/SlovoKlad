@@ -206,7 +206,7 @@ To remove the managed Silero installation:
 ./bin/slovoklad-tts uninstall silero
 ```
 
-The command asks for confirmation. Add `--yes` to skip the prompt. It removes the managed virtual environment and worker, but deliberately leaves shared Python caches and downloaded Torch Hub cache data untouched.
+The command asks for confirmation. Add `--yes` to skip the prompt. It removes the managed virtual environment and worker, plus the cached Silero repository and Russian v5.6 model file from Torch Hub. It leaves the shared Python package download cache and unrelated Torch models untouched. You can run the command again to clean up Silero model files even if the managed installation has already been removed.
 
 ### Other engines
 
