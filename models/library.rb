@@ -214,9 +214,9 @@ class Library
               raise ArgumentError, "Invalid library file: #{card_path} must be an object."
             end
 
-            term = card_hash.fetch('term', '')
+            term = card_hash['term'] || ''
             context = card_hash['context']
-            meaning = card_hash.fetch('meaning', '')
+            meaning = card_hash['meaning'] || ''
             unless term.is_a?(String) && (context.nil? || context.is_a?(String)) && meaning.is_a?(String)
               raise ArgumentError, "Invalid library file: #{card_path} term, context and meaning must be strings (context may be null)."
             end
