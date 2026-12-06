@@ -127,7 +127,7 @@ module Tts
         end
       end
 
-      raise 'Python 3.12 or newer was not found. Qwen3-TTS recommends Python 3.12; pass --python PATH to select it.'
+      raise 'Python 3.12 or 3.13 was not found. Qwen3-TTS recommends Python 3.12; pass --python PATH to select it.'
     end
 
     def venv_python(venv_dir)
