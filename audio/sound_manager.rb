@@ -169,7 +169,10 @@ module SoundManager
           unless acknowledgement['ok'] == true
             # A synthesis error does not mean the model process is unusable.
             # Keep it alive so the next card does not reload the model.
-            warn "Persistent speech worker error: #{acknowledgement['error']}"
+            log = persistent_worker_log
+            log.puts "Persistent speech worker returned an error: #{acknowledgement['error']}"
+            log.flush
+            warn "Persistent speech worker error; diagnostics: #{@persistent_worker_log_path}"
             next
           end
 
