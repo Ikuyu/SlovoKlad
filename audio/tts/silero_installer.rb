@@ -14,6 +14,7 @@ module Tts
           model="silero_tts",
           language="ru",
           speaker="v5_6_ru",
+          trust_repo=True,
       )
       model.to(torch.device("cpu"))
       print("Silero Russian model is ready.")
