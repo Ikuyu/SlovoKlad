@@ -121,13 +121,13 @@ module Tts
       candidates.each do |candidate|
         begin
           version, _err, status = Open3.capture3(*candidate, '--version')
-          return candidate if status.success? && version.match?(/Python 3\.(?:12|1[3-9])\./)
+          return candidate if status.success? && version.match?(/Python 3\.12\./)
         rescue Errno::ENOENT
           next
         end
       end
 
-      raise 'Python 3.12 or 3.13 was not found. Qwen3-TTS recommends Python 3.12; pass --python PATH to select it.'
+      raise 'Python 3.12 was not found. Qwen3-TTS recommends Python 3.12; pass --python PATH to select it.'
     end
 
     def venv_python(venv_dir)
