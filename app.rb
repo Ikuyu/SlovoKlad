@@ -166,7 +166,7 @@ class RatatuiRubyApp
   def show_corrupt_settings_warning
     return unless @corrupt_settings_warning_pending
 
-    current_lang = AppConfig::SETTINGS[:language]
+    current_lang = AppConfig.settings.language
     @popup.show(
       title: " #{AppTranslations::TRANSLATIONS[current_lang][:alert_title]} ",
       message: "#{AppTranslations::TRANSLATIONS[current_lang][:alert_config_err_msg]}.",
@@ -254,7 +254,7 @@ class RatatuiRubyApp
     filename = @library_load_error[:filename]
     error = @library_load_error[:error]
     display_filename = File.basename(filename.to_s)
-    current_lang = AppConfig::SETTINGS[:language]
+    current_lang = AppConfig.settings.language
     translations = AppTranslations::TRANSLATIONS[current_lang]
     display_error = error.is_a?(Errno::ENOENT) ? translations[:alert_library_file_not_found] : translations[:alert_library_file_unreadable]
     warning = "#{translations[:alert_library_not_loaded]}: #{display_filename}.\n#{display_error}."
