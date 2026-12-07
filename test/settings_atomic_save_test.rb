@@ -63,6 +63,16 @@ class SettingsAtomicSaveTest < Minitest::Test
     assert_empty temporary_settings_files
   end
 
+  def test_rejects_settings_file_larger_than_limit
+    File.write(@config_path, 'x' * (Settings::MAX_SETTINGS_FILE_SIZE + 1))
+
+    with_config_path do
+      refute @settings.load
+    end
+
+    assert @settings.corrupt_on_load
+  end
+
   def test_saved_settings_file_is_private_on_posix
     skip 'POSIX file permissions are not available on Windows' if Gem.win_platform?
 
