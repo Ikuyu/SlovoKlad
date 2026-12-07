@@ -93,6 +93,14 @@ def handle_menu_input(key, _modifiers = [])
         # SCENARIO A: Er is een popup geopend (About / Help).
         # Keep the dropdown rendering in the background.
         @menu_dropdown_open = true
+      elsif @active_focus == :command_mode
+        # A blocked Quit action must leave the command line focused so the
+        # user can explicitly force-quit with :q! if that is what they intend.
+        @menu_dropdown_open = false
+        @active_submenu_idx = 0
+        @command_mode_visible = true
+        @last_focus = :command_mode
+        @statusbar_field.is_focused = true if defined?(@statusbar_field) && @statusbar_field
       else
         # SCENARIO B: Reguliere actie uitgevoerd (Save, Export, Print, Website, etc.)
         # Nu mag het menu direct dicht en keert de besturing direct terug naar de basis!
@@ -129,6 +137,14 @@ def execute_menu_action(action_sym)
     @menu_dropdown_open = true if defined?(@menu_dropdown_open)
     show_about_popup
     @active_focus = :popup
+
+  when :quit
+    quit_via_command
+    if @active_focus == :command_mode
+      @command_mode_visible = true
+      @last_focus = :command_mode
+      @statusbar_field.is_focused = true if defined?(@statusbar_field) && @statusbar_field
+    end
 
   when :help
     if respond_to?(:open_help_popup, true)
