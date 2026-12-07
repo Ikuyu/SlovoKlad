@@ -100,7 +100,7 @@ def handle_menu_input(key, _modifiers = [])
         @active_submenu_idx = 0
         @command_mode_visible = true
         @last_focus = :command_mode
-        @statusbar_field.is_focused = true if defined?(@statusbar_field) && @statusbar_field
+        restore_command_mode_focus
       else
         # SCENARIO B: Reguliere actie uitgevoerd (Save, Export, Print, Website, etc.)
         # Nu mag het menu direct dicht en keert de besturing direct terug naar de basis!
@@ -143,7 +143,7 @@ def execute_menu_action(action_sym)
     if @active_focus == :command_mode
       @command_mode_visible = true
       @last_focus = :command_mode
-      @statusbar_field.is_focused = true if defined?(@statusbar_field) && @statusbar_field
+      restore_command_mode_focus
     end
 
   when :help
