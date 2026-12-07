@@ -768,7 +768,7 @@ class PopupView
       # terminal bidi controls cannot interfere with paragraph centering.
       row = visual_row[:text].to_s
       visible_width = Unicode::DisplayWidth.of(
-        row.gsub(/[\\u200E\\u200F\\u2066-\\u2069]/, '')
+        row.gsub(/[\u200E\u200F\u2066-\u2069]/, '')
       )
       left_padding = center_content ? [(text_area.width - visible_width) / 2, 0].max : 0
       rendered_row = (' ' * left_padding) + row
