@@ -247,15 +247,7 @@ class RatatuiRubyApp
     filename = @library_load_error[:filename]
     error = @library_load_error[:error]
     display_filename = File.basename(filename.to_s)
-    display_error =
-      if error.is_a?(Errno::ENOENT)
-        'File not found'
-      else
-        error.message.to_s.lines.first.to_s.strip
-          .gsub(filename.to_s, display_filename)
-          .then { |message| message.start_with?(display_filename) ? message.delete_prefix(display_filename).sub(/\A:?\s*/i, '') : message }
-      end
-    display_error = 'Unknown file error' if display_error.empty?
+    display_error = error.is_a?(Errno::ENOENT) ? 'File not found' : 'File could not be read'
     warning = "Library not loaded: #{display_filename}.\n#{display_error}.\nOriginal file unchanged."
 
     if @popup&.active?
