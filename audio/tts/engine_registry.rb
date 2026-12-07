@@ -8,6 +8,8 @@ module Tts
   module EngineRegistry
     Engine = Struct.new(:id, :name, :description, :runtime, :languages, keyword_init: true)
 
+    MAX_CONFIGURATION_FILE_SIZE = 1024 * 1024
+
     ENGINES = [
       Engine.new(
         id: 'piper',
@@ -63,8 +65,21 @@ module Tts
       path = File.join(engine_root(id), '.slovoklad-engine.yml')
       return {} unless File.file?(path)
 
-      YAML.safe_load_file(path, permitted_classes: [], aliases: false) || {}
-    rescue Psych::Exception => error
+      raw_yaml = File.open(path, 'r:utf-8') do |file|
+        if file.stat.size > MAX_CONFIGURATION_FILE_SIZE
+          raise ArgumentError, 'TTS engine configuration exceeds the maximum supported size of 1 MiB.'
+        end
+
+        content = file.read(MAX_CONFIGURATION_FILE_SIZE + 1)
+        if content.bytesize > MAX_CONFIGURATION_FILE_SIZE
+          raise ArgumentError, 'TTS engine configuration exceeds the maximum supported size of 1 MiB.'
+        end
+
+        content
+      end
+
+      YAML.safe_load(raw_yaml, permitted_classes: [], aliases: false) || {}
+    rescue Psych::Exception, ArgumentError => error
       raise "Could not read TTS engine configuration at #{path}: #{error.message}"
     end
 
