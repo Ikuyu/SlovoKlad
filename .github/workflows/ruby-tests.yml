@@ -50,6 +50,9 @@ jobs:
       - name: Run TTS protocol safety tests
         run: ruby -Itest test/sound_manager_protocol_limits_test.rb
 
+      - name: Run private TTS worker log tests
+        run: ruby -Itest test/sound_manager_private_log_test.rb
+
       - name: Run cross-platform library persistence tests
         run: ruby -Itest test/library_atomic_save_test.rb
 
