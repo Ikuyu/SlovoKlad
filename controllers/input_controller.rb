@@ -1773,8 +1773,13 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
   end
 
   if defined?(@status_message) && @status_message
-    @status_message = nil # ➔ ...wist een willekeurige toets de melding...
-    return true           # ➔ ...en breekt hij HIER direct af!
+    @status_message = nil
+
+    # Dismiss the transient warning, but keep the first typed character.
+    # Enter only dismisses the warning; it must not submit an empty command.
+    raw_key_str = key.to_s.strip
+    is_enter_while_dismissing = %w[enter \r \n].include?(raw_key_str.downcase) || key == :enter
+    return true if is_enter_while_dismissing
   end
 
   @statusbar_field.is_focused = true if defined?(@statusbar_field) && @statusbar_field
