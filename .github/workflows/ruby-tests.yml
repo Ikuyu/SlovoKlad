@@ -6,6 +6,7 @@ on:
       - main
       - feature/cross-platform-tts-manager
       - fix/safe-library-persistence
+      - security/validate-python-tts-requests
   pull_request:
   workflow_dispatch:
 
