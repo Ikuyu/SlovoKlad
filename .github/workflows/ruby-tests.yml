@@ -30,11 +30,6 @@ jobs:
         with:
           ruby-version: '3.3'
 
-      - name: Check application and build syntax
-        run: |
-          ruby -c app.rb
-          ruby -c build.rb
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -44,6 +39,11 @@ jobs:
         run: |
           python -m py_compile audio/tts_worker_protocol.py audio/piper_tts_worker.py audio/kokoro_tts_worker.py audio/silero_tts_worker.py
           python -m unittest discover -s test -p 'test_tts_worker_protocol.py'
+
+      - name: Check application and build syntax
+        run: |
+          ruby -c app.rb
+          ruby -c build.rb
 
       - name: Check CLI and persistence syntax
         run: |
@@ -60,6 +60,9 @@ jobs:
       - name: Run TTS protocol safety tests
         run: ruby -Itest test/sound_manager_protocol_limits_test.rb
 
+      - name: Run private TTS worker log tests
+        run: ruby -Itest test/sound_manager_private_log_test.rb
+
       - name: Run cross-platform library persistence tests
         run: ruby -Itest test/library_atomic_save_test.rb
 
@@ -70,3 +73,6 @@ jobs:
           ruby -c audio/tts/silero_installer.rb
           ruby -c audio/tts/piper_installer.rb
           ruby -c audio/tts/kokoro_installer.rb
+
+      - name: Test pinned Silero model source
+        run: ruby -Itest test/silero_model_source_pin_test.rb
