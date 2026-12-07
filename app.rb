@@ -246,12 +246,13 @@ class RatatuiRubyApp
 
     filename = @library_load_error[:filename]
     error = @library_load_error[:error]
-    warning = "Could not load library \"#{filename}\": #{error.message}. The selected file was left unchanged; a default workspace is available instead."
+    warning = "Could not load library \"#{filename}\": #{error.message}.\nThe original file was left unchanged."
 
     if @popup&.active?
-      current_message = @popup.active_popup[:message].to_s
-      @popup.active_popup[:message] = [current_message, warning].reject(&:empty?).join("\n\n")
+      @popup.active_popup[:message] = warning
       @popup.active_popup[:alignment] = :center
+      @popup.active_popup[:settings_lines] = false
+      @popup.active_popup[:max_width] = 54
     else
       @popup.show(
         title: ' Library load error ',
@@ -259,6 +260,7 @@ class RatatuiRubyApp
         type: :info,
         alignment: :center
       )
+      @popup.active_popup[:max_width] = 54
     end
   end
 
