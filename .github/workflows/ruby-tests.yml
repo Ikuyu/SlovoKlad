@@ -40,6 +40,9 @@ jobs:
           ruby -c models/library.rb
           ruby -c controllers/concerns/statusbar_handler.rb
 
+      - name: Run cross-platform library persistence tests
+        run: ruby -Itest test/library_atomic_save_test.rb
+
       - name: Check TTS Ruby syntax
         run: |
           ruby -c bin/slovoklad-tts
