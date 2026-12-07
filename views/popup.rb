@@ -384,20 +384,18 @@ class PopupView
 
     needed_box_height = total_visual_lines + 2
 
+    # Keep every popup inside the terminal with a small outer margin.
+    # Previously only help popups were height-limited, so a long or
+    # unexpectedly wrapped info message could cover the entire interface.
     max_terminal_box_height = [
-      frame.area.height - 4,
-      5
-    ].max
+      [frame.area.height - 4, 5].max,
+      frame.area.height
+    ].min
 
-    full_height =
-      if %i[help study_session_help].include?(popup_data[:type])
-        [
-          [needed_box_height, max_terminal_box_height].min,
-          5
-        ].max
-      else
-        [needed_box_height, 5].max
-      end
+    full_height = [
+      [needed_box_height, 5].max,
+      max_terminal_box_height
+    ].min
 
     visible_height_inside = [
       full_height - 2,
