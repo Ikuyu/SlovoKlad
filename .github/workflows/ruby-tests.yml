@@ -44,6 +44,9 @@ jobs:
       - name: Run cross-platform library persistence tests
         run: ruby -Itest test/library_atomic_save_test.rb
 
+      - name: Test secure print temporary files
+        run: ruby -Itest test/print_tempfile_test.rb
+
       - name: Check TTS Ruby syntax
         run: |
           ruby -c bin/slovoklad-tts
