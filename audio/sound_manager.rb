@@ -246,8 +246,11 @@ module SoundManager
       line
     end
 
-    def read_persistent_response(io, first_line = nil)
+    def read_persistent_response(io, first_line = nil, max_bytes = MAX_PERSISTENT_RESPONSE_BYTES)
       line = first_line
+      total_bytes = line ? line.bytesize : 0
+      raise IOError, 'Persistent speech worker response exceeded the size limit' if total_bytes > max_bytes
+
       loop do
         raise IOError, 'Persistent speech worker closed its output' unless line
 
@@ -260,7 +263,9 @@ module SoundManager
           log.flush
         end
 
-        line = read_persistent_worker_line(io)
+        remaining_bytes = max_bytes - total_bytes
+        line = read_persistent_worker_line(io, remaining_bytes)
+        total_bytes += line.bytesize if line
       end
     end
 
