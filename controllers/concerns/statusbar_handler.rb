@@ -1320,6 +1320,7 @@ module StatusbarInputHandler
       @library.subjects = temp_db.subjects
       settings.last_opened_filename = argument_file
       settings.save
+      @library_load_error = nil
 
       # This blows open every branch level unconditionally upon file ingestion!
       if @tree && @tree.respond_to?(:expanded_paths)
@@ -1522,6 +1523,7 @@ module StatusbarInputHandler
     # =========================================================================
 
     @save_operation_mode = nil
+    @library_load_error = nil
 
     true
   end
@@ -1560,6 +1562,23 @@ module StatusbarInputHandler
       else
         trigger_statusbar_message("#{settings.language_string(:statusbar_save_not_dirty)}: #{target_filename}!",
                                   type: :info)
+        restore_command_mode_focus
+        return false
+      end
+    end
+
+    # Never overwrite a file that failed to load unless the user explicitly uses w!.
+    # A missing file (ENOENT) is different: it is a valid destination for a new library.
+    if @library_load_error && !@library_load_error[:error].is_a?(Errno::ENOENT)
+      failed_filename = @library_load_error[:filename].to_s
+      same_target = File.expand_path(failed_filename) == File.expand_path(target_filename)
+      if same_target && !has_bang_override
+        if respond_to?(:trigger_statusbar_message, true)
+          trigger_statusbar_message(
+            "#{settings.language_string(:statusbar_write_blocked_unreadable)}: #{File.basename(target_filename)}!",
+            type: :error, beep: true
+          )
+        end
         restore_command_mode_focus
         return false
       end
@@ -1638,6 +1657,7 @@ module StatusbarInputHandler
       @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
       @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
       @library_dirty = false
+      @library_load_error = nil
 
       if respond_to?(:trigger_statusbar_message, true)
         file_name = File.basename(target_filename.to_s)
