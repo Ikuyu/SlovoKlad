@@ -678,9 +678,6 @@ module PopupInputHandler
 
         @focus_before_help = nil if defined?(@focus_before_help)
 
-      elsif popup && popup[:restore_focus]
-        @active_focus = popup[:restore_focus]
-        @last_focus = @active_focus
       elsif is_menu_popup
         @active_focus = :menu
         @last_focus = @menu_origin_focus || :tree
