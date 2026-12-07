@@ -9,11 +9,28 @@ module Tts
     Engine = Struct.new(:id, :name, :description, :runtime, :languages, keyword_init: true)
 
     ENGINES = [
-      Engine.new(id: 'piper', name: 'Piper', description: 'Lightweight local neural text-to-speech.', runtime: 'Python (piper-tts)', languages: 'Depends on the selected voice model'),
-      Engine.new(id: 'silero', name: 'Silero', description: 'Local neural speech synthesis; Russian is a primary use case.', runtime: 'Python and PyTorch', languages: 'Russian (v5_6_ru integration)'),
-      Engine.new(id: 'kokoro', name: 'Kokoro', description: 'Compact multilingual neural text-to-speech with language-specific voices.', runtime: 'Python', languages: 'American/British English, Japanese, Chinese, Spanish, French, Hindi, Italian, Portuguese')
+      Engine.new(
+        id: 'piper',
+        name: 'Piper',
+        description: 'Lightweight local neural text-to-speech.',
+        runtime: 'Python (piper-tts)',
+        languages: 'Depends on the selected voice model'
+      ),
+      Engine.new(
+        id: 'silero',
+        name: 'Silero',
+        description: 'Local neural speech synthesis; Russian is a primary use case.',
+        runtime: 'Python and PyTorch',
+        languages: 'Russian (v5_6_ru integration)'
+      ),
+      Engine.new(
+        id: 'kokoro',
+        name: 'Kokoro',
+        description: 'Compact multilingual neural text-to-speech with language-specific voices.',
+        runtime: 'Python',
+        languages: 'American/British English, Japanese, Chinese, Spanish, French, Hindi, Italian, Portuguese'
+      )
     ].freeze
-
     module_function
 
     def data_root(platform: RUBY_PLATFORM, windows: Gem.win_platform?, env: ENV, home: Dir.home)
