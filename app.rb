@@ -69,6 +69,7 @@ class RatatuiRubyApp
     initialize_application_state
     initialize_initial_selection
     initialize_history
+    @library_load_warning_pending = !@library_load_error.nil?
   end
 
   def initialize_runtime_objects
@@ -165,7 +166,7 @@ class RatatuiRubyApp
   def show_corrupt_settings_warning
     return unless @corrupt_settings_warning_pending
 
-    current_lang = AppConfig::SETTINGS[:language]
+    current_lang = AppConfig.settings.language
     @popup.show(
       title: " #{AppTranslations::TRANSLATIONS[current_lang][:alert_title]} ",
       message: "#{AppTranslations::TRANSLATIONS[current_lang][:alert_config_err_msg]}.",
@@ -217,7 +218,8 @@ class RatatuiRubyApp
 
   def load_library
     # Retrieve the last-opened workspace directly from persistent settings.
-    last_file = AppConfig.settings.last_opened_filename
+    configured_last_file = AppConfig.settings.last_opened_filename
+    last_file = configured_last_file
 
     if last_file.nil? || last_file.to_s.strip.empty?
       fallback_name = defined?(@app_name) && @app_name ? "#{@app_name.to_s.downcase}.json" : "#{@app_name}.json"
@@ -231,10 +233,43 @@ class RatatuiRubyApp
     # This is the same logic that works inside the app.
     # =========================================================================
     db = Library.new
-    db.open(last_file) if File.exist?(last_file)
+    if File.exist?(last_file)
+      open_result = db.open(last_file)
+      @library_load_error = { filename: last_file, error: open_result } if open_result.is_a?(StandardError)
+    elsif configured_last_file && !configured_last_file.to_s.strip.empty?
+      @library_load_error = {
+        filename: last_file,
+        error: Errno::ENOENT.new("Library file not found: #{last_file}")
+      }
+    end
     db
-  rescue StandardError
+  rescue StandardError => e
+    @library_load_error = { filename: last_file, error: e }
     Library.new
+  end
+
+  def show_library_load_warning
+    return unless @library_load_warning_pending && @library_load_error
+
+    filename = @library_load_error[:filename]
+    error = @library_load_error[:error]
+    display_filename = File.basename(filename.to_s)
+    current_lang = AppConfig.settings.language
+    translations = AppTranslations::TRANSLATIONS[current_lang]
+    if error.is_a?(Errno::ENOENT)
+      warning = "#{translations[:alert_library_file_not_found]}: #{display_filename}.\n#{translations[:alert_library_missing_new]}"
+    else
+      warning = "#{translations[:alert_library_not_loaded]}: #{display_filename}.\n#{translations[:alert_library_file_unreadable]}."
+    end
+
+    @popup.show(
+      title: " #{translations[:alert_title]} ",
+      message: warning,
+      type: :info
+    )
+    # Use the same standard alert popup and focus restoration as the settings warning.
+    @popup.active_popup[:restore_focus] = :tree
+    @library_load_warning_pending = false
   end
 
   def initialize_empty_library
@@ -249,6 +284,10 @@ class RatatuiRubyApp
     new_src.decks << new_deck
     new_sub.sources << new_src
     @library.subjects << new_sub
+
+    # Keep this safe default when the configured workspace failed to load;
+    # do not silently replace it with a different file.
+    return if @library_load_error
 
     # 3. THE RECONSTRUCTION LOCK:
     # Try to open the file defensively. If opening fails or leaves the subjects array
@@ -661,8 +700,12 @@ class RatatuiRubyApp
 
   def run_event_loop(tui)
     loop do
-      if @corrupt_settings_warning_pending && @active_focus != :startup_screen && !@popup.active?
-        show_corrupt_settings_warning
+      if @active_focus != :startup_screen && !@popup.active?
+        if @corrupt_settings_warning_pending
+          show_corrupt_settings_warning
+        elsif @library_load_warning_pending
+          show_library_load_warning
+        end
       end
 
       refresh_native_mouse_pointer

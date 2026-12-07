@@ -50,7 +50,12 @@ module CliHandler
       end
     end
 
-    if options[:speech_command].to_s.empty? != options[:speech_voice].to_s.empty?
+    speech_command = options[:speech_command].to_s
+    speech_voice = options[:speech_voice].to_s
+    # Persistent workers receive their voice in the worker command itself;
+    # --speech-voice is only required for command templates using {voice}.
+    voice_pair_required = !speech_command.start_with?('persistent:')
+    if (speech_command.empty? != speech_voice.empty?) && (voice_pair_required || speech_command.empty?)
       warn "\e[31mError:\e[0m --speech-command and --speech-voice must be used together."
       puts "Type '#{@app_name} --help' for usage."
       exit(1)

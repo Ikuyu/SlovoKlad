@@ -1320,6 +1320,7 @@ module StatusbarInputHandler
       @library.subjects = temp_db.subjects
       settings.last_opened_filename = argument_file
       settings.save
+      @library_load_error = nil
 
       # This blows open every branch level unconditionally upon file ingestion!
       if @tree && @tree.respond_to?(:expanded_paths)
@@ -1479,7 +1480,7 @@ module StatusbarInputHandler
     end
 
     # 1. Store the old filename in case saving fails or is cancelled.
-    old_filename = @library.respond_to?(:last_opened_filename) ? settings.last_opened_filename : nil
+    old_filename = settings.last_opened_filename
 
     # 2. Point the library to the new name first so the entire
     # save pipeline (including extension handling and the 'y' branch) uses it.
@@ -1491,18 +1492,22 @@ module StatusbarInputHandler
     begin
       save_success = @library.save(argument_file)
 
-      if save_success == false
-        # The library rejected the save internally (e.g. during validation).
-        if defined?(@last_warned_file) && @last_warned_file.nil? && settings.respond_to?(:last_opened_filename=)
-          settings.last_opened_filename = old_filename
+      if save_success == false || save_success.is_a?(StandardError)
+        if save_success.is_a?(StandardError)
+          trigger_statusbar_message("#{settings.language_string(:statusbar_save_error)}: #{save_success.message}!",
+                                    type: :error, beep: settings.sounds) if respond_to?(:trigger_statusbar_message, true)
         end
+        # The library rejected the save internally (e.g. during validation).
+        settings.last_opened_filename = old_filename
+        settings.save
         @save_operation_mode = nil
         return false
       end
     rescue StandardError => e
       # AN I/O, PERMISSION, OR CRASH ERROR OCCURRED WHILE WRITING.
       # Restore the library pointer to the original file immediately.
-      settings.last_opened_filename = old_filename if @library.respond_to?(:last_opened_filename=)
+      settings.last_opened_filename = old_filename
+      settings.save
 
       # Show the exact error in the status bar with an audible beep.
       if respond_to?(:trigger_statusbar_message, true)
@@ -1518,6 +1523,7 @@ module StatusbarInputHandler
     # =========================================================================
 
     @save_operation_mode = nil
+    @library_load_error = nil
 
     true
   end
@@ -1556,6 +1562,23 @@ module StatusbarInputHandler
       else
         trigger_statusbar_message("#{settings.language_string(:statusbar_save_not_dirty)}: #{target_filename}!",
                                   type: :info)
+        restore_command_mode_focus
+        return false
+      end
+    end
+
+    # Never overwrite a file that failed to load unless the user explicitly uses w!.
+    # A missing file (ENOENT) is different: it is a valid destination for a new library.
+    if @library_load_error && !@library_load_error[:error].is_a?(Errno::ENOENT)
+      failed_filename = @library_load_error[:filename].to_s
+      same_target = File.expand_path(failed_filename) == File.expand_path(target_filename)
+      if same_target && !has_bang_override
+        if respond_to?(:trigger_statusbar_message, true)
+          trigger_statusbar_message(
+            "#{settings.language_string(:statusbar_write_blocked_unreadable)}: #{File.basename(target_filename)}!",
+            type: :error, beep: true
+          )
+        end
         restore_command_mode_focus
         return false
       end
@@ -1634,6 +1657,7 @@ module StatusbarInputHandler
       @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
       @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
       @library_dirty = false
+      @library_load_error = nil
 
       if respond_to?(:trigger_statusbar_message, true)
         file_name = File.basename(target_filename.to_s)

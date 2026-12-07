@@ -690,7 +690,9 @@ module NavigationInputHandler
       exit_global_search_mode
     end
 
-    finalize_navigation_switch(focus_before_switch, play_rotation_indicator: @active_focus != :popup)
+    # Pointer hover can cross panel boundaries repeatedly while the mouse moves.
+    # Keep the rotation animation for deliberate keyboard navigation, not hover.
+    finalize_navigation_switch(focus_before_switch, play_rotation_indicator: false)
   end
 
   def finalize_navigation_switch(focus_before_switch, play_rotation_indicator: true)
