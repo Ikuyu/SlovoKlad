@@ -12,6 +12,8 @@ import io
 import json
 import sys
 
+from tts_worker_protocol import parse_text_request, read_request_lines
+
 import soundfile as sf
 import torch
 
@@ -37,10 +39,9 @@ def main():
     model.to(torch.device("cpu"))
     print(json.dumps({"ready": True}), flush=True)
 
-    for line in sys.stdin:
+    for line in read_request_lines(sys.stdin.buffer):
         try:
-            request = json.loads(line)
-            text = str(request["text"])
+            text = parse_text_request(line)
             audio = model.apply_tts(
                 text=text,
                 speaker=speaker,
