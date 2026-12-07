@@ -37,10 +37,8 @@ class PopupView
       return ["\u2066#{visual_text}\u2069"]
     end
 
-    # A colon is not a reliable continuation point for generic popup text.
-    # Long prefixes (for example, file paths and error labels) can leave no
-    # room for the wrapped text and inflate the popup to terminal height.
-    indent = 0
+    colon_position = row.rindex(':')
+    indent = colon_position ? colon_position + 2 : 0
 
     result = []
     remaining_clusters = clusters
@@ -934,8 +932,12 @@ class PopupView
     # ============================================================
     paragraph = RatatuiRuby::Widgets::Paragraph.new(
       text: lines,
-      # Centered rows already have explicit left padding above.
-      alignment: (settings_lines || alignment == :center) ? :left : alignment,
+      # Only the recovery alert uses explicit left padding; preserve normal
+      # paragraph alignment for About and all other centered popups.
+      alert_rows_centered = alignment == :center &&
+                            popup_data&.dig(:type) == :info &&
+                            popup_data[:title].to_s.strip == 'Alert'
+      alignment: (settings_lines || alert_rows_centered) ? :left : alignment,
       wrap: false,
       scroll: [0, 0]
     )
