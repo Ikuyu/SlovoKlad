@@ -256,19 +256,18 @@ class RatatuiRubyApp
           .then { |message| message.start_with?(display_filename) ? message.delete_prefix(display_filename).sub(/\A:?\s*/i, '') : message }
       end
     display_error = 'Unknown file error' if display_error.empty?
-    warning = "Could not load library \"#{display_filename}\": #{display_error}.\n\nThe original file was left unchanged."
+    warning = "Library not loaded: #{display_filename}.\n#{display_error}.\nOriginal file unchanged."
 
     if @popup&.active?
-      # Preserve an earlier startup warning (for example, damaged settings)
-      # instead of silently replacing it with the library-load warning.
+      # Keep the startup recovery notice compact when settings and the library
+      # both fail; the detailed exception is available in the log/terminal.
       popup_data = @popup.active_popup
-      existing_message = popup_data[:message].to_s.strip
-      popup_data[:message] = [existing_message, warning].reject(&:empty?).join("\n\n")
+      popup_data[:message] = "Settings could not be loaded.\n\n#{warning}"
       popup_data[:alignment] = :center
       popup_data[:startup_recovery_alert] = true
       popup_data[:restore_focus] = @active_focus unless @active_focus == :popup
       popup_data.delete(:settings_lines)
-      popup_data[:max_width] = 36
+      popup_data[:max_width] = 32
     else
       @popup.show(
         title: ' Alert ',
@@ -278,7 +277,7 @@ class RatatuiRubyApp
       )
       @popup.active_popup[:startup_recovery_alert] = true
       @popup.active_popup[:restore_focus] = @active_focus unless @active_focus == :popup
-      @popup.active_popup[:max_width] = 36
+      @popup.active_popup[:max_width] = 32
     end
   end
 
