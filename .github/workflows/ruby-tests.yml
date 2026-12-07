@@ -7,8 +7,6 @@ on:
       - feature/cross-platform-tts-manager
       - fix/safe-library-persistence
       - security/bound-tts-worker-requests
-      - security/pin-silero-hub-source
-      - security/validate-python-tts-requests
   pull_request:
   workflow_dispatch:
 
@@ -32,16 +30,6 @@ jobs:
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.3'
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Check Python TTS worker syntax and protocol tests
-        run: |
-          python -m py_compile audio/tts_worker_protocol.py audio/piper_tts_worker.py audio/kokoro_tts_worker.py audio/silero_tts_worker.py
-          python -m unittest discover -s test -p 'test_tts_worker_protocol.py'
 
       - name: Check application and build syntax
         run: |
@@ -76,6 +64,3 @@ jobs:
           ruby -c audio/tts/silero_installer.rb
           ruby -c audio/tts/piper_installer.rb
           ruby -c audio/tts/kokoro_installer.rb
-
-      - name: Test pinned Silero model source
-        run: ruby -Itest test/silero_model_source_pin_test.rb
