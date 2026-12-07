@@ -117,6 +117,9 @@ class Library
       temp_file.write(serialized_data)
       temp_file.flush
       temp_file.fsync
+      # Windows cannot rename over an existing destination while the source
+      # file is still open. Close it after the data is safely flushed first.
+      temp_file.close
 
       if File.exist?(expanded_target)
         existing_mode = File.stat(expanded_target).mode & 0o777
