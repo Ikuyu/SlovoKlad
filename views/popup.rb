@@ -760,21 +760,6 @@ class PopupView
   )
     settings_lines = popup_data && popup_data[:settings_lines]
 
-    # Ratatui's paragraph centering does not reliably center the visual rows
-    # produced by wrap_popup_row (which includes bidi isolates and padding).
-    # Center each recovery-alert row explicitly, as a compact block.
-    alert_rows_centered = alignment == :center &&
-                          popup_data&.dig(:type) == :info &&
-                          popup_data[:startup_recovery_alert]
-    if alert_rows_centered
-      visual_rows = visual_rows.map do |visual_row|
-        row = visual_row[:text].to_s
-        visible_row = row.gsub(/[\\u2066\\u2069\\u200E\\u200F]/, '').rstrip
-        row_width = Unicode::DisplayWidth.of(visible_row)
-        left_padding = [(text_area.width - row_width) / 2, 0].max
-        visual_row.merge(text: (' ' * left_padding) + row)
-      end
-    end
 
     lines = visual_rows.map do |visual_row|
       # FIX: Niet meer opnieuw door visual_text halen, dat is al gebeurd in wrap_popup_row!
@@ -931,10 +916,12 @@ class PopupView
     # ============================================================
     # NIET-HELP POPUPS
     # ============================================================
-    # Recovery rows have already been centered individually above.
+    # Use the same paragraph alignment for alerts as for About and other
+    # centered popups. Popup width already leaves one cell of padding on
+    # both sides of the longest line.
     paragraph = RatatuiRuby::Widgets::Paragraph.new(
       text: lines,
-      alignment: (settings_lines || alert_rows_centered) ? :left : alignment,
+      alignment: settings_lines ? :left : alignment,
       wrap: false,
       scroll: [0, 0]
     )
