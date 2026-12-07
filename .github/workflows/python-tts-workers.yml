@@ -5,6 +5,7 @@ on:
     branches:
       - security/validate-python-tts-requests
   pull_request:
+  workflow_dispatch:
 
 jobs:
   worker-safety:
