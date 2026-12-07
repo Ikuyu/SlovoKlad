@@ -1,0 +1,41 @@
+name: Python TTS worker safety
+
+on:
+  push:
+    branches:
+      - security/validate-python-tts-requests
+  pull_request:
+
+jobs:
+  worker-safety:
+    name: TTS worker safety (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+          - windows-latest
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check Python worker syntax and protocol tests
+        run: |
+          python -m py_compile audio/tts_worker_protocol.py audio/piper_tts_worker.py audio/kokoro_tts_worker.py audio/silero_tts_worker.py
+          python -m unittest discover -s test -p 'test_tts_worker_protocol.py'
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Test pinned Silero model source
+        run: ruby -Itest test/silero_model_source_pin_test.rb
