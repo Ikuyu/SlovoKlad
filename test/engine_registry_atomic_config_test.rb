@@ -39,6 +39,19 @@ class EngineRegistryAtomicConfigTest < Minitest::Test
     end
   end
 
+  def test_rejects_configuration_file_larger_than_limit
+    with_engine_root do |directory|
+      path = File.join(directory, '.slovoklad-engine.yml')
+      File.write(path, 'x' * (Tts::EngineRegistry::MAX_CONFIGURATION_FILE_SIZE + 1))
+
+      error = assert_raises(RuntimeError) do
+        Tts::EngineRegistry.configuration('silero')
+      end
+
+      assert_includes error.message, 'maximum supported size of 1 MiB'
+    end
+  end
+
   def test_saved_configuration_is_private_on_posix
     skip 'POSIX permissions are not available on Windows' if Gem.win_platform?
 
