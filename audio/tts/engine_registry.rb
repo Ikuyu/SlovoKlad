@@ -31,6 +31,7 @@ module Tts
         languages: 'American/British English, Japanese, Chinese, Spanish, French, Hindi, Italian, Portuguese'
       )
     ].freeze
+
     module_function
 
     def data_root(platform: RUBY_PLATFORM, windows: Gem.win_platform?, env: ENV, home: Dir.home)
