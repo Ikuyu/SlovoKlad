@@ -19,6 +19,7 @@ import torch
 
 MODEL_ID = "v5_6_ru"
 SAMPLE_RATE = 24000
+MODEL_REPO = "snakers4/silero-models:e382298387332f2bf461fe6eadfde99104611b0c"
 
 
 def main():
@@ -30,7 +31,7 @@ def main():
 
     torch.set_num_threads(4)
     model, _ = torch.hub.load(
-        repo_or_dir="snakers4/silero-models",
+        repo_or_dir=MODEL_REPO,
         model="silero_tts",
         language="ru",
         speaker=MODEL_ID,
