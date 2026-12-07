@@ -6,7 +6,7 @@ require 'shellwords'
 
 module Tts
   class PiperInstaller
-    PACKAGE_NAME = 'piper-tts>=1.9.0,<2'
+    PACKAGE_NAME = 'piper-tts==1.9.0'
     DEFAULT_VOICE_BY_LANGUAGE = {
       'en_US' => 'en_US-lessac-medium',
       'ru_RU' => 'ru_RU-irina-medium'
