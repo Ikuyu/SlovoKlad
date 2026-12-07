@@ -1,6 +1,7 @@
 # require 'yaml' # already required in app.rb
 require 'yaml'
 require 'fileutils'
+require 'tempfile'
 require 'rbconfig'
 
 module AppConfig
@@ -217,7 +218,31 @@ class Settings
       custom_theme_path: @custom_theme_path
     }
 
-    File.write(AppConfig::CONFIG_FILE, YAML.dump(data))
+    config_path = AppConfig::CONFIG_FILE
+    config_dir = File.dirname(config_path)
+    yaml_data = YAML.dump(data)
+
+    # Write beside the destination so the final rename stays on the same
+    # filesystem. A private tempfile prevents partial writes and exposure
+    # of settings while they are being serialized.
+    Tempfile.create([".#{File.basename(config_path)}-", '.tmp'], config_dir) do |temp_file|
+      temp_file.chmod(0o600)
+      temp_file.write(yaml_data)
+      temp_file.flush
+      temp_file.fsync
+      temp_file.close
+
+      File.rename(temp_file.path, config_path)
+    end
+
+    # Best-effort directory sync makes the rename durable on platforms that
+    # support opening and syncing directories.
+    begin
+      File.open(config_dir, File::RDONLY) { |directory| directory.fsync }
+    rescue SystemCallError, IOError, NotImplementedError
+      # Directory fsync is not available on every supported platform.
+    end
+
     true
   rescue StandardError
     @corrupt_on_load = true
