@@ -37,8 +37,10 @@ class PopupView
       return ["\u2066#{visual_text}\u2069"]
     end
 
-    colon_position = row.rindex(':')
-    indent = colon_position ? colon_position + 2 : 0
+    # A colon is not a reliable continuation point for generic popup text.
+    # Long prefixes (for example, file paths and error labels) can leave no
+    # room for the wrapped text and inflate the popup to terminal height.
+    indent = 0
 
     result = []
     remaining_clusters = clusters
