@@ -253,7 +253,7 @@ class RatatuiRubyApp
       else
         error.message.to_s.lines.first.to_s.strip
           .gsub(filename.to_s, display_filename)
-          .sub(/\\A#{Regexp.escape(display_filename)}:?\\s*/i, '')
+          .then { |message| message.start_with?(display_filename) ? message.delete_prefix(display_filename).sub(/\A:?\s*/i, '') : message }
       end
     display_error = 'Unknown file error' if display_error.empty?
     warning = "Could not load library \"#{display_filename}\": #{display_error}.\n\nThe original file was left unchanged."
