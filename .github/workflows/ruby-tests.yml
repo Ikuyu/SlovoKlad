@@ -35,6 +35,16 @@ jobs:
           ruby -c app.rb
           ruby -c build.rb
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check Python TTS worker syntax and protocol tests
+        run: |
+          python -m py_compile audio/tts_worker_protocol.py audio/piper_tts_worker.py audio/kokoro_tts_worker.py audio/silero_tts_worker.py
+          python -m unittest discover -s test -p 'test_tts_worker_protocol.py'
+
       - name: Check CLI and persistence syntax
         run: |
           ruby -c config/cli_handler.rb
