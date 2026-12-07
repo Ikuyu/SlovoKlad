@@ -681,6 +681,9 @@ module PopupInputHandler
       elsif popup && popup[:restore_focus]
         @active_focus = popup[:restore_focus]
         @last_focus = @active_focus
+      elsif popup && popup[:restore_focus]
+        @active_focus = popup[:restore_focus]
+        @last_focus = @active_focus
       elsif is_menu_popup
         @active_focus = :menu
         @last_focus = @menu_origin_focus || :tree
@@ -734,10 +737,8 @@ module PopupInputHandler
     case key_str
 
     when 'enter', "\r", "\n"
-      # Generic info popups restore the panel that was active when they opened.
-      restore_focus = @popup.active_popup[:restore_focus]
-      @active_focus = restore_focus || @last_focus
-      @last_focus = @active_focus
+      # Algemene fallback voor Enter op Info/Confirm popupss
+      @active_focus = @last_focus
       @popup.submit if @popup.respond_to?(:submit)
       return true
     end
