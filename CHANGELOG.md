@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.11.1
+
+- **Library safety:** Validate library data before replacing the active library and preserve the original file if saving fails.
+- **Recovery feedback:** Report library loading failures and prevent ordinary saves from overwriting an unreadable source file.
+- **Cross-platform saving:** Close flushed temporary files before atomic replacement for Windows compatibility.
+- **Text-to-speech:** Allow persistent speech workers to carry their configured voice without requiring a separate `--speech-voice` option.
+- **Testing:** Add persistence tests for replacement, failure cleanup, temporary-file placement, and Unicode/space-containing paths; run syntax checks and persistence tests on Windows, macOS, and Linux.
+
 ## v0.10.13
 
 - **Speech synthesis:** Add support for persistent external speech workers, allowing neural TTS engines such as Silero to load once and stay ready between cards.
