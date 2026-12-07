@@ -767,7 +767,9 @@ class PopupView
     if alignment == :center
       visual_rows = visual_rows.map do |visual_row|
         row = visual_row[:text].to_s
-        visible_row = row.gsub(/[\u2066\u2069\u200E\u200F]/, '')
+        visible_row = row.gsub(/[\u2066\u2069\u200E\u200F]/, '').rstrip
+        # wrap_popup_row pads wrapped fragments to the available width;
+        # exclude that filler when calculating the true visual text width.
         row_width = Unicode::DisplayWidth.of(visible_row)
         left_padding = [(text_area.width - row_width) / 2, 0].max
         visual_row.merge(text: (' ' * left_padding) + row)
