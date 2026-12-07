@@ -69,7 +69,6 @@ class RatatuiRubyApp
     initialize_application_state
     initialize_initial_selection
     initialize_history
-    show_library_load_warning
   end
 
   def initialize_runtime_objects
@@ -160,11 +159,7 @@ class RatatuiRubyApp
   end
 
   def initialize_corrupt_settings_warning(settings_loaded)
-    @corrupt_settings_warning_pending = !settings_loaded && AppConfig.settings.corrupt_on_load
-  end
-
-  def show_corrupt_settings_warning
-    return unless @corrupt_settings_warning_pending
+    return unless !settings_loaded && AppConfig.settings.instance_variable_get(:@corrupt_on_load)
 
     current_lang = AppConfig::SETTINGS[:language]
     @popup.show(
@@ -172,10 +167,6 @@ class RatatuiRubyApp
       message: "#{AppTranslations::TRANSLATIONS[current_lang][:alert_config_err_msg]}.",
       type: :info
     )
-    # The popup input handler uses this marker to restore focus on Escape
-    # and on mouse-close; without it, :info popups are treated as menu overlays.
-    @popup.active_popup[:restore_focus] = :tree
-    @corrupt_settings_warning_pending = false
   end
 
   def initialize_terminal_theme
@@ -219,8 +210,7 @@ class RatatuiRubyApp
 
   def load_library
     # Retrieve the last-opened workspace directly from persistent settings.
-    configured_last_file = AppConfig.settings.last_opened_filename
-    last_file = configured_last_file
+    last_file = AppConfig.settings.last_opened_filename
 
     if last_file.nil? || last_file.to_s.strip.empty?
       fallback_name = defined?(@app_name) && @app_name ? "#{@app_name.to_s.downcase}.json" : "#{@app_name}.json"
@@ -234,51 +224,10 @@ class RatatuiRubyApp
     # This is the same logic that works inside the app.
     # =========================================================================
     db = Library.new
-    if File.exist?(last_file)
-      open_result = db.open(last_file)
-      @library_load_error = { filename: last_file, error: open_result } if open_result.is_a?(StandardError)
-    elsif configured_last_file && !configured_last_file.to_s.strip.empty?
-      @library_load_error = {
-        filename: last_file,
-        error: Errno::ENOENT.new("Library file not found: #{last_file}")
-      }
-    end
+    db.open(last_file) if File.exist?(last_file)
     db
-  rescue StandardError => e
-    @library_load_error = { filename: last_file, error: e }
+  rescue StandardError
     Library.new
-  end
-
-  def show_library_load_warning
-    return unless @library_load_error
-
-    filename = @library_load_error[:filename]
-    error = @library_load_error[:error]
-    display_filename = File.basename(filename.to_s)
-    display_error = error.is_a?(Errno::ENOENT) ? 'File not found' : 'File could not be read'
-    warning = "Library not loaded: #{display_filename}.\n#{display_error}.\nOriginal file unchanged."
-
-    if @popup&.active?
-      # Keep the startup recovery notice compact when settings and the library
-      # both fail; the detailed exception is available in the log/terminal.
-      popup_data = @popup.active_popup
-      popup_data[:message] = "Settings could not be loaded.\n\n#{warning}"
-      popup_data[:alignment] = :center
-      popup_data[:startup_recovery_alert] = true
-      popup_data[:restore_focus] = @active_focus unless @active_focus == :popup
-      popup_data.delete(:settings_lines)
-      popup_data[:max_width] = 32
-    else
-      @popup.show(
-        title: ' Alert ',
-        message: warning,
-        type: :info,
-        alignment: :center
-      )
-      @popup.active_popup[:startup_recovery_alert] = true
-      @popup.active_popup[:restore_focus] = @active_focus unless @active_focus == :popup
-      @popup.active_popup[:max_width] = 32
-    end
   end
 
   def initialize_empty_library
@@ -293,10 +242,6 @@ class RatatuiRubyApp
     new_src.decks << new_deck
     new_sub.sources << new_src
     @library.subjects << new_sub
-
-    # Keep this safe default when the configured workspace failed to load;
-    # do not silently replace it with a different file.
-    return if @library_load_error
 
     # 3. THE RECONSTRUCTION LOCK:
     # Try to open the file defensively. If opening fails or leaves the subjects array
@@ -709,10 +654,6 @@ class RatatuiRubyApp
 
   def run_event_loop(tui)
     loop do
-      if @corrupt_settings_warning_pending && @active_focus != :startup_screen && !@popup.active?
-        show_corrupt_settings_warning
-      end
-
       refresh_native_mouse_pointer
       handle_test_start_transition
       handle_rotation_indicator_tick

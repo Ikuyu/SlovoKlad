@@ -1479,7 +1479,7 @@ module StatusbarInputHandler
     end
 
     # 1. Store the old filename in case saving fails or is cancelled.
-    old_filename = settings.last_opened_filename
+    old_filename = @library.respond_to?(:last_opened_filename) ? settings.last_opened_filename : nil
 
     # 2. Point the library to the new name first so the entire
     # save pipeline (including extension handling and the 'y' branch) uses it.
@@ -1491,22 +1491,18 @@ module StatusbarInputHandler
     begin
       save_success = @library.save(argument_file)
 
-      if save_success == false || save_success.is_a?(StandardError)
-        if save_success.is_a?(StandardError)
-          trigger_statusbar_message("#{settings.language_string(:statusbar_save_error)}: #{save_success.message}!",
-                                    type: :error, beep: settings.sounds) if respond_to?(:trigger_statusbar_message, true)
-        end
+      if save_success == false
         # The library rejected the save internally (e.g. during validation).
-        settings.last_opened_filename = old_filename
-        settings.save
+        if defined?(@last_warned_file) && @last_warned_file.nil? && settings.respond_to?(:last_opened_filename=)
+          settings.last_opened_filename = old_filename
+        end
         @save_operation_mode = nil
         return false
       end
     rescue StandardError => e
       # AN I/O, PERMISSION, OR CRASH ERROR OCCURRED WHILE WRITING.
       # Restore the library pointer to the original file immediately.
-      settings.last_opened_filename = old_filename
-      settings.save
+      settings.last_opened_filename = old_filename if @library.respond_to?(:last_opened_filename=)
 
       # Show the exact error in the status bar with an audible beep.
       if respond_to?(:trigger_statusbar_message, true)

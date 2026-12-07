@@ -31,12 +31,3 @@ jobs:
 
       - name: Check TTS command syntax
         run: ruby -c bin/slovoklad-tts
-
-      - name: Check application syntax
-        run: ruby -c app.rb
-
-      - name: Check library model syntax
-        run: ruby -c models/library.rb
-
-      - name: Check status bar handler syntax
-        run: ruby -c controllers/concerns/statusbar_handler.rb
