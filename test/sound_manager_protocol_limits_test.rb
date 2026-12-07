@@ -36,4 +36,15 @@ class SoundManagerProtocolLimitsTest < Minitest::Test
 
     assert_equal "{\"ok\":true}\n", SoundManager.send(:read_persistent_worker_line, io, 20)
   end
+
+  def test_total_worker_output_is_bounded_across_multiple_lines
+    io = StringIO.new("not json\\nnot json\\n")
+    log = StringIO.new
+
+    SoundManager.stub(:persistent_worker_log, log) do
+      assert_raises(IOError) do
+        SoundManager.send(:read_persistent_response, io, "not json\\n", 16)
+      end
+    end
+  end
 end
