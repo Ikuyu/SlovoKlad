@@ -898,6 +898,11 @@ def expire_status_message
 
   @status_message = nil
   @status_message_expires_at = nil
+
+  if @restore_command_mode_focus_after_status_message
+    @restore_command_mode_focus_after_status_message = false
+    restore_command_mode_focus
+  end
 end
 
 def build_bottom_block(tui, frame, region)
