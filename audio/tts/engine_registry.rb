@@ -2,33 +2,16 @@
 
 require 'yaml'
 require 'fileutils'
+require 'tempfile'
 
 module Tts
   module EngineRegistry
     Engine = Struct.new(:id, :name, :description, :runtime, :languages, keyword_init: true)
 
     ENGINES = [
-      Engine.new(
-        id: 'piper',
-        name: 'Piper',
-        description: 'Lightweight local neural text-to-speech.',
-        runtime: 'Python (piper-tts)',
-        languages: 'Depends on the selected voice model'
-      ),
-      Engine.new(
-        id: 'silero',
-        name: 'Silero',
-        description: 'Local neural speech synthesis; Russian is a primary use case.',
-        runtime: 'Python and PyTorch',
-        languages: 'Russian (v5_6_ru integration)'
-      ),
-      Engine.new(
-        id: 'kokoro',
-        name: 'Kokoro',
-        description: 'Compact multilingual neural text-to-speech with language-specific voices.',
-        runtime: 'Python',
-        languages: 'American/British English, Japanese, Chinese, Spanish, French, Hindi, Italian, Portuguese'
-      )
+      Engine.new(id: 'piper', name: 'Piper', description: 'Lightweight local neural text-to-speech.', runtime: 'Python (piper-tts)', languages: 'Depends on the selected voice model'),
+      Engine.new(id: 'silero', name: 'Silero', description: 'Local neural speech synthesis; Russian is a primary use case.', runtime: 'Python and PyTorch', languages: 'Russian (v5_6_ru integration)'),
+      Engine.new(id: 'kokoro', name: 'Kokoro', description: 'Compact multilingual neural text-to-speech with language-specific voices.', runtime: 'Python', languages: 'American/British English, Japanese, Chinese, Spanish, French, Hindi, Italian, Portuguese')
     ].freeze
 
     module_function
@@ -70,8 +53,26 @@ module Tts
     def update_configuration(id, values)
       path = File.join(engine_root(id), '.slovoklad-engine.yml')
       current = configuration(id)
-      FileUtils.mkdir_p(File.dirname(path))
-      File.write(path, YAML.dump(current.merge(values.transform_keys(&:to_s))))
+      serialized = YAML.dump(current.merge(values.transform_keys(&:to_s)))
+      directory = File.dirname(path)
+
+      FileUtils.mkdir_p(directory)
+      Tempfile.create(['.slovoklad-engine-', '.tmp'], directory) do |temp_file|
+        temp_file.chmod(0o600)
+        temp_file.write(serialized)
+        temp_file.flush
+        temp_file.fsync
+        temp_file.close
+        File.rename(temp_file.path, path)
+      end
+
+      begin
+        File.open(directory) { |dir| dir.fsync }
+      rescue SystemCallError, IOError, NotImplementedError
+        nil
+      end
+
+      true
     end
   end
 end
