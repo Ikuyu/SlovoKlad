@@ -298,10 +298,10 @@ class Library
   # Stream the selected collection database to disk while enforcing a hard
   # limit on its uncompressed size. ZIP metadata is checked first, but the
   # running byte count is authoritative in case the metadata is misleading.
-  def extract_apkg_database(entry, destination_path)
+  def extract_apkg_database(entry, destination_path, max_size = MAX_APKG_DATABASE_SIZE)
     declared_size = entry.size.to_i
-    if declared_size.negative? || declared_size > MAX_APKG_DATABASE_SIZE
-      raise "Anki collection database exceeds the #{MAX_APKG_DATABASE_SIZE / (1024 * 1024)} MB import limit."
+    if declared_size.negative? || declared_size > max_size
+      raise "Anki collection database exceeds the #{max_size / (1024 * 1024)} MB import limit."
     end
 
     bytes_written = 0
@@ -311,8 +311,8 @@ class Library
       File.open(destination_path, 'wb') do |output|
         while (chunk = input.read(APKG_COPY_CHUNK_SIZE))
           bytes_written += chunk.bytesize
-          if bytes_written > MAX_APKG_DATABASE_SIZE
-            raise "Anki collection database exceeds the #{MAX_APKG_DATABASE_SIZE / (1024 * 1024)} MB import limit."
+          if bytes_written > max_size
+            raise "Anki collection database exceeds the #{max_size / (1024 * 1024)} MB import limit."
           end
 
           output.write(chunk)
