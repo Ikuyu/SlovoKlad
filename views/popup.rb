@@ -871,7 +871,7 @@ class PopupView
 
       paragraph = RatatuiRuby::Widgets::Paragraph.new(
         text: lines,
-        alignment: settings_lines ? :left : alignment,
+        alignment: :left,
         wrap: false,
         scroll: [scroll_y.to_i, 0]
       )
