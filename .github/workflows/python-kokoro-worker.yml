@@ -36,3 +36,11 @@ jobs:
       - name: Run pinned artifact tests
         working-directory: audio
         run: python -m unittest test_kokoro_model_source.py
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Check installer syntax
+        run: ruby -c audio/tts/kokoro_installer.rb
