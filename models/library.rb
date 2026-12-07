@@ -25,6 +25,10 @@ module Mode
 end
 
 class Library
+  # Maximum uncompressed Anki collection database accepted during APKG import.
+  MAX_APKG_DATABASE_SIZE = 512 * 1024 * 1024
+  APKG_COPY_CHUNK_SIZE = 64 * 1024
+
   attr_accessor :subjects
 
   def initialize(subjects = [])
@@ -291,6 +295,41 @@ class Library
     e
   end
 
+  # Stream the selected collection database to disk while enforcing a hard
+  # limit on its uncompressed size. ZIP metadata is checked first, but the
+  # running byte count is authoritative in case the metadata is misleading.
+  def extract_apkg_database(entry, destination_path)
+    declared_size = entry.size.to_i
+    if declared_size.negative? || declared_size > MAX_APKG_DATABASE_SIZE
+      raise "Anki collection database exceeds the #{MAX_APKG_DATABASE_SIZE / (1024 * 1024)} MB import limit."
+    end
+
+    bytes_written = 0
+    input = entry.get_input_stream
+
+    begin
+      File.open(destination_path, 'wb') do |output|
+        while (chunk = input.read(APKG_COPY_CHUNK_SIZE))
+          bytes_written += chunk.bytesize
+          if bytes_written > MAX_APKG_DATABASE_SIZE
+            raise "Anki collection database exceeds the #{MAX_APKG_DATABASE_SIZE / (1024 * 1024)} MB import limit."
+          end
+
+          output.write(chunk)
+        end
+      end
+    ensure
+      input.close if input.respond_to?(:close)
+    end
+
+    raise 'Extracted Anki collection database is empty.' if bytes_written.zero?
+
+    bytes_written
+  rescue StandardError
+    File.delete(destination_path) if File.file?(destination_path)
+    raise
+  end
+
   def import_apkg(apkg_path)
     return ArgumentError.new('APKG file path is required.') if
       apkg_path.nil? || apkg_path.to_s.strip.empty?
@@ -329,7 +368,7 @@ class Library
             raise 'No collection.anki2 or collection.anki21 found in the APKG file.' unless entry
 
             db_path = File.join(temp_dir, File.basename(entry.name))
-            File.binwrite(db_path, entry.get_input_stream.read)
+            extract_apkg_database(entry, db_path)
           end
 
           unless db_path && File.file?(db_path) && File.size?(db_path)
