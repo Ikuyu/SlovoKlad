@@ -1,0 +1,38 @@
+name: Kokoro worker checks
+
+on:
+  push:
+    branches:
+      - security/pin-kokoro-model-artifacts
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python:
+    name: Python Kokoro checks (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+          - windows-latest
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check Python syntax
+        run: |
+          python -m py_compile audio/kokoro_model_source.py
+          python -m py_compile audio/kokoro_tts_worker.py
+
+      - name: Run pinned artifact tests
+        working-directory: audio
+        run: python -m unittest test_kokoro_model_source.py
