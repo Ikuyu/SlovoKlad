@@ -254,12 +254,13 @@ class RatatuiRubyApp
     filename = @library_load_error[:filename]
     error = @library_load_error[:error]
     display_filename = File.basename(filename.to_s)
-    display_error = error.is_a?(Errno::ENOENT) ? 'File not found' : 'File could not be read'
-    warning = "Library not loaded: #{display_filename}.\n#{display_error}.\nOriginal file unchanged."
-
     current_lang = AppConfig::SETTINGS[:language]
+    translations = AppTranslations::TRANSLATIONS[current_lang]
+    display_error = error.is_a?(Errno::ENOENT) ? translations[:alert_library_file_not_found] : translations[:alert_library_file_unreadable]
+    warning = "#{translations[:alert_library_not_loaded]}: #{display_filename}.\n#{display_error}."
+
     @popup.show(
-      title: " #{AppTranslations::TRANSLATIONS[current_lang][:alert_title]} ",
+      title: " #{translations[:alert_title]} ",
       message: warning,
       type: :info
     )
