@@ -24,6 +24,8 @@ module Tts
 
       source_worker = File.expand_path('../piper_tts_worker.py', __dir__)
       raise "Piper worker not found: #{source_worker}" unless File.file?(source_worker)
+      source_protocol = File.expand_path('../tts_worker_protocol.py', __dir__)
+      raise "TTS worker protocol not found: #{source_protocol}" unless File.file?(source_protocol)
 
       python_command = find_python
       FileUtils.mkdir_p(root)
@@ -38,6 +40,7 @@ module Tts
       selected_voice = choose_voice(python)
       download_voice!(python, voices_dir, selected_voice)
       FileUtils.cp(source_worker, File.join(root, 'piper_tts_worker.py'))
+      FileUtils.cp(source_protocol, File.join(root, 'tts_worker_protocol.py'))
 
       EngineRegistry.update_configuration('piper',
         'engine' => 'piper',
