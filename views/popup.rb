@@ -761,24 +761,30 @@ class PopupView
   )
     settings_lines = popup_data && popup_data[:settings_lines]
 
-    lines = visual_rows.map do |visual_row|
-      # FIX: Niet meer opnieuw door visual_text halen, dat is al gebeurd in wrap_popup_row!
-      row = visual_row[:text]
+    center_content = alignment == :center && !settings_lines
 
-      if row.empty?
+    lines = visual_rows.map do |visual_row|
+      # Rows are already wrapped and visually ordered. Pad them explicitly so
+      # terminal bidi controls cannot interfere with paragraph centering.
+      row = visual_row[:text].to_s
+      visible_width = Unicode::DisplayWidth.of(
+        row.gsub(/[\\u200E\\u200F\\u2066-\\u2069]/, '')
+      )
+      left_padding = center_content ? [(text_area.width - visible_width) / 2, 0].max : 0
+      rendered_row = (' ' * left_padding) + row
+
+      if rendered_row.empty?
         RatatuiRuby::Text::Line.new(spans: [])
       else
         span = RatatuiRuby::Text::Span.new(
-          content: row,
+          content: rendered_row,
           style: {
             fg: AppConfig.settings.theme_item(:foreground),
             bg: AppConfig.settings.theme_item(:background)
           }
         )
 
-        RatatuiRuby::Text::Line.new(
-          spans: [span]
-        )
+        RatatuiRuby::Text::Line.new(spans: [span])
       end
     end
 
@@ -918,7 +924,7 @@ class PopupView
     # ============================================================
     paragraph = RatatuiRuby::Widgets::Paragraph.new(
       text: lines,
-      alignment: settings_lines ? :left : alignment,
+      alignment: :left,
       wrap: false,
       scroll: [0, 0]
     )
