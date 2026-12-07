@@ -69,7 +69,7 @@ class RatatuiRubyApp
     initialize_application_state
     initialize_initial_selection
     initialize_history
-    show_library_load_warning
+    @library_load_warning_pending = !@library_load_error.nil?
   end
 
   def initialize_runtime_objects
@@ -249,7 +249,7 @@ class RatatuiRubyApp
   end
 
   def show_library_load_warning
-    return unless @library_load_error
+    return unless @library_load_warning_pending && @library_load_error
 
     filename = @library_load_error[:filename]
     error = @library_load_error[:error]
@@ -257,27 +257,15 @@ class RatatuiRubyApp
     display_error = error.is_a?(Errno::ENOENT) ? 'File not found' : 'File could not be read'
     warning = "Library not loaded: #{display_filename}.\n#{display_error}.\nOriginal file unchanged."
 
-    if @popup&.active?
-      # Keep the startup recovery notice compact when settings and the library
-      # both fail; the detailed exception is available in the log/terminal.
-      popup_data = @popup.active_popup
-      popup_data[:message] = "Settings could not be loaded.\n\n#{warning}"
-      popup_data[:alignment] = :center
-      popup_data[:startup_recovery_alert] = true
-      popup_data[:restore_focus] = @active_focus unless @active_focus == :popup
-      popup_data.delete(:settings_lines)
-      popup_data[:max_width] = 32
-    else
-      @popup.show(
-        title: ' Alert ',
-        message: warning,
-        type: :info,
-        alignment: :center
-      )
-      @popup.active_popup[:startup_recovery_alert] = true
-      @popup.active_popup[:restore_focus] = @active_focus unless @active_focus == :popup
-      @popup.active_popup[:max_width] = 32
-    end
+    current_lang = AppConfig::SETTINGS[:language]
+    @popup.show(
+      title: " #{AppTranslations::TRANSLATIONS[current_lang][:alert_title]} ",
+      message: warning,
+      type: :info
+    )
+    # Use the same standard alert popup and focus restoration as the settings warning.
+    @popup.active_popup[:restore_focus] = :tree
+    @library_load_warning_pending = false
   end
 
   def initialize_empty_library
@@ -708,8 +696,12 @@ class RatatuiRubyApp
 
   def run_event_loop(tui)
     loop do
-      if @corrupt_settings_warning_pending && @active_focus != :startup_screen && !@popup.active?
-        show_corrupt_settings_warning
+      if @active_focus != :startup_screen && !@popup.active?
+        if @corrupt_settings_warning_pending
+          show_corrupt_settings_warning
+        elsif @library_load_warning_pending
+          show_library_load_warning
+        end
       end
 
       refresh_native_mouse_pointer
