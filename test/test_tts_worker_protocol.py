@@ -1,6 +1,7 @@
 import io
 import json
 import unittest
+from pathlib import Path
 
 from audio.tts_worker_protocol import (
     MAX_REQUEST_LINE_BYTES,
@@ -21,6 +22,22 @@ class BoundedReadStream:
 
 
 class TTSWorkerProtocolTest(unittest.TestCase):
+    def test_installers_copy_the_shared_protocol_beside_each_worker(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        installer_paths = (
+            "audio/tts/piper_installer.rb",
+            "audio/tts/kokoro_installer.rb",
+            "audio/tts/silero_installer.rb",
+        )
+        for relative_path in installer_paths:
+            with self.subTest(installer=relative_path):
+                source = (repository_root / relative_path).read_text(encoding="utf-8")
+                self.assertIn("source_protocol = File.expand_path('../tts_worker_protocol.py', __dir__)", source)
+                self.assertIn(
+                    "FileUtils.cp(source_protocol, File.join(root, 'tts_worker_protocol.py'))",
+                    source,
+                )
+
     def test_reads_multiple_bounded_request_lines(self):
         stream = io.BytesIO(b'{"text":"hello"}\n{"text":"world"}\n')
         self.assertEqual(list(read_request_lines(stream)), [
