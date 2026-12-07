@@ -930,13 +930,14 @@ class PopupView
     # ============================================================
     # NIET-HELP POPUPS
     # ============================================================
+    # Only the recovery alert uses explicit left padding; preserve normal
+    # paragraph alignment for About and all other centered popups.
+    alert_rows_centered = alignment == :center &&
+                          popup_data&.dig(:type) == :info &&
+                          popup_data[:title].to_s.strip == 'Alert'
+
     paragraph = RatatuiRuby::Widgets::Paragraph.new(
       text: lines,
-      # Only the recovery alert uses explicit left padding; preserve normal
-      # paragraph alignment for About and all other centered popups.
-      alert_rows_centered = alignment == :center &&
-                            popup_data&.dig(:type) == :info &&
-                            popup_data[:title].to_s.strip == 'Alert'
       alignment: (settings_lines || alert_rows_centered) ? :left : alignment,
       wrap: false,
       scroll: [0, 0]
