@@ -7,7 +7,7 @@ require 'shellwords'
 
 module Tts
   class KokoroInstaller
-    PACKAGE_NAMES = ['kokoro>=0.9.2,<1', 'soundfile', 'misaki[ja]', 'misaki[zh]'].freeze
+    PACKAGE_NAMES = ['kokoro==0.9.4', 'soundfile==0.14.0', 'misaki[ja]==0.9.4', 'misaki[zh]==0.9.4'].freeze
     LANGUAGES = {
       'a' => 'American English',
       'b' => 'British English',
