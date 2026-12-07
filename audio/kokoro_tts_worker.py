@@ -7,6 +7,8 @@ import json
 import os
 import sys
 
+from tts_worker_protocol import parse_text_request, read_request_lines
+
 if len(sys.argv) != 4:
     raise ValueError("Usage: kokoro_tts_worker.py LANGUAGE_CODE VOICE HF_CACHE")
 
@@ -27,10 +29,9 @@ def main():
     pipeline.load_voice(VOICE)
     print(json.dumps({"ready": True}), flush=True)
 
-    for line in sys.stdin:
+    for line in read_request_lines(sys.stdin.buffer):
         try:
-            request = json.loads(line)
-            text = str(request["text"])
+            text = parse_text_request(line)
             chunks = [
                 result.audio.detach().cpu().numpy()
                 if hasattr(result.audio, "detach")
