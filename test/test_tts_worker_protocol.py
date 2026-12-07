@@ -12,14 +12,14 @@ from audio.tts_worker_protocol import (
 
 class TTSWorkerProtocolTest(unittest.TestCase):
     def test_reads_multiple_bounded_request_lines(self):
-        stream = io.BytesIO(b'{"text":"hello"}\\n{"text":"world"}\\n')
+        stream = io.BytesIO(b'{"text":"hello"}\n{"text":"world"}\n')
         self.assertEqual(list(read_request_lines(stream)), [
-            b'{"text":"hello"}\\n',
-            b'{"text":"world"}\\n',
+            b'{"text":"hello"}\n',
+            b'{"text":"world"}\n',
         ])
 
     def test_rejects_oversized_request_line_before_reading_it_all(self):
-        stream = io.BytesIO(b"x" * (MAX_REQUEST_LINE_BYTES + 10) + b"\\n")
+        stream = io.BytesIO(b"x" * (MAX_REQUEST_LINE_BYTES + 10) + b"\n")
         with self.assertRaisesRegex(ValueError, "maximum line size"):
             list(read_request_lines(stream))
 
