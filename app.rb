@@ -700,6 +700,13 @@ class RatatuiRubyApp
 
   def run_event_loop(tui)
     loop do
+      # A menu action can request quit without going through the key-event
+      # return path. Honour that request before rendering or polling again.
+      if quit_requested?
+        AppConfig.settings.save
+        break
+      end
+
       if @active_focus != :startup_screen && !@popup.active?
         if @corrupt_settings_warning_pending
           show_corrupt_settings_warning
