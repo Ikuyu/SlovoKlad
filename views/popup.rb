@@ -762,9 +762,10 @@ class PopupView
   )
     settings_lines = popup_data && popup_data[:settings_lines]
 
-    # Center message rows explicitly. Paragraph alignment alone is not reliable
-    # for rows containing bidirectional isolation marks.
-    if alignment == :center
+    # Center the startup recovery alert explicitly. Help popups have their
+    # own layout and indentation, which must remain untouched.
+    if alignment == :center && popup_data&.dig(:type) == :info &&
+       popup_data[:title].to_s.strip == 'Alert'
       visual_rows = visual_rows.map do |visual_row|
         row = visual_row[:text].to_s
         visible_row = row.gsub(/[\u2066\u2069\u200E\u200F]/, '').rstrip
