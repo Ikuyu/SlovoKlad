@@ -491,7 +491,8 @@ module PopupInputHandler
       return handle_form_popup_context_menu_keyboard
     end
 
-    is_menu_popup = %i[help info study_session_help].include?(popup_type)
+    is_menu_popup = %i[help study_session_help].include?(popup_type) ||
+                    (popup_type == :info && @popup.active_popup[:restore_focus].nil?)
     form_menu_overlay = @popup.active_popup[:form_context_menu]
     is_form_context_menu = !form_menu_overlay.nil?
     is_context_menu = popup_type == :context_menu || is_form_context_menu
