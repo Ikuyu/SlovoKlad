@@ -267,7 +267,7 @@ class RatatuiRubyApp
       popup_data[:max_width] = 36
     else
       @popup.show(
-        title: ' Library load error ',
+        title: ' Alert ',
         message: warning,
         type: :info,
         alignment: :center
