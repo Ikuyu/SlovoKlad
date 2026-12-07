@@ -52,6 +52,8 @@ module Tts
 
       source_worker = File.expand_path('../kokoro_tts_worker.py', __dir__)
       raise "Kokoro worker not found: #{source_worker}" unless File.file?(source_worker)
+      source_protocol = File.expand_path('../tts_worker_protocol.py', __dir__)
+      raise "TTS worker protocol not found: #{source_protocol}" unless File.file?(source_protocol)
 
       # Validate all user selections before creating an environment or downloading packages.
       language = choose_language
@@ -72,6 +74,7 @@ module Tts
       raise "Could not load Kokoro model and voice: #{[output, error].join("\n").strip}" unless status.success?
 
       FileUtils.cp(source_worker, File.join(root, 'kokoro_tts_worker.py'))
+      FileUtils.cp(source_protocol, File.join(root, 'tts_worker_protocol.py'))
       EngineRegistry.update_configuration('kokoro',
         'engine' => 'kokoro',
         'model' => 'hexgrad/Kokoro-82M',
