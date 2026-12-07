@@ -34,12 +34,16 @@ jobs:
         run: |
           ruby -c app.rb
           ruby -c build.rb
+          ruby -c config/terminal_theme_resolver.rb
 
       - name: Check CLI and persistence syntax
         run: |
           ruby -c config/cli_handler.rb
           ruby -c models/library.rb
           ruby -c controllers/concerns/statusbar_handler.rb
+
+      - name: Test bounded terminal color responses
+        run: ruby -Itest test/terminal_theme_resolver_safety_test.rb
 
       - name: Run cross-platform library persistence tests
         run: ruby -Itest test/library_atomic_save_test.rb
