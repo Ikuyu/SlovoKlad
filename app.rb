@@ -159,8 +159,9 @@ class RatatuiRubyApp
     sort_library_tree_layers!
   end
 
-  def initialize_corrupt_settings_warning(settings_loaded)
-    @corrupt_settings_warning_pending = !settings_loaded && AppConfig.settings.corrupt_on_load
+  def initialize_corrupt_settings_warning(_settings_loaded)
+    # TEMPORARY POPUP TEST: show the existing alert without corrupting settings.
+    @corrupt_settings_warning_pending = true
   end
 
   def show_corrupt_settings_warning
@@ -169,7 +170,7 @@ class RatatuiRubyApp
     current_lang = AppConfig::SETTINGS[:language]
     @popup.show(
       title: " #{AppTranslations::TRANSLATIONS[current_lang][:alert_title]} ",
-      message: "#{AppTranslations::TRANSLATIONS[current_lang][:alert_config_err_msg]}.",
+      message: "TEST: Dit is de popup-testboodschap.\n\nDruk op Enter of sluit de popup met de muis.",
       type: :info
     )
     # Mark this as a regular warning so closing it restores focus to the tree.
