@@ -232,6 +232,12 @@ class Settings
     raw_yaml = File.read(AppConfig::CONFIG_FILE)
     return false if raw_yaml.strip.empty? # Empty file
 
+    # Preserve the selected interface language when the rest of the YAML is corrupt.
+    if (language_match = raw_yaml.match(/^\s*language:\s*:?(en|nl)\s*(?:#.*)?$/))
+      recovered_language = language_match[1].to_sym
+      @language = recovered_language if AppConfig::LANGUAGES.key?(recovered_language)
+    end
+
     loaded_data = YAML.safe_load(
       raw_yaml,
       permitted_classes: [Symbol],
