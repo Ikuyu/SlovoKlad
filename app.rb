@@ -172,10 +172,9 @@ class RatatuiRubyApp
       message: "#{AppTranslations::TRANSLATIONS[current_lang][:alert_config_err_msg]}.",
       type: :info
     )
-    @popup.on_close_callback = lambda do
-      @active_focus = :tree
-      @last_focus = :tree
-    end
+    # The popup input handler uses this marker to restore focus on Escape
+    # and on mouse-close; without it, :info popups are treated as menu overlays.
+    @popup.active_popup[:restore_focus] = :tree
     @corrupt_settings_warning_pending = false
   end
 
