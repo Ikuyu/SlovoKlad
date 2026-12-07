@@ -372,9 +372,9 @@ module StatusbarInputHandler
     # =========================================================================
     launched = case os
                when /mswin|msys|mingw|cygwin|bccwin|wince|emc/
-                 # Windows 'start' is a cmd built-in; pass the path as a
-                 # separate argument so it is not interpolated into a shell string.
-                 system('cmd', '/c', 'start', '', file_path)
+                 # Explorer delegates the HTML file to its registered default
+                 # application without passing the path through cmd.exe.
+                 system('explorer.exe', file_path)
                when /darwin/
                  system('open', file_path)
                else
