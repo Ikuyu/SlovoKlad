@@ -6,6 +6,8 @@ require 'securerandom'
 require 'rexml/document'
 require 'fileutils'
 require 'tmpdir'
+require 'tempfile'
+require 'time'
 require 'cgi'
 require 'set'
 require 'shellwords' # Veiligheidsgrendel voor mappen met spaties op de Mac
@@ -69,7 +71,7 @@ class Library
   def save(filename = nil)
     target_file = filename || AppConfig.settings.last_opened_filename
 
-    return false if target_file.nil? || target_file.empty?
+    return false if target_file.nil? || target_file.to_s.empty?
 
     data = {
       subjects: @subjects.map do |sub|
@@ -103,90 +105,185 @@ class Library
       end
     }
 
-    File.write(
-      target_file,
-      JSON.pretty_generate(data),
-      encoding: 'utf-8'
-    )
+    serialized_data = JSON.pretty_generate(data)
+    expanded_target = File.expand_path(target_file.to_s)
+    target_directory = File.dirname(expanded_target)
+    temp_path = nil
+
+    # Write beside the destination so the final rename stays on the same
+    # filesystem and the previous file remains intact until the new file is ready.
+    Tempfile.create(['.slovoklad-', '.tmp'], target_directory) do |temp_file|
+      temp_path = temp_file.path
+      temp_file.write(serialized_data)
+      temp_file.flush
+      temp_file.fsync
+
+      if File.exist?(expanded_target)
+        existing_mode = File.stat(expanded_target).mode & 0o777
+        File.chmod(existing_mode, temp_path)
+      end
+
+      # Rename before leaving the Tempfile block: Tempfile.create unlinks
+      # the temporary path automatically when its block exits.
+      File.rename(temp_path, expanded_target)
+      temp_path = nil
+    end
+
+    # Best-effort directory sync; not supported on every platform/filesystem.
+    begin
+      File.open(target_directory) { |directory| directory.fsync }
+    rescue StandardError
+      nil
+    end
 
     true
   rescue StandardError => e
     e
+  ensure
+    File.delete(temp_path) if temp_path && File.exist?(temp_path)
   end
 
   def open(filename)
-    settings = AppConfig.settings
     file_content = File.read(filename, encoding: 'utf-8')
     raw_data = JSON.parse(file_content)
 
+    unless raw_data.is_a?(Hash)
+      raise ArgumentError, 'Invalid library file: the root must be a JSON object.'
+    end
+
+    subjects_data = raw_data.fetch('subjects', [])
+    unless subjects_data.is_a?(Array)
+      raise ArgumentError, 'Invalid library file: "subjects" must be an array.'
+    end
+
+    new_subjects = subjects_data.each_with_index.map do |sub_hash, subject_index|
+      subject_path = "subjects[#{subject_index}]"
+      unless sub_hash.is_a?(Hash)
+        raise ArgumentError, "Invalid library file: #{subject_path} must be an object."
+      end
+
+      subject_name = sub_hash.fetch('name', '')
+      unless subject_name.nil? || subject_name.is_a?(String)
+        raise ArgumentError, "Invalid library file: #{subject_path}.name must be a string."
+      end
+
+      sources_data = sub_hash.fetch('sources', [])
+      unless sources_data.is_a?(Array)
+        raise ArgumentError, "Invalid library file: #{subject_path}.sources must be an array."
+      end
+
+      subject = Subject.new(subject_name || '')
+      subject.id = sub_hash['id'] || subject.id
+      subject.sources = sources_data.each_with_index.map do |source_hash, source_index|
+        source_path = "#{subject_path}.sources[#{source_index}]"
+        unless source_hash.is_a?(Hash)
+          raise ArgumentError, "Invalid library file: #{source_path} must be an object."
+        end
+
+        source_name = source_hash.fetch('name', '')
+        unless source_name.nil? || source_name.is_a?(String)
+          raise ArgumentError, "Invalid library file: #{source_path}.name must be a string."
+        end
+
+        decks_data = source_hash.fetch('decks', [])
+        unless decks_data.is_a?(Array)
+          raise ArgumentError, "Invalid library file: #{source_path}.decks must be an array."
+        end
+
+        source = Source.new(source_name || '')
+        source.id = source_hash['id'] || source.id
+        source.decks = decks_data.each_with_index.map do |deck_hash, deck_index|
+          deck_path = "#{source_path}.decks[#{deck_index}]"
+          unless deck_hash.is_a?(Hash)
+            raise ArgumentError, "Invalid library file: #{deck_path} must be an object."
+          end
+
+          deck_name = deck_hash.fetch('name', '')
+          unless deck_name.nil? || deck_name.is_a?(String)
+            raise ArgumentError, "Invalid library file: #{deck_path}.name must be a string."
+          end
+
+          cards_data = deck_hash.fetch('cards', [])
+          unless cards_data.is_a?(Array)
+            raise ArgumentError, "Invalid library file: #{deck_path}.cards must be an array."
+          end
+
+          deck = Deck.new(deck_name || '')
+          deck.id = deck_hash['id'] || deck.id
+          deck.cards = cards_data.each_with_index.map do |card_hash, card_index|
+            card_path = "#{deck_path}.cards[#{card_index}]"
+            unless card_hash.is_a?(Hash)
+              raise ArgumentError, "Invalid library file: #{card_path} must be an object."
+            end
+
+            term = card_hash['term'] || ''
+            context = card_hash['context']
+            meaning = card_hash['meaning'] || ''
+            unless term.is_a?(String) && (context.nil? || context.is_a?(String)) && meaning.is_a?(String)
+              raise ArgumentError, "Invalid library file: #{card_path} term, context and meaning must be strings (context may be null)."
+            end
+
+            study = card_hash.fetch('study', true)
+            study = true if study.nil?
+            unless study == true || study == false
+              raise ArgumentError, "Invalid library file: #{card_path}.study must be true or false."
+            end
+
+            interval_value = card_hash['interval']
+            interval = if interval_value.nil?
+                         1
+                       elsif interval_value.is_a?(Integer)
+                         interval_value
+                       elsif interval_value.is_a?(String) && interval_value.match?(/\A\d+\z/)
+                         interval_value.to_i
+                       else
+                         raise ArgumentError, "Invalid library file: #{card_path}.interval must be a positive integer."
+                       end
+            unless interval.positive?
+              raise ArgumentError, "Invalid library file: #{card_path}.interval must be a positive integer."
+            end
+
+            next_review_value = card_hash['next_review_at']
+            next_review_at = if next_review_value.nil? || next_review_value == ''
+                               Time.now
+                             elsif next_review_value.is_a?(String)
+                               begin
+                                 Time.parse(next_review_value)
+                               rescue ArgumentError
+                                 raise ArgumentError, "Invalid library file: #{card_path}.next_review_at is not a valid date/time."
+                               end
+                             else
+                               raise ArgumentError, "Invalid library file: #{card_path}.next_review_at must be a date/time string."
+                             end
+
+            card = Card.new(term, context, meaning)
+            card.id = card_hash['id'] || card.id
+            card.study = study
+            card.interval = interval
+            card.next_review_at = next_review_at
+            card
+          end
+          deck
+        end
+        source
+      end
+      subject
+    end
+
+    if new_subjects.empty?
+      default_deck = Deck.new('Deck', [])
+      default_source = Source.new('Source', [default_deck])
+      new_subjects = [Subject.new('Subject', [default_source])]
+    end
+
+    # Commit the newly built hierarchy only after every part of the file passed validation.
+    @subjects = new_subjects
+
+    settings = AppConfig.settings
     settings.last_opened_filename = filename
     settings.save
 
-    @subjects = [] # Clear library; clear the subjects instance variable
-
-    subjects_data = raw_data['subjects'] || []
-    subjects_data.each do |sub_hash|
-      subject = Subject.new(sub_hash['name'] || '')
-      subject.id = sub_hash['id'] || subject.id
-      subject.sources = []
-
-      (sub_hash['sources'] || []).each do |source_hash|
-        source = Source.new(source_hash['name'] || '')
-        source.id = source_hash['id'] || source.id
-        source.decks = []
-
-        (source_hash['decks'] || []).each do |deck_hash|
-          deck = Deck.new(deck_hash['name'] || '')
-          deck.id = deck_hash['id'] || deck.id
-          deck.cards = []
-
-          (deck_hash['cards'] || []).each do |card_hash|
-            card = Card.new(
-              card_hash['term'] || '',
-              card_hash['context'] || '',
-              card_hash['meaning'] || ''
-            )
-            card.id = card_hash['id'] || card.id
-            # Zorg dat nil resulteert in true (default)
-            card.study = card_hash.key?('study') ? card_hash['study'] : true
-
-            # =========================================================================
-            # SPACED REPETITION TYPE-BRANDMUUR (NIEUW):
-            # 👉 Eis 1: Zet de interval-fallback standaard netjes op 1 (Integer) in plaats van true!
-            # 👉 Eis 2: Vertaal de platte JSON-string van next_review_at terug naar een echt Ruby Time-object!
-            # =========================================================================
-            card.interval = card_hash.key?('interval') ? card_hash['interval'].to_i : 1
-
-            card.next_review_at = if card_hash.key?('next_review_at')
-                                    begin
-                                      Time.parse(card_hash['next_review_at'])
-                                    rescue StandardError
-                                      Time.now
-                                    end
-                                  else
-                                    Time.now
-                                  end
-
-            deck.cards << card
-          end
-          source.decks << deck
-        end
-        subject.sources << source
-      end
-      @subjects << subject
-    end
-
-    if @subjects.nil? || @subjects.empty?
-      @subjects = []
-
-      default_deck   = Deck.new('Deck', [])
-      default_source = Source.new('Source', [default_deck])
-      default_sub    = Subject.new('Subject', [default_source])
-
-      @subjects << default_sub
-    end
-
-    nil # return nil at succes as with Python
+    nil
   rescue StandardError => e
     e
   end

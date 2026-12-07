@@ -275,7 +275,8 @@ class PopupView
     # NIET-HELP POPUPS
     # ============================================================
     message_rows = cleaned_message.split("\n", -1)
-    rows = message_rows + [footer]
+    # Keep a visible blank line between the warning text and the Enter hint.
+    rows = message_rows + [''] + [footer]
 
     dimensions = calculate_text_popup_dimensions(
       frame,
@@ -365,9 +366,11 @@ class PopupView
       title_width + header_width + 3
     ].max
 
+    requested_max_width = popup_data[:max_width].to_i
+    max_popup_width = requested_max_width.positive? ? [[requested_max_width, 20].max, 66].min : 66
     full_width = [
       required_width,
-      66,
+      max_popup_width,
       frame.area.width - 2
     ].min
 
@@ -384,20 +387,18 @@ class PopupView
 
     needed_box_height = total_visual_lines + 2
 
+    # Keep every popup inside the terminal with a small outer margin.
+    # Previously only help popups were height-limited, so a long or
+    # unexpectedly wrapped info message could cover the entire interface.
     max_terminal_box_height = [
-      frame.area.height - 4,
-      5
-    ].max
+      [frame.area.height - 4, 5].max,
+      frame.area.height
+    ].min
 
-    full_height =
-      if %i[help study_session_help].include?(popup_data[:type])
-        [
-          [needed_box_height, max_terminal_box_height].min,
-          5
-        ].max
-      else
-        [needed_box_height, 5].max
-      end
+    full_height = [
+      [needed_box_height, 5].max,
+      max_terminal_box_height
+    ].min
 
     visible_height_inside = [
       full_height - 2,
@@ -759,6 +760,7 @@ class PopupView
   )
     settings_lines = popup_data && popup_data[:settings_lines]
 
+
     lines = visual_rows.map do |visual_row|
       # FIX: Niet meer opnieuw door visual_text halen, dat is al gebeurd in wrap_popup_row!
       row = visual_row[:text]
@@ -914,6 +916,9 @@ class PopupView
     # ============================================================
     # NIET-HELP POPUPS
     # ============================================================
+    # Use the same paragraph alignment for alerts as for About and other
+    # centered popups. Popup width already leaves one cell of padding on
+    # both sides of the longest line.
     paragraph = RatatuiRuby::Widgets::Paragraph.new(
       text: lines,
       alignment: settings_lines ? :left : alignment,

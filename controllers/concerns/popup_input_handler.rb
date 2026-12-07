@@ -491,7 +491,8 @@ module PopupInputHandler
       return handle_form_popup_context_menu_keyboard
     end
 
-    is_menu_popup = %i[help info study_session_help].include?(popup_type)
+    is_menu_popup = %i[help study_session_help].include?(popup_type) ||
+                    (popup_type == :info && @popup.active_popup[:restore_focus].nil?)
     form_menu_overlay = @popup.active_popup[:form_context_menu]
     is_form_context_menu = !form_menu_overlay.nil?
     is_context_menu = popup_type == :context_menu || is_form_context_menu
@@ -677,6 +678,9 @@ module PopupInputHandler
 
         @focus_before_help = nil if defined?(@focus_before_help)
 
+      elsif popup && popup[:restore_focus]
+        @active_focus = popup[:restore_focus]
+        @last_focus = @active_focus
       elsif is_menu_popup
         @active_focus = :menu
         @last_focus = @menu_origin_focus || :tree
@@ -730,8 +734,10 @@ module PopupInputHandler
     case key_str
 
     when 'enter', "\r", "\n"
-      # Algemene fallback voor Enter op Info/Confirm popupss
-      @active_focus = @last_focus
+      # Generic info popups restore the panel that was active when they opened.
+      restore_focus = @popup.active_popup[:restore_focus]
+      @active_focus = restore_focus || @last_focus
+      @last_focus = @active_focus
       @popup.submit if @popup.respond_to?(:submit)
       return true
     end
