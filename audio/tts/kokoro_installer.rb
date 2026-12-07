@@ -33,9 +33,9 @@ module Tts
     ESPEAK_LANGUAGES = %w[e f h i p].freeze
     MODEL_WARMUP = <<~PYTHON.freeze
       import sys
-      from kokoro import KPipeline
-      pipeline = KPipeline(lang_code=sys.argv[1])
-      pipeline.load_voice(sys.argv[2])
+      sys.path.insert(0, sys.argv[3])
+      from kokoro_model_source import load_pinned_pipeline
+      load_pinned_pipeline(sys.argv[1], sys.argv[2])
       print("Kokoro model and voice are ready.")
     PYTHON
 
@@ -52,6 +52,8 @@ module Tts
 
       source_worker = File.expand_path('../kokoro_tts_worker.py', __dir__)
       raise "Kokoro worker not found: #{source_worker}" unless File.file?(source_worker)
+      source_loader = File.expand_path('../kokoro_model_source.py', __dir__)
+      raise "Kokoro model loader not found: #{source_loader}" unless File.file?(source_loader)
 
       # Validate all user selections before creating an environment or downloading packages.
       language = choose_language
@@ -66,9 +68,11 @@ module Tts
       run!(python, '-m', 'pip', 'install', '--upgrade', 'pip')
       run!(python, '-m', 'pip', 'install', *PACKAGE_NAMES)
 
+      # The warm-up and persistent worker must use the same pinned loader.
+      FileUtils.cp(source_loader, File.join(root, 'kokoro_model_source.py'))
       puts 'Downloading the Kokoro model and selected voice...'
       env = { 'HF_HOME' => File.join(root, 'huggingface'), 'PYTORCH_ENABLE_MPS_FALLBACK' => '1' }
-      output, error, status = Open3.capture3(env, python, '-c', MODEL_WARMUP, language, voice)
+      output, error, status = Open3.capture3(env, python, '-c', MODEL_WARMUP, language, voice, root)
       raise "Could not load Kokoro model and voice: #{[output, error].join("\n").strip}" unless status.success?
 
       FileUtils.cp(source_worker, File.join(root, 'kokoro_tts_worker.py'))
