@@ -51,3 +51,6 @@ jobs:
           ruby -c audio/tts/silero_installer.rb
           ruby -c audio/tts/piper_installer.rb
           ruby -c audio/tts/kokoro_installer.rb
+
+      - name: Test atomic TTS engine configuration
+        run: ruby -Itest test/engine_registry_atomic_config_test.rb
