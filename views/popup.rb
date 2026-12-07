@@ -931,7 +931,8 @@ class PopupView
     # ============================================================
     paragraph = RatatuiRuby::Widgets::Paragraph.new(
       text: lines,
-      alignment: settings_lines ? :left : alignment,
+      # Centered rows already have explicit left padding above.
+      alignment: (settings_lines || alignment == :center) ? :left : alignment,
       wrap: false,
       scroll: [0, 0]
     )
