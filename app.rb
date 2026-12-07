@@ -262,6 +262,7 @@ class RatatuiRubyApp
       popup_data = @popup.active_popup
       popup_data[:message] = warning
       popup_data[:alignment] = :center
+      popup_data[:restore_focus] = @active_focus unless @active_focus == :popup
       popup_data.delete(:settings_lines)
       popup_data[:max_width] = 36
     else
@@ -271,6 +272,7 @@ class RatatuiRubyApp
         type: :info,
         alignment: :center
       )
+      @popup.active_popup[:restore_focus] = @active_focus unless @active_focus == :popup
       @popup.active_popup[:max_width] = 36
     end
   end
