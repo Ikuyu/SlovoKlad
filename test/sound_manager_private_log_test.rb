@@ -22,7 +22,7 @@ class SoundManagerPrivateLogTest < Minitest::Test
     assert File.file?(log.path)
     refute_equal File.join(Dir.tmpdir, "slovoklad-tts-worker-#{Process.pid}.log"), log.path
     assert log.sync
-    refute_equal 0, File.stat(log.path).mode & 0o077 unless Gem.win_platform?
+    assert_equal 0, File.stat(log.path).mode & 0o077 unless Gem.win_platform?
   end
 
   def test_shutdown_removes_worker_log
