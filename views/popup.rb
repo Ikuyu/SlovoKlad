@@ -760,21 +760,6 @@ class PopupView
   )
     settings_lines = popup_data && popup_data[:settings_lines]
 
-    # Center the startup recovery alert explicitly. Help popups have their
-    # own layout and indentation, which must remain untouched.
-    if alignment == :center && popup_data&.dig(:type) == :info &&
-       (popup_data[:startup_recovery_alert] || popup_data[:title].to_s.strip == 'Alert')
-      visual_rows = visual_rows.map do |visual_row|
-        row = visual_row[:text].to_s
-        visible_row = row.gsub(/[\u2066\u2069\u200E\u200F]/, '').rstrip
-        # wrap_popup_row pads wrapped fragments to the available width;
-        # exclude that filler when calculating the true visual text width.
-        row_width = Unicode::DisplayWidth.of(visible_row)
-        left_padding = [(text_area.width - row_width) / 2, 0].max
-        visual_row.merge(text: (' ' * left_padding) + row)
-      end
-    end
-
     lines = visual_rows.map do |visual_row|
       # FIX: Niet meer opnieuw door visual_text halen, dat is al gebeurd in wrap_popup_row!
       row = visual_row[:text]
@@ -930,15 +915,10 @@ class PopupView
     # ============================================================
     # NIET-HELP POPUPS
     # ============================================================
-    # Only the recovery alert uses explicit left padding; preserve normal
-    # paragraph alignment for About and all other centered popups.
-    alert_rows_centered = alignment == :center &&
-                          popup_data&.dig(:type) == :info &&
-                          (popup_data[:startup_recovery_alert] || popup_data[:title].to_s.strip == 'Alert')
-
+    # Use the same paragraph alignment as About and other standard popups.
     paragraph = RatatuiRuby::Widgets::Paragraph.new(
       text: lines,
-      alignment: (settings_lines || alert_rows_centered) ? :left : alignment,
+      alignment: settings_lines ? :left : alignment,
       wrap: false,
       scroll: [0, 0]
     )
