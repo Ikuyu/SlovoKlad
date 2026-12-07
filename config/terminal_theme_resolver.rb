@@ -2,6 +2,7 @@ require 'io/console'
 
 class TerminalThemeResolver
   TIMEOUT = 0.5
+  MAX_RESPONSE_BYTES = 64 * 1024
 
   def initialize
     @colors = {}
@@ -39,10 +40,12 @@ class TerminalThemeResolver
           ready = IO.select([io], nil, nil, remaining)
           break unless ready
 
-          chunk = io.read_nonblock(4096, exception: false)
-          break if chunk == :wait_readable || chunk.nil?
+          remaining_bytes = MAX_RESPONSE_BYTES - response.bytesize
+          break unless remaining_bytes.positive?
 
-          response << chunk
+          chunk = io.read_nonblock([4096, remaining_bytes].min, exception: false)
+          break if chunk == :wait_readable || chunk.nil?
+          break unless append_response_chunk(response, chunk)
         end
 
         parse_response(response)
@@ -250,6 +253,12 @@ class TerminalThemeResolver
     end
 
     format('#%02X%02X%02X', *adjusted)
+  end
+
+  def append_response_chunk(response, chunk)
+    remaining_bytes = MAX_RESPONSE_BYTES - response.bytesize
+    response << chunk.byteslice(0, remaining_bytes) if remaining_bytes.positive?
+    response.bytesize < MAX_RESPONSE_BYTES
   end
 
   def parse_response(response)
