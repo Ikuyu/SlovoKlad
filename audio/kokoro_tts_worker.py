@@ -12,19 +12,19 @@ if len(sys.argv) != 4:
 
 LANGUAGE_CODE, VOICE, CACHE_ROOT = sys.argv[1:4]
 os.environ["HF_HOME"] = CACHE_ROOT
-# Kokoro's own pipeline uses MPS on Apple Silicon when fallback is enabled.
+# Kokoro 0.9.4 uses CUDA when available and otherwise CPU.
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 
 import numpy as np
 import soundfile as sf
-from kokoro import KPipeline
+
+from kokoro_model_source import load_pinned_pipeline
 
 SAMPLE_RATE = 24000
 
 
 def main():
-    pipeline = KPipeline(lang_code=LANGUAGE_CODE)
-    pipeline.load_voice(VOICE)
+    pipeline = load_pinned_pipeline(LANGUAGE_CODE, VOICE)
     print(json.dumps({"ready": True}), flush=True)
 
     for line in sys.stdin:
