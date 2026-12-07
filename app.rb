@@ -160,7 +160,11 @@ class RatatuiRubyApp
   end
 
   def initialize_corrupt_settings_warning(settings_loaded)
-    return unless !settings_loaded && AppConfig.settings.instance_variable_get(:@corrupt_on_load)
+    @corrupt_settings_warning_pending = !settings_loaded && AppConfig.settings.corrupt_on_load
+  end
+
+  def show_corrupt_settings_warning
+    return unless @corrupt_settings_warning_pending
 
     current_lang = AppConfig::SETTINGS[:language]
     @popup.show(
@@ -168,6 +172,9 @@ class RatatuiRubyApp
       message: "#{AppTranslations::TRANSLATIONS[current_lang][:alert_config_err_msg]}.",
       type: :info
     )
+    # Mark this as a regular warning so closing it restores focus to the tree.
+    @popup.active_popup[:restore_focus] = :tree
+    @corrupt_settings_warning_pending = false
   end
 
   def initialize_terminal_theme
@@ -701,6 +708,10 @@ class RatatuiRubyApp
 
   def run_event_loop(tui)
     loop do
+      if @corrupt_settings_warning_pending && @active_focus != :startup_screen && !@popup.active?
+        show_corrupt_settings_warning
+      end
+
       refresh_native_mouse_pointer
       handle_test_start_transition
       handle_rotation_indicator_tick
