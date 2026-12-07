@@ -277,7 +277,8 @@ class PopupView
     # NIET-HELP POPUPS
     # ============================================================
     message_rows = cleaned_message.split("\n", -1)
-    rows = message_rows + [footer]
+    # Keep a visible blank line between the warning text and the Enter hint.
+    rows = message_rows + [''] + [footer]
 
     dimensions = calculate_text_popup_dimensions(
       frame,
@@ -760,6 +761,18 @@ class PopupView
     show_more = false
   )
     settings_lines = popup_data && popup_data[:settings_lines]
+
+    # Center message rows explicitly. Paragraph alignment alone is not reliable
+    # for rows containing bidirectional isolation marks.
+    if alignment == :center
+      visual_rows = visual_rows.map do |visual_row|
+        row = visual_row[:text].to_s
+        visible_row = row.gsub(/[\u2066\u2069\u200E\u200F]/, '')
+        row_width = Unicode::DisplayWidth.of(visible_row)
+        left_padding = [(text_area.width - row_width) / 2, 0].max
+        visual_row.merge(text: (' ' * left_padding) + row)
+      end
+    end
 
     lines = visual_rows.map do |visual_row|
       # FIX: Niet meer opnieuw door visual_text halen, dat is al gebeurd in wrap_popup_row!
