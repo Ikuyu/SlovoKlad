@@ -251,8 +251,14 @@ class RatatuiRubyApp
     if @popup&.active?
       current_message = @popup.active_popup[:message].to_s
       @popup.active_popup[:message] = [current_message, warning].reject(&:empty?).join("\n\n")
+      @popup.active_popup[:alignment] = :center
     else
-      @popup.show(title: ' Library load error ', message: warning, type: :info)
+      @popup.show(
+        title: ' Library load error ',
+        message: warning,
+        type: :info,
+        alignment: :center
+      )
     end
   end
 
