@@ -141,6 +141,7 @@ def execute_menu_action(action_sym)
   when :quit
     quit_via_command
     if @active_focus == :command_mode
+      @restore_command_mode_focus_after_status_message = true
       @command_mode_visible = true
       @last_focus = :command_mode
       restore_command_mode_focus
