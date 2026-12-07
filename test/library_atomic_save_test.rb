@@ -10,6 +10,17 @@ $LOADED_FEATURES << 'zip.rb'
 $LOADED_FEATURES << 'sqlite3.rb'
 require_relative '../models/library'
 
+# Minimal settings adapter for Library#open; the test does not load the TUI config.
+module AppConfig
+  def self.settings
+    @settings ||= Struct.new(:last_opened_filename) do
+      def save
+        true
+      end
+    end.new
+  end
+end
+
 class LibraryAtomicSaveTest < Minitest::Test
   def with_directory
     Dir.mktmpdir('slovoklad persistence ') { |directory| yield directory }
@@ -67,7 +78,7 @@ class LibraryAtomicSaveTest < Minitest::Test
 
       loaded = Library.new
       assert_nil loaded.open(path)
-      assert_empty loaded.subjects
+      assert_equal 'Subject', loaded.subjects.first.name
     end
   end
 end
