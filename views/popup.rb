@@ -763,7 +763,7 @@ class PopupView
     # Center the startup recovery alert explicitly. Help popups have their
     # own layout and indentation, which must remain untouched.
     if alignment == :center && popup_data&.dig(:type) == :info &&
-       popup_data[:title].to_s.strip == 'Alert'
+       (popup_data[:startup_recovery_alert] || popup_data[:title].to_s.strip == 'Alert')
       visual_rows = visual_rows.map do |visual_row|
         row = visual_row[:text].to_s
         visible_row = row.gsub(/[\u2066\u2069\u200E\u200F]/, '').rstrip
@@ -934,7 +934,7 @@ class PopupView
     # paragraph alignment for About and all other centered popups.
     alert_rows_centered = alignment == :center &&
                           popup_data&.dig(:type) == :info &&
-                          popup_data[:title].to_s.strip == 'Alert'
+                          (popup_data[:startup_recovery_alert] || popup_data[:title].to_s.strip == 'Alert')
 
     paragraph = RatatuiRuby::Widgets::Paragraph.new(
       text: lines,
