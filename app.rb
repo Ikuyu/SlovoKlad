@@ -170,7 +170,8 @@ class RatatuiRubyApp
     @popup.show(
       title: " #{AppTranslations::TRANSLATIONS[current_lang][:alert_title]} ",
       message: "#{AppTranslations::TRANSLATIONS[current_lang][:alert_config_err_msg]}.",
-      type: :info
+      type: :info,
+      restore_focus: :tree
     )
     @corrupt_settings_warning_pending = false
   end
