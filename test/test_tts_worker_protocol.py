@@ -22,20 +22,20 @@ class BoundedReadStream:
 
 class TTSWorkerProtocolTest(unittest.TestCase):
     def test_reads_multiple_bounded_request_lines(self):
-        stream = io.BytesIO(b'{"text":"hello"}\\n{"text":"world"}\\n')
+        stream = io.BytesIO(b'{"text":"hello"}\n{"text":"world"}\n')
         self.assertEqual(list(read_request_lines(stream)), [
-            b'{"text":"hello"}\\n',
-            b'{"text":"world"}\\n',
+            b'{"text":"hello"}\n',
+            b'{"text":"world"}\n',
         ])
 
     def test_rejects_oversized_request_line_before_reading_it_all(self):
-        stream = io.BytesIO(b"x" * (MAX_REQUEST_LINE_BYTES + 10) + b"\\n")
+        stream = io.BytesIO(b"x" * (MAX_REQUEST_LINE_BYTES + 10) + b"\n")
         with self.assertRaisesRegex(ValueError, "maximum line size"):
             list(read_request_lines(stream))
 
     def test_each_stream_read_is_explicitly_bounded(self):
-        stream = BoundedReadStream(b'{"text":"hello"}\\n')
-        self.assertEqual(list(read_request_lines(stream)), [b'{"text":"hello"}\\n'])
+        stream = BoundedReadStream(b'{"text":"hello"}\n')
+        self.assertEqual(list(read_request_lines(stream)), [b'{"text":"hello"}\n'])
         self.assertTrue(stream.requested_sizes)
         self.assertTrue(all(size == MAX_REQUEST_LINE_BYTES + 1 for size in stream.requested_sizes))
 
@@ -58,7 +58,7 @@ class TTSWorkerProtocolTest(unittest.TestCase):
 
     def test_rejects_invalid_utf8(self):
         with self.assertRaises(UnicodeDecodeError):
-            parse_text_request(b'{"text":"\\xff"}')
+            parse_text_request(b'{"text":"\xff"}')
 
 
 if __name__ == "__main__":
