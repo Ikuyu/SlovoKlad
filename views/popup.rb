@@ -274,7 +274,7 @@ class PopupView
     # ============================================================
     # NIET-HELP POPUPS
     # ============================================================
-    message_rows = cleaned_message.split("\n", -1)
+    message_rows = cleaned_message.sub(/\n+\z/, '').split("\n", -1)
     # Keep a visible blank line between the warning text and the Enter hint.
     rows = message_rows + [''] + [footer]
 
