@@ -365,9 +365,11 @@ class PopupView
       title_width + header_width + 3
     ].max
 
+    requested_max_width = popup_data[:max_width].to_i
+    max_popup_width = requested_max_width.positive? ? [[requested_max_width, 20].max, 66].min : 66
     full_width = [
       required_width,
-      66,
+      max_popup_width,
       frame.area.width - 2
     ].min
 
