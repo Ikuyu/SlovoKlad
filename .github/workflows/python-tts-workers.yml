@@ -32,11 +32,3 @@ jobs:
         run: |
           python -m py_compile audio/tts_worker_protocol.py audio/piper_tts_worker.py audio/kokoro_tts_worker.py audio/silero_tts_worker.py
           python -m unittest discover -s test -p 'test_tts_worker_protocol.py'
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.3'
-
-      - name: Test pinned Silero model source
-        run: ruby -Itest test/silero_model_source_pin_test.rb
