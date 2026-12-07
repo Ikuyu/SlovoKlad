@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/cross-platform-tts-manager
+      - fix/safe-library-persistence
   pull_request:
   workflow_dispatch:
 
