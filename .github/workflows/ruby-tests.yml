@@ -6,6 +6,8 @@ on:
       - main
       - feature/cross-platform-tts-manager
       - fix/safe-library-persistence
+      - security/bound-tts-worker-requests
+      - security/pin-silero-hub-source
       - security/validate-python-tts-requests
   pull_request:
   workflow_dispatch:
