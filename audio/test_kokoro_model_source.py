@@ -22,7 +22,7 @@ class KokoroModelSourceTest(unittest.TestCase):
         with open(self.voice_path, "wb") as file:
             file.write(b"test voice bytes")
 
-    def _fake_modules(self):
+    def _fake_modules(self, cuda_available=False, mps_available=False):
         downloads = []
 
         def download(*, repo_id, filename, revision):
@@ -50,7 +50,10 @@ class KokoroModelSourceTest(unittest.TestCase):
                 self.voices = {}
 
         fake_torch = types.SimpleNamespace(
-            cuda=types.SimpleNamespace(is_available=lambda: False),
+            cuda=types.SimpleNamespace(is_available=lambda: cuda_available),
+            backends=types.SimpleNamespace(
+                mps=types.SimpleNamespace(is_available=lambda: mps_available)
+            ),
             load=lambda path, **kwargs: ("voice", path, kwargs),
         )
         fake_hub = types.SimpleNamespace(hf_hub_download=download)
@@ -66,13 +69,19 @@ class KokoroModelSourceTest(unittest.TestCase):
         }
         return modules, downloads, FakePipeline
 
-    def test_downloads_all_artifacts_from_pinned_revision_and_checks_model(self):
+    def _load_with_fake_modules(self, cuda_available=False, mps_available=False):
         expected_hash = hashlib.sha256(b"test model bytes").hexdigest()
-        modules, downloads, fake_pipeline = self._fake_modules()
+        modules, downloads, fake_pipeline = self._fake_modules(
+            cuda_available=cuda_available,
+            mps_available=mps_available,
+        )
         with patch.object(kokoro_model_source, "MODEL_SHA256", expected_hash):
             with patch.dict("sys.modules", modules):
                 pipeline = kokoro_model_source.load_pinned_pipeline("a", "af_heart")
+        return pipeline, downloads, fake_pipeline
 
+    def test_downloads_all_artifacts_from_pinned_revision_and_checks_model(self):
+        pipeline, downloads, fake_pipeline = self._load_with_fake_modules()
         self.assertEqual(
             downloads,
             [
@@ -84,6 +93,23 @@ class KokoroModelSourceTest(unittest.TestCase):
         self.assertIsInstance(pipeline, fake_pipeline)
         self.assertIn("af_heart", pipeline.voices)
         self.assertTrue(pipeline.voices["af_heart"][2]["weights_only"])
+
+    def test_prefers_cuda_when_available(self):
+        pipeline, _downloads, _fake_pipeline = self._load_with_fake_modules(
+            cuda_available=True,
+            mps_available=True,
+        )
+        self.assertEqual(pipeline.kwargs["model"].device, "cuda")
+
+    def test_uses_mps_on_apple_silicon_when_cuda_is_unavailable(self):
+        pipeline, _downloads, _fake_pipeline = self._load_with_fake_modules(
+            mps_available=True,
+        )
+        self.assertEqual(pipeline.kwargs["model"].device, "mps")
+
+    def test_falls_back_to_cpu_when_no_accelerator_is_available(self):
+        pipeline, _downloads, _fake_pipeline = self._load_with_fake_modules()
+        self.assertEqual(pipeline.kwargs["model"].device, "cpu")
 
     def test_rejects_model_with_unexpected_checksum_before_loading(self):
         modules, _downloads, _fake_pipeline = self._fake_modules()
