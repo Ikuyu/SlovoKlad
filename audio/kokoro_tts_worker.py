@@ -12,7 +12,7 @@ if len(sys.argv) != 4:
 
 LANGUAGE_CODE, VOICE, CACHE_ROOT = sys.argv[1:4]
 os.environ["HF_HOME"] = CACHE_ROOT
-# Kokoro 0.9.4 uses CUDA when available and otherwise CPU.
+# The pinned loader selects CUDA, Apple Silicon MPS, or CPU.
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 
 import numpy as np
