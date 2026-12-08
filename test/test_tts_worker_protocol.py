@@ -38,6 +38,12 @@ class TTSWorkerProtocolTest(unittest.TestCase):
                     source,
                 )
 
+    def test_silero_installer_warmup_uses_the_pinned_upstream_revision(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        source = (repository_root / "audio" / "tts" / "silero_installer.rb").read_text(encoding="utf-8")
+        self.assertIn("SILERO_MODELS_REF = 'e382298387332f2bf461fe6eadfde99104611b0c'.freeze", source)
+        self.assertIn('repo_or_dir="snakers4/silero-models:#{SILERO_MODELS_REF}"', source)
+
     def test_reads_multiple_bounded_request_lines(self):
         stream = io.BytesIO(b'{"text":"hello"}\n{"text":"world"}\n')
         self.assertEqual(list(read_request_lines(stream)), [
