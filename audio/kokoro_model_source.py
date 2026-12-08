@@ -16,6 +16,16 @@ def _sha256_file(path):
     return digest.hexdigest()
 
 
+def _select_device(torch):
+    """Prefer CUDA, then Apple Silicon MPS, then CPU."""
+    if torch.cuda.is_available():
+        return "cuda"
+    mps = getattr(getattr(torch, "backends", None), "mps", None)
+    if mps is not None and mps.is_available():
+        return "mps"
+    return "cpu"
+
+
 def load_pinned_pipeline(language, voice):
     """Build a Kokoro 0.9.4 pipeline without mutable model/voice references."""
     import torch
@@ -40,8 +50,7 @@ def load_pinned_pipeline(language, voice):
             f"{MODEL_SHA256}, got {actual_sha256}"
         )
 
-    # Match Kokoro 0.9.4's own automatic CUDA/CPU device selection.
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = _select_device(torch)
     model = KModel(
         repo_id=MODEL_REPO,
         config=config_path,
