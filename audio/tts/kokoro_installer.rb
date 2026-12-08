@@ -54,6 +54,8 @@ module Tts
       raise "Kokoro worker not found: #{source_worker}" unless File.file?(source_worker)
       source_loader = File.expand_path('../kokoro_model_source.py', __dir__)
       raise "Kokoro model loader not found: #{source_loader}" unless File.file?(source_loader)
+      source_protocol = File.expand_path('../tts_worker_protocol.py', __dir__)
+      raise "TTS worker protocol not found: #{source_protocol}" unless File.file?(source_protocol)
 
       # Validate all user selections before creating an environment or downloading packages.
       language = choose_language
@@ -70,6 +72,7 @@ module Tts
 
       # The warm-up and persistent worker must use the same pinned loader.
       FileUtils.cp(source_loader, File.join(root, 'kokoro_model_source.py'))
+      FileUtils.cp(source_protocol, File.join(root, 'tts_worker_protocol.py'))
       puts 'Downloading the Kokoro model and selected voice...'
       env = { 'HF_HOME' => File.join(root, 'huggingface'), 'PYTORCH_ENABLE_MPS_FALLBACK' => '1' }
       output, error, status = Open3.capture3(env, python, '-c', MODEL_WARMUP, language, voice, root)
