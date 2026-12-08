@@ -23,6 +23,19 @@ class EngineRegistryAtomicConfigTest < Minitest::Test
     end
   end
 
+  def test_replaces_existing_configuration
+    with_engine_root do |directory|
+      path = File.join(directory, '.slovoklad-engine.yml')
+      File.write(path, "engine: old\nvoice: old-voice\n")
+
+      result = Tts::EngineRegistry.update_configuration('silero', 'engine' => 'silero', 'voice' => 'xenia')
+
+      assert_equal true, result
+      assert_equal({ 'engine' => 'silero', 'voice' => 'xenia' }, Tts::EngineRegistry.configuration('silero'))
+      assert_empty Dir.glob(File.join(directory, '.slovoklad-engine-*'))
+    end
+  end
+
   def test_failed_rename_preserves_existing_configuration_and_cleans_temp_file
     with_engine_root do |directory|
       path = File.join(directory, '.slovoklad-engine.yml')
