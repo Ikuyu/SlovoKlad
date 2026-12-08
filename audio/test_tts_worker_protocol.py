@@ -61,6 +61,14 @@ class TTSWorkerProtocolTest(unittest.TestCase):
         with self.assertRaises(UnicodeDecodeError):
             parse_text_request(b'{"text":"\xff"}')
 
+    def test_kokoro_worker_uses_both_pinned_loader_and_bounded_protocol(self):
+        worker = (Path(__file__).resolve().parent / "kokoro_tts_worker.py").read_text(encoding="utf-8")
+        self.assertIn("from kokoro_model_source import load_pinned_pipeline", worker)
+        self.assertIn("from tts_worker_protocol import parse_text_request, read_request_lines", worker)
+        self.assertIn("pipeline = load_pinned_pipeline(LANGUAGE_CODE, VOICE)", worker)
+        self.assertIn("for line in read_request_lines(sys.stdin.buffer):", worker)
+        self.assertIn("text = parse_text_request(line)", worker)
+
     def test_installer_copies_both_pinned_loader_and_protocol(self):
         installer = (Path(__file__).resolve().parent / "tts" / "kokoro_installer.rb").read_text(encoding="utf-8")
         self.assertIn("source_loader = File.expand_path('../kokoro_model_source.py', __dir__)", installer)
