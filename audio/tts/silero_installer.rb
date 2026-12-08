@@ -9,10 +9,12 @@ module Tts
     PACKAGE_NAMES = %w[torch soundfile omegaconf].freeze
     VOICES = %w[aidar baya kseniya xenia eugene].freeze
     DEFAULT_VOICE = 'xenia'
+    # Use a fixed upstream Hub commit instead of following the mutable master branch.
+    SILERO_MODELS_REF = 'e382298387332f2bf461fe6eadfde99104611b0c'.freeze
     MODEL_WARMUP = <<~PYTHON.freeze
       import torch
       model, _ = torch.hub.load(
-          repo_or_dir="snakers4/silero-models",
+          repo_or_dir="snakers4/silero-models:#{SILERO_MODELS_REF}",
           model="silero_tts",
           language="ru",
           speaker="v5_6_ru",

@@ -7,6 +7,7 @@ on:
       - feature/cross-platform-tts-manager
       - fix/safe-library-persistence
       - security/bound-tts-worker-requests
+      - security/pin-silero-hub-source
   pull_request:
   workflow_dispatch:
 
@@ -61,6 +62,9 @@ jobs:
 
       - name: Run cross-platform library persistence tests
         run: ruby -Itest test/library_atomic_save_test.rb
+
+      - name: Test pinned Silero model source
+        run: ruby -Itest test/silero_model_source_pin_test.rb
 
       - name: Check TTS Ruby syntax
         run: |
