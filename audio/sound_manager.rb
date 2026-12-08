@@ -71,8 +71,9 @@ module SoundManager
       io.close unless io.nil? || io.closed?
       @persistent_thread&.join(0.5)
       @persistent_thread&.kill if @persistent_thread&.alive?
-      @persistent_worker_log&.close unless @persistent_worker_log&.closed?
+      @persistent_worker_log&.close!
       @persistent_worker_log = nil
+      @persistent_worker_log_path = nil
 
       @speaking = false
       true
@@ -270,8 +271,10 @@ module SoundManager
     end
 
     def persistent_worker_log
-      @persistent_worker_log_path ||= File.join(Dir.tmpdir, "slovoklad-tts-worker-#{Process.pid}.log")
-      @persistent_worker_log ||= File.open(@persistent_worker_log_path, 'a').tap { |file| file.sync = true }
+      @persistent_worker_log ||= Tempfile.new(['slovoklad-tts-worker-', '.log'], Dir.tmpdir).tap do |file|
+        file.sync = true
+        @persistent_worker_log_path = file.path
+      end
     end
 
     def log_persistent_worker_error(error)
