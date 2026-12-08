@@ -10,6 +10,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   syntax:
     name: Ruby and Python checks (${{ matrix.os }})
@@ -25,6 +28,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -64,7 +69,8 @@ jobs:
       - name: Check Kokoro Python syntax
         run: |
           python -m py_compile audio/kokoro_model_source.py
+          python -m py_compile audio/tts_worker_protocol.py
           python -m py_compile audio/kokoro_tts_worker.py
 
-      - name: Test pinned Kokoro artifacts
-        run: python -m unittest discover -s audio -p 'test_kokoro_model_source.py'
+      - name: Test pinned Kokoro artifacts and bounded worker protocol
+        run: python -m unittest discover -s audio -p 'test_*.py'
