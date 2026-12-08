@@ -62,7 +62,7 @@ class TTSWorkerProtocolTest(unittest.TestCase):
             parse_text_request(b'{"text":"\xff"}')
 
     def test_installer_copies_both_pinned_loader_and_protocol(self):
-        installer = (Path(__file__).resolve().parents[1] / "tts" / "kokoro_installer.rb").read_text(encoding="utf-8")
+        installer = (Path(__file__).resolve().parent / "tts" / "kokoro_installer.rb").read_text(encoding="utf-8")
         self.assertIn("source_loader = File.expand_path('../kokoro_model_source.py', __dir__)", installer)
         self.assertIn("source_protocol = File.expand_path('../tts_worker_protocol.py', __dir__)", installer)
         self.assertIn("FileUtils.cp(source_loader, File.join(root, 'kokoro_model_source.py'))", installer)
