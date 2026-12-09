@@ -249,14 +249,14 @@ class MenuBarView
     # =========================================================================
     def main_menu_style(tui, menu_has_focus, popup_is_displayed, popup_from_menu, selected, hovered)
       settings = AppConfig.settings
-      if menu_has_focus && selected
+      if hovered && !popup_is_displayed
+        menu_hover_style(tui, settings)
+      elsif menu_has_focus && selected
         # MENU ACTIEF EN GESELECTEERD
         tui.style(
           fg: settings.theme_item(:foreground),
           bg: settings.theme_item(:selection_background)
         )
-      elsif hovered && !popup_is_displayed
-        menu_hover_style(tui, settings)
       elsif popup_from_menu && selected
         # 🟡 POPUP GEOPEND VANUIT HET MENU -> Toon de gedimde inactieve cursorbalk!
         tui.style(
@@ -283,14 +283,14 @@ class MenuBarView
     def submenu_style(tui, menu_has_focus, popup_is_displayed, popup_from_menu, selected, hovered)
       settings = AppConfig.settings
 
-      if menu_has_focus && selected
+      if hovered && !popup_is_displayed
+        menu_hover_style(tui, settings)
+      elsif menu_has_focus && selected
         # DROPDOWN ACTIEF EN GEFOCUST
         tui.style(
           fg: settings.theme_item(:foreground),
           bg: settings.theme_item(:selection_background)
         )
-      elsif hovered && !popup_is_displayed
-        menu_hover_style(tui, settings)
       elsif popup_from_menu && selected
         # POPUP GEOPEND VANUIT DROPDOWN
         tui.style(
