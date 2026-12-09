@@ -30,6 +30,7 @@ module SpeechHandler
       msg_key = case e.message
                 when 'speech_not_configured' then :statusbar_speech_command_not_configured
                 when 'speech_missing_placeholders' then :statusbar_speech_command_missing_placeholders
+                when 'speech_text_too_long' then :statusbar_speech_text_too_long
                 else :statusbar_speech_command_invalid
                 end
 

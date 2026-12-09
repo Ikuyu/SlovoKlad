@@ -8,6 +8,8 @@ import sys
 import wave
 from pathlib import Path
 
+from tts_worker_protocol import parse_text_request, read_request_lines
+
 from piper_tts import PiperVoice
 
 
@@ -22,10 +24,9 @@ def main():
     voice = PiperVoice.load(str(model_path))
     print(json.dumps({"ready": True}), flush=True)
 
-    for line in sys.stdin:
+    for line in read_request_lines(sys.stdin.buffer):
         try:
-            request = json.loads(line)
-            text = str(request["text"])
+            text = parse_text_request(line)
             wav_buffer = io.BytesIO()
             with wave.open(wav_buffer, "wb") as wav_file:
                 voice.synthesize_wav(text, wav_file)

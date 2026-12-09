@@ -12,11 +12,15 @@ import io
 import json
 import sys
 
+from tts_worker_protocol import parse_text_request, read_request_lines
+
 import soundfile as sf
 import torch
 
 MODEL_ID = "v5_6_ru"
 SAMPLE_RATE = 24000
+# Keep the worker on the same pinned upstream Hub source as the installer.
+MODEL_REPO = "snakers4/silero-models:e382298387332f2bf461fe6eadfde99104611b0c"
 
 
 def main():
@@ -28,7 +32,7 @@ def main():
 
     torch.set_num_threads(4)
     model, _ = torch.hub.load(
-        repo_or_dir="snakers4/silero-models",
+        repo_or_dir=MODEL_REPO,
         model="silero_tts",
         language="ru",
         speaker=MODEL_ID,
@@ -37,10 +41,9 @@ def main():
     model.to(torch.device("cpu"))
     print(json.dumps({"ready": True}), flush=True)
 
-    for line in sys.stdin:
+    for line in read_request_lines(sys.stdin.buffer):
         try:
-            request = json.loads(line)
-            text = str(request["text"])
+            text = parse_text_request(line)
             audio = model.apply_tts(
                 text=text,
                 speaker=speaker,
