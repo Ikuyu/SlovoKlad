@@ -8,6 +8,8 @@ require 'tempfile'
 require 'tmpdir'
 
 module SoundManager
+  MAX_PERSISTENT_SPEECH_TEXT_CHARS = 10_000
+  MAX_PERSISTENT_RESPONSE_BYTES = 64 * 1024 * 1024
   class << self
     def speaking?
       @speaking ||= false
@@ -69,8 +71,9 @@ module SoundManager
       io.close unless io.nil? || io.closed?
       @persistent_thread&.join(0.5)
       @persistent_thread&.kill if @persistent_thread&.alive?
-      @persistent_worker_log&.close unless @persistent_worker_log&.closed?
+      @persistent_worker_log&.close!
       @persistent_worker_log = nil
+      @persistent_worker_log_path = nil
 
       @speaking = false
       true
@@ -104,6 +107,11 @@ module SoundManager
         end
       end
 
+      persistent_text = normalize_word(word, lang: lang) if persistent
+      if persistent_text && persistent_text.length > MAX_PERSISTENT_SPEECH_TEXT_CHARS
+        raise ArgumentError, 'speech_text_too_long'
+      end
+
       final_args = template_args.map do |argument|
         value = argument.dup
         value.gsub!('{text}', normalize_word(word, lang: lang)) unless persistent
@@ -115,7 +123,7 @@ module SoundManager
       self.speaking = true
 
       if persistent
-        return execute_persistent_say(final_args, normalize_word(word, lang: lang), on_loading: on_loading, on_ready: on_ready)
+        return execute_persistent_say(final_args, persistent_text, on_loading: on_loading, on_ready: on_ready)
       end
 
       execute_one_shot_say(final_args)
@@ -149,7 +157,7 @@ module SoundManager
         ready_notified = false
         begin
           io.puts(JSON.generate(text: normalized_word))
-          response = io.gets
+          response = read_persistent_worker_line(io)
           raise IOError, 'Persistent speech worker closed its output' unless response
 
           acknowledgement = read_persistent_response(io, response)
@@ -158,7 +166,7 @@ module SoundManager
           if acknowledgement['ready'] == true
             on_ready&.call
             ready_notified = true
-            response = io.gets
+            response = read_persistent_worker_line(io)
             raise IOError, 'Persistent speech worker closed its output' unless response
             acknowledgement = read_persistent_response(io, response)
           end
@@ -232,8 +240,18 @@ module SoundManager
       end
     end
 
-    def read_persistent_response(io, first_line = nil)
+    def read_persistent_worker_line(io, max_bytes = MAX_PERSISTENT_RESPONSE_BYTES)
+      line = io.gets(max_bytes + 1)
+      raise IOError, 'Persistent speech worker response exceeded the size limit' if line && line.bytesize > max_bytes
+
+      line
+    end
+
+    def read_persistent_response(io, first_line = nil, max_bytes = MAX_PERSISTENT_RESPONSE_BYTES)
       line = first_line
+      total_bytes = line ? line.bytesize : 0
+      raise IOError, 'Persistent speech worker response exceeded the size limit' if total_bytes > max_bytes
+
       loop do
         raise IOError, 'Persistent speech worker closed its output' unless line
 
@@ -246,13 +264,17 @@ module SoundManager
           log.flush
         end
 
-        line = io.gets
+        remaining_bytes = max_bytes - total_bytes
+        line = read_persistent_worker_line(io, remaining_bytes)
+        total_bytes += line.bytesize if line
       end
     end
 
     def persistent_worker_log
-      @persistent_worker_log_path ||= File.join(Dir.tmpdir, "slovoklad-tts-worker-#{Process.pid}.log")
-      @persistent_worker_log ||= File.open(@persistent_worker_log_path, 'a').tap { |file| file.sync = true }
+      @persistent_worker_log ||= Tempfile.new(['slovoklad-tts-worker-', '.log'], Dir.tmpdir).tap do |file|
+        file.sync = true
+        @persistent_worker_log_path = file.path
+      end
     end
 
     def log_persistent_worker_error(error)

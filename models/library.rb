@@ -295,9 +295,6 @@ class Library
     e
   end
 
-  # Stream the selected collection database to disk while enforcing a hard
-  # limit on its uncompressed size. ZIP metadata is checked first, but the
-  # running byte count is authoritative in case the metadata is misleading.
   def extract_apkg_database(entry, destination_path, max_size = MAX_APKG_DATABASE_SIZE)
     declared_size = entry.size.to_i
     if declared_size.negative? || declared_size > max_size
@@ -329,6 +326,7 @@ class Library
     File.delete(destination_path) if File.file?(destination_path)
     raise
   end
+
 
   def import_apkg(apkg_path)
     return ArgumentError.new('APKG file path is required.') if

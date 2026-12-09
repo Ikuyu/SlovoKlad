@@ -6,8 +6,15 @@ on:
       - main
       - feature/cross-platform-tts-manager
       - fix/safe-library-persistence
+      - security/bound-tts-worker-requests
+      - security/pin-silero-hub-source
+      - integration/tts-security-stack
+      - security/limit-apkg-database-extraction
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   syntax:
@@ -24,6 +31,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -42,11 +51,30 @@ jobs:
           ruby -c models/library.rb
           ruby -c controllers/concerns/statusbar_handler.rb
 
+      - name: Check TTS protocol safety syntax
+        run: |
+          ruby -c audio/sound_manager.rb
+          ruby -c controllers/concerns/speech_handler.rb
+          ruby -c config/locales.rb
+
+      - name: Run TTS protocol safety tests
+        run: ruby -Itest test/sound_manager_protocol_limits_test.rb
+
+      - name: Run private TTS worker log tests
+        run: ruby -Itest test/sound_manager_private_log_test.rb
+
       - name: Run cross-platform library persistence tests
         run: ruby -Itest test/library_atomic_save_test.rb
 
       - name: Run APKG extraction safety tests
         run: ruby -Itest test/library_apkg_extraction_test.rb
+
+      - name: Test pinned Silero model source
+        run: ruby -Itest test/silero_model_source_pin_test.rb
+
+
+      - name: Run TTS dependency pin tests
+        run: ruby -Itest test/tts_dependency_pins_test.rb
 
       - name: Check TTS Ruby syntax
         run: |
