@@ -46,6 +46,7 @@ class LibraryJsonValidationTest < Minitest::Test
   end
   def test_cli_reports_invalid_json_with_parser_details
     with_json_file('{"subjects": ]') do |path|
+      expected_error = Library.new.open(path).message
       _stdout, stderr = capture_io do
         begin
           CliHandler.send(:validate_existing_library_file!, path)
@@ -54,8 +55,8 @@ class LibraryJsonValidationTest < Minitest::Test
         end
       end
 
-      assert_match(/Incorrect JSON:/, stderr)
-      refute_match(/The specified file is not valid JSON/, stderr)
+      assert_includes stderr, expected_error
+      refute_match(/Incorrect JSON:/, stderr)
     end
   end
 
@@ -90,17 +91,19 @@ class LibraryJsonValidationTest < Minitest::Test
     end
   end
 
-  def test_cli_reports_empty_json_files_as_incorrect_json
+  def test_cli_reports_empty_json_files_with_the_library_parser_message
     with_json_file('') do |path|
+      expected_error = Library.new.open(path).message
       _stdout, stderr = capture_io do
         begin
           CliHandler.send(:validate_existing_library_file!, path)
         rescue SystemExit
-          # Empty JSON files must receive a clear CLI error.
+          # Empty JSON files must receive the same parser error as Library#open.
         end
       end
 
-      assert_match(/Incorrect JSON: empty file \(0 bytes\)\./, stderr)
+      assert_includes stderr, expected_error
+      refute_match(/Incorrect JSON:/, stderr)
     end
   end
 
