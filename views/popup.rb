@@ -374,6 +374,7 @@ class PopupView
         frame.area.width - 2
       ].min
       candidate_full_width = max_available_width
+      full_width = candidate_full_width
       visited_widths = {}
 
       loop do
