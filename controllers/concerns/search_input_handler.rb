@@ -1,4 +1,7 @@
+require_relative 'regex_safety'
+
 module SearchInputHandler
+  include RegexSafety
   # Generates a regular expression that treats accents as optional ONLY on targeted scripts
   def build_script_insensitive_regex(query_text, case_sensitive = false, ignore_accents = false)
     return nil if query_text.to_s.empty?
@@ -68,7 +71,7 @@ module SearchInputHandler
     # Compile the search rule
     search_regex = if is_regex_mode
                      flags = case_sensitive ? 0 : Regexp::IGNORECASE
-                     Regexp.new(query_str, flags)
+                     build_user_regex(query_str, flags)
                    else
                      build_script_insensitive_regex(query_str, case_sensitive, ignore_accents)
                    end
@@ -137,6 +140,8 @@ module SearchInputHandler
     segment[-3..-1] = ' …' if start_pos + max_width < full_str.length && segment.length >= 3
 
     segment
+  rescue Regexp::TimeoutError
+    full_str[0, max_width]
   end
 
   # This function is called from the table, but not from the table's replace function.
@@ -471,19 +476,22 @@ module SearchInputHandler
 
     search_regex = if regex_mode
                      flags = case_sensitive ? 0 : Regexp::IGNORECASE
-                     Regexp.new(query_text.to_s, flags)
+                     build_user_regex(query_text.to_s, flags)
                    else
                      build_script_insensitive_regex(query_text, case_sensitive, ignore_accents)
                    end
 
-    snapshot_saved = false
-    changes_made = false
+    # Calculate every replacement before mutating the library. A regex timeout
+    # therefore cannot leave a partially replaced collection behind.
+    pending_changes = []
+    operation_deadline = regex_mode ? regex_operation_deadline : nil
 
     @library.subjects.each do |sub|
       sub.sources.each do |src|
         src.decks.each do |deck|
           Array(deck.cards).each do |card|
             %i[term context meaning].each do |field|
+              check_regex_operation_deadline!(operation_deadline)
               original_text = card.public_send(field).to_s
 
               updated_text = if regex_mode
@@ -494,22 +502,18 @@ module SearchInputHandler
                                             .unicode_normalize(:nfc)
                              end
 
-              next if updated_text == original_text
-
-              unless snapshot_saved
-                save_global_transaction_snapshot if respond_to?(:save_global_transaction_snapshot, true)
-                snapshot_saved = true
-              end
-
-              card.public_send("#{field}=", updated_text)
-              changes_made = true
+              pending_changes << [card, field, updated_text] if updated_text != original_text
             end
           end
         end
       end
     end
 
-    @library_dirty = true if changes_made
+    unless pending_changes.empty?
+      save_global_transaction_snapshot if respond_to?(:save_global_transaction_snapshot, true)
+      pending_changes.each { |card, field, value| card.public_send("#{field}=", value) }
+      @library_dirty = true
+    end
 
     @interactively_replacing = false
     @replace_action_performed = false
@@ -528,6 +532,9 @@ module SearchInputHandler
 
     sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
+  rescue RegexSafety::OperationTimeout, Regexp::TimeoutError
+    notify_regex_timeout
+    false
   end
 
   def execute_global_replace_all_decks
@@ -634,10 +641,11 @@ module SearchInputHandler
 
     regex = if regex_mode
               flags = is_strict ? 0 : Regexp::IGNORECASE
-              Regexp.new(raw_query.to_s, flags)
+              build_user_regex(raw_query.to_s, flags)
             else
               build_script_insensitive_regex(raw_query, is_strict, ignore_accents)
             end
+    operation_deadline = regex_mode ? regex_operation_deadline : nil
 
     safe_replace_str =
       if defined?(@last_replace_text) && @last_replace_text &&
@@ -647,23 +655,16 @@ module SearchInputHandler
         ''
       end
 
-    changes_made = false
+    pending_changes = []
 
     replace_field = lambda do |object, field|
+      check_regex_operation_deadline!(operation_deadline) if regex_mode
       original_text = object.public_send(field).to_s
       normalized_text = original_text.unicode_normalize(:nfd)
       updated_text = normalized_text.gsub(regex, safe_replace_str)
                                     .unicode_normalize(:nfc)
 
-      next if updated_text == original_text
-
-      unless changes_made
-        allow_snapshot! if respond_to?(:allow_snapshot!)
-        save_history_snapshot if respond_to?(:save_history_snapshot)
-      end
-
-      object.public_send("#{field}=", updated_text)
-      changes_made = true
+      pending_changes << [object, field, updated_text] if updated_text != original_text
     end
 
     if is_tree_mode
@@ -694,7 +695,6 @@ module SearchInputHandler
       @active_focus = :tree
       @last_focus = :tree
 
-      sort_library_tree_layers! if changes_made && respond_to?(:sort_library_tree_layers!)
     else
       s_idx = @current_subject_idx || 0
       src_idx = @current_source_idx || 0
@@ -722,12 +722,23 @@ module SearchInputHandler
       @last_focus = :table
     end
 
+    unless pending_changes.empty?
+      allow_snapshot! if respond_to?(:allow_snapshot!)
+      save_history_snapshot if respond_to?(:save_history_snapshot)
+      pending_changes.each { |object, field, value| object.public_send("#{field}=", value) }
+    end
+    changes_made = !pending_changes.empty?
+    sort_library_tree_layers! if is_tree_mode && changes_made && respond_to?(:sort_library_tree_layers!)
+
     @interactively_replacing = false
     @library_dirty = true if changes_made
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
     sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
 
     true
+  rescue RegexSafety::OperationTimeout, Regexp::TimeoutError
+    notify_regex_timeout
+    false
   end
 
   def handle_interactive_replace_mode(key, has_shift, modifiers = [])
@@ -764,7 +775,7 @@ module SearchInputHandler
 
     regex = if regex_mode
               flags = is_strict ? 0 : Regexp::IGNORECASE
-              Regexp.new(raw_query.to_s, flags)
+              build_user_regex(raw_query.to_s, flags)
             else
               build_script_insensitive_regex(raw_query, is_strict, ignore_accents)
             end
@@ -777,7 +788,7 @@ module SearchInputHandler
         ''
       end
 
-    changes_made = false
+    pending_changes = []
 
     replace_field = lambda do |object, field|
       original_text = object.public_send(field).to_s
@@ -785,15 +796,7 @@ module SearchInputHandler
       updated_text = normalized_text.gsub(regex, safe_replace_str)
                                     .unicode_normalize(:nfc)
 
-      next if updated_text == original_text
-
-      unless changes_made
-        allow_snapshot! if respond_to?(:allow_snapshot!)
-        save_history_snapshot if respond_to?(:save_history_snapshot)
-      end
-
-      object.public_send("#{field}=", updated_text)
-      changes_made = true
+      pending_changes << [object, field, updated_text] if updated_text != original_text
     end
 
     if is_tree_mode
@@ -815,7 +818,6 @@ module SearchInputHandler
           replace_field.call(obj, :name) if obj
         end
 
-        sort_library_tree_layers! if changes_made && respond_to?(:sort_library_tree_layers!)
       end
 
       @tree_search_matches.delete_at(@tree_search_current_idx)
@@ -839,6 +841,14 @@ module SearchInputHandler
 
       @search_matches.delete_at(@search_current_match_idx)
     end
+
+    unless pending_changes.empty?
+      allow_snapshot! if respond_to?(:allow_snapshot!)
+      save_history_snapshot if respond_to?(:save_history_snapshot)
+      pending_changes.each { |object, field, value| object.public_send("#{field}=", value) }
+    end
+    changes_made = !pending_changes.empty?
+    sort_library_tree_layers! if is_tree_mode && changes_made && respond_to?(:sort_library_tree_layers!)
 
     @library_dirty = true if changes_made
 
@@ -894,6 +904,9 @@ module SearchInputHandler
 
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
     true
+  rescue Regexp::TimeoutError
+    notify_regex_timeout
+    false
   end
 
   def handle_interactive_replace_jump_to_top(is_tree_mode)
@@ -1173,10 +1186,7 @@ module SearchInputHandler
 
     # Normaliseer de query selectief
     search_regex = if regex_mode
-                     Regexp.new(
-                       query_text.to_s,
-                       case_sensitive ? 0 : Regexp::IGNORECASE
-                     )
+                     build_user_regex(query_text.to_s, case_sensitive ? 0 : Regexp::IGNORECASE)
                    else
                      build_script_insensitive_regex(
                        query_text,
@@ -1184,6 +1194,8 @@ module SearchInputHandler
                        ignore_accents
                      )
                    end
+
+    operation_deadline = regex_mode ? regex_operation_deadline : nil
 
     # We scannen uitsluitend alle flitskaarten over alle decks heen
     @library.subjects.each_with_index do |sub, sub_i|
@@ -1193,14 +1205,17 @@ module SearchInputHandler
 
           # Binnen de lus van perform_global_search:
           Array(deck.cards).each_with_index do |card, card_i|
+            check_regex_operation_deadline!(operation_deadline)
             # Zet de velden om naar NFD voor de regex-check
             nfd_term    = card.term.to_s.unicode_normalize(:nfd)
             nfd_context = card.context.to_s.unicode_normalize(:nfd)
             nfd_meaning = card.meaning.to_s.unicode_normalize(:nfd)
 
-            next unless nfd_term =~ search_regex ||
-                        nfd_context =~ search_regex ||
-                        nfd_meaning =~ search_regex
+            matched = [nfd_term, nfd_context, nfd_meaning].any? do |field_text|
+              check_regex_operation_deadline!(operation_deadline)
+              search_regex.match?(field_text)
+            end
+            next unless matched
 
             @global_search_matches << {
               subject_idx: sub_i, source_idx: src_i, deck_idx: deck_i, card_idx: card_i,
@@ -1224,6 +1239,12 @@ module SearchInputHandler
       @global_search_active = false
     end
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
+  rescue RegexSafety::OperationTimeout, Regexp::TimeoutError
+    @global_search_active = false
+    @global_search_matches = []
+    @global_search_matched_deck_ids = []
+    notify_regex_timeout
+    false
   end
 
   # =========================================================================

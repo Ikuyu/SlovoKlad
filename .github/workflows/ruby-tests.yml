@@ -13,6 +13,7 @@ on:
       - security/limit-apkg-database-extraction
       - security/atomic-settings-save
       - security/atomic-tts-engine-config
+      - security/limit-user-regex-execution
       - security/sanitize-bulk-export-path
       - security/bound-library-json-loading
       - security/count-saved-file-lines-in-chunks
@@ -56,6 +57,7 @@ jobs:
           ruby -c config/settings.rb
           ruby -c models/library.rb
           ruby -c models/csv_codec.rb
+          ruby -c controllers/concerns/regex_safety.rb
           ruby -c controllers/concerns/statusbar_handler.rb
 
       - name: Check TTS protocol safety syntax
@@ -90,6 +92,9 @@ jobs:
 
       - name: Run bulk export path safety tests
         run: ruby -Itest test/library_export_path_test.rb
+
+      - name: Run regex safety tests
+        run: ruby -Itest test/regex_safety_test.rb
 
       - name: Test pinned Silero model source
         run: ruby -Itest test/silero_model_source_pin_test.rb

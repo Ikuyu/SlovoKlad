@@ -33,7 +33,7 @@
 
 ### Requirements
 
-SlovoKlad requires Ruby, Bundler, Mise, and GNU FriBidi.
+SlovoKlad requires **Ruby 3.2 or newer**, Bundler, Mise, and GNU FriBidi. Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
 
 Install FriBidi for your platform:
 
@@ -159,6 +159,8 @@ The catalogue currently includes:
 - **Kokoro** — Kokoro-82M language variants for American and British English, Spanish, French, Hindi, Italian, Brazilian Portuguese, Japanese, and Mandarin Chinese. The official model does not include Russian. Spanish, French, Hindi, Italian, and Portuguese require eSpeak NG to be installed separately and available on `PATH`; the utility explains this prerequisite.
 
 The three catalogue entries are supported integration targets, not an exclusive list. You can also configure another compatible speech program or your own persistent worker with `--speech-command`.
+
+**Silero security note:** Installing Silero downloads its model package separately from the Python source. The model uses PyTorch's `torch.package` format, whose `PackageImporter.load_pickle` mechanism can load and execute Python code bundled in that package. PyTorch explicitly advises loading only packages from sources you trust. SlovoKlad does not currently verify the downloaded Silero model package against an independently published cryptographic checksum. Install Silero only if you trust the upstream model publisher and download source. Pinning the upstream Git repository revision does not, by itself, verify the separately downloaded model file.
 
 ### Custom persistent workers
 
