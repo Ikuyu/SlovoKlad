@@ -13,6 +13,7 @@ on:
       - security/limit-apkg-database-extraction
       - security/atomic-settings-save
       - security/atomic-tts-engine-config
+      - security/sanitize-bulk-export-path
   pull_request:
   workflow_dispatch:
 
@@ -77,6 +78,9 @@ jobs:
 
       - name: Run APKG extraction safety tests
         run: ruby -Itest test/library_apkg_extraction_test.rb
+
+      - name: Run bulk export path safety tests
+        run: ruby -Itest test/library_export_path_test.rb
 
       - name: Test pinned Silero model source
         run: ruby -Itest test/silero_model_source_pin_test.rb

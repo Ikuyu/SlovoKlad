@@ -563,11 +563,16 @@ class Library
       base_archive_name = "#{@app_name}_#{format_choice}_export_#{Time.now.strftime('%Y%m%d_%H%M%S')}"
     end
 
+    # Treat the custom name as a filename, never as a path. Normalize both
+    # separator styles so input behaves safely on every supported platform.
+    base_archive_name = base_archive_name.tr('\\', '/').split('/').last.to_s
+    base_archive_name = "#{@app_name}_#{format_choice}_export_#{Time.now.strftime('%Y%m%d_%H%M%S')}" if base_archive_name.empty?
     base_archive_name = base_archive_name.sub(/\.(zip|tar\.gz|tgz)\z/i, '')
     final_archive_path = "#{base_archive_name}.tar.gz"
 
-    temp_dir = File.join(Dir.tmpdir, "#{@app_name}_export_#{SecureRandom.hex(8)}")
-    FileUtils.mkdir_p(temp_dir)
+    # Dir.mktmpdir creates a unique private staging directory (0700 on POSIX).
+    # Exported CSV/XML files can contain the user's card content.
+    temp_dir = Dir.mktmpdir("#{@app_name}_export_")
 
     generated_files = []
     total_cards_processed = 0
@@ -606,12 +611,19 @@ class Library
 
       return StandardError.new('No cards found across any decks to export.') if generated_files.empty?
 
-      File.delete(final_archive_path) if File.exist?(final_archive_path)
+      # Build the archive at a unique temporary path in the destination
+      # directory. Renaming it into place replaces a destination symlink itself
+      # rather than allowing tar to follow that symlink to an arbitrary target.
+      archive_path = nil
+      Tempfile.create(['.slovoklad-export-', '.tar.gz'], Dir.pwd) do |archive_file|
+        archive_path = archive_file.path
+        archive_file.close
 
-      escaped_temp = Shellwords.escape(temp_dir)
-      escaped_tar  = Shellwords.escape(File.expand_path(final_archive_path))
+        archive_created = system('tar', '-czf', archive_path, '-C', temp_dir, '.')
+        return StandardError.new('Failed to create the export archive.') unless archive_created
 
-      system("tar -czf #{escaped_tar} -C #{escaped_temp} .")
+        File.rename(archive_path, File.expand_path(final_archive_path))
+      end
 
       { archive_path: final_archive_path, cards_count: total_cards_processed, files_count: generated_files.length }
     ensure
