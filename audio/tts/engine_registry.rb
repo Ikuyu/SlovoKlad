@@ -2,10 +2,13 @@
 
 require 'yaml'
 require 'fileutils'
+require 'tempfile'
 
 module Tts
   module EngineRegistry
     Engine = Struct.new(:id, :name, :description, :runtime, :languages, keyword_init: true)
+
+    MAX_CONFIGURATION_FILE_SIZE = 1024 * 1024
 
     ENGINES = [
       Engine.new(
@@ -62,16 +65,52 @@ module Tts
       path = File.join(engine_root(id), '.slovoklad-engine.yml')
       return {} unless File.file?(path)
 
-      YAML.safe_load_file(path, permitted_classes: [], aliases: false) || {}
-    rescue Psych::Exception => error
+      raw_yaml = File.open(path, 'r:utf-8') do |file|
+        if file.stat.size > MAX_CONFIGURATION_FILE_SIZE
+          raise ArgumentError, 'TTS engine configuration exceeds the maximum supported size of 1 MiB.'
+        end
+
+        content = file.read(MAX_CONFIGURATION_FILE_SIZE + 1)
+        if content.bytesize > MAX_CONFIGURATION_FILE_SIZE
+          raise ArgumentError, 'TTS engine configuration exceeds the maximum supported size of 1 MiB.'
+        end
+
+        content
+      end
+
+      parsed = YAML.safe_load(raw_yaml, permitted_classes: [], aliases: false)
+      unless parsed.nil? || parsed.is_a?(Hash)
+        raise ArgumentError, 'TTS engine configuration must contain a YAML mapping.'
+      end
+
+      parsed || {}
+    rescue Psych::Exception, ArgumentError => error
       raise "Could not read TTS engine configuration at #{path}: #{error.message}"
     end
 
     def update_configuration(id, values)
       path = File.join(engine_root(id), '.slovoklad-engine.yml')
       current = configuration(id)
-      FileUtils.mkdir_p(File.dirname(path))
-      File.write(path, YAML.dump(current.merge(values.transform_keys(&:to_s))))
+      serialized = YAML.dump(current.merge(values.transform_keys(&:to_s)))
+      directory = File.dirname(path)
+
+      FileUtils.mkdir_p(directory)
+      Tempfile.create(['.slovoklad-engine-', '.tmp'], directory) do |temp_file|
+        temp_file.chmod(0o600)
+        temp_file.write(serialized)
+        temp_file.flush
+        temp_file.fsync
+        temp_file.close
+        File.rename(temp_file.path, path)
+      end
+
+      begin
+        File.open(directory) { |dir| dir.fsync }
+      rescue SystemCallError, IOError, NotImplementedError
+        nil
+      end
+
+      true
     end
   end
 end
