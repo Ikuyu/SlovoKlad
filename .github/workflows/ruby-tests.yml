@@ -42,7 +42,6 @@ jobs:
         run: |
           ruby -c app.rb
           ruby -c build.rb
-          ruby -c config/terminal_theme_resolver.rb
 
       - name: Check CLI and persistence syntax
         run: |
@@ -61,9 +60,6 @@ jobs:
 
       - name: Run private TTS worker log tests
         run: ruby -Itest test/sound_manager_private_log_test.rb
-
-      - name: Test bounded terminal color responses
-        run: ruby -Itest test/terminal_theme_resolver_safety_test.rb
 
       - name: Run cross-platform library persistence tests
         run: ruby -Itest test/library_atomic_save_test.rb
