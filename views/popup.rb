@@ -46,7 +46,9 @@ class PopupView
 
     while remaining_clusters.length > 0
       prefix_spaces = first_line ? '' : (' ' * indent)
-      available_width = [width - prefix_spaces.length, 1].max
+      # Wrapped rows reserve one display cell at the right edge. Keep this
+      # width for every segment, including the final segment.
+      available_width = [width - prefix_spaces.length - 1, 1].max
 
       current_width = 0
       take_count = 0
