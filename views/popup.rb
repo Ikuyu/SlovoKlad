@@ -234,7 +234,7 @@ class PopupView
       text_area = RatatuiRuby::Layout::Rect.new(
         inner_area.x,
         inner_area.y,
-        [inner_area.width - scrollbar_width, 1].max,
+        inner_area.width,
         inner_area.height
       )
 
@@ -397,7 +397,7 @@ class PopupView
         visited_widths[candidate_full_width] = true
 
         candidate_text_width = [
-          candidate_full_width - 4 - scrollbar_width,
+          candidate_full_width - 4,
           1
         ].max
         widest_display_row = 1
@@ -418,7 +418,7 @@ class PopupView
         end
 
         required_width = [
-          widest_display_row + 4 + scrollbar_width,
+          widest_display_row + 4,
           title_width + header_width + 3
         ].max
         next_full_width = [required_width, max_available_width].min
@@ -454,7 +454,7 @@ class PopupView
     ].min
 
     text_width = [
-      full_width - 4 - scrollbar_width,
+      full_width - 4,
       1
     ].max
 
