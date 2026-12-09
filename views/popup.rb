@@ -238,16 +238,6 @@ class PopupView
         inner_area.height
       )
 
-      popup_data[:help_width_debug_geometry] = {
-        popup_x: popup_area.x,
-        popup_width: popup_area.width,
-        inner_x: inner_area.x,
-        inner_width: inner_area.width,
-        text_area_x: text_area.x,
-        text_area_width: text_area.width,
-        scrollbar_width: scrollbar_width
-      }
-
       footer_visual_rows = footer_rows.map do |line|
         {
           text: line,
@@ -892,34 +882,6 @@ class PopupView
       text_area.width - 2 - left_padding,
       1
     ].max
-
-    if ENV['SLOVOKLAD_DEBUG_HELP_WIDTH'] == '1' &&
-       popup_data && %i[help study_session_help].include?(popup_data[:type])
-      rendered_widths = visual_rows.map do |visual_row|
-        row = visual_row[:text].to_s.gsub(/[\\u200E\\u200F\\u2066-\\u2069]/, '')
-        [Unicode::DisplayWidth.of(row.rstrip), row]
-      end
-      widest_width = rendered_widths.map(&:first).max || 0
-      geometry = popup_data[:help_width_debug_geometry] || {}
-      popup_left = geometry[:popup_x]
-      popup_right = popup_left && geometry[:popup_width] ? popup_left + geometry[:popup_width] - 1 : nil
-      widest_row = rendered_widths.max_by(&:first)
-      widest_row_width = widest_row ? widest_row[0] : 0
-      left_gap = geometry[:inner_x] && text_x ? text_x - geometry[:inner_x] : nil
-      right_gap = popup_right && text_x ? popup_right - (text_x + widest_row_width - 1) - 1 : nil
-      debug_lines = [
-        "[HELP-WIDTH] terminal=#{frame.area.width} popup_x=#{popup_left.inspect} popup_width=#{geometry[:popup_width].inspect} popup_right=#{popup_right.inspect}",
-        "[HELP-WIDTH] inner_x=#{geometry[:inner_x].inspect} inner_width=#{geometry[:inner_width].inspect} text_area_x=#{geometry[:text_area_x].inspect} text_area_width=#{geometry[:text_area_width].inspect} scrollbar_width=#{geometry[:scrollbar_width].inspect}",
-        "[HELP-WIDTH] text_x=#{text_x} render_width=#{text_width} widest_rendered_row=#{widest_width} left_gap_from_inner=#{left_gap.inspect} right_gap_to_border=#{right_gap.inspect}",
-        "[HELP-WIDTH] footer_widths=#{footer_visual_rows.map { |row| Unicode::DisplayWidth.of(row[:text].to_s) }.inspect}"
-      ]
-      rendered_widths.each do |width, row|
-        debug_lines << "[HELP-WIDTH] row_width=#{width} row=#{row.inspect}"
-      end
-
-      debug_path = File.expand_path('../help-width-debug.log', __dir__)
-      File.write(debug_path, "#{debug_lines.join("\n")}\n")
-    end
 
     # ============================================================
     # HELP
