@@ -3,7 +3,23 @@
 require 'fileutils'
 
 module StartupView
+  MAX_THEME_REFERENCE_FILE_SIZE = 64 * 1024
   private
+
+  def read_theme_reference_colors(path)
+    source = File.open(path, 'r:utf-8') do |file|
+      return [] if file.stat.size > MAX_THEME_REFERENCE_FILE_SIZE
+
+      content = file.read(MAX_THEME_REFERENCE_FILE_SIZE + 1)
+      return [] if content.bytesize > MAX_THEME_REFERENCE_FILE_SIZE
+
+      content
+    end
+
+    source.scan(/#[0-9a-fA-F]{6}/)
+  rescue SystemCallError, IOError
+    []
+  end
 
   # Parse the fixed FIGfont header, then read glyphs in blocks of `height` rows.
   def parse_local_flf_font(font_path)

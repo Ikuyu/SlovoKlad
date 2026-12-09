@@ -17,6 +17,7 @@ on:
       - security/sanitize-bulk-export-path
       - security/bound-library-json-loading
       - security/count-saved-file-lines-in-chunks
+      - security/parse-custom-themes-without-eval
   pull_request:
   workflow_dispatch:
 
@@ -83,6 +84,9 @@ jobs:
 
       - name: Run APKG extraction safety tests
         run: ruby -Itest test/library_apkg_extraction_test.rb
+
+      - name: Run custom theme parser tests
+        run: ruby -Itest test/theme_loader_test.rb
 
       - name: Run library file-size safety tests
         run: ruby -Itest test/library_file_size_test.rb
