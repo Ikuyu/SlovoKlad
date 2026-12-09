@@ -9,7 +9,7 @@ module Tts
     PACKAGE_NAMES = %w[torch soundfile omegaconf].freeze
     VOICES = %w[aidar baya kseniya xenia eugene].freeze
     DEFAULT_VOICE = 'xenia'
-    # Use a fixed upstream Hub commit instead of following the mutable master branch.
+    # Keep installer warm-up on the same immutable upstream source as the worker.
     SILERO_MODELS_REF = 'e382298387332f2bf461fe6eadfde99104611b0c'.freeze
     MODEL_WARMUP = <<~PYTHON.freeze
       import torch
@@ -64,6 +64,8 @@ module Tts
       selected_voice = choose_voice
       source_worker = File.expand_path('../silero_tts_worker.py', __dir__)
       raise "Silero worker not found: #{source_worker}" unless File.file?(source_worker)
+      source_protocol = File.expand_path('../tts_worker_protocol.py', __dir__)
+      raise "TTS worker protocol not found: #{source_protocol}" unless File.file?(source_protocol)
 
       python_command = find_python
       FileUtils.mkdir_p(root)
@@ -74,6 +76,7 @@ module Tts
       python = venv_python(venv_dir)
       run!(python, '-m', 'pip', 'install', *PACKAGE_NAMES)
       FileUtils.cp(source_worker, File.join(root, 'silero_tts_worker.py'))
+      FileUtils.cp(source_protocol, File.join(root, 'tts_worker_protocol.py'))
 
       puts 'Downloading and checking the Silero Russian model...'
       run!(python, '-c', MODEL_WARMUP)
