@@ -1,4 +1,5 @@
 require 'csv'
+require_relative 'csv_codec'
 require 'zip'
 require 'sqlite3'
 require 'json'
@@ -534,13 +535,7 @@ class Library
   # 👉 GECENTREERD: Nu op de Library klasse zodat de controller er via @library bij kan!
   # =========================================================================
   def export_csv(filename, cards_array, include_header)
-    CSV.open(filename, 'w:utf-8') do |csv|
-      csv << %w[term context meaning] if include_header
-      cards_array.each do |card|
-        csv << [card.term, card.context, card.meaning]
-      end
-    end
-    cards_array.length
+    CsvCodec.export(filename, cards_array, include_header)
   rescue StandardError => e
     e
   end
@@ -827,67 +822,63 @@ class Deck
   def import_csv(filename)
     imported_count = 0
 
-    # We read the file line-by-line as raw text to prevent RFC-4180 parsing crashes
-    File.foreach(filename, encoding: 'utf-8') do |raw_line|
-      clean_line = raw_line.strip
-      next if clean_line.empty?
+    CsvCodec.each_row(filename) do |raw_row, _marked_export, metadata|
+      next if raw_row.all? { |field| field.to_s.strip.empty? }
 
-      # 1. ANKI TSV DETECTOR & SPLITTER:
-      # Anki natively exports to TSV (tab-separated text) files.
-      # We check for tab formatting first to perfectly isolate rows.
-      row = clean_line.split("\t").map(&:strip)
-
-      # Fallback to standard comma/quote regex scanning if no tabs are found
-      row = clean_line.scan(/(?:"([^"]*)"|([^,]+))/).flatten.compact.map(&:strip) if row.length <= 1
-
-      next if row.all?(&:empty?)
-
-      # 2. ANKI HTML & QUOTE STRIPPING:
-      # Filter out nested formatting, <div> structures, or wrapped double quotes
-      row = row.map do |field|
-        field.to_s
-             .gsub(/<[^>]*>/, '')       # Eradicate HTML markup natively
-             .gsub(/\A"+|"+~\z/, '')    # Scrub leading/trailing quotation marks
-             .strip
+      row = raw_row.map do |field|
+        field.to_s.gsub(/<[^>]*>/, '').strip
       end
 
-      # Skip Anki metadata header descriptions or commented configuration marks
-      next if row.first.to_s.start_with?('#') || row.first.to_s.downcase.start_with?('anki')
+      # Preserve Anki metadata handling and ignore the standard SlovoKlad header.
+      first_field = row.first.to_s
+      next if first_field.start_with?('#') || first_field.downcase.start_with?('anki')
+      next if row.map(&:downcase) == CsvCodec::HEADERS
 
-      # 📊 CENTRALIZED FIELD RESOLUTION:
       term = ''
       context_value = nil
       meaning = ''
       valid_card = true
 
-      case row.length
-      when 2
-        term    = row[0]
-        meaning = row[1]
-      when 3
-        term = row[0]
-        context_value = row[1].empty? || row[1] == '""' ? nil : row[1]
-        meaning = row[2]
+      columns = Array(metadata && metadata[:columns]).map { |name| name.to_s.downcase }
+      front_index = columns.index('front')
+      back_index = columns.index('back')
+      text_index = columns.index('text')
+      extra_index = columns.index('extra')
+
+      if front_index && back_index && row.length > [front_index, back_index].max
+        # Anki note exports: Front is the prompt, Back is the answer.
+        term = row[front_index]
+        meaning = row[back_index]
+      elsif text_index && extra_index && row.length > [text_index, extra_index].max
+        # Anki cloze exports: Text contains the prompt, Extra the explanation.
+        term = row[text_index]
+        meaning = row[extra_index]
       else
-        if row.length > 3
-          # ANKI MULTI-FIELD TAK: If an Anki file includes tags or optional columns,
-          # we strictly capture Field 1 as the Term and Field 2 as the Meaning.
-          term    = row[0]
+        case row.length
+        when 2
+          term = row[0]
           meaning = row[1]
+        when 3
+          term = row[0]
+          context_value = row[1].empty? ? nil : row[1]
+          meaning = row[2]
         else
-          # Fallback for unexpected or single-column structural line mismatches
-          valid_card = false
+          if row.length > 3
+            # Legacy Anki exports without #columns metadata keep the old fallback.
+            term = row[0]
+            meaning = row[1]
+          else
+            valid_card = false
+          end
         end
       end
 
-      # SINGLE-POINT ENTRY AND INCREMENTOR:
       if valid_card
         @cards << Card.new(term, context_value, meaning)
         imported_count += 1
       end
     end
 
-    # Return the verified counter parameter seamlessly back to the controller pipeline
     imported_count
   rescue StandardError => e
     e

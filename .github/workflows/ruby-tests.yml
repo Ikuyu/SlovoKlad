@@ -54,6 +54,7 @@ jobs:
           ruby -c config/cli_handler.rb
           ruby -c config/settings.rb
           ruby -c models/library.rb
+          ruby -c models/csv_codec.rb
           ruby -c controllers/concerns/statusbar_handler.rb
 
       - name: Check TTS protocol safety syntax
