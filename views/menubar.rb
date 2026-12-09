@@ -231,7 +231,7 @@ class MenuBarView
 
         append_menu_item(spans, tui, item, style)
         spans << tui.span(' ' * [MENU_GAP, 3].min, tui.style)
-        cursor_x += item_width + MENU_GAP
+        cursor_x += item_width + [MENU_GAP, 3].min
       end
 
       frame.render_widget(tui.line(spans), area)
