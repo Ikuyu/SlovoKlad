@@ -378,13 +378,24 @@ class PopupView
         1
       ].max
 
-      widest_display_row = rows.flat_map do |row|
-        wrap_popup_row(row, candidate_text_width, allow_ellipsis: false)
-      end.map do |display_row|
-        Unicode::DisplayWidth.of(
-          display_row.to_s.gsub(/[\u200E\u200F\u2066-\u2069]/, '').rstrip
+      # Track the widest row as each logical row is wrapped. Measure the
+      # rendered continuation rows too, including their leading indentation.
+      widest_display_row = 1
+
+      rows.each do |row|
+        wrapped_rows = wrap_popup_row(
+          row,
+          candidate_text_width,
+          allow_ellipsis: false
         )
-      end.max || 1
+
+        wrapped_rows.each do |display_row|
+          display_width = Unicode::DisplayWidth.of(
+            display_row.to_s.gsub(/[\\u200E\\u200F\\u2066-\\u2069]/, '').rstrip
+          )
+          widest_display_row = [widest_display_row, display_width].max
+        end
+      end
 
       required_width = [
         widest_display_row + 4 + scrollbar_width,
