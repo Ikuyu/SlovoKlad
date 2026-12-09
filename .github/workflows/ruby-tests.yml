@@ -8,6 +8,7 @@ on:
       - fix/safe-library-persistence
       - security/bound-tts-worker-requests
       - security/pin-silero-hub-source
+      - security/integrate-tts-worker-hardening
   pull_request:
   workflow_dispatch:
 
