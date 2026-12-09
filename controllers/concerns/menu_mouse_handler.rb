@@ -156,9 +156,13 @@ module MenuMouseHandler
     return false if @popup&.active?
 
     focus_before_switch = @active_focus
-    # A submenu restored after closing Help/About stays pinned until the
-    # user explicitly clicks its header to return to the main menu.
-    return false if @menu_submenu_pinned
+    pinned_submenu = @menu_submenu_pinned && @menu_dropdown_open && @active_focus == :menu
+
+    # Een vastgezet submenu blijft open buiten de menubalk, maar hover binnen
+    # de submenu-items blijft actief zodat de items visueel kunnen reageren.
+    if pinned_submenu && y > 2
+      return false
+    end
 
     # Buiten het volledige menugebied: focus teruggeven.
     if y > 2
@@ -182,8 +186,8 @@ module MenuMouseHandler
       return false
     end
 
-    # Binnen het menubalkgebied: alleen focus activeren bij hover-instelling.
-    return false unless AppConfig.settings.mouse_focus_on_hover
+    # Binnen het menubalkgebied: hover-focus is niet nodig voor een vastgezet submenu.
+    return false unless AppConfig.settings.mouse_focus_on_hover || pinned_submenu
 
     focus_changed = false
 
@@ -224,7 +228,7 @@ module MenuMouseHandler
           return false
         end
 
-        cursor_x += item_width + MenuBarView::MENU_GAP
+        cursor_x += item_width + [MenuBarView::MENU_GAP, 3].min
       end
 
       return false
@@ -254,7 +258,7 @@ module MenuMouseHandler
         return true
       end
 
-      cursor_x += menu_width + MenuBarView::MENU_GAP
+      cursor_x += menu_width + [MenuBarView::MENU_GAP, 3].min
     end
 
     focus_changed
