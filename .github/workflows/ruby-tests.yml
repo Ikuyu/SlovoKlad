@@ -15,6 +15,7 @@ on:
       - security/atomic-tts-engine-config
       - security/sanitize-bulk-export-path
       - security/bound-library-json-loading
+      - security/count-saved-file-lines-in-chunks
   pull_request:
   workflow_dispatch:
 
@@ -83,6 +84,9 @@ jobs:
 
       - name: Run library file-size safety tests
         run: ruby -Itest test/library_file_size_test.rb
+
+      - name: Test saved-file line counting
+        run: ruby -Itest test/statusbar_line_count_test.rb
 
       - name: Run bulk export path safety tests
         run: ruby -Itest test/library_export_path_test.rb
