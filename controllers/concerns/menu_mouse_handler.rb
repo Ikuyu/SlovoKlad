@@ -152,8 +152,10 @@ module MenuMouseHandler
   end
 
   def handle_mouse_menu_move(x, y)
-    # A visible popup owns mouse interaction; do not change the menu underneath it.
-    return false if @popup&.active?
+    # A visible popup normally owns mouse interaction. A pinned, open menu is
+    # the exception: its submenu must remain navigable with the mouse.
+    menu_navigation_active = @menu_submenu_pinned && @menu_dropdown_open && @active_focus == :menu
+    return false if @popup&.active? && !menu_navigation_active
     return false unless y == 1
 
     focus_before_switch = @active_focus
