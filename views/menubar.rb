@@ -316,7 +316,7 @@ class MenuBarView
     def menu_hover_style(tui, settings)
       background = settings.theme_item(:background)
       foreground = settings.theme_item(:foreground)
-      valid_color = /\\A#(?:[0-9a-fA-F]{6})\\z/
+      valid_color = /\A#(?:[0-9a-fA-F]{6})\z/
 
       unless background.is_a?(String) && background.match?(valid_color) &&
              foreground.is_a?(String) && foreground.match?(valid_color)
