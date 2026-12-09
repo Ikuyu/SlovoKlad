@@ -75,7 +75,8 @@ class PopupView
         break
       end
 
-      target_space = [available_width - 1, 0].max
+      reserved_width = allow_ellipsis ? 1 : 0
+      target_space = [available_width - reserved_width, 0].max
       candidate_clusters = remaining_clusters[0, take_count]
       break_position = candidate_clusters.rindex { |c| c =~ /\s/ }
 
