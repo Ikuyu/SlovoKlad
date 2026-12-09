@@ -162,6 +162,10 @@ module MenuMouseHandler
     menu_keys = MenuBarView.menu_data(self).keys
     cursor_x = 1
 
+    # Without hover-focus, moving over the main menu must not activate it.
+    # A click (or another explicit keyboard action) must activate it first.
+    return false unless AppConfig.settings.mouse_focus_on_hover || @active_focus == :menu
+
     # When a submenu is open, mouse movement selects its items just like
     # the left/right keys do. Keep the submenu open while moving across it.
     if @menu_dropdown_open && @active_focus == :menu
