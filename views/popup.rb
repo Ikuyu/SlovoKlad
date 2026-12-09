@@ -400,7 +400,7 @@ class PopupView
 
           wrapped_rows.each do |display_row|
             display_width = Unicode::DisplayWidth.of(
-              display_row.to_s.gsub(/[\\u200E\\u200F\\u2066-\\u2069]/, '').rstrip
+              display_row.to_s.gsub(/[\u200E\u200F\u2066-\u2069]/, '').rstrip
             )
             widest_display_row = [widest_display_row, display_width].max
           end
