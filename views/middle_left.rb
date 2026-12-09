@@ -614,7 +614,7 @@ class RatatuiRubyApp
     begin
       regex = if regex_mode
                 flags = strict ? 0 : Regexp::IGNORECASE
-                Regexp.new(query, flags)
+                build_user_regex(query, flags)
               else
                 build_script_insensitive_regex(query, strict, folding)
               end
@@ -681,6 +681,9 @@ class RatatuiRubyApp
     # Keep the suffix, such as an ellipsis, unhighlighted.
     offset += suffix_text.length
 
+    highlight_map
+  rescue Regexp::TimeoutError
+    notify_regex_timeout
     highlight_map
   end
 

@@ -295,17 +295,19 @@ module PopupInputHandler
 
     search_regex = if regex_mode
                      flags = is_case_checked ? 0 : Regexp::IGNORECASE
-                     Regexp.new(query_text.to_s, flags)
+                     build_user_regex(query_text.to_s, flags)
                    else
                      search_str = normalize_target_scripts(query_text, is_case_checked, ignore_accents)
                      search_str = search_str.downcase unless is_case_checked
                      nil
                    end
+    operation_deadline = regex_mode ? regex_operation_deadline : nil
 
     match_proc = lambda do |name_field|
       norm_field = normalize_target_scripts(name_field, is_case_checked, ignore_accents)
 
       if regex_mode
+        check_regex_operation_deadline!(operation_deadline)
         regex_text = norm_field.unicode_normalize(:nfd)
         regex_text.match?(search_regex)
       else
@@ -328,6 +330,9 @@ module PopupInputHandler
         end
       end
     end
+  rescue RegexSafety::OperationTimeout, Regexp::TimeoutError
+    @tree_search_matches = []
+    notify_regex_timeout
   end
 
   def activate_tree_search_replace(is_replace_trigger)
@@ -432,22 +437,23 @@ module PopupInputHandler
 
     search_regex = if regex_mode
                      flags = is_case_checked ? 0 : Regexp::IGNORECASE
-                     Regexp.new(query_text.to_s, flags)
+                     build_user_regex(query_text.to_s, flags)
                    else
                      build_script_insensitive_regex(query_text, is_case_checked, ignore_accents)
                    end
+    operation_deadline = regex_mode ? regex_operation_deadline : nil
 
     cards_to_search.each_with_index do |card, idx|
-      nfd_term = card.term.to_s.unicode_normalize(:nfd)
-      nfd_context = card.context.to_s.unicode_normalize(:nfd)
-      nfd_meaning = card.meaning.to_s.unicode_normalize(:nfd)
-
-      term_match = nfd_term.match(search_regex)
-      context_match = nfd_context.match(search_regex)
-      meaning_match = nfd_meaning.match(search_regex)
-      match_found = term_match || context_match || meaning_match
+      fields = [card.term.to_s, card.context.to_s, card.meaning.to_s].map { |value| value.unicode_normalize(:nfd) }
+      match_found = fields.any? do |field_text|
+        check_regex_operation_deadline!(operation_deadline) if regex_mode
+        field_text.match?(search_regex)
+      end
       @search_matches << idx if match_found
     end
+  rescue RegexSafety::OperationTimeout, Regexp::TimeoutError
+    @search_matches = []
+    notify_regex_timeout
   end
 
   def activate_table_search_replace(is_replace_trigger)

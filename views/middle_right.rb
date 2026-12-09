@@ -574,7 +574,7 @@ def build_table_search_regex(query, folding = false)
               build_script_insensitive_regex(query, @last_case_sensitive == true, folding)
             end
 
-  Regexp.new("(#{pattern})", flags)
+  build_user_regex("(#{pattern})", flags)
 rescue RegexpError
   nil
 end
@@ -1047,6 +1047,9 @@ def highlighted_table_cell(raw_text, max_width, base_style, highlight_style, sea
   )
 
   RatatuiRuby::Widgets::Cell.new(content: line)
+rescue Regexp::TimeoutError
+  notify_regex_timeout
+  highlighted_table_cell(raw_text, max_width, base_style, highlight_style, nil, is_row_selected, is_handwritten)
 end
 
 # DE ABSOLUTE DOORBRAAK: Voegt :italic rechtstreeks samen op het diepste Span-niveau!
@@ -1140,6 +1143,9 @@ def highlighted_spans(text, base_style, highlight_style, regex, is_row_selected 
   end
 
   spans
+rescue Regexp::TimeoutError
+  notify_regex_timeout
+  highlighted_spans(text, base_style, highlight_style, nil, is_row_selected, is_handwritten)
 end
 
 def highlighted_table_cell_spans(raw_text, visual_text, base_style, highlight_style, regex,
@@ -1277,6 +1283,9 @@ def highlighted_table_cell_spans(raw_text, visual_text, base_style, highlight_st
   end
 
   spans
+rescue Regexp::TimeoutError
+  notify_regex_timeout
+  highlighted_spans(visual_text, base_style, highlight_style, nil, is_row_selected, is_handwritten)
 end
 
 def alternate_table_row_background(background, foreground)

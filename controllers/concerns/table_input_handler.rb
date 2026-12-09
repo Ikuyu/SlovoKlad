@@ -1,7 +1,10 @@
 require_relative '../../lib/ratin_checkbox'
 require_relative '../../audio/sound_manager'
 
+require_relative 'regex_safety'
+
 module TableInputHandler
+  include RegexSafety
   private
 
   def execute_search(query_text)
@@ -63,32 +66,34 @@ module TableInputHandler
     matcher = if @last_regex
                 begin
                   flags = case_sensitive ? 0 : Regexp::IGNORECASE
-                  Regexp.new(@last_search_query.to_s, flags)
+                  build_user_regex(@last_search_query.to_s, flags)
                 rescue RegexpError
                   nil
                 end
               end
+    operation_deadline = matcher ? regex_operation_deadline : nil
     comparison = case_sensitive ? search_query : search_query.downcase
 
     cards.each_with_index do |card, index|
+      fields = [card.term.to_s, card.context.to_s, card.meaning.to_s]
       matched = if matcher
-                  matcher.match?(card.term.to_s) ||
-                    matcher.match?(card.context.to_s) ||
-                    matcher.match?(card.meaning.to_s)
+                  fields.any? do |field_text|
+                    check_regex_operation_deadline!(operation_deadline)
+                    matcher.match?(field_text)
+                  end
                 elsif case_sensitive
-                  card.term.to_s.include?(comparison) ||
-                    card.context.to_s.include?(comparison) ||
-                    card.meaning.to_s.include?(comparison)
+                  fields.any? { |field_text| field_text.include?(comparison) }
                 else
-                  card.term.to_s.downcase.include?(comparison) ||
-                    card.context.to_s.downcase.include?(comparison) ||
-                    card.meaning.to_s.downcase.include?(comparison)
+                  fields.any? { |field_text| field_text.downcase.include?(comparison) }
                 end
 
       matches << index if matched
     end
 
     matches
+  rescue RegexSafety::OperationTimeout, Regexp::TimeoutError
+    notify_regex_timeout
+    []
   end
 
   def execute_replace(query_text, replace_text, replace_all = false)
