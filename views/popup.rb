@@ -879,9 +879,7 @@ class PopupView
     text_x = text_area.x + 1 + left_padding
 
     text_width = [
-      text_area.width -
-        (%i[help study_session_help].include?(popup_data && popup_data[:type]) ? 1 : 2) -
-        left_padding,
+      text_area.width - 2 - left_padding,
       1
     ].max
 
