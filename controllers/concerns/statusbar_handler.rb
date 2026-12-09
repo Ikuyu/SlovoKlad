@@ -1,6 +1,7 @@
 require 'rbconfig'
 require 'cgi'
 require 'tmpdir'
+require 'tempfile'
 
 module StatusbarInputHandler
   def execute_statusbar_command(command_string)
@@ -306,9 +307,18 @@ module StatusbarInputHandler
 
     html_content += '</div></body></html>'
 
-    temp_file = File.join(Dir.tmpdir, 'flashcards_print.html')
-    File.write(temp_file, html_content)
-    temp_file
+    # Use a private, uniquely named temporary file instead of a predictable
+    # shared path. This avoids following a pre-created symlink in the temp dir.
+    @print_tempfile.close! if defined?(@print_tempfile) && @print_tempfile
+    @print_tempfile = Tempfile.new(['slovoklad-print-', '.html'])
+    @print_tempfile.write(html_content)
+    @print_tempfile.flush
+    @print_tempfile.fsync
+    @print_tempfile.close
+    @print_tempfile.path
+  rescue StandardError
+    @print_tempfile.close! if defined?(@print_tempfile) && @print_tempfile
+    raise
   end
 
   def print_via_command
@@ -360,16 +370,23 @@ module StatusbarInputHandler
     # Open the file with the operating system's native command.
     # This launches the user's default browser.
     # =========================================================================
-    case os
-    when /mswin|msys|mingw|cygwin|bccwin|wince|emc/
-      # 🪟 WINDOWS: Use the 'start' shell command.
-      system("start \"\" \"#{file_path}\"")
-    when /darwin/
-      # 🍏 MACOS: Use the 'open' command.
-      system("open '#{file_path}'")
-    else
-      # 🐧 LINUX / UNIX: Use the freedesktop xdg-open standard.
-      system("xdg-open '#{file_path}'")
+    launched = case os
+               when /mswin|msys|mingw|cygwin|bccwin|wince|emc/
+                 # Explorer delegates the HTML file to its registered default
+                 # application without passing the path through cmd.exe.
+                 system('explorer.exe', file_path)
+               when /darwin/
+                 system('open', file_path)
+               else
+                 system('xdg-open', file_path)
+               end
+
+    unless launched
+      trigger_statusbar_message(
+        "#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_template_file_error)}!",
+        type: :warning
+      )
+      return false
     end
 
     @active_focus = @menu_origin_focus || :tree

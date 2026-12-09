@@ -9,6 +9,7 @@ on:
       - security/bound-tts-worker-requests
       - security/pin-silero-hub-source
       - integration/tts-security-stack
+      - security/harden-print-tempfile-and-launch
   pull_request:
   workflow_dispatch:
 
@@ -63,6 +64,9 @@ jobs:
 
       - name: Run cross-platform library persistence tests
         run: ruby -Itest test/library_atomic_save_test.rb
+
+      - name: Test secure print temporary files
+        run: ruby -Itest test/print_tempfile_test.rb
 
       - name: Test pinned Silero model source
         run: ruby -Itest test/silero_model_source_pin_test.rb
