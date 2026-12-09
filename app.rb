@@ -107,13 +107,7 @@ class RatatuiRubyApp
       begin
         raise settings.language_string(:statusbar_file_removed_or_deleted) unless File.exist?(saved_theme_path.to_s)
 
-        file_content = File.read(saved_theme_path.to_s)
-
-        # Precompile to ensure compatibility with Ruby 4 syntax.
-        RubyVM::InstructionSequence.compile(file_content, saved_theme_path.to_s)
-
-        # Evaluate the expression directly into a populated hash.
-        boot_payload = eval("(\n#{file_content}\n)", nil, __FILE__, __LINE__)
+        boot_payload = ThemeLoader.load_file(saved_theme_path.to_s)
 
         unless boot_payload.is_a?(Hash) && !boot_payload.empty?
           raise setting.language_string(:statusbar_theme_hash_error)

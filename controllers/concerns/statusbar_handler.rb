@@ -448,15 +448,9 @@ module StatusbarInputHandler
       return true
     end
 
-    # NUCLEAR ATOMIC EVALUATION TRANS-PIPELINE
+    # SAFE LITERAL THEME PARSING PIPELINE
     begin
-      file_content_string = File.read(target_theme_path)
-
-      # Precompile the code so strict Ruby 4 syntax checks can be handled safely.
-      RubyVM::InstructionSequence.compile(file_content_string, target_theme_path)
-
-      wrapped_expression = "(\n#{file_content_string}\n)"
-      theme_payload_hash = eval(wrapped_expression, nil, target_theme_path)
+      theme_payload_hash = ThemeLoader.load_file(target_theme_path)
 
       unless theme_payload_hash.is_a?(Hash) && !theme_payload_hash.empty?
         raise settings.language_string(:statusbar_theme_hash_error)
