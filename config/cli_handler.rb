@@ -324,13 +324,21 @@ module CliHandler
   private_class_method def self.validate_existing_library_file!(target_file)
     return if target_file.empty? || !File.exist?(target_file)
 
+    unless File.extname(target_file).casecmp('.json').zero?
+      warn "\e[31mError:\e[0m The specified file is not a JSON file."
+      exit(1)
+    end
+
     test_db = Library.new
     check_result = test_db.open(target_file)
     return unless check_result.is_a?(StandardError)
 
-    # FIX: Provide a clear English description for an empty file.
-    error_msg = if File.zero?(target_file) || check_result.message.include?('end of input')
-                  'Empty data file (0 bytes).'
+    error_msg = if check_result.is_a?(JSON::ParserError)
+                  "Incorrect JSON: #{check_result.message}"
+                elsif check_result.message.start_with?('Invalid SlovoKlad library:')
+                  "The specified JSON file is not a valid SlovoKlad library. #{check_result.message}"
+                elsif File.zero?(target_file) || check_result.message.include?('end of input')
+                  'Incorrect JSON: empty file (0 bytes).'
                 else
                   check_result.message
                 end
