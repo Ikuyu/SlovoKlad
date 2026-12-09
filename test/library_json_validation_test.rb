@@ -73,4 +73,35 @@ class LibraryJsonValidationTest < Minitest::Test
     end
   end
 
+  def test_cli_rejects_existing_files_without_json_extension
+    Dir.mktmpdir('slovoklad non-json file ') do |directory|
+      path = File.join(directory, 'library.txt')
+      File.write(path, '{"subjects":[]}')
+
+      _stdout, stderr = capture_io do
+        begin
+          CliHandler.send(:validate_existing_library_file!, path)
+        rescue SystemExit
+          # A non-JSON extension must be rejected before loading.
+        end
+      end
+
+      assert_match(/not a JSON file/, stderr)
+    end
+  end
+
+  def test_cli_reports_empty_json_files_as_incorrect_json
+    with_json_file('') do |path|
+      _stdout, stderr = capture_io do
+        begin
+          CliHandler.send(:validate_existing_library_file!, path)
+        rescue SystemExit
+          # Empty JSON files must receive a clear CLI error.
+        end
+      end
+
+      assert_match(/Incorrect JSON: empty file \(0 bytes\)\./, stderr)
+    end
+  end
+
 end
