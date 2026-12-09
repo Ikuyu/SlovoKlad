@@ -408,7 +408,7 @@ class PopupView
         end
 
         required_width = [
-          widest_display_row + 3 + scrollbar_width,
+          widest_display_row + 4 + scrollbar_width,
           title_width + header_width + 3
         ].max
         next_full_width = [required_width, max_available_width].min
