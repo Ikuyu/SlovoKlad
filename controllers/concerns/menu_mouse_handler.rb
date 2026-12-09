@@ -46,8 +46,8 @@ module MenuMouseHandler
 
       if current_menu
         submenu_items = MenuBarView.menu_data(self).fetch(current_menu, [])
-        cursor_x = 3 + Unicode::DisplayWidth.of("#{current_menu} ›")
-        cursor_x += 1 if MenuBarView::HIGHLIGHT_PADDING
+        cursor_x = (MenuBarView::HIGHLIGHT_PADDING ? 3 : 1) +
+                   Unicode::DisplayWidth.of("#{current_menu} ›")
 
         submenu_items.each_with_index do |item, index|
           item_width = Unicode::DisplayWidth.of(" #{item} ")
@@ -78,7 +78,7 @@ module MenuMouseHandler
             return true
           end
 
-          cursor_x += item_width + MenuBarView::MENU_GAP
+          cursor_x += item_width + [MenuBarView::MENU_GAP, 3].min
         end
       end
     end
@@ -87,7 +87,7 @@ module MenuMouseHandler
     if @menu_dropdown_open && @active_focus == :menu
       current_menu = menu_keys[@active_menu_idx]
       header_width = Unicode::DisplayWidth.of("#{current_menu} ›")
-      header_start_x = 3
+      header_start_x = MenuBarView::HIGHLIGHT_PADDING ? 2 : 1
 
       if x >= header_start_x && x < header_start_x + header_width && y == 1
         @menu_dropdown_open = false
@@ -101,7 +101,7 @@ module MenuMouseHandler
     end
 
     # De eerste menutekst begint na de linker binnenruimte
-    cursor_x = 2
+    cursor_x = 1
 
     menu_keys.each_with_index do |menu_key, index|
       menu_width = Unicode::DisplayWidth.of(" #{menu_key} ")
@@ -132,7 +132,7 @@ module MenuMouseHandler
         return true
       end
 
-      cursor_x += menu_width + MenuBarView::MENU_GAP
+      cursor_x += menu_width + [MenuBarView::MENU_GAP, 3].min
     end
 
     # Klik op lege ruimte in de menubalk activeert het hoofdmenu.
@@ -209,9 +209,8 @@ module MenuMouseHandler
 
       submenu_items = MenuBarView.menu_data(self).fetch(current_menu, [])
 
-      cursor_x = 3
-      cursor_x += Unicode::DisplayWidth.of("#{current_menu} ›")
-      cursor_x += 1 if MenuBarView::HIGHLIGHT_PADDING
+      cursor_x = (MenuBarView::HIGHLIGHT_PADDING ? 3 : 1) +
+                  Unicode::DisplayWidth.of("#{current_menu} ›")
 
       submenu_items.each_with_index do |item, index|
         item_width = Unicode::DisplayWidth.of(" #{item} ")
