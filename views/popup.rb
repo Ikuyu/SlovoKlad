@@ -15,12 +15,12 @@ class PopupView
   end
 
   def self.wrap_popup_row(row, width, allow_ellipsis: true)
-    row = row.to_s.gsub(/[\\u2066\\u2069]/, '')
+    row = row.to_s.gsub(/[\u2066\u2069]/, '')
     width = [width.to_i, 1].max
 
     return [''] if row.empty?
 
-    clean_row = row.strip.gsub(/[\\u200E\\u200F\\u2068\\u2069]/, '')
+    clean_row = row.strip.gsub(/[\u200E\u200F\u2068\u2069]/, '')
     first_alpha = clean_row.chars.find { |c| c =~ /[[:alpha:]]/ }
     is_rtl_row = false
     if first_alpha
@@ -34,7 +34,7 @@ class PopupView
       tmp_field = RatinField.new
       tmp_field.text = row
       visual_text = tmp_field.visual_layout.map { |item| item[:char] }.join
-      return ["\\u2066#{visual_text}\\u2069"]
+      return ["\u2066#{visual_text}\u2069"]
     end
 
     colon_position = row.rindex(':')
@@ -71,7 +71,7 @@ class PopupView
         tmp_field = RatinField.new
         tmp_field.text = logische_regel
         visual_text = tmp_field.visual_layout.map { |item| item[:char] }.join
-        result << "#{prefix_spaces}\\u2066#{visual_text}\\u2069"
+        result << "#{prefix_spaces}\u2066#{visual_text}\u2069"
         break
       end
 
@@ -111,7 +111,7 @@ class PopupView
       tmp_field = RatinField.new
       tmp_field.text = logische_regel
       visual_text = tmp_field.visual_layout.map { |item| item[:char] }.join
-      result << "#{prefix_spaces}\\u2066#{visual_text}\\u2069"
+      result << "#{prefix_spaces}\u2066#{visual_text}\u2069"
 
       remaining_clusters = remaining_clusters[cut_position..] || []
       first_line = false
