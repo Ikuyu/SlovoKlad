@@ -9,6 +9,9 @@ on:
       - security/bound-tts-worker-requests
       - security/pin-silero-hub-source
       - integration/tts-security-stack
+      - security/harden-print-tempfile-and-launch
+      - security/limit-apkg-database-extraction
+      - security/atomic-settings-save
       - security/atomic-tts-engine-config
   pull_request:
   workflow_dispatch:
@@ -47,6 +50,7 @@ jobs:
       - name: Check CLI and persistence syntax
         run: |
           ruby -c config/cli_handler.rb
+          ruby -c config/settings.rb
           ruby -c models/library.rb
           ruby -c controllers/concerns/statusbar_handler.rb
 
@@ -64,6 +68,15 @@ jobs:
 
       - name: Run cross-platform library persistence tests
         run: ruby -Itest test/library_atomic_save_test.rb
+
+      - name: Test secure print temporary files
+        run: ruby -Itest test/print_tempfile_test.rb
+
+      - name: Run atomic settings save tests
+        run: ruby -Itest test/settings_atomic_save_test.rb
+
+      - name: Run APKG extraction safety tests
+        run: ruby -Itest test/library_apkg_extraction_test.rb
 
       - name: Test pinned Silero model source
         run: ruby -Itest test/silero_model_source_pin_test.rb
