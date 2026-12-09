@@ -65,6 +65,19 @@ class EngineRegistryAtomicConfigTest < Minitest::Test
     end
   end
 
+  def test_rejects_non_mapping_configuration
+    with_engine_root do |directory|
+      path = File.join(directory, '.slovoklad-engine.yml')
+      File.write(path, "- unexpected\\n")
+
+      error = assert_raises(RuntimeError) do
+        Tts::EngineRegistry.configuration('silero')
+      end
+
+      assert_includes error.message, 'must contain a YAML mapping'
+    end
+  end
+
   def test_saved_configuration_is_private_on_posix
     skip 'POSIX permissions are not available on Windows' if Gem.win_platform?
 
