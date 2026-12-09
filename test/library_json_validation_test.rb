@@ -44,4 +44,32 @@ class LibraryJsonValidationTest < Minitest::Test
       assert_match(/Invalid SlovoKlad library: "subjects" must be an array/, error.message)
     end
   end
+  def test_cli_reports_invalid_json_with_parser_details
+    with_json_file('{"subjects": ]') do |path|
+      _stdout, stderr = capture_io do
+        begin
+          CliHandler.send(:validate_existing_library_file!, path)
+        rescue SystemExit
+          # Invalid JSON must stop the CLI before the TUI starts.
+        end
+      end
+
+      assert_match(/The specified file is not valid JSON: Incorrect JSON:/, stderr)
+    end
+  end
+
+  def test_cli_reports_valid_json_with_an_incompatible_library_structure
+    with_json_file('{"name":"unrelated"}') do |path|
+      _stdout, stderr = capture_io do
+        begin
+          CliHandler.send(:validate_existing_library_file!, path)
+        rescue SystemExit
+          # An unrelated JSON document must be rejected before the TUI starts.
+        end
+      end
+
+      assert_match(/not a valid SlovoKlad library/, stderr)
+    end
+  end
+
 end
