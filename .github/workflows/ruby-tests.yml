@@ -9,6 +9,7 @@ on:
       - security/bound-tts-worker-requests
       - security/pin-silero-hub-source
       - integration/tts-security-stack
+      - security/harden-print-tempfile-and-launch
       - security/limit-apkg-database-extraction
   pull_request:
   workflow_dispatch:
@@ -65,6 +66,9 @@ jobs:
 
       - name: Run cross-platform library persistence tests
         run: ruby -Itest test/library_atomic_save_test.rb
+
+      - name: Test secure print temporary files
+        run: ruby -Itest test/print_tempfile_test.rb
 
       - name: Run APKG extraction safety tests
         run: ruby -Itest test/library_apkg_extraction_test.rb
