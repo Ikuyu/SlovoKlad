@@ -58,6 +58,12 @@ bundle install
 bundle exec ruby app.rb example
 ```
 
+On Windows, you can use the command launcher instead:
+
+```powershell
+bin\\slovoklad.cmd example
+```
+
 The included `example.json` provides sample vocabulary data. You can omit the `.json` extension when passing the filename.
 
 ## Terminal requirements
