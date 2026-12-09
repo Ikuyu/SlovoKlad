@@ -1,8 +1,17 @@
 # Changelog
 
+## v0.11.2
+
+- **Library import and export:** Add CSV import/export support and improve handling of large or malformed library files and APKG archives.
+- **Saving and settings:** Make settings saves atomic and improve safety when exporting files or printing temporary documents.
+- **Themes:** Add parsing for custom terminal themes without evaluating theme content as Ruby code.
+- **Text-to-speech:** Improve worker protocol limits, logging, engine configuration, and model-source handling; add Kokoro model-source support.
+- **Search and navigation:** Improve search input, keyboard handling, status-bar updates, and saved-file line counting.
+- **Testing:** Expand automated checks for library persistence, CSV, themes, TTS workers, and input safety across Windows, macOS, and Linux.
+
 ## v0.11.1
 
-- **Library safety:** Validate library data before replacing the active library and preserve the original file if saving fails.
+- **Library safety:** Validate the complete library hierarchy before replacing the active library and preserve the original file if saving fails.
 - **Recovery feedback:** Report library loading failures and prevent ordinary saves from overwriting an unreadable source file.
 - **Cross-platform saving:** Close flushed temporary files before atomic replacement for Windows compatibility.
 - **Text-to-speech:** Allow persistent speech workers to carry their configured voice without requiring a separate `--speech-voice` option.
