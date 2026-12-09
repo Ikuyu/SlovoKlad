@@ -126,7 +126,7 @@ module StatusbarInputHandler
           rescue StandardError
             0
           end
-          lines_written = File.exist?(saved_filename) ? File.read(saved_filename).count("\n") : 0
+          lines_written = count_newlines_in_file(saved_filename)
           file_name = File.basename(saved_filename.to_s)
           # Display the clean confirmation.
           trigger_statusbar_message("#{settings.language_string(:statusbar_saved)}: \"#{file_name}\" [New] #{lines_written}L, #{bytes_written}B!", type: :info) #
@@ -169,6 +169,26 @@ module StatusbarInputHandler
   end
 
   private
+
+  FILE_LINE_COUNT_CHUNK_SIZE = 64 * 1024
+
+  def count_newlines_in_file(path)
+    return 0 if path.nil? || path.to_s.empty?
+
+    count = 0
+    File.open(path, 'rb') do |file|
+      while (chunk = file.read(FILE_LINE_COUNT_CHUNK_SIZE))
+        count += chunk.count("\n")
+      end
+    end
+    count
+  rescue SystemCallError, IOError
+    0
+  end
+
+
+
+
 
   def generate_print_file(cards, subject_name, source_name, deck_name)
     settings = AppConfig.settings
