@@ -885,6 +885,20 @@ class PopupView
       1
     ].max
 
+    if ENV['SLOVOKLAD_DEBUG_HELP_WIDTH'] == '1' &&
+       popup_data && %i[help study_session_help].include?(popup_data[:type])
+      rendered_widths = visual_rows.map do |visual_row|
+        row = visual_row[:text].to_s.gsub(/[\\u200E\\u200F\\u2066-\\u2069]/, '')
+        [Unicode::DisplayWidth.of(row.rstrip), row]
+      end
+      widest_width = rendered_widths.map(&:first).max || 0
+      warn "[HELP-WIDTH] terminal=#{frame.area.width} popup=#{popup_data.dig(:help_scroll_layout_cache, :layout, :dimensions, :full_width).inspect} text_area=#{text_area.width} text_x=#{text_x} render_width=#{text_width} widest_rendered_row=#{widest_width}"
+      rendered_widths.each do |width, row|
+        warn "[HELP-WIDTH] row_width=#{width} row=#{row.inspect}"
+      end
+      warn "[HELP-WIDTH] footer_widths=#{footer_visual_rows.map { |row| Unicode::DisplayWidth.of(row[:text].to_s) }.inspect}"
+    end
+
     # ============================================================
     # HELP
     # ============================================================
