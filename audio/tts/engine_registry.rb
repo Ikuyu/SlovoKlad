@@ -78,7 +78,12 @@ module Tts
         content
       end
 
-      YAML.safe_load(raw_yaml, permitted_classes: [], aliases: false) || {}
+      parsed = YAML.safe_load(raw_yaml, permitted_classes: [], aliases: false)
+      unless parsed.nil? || parsed.is_a?(Hash)
+        raise ArgumentError, 'TTS engine configuration must contain a YAML mapping.'
+      end
+
+      parsed || {}
     rescue Psych::Exception, ArgumentError => error
       raise "Could not read TTS engine configuration at #{path}: #{error.message}"
     end
