@@ -7,6 +7,7 @@ require 'tmpdir'
 $LOADED_FEATURES << 'zip.rb'
 $LOADED_FEATURES << 'sqlite3.rb'
 require_relative '../models/library'
+require_relative '../config/cli_handler'
 
 class LibraryJsonValidationTest < Minitest::Test
   def with_json_file(contents)
