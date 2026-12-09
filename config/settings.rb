@@ -1,6 +1,7 @@
 # require 'yaml' # already required in app.rb
 require 'yaml'
 require 'fileutils'
+require 'tempfile'
 require 'rbconfig'
 
 module AppConfig
@@ -82,6 +83,8 @@ end
 
 # The Settings class is only required for loading and saving the stettings
 class Settings
+  MAX_SETTINGS_FILE_SIZE = 1024 * 1024
+
   attr_accessor :selected_marker_symbol, :language, :theme, :corner, :collapsing_borders, :sounds,
                 :rotation_indicator_enabled, :alternate_rows_enabled, :study_strategy, :last_opened_filename,
                 :custom_theme_name, :custom_theme_path, :startup_screen_font_name, :startup_screen_use_custom_logo,
@@ -217,7 +220,31 @@ class Settings
       custom_theme_path: @custom_theme_path
     }
 
-    File.write(AppConfig::CONFIG_FILE, YAML.dump(data))
+    config_path = AppConfig::CONFIG_FILE
+    config_dir = File.dirname(config_path)
+    yaml_data = YAML.dump(data)
+
+    # Write beside the destination so the final rename stays on the same
+    # filesystem. A private tempfile prevents partial writes and exposure
+    # of settings while they are being serialized.
+    Tempfile.create([".#{File.basename(config_path)}-", '.tmp'], config_dir) do |temp_file|
+      temp_file.chmod(0o600)
+      temp_file.write(yaml_data)
+      temp_file.flush
+      temp_file.fsync
+      temp_file.close
+
+      File.rename(temp_file.path, config_path)
+    end
+
+    # Best-effort directory sync makes the rename durable on platforms that
+    # support opening and syncing directories.
+    begin
+      File.open(config_dir, File::RDONLY) { |directory| directory.fsync }
+    rescue SystemCallError, IOError, NotImplementedError
+      # Directory fsync is not available on every supported platform.
+    end
+
     true
   rescue StandardError
     @corrupt_on_load = true
@@ -229,7 +256,16 @@ class Settings
     migrate_legacy_config unless File.exist?(AppConfig::CONFIG_FILE)
     return false unless File.exist?(AppConfig::CONFIG_FILE)
 
-    raw_yaml = File.read(AppConfig::CONFIG_FILE)
+    raw_yaml = File.open(AppConfig::CONFIG_FILE, 'r:utf-8') do |file|
+      raise ArgumentError, 'Settings file exceeds the maximum supported size of 1 MiB.' if file.stat.size > MAX_SETTINGS_FILE_SIZE
+
+      content = file.read(MAX_SETTINGS_FILE_SIZE + 1)
+      if content.bytesize > MAX_SETTINGS_FILE_SIZE
+        raise ArgumentError, 'Settings file exceeds the maximum supported size of 1 MiB.'
+      end
+
+      content
+    end
     return false if raw_yaml.strip.empty? # Empty file
 
     # Preserve the selected interface language when the rest of the YAML is corrupt.
