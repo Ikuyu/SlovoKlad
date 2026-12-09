@@ -382,7 +382,7 @@ class PopupView
         wrap_popup_row(row, candidate_text_width, allow_ellipsis: false)
       end.map do |display_row|
         Unicode::DisplayWidth.of(
-          display_row.to_s.gsub(/[\\u200E\\u200F\\u2066-\\u2069]/, '').rstrip
+          display_row.to_s.gsub(/[\u200E\u200F\u2066-\u2069]/, '').rstrip
         )
       end.max || 1
 
