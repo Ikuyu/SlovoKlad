@@ -77,5 +77,28 @@ class TTSWorkerProtocolTest(unittest.TestCase):
         self.assertIn("FileUtils.cp(source_protocol, File.join(root, 'tts_worker_protocol.py'))", installer)
 
 
+    def test_silero_worker_uses_bounded_protocol(self):
+        worker = (Path(__file__).resolve().parent / "silero_tts_worker.py").read_text(encoding="utf-8")
+        self.assertIn("from tts_worker_protocol import parse_text_request, read_request_lines", worker)
+        self.assertIn("for line in read_request_lines(sys.stdin.buffer):", worker)
+        self.assertIn("text = parse_text_request(line)", worker)
+
+    def test_piper_worker_uses_bounded_protocol(self):
+        worker = (Path(__file__).resolve().parent / "piper_tts_worker.py").read_text(encoding="utf-8")
+        self.assertIn("from tts_worker_protocol import parse_text_request, read_request_lines", worker)
+        self.assertIn("for line in read_request_lines(sys.stdin.buffer):", worker)
+        self.assertIn("text = parse_text_request(line)", worker)
+
+    def test_silero_installer_copies_shared_protocol(self):
+        installer = (Path(__file__).resolve().parent / "tts" / "silero_installer.rb").read_text(encoding="utf-8")
+        self.assertIn("source_protocol = File.expand_path('../tts_worker_protocol.py', __dir__)", installer)
+        self.assertIn("FileUtils.cp(source_protocol, File.join(root, 'tts_worker_protocol.py'))", installer)
+
+    def test_piper_installer_copies_shared_protocol(self):
+        installer = (Path(__file__).resolve().parent / "tts" / "piper_installer.rb").read_text(encoding="utf-8")
+        self.assertIn("source_protocol = File.expand_path('../tts_worker_protocol.py', __dir__)", installer)
+        self.assertIn("FileUtils.cp(source_protocol, File.join(root, 'tts_worker_protocol.py'))", installer)
+
+
 if __name__ == "__main__":
     unittest.main()
