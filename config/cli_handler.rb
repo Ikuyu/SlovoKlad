@@ -333,12 +333,8 @@ module CliHandler
     check_result = test_db.open(target_file)
     return unless check_result.is_a?(StandardError)
 
-    error_msg = if check_result.is_a?(JSON::ParserError)
-                  "Incorrect JSON: #{check_result.message}"
-                elsif check_result.message.start_with?('Invalid SlovoKlad library:')
+    error_msg = if check_result.message.start_with?('Invalid SlovoKlad library:')
                   "The specified JSON file is not a valid SlovoKlad library. #{check_result.message}"
-                elsif File.zero?(target_file) || check_result.message.include?('end of input')
-                  'Incorrect JSON: empty file (0 bytes).'
                 else
                   check_result.message
                 end
