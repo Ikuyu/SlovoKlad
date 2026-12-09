@@ -116,8 +116,6 @@ class MenuBarView
           active_focus: active_focus,
           active_menu_idx: app.instance_variable_get(:@active_menu_idx).to_i,
           active_submenu_idx: app.instance_variable_get(:@active_submenu_idx).to_i,
-          mouse_x: app.instance_variable_get(:@mouse_x),
-          mouse_y: app.instance_variable_get(:@mouse_y),
           dropdown_open: true
         }
       else
@@ -125,8 +123,6 @@ class MenuBarView
           active_focus: active_focus,
           active_menu_idx: app.instance_variable_get(:@active_menu_idx).to_i,
           active_submenu_idx: app.instance_variable_get(:@active_submenu_idx).to_i,
-          mouse_x: app.instance_variable_get(:@mouse_x),
-          mouse_y: app.instance_variable_get(:@mouse_y),
           dropdown_open: app.instance_variable_get(:@menu_dropdown_open) == true
         }
       end
@@ -164,22 +160,11 @@ class MenuBarView
                  tui.span('', tui.style)
                end
 
-      cursor_x = area.x + 1
-
       menu_keys.each_with_index do |menu_key, menu_index|
         selected = (state[:active_menu_idx] == menu_index)
-        item_width = Unicode::DisplayWidth.of(" #{menu_key} ")
-        hovered = state[:mouse_y] == area.y &&
-                  state[:mouse_x] &&
-                  state[:mouse_x] >= cursor_x &&
-                  state[:mouse_x] < cursor_x + item_width
-        style = main_menu_style(
-          tui, menu_has_focus, popup_is_displayed, popup_from_menu, selected, hovered
-        )
-
+        style = main_menu_style(tui, menu_has_focus, popup_is_displayed, popup_from_menu, selected)
         append_menu_item(spans, tui, menu_key, style)
         spans << tui.span(' ' * [MENU_GAP, 3].min, tui.style)
-        cursor_x += item_width + [MENU_GAP, 3].min
       end
 
       frame.render_widget(tui.line(spans), area)
@@ -215,23 +200,11 @@ class MenuBarView
       # de brede sub-highlights niet tegen het '›' teken aan plakken!
       spans << tui.span(' ', tui.style) if HIGHLIGHT_PADDING
 
-      cursor_x = area.x + (HIGHLIGHT_PADDING ? 3 : 1) +
-                  Unicode::DisplayWidth.of("#{menu_key} ›")
-
       submenu_items.each_with_index do |item, submenu_index|
         selected = (state[:active_submenu_idx] == submenu_index)
-        item_width = Unicode::DisplayWidth.of(" #{item} ")
-        hovered = state[:mouse_y] == area.y &&
-                  state[:mouse_x] &&
-                  state[:mouse_x] >= cursor_x &&
-                  state[:mouse_x] < cursor_x + item_width
-        style = submenu_style(
-          tui, menu_has_focus, popup_is_displayed, popup_from_menu, selected, hovered
-        )
-
+        style = submenu_style(tui, menu_has_focus, popup_is_displayed, popup_from_menu, selected)
         append_menu_item(spans, tui, item, style)
         spans << tui.span(' ' * [MENU_GAP, 3].min, tui.style)
-        cursor_x += item_width + [MENU_GAP, 3].min
       end
 
       frame.render_widget(tui.line(spans), area)
@@ -247,11 +220,9 @@ class MenuBarView
     # =========================================================================
     # 🎨 GECORRIGEERDE HOOFDMENU STIJLASSISTENT
     # =========================================================================
-    def main_menu_style(tui, menu_has_focus, popup_is_displayed, popup_from_menu, selected, hovered)
+    def main_menu_style(tui, menu_has_focus, popup_is_displayed, popup_from_menu, selected)
       settings = AppConfig.settings
-      if hovered && !popup_is_displayed
-        menu_hover_style(tui, settings)
-      elsif menu_has_focus && selected
+      if menu_has_focus && selected
         # MENU ACTIEF EN GESELECTEERD
         tui.style(
           fg: settings.theme_item(:foreground),
@@ -280,12 +251,10 @@ class MenuBarView
     # =========================================================================
     # 🎨 GECORRIGEERDE SUBMENU STIJLASSISTENT
     # =========================================================================
-    def submenu_style(tui, menu_has_focus, popup_is_displayed, popup_from_menu, selected, hovered)
+    def submenu_style(tui, menu_has_focus, popup_is_displayed, popup_from_menu, selected)
       settings = AppConfig.settings
 
-      if hovered && !popup_is_displayed
-        menu_hover_style(tui, settings)
-      elsif menu_has_focus && selected
+      if menu_has_focus && selected
         # DROPDOWN ACTIEF EN GEFOCUST
         tui.style(
           fg: settings.theme_item(:foreground),
@@ -310,26 +279,6 @@ class MenuBarView
           fg: settings.theme_item(:foreground)
         )
       end
-    end
-
-    def menu_hover_style(tui, settings)
-      background = settings.theme_item(:background)
-      foreground = settings.theme_item(:foreground)
-      valid_color = /\A#(?:[0-9a-fA-F]{6})\z/
-
-      unless background.is_a?(String) && background.match?(valid_color) &&
-             foreground.is_a?(String) && foreground.match?(valid_color)
-        return tui.style(fg: foreground)
-      end
-
-      bg_rgb = background[1..].scan(/../).map { |value| value.to_i(16) }
-      fg_rgb = foreground[1..].scan(/../).map { |value| value.to_i(16) }
-      adjusted = bg_rgb.zip(fg_rgb).map do |bg, fg|
-        (bg + (fg - bg) * 0.30).round
-      end
-
-      hover_background = format('#%02X%02X%02X', *adjusted)
-      tui.style(fg: foreground, bg: hover_background)
     end
 
     def normalize_index(index, length)
