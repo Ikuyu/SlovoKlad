@@ -174,8 +174,6 @@ module MenuMouseHandler
         item_width = Unicode::DisplayWidth.of(" #{item} ")
 
         if x >= cursor_x && x < cursor_x + item_width
-          return false if @active_submenu_idx == index
-
           @active_submenu_idx = index
           return true
         end
