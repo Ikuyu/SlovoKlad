@@ -361,20 +361,48 @@ class PopupView
       is_help_page ? ' ← | × ' : ' × '
     )
 
-    required_width = [
+    requested_max_width = popup_data[:max_width].to_i
+    max_popup_width = requested_max_width.positive? ? [[requested_max_width, 20].max, 66].min : 66
+    scrollbar_width = reserve_scrollbar ? 1 : 0
+
+    # Help popup width is based on the widest line after wrapping, not on
+    # the original unwrapped message line.
+    candidate_required_width = [
       longest_line_length + 4,
       title_width + header_width + 3
     ].max
+    candidate_full_width = [
+      candidate_required_width,
+      max_popup_width,
+      frame.area.width - 2
+    ].min
+    candidate_text_width = [
+      candidate_full_width - 4 - scrollbar_width,
+      1
+    ].max
 
-    requested_max_width = popup_data[:max_width].to_i
-    max_popup_width = requested_max_width.positive? ? [[requested_max_width, 20].max, 66].min : 66
+    if popup_data[:type] == :help
+      widest_wrapped_line = rows.flat_map do |row|
+        wrap_popup_row(row, candidate_text_width)
+      end.map do |wrapped_row|
+        Unicode::DisplayWidth.of(
+          wrapped_row.to_s.gsub(/[\\u200E\\u200F\\u2066-\\u2069]/, '')
+        )
+      end.max || 1
+
+      required_width = [
+        widest_wrapped_line + 4 + scrollbar_width,
+        title_width + header_width + 3
+      ].max
+    else
+      required_width = candidate_required_width
+    end
+
     full_width = [
       required_width,
       max_popup_width,
       frame.area.width - 2
     ].min
-
-    scrollbar_width = reserve_scrollbar ? 1 : 0
 
     text_width = [
       full_width - 4 - scrollbar_width,
