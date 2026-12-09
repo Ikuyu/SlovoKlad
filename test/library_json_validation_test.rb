@@ -54,7 +54,8 @@ class LibraryJsonValidationTest < Minitest::Test
         end
       end
 
-      assert_match(/The specified file is not valid JSON: Incorrect JSON:/, stderr)
+      assert_match(/Incorrect JSON:/, stderr)
+      refute_match(/The specified file is not valid JSON/, stderr)
     end
   end
 
