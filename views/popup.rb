@@ -77,7 +77,7 @@ class PopupView
 
       target_space = [available_width - 1, 0].max
       candidate_clusters = remaining_clusters[0, take_count]
-      break_position = candidate_clusters.rindex { |c| c =~ /\\s/ }
+      break_position = candidate_clusters.rindex { |c| c =~ /\s/ }
 
       cut_position = if break_position && break_position.positive?
                        break_position + 1
