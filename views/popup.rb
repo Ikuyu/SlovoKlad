@@ -865,7 +865,10 @@ class PopupView
 
       paragraph = RatatuiRuby::Widgets::Paragraph.new(
         text: lines,
-        alignment: settings_lines ? :left : alignment,
+        # Keep wrapped help rows anchored to the one-cell left inset.
+        # wrap_popup_row already pads the widest visual row to the matching
+        # right inset; centering here would shift those rows and break it.
+        alignment: :left,
         wrap: false,
         scroll: [scroll_y.to_i, 0]
       )
