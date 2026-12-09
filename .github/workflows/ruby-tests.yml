@@ -18,6 +18,7 @@ on:
       - security/bound-library-json-loading
       - security/count-saved-file-lines-in-chunks
       - security/parse-custom-themes-without-eval
+      - security/bound-startup-font-loading
   pull_request:
   workflow_dispatch:
 
@@ -93,6 +94,9 @@ jobs:
 
       - name: Test saved-file line counting
         run: ruby -Itest test/statusbar_line_count_test.rb
+
+      - name: Run startup font safety tests
+        run: ruby -Itest test/startup_font_safety_test.rb
 
       - name: Run bulk export path safety tests
         run: ruby -Itest test/library_export_path_test.rb

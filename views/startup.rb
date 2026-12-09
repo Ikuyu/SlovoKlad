@@ -3,8 +3,10 @@
 require 'fileutils'
 
 module StartupView
-  MAX_THEME_REFERENCE_FILE_SIZE = 64 * 1024
+  MAX_LOCAL_FONT_FILE_SIZE = 4 * 1024 * 1024
   private
+
+  MAX_THEME_REFERENCE_FILE_SIZE = 64 * 1024
 
   def read_theme_reference_colors(path)
     source = File.open(path, 'r:utf-8') do |file|
@@ -21,11 +23,19 @@ module StartupView
     []
   end
 
-  # Parse the fixed FIGfont header, then read glyphs in blocks of `height` rows.
   def parse_local_flf_font(font_path)
     return nil unless File.file?(font_path)
 
-    lines = File.readlines(font_path, encoding: 'UTF-8').map do |line|
+    source = File.open(font_path, 'r:utf-8') do |file|
+      return nil if file.stat.size > MAX_LOCAL_FONT_FILE_SIZE
+
+      content = file.read(MAX_LOCAL_FONT_FILE_SIZE + 1)
+      return nil if content.bytesize > MAX_LOCAL_FONT_FILE_SIZE
+
+      content
+    end
+
+    lines = source.lines.map do |line|
       line.chomp.encode('UTF-8', invalid: :replace, undef: :replace, replace: '')
     end
     return nil if lines.empty?
@@ -543,7 +553,7 @@ module StartupView
 
     configured_font = AppConfig.settings.startup_screen_font_name || 'colossal.flf'
     font_path = File.expand_path(
-      File.join('..', 'fonts', configured_font),
+      File.join('..', 'fonts', File.basename(configured_font)),
       __dir__
     )
     font_data = parse_local_flf_font(font_path)
