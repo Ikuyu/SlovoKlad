@@ -892,11 +892,16 @@ class PopupView
         [Unicode::DisplayWidth.of(row.rstrip), row]
       end
       widest_width = rendered_widths.map(&:first).max || 0
-      warn "[HELP-WIDTH] terminal=#{frame.area.width} popup=#{popup_data.dig(:help_scroll_layout_cache, :layout, :dimensions, :full_width).inspect} text_area=#{text_area.width} text_x=#{text_x} render_width=#{text_width} widest_rendered_row=#{widest_width}"
+      debug_lines = [
+        "[HELP-WIDTH] terminal=#{frame.area.width} popup=#{popup_data.dig(:help_scroll_layout_cache, :layout, :dimensions, :full_width).inspect} text_area=#{text_area.width} text_x=#{text_x} render_width=#{text_width} widest_rendered_row=#{widest_width}",
+        "[HELP-WIDTH] footer_widths=#{footer_visual_rows.map { |row| Unicode::DisplayWidth.of(row[:text].to_s) }.inspect}"
+      ]
       rendered_widths.each do |width, row|
-        warn "[HELP-WIDTH] row_width=#{width} row=#{row.inspect}"
+        debug_lines << "[HELP-WIDTH] row_width=#{width} row=#{row.inspect}"
       end
-      warn "[HELP-WIDTH] footer_widths=#{footer_visual_rows.map { |row| Unicode::DisplayWidth.of(row[:text].to_s) }.inspect}"
+
+      debug_path = File.expand_path('../help-width-debug.log', __dir__)
+      File.write(debug_path, "#{debug_lines.join("\n")}\n")
     end
 
     # ============================================================
