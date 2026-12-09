@@ -334,7 +334,7 @@ module CliHandler
     return unless check_result.is_a?(StandardError)
 
     error_msg = if check_result.is_a?(JSON::ParserError)
-                  "The specified file is not valid JSON: Incorrect JSON: #{check_result.message}"
+                  "Incorrect JSON: #{check_result.message}"
                 elsif check_result.message.start_with?('Invalid SlovoKlad library:')
                   "The specified JSON file is not a valid SlovoKlad library. #{check_result.message}"
                 elsif File.zero?(target_file) || check_result.message.include?('end of input')
