@@ -757,9 +757,6 @@ class PopupView
       message_rows,
       dimensions[:text_width]
     )
-    message_visual_rows.each do |visual_row|
-      visual_row[:text] = visual_row[:text].sub(/ +(?=\u2069\z)/, '')
-    end
 
     visible_height_inside = dimensions[:visible_height_inside]
 
@@ -786,9 +783,6 @@ class PopupView
         message_rows,
         dimensions[:text_width]
       )
-      message_visual_rows.each do |visual_row|
-        visual_row[:text] = visual_row[:text].sub(/ +(?=\u2069\z)/, '')
-      end
 
       visible_height_inside = dimensions[:visible_height_inside]
 
@@ -938,7 +932,7 @@ class PopupView
 
       paragraph = RatatuiRuby::Widgets::Paragraph.new(
         text: lines,
-        alignment: settings_lines ? :left : alignment,
+        alignment: :left,
         wrap: false,
         scroll: [scroll_y.to_i, 0]
       )
