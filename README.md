@@ -160,6 +160,8 @@ The catalogue currently includes:
 
 The three catalogue entries are supported integration targets, not an exclusive list. You can also configure another compatible speech program or your own persistent worker with `--speech-command`.
 
+**Silero security note:** Installing Silero downloads its model package separately from the Python source. The model uses PyTorch's `torch.package` format, whose `PackageImporter.load_pickle` mechanism can load and execute Python code bundled in that package. PyTorch explicitly advises loading only packages from sources you trust. SlovoKlad does not currently verify the downloaded Silero model package against an independently published cryptographic checksum. Install Silero only if you trust the upstream model publisher and download source. Pinning the upstream Git repository revision does not, by itself, verify the separately downloaded model file.
+
 ### Custom persistent workers
 
 Persistent speech workers are supported for neural engines that benefit from keeping a model loaded between cards. A worker communicates with SlovoKlad over JSON lines and returns synthesized WAV audio; it can be implemented in the runtime required by the engine (for example, Python). SlovoKlad starts and stops the worker.
