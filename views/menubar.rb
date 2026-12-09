@@ -164,7 +164,7 @@ class MenuBarView
                  tui.span('', tui.style)
                end
 
-      cursor_x = area.x + (HIGHLIGHT_PADDING ? 1 : 0)
+      cursor_x = area.x + 1
 
       menu_keys.each_with_index do |menu_key, menu_index|
         selected = (state[:active_menu_idx] == menu_index)
@@ -179,7 +179,7 @@ class MenuBarView
 
         append_menu_item(spans, tui, menu_key, style)
         spans << tui.span(' ' * [MENU_GAP, 3].min, tui.style)
-        cursor_x += item_width + MENU_GAP
+        cursor_x += item_width + [MENU_GAP, 3].min
       end
 
       frame.render_widget(tui.line(spans), area)
@@ -215,9 +215,8 @@ class MenuBarView
       # de brede sub-highlights niet tegen het '›' teken aan plakken!
       spans << tui.span(' ', tui.style) if HIGHLIGHT_PADDING
 
-      cursor_x = area.x + (HIGHLIGHT_PADDING ? 2 : 1) +
+      cursor_x = area.x + (HIGHLIGHT_PADDING ? 3 : 1) +
                   Unicode::DisplayWidth.of("#{menu_key} ›")
-      cursor_x += 1 if HIGHLIGHT_PADDING
 
       submenu_items.each_with_index do |item, submenu_index|
         selected = (state[:active_submenu_idx] == submenu_index)
