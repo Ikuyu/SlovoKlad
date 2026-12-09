@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.11.3 - 2026-12-10
+
+- **Command-line validation:** Validate library files supplied through the CLI and provide clearer JSON parsing errors.
+- **Help popups:** Improve alignment of wrapped text in help popups.
+- **Menu navigation:** Make mouse navigation follow the same selection behavior as keyboard navigation, including submenu navigation.
+- **Windows launcher:** Add a Windows command launcher for starting SlovoKlad.
+- **Repository maintenance:** Remove obsolete entries from `.gitignore`.
+
 ## v0.11.2
 
 - **Library import and export:** Add CSV import/export support and improve handling of large or malformed library files and APKG archives.
