@@ -15,12 +15,12 @@ class PopupView
   end
 
   def self.wrap_popup_row(row, width, allow_ellipsis: true)
-    row = row.to_s.gsub(/[\u2066\u2069]/, '')
+    row = row.to_s.gsub(/[\\u2066\\u2069]/, '')
     width = [width.to_i, 1].max
 
     return [''] if row.empty?
 
-    clean_row = row.strip.gsub(/[\u200E\u200F\u2068\u2069]/, '')
+    clean_row = row.strip.gsub(/[\\u200E\\u200F\\u2068\\u2069]/, '')
     first_alpha = clean_row.chars.find { |c| c =~ /[[:alpha:]]/ }
     is_rtl_row = false
     if first_alpha
@@ -34,7 +34,7 @@ class PopupView
       tmp_field = RatinField.new
       tmp_field.text = row
       visual_text = tmp_field.visual_layout.map { |item| item[:char] }.join
-      return ["\u2066#{visual_text}\u2069"]
+      return ["\\u2066#{visual_text}\\u2069"]
     end
 
     colon_position = row.rindex(':')
@@ -46,8 +46,7 @@ class PopupView
 
     while remaining_clusters.length > 0
       prefix_spaces = first_line ? '' : (' ' * indent)
-      # Wrapped rows reserve one display cell at the right edge. Keep this
-      # width for every segment, including the final segment.
+      # Reserve one cell at the right edge on every wrapped visual row.
       available_width = [width - prefix_spaces.length - 1, 1].max
 
       current_width = 0
@@ -69,17 +68,24 @@ class PopupView
       end
 
       if take_count >= remaining_clusters.length
-        logische_regel = remaining_clusters.join
+        line_text = remaining_clusters.join
+        line_width = Unicode::DisplayWidth.of(line_text)
+        padding_needed = [available_width - line_width, 0].max
+        logical_row = if is_rtl_row
+                        ' ' * padding_needed + line_text
+                      else
+                        line_text + ' ' * padding_needed
+                      end
         tmp_field = RatinField.new
-        tmp_field.text = logische_regel
+        tmp_field.text = logical_row
         visual_text = tmp_field.visual_layout.map { |item| item[:char] }.join
-        result << "#{prefix_spaces}\u2066#{visual_text}\u2069"
+        result << "#{prefix_spaces}\\u2066#{visual_text}\\u2069"
         break
       end
 
-      target_space = [available_width - 1, 0].max
+      target_width = available_width
       candidate_clusters = remaining_clusters[0, take_count]
-      break_position = candidate_clusters.rindex { |c| c =~ /\s/ }
+      break_position = candidate_clusters.rindex { |c| c =~ /\\s/ }
 
       cut_position = if break_position && break_position.positive?
                        break_position + 1
@@ -93,27 +99,25 @@ class PopupView
       final_clusters = []
       current_line_clusters.each do |cluster|
         w = Unicode::DisplayWidth.of(cluster)
-        break if line_width + w > target_space
+        break if line_width + w > target_width
 
         final_clusters << cluster
         line_width += w
       end
 
-      padding_needed = target_space - line_width
-
-      # GEÜPDATE: Plaats de '…' alleen als allow_ellipsis true is!
+      padding_needed = target_width - line_width
       ellipsis_char = allow_ellipsis ? '…' : ''
 
-      logische_regel = if is_rtl_row
-                         ' ' * padding_needed + ellipsis_char + final_clusters.join
-                       else
-                         final_clusters.join + ' ' * padding_needed + ellipsis_char
-                       end
+      logical_row = if is_rtl_row
+                      ' ' * padding_needed + ellipsis_char + final_clusters.join
+                    else
+                      final_clusters.join + ' ' * padding_needed + ellipsis_char
+                    end
 
       tmp_field = RatinField.new
-      tmp_field.text = logische_regel
+      tmp_field.text = logical_row
       visual_text = tmp_field.visual_layout.map { |item| item[:char] }.join
-      result << "#{prefix_spaces}\u2066#{visual_text}\u2069"
+      result << "#{prefix_spaces}\\u2066#{visual_text}\\u2069"
 
       remaining_clusters = remaining_clusters[cut_position..] || []
       first_line = false
