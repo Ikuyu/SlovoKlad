@@ -757,6 +757,9 @@ class PopupView
       message_rows,
       dimensions[:text_width]
     )
+    message_visual_rows.each do |visual_row|
+      visual_row[:text] = visual_row[:text].sub(/ \\z/, '')
+    end
 
     visible_height_inside = dimensions[:visible_height_inside]
 
@@ -783,6 +786,9 @@ class PopupView
         message_rows,
         dimensions[:text_width]
       )
+      message_visual_rows.each do |visual_row|
+        visual_row[:text] = visual_row[:text].sub(/ \\z/, '')
+      end
 
       visible_height_inside = dimensions[:visible_height_inside]
 
