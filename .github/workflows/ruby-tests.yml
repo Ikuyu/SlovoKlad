@@ -82,4 +82,3 @@ jobs:
           ruby -c audio/tts/silero_installer.rb
           ruby -c audio/tts/piper_installer.rb
           ruby -c audio/tts/kokoro_installer.rb
-          ruby -c audio/tts/engine_registry.rb
