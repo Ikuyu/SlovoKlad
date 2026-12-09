@@ -365,13 +365,37 @@ class PopupView
     max_popup_width = requested_max_width.positive? ? [[requested_max_width, 20].max, 66].min : 66
     scrollbar_width = reserve_scrollbar ? 1 : 0
 
-    # Determine the help window width from the original, unwrapped rows.
-    # Wrapping only happens after this width has been chosen, so shorter
-    # wrapped segments cannot incorrectly shrink the popup.
-    required_width = [
-      longest_line_length + 4,
-      title_width + header_width + 3
-    ].max
+    if popup_data[:type] == :help
+      # Measure wrapped display rows at the maximum available width. Keep
+      # continuation indentation in the measurement: after a colon, the
+      # indentation can make a continuation row wider than the first row.
+      candidate_full_width = [
+        max_popup_width,
+        frame.area.width - 2
+      ].min
+      candidate_text_width = [
+        candidate_full_width - 4 - scrollbar_width,
+        1
+      ].max
+
+      widest_display_row = rows.flat_map do |row|
+        wrap_popup_row(row, candidate_text_width, allow_ellipsis: false)
+      end.map do |display_row|
+        Unicode::DisplayWidth.of(
+          display_row.to_s.gsub(/[\\u200E\\u200F\\u2066-\\u2069]/, '').rstrip
+        )
+      end.max || 1
+
+      required_width = [
+        widest_display_row + 4 + scrollbar_width,
+        title_width + header_width + 3
+      ].max
+    else
+      required_width = [
+        longest_line_length + 4,
+        title_width + header_width + 3
+      ].max
+    end
 
     full_width = [
       required_width,
