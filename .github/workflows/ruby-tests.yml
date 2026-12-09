@@ -10,6 +10,7 @@ on:
       - security/pin-silero-hub-source
       - integration/tts-security-stack
       - security/harden-print-tempfile-and-launch
+      - security/atomic-settings-save
   pull_request:
   workflow_dispatch:
 
@@ -47,6 +48,7 @@ jobs:
       - name: Check CLI and persistence syntax
         run: |
           ruby -c config/cli_handler.rb
+          ruby -c config/settings.rb
           ruby -c models/library.rb
           ruby -c controllers/concerns/statusbar_handler.rb
 
@@ -67,6 +69,9 @@ jobs:
 
       - name: Test secure print temporary files
         run: ruby -Itest test/print_tempfile_test.rb
+
+      - name: Run atomic settings save tests
+        run: ruby -Itest test/settings_atomic_save_test.rb
 
       - name: Test pinned Silero model source
         run: ruby -Itest test/silero_model_source_pin_test.rb
