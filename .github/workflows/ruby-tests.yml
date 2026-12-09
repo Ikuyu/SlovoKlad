@@ -14,6 +14,7 @@ on:
       - security/atomic-settings-save
       - security/atomic-tts-engine-config
       - security/sanitize-bulk-export-path
+      - security/bound-library-json-loading
   pull_request:
   workflow_dispatch:
 
@@ -78,6 +79,9 @@ jobs:
 
       - name: Run APKG extraction safety tests
         run: ruby -Itest test/library_apkg_extraction_test.rb
+
+      - name: Run library file-size safety tests
+        run: ruby -Itest test/library_file_size_test.rb
 
       - name: Run bulk export path safety tests
         run: ruby -Itest test/library_export_path_test.rb

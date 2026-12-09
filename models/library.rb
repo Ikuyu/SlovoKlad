@@ -25,6 +25,7 @@ module Mode
 end
 
 class Library
+  MAX_LIBRARY_FILE_SIZE = 512 * 1024 * 1024
   # Maximum uncompressed Anki collection database accepted during APKG import.
   MAX_APKG_DATABASE_SIZE = 512 * 1024 * 1024
   APKG_COPY_CHUNK_SIZE = 64 * 1024
@@ -151,7 +152,18 @@ class Library
   end
 
   def open(filename)
-    file_content = File.read(filename, encoding: 'utf-8')
+    file_content = File.open(filename, 'r:utf-8') do |file|
+      if file.stat.size > MAX_LIBRARY_FILE_SIZE
+        raise ArgumentError, "Library file exceeds the maximum supported size of #{MAX_LIBRARY_FILE_SIZE / (1024 * 1024)} MiB."
+      end
+
+      content = file.read(MAX_LIBRARY_FILE_SIZE + 1)
+      if content.bytesize > MAX_LIBRARY_FILE_SIZE
+        raise ArgumentError, "Library file exceeds the maximum supported size of #{MAX_LIBRARY_FILE_SIZE / (1024 * 1024)} MiB."
+      end
+
+      content
+    end
     raw_data = JSON.parse(file_content)
 
     unless raw_data.is_a?(Hash)
