@@ -1970,13 +1970,9 @@ class RatatuiRubyApp
         # Help is a passive overlay: mouse movement must not change panel focus
         # or interfere with the selection underneath it.
         false
-      elsif @menu_submenu_pinned
-        # While a Help/About submenu is pinned, ignore all mouse-move hover
-        # processing. The explicit submenu-header click still closes it.
-        false
       else
-        handle_mouse_menu_move(x, y)
-        handle_mouse_hover(x, y)
+        menu_handled = handle_mouse_menu_move(x, y)
+        handle_mouse_hover(x, y) unless menu_handled
       end
       false
 
