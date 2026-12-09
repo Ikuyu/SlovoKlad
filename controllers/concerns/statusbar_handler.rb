@@ -494,7 +494,7 @@ module StatusbarInputHandler
     # so an invalid file cannot crash the TUI under any circumstances.
     rescue Exception => e
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_theme_error)}: #{settings.language_string(:statusbar_theme_syntax_error)}!", type: :error
+        "#{settings.language_string(:statusbar_error)}: #{settings.language_string(:statusbar_theme_error)}: #{settings.language_string(:statusbar_theme_syntax_error)}!", type: :error
       )
       return true # Slik de crash onvoorwaardelijk in en houd de TUI levend!
     end

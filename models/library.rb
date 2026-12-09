@@ -168,28 +168,32 @@ class Library
     raw_data = JSON.parse(file_content)
 
     unless raw_data.is_a?(Hash)
-      raise ArgumentError, 'Invalid library file: the root must be a JSON object.'
+      raise ArgumentError, 'Invalid SlovoKlad library: the root must be a JSON object.'
     end
 
-    subjects_data = raw_data.fetch('subjects', [])
+    unless raw_data.key?('subjects')
+      raise ArgumentError, 'Invalid SlovoKlad library: missing required "subjects" array.'
+    end
+
+    subjects_data = raw_data['subjects']
     unless subjects_data.is_a?(Array)
-      raise ArgumentError, 'Invalid library file: "subjects" must be an array.'
+      raise ArgumentError, 'Invalid SlovoKlad library: "subjects" must be an array.'
     end
 
     new_subjects = subjects_data.each_with_index.map do |sub_hash, subject_index|
       subject_path = "subjects[#{subject_index}]"
       unless sub_hash.is_a?(Hash)
-        raise ArgumentError, "Invalid library file: #{subject_path} must be an object."
+        raise ArgumentError, "Invalid SlovoKlad library: #{subject_path} must be an object."
       end
 
       subject_name = sub_hash.fetch('name', '')
       unless subject_name.nil? || subject_name.is_a?(String)
-        raise ArgumentError, "Invalid library file: #{subject_path}.name must be a string."
+        raise ArgumentError, "Invalid SlovoKlad library: #{subject_path}.name must be a string."
       end
 
       sources_data = sub_hash.fetch('sources', [])
       unless sources_data.is_a?(Array)
-        raise ArgumentError, "Invalid library file: #{subject_path}.sources must be an array."
+        raise ArgumentError, "Invalid SlovoKlad library: #{subject_path}.sources must be an array."
       end
 
       subject = Subject.new(subject_name || '')
@@ -197,17 +201,17 @@ class Library
       subject.sources = sources_data.each_with_index.map do |source_hash, source_index|
         source_path = "#{subject_path}.sources[#{source_index}]"
         unless source_hash.is_a?(Hash)
-          raise ArgumentError, "Invalid library file: #{source_path} must be an object."
+          raise ArgumentError, "Invalid SlovoKlad library: #{source_path} must be an object."
         end
 
         source_name = source_hash.fetch('name', '')
         unless source_name.nil? || source_name.is_a?(String)
-          raise ArgumentError, "Invalid library file: #{source_path}.name must be a string."
+          raise ArgumentError, "Invalid SlovoKlad library: #{source_path}.name must be a string."
         end
 
         decks_data = source_hash.fetch('decks', [])
         unless decks_data.is_a?(Array)
-          raise ArgumentError, "Invalid library file: #{source_path}.decks must be an array."
+          raise ArgumentError, "Invalid SlovoKlad library: #{source_path}.decks must be an array."
         end
 
         source = Source.new(source_name || '')
@@ -215,17 +219,17 @@ class Library
         source.decks = decks_data.each_with_index.map do |deck_hash, deck_index|
           deck_path = "#{source_path}.decks[#{deck_index}]"
           unless deck_hash.is_a?(Hash)
-            raise ArgumentError, "Invalid library file: #{deck_path} must be an object."
+            raise ArgumentError, "Invalid SlovoKlad library: #{deck_path} must be an object."
           end
 
           deck_name = deck_hash.fetch('name', '')
           unless deck_name.nil? || deck_name.is_a?(String)
-            raise ArgumentError, "Invalid library file: #{deck_path}.name must be a string."
+            raise ArgumentError, "Invalid SlovoKlad library: #{deck_path}.name must be a string."
           end
 
           cards_data = deck_hash.fetch('cards', [])
           unless cards_data.is_a?(Array)
-            raise ArgumentError, "Invalid library file: #{deck_path}.cards must be an array."
+            raise ArgumentError, "Invalid SlovoKlad library: #{deck_path}.cards must be an array."
           end
 
           deck = Deck.new(deck_name || '')
@@ -233,20 +237,20 @@ class Library
           deck.cards = cards_data.each_with_index.map do |card_hash, card_index|
             card_path = "#{deck_path}.cards[#{card_index}]"
             unless card_hash.is_a?(Hash)
-              raise ArgumentError, "Invalid library file: #{card_path} must be an object."
+              raise ArgumentError, "Invalid SlovoKlad library: #{card_path} must be an object."
             end
 
             term = card_hash['term'] || ''
             context = card_hash['context']
             meaning = card_hash['meaning'] || ''
             unless term.is_a?(String) && (context.nil? || context.is_a?(String)) && meaning.is_a?(String)
-              raise ArgumentError, "Invalid library file: #{card_path} term, context and meaning must be strings (context may be null)."
+              raise ArgumentError, "Invalid SlovoKlad library: #{card_path} term, context and meaning must be strings (context may be null)."
             end
 
             study = card_hash.fetch('study', true)
             study = true if study.nil?
             unless study == true || study == false
-              raise ArgumentError, "Invalid library file: #{card_path}.study must be true or false."
+              raise ArgumentError, "Invalid SlovoKlad library: #{card_path}.study must be true or false."
             end
 
             interval_value = card_hash['interval']
@@ -257,10 +261,10 @@ class Library
                        elsif interval_value.is_a?(String) && interval_value.match?(/\A\d+\z/)
                          interval_value.to_i
                        else
-                         raise ArgumentError, "Invalid library file: #{card_path}.interval must be a positive integer."
+                         raise ArgumentError, "Invalid SlovoKlad library: #{card_path}.interval must be a positive integer."
                        end
             unless interval.positive?
-              raise ArgumentError, "Invalid library file: #{card_path}.interval must be a positive integer."
+              raise ArgumentError, "Invalid SlovoKlad library: #{card_path}.interval must be a positive integer."
             end
 
             next_review_value = card_hash['next_review_at']
@@ -270,10 +274,10 @@ class Library
                                begin
                                  Time.parse(next_review_value)
                                rescue ArgumentError
-                                 raise ArgumentError, "Invalid library file: #{card_path}.next_review_at is not a valid date/time."
+                                 raise ArgumentError, "Invalid SlovoKlad library: #{card_path}.next_review_at is not a valid date/time."
                                end
                              else
-                               raise ArgumentError, "Invalid library file: #{card_path}.next_review_at must be a date/time string."
+                               raise ArgumentError, "Invalid SlovoKlad library: #{card_path}.next_review_at must be a date/time string."
                              end
 
             card = Card.new(term, context, meaning)
