@@ -8,6 +8,7 @@ on:
       - fix/safe-library-persistence
       - security/bound-tts-worker-requests
       - security/pin-silero-hub-source
+      - integration/tts-security-stack
   pull_request:
   workflow_dispatch:
 
@@ -65,6 +66,10 @@ jobs:
 
       - name: Test pinned Silero model source
         run: ruby -Itest test/silero_model_source_pin_test.rb
+
+
+      - name: Run TTS dependency pin tests
+        run: ruby -Itest test/tts_dependency_pins_test.rb
 
       - name: Check TTS Ruby syntax
         run: |

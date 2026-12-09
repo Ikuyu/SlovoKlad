@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Persistent Kokoro worker using SlovoKlad's JSON-lines speech protocol."""
+"""Persistent Kokoro worker using bounded JSON-lines and pinned model artifacts."""
 
 import base64
 import io
@@ -12,25 +12,25 @@ if len(sys.argv) != 4:
 
 LANGUAGE_CODE, VOICE, CACHE_ROOT = sys.argv[1:4]
 os.environ["HF_HOME"] = CACHE_ROOT
-# Kokoro's own pipeline uses MPS on Apple Silicon when fallback is enabled.
+# The pinned loader selects CUDA, Apple Silicon MPS, or CPU.
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 
 import numpy as np
 import soundfile as sf
-from kokoro import KPipeline
+
+from kokoro_model_source import load_pinned_pipeline
+from tts_worker_protocol import parse_text_request, read_request_lines
 
 SAMPLE_RATE = 24000
 
 
 def main():
-    pipeline = KPipeline(lang_code=LANGUAGE_CODE)
-    pipeline.load_voice(VOICE)
+    pipeline = load_pinned_pipeline(LANGUAGE_CODE, VOICE)
     print(json.dumps({"ready": True}), flush=True)
 
-    for line in sys.stdin:
+    for line in read_request_lines(sys.stdin.buffer):
         try:
-            request = json.loads(line)
-            text = str(request["text"])
+            text = parse_text_request(line)
             chunks = [
                 result.audio.detach().cpu().numpy()
                 if hasattr(result.audio, "detach")
