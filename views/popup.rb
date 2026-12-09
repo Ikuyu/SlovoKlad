@@ -865,7 +865,10 @@ class PopupView
 
       paragraph = RatatuiRuby::Widgets::Paragraph.new(
         text: lines,
-        alignment: settings_lines ? :left : alignment,
+        # Help text starts one cell inside the popup's content border.
+        # Wrapped lines are sized to fill the available text width, so left
+        # alignment keeps the widest line one cell from both side borders.
+        alignment: :left,
         wrap: false,
         scroll: [scroll_y.to_i, 0]
       )
