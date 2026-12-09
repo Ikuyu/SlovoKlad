@@ -46,8 +46,7 @@ class PopupView
 
     while remaining_clusters.length > 0
       prefix_spaces = first_line ? '' : (' ' * indent)
-      # Reserve one cell at the right edge on every wrapped visual row.
-      available_width = [width - prefix_spaces.length - 1, 1].max
+      available_width = [width - prefix_spaces.length, 1].max
 
       current_width = 0
       take_count = 0
@@ -68,22 +67,15 @@ class PopupView
       end
 
       if take_count >= remaining_clusters.length
-        line_text = remaining_clusters.join
-        line_width = Unicode::DisplayWidth.of(line_text)
-        padding_needed = [available_width - line_width, 0].max
-        logical_row = if is_rtl_row
-                        ' ' * padding_needed + line_text
-                      else
-                        line_text + ' ' * padding_needed
-                      end
+        logische_regel = remaining_clusters.join
         tmp_field = RatinField.new
-        tmp_field.text = logical_row
+        tmp_field.text = logische_regel
         visual_text = tmp_field.visual_layout.map { |item| item[:char] }.join
         result << "#{prefix_spaces}\\u2066#{visual_text}\\u2069"
         break
       end
 
-      target_width = available_width
+      target_space = [available_width - 1, 0].max
       candidate_clusters = remaining_clusters[0, take_count]
       break_position = candidate_clusters.rindex { |c| c =~ /\\s/ }
 
@@ -99,23 +91,25 @@ class PopupView
       final_clusters = []
       current_line_clusters.each do |cluster|
         w = Unicode::DisplayWidth.of(cluster)
-        break if line_width + w > target_width
+        break if line_width + w > target_space
 
         final_clusters << cluster
         line_width += w
       end
 
-      padding_needed = target_width - line_width
+      padding_needed = target_space - line_width
+
+      # GEÜPDATE: Plaats de '…' alleen als allow_ellipsis true is!
       ellipsis_char = allow_ellipsis ? '…' : ''
 
-      logical_row = if is_rtl_row
-                      ' ' * padding_needed + ellipsis_char + final_clusters.join
-                    else
-                      final_clusters.join + ' ' * padding_needed + ellipsis_char
-                    end
+      logische_regel = if is_rtl_row
+                         ' ' * padding_needed + ellipsis_char + final_clusters.join
+                       else
+                         final_clusters.join + ' ' * padding_needed + ellipsis_char
+                       end
 
       tmp_field = RatinField.new
-      tmp_field.text = logical_row
+      tmp_field.text = logische_regel
       visual_text = tmp_field.visual_layout.map { |item| item[:char] }.join
       result << "#{prefix_spaces}\\u2066#{visual_text}\\u2069"
 
