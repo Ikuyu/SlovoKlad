@@ -75,7 +75,7 @@ class PopupView
         break
       end
 
-      target_space = [available_width - 1, 0].max
+      target_space = [available_width - (allow_ellipsis ? 1 : 0), 0].max
       candidate_clusters = remaining_clusters[0, take_count]
       break_position = candidate_clusters.rindex { |c| c =~ /\s/ }
 
@@ -234,7 +234,7 @@ class PopupView
       text_area = RatatuiRuby::Layout::Rect.new(
         inner_area.x,
         inner_area.y,
-        [inner_area.width - scrollbar_width, 1].max,
+        inner_area.width,
         inner_area.height
       )
 
@@ -361,23 +361,90 @@ class PopupView
       is_help_page ? ' ← | × ' : ' × '
     )
 
-    required_width = [
-      longest_line_length + 4,
-      title_width + header_width + 3
-    ].max
-
     requested_max_width = popup_data[:max_width].to_i
     max_popup_width = requested_max_width.positive? ? [[requested_max_width, 20].max, 66].min : 66
+    scrollbar_width = reserve_scrollbar ? 1 : 0
+
+    if popup_data[:type] == :help
+      # Re-wrap at each candidate width until the measured display rows and
+      # the popup width agree. Continuation indentation is part of each row's
+      # visible width and must be included in every pass.
+      max_available_width = [
+        max_popup_width,
+        frame.area.width - 2
+      ].min
+      candidate_full_width = max_available_width
+      full_width = candidate_full_width
+      visited_widths = {}
+
+      loop do
+        # A repeated width means indentation caused a cycle. Use the widest
+        # width in that cycle so the final wrapped rows are not clipped.
+        if visited_widths.key?(candidate_full_width)
+          full_width = visited_widths.keys.max
+          break
+        end
+        visited_widths[candidate_full_width] = true
+
+        candidate_text_width = [
+          candidate_full_width - 4,
+          1
+        ].max
+        widest_display_row = 1
+
+        rows.each do |row|
+          wrapped_rows = wrap_popup_row(
+            row,
+            candidate_text_width,
+            allow_ellipsis: false
+          )
+
+          wrapped_rows.each do |display_row|
+            display_width = Unicode::DisplayWidth.of(
+              display_row.to_s.gsub(/[\u200E\u200F\u2066-\u2069]/, '').rstrip
+            )
+            widest_display_row = [widest_display_row, display_width].max
+          end
+        end
+
+        required_width = [
+          widest_display_row + 4,
+          title_width + header_width + 3
+        ].max
+        next_full_width = [required_width, max_available_width].min
+
+        if next_full_width == candidate_full_width
+          full_width = candidate_full_width
+          break
+        end
+
+        if visited_widths.key?(next_full_width)
+          cycle_widths = visited_widths.keys.drop_while do |width|
+            width != next_full_width
+          end
+          full_width = (cycle_widths + [candidate_full_width]).max
+          break
+        end
+
+        candidate_full_width = next_full_width
+      end
+
+      required_width = full_width
+    else
+      required_width = [
+        longest_line_length + 4,
+        title_width + header_width + 3
+      ].max
+    end
+
     full_width = [
       required_width,
       max_popup_width,
       frame.area.width - 2
     ].min
 
-    scrollbar_width = reserve_scrollbar ? 1 : 0
-
     text_width = [
-      full_width - 4 - scrollbar_width,
+      full_width - 4,
       1
     ].max
 

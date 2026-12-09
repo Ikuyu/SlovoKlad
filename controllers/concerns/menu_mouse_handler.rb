@@ -46,8 +46,8 @@ module MenuMouseHandler
 
       if current_menu
         submenu_items = MenuBarView.menu_data(self).fetch(current_menu, [])
-        cursor_x = 3 + Unicode::DisplayWidth.of("#{current_menu} ›")
-        cursor_x += 1 if MenuBarView::HIGHLIGHT_PADDING
+        cursor_x = (MenuBarView::HIGHLIGHT_PADDING ? 3 : 1) +
+                   Unicode::DisplayWidth.of("#{current_menu} ›")
 
         submenu_items.each_with_index do |item, index|
           item_width = Unicode::DisplayWidth.of(" #{item} ")
@@ -78,7 +78,7 @@ module MenuMouseHandler
             return true
           end
 
-          cursor_x += item_width + MenuBarView::MENU_GAP
+          cursor_x += item_width + [MenuBarView::MENU_GAP, 3].min
         end
       end
     end
@@ -87,7 +87,7 @@ module MenuMouseHandler
     if @menu_dropdown_open && @active_focus == :menu
       current_menu = menu_keys[@active_menu_idx]
       header_width = Unicode::DisplayWidth.of("#{current_menu} ›")
-      header_start_x = 3
+      header_start_x = MenuBarView::HIGHLIGHT_PADDING ? 2 : 1
 
       if x >= header_start_x && x < header_start_x + header_width && y == 1
         @menu_dropdown_open = false
@@ -101,7 +101,7 @@ module MenuMouseHandler
     end
 
     # De eerste menutekst begint na de linker binnenruimte
-    cursor_x = 2
+    cursor_x = 1
 
     menu_keys.each_with_index do |menu_key, index|
       menu_width = Unicode::DisplayWidth.of(" #{menu_key} ")
@@ -132,7 +132,7 @@ module MenuMouseHandler
         return true
       end
 
-      cursor_x += menu_width + MenuBarView::MENU_GAP
+      cursor_x += menu_width + [MenuBarView::MENU_GAP, 3].min
     end
 
     # Klik op lege ruimte in de menubalk activeert het hoofdmenu.
@@ -152,113 +152,70 @@ module MenuMouseHandler
   end
 
   def handle_mouse_menu_move(x, y)
-    # Een zichtbare popup beheert de muis; hover mag het onderliggende menu niet sluiten.
-    return false if @popup&.active?
+    # A visible popup normally owns mouse interaction. A pinned, open menu is
+    # the exception: its submenu must remain navigable with the mouse.
+    menu_navigation_active = @menu_submenu_pinned && @menu_dropdown_open && @active_focus == :menu
+    return false if @popup&.active? && !menu_navigation_active
+    return false unless y == 1
 
     focus_before_switch = @active_focus
-    # A submenu restored after closing Help/About stays pinned until the
-    # user explicitly clicks its header to return to the main menu.
-    return false if @menu_submenu_pinned
+    menu_keys = MenuBarView.menu_data(self).keys
+    cursor_x = 1
 
-    # Buiten het volledige menugebied: focus teruggeven.
-    if y > 2
-      if @active_focus == :menu || @menu_dropdown_open
-        # Without hover-focus, moving outside the menu must not dismiss an
-        # explicitly opened submenu or change the active menu focus.
-        return false unless AppConfig.settings.mouse_focus_on_hover
+    # Without hover-focus, moving over the main menu must not activate it.
+    # A click (or another explicit keyboard action) must activate it first.
+    return false unless AppConfig.settings.mouse_focus_on_hover || @active_focus == :menu
 
-        @menu_dropdown_open = false
-        @active_submenu_idx = 0
-
-        target = @cockpit_panel_anchor || :tree
-        target = :tree if %i[menu popup command_mode].include?(target)
-
-        @active_focus = target
-        @last_focus = target
-
-        return true
-      end
-
-      return false
-    end
-
-    # Binnen het menubalkgebied: alleen focus activeren bij hover-instelling.
-    return false unless AppConfig.settings.mouse_focus_on_hover
-
-    focus_changed = false
-
-    unless @active_focus == :menu
-      focus_before_switch = @active_focus
-      clear_panel_selections_for_menu_focus
-      @cockpit_panel_anchor = @active_focus
-      @menu_origin_focus = @active_focus
-      @active_menu_idx = 0
-      close_command_mode_for_mouse(:menu)
-      @active_focus = :menu
-      @last_focus = :menu
-      focus_changed = true
-    end
-
-    # Submenu staat open: hover over de submenu-items.
+    # When a submenu is open, mouse movement selects its items just like
+    # the left/right keys do. Keep the submenu open while moving across it.
     if @menu_dropdown_open && @active_focus == :menu
-      return false unless y == 1
-
-      menu_keys = MenuBarView.menu_data(self).keys
       current_menu = menu_keys[@active_menu_idx]
       return false unless current_menu
 
       submenu_items = MenuBarView.menu_data(self).fetch(current_menu, [])
-
-      cursor_x = 3
-      cursor_x += Unicode::DisplayWidth.of("#{current_menu} ›")
-      cursor_x += 1 if MenuBarView::HIGHLIGHT_PADDING
+      cursor_x += (MenuBarView::HIGHLIGHT_PADDING ? 2 : 0) +
+                  Unicode::DisplayWidth.of("#{current_menu} ›")
 
       submenu_items.each_with_index do |item, index|
         item_width = Unicode::DisplayWidth.of(" #{item} ")
 
         if x >= cursor_x && x < cursor_x + item_width
-          if @active_submenu_idx != index
-            @active_submenu_idx = index
-            return true
-          end
-
-          return false
+          @active_submenu_idx = index
+          return true
         end
 
-        cursor_x += item_width + MenuBarView::MENU_GAP
+        cursor_x += item_width + [MenuBarView::MENU_GAP, 3].min
       end
 
       return false
     end
 
-    # Hoofdmenubalk: hover over de hoofdmenu-items.
-    return false unless y == 1
-
-    menu_keys = MenuBarView.menu_data(self).keys
-    cursor_x = 2
-
+    # With the main menu visible, moving over an item changes the selected
+    # menu exactly as left/right keyboard navigation does; it does not open
+    # the submenu. Down or a click can open it.
     menu_keys.each_with_index do |menu_key, index|
       menu_width = Unicode::DisplayWidth.of(" #{menu_key} ")
 
       if x >= cursor_x && x < cursor_x + menu_width
         unless @active_focus == :menu
+          clear_panel_selections_for_menu_focus
           @cockpit_panel_anchor = @active_focus
           @menu_origin_focus = @active_focus
+          close_command_mode_for_mouse(:menu)
         end
 
+        changed = @active_focus != :menu || @active_menu_idx != index
         @active_focus = :menu
         @last_focus = :menu
         @active_menu_idx = index
         @active_submenu_idx = 0
-        @menu_dropdown_open = true
-
-        return true
+        return changed
       end
 
-      cursor_x += menu_width + MenuBarView::MENU_GAP
+      cursor_x += menu_width + [MenuBarView::MENU_GAP, 3].min
     end
 
-    focus_changed
+    false
   ensure
     finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
   end

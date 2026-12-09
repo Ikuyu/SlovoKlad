@@ -163,7 +163,6 @@ class MenuBarView
       menu_keys.each_with_index do |menu_key, menu_index|
         selected = (state[:active_menu_idx] == menu_index)
         style = main_menu_style(tui, menu_has_focus, popup_is_displayed, popup_from_menu, selected)
-
         append_menu_item(spans, tui, menu_key, style)
         spans << tui.span(' ' * [MENU_GAP, 3].min, tui.style)
       end
@@ -204,7 +203,6 @@ class MenuBarView
       submenu_items.each_with_index do |item, submenu_index|
         selected = (state[:active_submenu_idx] == submenu_index)
         style = submenu_style(tui, menu_has_focus, popup_is_displayed, popup_from_menu, selected)
-
         append_menu_item(spans, tui, item, style)
         spans << tui.span(' ' * [MENU_GAP, 3].min, tui.style)
       end
