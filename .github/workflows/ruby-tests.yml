@@ -10,6 +10,7 @@ on:
       - security/pin-silero-hub-source
       - integration/tts-security-stack
       - security/harden-print-tempfile-and-launch
+      - security/limit-apkg-database-extraction
       - security/atomic-settings-save
   pull_request:
   workflow_dispatch:
@@ -72,6 +73,9 @@ jobs:
 
       - name: Run atomic settings save tests
         run: ruby -Itest test/settings_atomic_save_test.rb
+
+      - name: Run APKG extraction safety tests
+        run: ruby -Itest test/library_apkg_extraction_test.rb
 
       - name: Test pinned Silero model source
         run: ruby -Itest test/silero_model_source_pin_test.rb
