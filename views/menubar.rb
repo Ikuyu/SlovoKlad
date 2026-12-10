@@ -95,7 +95,7 @@ class MenuBarView
         )
 
         frame.render_widget(
-          tui.paragraph(text: '⇄', style: mode_switch_style),
+          tui.paragraph(text: app.respond_to?(:active_view_switch_symbol) ? app.active_view_switch_symbol : '⇄', style: mode_switch_style),
           RatatuiRuby::Layout::Rect.new(mode_switch_x, mode_switch_y, 1, 1)
         )
       else
