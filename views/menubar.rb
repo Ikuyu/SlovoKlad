@@ -80,9 +80,16 @@ class MenuBarView
       reg_width = area.width.to_i
       mode_switch_x = area.x + reg_width - 2
       mode_switch_y = area.y
+      mode_switch_selected = state[:active_focus].to_s == 'menu' &&
+                             state[:active_menu_idx] == menu_keys.length
       mode_switch_style = tui.style(
         fg: AppConfig.settings.theme_item(:foreground),
-        bg: AppConfig.settings.theme_item(:background)
+        bg: mode_switch_selected ? AppConfig.settings.theme_item(:selection_background) :
+                                   AppConfig.settings.theme_item(:background)
+      )
+      app.instance_variable_set(
+        :@mode_switch_mouse_region,
+        { x: mode_switch_x, y: mode_switch_y, width: 1, height: 1 }
       )
 
       frame.render_widget(
