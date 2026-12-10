@@ -307,7 +307,7 @@ module AppTranslations
         - Compound commands can be shortened to their initial letters (e.g., an for add-node).
         For plural forms, append -s.
 
-         :?                  : Show help
+        :?                  : Show help
         :reset              : Reset selected deck
         :dedup              : Remove duplicate cards
         :sounds             : Toggle all sounds
@@ -793,7 +793,7 @@ module AppTranslations
         - Samengestelde commando’s kunnen worden afgekort tot hun beginletters (bijv. an voor add-node).
         Bij meervoudsvormen voeg je een -s toe.
 
-         :?                  : Toon help
+        :?                  : Toon help
         :reset              : Reset geselecteerde kaartenbak
         :dedup              : Dubbele kaarten verwijderen
         :sounds             : Zet alle geluiden aan/uit
