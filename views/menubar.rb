@@ -75,13 +75,27 @@ class MenuBarView
         )
       end
 
+      # Show the single-pane symbol as the action that switches to the
+      # full-width verb-table view. Keep it one terminal cell inside the right edge.
+      reg_width = area.width.to_i
+      mode_switch_x = area.x + reg_width - 2
+      mode_switch_y = area.y
+      mode_switch_style = tui.style(
+        fg: AppConfig.settings.theme_item(:foreground),
+        bg: AppConfig.settings.theme_item(:background)
+      )
+
+      frame.render_widget(
+        tui.paragraph(text: '□', style: mode_switch_style),
+        RatatuiRuby::Layout::Rect.new(mode_switch_x, mode_switch_y, 1, 1)
+      )
+
       return unless app.respond_to?(:active_bar_rotation_indicator_symbol)
 
       rotation_indicator_char = app.active_bar_rotation_indicator_symbol
       return unless rotation_indicator_char && rotation_indicator_char != ' ' && rotation_indicator_char != ''
 
-      reg_width = area.width.to_i
-      rotation_indicator_x = area.x + reg_width - 2
+      rotation_indicator_x = area.x + reg_width - 4
       rotation_indicator_y = area.y
 
       bg_color = AppConfig.settings.theme_item(:background)
