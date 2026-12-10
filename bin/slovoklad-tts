@@ -2,6 +2,7 @@
 # frozen_string_literal: true
 
 require 'fileutils'
+require 'io/console'
 require 'shellwords'
 require_relative '../audio/tts/engine_registry'
 require_relative '../audio/tts/silero_installer'
@@ -88,16 +89,24 @@ module SlovoKladTts
     130
   end
 
-  # Ask a yes/no question until the input is valid. Empty input uses the
-  # supplied default; EOF safely declines, and Ctrl+C is handled by run.
+  # Accept a single y/n key in an interactive terminal; Enter keeps the
+  # supplied default. Fall back to line input when stdin is not a terminal.
+  # EOF safely declines, and Ctrl+C is handled by run.
   def prompt_yes_no(question, default:)
     choices = default ? '[Y/n]' : '[y/N]'
     loop do
       print "#{question} #{choices} "
-      answer = $stdin.gets
+      answer = if $stdin.tty?
+                 $stdin.getch
+               else
+                 $stdin.gets
+               end
       return default unless answer
 
-      case answer.strip.downcase
+      answer = answer.to_s.strip.downcase
+      puts if $stdin.tty?
+
+      case answer
       when 'y', 'yes'
         return true
       when 'n', 'no'
