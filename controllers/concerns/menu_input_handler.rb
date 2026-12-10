@@ -50,7 +50,7 @@ def handle_menu_input(key, _modifiers = [])
     if @menu_dropdown_open
       @active_submenu_idx = (@active_submenu_idx - 1) % [translated_submenu_items.length, 1].max
     else
-      @active_menu_idx = (@active_menu_idx - 1) % menu_keys.length
+      @active_menu_idx = (@active_menu_idx - 1) % (menu_keys.length + 1)
       @active_submenu_idx = 0
     end
     return true
@@ -59,7 +59,7 @@ def handle_menu_input(key, _modifiers = [])
     if @menu_dropdown_open
       @active_submenu_idx = (@active_submenu_idx + 1) % [translated_submenu_items.length, 1].max
     else
-      @active_menu_idx = (@active_menu_idx + 1) % menu_keys.length
+      @active_menu_idx = (@active_menu_idx + 1) % (menu_keys.length + 1)
       @active_submenu_idx = 0
     end
     return true
@@ -78,7 +78,13 @@ def handle_menu_input(key, _modifiers = [])
     return true
 
   when 'enter'
-    if @menu_dropdown_open
+    if !@menu_dropdown_open && @active_menu_idx == menu_keys.length
+      @verb_table_view_active = !@verb_table_view_active
+      @menu_dropdown_open = false
+      @active_focus = @menu_origin_focus || :tree
+      @last_focus = @active_focus
+      return true
+    elsif @menu_dropdown_open
       selected_action_symbol = submenu_items_symbols[@active_submenu_idx]
 
       @last_focus = :tree if @last_focus.nil? || @last_focus == :menu
