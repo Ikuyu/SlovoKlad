@@ -307,6 +307,21 @@ The repository's [Ghostty configuration example](ghostty-config.txt) contains ad
 
 SlovoKlad manages the terminal's bidirectional-text mode itself; the RTL setting in iTerm2 does not need to be enabled for the application's own handling. Arabic rendering has been reported to work in the tested iTerm2 and Ghostty setups without an additional manual Arabic-shaping step. Rendering and editing behavior can still vary, especially in mixed-direction text; see [Known limitations](#known-limitations).
 
+## Updating development tools and dependencies
+
+For a development checkout using Homebrew and Mise, the following commands update the local toolchain and Ruby dependencies:
+
+```bash
+brew update
+brew upgrade mise fribidi
+mise upgrade ruby
+bundle update --bundler
+bundle update
+bundle install
+```
+
+Be aware that `bundle update` may update dependency versions within the constraints in the Gemfile and change the lockfile. Review the resulting changes before committing them.
+
 ## Keyboard shortcuts and configuration
 
 SlovoKlad includes extensive shortcuts for navigation, editing, selection, and study sessions. Use the built-in help (**?**) for the current context.
