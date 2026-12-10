@@ -17,9 +17,10 @@ def handle_menu_input(key, _modifiers = [])
   current_translated_key = active_menu_data.keys[@active_menu_idx]
   translated_submenu_items = active_menu_data.fetch(current_translated_key, [])
 
-  # Zorg dat de index altijd geldig is
+  # Include the view-switch control as the final item in the cyclic menu order.
+  # The valid indices are all regular menu items plus one mode-switch item.
   @active_menu_idx = 0 if @active_menu_idx.nil?
-  @active_menu_idx = @active_menu_idx.clamp(0, menu_keys.length - 1)
+  @active_menu_idx = @active_menu_idx.clamp(0, menu_keys.length)
 
   current_key = MenuBarView::MENU_DATA.keys[@active_menu_idx]
   submenu_items_symbols = MenuBarView::MENU_DATA.fetch(current_key, [])
