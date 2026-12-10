@@ -127,7 +127,6 @@ class MenuBarView
         # Clear the hit target too, so a hidden switch cannot still be clicked.
         app.instance_variable_set(:@mode_switch_mouse_region, nil)
       end
-      end
     end
 
     private
