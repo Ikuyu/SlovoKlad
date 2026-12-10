@@ -607,8 +607,6 @@ class PopupView
 
     inner = block.inner(area)
 
-    submenu_items_open = !(popup_data[:submenu_items] || []).empty?
-
     lines = items.each_with_index.map do |item, index|
       if item == :separator
         span = RatatuiRuby::Text::Span.new(
@@ -630,7 +628,7 @@ class PopupView
                   {
                     fg: AppConfig.settings.theme_item(:foreground),
                     bg: AppConfig.settings.theme_item(:selection_background),
-                    modifiers: submenu_items_open ? [:dim] : []
+                    modifiers: popup_data[:submenu_hovered] == true ? [:dim] : []
                   }
                 elsif disabled
                   {
