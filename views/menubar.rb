@@ -78,7 +78,7 @@ class MenuBarView
       # The view switch and rotation indicator share one fixed position.
       # The rotation indicator temporarily takes visual priority when active.
       reg_width = area.width.to_i
-      shared_indicator_x = area.x + reg_width - 4
+      shared_indicator_x = area.x + reg_width - 2
       shared_indicator_y = area.y
       mode_switch_visible = !(state[:dropdown_open] && menu_is_visually_open)
 
