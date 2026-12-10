@@ -736,8 +736,7 @@ module StatusbarInputHandler
     # Retrieve the pure absolute system path via Ruby's native Dir.pwd module
     current_dir = Dir.pwd
 
-    # Flush the path out into your status line with a neutral informational format
-    trigger_statusbar_message("DIR: #{current_dir}.", type: :info, expires: false)
+    trigger_statusbar_message(current_dir, type: :info, expires: false)
 
     # 🔒 KEEP BUFFER FOCUSED:
     # We utilize your central restorer to cleanly preserve command mode state
