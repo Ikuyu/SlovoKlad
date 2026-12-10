@@ -83,8 +83,7 @@ def handle_menu_input(key, _modifiers = [])
 
   when 'enter'
     if !@menu_dropdown_open && @active_menu_idx == menu_keys.length
-      @verb_table_view_active = !@verb_table_view_active
-      trigger_view_switch_animation
+      toggle_main_view
       @menu_dropdown_open = false
       @active_focus = @menu_origin_focus || :tree
       @last_focus = @active_focus
