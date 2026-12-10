@@ -30,6 +30,12 @@ module StatusbarInputHandler
     case action
     when 'workspace', 'wo', 'wor', 'wsp'
       toggle_main_view
+      clear_command_mode_visuals if respond_to?(:clear_command_mode_visuals, true)
+      @command_mode_visible = false
+      target_focus = @menu_origin_focus || @last_focus
+      target_focus = :tree unless %i[tree table].include?(target_focus)
+      @active_focus = target_focus
+      @last_focus = target_focus
     when 'verb'
       activate_verb_table_view
     when 'deck'
