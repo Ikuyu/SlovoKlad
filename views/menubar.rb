@@ -103,7 +103,7 @@ class MenuBarView
           )
 
           frame.render_widget(
-            tui.line([tui.span(rotation_indicator_char.to_s, rotation_indicator_style)]),
+            tui.paragraph(text: rotation_indicator_char.to_s, style: rotation_indicator_style),
             RatatuiRuby::Layout::Rect.new(shared_indicator_x, shared_indicator_y, 1, 1)
           )
         else
@@ -116,12 +116,10 @@ class MenuBarView
           )
 
           frame.render_widget(
-            tui.line([
-              tui.span(
-                app.respond_to?(:active_view_switch_symbol) ? app.active_view_switch_symbol : '⇄',
-                mode_switch_style
-              )
-            ]),
+            tui.paragraph(
+              text: app.respond_to?(:active_view_switch_symbol) ? app.active_view_switch_symbol : '⇄',
+              style: mode_switch_style
+            ),
             RatatuiRuby::Layout::Rect.new(shared_indicator_x, shared_indicator_y, 1, 1)
           )
         end
