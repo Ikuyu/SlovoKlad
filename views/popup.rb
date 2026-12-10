@@ -575,7 +575,10 @@ class PopupView
     disabled_actions = popup_data[:disabled_actions] || []
     actions = popup_data[:actions] || []
 
-    width = items.map { |item| item.to_s.length }.max + 4
+    longest_item_width = items.reject { |item| item == :separator }
+                          .map { |item| Unicode::DisplayWidth.of(item.to_s) }
+                          .max || 0
+    width = longest_item_width + 4
     height = items.length + 2
 
     width = [width, frame.area.width].min
@@ -607,8 +610,6 @@ class PopupView
 
     inner = block.inner(area)
 
-    submenu_items_open = !(popup_data[:submenu_items] || []).empty?
-
     lines = items.each_with_index.map do |item, index|
       if item == :separator
         span = RatatuiRuby::Text::Span.new(
@@ -630,7 +631,7 @@ class PopupView
                   {
                     fg: AppConfig.settings.theme_item(:foreground),
                     bg: AppConfig.settings.theme_item(:selection_background),
-                    modifiers: submenu_items_open ? [:dim] : []
+                    modifiers: popup_data[:submenu_hovered] == true ? [:dim] : []
                   }
                 elsif disabled
                   {
@@ -645,8 +646,16 @@ class PopupView
                   }
                 end
 
+        has_submenu = %i[sort_submenu study_submenu].include?(actions[index])
+
+        row_content = if has_submenu
+                        " #{item.to_s.ljust([inner.width - 3, 0].max)}> "
+                      else
+                        " #{item.to_s.ljust(inner.width - 1)}"
+                      end
+
         span = RatatuiRuby::Text::Span.new(
-          content: " #{item.to_s.ljust(inner.width - 1)}",
+          content: row_content,
           style: style
         )
 
