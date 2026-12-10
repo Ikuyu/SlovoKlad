@@ -23,6 +23,7 @@ module MenuMouseHandler
 
     return false unless y == 1
 
+    activating_menu = @active_focus != :menu
     unless @active_focus == :menu
       focus_before_switch = @active_focus
       clear_panel_selections_for_menu_focus
@@ -35,7 +36,7 @@ module MenuMouseHandler
       @sort_indicator_visible = false if @active_focus == :table
       @active_focus = :menu
       @last_focus = :menu
-      return true
+      # Keep hit-testing this click to select its header, but do not open it.
     end
 
     menu_keys = MenuBarView.menu_data(self).keys
@@ -112,9 +113,14 @@ module MenuMouseHandler
           @menu_origin_focus = @active_focus
         end
 
-        if @active_focus == :menu &&
-           @menu_dropdown_open &&
-           @active_menu_idx == index
+        if activating_menu
+          # First click activates the bar and selects the clicked header,
+          # but opening its submenu requires a second click.
+          @active_menu_idx = index
+          @active_submenu_idx = 0
+          @menu_dropdown_open = false
+          @menu_submenu_pinned = false
+        elsif @menu_dropdown_open && @active_menu_idx == index
           @menu_dropdown_open = false
           @menu_submenu_pinned = false
           @active_menu_idx = 0
