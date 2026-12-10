@@ -35,7 +35,8 @@ module MenuMouseHandler
       @sort_indicator_visible = false if @active_focus == :table
       @active_focus = :menu
       @last_focus = :menu
-      return true
+      # Continue hit-testing this click so the clicked main-menu item,
+      # rather than always the first item, becomes active.
     end
 
     menu_keys = MenuBarView.menu_data(self).keys
