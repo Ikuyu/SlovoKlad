@@ -14,6 +14,7 @@ class RatatuiRubyApp
   include TestInputHandler
   include FontStyleHelper
   include StatusbarInputHandler
+  include ViewSwitchHandler
   include SpeechHandler
 
   def capture_selection_state
@@ -499,6 +500,12 @@ class RatatuiRubyApp
     # =========================================================================
     # Handle all command/status bar keys here.
     return true if handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has_shift_check)
+
+    # Alt+S switches the main workspace, but never steals input from an active popup.
+    if has_alt_check && key_raw_check == 's' && !(@popup&.active?)
+      toggle_main_view
+      return true
+    end
 
     # ALIAS-GRENDEL: Vertaal Ctrl+N en Ctrl+P direct...
 
