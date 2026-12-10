@@ -75,27 +75,33 @@ class MenuBarView
         )
       end
 
-      # Show the single-pane symbol as the action that switches to the
-      # full-width verb-table view. Keep it one terminal cell inside the right edge.
+      # The view switch belongs only to the main menu bar, never to a submenu.
       reg_width = area.width.to_i
-      mode_switch_x = area.x + reg_width - 2
-      mode_switch_y = area.y
-      mode_switch_selected = state[:active_focus].to_s == 'menu' &&
-                             state[:active_menu_idx] == menu_keys.length
-      mode_switch_style = tui.style(
-        fg: AppConfig.settings.theme_item(:foreground),
-        bg: mode_switch_selected ? AppConfig.settings.theme_item(:selection_background) :
-                                   AppConfig.settings.theme_item(:background)
-      )
-      app.instance_variable_set(
-        :@mode_switch_mouse_region,
-        { x: mode_switch_x, y: mode_switch_y, width: 1, height: 1 }
-      )
+      mode_switch_visible = !(state[:dropdown_open] && menu_is_visually_open)
 
-      frame.render_widget(
-        tui.paragraph(text: app.instance_variable_get(:@verb_table_view_active) ? '◫' : '□', style: mode_switch_style),
-        RatatuiRuby::Layout::Rect.new(mode_switch_x, mode_switch_y, 1, 1)
-      )
+      if mode_switch_visible
+        mode_switch_x = area.x + reg_width - 2
+        mode_switch_y = area.y
+        mode_switch_selected = state[:active_focus].to_s == 'menu' &&
+                               state[:active_menu_idx] == menu_keys.length
+        mode_switch_style = tui.style(
+          fg: AppConfig.settings.theme_item(:foreground),
+          bg: mode_switch_selected ? AppConfig.settings.theme_item(:selection_background) :
+                                     AppConfig.settings.theme_item(:background)
+        )
+        app.instance_variable_set(
+          :@mode_switch_mouse_region,
+          { x: mode_switch_x, y: mode_switch_y, width: 1, height: 1 }
+        )
+
+        frame.render_widget(
+          tui.paragraph(text: app.instance_variable_get(:@verb_table_view_active) ? '◫' : '□', style: mode_switch_style),
+          RatatuiRuby::Layout::Rect.new(mode_switch_x, mode_switch_y, 1, 1)
+        )
+      else
+        # Clear the hit target too, so a hidden switch cannot still be clicked.
+        app.instance_variable_set(:@mode_switch_mouse_region, nil)
+      end
 
       return unless app.respond_to?(:active_bar_rotation_indicator_symbol)
 
