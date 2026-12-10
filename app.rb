@@ -51,6 +51,7 @@ end
 class RatatuiRubyApp
   EVENT_WAIT_TIMEOUT = 3600.0
   ROTATION_INDICATOR_DURATION = 0.5
+  VIEW_SWITCH_ANIMATION_DURATION = 0.24
 
   include LibraryHistoryManager
   include StartupView
@@ -581,6 +582,31 @@ class RatatuiRubyApp
     else
       @rotation_indicator_countdown = 1
     end
+  end
+
+  # Animate the view-switch glyph briefly after either keyboard or mouse activation.
+  # The animation is intentionally short and uses single-cell Unicode glyphs.
+  def trigger_view_switch_animation
+    @view_switch_animation_started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    @view_switch_animation_expires_at = @view_switch_animation_started_at + VIEW_SWITCH_ANIMATION_DURATION
+  end
+
+  def active_view_switch_symbol
+    target_symbol = @verb_table_view_active ? '⇆' : '⇄'
+    return target_symbol unless @view_switch_animation_started_at && @view_switch_animation_expires_at
+
+    now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    if now >= @view_switch_animation_expires_at
+      @view_switch_animation_started_at = nil
+      @view_switch_animation_expires_at = nil
+      return target_symbol
+    end
+
+    source_symbol = @verb_table_view_active ? '⇄' : '⇆'
+    frames = [source_symbol, '↔', target_symbol]
+    elapsed = now - @view_switch_animation_started_at
+    frame_index = [(elapsed / (VIEW_SWITCH_ANIMATION_DURATION / frames.length)).floor, frames.length - 1].min
+    frames[frame_index]
   end
 
   # Central timing for every keyboard and mouse panel switch.
@@ -1267,7 +1293,9 @@ class RatatuiRubyApp
       tui.poll_event(timeout: 0.04)
     elsif @tree_drag_selecting || @table_drag_selecting
       tui.poll_event(timeout: 0.005)
-    elsif is_input_active || (defined?(@rotation_indicator_countdown) && @rotation_indicator_countdown.to_i > 0)
+    elsif is_input_active ||
+          (defined?(@rotation_indicator_countdown) && @rotation_indicator_countdown.to_i > 0) ||
+          (@view_switch_animation_expires_at && Process.clock_gettime(Process::CLOCK_MONOTONIC) < @view_switch_animation_expires_at)
       # Poll at a 0.1-second fractional tick rate. This forces the loop to check
       # your SoftwareCursor monotonic clock continuously, rendering a perfectly
       # smooth, fluid 0.5-second blink cycle without delaying user keystrokes!
