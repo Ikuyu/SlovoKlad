@@ -1833,6 +1833,7 @@ class RatatuiRubyApp
       end
 
     in { type: :mouse, kind: 'up', button: 'left' }
+      complete_tree_mouse_click
       table_drop_target_path = @table_move_drop_target_path
       tree_drop_target_path = @tree_move_drop_target_path
 
@@ -1890,6 +1891,7 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'drag', button: 'left', x:, y: }
+      @tree_click_pending_path = nil
       @tree_long_press_started_at = nil
       @tree_long_press_path = nil
       @tree_long_press_triggered = false

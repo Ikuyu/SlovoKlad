@@ -163,18 +163,13 @@ module TreeMouseHandler
     @tree_last_click_index = repeated_click ? nil : index
     @tree_last_click_time = repeated_click ? nil : now
 
-    # Subject and source rows expand/collapse on the first click. Ignore the
-    # second event of a rapid double-click so it does not immediately undo
-    # the single-click toggle.
-    if !repeated_click && !has_ctrl && !has_shift &&
-       %i[subject source].include?(node[:type])
-      expanded = @tree.expanded_paths&.include?(path)
-
-      @tree.toggle_expand(path, force_open: !expanded)
-
-      @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
-      sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
-    end
+    # Defer folder expansion until mouse-up so a long press can rename
+    # the item without also toggling its expanded state.
+    @tree_click_pending_path =
+      if !repeated_click && !has_ctrl && !has_shift &&
+         %i[subject source].include?(node[:type])
+        path
+      end
 
     true
   ensure
@@ -521,6 +516,24 @@ module TreeMouseHandler
     true
   end
 
+  def complete_tree_mouse_click
+    path = @tree_click_pending_path
+    @tree_click_pending_path = nil
+
+    return false unless path
+    return false if @tree_long_press_triggered
+    return false unless @tree
+
+    node = @tree.visible_nodes&.find { |item| item[:path] == path }
+    return false unless node && %i[subject source].include?(node[:type])
+
+    expanded = @tree.expanded_paths&.include?(path)
+    @tree.toggle_expand(path, force_open: !expanded)
+    @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
+    sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
+    true
+  end
+
   def check_tree_long_press
     started_at = @tree_long_press_started_at
     path = @tree_long_press_path
@@ -537,6 +550,7 @@ module TreeMouseHandler
     return unless %i[subject source deck].include?(node[:type])
 
     @tree_long_press_triggered = true
+    @tree_click_pending_path = nil
     # Voorkom dat de volgende klik als dubbelklik wordt gezien.
     @tree_last_click_index = nil
     @tree_last_click_time = nil
