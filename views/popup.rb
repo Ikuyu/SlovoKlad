@@ -575,7 +575,10 @@ class PopupView
     disabled_actions = popup_data[:disabled_actions] || []
     actions = popup_data[:actions] || []
 
-    width = items.map { |item| item.to_s.length }.max + 4
+    longest_item_width = items.reject { |item| item == :separator }
+                          .map { |item| Unicode::DisplayWidth.of(item.to_s) }
+                          .max || 0
+    width = longest_item_width + 4
     height = items.length + 2
 
     width = [width, frame.area.width].min
