@@ -290,7 +290,7 @@ module AppTranslations
         Tab     : Next panel
         Backtab : Previous panel
         >       : Open verb table
-        <       : Return to Tree/Table
+        <       : Return to tree/table
         Shift+A : Toggle alternate rows colors
         C       : Toggle corner style (round/plain)
         Shift+H : Toggle focus follows mouse
@@ -778,7 +778,7 @@ module AppTranslations
         Tab     : Volgend paneel
         Backtab : Vorig paneel
         >       : Werkwoordentabel openen
-        <       : Terug naar Tree/Table
+        <       : Terug naar tree/table
         Shift+A : Afwisselende rijkleuren aan/uit
         C       : Hoekstijl wisselen (afgerond/recht)
         Shift+H : Focus volgen bij muisbeweging aan/uit
