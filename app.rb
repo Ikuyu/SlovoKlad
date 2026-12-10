@@ -1317,7 +1317,7 @@ class RatatuiRubyApp
         handle_popup_input(:escape)
         if return_to_menu
           @active_focus = :menu
-          @last_focus = @menu_origin_focus || :tree
+          @last_focus = :menu
           # Return to the first main-menu item (SlovoKlad), not the Help
           # item that opened the Help/About popup.
           @active_menu_idx = 0
