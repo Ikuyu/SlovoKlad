@@ -307,6 +307,7 @@ module AppTranslations
         - Compound commands can be shortened to their initial letters (e.g., an for add-node).
         For plural forms, append -s.
 
+        :workspace, :wo, :wor, :wsp : Switch workspace (exits command mode)
         :?                  : Show help
         :reset              : Reset selected deck
         :dedup              : Remove duplicate cards
@@ -792,6 +793,7 @@ module AppTranslations
         - Samengestelde commando’s kunnen worden afgekort tot hun beginletters (bijv. an voor add-node).
         Bij meervoudsvormen voeg je een -s toe.
 
+        :workspace, :wo, :wor, :wsp : Wissel werkruimte (verlaat de command mode)
         :?                  : Toon help
         :reset              : Reset geselecteerde kaartenbak
         :dedup              : Dubbele kaarten verwijderen
