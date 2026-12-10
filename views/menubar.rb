@@ -75,54 +75,58 @@ class MenuBarView
         )
       end
 
-      # The view switch belongs only to the main menu bar, never to a submenu.
+      # The view switch and rotation indicator share one fixed position.
+      # The rotation indicator temporarily takes visual priority when active.
       reg_width = area.width.to_i
+      shared_indicator_x = area.x + reg_width - 4
+      shared_indicator_y = area.y
       mode_switch_visible = !(state[:dropdown_open] && menu_is_visually_open)
 
       if mode_switch_visible
-        mode_switch_x = area.x + reg_width - 2
-        mode_switch_y = area.y
-        mode_switch_selected = state[:active_focus].to_s == 'menu' &&
-                               state[:active_menu_idx] == menu_keys.length
-        mode_switch_style = tui.style(
-          fg: AppConfig.settings.theme_item(:foreground),
-          bg: mode_switch_selected ? AppConfig.settings.theme_item(:selection_background) :
-                                     AppConfig.settings.theme_item(:background)
-        )
         app.instance_variable_set(
           :@mode_switch_mouse_region,
-          { x: mode_switch_x, y: mode_switch_y, width: 1, height: 1 }
+          { x: shared_indicator_x, y: shared_indicator_y, width: 1, height: 1 }
         )
 
-        frame.render_widget(
-          tui.paragraph(text: app.respond_to?(:active_view_switch_symbol) ? app.active_view_switch_symbol : '⇄', style: mode_switch_style),
-          RatatuiRuby::Layout::Rect.new(mode_switch_x, mode_switch_y, 1, 1)
-        )
+        rotation_indicator_char = if app.respond_to?(:active_bar_rotation_indicator_symbol)
+                                    app.active_bar_rotation_indicator_symbol
+                                  end
+        rotation_indicator_active = rotation_indicator_char &&
+                                    rotation_indicator_char != ' ' &&
+                                    rotation_indicator_char != ''
+
+        if rotation_indicator_active
+          rotation_indicator_style = tui.style(
+            fg: AppConfig.settings.theme_item(:window_border),
+            bg: AppConfig.settings.theme_item(:background),
+            modifiers: [:bold]
+          )
+
+          frame.render_widget(
+            tui.paragraph(text: rotation_indicator_char.to_s, style: rotation_indicator_style),
+            RatatuiRuby::Layout::Rect.new(shared_indicator_x, shared_indicator_y, 1, 1)
+          )
+        else
+          mode_switch_selected = state[:active_focus].to_s == 'menu' &&
+                                 state[:active_menu_idx] == menu_keys.length
+          mode_switch_style = tui.style(
+            fg: AppConfig.settings.theme_item(:foreground),
+            bg: mode_switch_selected ? AppConfig.settings.theme_item(:selection_background) :
+                                       AppConfig.settings.theme_item(:background)
+          )
+
+          frame.render_widget(
+            tui.paragraph(
+              text: app.respond_to?(:active_view_switch_symbol) ? app.active_view_switch_symbol : '⇄',
+              style: mode_switch_style
+            ),
+            RatatuiRuby::Layout::Rect.new(shared_indicator_x, shared_indicator_y, 1, 1)
+          )
+        end
       else
         # Clear the hit target too, so a hidden switch cannot still be clicked.
         app.instance_variable_set(:@mode_switch_mouse_region, nil)
       end
-
-      return unless app.respond_to?(:active_bar_rotation_indicator_symbol)
-
-      rotation_indicator_char = app.active_bar_rotation_indicator_symbol
-      return unless rotation_indicator_char && rotation_indicator_char != ' ' && rotation_indicator_char != ''
-
-      rotation_indicator_x = area.x + reg_width - 4
-      rotation_indicator_y = area.y
-
-      bg_color = AppConfig.settings.theme_item(:background)
-      rotation_indicator_style = tui.style(
-        fg: AppConfig.settings.theme_item(:window_border),
-        bg: bg_color,
-        modifiers: [:bold]
-      )
-
-      frame.render_widget(
-        tui.paragraph(text: "#{rotation_indicator_char}", style: rotation_indicator_style),
-        RatatuiRuby::Layout::Rect.new(rotation_indicator_x, rotation_indicator_y, 1, 1)
-      )
-    end
 
     private
 
