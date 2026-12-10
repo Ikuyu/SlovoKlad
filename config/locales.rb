@@ -313,6 +313,8 @@ module AppTranslations
         :sounds             : Toggle all sounds
         :rotation-indicator : Toggle rotation indicator
         :hover-focus        : Toggle focus follows mouse
+        :deck               : Switch to deck
+        :library            : Switch to library
         :workspace          : Switch workspace
         :langs              : Show available languages
         :lang [language]    : Set language
@@ -799,6 +801,8 @@ module AppTranslations
         :sounds             : Zet alle geluiden aan/uit
         :rotation-indicator : Zet rotatie-indicator aan/uit
         :hover-focus        : Zet focus volgen bij muisbeweging aan/uit
+        :deck               : Ga naar Deck
+        :library            : Ga naar Library
         :workspace          : Wissel werkruimte
         :langs              : Toon beschikbare talen
         :lang [language]    : Taal instellen
