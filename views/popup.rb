@@ -643,8 +643,16 @@ class PopupView
                   }
                 end
 
+        has_submenu = %i[sort_submenu study_submenu].include?(actions[index])
+
+        row_content = if has_submenu
+                        " #{item.to_s.ljust([inner.width - 2, 0].max)}>"
+                      else
+                        " #{item.to_s.ljust(inner.width - 1)}"
+                      end
+
         span = RatatuiRuby::Text::Span.new(
-          content: " #{item.to_s.ljust(inner.width - 1)}",
+          content: row_content,
           style: style
         )
 
