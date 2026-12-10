@@ -28,7 +28,7 @@ module StatusbarInputHandler
     argument = cmd_parts[1..].join(' ').strip
 
     case action
-    when 'switch'
+    when 'workspace'
       toggle_main_view
     when 'verb'
       activate_verb_table_view
