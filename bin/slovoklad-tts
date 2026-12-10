@@ -101,7 +101,7 @@ module SlovoKladTts
                else
                  $stdin.gets
                end
-      return false unless answer
+      return default unless answer
 
       answer = answer.to_s.strip.downcase
       puts if $stdin.tty?
