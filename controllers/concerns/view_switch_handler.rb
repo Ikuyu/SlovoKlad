@@ -2,6 +2,16 @@ module ViewSwitchHandler
   def toggle_main_view
     @verb_table_view_active = !@verb_table_view_active
     trigger_view_switch_animation if respond_to?(:trigger_view_switch_animation, true)
+
+    if @active_focus == :menu
+      target_focus = @menu_origin_focus || @cockpit_panel_anchor || :tree
+      target_focus = :tree unless %i[tree table].include?(target_focus)
+      @active_focus = target_focus
+      @last_focus = target_focus
+      @menu_dropdown_open = false
+      @menu_submenu_pinned = false
+    end
+
     true
   end
 
