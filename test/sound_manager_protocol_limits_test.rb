@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'minitest/autorun'
+require 'minitest/mock'
 require 'stringio'
 
 $LOADED_FEATURES << 'native_audio.rb' unless $LOADED_FEATURES.include?('native_audio.rb')
