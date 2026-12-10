@@ -12,7 +12,7 @@
 
 ## At a glance
 
-- Organise and maintain vocabulary in a tree or table.
+- Organise vocabulary hierarchically in a tree and manage word lists in a table.
 - Add, edit, search, replace, and select vocabulary items.
 - Practise with several study modes: **Drill**, **Quiz**, **Multiple Choice**, **Play Memory**, and **Two of a Kind**.
 - Use text-to-speech (TTS) with system voices or a local speech engine.
