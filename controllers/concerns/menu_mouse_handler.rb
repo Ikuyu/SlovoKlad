@@ -23,6 +23,7 @@ module MenuMouseHandler
 
     return false unless y == 1
 
+    activating_menu = @active_focus != :menu
     unless @active_focus == :menu
       focus_before_switch = @active_focus
       clear_panel_selections_for_menu_focus
@@ -35,8 +36,7 @@ module MenuMouseHandler
       @sort_indicator_visible = false if @active_focus == :table
       @active_focus = :menu
       @last_focus = :menu
-      # Continue hit-testing this click so the clicked main-menu item,
-      # rather than always the first item, becomes active.
+      # Keep hit-testing this click to select its header, but do not open it.
     end
 
     menu_keys = MenuBarView.menu_data(self).keys
