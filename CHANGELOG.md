@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.11.4 - 2026-12-10
+
+- **Main-menu mouse interaction:** Make the first click select a menu header and the second click open its submenu when hover-focus is disabled.
+- **Context menus:** Dim submenu parent items only while hovering submenu items, show persistent submenu indicators, and size menus using terminal display width.
+
 ## v0.11.3 - 2026-12-10
 
 - **Command-line validation:** Validate library files supplied through the CLI and provide clearer JSON parsing errors.
