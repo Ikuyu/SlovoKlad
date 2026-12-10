@@ -38,10 +38,6 @@ module StatusbarInputHandler
       @last_focus = target_focus
     when 'verb'
       activate_verb_table_view
-    when 'deck'
-      activate_tree_table_panel(:table)
-    when 'library'
-      activate_tree_table_panel(:tree)
     when 'an', 'add-nodes'
       add_tree_node_via_command
     when 'rn', 'rename-node'
