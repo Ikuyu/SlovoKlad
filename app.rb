@@ -1318,10 +1318,8 @@ class RatatuiRubyApp
         if return_to_menu
           @active_focus = :menu
           @last_focus = @menu_origin_focus || :tree
-          # Return to the first main-menu item (SlovoKlad), not the Help
-          # item that opened the Help/About popup.
-          @active_menu_idx = 0
-          @active_submenu_idx = 0
+          # Keep the menu and submenu selection that opened the popup, matching
+          # the existing Escape behavior.
           @menu_dropdown_open = true
           @menu_submenu_pinned = true
           # The menu origin has been restored; do not let the next popup
