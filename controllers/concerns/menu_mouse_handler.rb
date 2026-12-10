@@ -36,6 +36,7 @@ module MenuMouseHandler
       @active_submenu_idx = 0
       @menu_dropdown_open = false
       @verb_table_view_active = !@verb_table_view_active
+      trigger_view_switch_animation
       return true
     end
 
