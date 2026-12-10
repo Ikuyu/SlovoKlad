@@ -21,6 +21,24 @@ module MenuMouseHandler
       return true
     end
 
+    mode_region = @mode_switch_mouse_region
+    if mode_region &&
+       x >= mode_region[:x] && x < mode_region[:x] + mode_region[:width] &&
+       y >= mode_region[:y] && y < mode_region[:y] + mode_region[:height]
+      focus_before_switch = @active_focus
+      unless @active_focus == :menu
+        @menu_origin_focus = @active_focus
+        @cockpit_panel_anchor = @active_focus
+      end
+      @active_focus = :menu
+      @last_focus = :menu
+      @active_menu_idx = MenuBarView.menu_data(self).length
+      @active_submenu_idx = 0
+      @menu_dropdown_open = false
+      @verb_table_view_active = !@verb_table_view_active
+      return true
+    end
+
     return false unless y == 1
 
     activating_menu = @active_focus != :menu
@@ -162,6 +180,21 @@ module MenuMouseHandler
     # the exception: its submenu must remain navigable with the mouse.
     menu_navigation_active = @menu_submenu_pinned && @menu_dropdown_open && @active_focus == :menu
     return false if @popup&.active? && !menu_navigation_active
+    mode_region = @mode_switch_mouse_region
+    if mode_region &&
+       x >= mode_region[:x] && x < mode_region[:x] + mode_region[:width] &&
+       y >= mode_region[:y] && y < mode_region[:y] + mode_region[:height]
+      return false unless AppConfig.settings.mouse_focus_on_hover || @active_focus == :menu
+
+      changed = @active_focus != :menu || @active_menu_idx != MenuBarView.menu_data(self).length
+      @active_focus = :menu
+      @last_focus = :menu
+      @active_menu_idx = MenuBarView.menu_data(self).length
+      @active_submenu_idx = 0
+      @menu_dropdown_open = false
+      return changed
+    end
+
     return false unless y == 1
 
     focus_before_switch = @active_focus
