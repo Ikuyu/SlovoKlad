@@ -35,8 +35,7 @@ module MenuMouseHandler
       @active_menu_idx = MenuBarView.menu_data(self).length
       @active_submenu_idx = 0
       @menu_dropdown_open = false
-      @verb_table_view_active = !@verb_table_view_active
-      trigger_view_switch_animation
+      toggle_main_view
       return true
     end
 
