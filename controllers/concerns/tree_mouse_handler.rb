@@ -155,24 +155,25 @@ module TreeMouseHandler
     sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
 
     now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    double_click = !has_ctrl && !has_shift &&
-                   @tree_last_click_index == index &&
-                   @tree_last_click_time &&
-                   now - @tree_last_click_time < 0.35
+    repeated_click = !has_ctrl && !has_shift &&
+                     @tree_last_click_index == index &&
+                     @tree_last_click_time &&
+                     now - @tree_last_click_time < 0.35
 
-    @tree_last_click_index = index
-    @tree_last_click_time = now
+    @tree_last_click_index = repeated_click ? nil : index
+    @tree_last_click_time = repeated_click ? nil : now
 
-    if double_click && %i[subject source].include?(node[:type])
+    # Subject and source rows expand/collapse on the first click. Ignore the
+    # second event of a rapid double-click so it does not immediately undo
+    # the single-click toggle.
+    if !repeated_click && !has_ctrl && !has_shift &&
+       %i[subject source].include?(node[:type])
       expanded = @tree.expanded_paths&.include?(path)
 
       @tree.toggle_expand(path, force_open: !expanded)
 
       @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
       sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
-
-      @tree_last_click_index = nil
-      @tree_last_click_time = nil
     end
 
     true
