@@ -72,7 +72,10 @@ def handle_menu_input(key, _modifiers = [])
     return true
 
   when 'down', 'j'
-    # Down vanuit het hoofdmenu opent het submenu ook
+    # The view switch is a standalone main-menu action, not a menu with a submenu.
+    return true if !@menu_dropdown_open && @active_menu_idx == menu_keys.length
+
+    # Down from a regular main-menu item opens its submenu.
     @menu_dropdown_open = true
     @active_submenu_idx = 0
 
