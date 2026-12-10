@@ -108,7 +108,7 @@ class MenuBarView
       rotation_indicator_char = app.active_bar_rotation_indicator_symbol
       return unless rotation_indicator_char && rotation_indicator_char != ' ' && rotation_indicator_char != ''
 
-      rotation_indicator_x = area.x + reg_width - 6
+      rotation_indicator_x = area.x + reg_width - 4
       rotation_indicator_y = area.y
 
       bg_color = AppConfig.settings.theme_item(:background)
