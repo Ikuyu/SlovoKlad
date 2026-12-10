@@ -113,9 +113,14 @@ module MenuMouseHandler
           @menu_origin_focus = @active_focus
         end
 
-        if @active_focus == :menu &&
-           @menu_dropdown_open &&
-           @active_menu_idx == index
+        if activating_menu
+          # First click activates the bar and selects the clicked header,
+          # but opening its submenu requires a second click.
+          @active_menu_idx = index
+          @active_submenu_idx = 0
+          @menu_dropdown_open = false
+          @menu_submenu_pinned = false
+        elsif @menu_dropdown_open && @active_menu_idx == index
           @menu_dropdown_open = false
           @menu_submenu_pinned = false
           @active_menu_idx = 0
