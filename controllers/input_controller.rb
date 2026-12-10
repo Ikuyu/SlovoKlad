@@ -501,8 +501,8 @@ class RatatuiRubyApp
     # Handle all command/status bar keys here.
     return true if handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has_shift_check)
 
-    # Alt+W switches the main workspace, but never steals input from an active popup.
-    if has_alt_check && key_raw_check == 'w' && !(@popup&.active?)
+    # Alt+W switches the main workspace, but never steals input from a popup or command field.
+    if has_alt_check && key_raw_check == 'w' && !(@popup&.active?) && @active_focus != :command_mode
       toggle_main_view
       return true
     end
