@@ -501,10 +501,26 @@ class RatatuiRubyApp
     # Handle all command/status bar keys here.
     return true if handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has_shift_check)
 
-    # Alt+W switches the main workspace, but never steals input from a popup or command field.
-    if has_alt_check && key_raw_check == 'w' && !(@popup&.active?) && @active_focus != :command_mode
-      toggle_main_view
-      return true
+    # < and > switch directly between Tree/Table and the verb table.
+    # Accept both literal terminal characters and Shift+, / Shift+. key events.
+    workspace_switch_key = if has_shift_check && key_raw_check == ','
+                             '<'
+                           elsif has_shift_check && key_raw_check == '.'
+                             '>'
+                           else
+                             key_raw_check
+                           end
+
+    if !has_ctrl_check && !has_alt_check && !(@popup&.active?) && @active_focus != :command_mode
+      if workspace_switch_key == '>'
+        activate_verb_table_view
+        return true
+      elsif workspace_switch_key == '<'
+        return_to_tree_table = %i[tree table].include?(@last_focus) ? @last_focus :
+                               (%i[tree table].include?(@active_focus) ? @active_focus : :tree)
+        activate_tree_table_panel(return_to_tree_table)
+        return true
+      end
     end
 
     # ALIAS-GRENDEL: Vertaal Ctrl+N en Ctrl+P direct...
