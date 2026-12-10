@@ -93,7 +93,7 @@ class MenuBarView
       )
 
       frame.render_widget(
-        tui.paragraph(text: '□', style: mode_switch_style),
+        tui.paragraph(text: app.instance_variable_get(:@verb_table_view_active) ? '◫' : '□', style: mode_switch_style),
         RatatuiRuby::Layout::Rect.new(mode_switch_x, mode_switch_y, 1, 1)
       )
 
