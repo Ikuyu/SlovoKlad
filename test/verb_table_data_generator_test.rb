@@ -73,6 +73,16 @@ class VerbTableDataGeneratorTest < Minitest::Test
     refute verb['forms'].key?('present_first_person_singular')
   end
 
+  def test_accepts_stress_marked_russian_infinitives
+    record = {
+      'lang_code' => 'ru', 'pos' => 'verb', 'word' => 'дела́ть',
+      'categories' => [{ 'name' => 'Русские глаголы несовершенного вида' }],
+      'forms' => [{ 'form' => 'делаю', 'tags' => %w[first-person present singular] }]
+    }
+    verb = VerbTableDataGenerator.generate(input: jsonl_file(record), language: 'ru').first
+    assert_equal 'дела́ть', verb['infinitive']
+  end
+
   def test_rejects_russian_non_infinitives_and_records_without_aspect_or_forms
     records = [
       { 'word' => 'будучи', 'forms' => [], 'categories' => [] },
