@@ -21,8 +21,10 @@ module VerbTableDataGenerator
   module_function
 
   def read_records(path)
+    raise ArgumentError, 'A block is required to stream Wiktextract records.' unless block_given?
+
     reader = path.end_with?('.gz') ? Zlib::GzipReader.open(path) : File.open(path, 'r:utf-8')
-    return enum_for(__method__, path) unless block_given?
+    reader.set_encoding(Encoding::UTF_8) if reader.respond_to?(:set_encoding)
 
     reader.each_line do |line|
       next if line.strip.empty?
@@ -196,6 +198,7 @@ parser.parse!
   raise OptionParser::MissingArgument, key unless options[key] && !options[key].to_s.empty?
 end
 
+options[:language] = options[:language].to_s.downcase
 verbs = VerbTableDataGenerator.generate(input: options[:input], language: options[:language])
 raise "No supported verb entries found for #{options[:language]}." if verbs.empty?
 
@@ -212,5 +215,7 @@ document = {
   'verbs' => verbs
 }
 
+require 'fileutils'
+FileUtils.mkdir_p(File.dirname(options[:output]))
 File.write(options[:output], JSON.pretty_generate(document) + "\n")
 warn "Generated #{verbs.length} #{VerbTableDataGenerator::LANGUAGE_NAMES.fetch(options[:language])} verbs in #{options[:output]} (all classified as extended)."
