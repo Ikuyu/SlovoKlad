@@ -322,20 +322,6 @@
       "dataset_id": "it:chiamare"
     },
     {
-      "infinitive": "succedere",
-      "forms": {
-        "present_first_person_singular": "succedo",
-        "past_participle": "successo"
-      },
-      "meaning": "to happen",
-      "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
-      ],
-      "dataset_id": "it:succedere"
-    },
-    {
       "infinitive": "dare",
       "forms": {
         "present_first_person_singular": "do",
@@ -460,20 +446,6 @@
         "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:chiedere"
-    },
-    {
-      "infinitive": "piacere",
-      "forms": {
-        "present_first_person_singular": "piaccio",
-        "past_participle": "piaciuto"
-      },
-      "meaning": "to please; to be liked",
-      "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
-      ],
-      "dataset_id": "it:piacere"
     },
     {
       "infinitive": "portare",
@@ -1426,6 +1398,34 @@
         "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:nuotare"
+    },
+    {
+      "infinitive": "insegnare",
+      "forms": {
+        "present_first_person_singular": "insegno",
+        "past_participle": "insegnato"
+      },
+      "meaning": "to teach",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:insegnare"
+    },
+    {
+      "infinitive": "preferire",
+      "forms": {
+        "present_first_person_singular": "preferisco",
+        "past_participle": "preferito"
+      },
+      "meaning": "to prefer",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:preferire"
     }
   ]
 }
