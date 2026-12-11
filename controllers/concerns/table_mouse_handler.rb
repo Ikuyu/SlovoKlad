@@ -5,7 +5,7 @@ module TableMouseHandler
       [language, template] if template
     end
     labels = templates.map do |language, template|
-      "#{template[:code].upcase} — #{template[:language_name]}"
+      template[:code].upcase
     end
 
     @popup.show(title: AppConfig.settings.language_string(:verb_table_selector_title), type: :context_menu, alignment: :left) { true }
