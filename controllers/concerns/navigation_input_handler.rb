@@ -16,15 +16,8 @@ module NavigationInputHandler
   end
 
   def handle_navigation_input(key, modifiers = [])
-    # Tijdens een actieve studie F3 toestaan voor de handwritten-stijl
-    if @active_focus == :study_focus_mode
-      if key.to_s.downcase.delete_prefix(':') == 'f3'
-        toggle_handwritten_font_style
-        return true
-      end
-
-      return false
-    end
+    # Study-mode keys use the same global shortcut pipeline as other views.
+    return false if @active_focus == :study_focus_mode
 
     # has_alt = modifiers.include?('alt') || modifiers.include?('meta') || modifiers.include?('option')
     has_ctrl = modifiers.include?('ctrl') || modifiers.include?('control')
@@ -216,14 +209,6 @@ module NavigationInputHandler
   end
 
   def handle_primary_navigation_key(key, is_replace_active, is_deck_active)
-    # F3 arrives from terminal backends in different forms (e.g. "F3", "f3", :f3).
-    # Normalize it before the raw-key case statement so the verb-table shortcut
-    # does not depend on the backend's exact key representation.
-    if key.to_s.strip.downcase.delete_prefix(':') == 'f3'
-      toggle_handwritten_font_style
-      return true
-    end
-
     case key
 
     when '?'
