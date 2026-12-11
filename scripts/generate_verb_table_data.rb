@@ -212,8 +212,10 @@ end
     'source' => {
       'name' => 'Wiktionary via Kaikki.org / Wiktextract',
       'edition' => 'English Wiktionary',
+      'download_url' => 'https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz',
       'snapshot' => options[:snapshot],
-      'wiktextract_version' => options[:wiktextract_version]
+      'wiktextract_version' => options[:wiktextract_version],
+      'data_license' => 'CC BY-SA 4.0 (Wiktionary-derived content)'
     },
     'generated_at' => Time.now.utc.iso8601,
     'verbs' => verbs
