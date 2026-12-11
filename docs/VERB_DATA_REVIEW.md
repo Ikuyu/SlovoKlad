@@ -1,80 +1,146 @@
 # English and German starter-list review
 
-This review records the next content-validation pass for the learner-oriented
-English and German verb tables. It does not change either staged JSON dataset,
-the language templates, the importer, or the generator.
+This document records the content-validation work for the learner-oriented
+English and German starter lists. It is a research/review artifact only:
+staged JSON, language templates, importer, and generator remain unchanged.
 
-## Current repository state
+## Agreed scope
 
-- `data/verb_tables/initial/en.json`: 146 entries. Its current source manifest
-  identifies EnglishCue, including a CC BY 4.0 verb-forms dataset.
-- `data/verb_tables/initial/de.json`: 145 entries. Its current manifest records
-  Deutsch mit Anna and D-Seite as form-verification references; redistribution
-  rights for those reference tables have not been established.
-- The current English and German templates expose only their two principal
-  past-form fields. German auxiliary verbs (`haben` / `sein`) are not currently
-  represented in the template or the staged German records.
+- English: approximately 100 learner-relevant irregular verbs, based primarily
+  on Pearson InSync and supplemented by common learner material.
+- German: approximately 100–150 verbs, based on Hueber Akademie Deutsch, with
+  important modal and mixed verbs included.
+- Add Dutch meanings independently, merge duplicates, check variants and
+  exceptions, and retain source attribution.
+- Do not copy complete publisher tables as datasets. The sources are references
+  for selection and verification, not blanket reuse permissions.
 
-The proposed pilot sizes in the working plan were approximately 100 English
-verbs and 100–150 German verbs. German is already within that range; English
-currently exceeds the proposed target and needs a learner-focused review rather
-than another bulk expansion.
+## English: source and selection status
 
-## English: selection and form checks
+The Pearson InSync reference is an official three-form list (base form, past,
+past participle). It includes useful learner vocabulary and special cases such
+as *be*, *get*, *go*, *hang*, and *read*. The source itself records forms such as
+*be — was/were — been/gone* and *go — went — gone/been*; the dataset should
+represent the common core form and place usage-dependent alternatives in notes,
+rather than silently collapsing meanings.
 
-Use these as the primary learner-oriented comparison references:
+The working document's initial 25-entry sample remains the approved starting
+candidate set:
 
-1. [Pearson InSync Level 1 — Irregular verbs](https://www.pearson.com/content/dam/one-dot-com/one-dot-com/english/SampleMaterials/Secondary/InSync/level-1-irregular-verbs.pdf)
-   publishes base form, past, and past participle. Its table includes useful
-   variants and special cases (for example `be`, `go`, `get`, and `hang`).
-2. [British Council LearnEnglish — Irregular verbs](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/irregular-verbs)
-   is explicitly marked beginner level and presents a compact set of frequent
-   verbs with all three principal forms.
+| Infinitive | Past Simple | Past Participle | Dutch |
+|---|---|---|---|
+| be | was / were | been | zijn |
+| become | became | become | worden |
+| begin | began | begun | beginnen |
+| break | broke | broken | breken |
+| bring | brought | brought | brengen |
+| build | built | built | bouwen |
+| buy | bought | bought | kopen |
+| catch | caught | caught | vangen |
+| choose | chose | chosen | kiezen |
+| come | came | come | komen |
+| do | did | done | doen |
+| drink | drank | drunk | drinken |
+| drive | drove | driven | rijden |
+| eat | ate | eaten | eten |
+| find | found | found | vinden |
+| get | got | got | krijgen |
+| give | gave | given | geven |
+| go | went | gone | gaan |
+| have | had | had | hebben |
+| know | knew | known | weten; kennen |
+| make | made | made | maken |
+| see | saw | seen | zien |
+| take | took | taken | nemen |
+| think | thought | thought | denken |
+| write | wrote | written | schrijven |
 
-The next English pass should use the British Council list as a core beginner
-coverage check, compare it with Pearson, then select roughly 100 useful entries.
-Retain relevant regional variants, but label them clearly and avoid treating
-every rare or specialist irregular verb as equally important. The existing
-EnglishCue CC BY 4.0 data may remain a supplementary source, with its required
-attribution preserved; it should not silently replace the intended Pearson /
-British Council selection rationale.
+This is a candidate core, not a finished 100-item selection. Next pass:
+compare all Pearson InSync entries with the British Council beginner list,
+then add only high-value verbs not already represented. Keep dialect and
+meaning-dependent variants explicit (for example *got/gotten*, *learned/learnt*,
+and the two senses of *hang*). Do not use the current 146-item English JSON as
+the selection authority: it is a larger legacy candidate pool.
 
-## German: selection, principal forms, and auxiliary verbs
+## German: Hueber list checked
 
-[Hueber Akademie Deutsch — Unregelmäßige Verben (Lernliste nach Vokalen)](https://legacy.hueber.de/media/36/Akademie%20Deutsch%20Unregelmaessige%20Verben%20nach%20Vokalen.pdf)
-is a strong learner reference. Its three-page list groups verbs by vowel pattern
-and includes infinitive, Präteritum, auxiliary, and Partizip II. It also includes
-mixed verbs, special forms, and modal verbs, not only strong verbs.
+The official Hueber *Akademie Deutsch — Unregelmäßige Verben (Lernliste nach
+Vokalen)* contains numbered entries 1–106, organized by vowel-change pattern.
+It provides infinitive, Präteritum, auxiliary, and Partizip II. It also includes
+mixed verbs and special forms, not only strong verbs.
 
-The German review should:
+A comparison was made against the current `de.json` (145 entries), using
+normalized infinitives for straightforward spelling/reflexive-prefix matching:
 
-- check the existing 145 entries against Hueber's learner list;
-- retain common modal and mixed verbs where they add clear learner value;
-- add common verbs not covered by Hueber only when there is a clear learner
-  rationale and their forms can be independently checked;
-- review meaning-dependent alternatives separately (for example
-  `erschrecken`, `hängen`, and `wachsen`); and
-- record whether the perfect auxiliary is `haben`, `sein`, or genuinely
-  context-dependent.
+- 96 of the 106 Hueber entries have a corresponding entry in the current data.
+- 10 source forms are not currently represented as exact normalized entries:
+  `angreifen`, `beweisen`, `entscheiden`, `verbinden`, `stinken`,
+  `gebären`, `einladen`, `wiegen`, `bewerben`, `anfangen`.
+- 49 current entries do not occur as entries in this Hueber learner list. They
+  may still be useful additions, especially common verbs and modal/mixed verbs,
+  but each needs a learner-value rationale and form verification.
 
-**Schema gap to resolve after content approval:** the working data proposal
-includes a German auxiliary field, but the current German template and dataset
-do not. Do not add auxiliary values to the staged records until the display /
-import representation is agreed and tested. This review therefore does not
-change the current schema.
+The comparison is a lexical cross-check, not an automatic instruction to add
+all ten or remove the 49. In particular, Hueber uses parenthesized separable
+prefixes such as `(an)greifen`, `(ein)laden`, and `(an)fangen`, and the
+reflexive form `sich bewerben`; these require a deliberate SlovoKlad lemma
+convention before mapping. Hueber also records meaning-sensitive alternants:
 
-## Order of work
+- `erschrecken`: intransitive `erschrak — ist erschrocken`; transitive
+  `erschreckte — hat erschreckt`.
+- `hängen`: `hing — hat gehangen` versus `hängte — hat gehängt`.
+- `wachsen`: `wuchs — ist gewachsen`; a separate regular verb sense has
+  `wachste — hat gewachst`.
+- `senden`: `sandte — hat gesandt` and `sendete — hat gesendet`.
+- `werden`: Hueber lists `geworden` and the auxiliary construction form
+  `worden` separately.
+- Several verbs permit `ist / hat`; the data should not force one auxiliary
+  where the source marks both.
 
-1. Review the English 146 entries against Pearson and the British Council,
-   aiming for a compact selection of about 100.
-2. Review the German 145 entries against Hueber, keeping the selection within
-   the intended 100–150 range and recording auxiliary information in the review
-   notes.
-3. Independently check Dutch meanings and document variant / usage notes.
-4. Approve the content and the auxiliary-field representation.
-5. Only then update staged JSON, templates, importer tests, or generator code.
+The Hueber learner list explicitly covers 106 numbered entries, including
+modal verbs `sollen, wollen, können, dürfen, müssen, mögen` and mixed verbs
+`brennen, denken, kennen, nennen, rennen, senden, bringen`. This directly
+supports keeping those categories in the learner-oriented selection.
 
-The publisher references are for selection and verification. Their presence
-does not grant permission to reproduce their complete tables. Preserve the
-existing source manifests and confirm reuse terms before copying or adapting
-source material.
+## German schema decision still required
+
+The working data proposal includes `hilfsverb`, but the current SlovoKlad
+German template and staged records do not. Hueber's list demonstrates that
+this is meaningful data, including `ist / hat` alternatives. Before changing
+the dataset, agree whether the field will store `haben`, `sein`, or both
+(e.g. an array or a display string), then test its rendering and import. Do not
+silently omit the auxiliary in the final German learner table.
+
+## Current repository inventory
+
+- `data/verb_tables/initial/en.json`: 146 entries; its source manifest includes
+  EnglishCue, including a CC BY 4.0 verb-forms dataset.
+- `data/verb_tables/initial/de.json`: 145 entries; current manifest records
+  Deutsch mit Anna and D-Seite as form-verification references, with no
+  redistribution rights established for those reference tables.
+- Current templates expose two principal past-form fields for both languages;
+  German auxiliary is not yet represented.
+
+## Next steps
+
+1. Finalize the English ~100-item candidate list using Pearson + British Council
+   coverage and learner relevance.
+2. Resolve the ten German Hueber lexical gaps and the prefix/reflexive lemma
+   convention; review the 49 non-Hueber candidates rather than bulk-removing.
+3. Independently validate Dutch meanings and document variant / usage notes.
+4. Decide and test the German auxiliary field representation.
+5. Only after content approval, update staged JSON and then consider template,
+   importer, or generator changes.
+
+## References
+
+- Pearson, *InSync Level 1 — Irregular verbs*:
+  https://www.pearson.com/content/dam/one-dot-com/one-dot-com/english/SampleMaterials/Secondary/InSync/level-1-irregular-verbs.pdf
+- British Council, *Irregular verbs*:
+  https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/irregular-verbs
+- Hueber, *Akademie Deutsch — Unregelmäßige Verben (Lernliste nach Vokalen)*,
+  ISBN 978-3-19-121650-4, © 2020:
+  https://legacy.hueber.de/media/36/Akademie%20Deutsch%20Unregelmaessige%20Verben%20nach%20Vokalen.pdf
+
+Publisher materials are cited for selection and checking. Their publication
+does not by itself grant permission to reproduce their tables.
