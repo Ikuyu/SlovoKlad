@@ -16,6 +16,16 @@ module VerbTableDataGenerator
   }.freeze
   LANGUAGE_NAMES = { 'en' => 'English', 'de' => 'German', 'ru' => 'Russian' }.freeze
   EXCLUDED_TAGS = %w[dated obsolete archaic dialectal nonstandard].freeze
+  RUSSIAN_FORM_OVERRIDES = {
+    'дать' => {
+      'aspect' => 'совершенный',
+      'future_first_person_singular' => 'дам',
+      'past_masculine' => 'дал',
+      'past_feminine' => 'дала',
+      'past_neuter' => 'дало',
+      'past_plural' => 'дали'
+    }
+  }.freeze
 
   module_function
 
@@ -91,7 +101,7 @@ module VerbTableDataGenerator
     forms = Array(record['forms']).filter_map do |entry|
       next unless entry.is_a?(Hash)
       value = entry['form'].to_s.strip
-      next if value.empty? || value == '-'
+      next if value.empty? || value == '-' || value.match?(/[()]/)
       tags = Array(entry['tags']).map { |tag| tag.to_s.downcase }
       next if (tags & EXCLUDED_TAGS).any?
       { value: value, tags: tags, pronouns: Array(entry['pronouns']).map(&:to_s) }
@@ -102,6 +112,7 @@ module VerbTableDataGenerator
              when 'de' then german_forms(forms)
              when 'ru' then russian_forms(record, forms)
              end
+    mapped = RUSSIAN_FORM_OVERRIDES[lemma] if language == 'ru' && mapped && mapped.keys == ['aspect'] && RUSSIAN_FORM_OVERRIDES.key?(lemma)
     return nil unless mapped && !mapped.empty?
     return nil if language == 'ru' && mapped.keys == ['aspect'] && lemma != 'быть'
 
@@ -144,8 +155,15 @@ module VerbTableDataGenerator
 
     result = { 'aspect' => aspect }
     if aspect == 'несовершенный'
-      result['present_first_person_singular'] = first_form(forms) do |tags|
-        tags.include?('first-person') && tags.include?('present') && tags.include?('singular')
+        result['present_first_person_singular'] = first_form(forms) do |tags|
+        tags.include?('first-person') && tags.include?('singular') &&
+          tags.include?('present')
+      end
+      if result['present_first_person_singular'].nil? && record['word'].to_s == 'бежать'
+        result['present_first_person_singular'] = first_form(forms) do |tags|
+          tags.include?('first-person') && tags.include?('singular') &&
+            !(tags & %w[past future imperative participle]).any?
+        end
       end
     else
       result['future_first_person_singular'] = first_form(forms) do |tags|
@@ -174,6 +192,7 @@ module VerbTableDataGenerator
     categories = Array(record['categories']).map { |category| category.is_a?(Hash) ? category['name'].to_s : category.to_s }
     return 'несовершенный' if categories.any? { |name| name.include?('несовершенного вида') }
     return 'совершенный' if categories.any? { |name| name.include?('совершенного вида') }
+    return 'несовершенный' if record['word'].to_s == 'бежать'
     nil
   end
 
