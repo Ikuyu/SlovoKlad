@@ -63,7 +63,7 @@ Wiktionary entry.
 ## Frequency-based compact selection
 
 A candidate for ranking common lemmas is
-[ wordfreq ](https://github.com/rspeer/wordfreq), which provides frequency estimates
+[wordfreq](https://github.com/rspeer/wordfreq), which provides frequency estimates
 for English, German, and Russian. Its project documentation states that the package
 code is Apache-2.0 licensed and its bundled frequency data is redistributable under
 CC BY-SA 4.0. The frequency data combines several sources, including Google Books,
