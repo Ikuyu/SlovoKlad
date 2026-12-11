@@ -82,6 +82,18 @@ module ViewSwitchHandler
     candidates.find { |focus| %i[tree table].include?(focus) } || :tree
   end
 
+  # Load the bundled data as soon as an existing language table becomes
+  # active, including when the workspace is entered through the view switch
+  # or command alias rather than the language selector.
+  def seed_active_verb_table_dataset
+    table = @library&.selected_verb_table
+    return 0 unless table && @library.respond_to?(:seed_verb_table_data)
+
+    imported_count = @library.seed_verb_table_data(table)
+    @library_dirty = true if imported_count.positive?
+    imported_count
+  end
+
   def toggle_main_view
     entering_verb_table = @verb_table_view_active != true
     @verb_table_return_focus = verb_table_return_focus_target if entering_verb_table
@@ -89,6 +101,7 @@ module ViewSwitchHandler
     switch_table_mode_state
     @verb_table_view_active = entering_verb_table
     trigger_view_switch_animation
+    seed_active_verb_table_dataset if entering_verb_table
 
     if entering_verb_table
       if @active_focus == :menu
@@ -118,6 +131,7 @@ module ViewSwitchHandler
     @active_focus = :table
     @last_focus = :table
     trigger_view_switch_animation if respond_to?(:trigger_view_switch_animation, true)
+    seed_active_verb_table_dataset
     true
   end
 
