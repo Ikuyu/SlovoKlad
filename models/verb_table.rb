@@ -1,0 +1,134 @@
+# frozen_string_literal: true
+
+require 'securerandom'
+
+# A single verb and its language-specific principal forms.
+class Verb
+  attr_accessor :id, :infinitive, :forms, :meaning
+
+  def initialize(infinitive: '', forms: {}, meaning: '', id: nil)
+    @id = id || SecureRandom.uuid
+    @infinitive = infinitive
+    @forms = self.class.normalize_hash(forms)
+    @meaning = meaning
+  end
+
+  def self.from_h(data, path = 'verb')
+    unless data.is_a?(Hash)
+      raise ArgumentError, "Invalid SlovoKlad library: #{path} must be an object."
+    end
+
+    infinitive = data.fetch('infinitive', '')
+    forms = data.fetch('forms', {})
+    meaning = data.fetch('meaning', '')
+
+    unless infinitive.is_a?(String) && meaning.is_a?(String)
+      raise ArgumentError, "Invalid SlovoKlad library: #{path} infinitive and meaning must be strings."
+    end
+    unless forms.is_a?(Hash)
+      raise ArgumentError, "Invalid SlovoKlad library: #{path}.forms must be an object."
+    end
+
+    new(
+      id: data['id'],
+      infinitive: infinitive,
+      forms: forms,
+      meaning: meaning
+    )
+  end
+
+  def self.normalize_hash(value)
+    raise ArgumentError, 'Verb forms must be a hash.' unless value.is_a?(Hash)
+
+    value.each_with_object({}) do |(key, item), result|
+      unless key.is_a?(String) || key.is_a?(Symbol)
+        raise ArgumentError, 'Verb form keys must be strings or symbols.'
+      end
+
+      result[key.to_s] = normalize_value(item)
+    end
+  end
+
+  def self.normalize_value(value)
+    case value
+    when Hash
+      normalize_hash(value)
+    when Array
+      value.map { |item| normalize_value(item) }
+    when String, Numeric, TrueClass, FalseClass, NilClass
+      value
+    else
+      raise ArgumentError, "Unsupported verb form value: #{value.class}."
+    end
+  end
+  private_class_method :normalize_value
+
+  def to_h
+    {
+      id: @id,
+      infinitive: @infinitive,
+      forms: @forms,
+      meaning: @meaning
+    }
+  end
+end
+
+# A language-specific collection of verbs stored inside a Library.
+class VerbTable
+  attr_accessor :id, :language, :name, :verbs
+
+  def initialize(language:, name:, verbs: [], id: nil)
+    @id = id || SecureRandom.uuid
+    @language = language
+    @name = name
+    @verbs = verbs
+  end
+
+  def self.from_h(data, path = 'verb_table')
+    unless data.is_a?(Hash)
+      raise ArgumentError, "Invalid SlovoKlad library: #{path} must be an object."
+    end
+
+    language = data.fetch('language', '')
+    name = data.fetch('name', '')
+    verbs_data = data.fetch('verbs', [])
+
+    unless language.is_a?(String) && !language.strip.empty?
+      raise ArgumentError, "Invalid SlovoKlad library: #{path}.language must be a non-empty string."
+    end
+    unless name.is_a?(String) && !name.strip.empty?
+      raise ArgumentError, "Invalid SlovoKlad library: #{path}.name must be a non-empty string."
+    end
+    unless verbs_data.is_a?(Array)
+      raise ArgumentError, "Invalid SlovoKlad library: #{path}.verbs must be an array."
+    end
+
+    verbs = verbs_data.each_with_index.map do |verb_data, verb_index|
+      Verb.from_h(verb_data, "#{path}.verbs[#{verb_index}]")
+    end
+
+    new(id: data['id'], language: language, name: name, verbs: verbs)
+  end
+
+  def add_verb(verb)
+    raise ArgumentError, 'Expected a Verb instance.' unless verb.is_a?(Verb)
+
+    @verbs << verb
+    verb
+  end
+
+  def remove_verb(verb_id)
+    removed = @verbs.find { |verb| verb.id == verb_id }
+    @verbs.delete(removed) if removed
+    removed
+  end
+
+  def to_h
+    {
+      id: @id,
+      language: @language,
+      name: @name,
+      verbs: Array(@verbs).map(&:to_h)
+    }
+  end
+end
