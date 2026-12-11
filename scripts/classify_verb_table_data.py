@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Assign the compact/extended groups using reproducible lemma frequency ranks."""
+"""Assign compact/extended groups using reproducible word-frequency ranks."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import unicodedata
 from importlib.metadata import version
 from pathlib import Path
@@ -14,11 +15,22 @@ from wordfreq import zipf_frequency
 
 LANGUAGES = ("en", "de", "ru")
 WORD_FREQ_PACKAGE = "wordfreq"
+SINGLE_WORD = re.compile(r"^[^\\W_]+(?:['’\\-][^\\W_]+)*$", re.UNICODE)
+RUSSIAN_INFINITIVE = re.compile(r"^[А-Яа-яЁё]+(?:ться|тись|ть|ти|чь)$")
 
 
 def frequency_lookup_form(word: str) -> str:
-    """Remove Wiktionary's acute stress marker without stripping umlauts."""
+    """Remove Wiktionary's acute stress marker without stripping other diacritics."""
     return unicodedata.normalize("NFC", word.replace("\u0301", "")).strip()
+
+
+def is_compact_lemma(lemma: str, language: str) -> bool:
+    """Only rank single lexical tokens; Russian entries must be infinitives."""
+    if not SINGLE_WORD.fullmatch(lemma):
+        return False
+    if language == "ru":
+        return bool(RUSSIAN_INFINITIVE.fullmatch(lemma))
+    return language in ("en", "de")
 
 
 def classify_verbs(
@@ -35,7 +47,7 @@ def classify_verbs(
     scored = []
     for index, verb in enumerate(verbs):
         lemma = str(verb.get("infinitive", "")).strip()
-        if not lemma:
+        if not lemma or not is_compact_lemma(lemma, language):
             continue
         score = float(frequency_fn(frequency_lookup_form(lemma), language))
         if score > 0:
@@ -43,13 +55,11 @@ def classify_verbs(
 
     scored.sort(key=lambda item: (-item[0], item[1]))
     compact_indices = {index for _, _, index in scored[:compact_count]}
-
     classified = []
     for index, verb in enumerate(verbs):
         updated = dict(verb)
         updated["list_group"] = "compact" if index in compact_indices else "extended"
         classified.append(updated)
-
     return classified, len(compact_indices)
 
 
@@ -61,14 +71,13 @@ def classify_document(document: dict, language: str, compact_count: int = 250) -
     verbs = document.get("verbs")
     if not isinstance(verbs, list):
         raise ValueError("Input document must contain a verbs array")
-
     classified, actual_compact_count = classify_verbs(
         verbs, language, compact_count=compact_count
     )
     result = dict(document)
     result["verbs"] = classified
     result["selection"] = {
-        "method": "Highest wordfreq Zipf frequency of the infinitive lemma",
+        "method": "Highest wordfreq Zipf frequency among single-token lexical infinitives",
         "frequency_source": "wordfreq",
         "frequency_source_version": version(WORD_FREQ_PACKAGE),
         "frequency_source_author": "Robyn Speer",
@@ -76,6 +85,7 @@ def classify_document(document: dict, language: str, compact_count: int = 250) -
         "requested_compact_count": compact_count,
         "actual_compact_count": actual_compact_count,
         "zero_frequency_entries_remain_extended": True,
+        "compact_lemma_filter": "Single lexical token; Russian must match an infinitive ending",
         "normalization": "Remove U+0301 acute stress marks; preserve other diacritics",
     }
     return result
@@ -88,16 +98,11 @@ def main() -> None:
     parser.add_argument("--output", required=True)
     parser.add_argument("--compact-count", type=int, default=250)
     args = parser.parse_args()
-
-    source_path = Path(args.input)
-    output_path = Path(args.output)
-    document = json.loads(source_path.read_text(encoding="utf-8"))
+    document = json.loads(Path(args.input).read_text(encoding="utf-8"))
     result = classify_document(document, args.language, args.compact_count)
+    output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(
         f"Classified {len(result['verbs'])} {args.language} verbs: "
         f"{result['selection']['actual_compact_count']} compact, "
