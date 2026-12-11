@@ -75,12 +75,37 @@ class MenuBarView
         )
       end
 
-      # The view switch and rotation indicator share one fixed position.
-      # The rotation indicator temporarily takes visual priority when active.
+      # The language selector sits immediately left of the view switch in verb-table mode.
+      # Both controls are hidden while a submenu is displayed.
       reg_width = area.width.to_i
       shared_indicator_x = area.x + reg_width - 3
       shared_indicator_y = area.y
       mode_switch_visible = !(state[:dropdown_open] && menu_is_visually_open)
+      language_menu_index = menu_keys.length
+      mode_switch_index = menu_keys.length + (@verb_table_view_active ? 1 : 0)
+
+      if mode_switch_visible && @verb_table_view_active
+        verb_table = app.instance_variable_get(:@library)&.selected_verb_table
+        template = verb_table && VerbLanguageTemplates.fetch(verb_table.language)
+        language_label = template ? template[:code].upcase : 'EN'
+        language_item_width = Unicode::DisplayWidth.of(" #{language_label} ")
+        language_item_x = shared_indicator_x - language_item_width - 1
+        app.instance_variable_set(
+          :@verb_table_language_menu_mouse_region,
+          { x: language_item_x, y: shared_indicator_y, width: language_item_width, height: 1 }
+        )
+        language_selected = state[:active_focus].to_s == 'menu' &&
+                            state[:active_menu_idx] == language_menu_index
+        language_style = main_menu_style(
+          tui, state[:active_focus].to_s == 'menu', popup_is_displayed, popup_from_menu, language_selected
+        )
+        frame.render_widget(
+          tui.paragraph(text: " #{language_label} ", style: language_style),
+          RatatuiRuby::Layout::Rect.new(language_item_x, shared_indicator_y, language_item_width, 1)
+        )
+      else
+        app.instance_variable_set(:@verb_table_language_menu_mouse_region, nil)
+      end
 
       if mode_switch_visible
         app.instance_variable_set(
@@ -108,7 +133,7 @@ class MenuBarView
           )
         else
           mode_switch_selected = state[:active_focus].to_s == 'menu' &&
-                                 state[:active_menu_idx] == menu_keys.length
+                                 state[:active_menu_idx] == mode_switch_index
           mode_switch_style = tui.style(
             fg: AppConfig.settings.theme_item(:foreground),
             bg: mode_switch_selected ? AppConfig.settings.theme_item(:selection_background) :
@@ -126,6 +151,7 @@ class MenuBarView
       else
         # Clear the hit target too, so a hidden switch cannot still be clicked.
         app.instance_variable_set(:@mode_switch_mouse_region, nil)
+        app.instance_variable_set(:@verb_table_language_menu_mouse_region, nil)
       end
     end
 
