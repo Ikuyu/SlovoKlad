@@ -160,6 +160,9 @@ class VerbTableDataGeneratorTest < Minitest::Test
     assert_equal 'несовершенный', verb['forms']['aspect']
     assert_equal 'бегу́', verb['forms']['present_first_person_singular']
     assert_equal 'бежа́л', verb['forms']['past_masculine']
+    assert_equal 'бежа́ла', verb['forms']['past_feminine']
+    assert_equal 'бежа́ло', verb['forms']['past_neuter']
+    assert_equal 'бежа́ли', verb['forms']['past_plural']
   end
 
   def test_supplies_curated_forms_for_russian_dat_verb_without_dump_forms
