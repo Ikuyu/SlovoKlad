@@ -69,6 +69,17 @@ class Verb
   end
   private_class_method :normalize_value
 
+  # Compatibility with the shared Deck-table renderer and sorter.
+  def term
+    @infinitive
+  end
+
+  def context
+    @forms.values.flat_map do |value|
+      value.is_a?(Hash) ? value.values.flatten : Array(value)
+    end.compact.map(&:to_s).reject(&:empty?).join(' · ')
+  end
+
   def to_h
     {
       id: @id,
