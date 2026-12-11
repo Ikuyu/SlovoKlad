@@ -1,5 +1,52 @@
 module ViewSwitchHandler
+  TABLE_MODE_STATE_IVARS = %i[
+    @table_state @selected_table_rows @selection_anchor @table_shift_selection_active
+    @table_drag_selecting @table_drag_anchor @table_drag_last_index
+    @table_viewport_offset @normal_page_viewport_start @search_page_viewport_start
+    @table_visible_height @current_sort_col @current_sort_dir @sort_indicator_visible
+    @search_matches @search_current_match_idx @last_search_query @table_search_regex_signature
+    @table_search_regex_cache @table_mouse_scroll_active
+  ].freeze
+
+  def switch_table_mode_state
+    @table_mode_state_snapshots ||= {}
+    current_mode = @verb_table_view_active ? :verbs : :deck
+    target_mode = @verb_table_view_active ? :deck : :verbs
+
+    @table_mode_state_snapshots[current_mode] = TABLE_MODE_STATE_IVARS.each_with_object({}) do |ivar, state|
+      state[ivar] = instance_variable_get(ivar) if instance_variable_defined?(ivar)
+    end
+
+    if (saved = @table_mode_state_snapshots[target_mode])
+      TABLE_MODE_STATE_IVARS.each do |ivar|
+        if saved.key?(ivar)
+          instance_variable_set(ivar, saved[ivar])
+        elsif ivar == :@table_state
+          instance_variable_set(ivar, RatatuiRuby::TableState.new(0))
+        else
+          remove_instance_variable(ivar) if instance_variable_defined?(ivar)
+        end
+      end
+    else
+      @table_state = RatatuiRuby::TableState.new(0)
+      @selected_table_rows = []
+      @selection_anchor = nil
+      @table_viewport_offset = 0
+      @normal_page_viewport_start = 0
+      @search_page_viewport_start = 0
+      @current_sort_col = :none
+      @current_sort_dir = :asc
+      @sort_indicator_visible = false
+      @search_matches = nil
+      @search_current_match_idx = -1
+      @last_search_query = nil
+      @table_search_regex_signature = nil
+      @table_search_regex_cache = nil
+    end
+  end
+
   def toggle_main_view
+    switch_table_mode_state
     @verb_table_view_active = !@verb_table_view_active
     trigger_view_switch_animation if respond_to?(:trigger_view_switch_animation, true)
 
@@ -18,6 +65,7 @@ module ViewSwitchHandler
   def activate_verb_table_view
     return true if @verb_table_view_active == true
 
+    switch_table_mode_state
     @verb_table_view_active = true
     trigger_view_switch_animation if respond_to?(:trigger_view_switch_animation, true)
     true
@@ -27,6 +75,7 @@ module ViewSwitchHandler
     return false unless %i[tree table].include?(panel)
 
     was_verb_table_active = @verb_table_view_active == true
+    switch_table_mode_state if was_verb_table_active
     @verb_table_view_active = false
     trigger_view_switch_animation if was_verb_table_active && respond_to?(:trigger_view_switch_animation, true)
 
