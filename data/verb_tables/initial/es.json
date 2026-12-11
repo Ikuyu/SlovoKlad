@@ -1,0 +1,1550 @@
+{
+  "schema_version": 1,
+  "language": "es",
+  "dataset_version": "2026-12-11.1",
+  "description": "Curated learner list of 100 common contemporary Spanish verbs for mainstream courses and textbooks; selected around high-frequency A1-B2 vocabulary, not an exhaustive dictionary.",
+  "sources": [
+    {
+      "id": "wordkers-es-cc-by-4-2026-11-28",
+      "name": "Wordkers — open Spanish conjugation data",
+      "url": "https://datos.wordkers.com/conjugador/",
+      "license": "CC BY 4.0.",
+      "citation": "Karb and Sil, Conjugador del español (Wordkers), based on the Molino de Ideas conjugator database, data dated 2026-11-28; CC BY 4.0."
+    },
+    {
+      "id": "verbavia-es-frequency-2026-11-11",
+      "name": "Verbavia — The 100 most common Spanish verbs, in order",
+      "url": "https://verbavia.com/blog/most-common-spanish-verbs/",
+      "license": "Used as a frequency-selection reference only; no conjugation tables or English definitions reproduced.",
+      "citation": "Verbavia, The 100 most common Spanish verbs, in order (updated 11 November 2026); ranking based on Spanish film and television dialogue."
+    }
+  ],
+  "verbs": [
+    {
+      "infinitive": "ser",
+      "forms": {
+        "present_first_person_singular": "soy",
+        "preterite_first_person_singular": "fui",
+        "past_participle": "sido"
+      },
+      "meaning": "to be",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:ser"
+    },
+    {
+      "infinitive": "estar",
+      "forms": {
+        "present_first_person_singular": "estoy",
+        "preterite_first_person_singular": "estuve",
+        "past_participle": "estado"
+      },
+      "meaning": "to be; to be located",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:estar"
+    },
+    {
+      "infinitive": "haber",
+      "forms": {
+        "present_first_person_singular": "he",
+        "preterite_first_person_singular": "hube",
+        "past_participle": "habido"
+      },
+      "meaning": "to have (auxiliary); there to be",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:haber"
+    },
+    {
+      "infinitive": "tener",
+      "forms": {
+        "present_first_person_singular": "tengo",
+        "preterite_first_person_singular": "tuve",
+        "past_participle": "tenido"
+      },
+      "meaning": "to have",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:tener"
+    },
+    {
+      "infinitive": "ir",
+      "forms": {
+        "present_first_person_singular": "voy",
+        "preterite_first_person_singular": "fui",
+        "past_participle": "ido"
+      },
+      "meaning": "to go",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:ir"
+    },
+    {
+      "infinitive": "poder",
+      "forms": {
+        "present_first_person_singular": "puedo",
+        "preterite_first_person_singular": "pude",
+        "past_participle": "podido"
+      },
+      "meaning": "can; to be able to",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:poder"
+    },
+    {
+      "infinitive": "hacer",
+      "forms": {
+        "present_first_person_singular": "hago",
+        "preterite_first_person_singular": "hice",
+        "past_participle": "hecho"
+      },
+      "meaning": "to do; to make",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:hacer"
+    },
+    {
+      "infinitive": "decir",
+      "forms": {
+        "present_first_person_singular": "digo",
+        "preterite_first_person_singular": "dije",
+        "past_participle": "dicho"
+      },
+      "meaning": "to say; to tell",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:decir"
+    },
+    {
+      "infinitive": "saber",
+      "forms": {
+        "present_first_person_singular": "sé",
+        "preterite_first_person_singular": "supe",
+        "past_participle": "sabido"
+      },
+      "meaning": "to know; to know how",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:saber"
+    },
+    {
+      "infinitive": "querer",
+      "forms": {
+        "present_first_person_singular": "quiero",
+        "preterite_first_person_singular": "quise",
+        "past_participle": "querido"
+      },
+      "meaning": "to want; to love",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:querer"
+    },
+    {
+      "infinitive": "ver",
+      "forms": {
+        "present_first_person_singular": "veo",
+        "preterite_first_person_singular": "vi",
+        "past_participle": "visto"
+      },
+      "meaning": "to see; to watch",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:ver"
+    },
+    {
+      "infinitive": "creer",
+      "forms": {
+        "present_first_person_singular": "creo",
+        "preterite_first_person_singular": "creí",
+        "past_participle": "creído"
+      },
+      "meaning": "to believe; to think",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:creer"
+    },
+    {
+      "infinitive": "deber",
+      "forms": {
+        "present_first_person_singular": "debo",
+        "preterite_first_person_singular": "debí",
+        "past_participle": "debido"
+      },
+      "meaning": "must; to owe",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:deber"
+    },
+    {
+      "infinitive": "dar",
+      "forms": {
+        "present_first_person_singular": "doy",
+        "preterite_first_person_singular": "di",
+        "past_participle": "dado"
+      },
+      "meaning": "to give",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:dar"
+    },
+    {
+      "infinitive": "pasar",
+      "forms": {
+        "present_first_person_singular": "paso",
+        "preterite_first_person_singular": "pasé",
+        "past_participle": "pasado"
+      },
+      "meaning": "to pass; to happen; to spend",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:pasar"
+    },
+    {
+      "infinitive": "hablar",
+      "forms": {
+        "present_first_person_singular": "hablo",
+        "preterite_first_person_singular": "hablé",
+        "past_participle": "hablado"
+      },
+      "meaning": "to speak; to talk",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:hablar"
+    },
+    {
+      "infinitive": "dejar",
+      "forms": {
+        "present_first_person_singular": "dejo",
+        "preterite_first_person_singular": "dejé",
+        "past_participle": "dejado"
+      },
+      "meaning": "to leave; to let; to allow",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:dejar"
+    },
+    {
+      "infinitive": "sentir",
+      "forms": {
+        "present_first_person_singular": "siento",
+        "preterite_first_person_singular": "sentí",
+        "past_participle": "sentido"
+      },
+      "meaning": "to feel; to regret",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:sentir"
+    },
+    {
+      "infinitive": "pensar",
+      "forms": {
+        "present_first_person_singular": "pienso",
+        "preterite_first_person_singular": "pensé",
+        "past_participle": "pensado"
+      },
+      "meaning": "to think",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:pensar"
+    },
+    {
+      "infinitive": "esperar",
+      "forms": {
+        "present_first_person_singular": "espero",
+        "preterite_first_person_singular": "esperé",
+        "past_participle": "esperado"
+      },
+      "meaning": "to wait; to hope",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:esperar"
+    },
+    {
+      "infinitive": "venir",
+      "forms": {
+        "present_first_person_singular": "vengo",
+        "preterite_first_person_singular": "vine",
+        "past_participle": "venido"
+      },
+      "meaning": "to come",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:venir"
+    },
+    {
+      "infinitive": "necesitar",
+      "forms": {
+        "present_first_person_singular": "necesito",
+        "preterite_first_person_singular": "necesité",
+        "past_participle": "necesitado"
+      },
+      "meaning": "to need",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:necesitar"
+    },
+    {
+      "infinitive": "mirar",
+      "forms": {
+        "present_first_person_singular": "miro",
+        "preterite_first_person_singular": "miré",
+        "past_participle": "mirado"
+      },
+      "meaning": "to look at; to watch",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:mirar"
+    },
+    {
+      "infinitive": "volver",
+      "forms": {
+        "present_first_person_singular": "vuelvo",
+        "preterite_first_person_singular": "volví",
+        "past_participle": "vuelto"
+      },
+      "meaning": "to return; to come back",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:volver"
+    },
+    {
+      "infinitive": "parecer",
+      "forms": {
+        "present_first_person_singular": "parezco",
+        "preterite_first_person_singular": "parecí",
+        "past_participle": "parecido"
+      },
+      "meaning": "to seem; to appear",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:parecer"
+    },
+    {
+      "infinitive": "gustar",
+      "forms": {
+        "present_first_person_singular": "gusto",
+        "preterite_first_person_singular": "gusté",
+        "past_participle": "gustado"
+      },
+      "meaning": "to please; to be liked",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:gustar"
+    },
+    {
+      "infinitive": "llamar",
+      "forms": {
+        "present_first_person_singular": "llamo",
+        "preterite_first_person_singular": "llamé",
+        "past_participle": "llamado"
+      },
+      "meaning": "to call; to name",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:llamar"
+    },
+    {
+      "infinitive": "llevar",
+      "forms": {
+        "present_first_person_singular": "llevo",
+        "preterite_first_person_singular": "llevé",
+        "past_participle": "llevado"
+      },
+      "meaning": "to carry; to take; to wear",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:llevar"
+    },
+    {
+      "infinitive": "encontrar",
+      "forms": {
+        "present_first_person_singular": "encuentro",
+        "preterite_first_person_singular": "encontré",
+        "past_participle": "encontrado"
+      },
+      "meaning": "to find; to meet",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:encontrar"
+    },
+    {
+      "infinitive": "salir",
+      "forms": {
+        "present_first_person_singular": "salgo",
+        "preterite_first_person_singular": "salí",
+        "past_participle": "salido"
+      },
+      "meaning": "to leave; to go out",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:salir"
+    },
+    {
+      "infinitive": "tomar",
+      "forms": {
+        "present_first_person_singular": "tomo",
+        "preterite_first_person_singular": "tomé",
+        "past_participle": "tomado"
+      },
+      "meaning": "to take; to drink",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:tomar"
+    },
+    {
+      "infinitive": "llegar",
+      "forms": {
+        "present_first_person_singular": "llego",
+        "preterite_first_person_singular": "llegué",
+        "past_participle": "llegado"
+      },
+      "meaning": "to arrive",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:llegar"
+    },
+    {
+      "infinitive": "seguir",
+      "forms": {
+        "present_first_person_singular": "sigo",
+        "preterite_first_person_singular": "seguí",
+        "past_participle": "seguido"
+      },
+      "meaning": "to follow; to continue",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:seguir"
+    },
+    {
+      "infinitive": "poner",
+      "forms": {
+        "present_first_person_singular": "pongo",
+        "preterite_first_person_singular": "puse",
+        "past_participle": "puesto"
+      },
+      "meaning": "to put; to place",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:poner"
+    },
+    {
+      "infinitive": "oír",
+      "forms": {
+        "present_first_person_singular": "oigo",
+        "preterite_first_person_singular": "oí",
+        "past_participle": "oído"
+      },
+      "meaning": "to hear",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:oír"
+    },
+    {
+      "infinitive": "conocer",
+      "forms": {
+        "present_first_person_singular": "conozco",
+        "preterite_first_person_singular": "conocí",
+        "past_participle": "conocido"
+      },
+      "meaning": "to know; to meet",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:conocer"
+    },
+    {
+      "infinitive": "entender",
+      "forms": {
+        "present_first_person_singular": "entiendo",
+        "preterite_first_person_singular": "entendí",
+        "past_participle": "entendido"
+      },
+      "meaning": "to understand",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:entender"
+    },
+    {
+      "infinitive": "quedar",
+      "forms": {
+        "present_first_person_singular": "quedo",
+        "preterite_first_person_singular": "quedé",
+        "past_participle": "quedado"
+      },
+      "meaning": "to stay; to remain; to arrange to meet",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:quedar"
+    },
+    {
+      "infinitive": "vivir",
+      "forms": {
+        "present_first_person_singular": "vivo",
+        "preterite_first_person_singular": "viví",
+        "past_participle": "vivido"
+      },
+      "meaning": "to live",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:vivir"
+    },
+    {
+      "infinitive": "buscar",
+      "forms": {
+        "present_first_person_singular": "busco",
+        "preterite_first_person_singular": "busqué",
+        "past_participle": "buscado"
+      },
+      "meaning": "to look for; to search",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:buscar"
+    },
+    {
+      "infinitive": "trabajar",
+      "forms": {
+        "present_first_person_singular": "trabajo",
+        "preterite_first_person_singular": "trabajé",
+        "past_participle": "trabajado"
+      },
+      "meaning": "to work",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:trabajar"
+    },
+    {
+      "infinitive": "acabar",
+      "forms": {
+        "present_first_person_singular": "acabo",
+        "preterite_first_person_singular": "acabé",
+        "past_participle": "acabado"
+      },
+      "meaning": "to finish; to end",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:acabar"
+    },
+    {
+      "infinitive": "morir",
+      "forms": {
+        "present_first_person_singular": "muero",
+        "preterite_first_person_singular": "morí",
+        "past_participle": "muerto"
+      },
+      "meaning": "to die",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:morir"
+    },
+    {
+      "infinitive": "tratar",
+      "forms": {
+        "present_first_person_singular": "trato",
+        "preterite_first_person_singular": "traté",
+        "past_participle": "tratado"
+      },
+      "meaning": "to treat; to deal with; to try",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:tratar"
+    },
+    {
+      "infinitive": "entrar",
+      "forms": {
+        "present_first_person_singular": "entro",
+        "preterite_first_person_singular": "entré",
+        "past_participle": "entrado"
+      },
+      "meaning": "to enter; to go in",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:entrar"
+    },
+    {
+      "infinitive": "empezar",
+      "forms": {
+        "present_first_person_singular": "empiezo",
+        "preterite_first_person_singular": "empecé",
+        "past_participle": "empezado"
+      },
+      "meaning": "to start; to begin",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:empezar"
+    },
+    {
+      "infinitive": "intentar",
+      "forms": {
+        "present_first_person_singular": "intento",
+        "preterite_first_person_singular": "intenté",
+        "past_participle": "intentado"
+      },
+      "meaning": "to try; to attempt",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:intentar"
+    },
+    {
+      "infinitive": "perder",
+      "forms": {
+        "present_first_person_singular": "pierdo",
+        "preterite_first_person_singular": "perdí",
+        "past_participle": "perdido"
+      },
+      "meaning": "to lose; to miss",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:perder"
+    },
+    {
+      "infinitive": "ayudar",
+      "forms": {
+        "present_first_person_singular": "ayudo",
+        "preterite_first_person_singular": "ayudé",
+        "past_participle": "ayudado"
+      },
+      "meaning": "to help",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:ayudar"
+    },
+    {
+      "infinitive": "pedir",
+      "forms": {
+        "present_first_person_singular": "pido",
+        "preterite_first_person_singular": "pedí",
+        "past_participle": "pedido"
+      },
+      "meaning": "to ask for; to order",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:pedir"
+    },
+    {
+      "infinitive": "recordar",
+      "forms": {
+        "present_first_person_singular": "recuerdo",
+        "preterite_first_person_singular": "recordé",
+        "past_participle": "recordado"
+      },
+      "meaning": "to remember",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:recordar"
+    },
+    {
+      "infinitive": "preguntar",
+      "forms": {
+        "present_first_person_singular": "pregunto",
+        "preterite_first_person_singular": "pregunté",
+        "past_participle": "preguntado"
+      },
+      "meaning": "to ask; to ask a question",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:preguntar"
+    },
+    {
+      "infinitive": "escuchar",
+      "forms": {
+        "present_first_person_singular": "escucho",
+        "preterite_first_person_singular": "escuché",
+        "past_participle": "escuchado"
+      },
+      "meaning": "to listen; to hear",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:escuchar"
+    },
+    {
+      "infinitive": "usar",
+      "forms": {
+        "present_first_person_singular": "uso",
+        "preterite_first_person_singular": "usé",
+        "past_participle": "usado"
+      },
+      "meaning": "to use; to wear",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:usar"
+    },
+    {
+      "infinitive": "comer",
+      "forms": {
+        "present_first_person_singular": "como",
+        "preterite_first_person_singular": "comí",
+        "past_participle": "comido"
+      },
+      "meaning": "to eat",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:comer"
+    },
+    {
+      "infinitive": "conseguir",
+      "forms": {
+        "present_first_person_singular": "consigo",
+        "preterite_first_person_singular": "conseguí",
+        "past_participle": "conseguido"
+      },
+      "meaning": "to get; to obtain",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:conseguir"
+    },
+    {
+      "infinitive": "traer",
+      "forms": {
+        "present_first_person_singular": "traigo",
+        "preterite_first_person_singular": "traje",
+        "past_participle": "traído"
+      },
+      "meaning": "to bring",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:traer"
+    },
+    {
+      "infinitive": "terminar",
+      "forms": {
+        "present_first_person_singular": "termino",
+        "preterite_first_person_singular": "terminé",
+        "past_participle": "terminado"
+      },
+      "meaning": "to finish; to end",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:terminar"
+    },
+    {
+      "infinitive": "jugar",
+      "forms": {
+        "present_first_person_singular": "juego",
+        "preterite_first_person_singular": "jugué",
+        "past_participle": "jugado"
+      },
+      "meaning": "to play",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:jugar"
+    },
+    {
+      "infinitive": "dormir",
+      "forms": {
+        "present_first_person_singular": "duermo",
+        "preterite_first_person_singular": "dormí",
+        "past_participle": "dormido"
+      },
+      "meaning": "to sleep",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:dormir"
+    },
+    {
+      "infinitive": "cambiar",
+      "forms": {
+        "present_first_person_singular": "cambio",
+        "preterite_first_person_singular": "cambié",
+        "past_participle": "cambiado"
+      },
+      "meaning": "to change",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:cambiar"
+    },
+    {
+      "infinitive": "leer",
+      "forms": {
+        "present_first_person_singular": "leo",
+        "preterite_first_person_singular": "leí",
+        "past_participle": "leído"
+      },
+      "meaning": "to read",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:leer"
+    },
+    {
+      "infinitive": "sacar",
+      "forms": {
+        "present_first_person_singular": "saco",
+        "preterite_first_person_singular": "saqué",
+        "past_participle": "sacado"
+      },
+      "meaning": "to take out; to get",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:sacar"
+    },
+    {
+      "infinitive": "abrir",
+      "forms": {
+        "present_first_person_singular": "abro",
+        "preterite_first_person_singular": "abrí",
+        "past_participle": "abierto"
+      },
+      "meaning": "to open",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:abrir"
+    },
+    {
+      "infinitive": "recibir",
+      "forms": {
+        "present_first_person_singular": "recibo",
+        "preterite_first_person_singular": "recibí",
+        "past_participle": "recibido"
+      },
+      "meaning": "to receive",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:recibir"
+    },
+    {
+      "infinitive": "pagar",
+      "forms": {
+        "present_first_person_singular": "pago",
+        "preterite_first_person_singular": "pagué",
+        "past_participle": "pagado"
+      },
+      "meaning": "to pay",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:pagar"
+    },
+    {
+      "infinitive": "ganar",
+      "forms": {
+        "present_first_person_singular": "gano",
+        "preterite_first_person_singular": "gané",
+        "past_participle": "ganado"
+      },
+      "meaning": "to win; to earn",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:ganar"
+    },
+    {
+      "infinitive": "mantener",
+      "forms": {
+        "present_first_person_singular": "mantengo",
+        "preterite_first_person_singular": "mantuve",
+        "past_participle": "mantenido"
+      },
+      "meaning": "to keep; to maintain",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:mantener"
+    },
+    {
+      "infinitive": "comprar",
+      "forms": {
+        "present_first_person_singular": "compro",
+        "preterite_first_person_singular": "compré",
+        "past_participle": "comprado"
+      },
+      "meaning": "to buy",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:comprar"
+    },
+    {
+      "infinitive": "caer",
+      "forms": {
+        "present_first_person_singular": "caigo",
+        "preterite_first_person_singular": "caí",
+        "past_participle": "caído"
+      },
+      "meaning": "to fall",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:caer"
+    },
+    {
+      "infinitive": "regresar",
+      "forms": {
+        "present_first_person_singular": "regreso",
+        "preterite_first_person_singular": "regresé",
+        "past_participle": "regresado"
+      },
+      "meaning": "to return",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:regresar"
+    },
+    {
+      "infinitive": "comenzar",
+      "forms": {
+        "present_first_person_singular": "comienzo",
+        "preterite_first_person_singular": "comencé",
+        "past_participle": "comenzado"
+      },
+      "meaning": "to begin",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:comenzar"
+    },
+    {
+      "infinitive": "correr",
+      "forms": {
+        "present_first_person_singular": "corro",
+        "preterite_first_person_singular": "corrí",
+        "past_participle": "corrido"
+      },
+      "meaning": "to run",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:correr"
+    },
+    {
+      "infinitive": "contar",
+      "forms": {
+        "present_first_person_singular": "cuento",
+        "preterite_first_person_singular": "conté",
+        "past_participle": "contado"
+      },
+      "meaning": "to count; to tell",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:contar"
+    },
+    {
+      "infinitive": "escribir",
+      "forms": {
+        "present_first_person_singular": "escribo",
+        "preterite_first_person_singular": "escribí",
+        "past_participle": "escrito"
+      },
+      "meaning": "to write",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:escribir"
+    },
+    {
+      "infinitive": "beber",
+      "forms": {
+        "present_first_person_singular": "bebo",
+        "preterite_first_person_singular": "bebí",
+        "past_participle": "bebido"
+      },
+      "meaning": "to drink",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:beber"
+    },
+    {
+      "infinitive": "andar",
+      "forms": {
+        "present_first_person_singular": "ando",
+        "preterite_first_person_singular": "anduve",
+        "past_participle": "andado"
+      },
+      "meaning": "to walk; to go",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:andar"
+    },
+    {
+      "infinitive": "olvidar",
+      "forms": {
+        "present_first_person_singular": "olvido",
+        "preterite_first_person_singular": "olvidé",
+        "past_participle": "olvidado"
+      },
+      "meaning": "to forget",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:olvidar"
+    },
+    {
+      "infinitive": "tocar",
+      "forms": {
+        "present_first_person_singular": "toco",
+        "preterite_first_person_singular": "toqué",
+        "past_participle": "tocado"
+      },
+      "meaning": "to touch; to play (an instrument)",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:tocar"
+    },
+    {
+      "infinitive": "subir",
+      "forms": {
+        "present_first_person_singular": "subo",
+        "preterite_first_person_singular": "subí",
+        "past_participle": "subido"
+      },
+      "meaning": "to go up; to climb",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:subir"
+    },
+    {
+      "infinitive": "aceptar",
+      "forms": {
+        "present_first_person_singular": "acepto",
+        "preterite_first_person_singular": "acepté",
+        "past_participle": "aceptado"
+      },
+      "meaning": "to accept",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:aceptar"
+    },
+    {
+      "infinitive": "imaginar",
+      "forms": {
+        "present_first_person_singular": "imagino",
+        "preterite_first_person_singular": "imaginé",
+        "past_participle": "imaginado"
+      },
+      "meaning": "to imagine",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:imaginar"
+    },
+    {
+      "infinitive": "enviar",
+      "forms": {
+        "present_first_person_singular": "envío",
+        "preterite_first_person_singular": "envié",
+        "past_participle": "enviado"
+      },
+      "meaning": "to send",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:enviar"
+    },
+    {
+      "infinitive": "servir",
+      "forms": {
+        "present_first_person_singular": "sirvo",
+        "preterite_first_person_singular": "serví",
+        "past_participle": "servido"
+      },
+      "meaning": "to serve; to be useful",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:servir"
+    },
+    {
+      "infinitive": "perdonar",
+      "forms": {
+        "present_first_person_singular": "perdono",
+        "preterite_first_person_singular": "perdoné",
+        "past_participle": "perdonado"
+      },
+      "meaning": "to forgive",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:perdonar"
+    },
+    {
+      "infinitive": "aprender",
+      "forms": {
+        "present_first_person_singular": "aprendo",
+        "preterite_first_person_singular": "aprendí",
+        "past_participle": "aprendido"
+      },
+      "meaning": "to learn",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:aprender"
+    },
+    {
+      "infinitive": "estudiar",
+      "forms": {
+        "present_first_person_singular": "estudio",
+        "preterite_first_person_singular": "estudié",
+        "past_participle": "estudiado"
+      },
+      "meaning": "to study",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:estudiar"
+    },
+    {
+      "infinitive": "viajar",
+      "forms": {
+        "present_first_person_singular": "viajo",
+        "preterite_first_person_singular": "viajé",
+        "past_participle": "viajado"
+      },
+      "meaning": "to travel",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:viajar"
+    },
+    {
+      "infinitive": "cocinar",
+      "forms": {
+        "present_first_person_singular": "cocino",
+        "preterite_first_person_singular": "cociné",
+        "past_participle": "cocinado"
+      },
+      "meaning": "to cook",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:cocinar"
+    },
+    {
+      "infinitive": "caminar",
+      "forms": {
+        "present_first_person_singular": "camino",
+        "preterite_first_person_singular": "caminé",
+        "past_participle": "caminado"
+      },
+      "meaning": "to walk",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:caminar"
+    },
+    {
+      "infinitive": "bailar",
+      "forms": {
+        "present_first_person_singular": "bailo",
+        "preterite_first_person_singular": "bailé",
+        "past_participle": "bailado"
+      },
+      "meaning": "to dance",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:bailar"
+    },
+    {
+      "infinitive": "cantar",
+      "forms": {
+        "present_first_person_singular": "canto",
+        "preterite_first_person_singular": "canté",
+        "past_participle": "cantado"
+      },
+      "meaning": "to sing",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:cantar"
+    },
+    {
+      "infinitive": "limpiar",
+      "forms": {
+        "present_first_person_singular": "limpio",
+        "preterite_first_person_singular": "limpié",
+        "past_participle": "limpiado"
+      },
+      "meaning": "to clean",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:limpiar"
+    },
+    {
+      "infinitive": "cerrar",
+      "forms": {
+        "present_first_person_singular": "cierro",
+        "preterite_first_person_singular": "cerré",
+        "past_participle": "cerrado"
+      },
+      "meaning": "to close",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:cerrar"
+    },
+    {
+      "infinitive": "despertar",
+      "forms": {
+        "present_first_person_singular": "despierto",
+        "preterite_first_person_singular": "desperté",
+        "past_participle": "despertado"
+      },
+      "meaning": "to wake up; to awaken",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:despertar"
+    },
+    {
+      "infinitive": "sentarse",
+      "forms": {
+        "present_first_person_singular": "me siento",
+        "preterite_first_person_singular": "me senté",
+        "past_participle": "sentado"
+      },
+      "meaning": "to sit down",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:sentarse"
+    },
+    {
+      "infinitive": "levantarse",
+      "forms": {
+        "present_first_person_singular": "me levanto",
+        "preterite_first_person_singular": "me levanté",
+        "past_participle": "levantado"
+      },
+      "meaning": "to get up",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:levantarse"
+    },
+    {
+      "infinitive": "acostarse",
+      "forms": {
+        "present_first_person_singular": "me acuesto",
+        "preterite_first_person_singular": "me acosté",
+        "past_participle": "acostado"
+      },
+      "meaning": "to go to bed; to lie down",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:acostarse"
+    },
+    {
+      "infinitive": "vestir",
+      "forms": {
+        "present_first_person_singular": "visto",
+        "preterite_first_person_singular": "vestí",
+        "past_participle": "vestido"
+      },
+      "meaning": "to dress; to clothe",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:vestir"
+    },
+    {
+      "infinitive": "conducir",
+      "forms": {
+        "present_first_person_singular": "conduzco",
+        "preterite_first_person_singular": "conduje",
+        "past_participle": "conducido"
+      },
+      "meaning": "to drive",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:conducir"
+    },
+    {
+      "infinitive": "elegir",
+      "forms": {
+        "present_first_person_singular": "elijo",
+        "preterite_first_person_singular": "elegí",
+        "past_participle": "elegido"
+      },
+      "meaning": "to choose",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:elegir"
+    },
+    {
+      "infinitive": "repetir",
+      "forms": {
+        "present_first_person_singular": "repito",
+        "preterite_first_person_singular": "repetí",
+        "past_participle": "repetido"
+      },
+      "meaning": "to repeat",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:repetir"
+    },
+    {
+      "infinitive": "preferir",
+      "forms": {
+        "present_first_person_singular": "prefiero",
+        "preterite_first_person_singular": "preferí",
+        "past_participle": "preferido"
+      },
+      "meaning": "to prefer",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:preferir"
+    },
+    {
+      "infinitive": "ofrecer",
+      "forms": {
+        "present_first_person_singular": "ofrezco",
+        "preterite_first_person_singular": "ofrecí",
+        "past_participle": "ofrecido"
+      },
+      "meaning": "to offer",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:ofrecer"
+    },
+    {
+      "infinitive": "explicar",
+      "forms": {
+        "present_first_person_singular": "explico",
+        "preterite_first_person_singular": "expliqué",
+        "past_participle": "explicado"
+      },
+      "meaning": "to explain",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:explicar"
+    },
+    {
+      "infinitive": "mostrar",
+      "forms": {
+        "present_first_person_singular": "muestro",
+        "preterite_first_person_singular": "mostré",
+        "past_participle": "mostrado"
+      },
+      "meaning": "to show",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:mostrar"
+    },
+    {
+      "infinitive": "añadir",
+      "forms": {
+        "present_first_person_singular": "añado",
+        "preterite_first_person_singular": "añadí",
+        "past_participle": "añadido"
+      },
+      "meaning": "to add",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:añadir"
+    },
+    {
+      "infinitive": "compartir",
+      "forms": {
+        "present_first_person_singular": "comparto",
+        "preterite_first_person_singular": "compartí",
+        "past_participle": "compartido"
+      },
+      "meaning": "to share",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:compartir"
+    },
+    {
+      "infinitive": "organizar",
+      "forms": {
+        "present_first_person_singular": "organizo",
+        "preterite_first_person_singular": "organicé",
+        "past_participle": "organizado"
+      },
+      "meaning": "to organize",
+      "source_ids": [
+        "wordkers-es-cc-by-4-2026-11-28",
+        "verbavia-es-frequency-2026-11-11"
+      ],
+      "dataset_id": "es:organizar"
+    }
+  ]
+}
