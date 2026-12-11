@@ -341,6 +341,14 @@ ruby app.rb --help
 - Hebrew niqqud are not currently rendered reliably because of a limitation in Ratatui's handling of combining marks ([Ratatui issue #2855](https://github.com/ratatui/ratatui/issues/2855)).
 - In mixed bidirectional (Bidi) text, navigation, selection, and editing may not yet work reliably in all cases.
 
+## Verb table data
+
+The built-in language-specific verb tables are based on structured Wiktionary data extracted and published by [Kaikki.org](https://kaikki.org/) using [Wiktextract](https://github.com/tatuylonen/wiktextract). Kaikki.org provides machine-readable entries and inflected forms for multiple language editions, making it possible to add further verb tables (for example Spanish and Portuguese) using the same source.
+
+Wiktionary-derived data are made available under the **Creative Commons Attribution-ShareAlike (CC BY-SA)** and **GNU Free Documentation License (GFDL)**. The source data and derived datasets must retain the applicable attribution and share-alike notices. See the [Wiktionary copyright and licensing terms](https://en.wiktionary.org/wiki/Wiktionary:Copyrights) and the [Kaikki.org data documentation](https://kaikki.org/dictionary/).
+
+The extraction format and tooling are documented in [Wiktextract](https://github.com/tatuylonen/wiktextract). For academic background, see Tatu Ylonen, “Wiktextract: Wiktionary as Machine-Readable Structured Data” (LREC 2022).
+
 ## License
 
 See [LICENSE](LICENSE).
