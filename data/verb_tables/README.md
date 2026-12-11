@@ -3,7 +3,7 @@
 The curated starter datasets are stored in `initial/`:
 
 - `initial/en.json`: 109 common English irregular verbs selected for learner courses and textbooks.
-- `initial/de.json`: 145 common German strong, mixed, modal, and irregular verbs.
+- `initial/de.json`: 133 common German strong, mixed, modal, and irregular verbs selected for learner courses and textbooks.
 
 They contain language-specific principal forms, Dutch starter meanings, stable dataset
 IDs, and per-language source manifests. In a saved library, meanings are stored by
