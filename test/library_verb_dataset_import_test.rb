@@ -40,9 +40,8 @@ class LibraryVerbDatasetImportTest < Minitest::Test
         'dataset_id' => 'en-go',
         'source_ids' => ['pearson-irregular-verbs'],
         'forms' => { 'past_simple' => 'went', 'past_participle' => 'gone' },
-        'meaning' => 'must remain blank',
+        'meaning' => 'gaan',
         'study' => true,
-        'list_group' => 'compact'
       }
     ])
 
@@ -52,9 +51,8 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     assert_equal 'en-go', verb.dataset_id
     assert_equal ['pearson-irregular-verbs'], verb.source_ids
     assert_equal({ 'past_simple' => 'went', 'past_participle' => 'gone' }, verb.forms)
-    assert_equal '', verb.meaning
+    assert_equal 'gaan', verb.meaning
     assert_equal false, verb.study
-    assert_equal 'compact', verb.list_group
     assert_equal 0, @library.seed_verb_table_data(@table, data_dir: @data_dir)
     assert_equal 1, @table.verbs.length
   end
@@ -65,7 +63,6 @@ class LibraryVerbDatasetImportTest < Minitest::Test
       forms: { 'past_simple' => '' },
       meaning: 'to move',
       study: true,
-      list_group: 'compact'
     )
     @table.add_verb(existing)
     write_dataset([
@@ -74,14 +71,12 @@ class LibraryVerbDatasetImportTest < Minitest::Test
         'forms' => { 'past_simple' => 'went', 'past_participle' => 'gone' },
         'meaning' => '',
         'study' => false,
-        'list_group' => 'extended'
       }
     ])
 
     assert_equal 1, @library.seed_verb_table_data(@table, data_dir: @data_dir)
     assert_equal 'to move', existing.meaning
     assert_equal true, existing.study
-    assert_equal 'compact', existing.list_group
     assert_equal 'went', existing.forms['past_simple']
     assert_equal 'gone', existing.forms['past_participle']
   end
