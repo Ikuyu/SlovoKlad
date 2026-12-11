@@ -22,7 +22,7 @@ module TableMouseHandler
     popup[:submenu_items] = []
     popup[:submenu_options] = []
     popup[:submenu_actions] = []
-    popup[:selected_index] = 0
+    popup[:selected_index] = templates.index { |language, _template| language.to_s == current_table&.language.to_s } || 0
     popup[:x] = x
     popup[:y] = y
     @active_focus = :popup
