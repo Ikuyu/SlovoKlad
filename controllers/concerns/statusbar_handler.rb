@@ -36,7 +36,7 @@ module StatusbarInputHandler
       target_focus = :tree unless %i[tree table].include?(target_focus)
       @active_focus = target_focus
       @last_focus = target_focus
-    when 'verb'
+    when 'verb', 'verbs', 'vs'
       activate_verb_table_view
     when 'an', 'add-nodes'
       add_tree_node_via_command
