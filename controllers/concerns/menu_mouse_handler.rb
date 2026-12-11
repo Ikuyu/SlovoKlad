@@ -320,7 +320,9 @@ module MenuMouseHandler
     changed = focus_before_switch != @active_focus
     changed
   ensure
-    finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
+    if defined?(focus_before_switch) && focus_before_switch != @active_focus
+      finalize_mouse_panel_switch(focus_before_switch)
+    end
   end
 
   def clear_panel_selections_for_menu_focus
