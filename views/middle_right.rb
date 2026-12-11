@@ -37,7 +37,7 @@ def draw_middle_right_region(tui, frame, region)
   title_area = RatatuiRuby::Layout::Rect.new(
     region.x + 2,
     region.y,
-    [region.width - (@verb_table_view_active ? 11 : 4), 1].max,
+    [region.width - (@verb_table_view_active ? 12 : 4), 1].max,
     1
   )
 
@@ -247,21 +247,7 @@ def build_table_block(tui, colors, show_close_control: false)
                    { fg: settings.theme_item(:foreground), modifiers: [:dim] }
                  end
 
-  titles = if show_close_control
-             [
-               {
-                 content: ' × ',
-                 alignment: :right,
-                 position: :top,
-                 style: {
-                   fg: settings.theme_item(:window_border),
-                   bg: settings.theme_item(:background)
-                 }
-               }
-             ]
-           else
-             []
-           end
+  titles = []
 
   RatatuiRuby::Widgets::Block.new(
     title: nil,
