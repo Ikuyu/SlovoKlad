@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "language": "en",
-  "dataset_version": "2026-12-11.1",
-  "description": "Core learner list of common English irregular verbs.",
+  "dataset_version": "2026-12-11.2",
+  "description": "Curated core list of 109 common English irregular verbs for learner courses and textbooks; excludes low-priority specialist and uncommon entries.",
   "sources": [
     {
       "id": "englishcue-irregular-verbs-list-2026",
@@ -112,32 +112,6 @@
       "dataset_id": "en:put"
     },
     {
-      "infinitive": "bet",
-      "forms": {
-        "past_simple": "bet",
-        "past_participle": "bet"
-      },
-      "meaning": "wedden",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:bet"
-    },
-    {
-      "infinitive": "burst",
-      "forms": {
-        "past_simple": "burst",
-        "past_participle": "burst"
-      },
-      "meaning": "barsten",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:burst"
-    },
-    {
       "infinitive": "cost",
       "forms": {
         "past_simple": "cost",
@@ -151,19 +125,6 @@
       "dataset_id": "en:cost"
     },
     {
-      "infinitive": "fit",
-      "forms": {
-        "past_simple": "fit / fitted",
-        "past_participle": "fit / fitted"
-      },
-      "meaning": "passen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:fit"
-    },
-    {
       "infinitive": "hurt",
       "forms": {
         "past_simple": "hurt",
@@ -175,19 +136,6 @@
         "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:hurt"
-    },
-    {
-      "infinitive": "knit",
-      "forms": {
-        "past_simple": "knit / knitted",
-        "past_participle": "knit / knitted"
-      },
-      "meaning": "breien",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:knit"
     },
     {
       "infinitive": "quit",
@@ -242,45 +190,6 @@
       "dataset_id": "en:spread"
     },
     {
-      "infinitive": "broadcast",
-      "forms": {
-        "past_simple": "broadcast",
-        "past_participle": "broadcast"
-      },
-      "meaning": "uitzenden",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:broadcast"
-    },
-    {
-      "infinitive": "forecast",
-      "forms": {
-        "past_simple": "forecast",
-        "past_participle": "forecast"
-      },
-      "meaning": "voorspellen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:forecast"
-    },
-    {
-      "infinitive": "rid",
-      "forms": {
-        "past_simple": "rid",
-        "past_participle": "rid"
-      },
-      "meaning": "bevrijden; ontdoen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:rid"
-    },
-    {
       "infinitive": "upset",
       "forms": {
         "past_simple": "upset",
@@ -292,45 +201,6 @@
         "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:upset"
-    },
-    {
-      "infinitive": "wed",
-      "forms": {
-        "past_simple": "wed / wedded",
-        "past_participle": "wed / wedded"
-      },
-      "meaning": "trouwen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:wed"
-    },
-    {
-      "infinitive": "bid",
-      "forms": {
-        "past_simple": "bid",
-        "past_participle": "bid"
-      },
-      "meaning": "bieden",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:bid"
-    },
-    {
-      "infinitive": "cast",
-      "forms": {
-        "past_simple": "cast",
-        "past_participle": "cast"
-      },
-      "meaning": "werpen; casten",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:cast"
     },
     {
       "infinitive": "have",
@@ -723,32 +593,6 @@
       "dataset_id": "en:bend"
     },
     {
-      "infinitive": "bind",
-      "forms": {
-        "past_simple": "bound",
-        "past_participle": "bound"
-      },
-      "meaning": "binden",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:bind"
-    },
-    {
-      "infinitive": "bleed",
-      "forms": {
-        "past_simple": "bled",
-        "past_participle": "bled"
-      },
-      "meaning": "bloeden",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:bleed"
-    },
-    {
       "infinitive": "deal",
       "forms": {
         "past_simple": "dealt",
@@ -814,19 +658,6 @@
       "dataset_id": "en:hang"
     },
     {
-      "infinitive": "kneel",
-      "forms": {
-        "past_simple": "knelt / kneeled",
-        "past_participle": "knelt / kneeled"
-      },
-      "meaning": "knielen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:kneel"
-    },
-    {
       "infinitive": "lay",
       "forms": {
         "past_simple": "laid",
@@ -840,19 +671,6 @@
       "dataset_id": "en:lay"
     },
     {
-      "infinitive": "leap",
-      "forms": {
-        "past_simple": "leaped / leapt",
-        "past_participle": "leaped / leapt"
-      },
-      "meaning": "springen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:leap"
-    },
-    {
       "infinitive": "lend",
       "forms": {
         "past_simple": "lent",
@@ -864,19 +682,6 @@
         "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:lend"
-    },
-    {
-      "infinitive": "seek",
-      "forms": {
-        "past_simple": "sought",
-        "past_participle": "sought"
-      },
-      "meaning": "zoeken",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:seek"
     },
     {
       "infinitive": "shine",
@@ -942,214 +747,6 @@
         "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:sting"
-    },
-    {
-      "infinitive": "strike",
-      "forms": {
-        "past_simple": "struck",
-        "past_participle": "struck"
-      },
-      "meaning": "slaan; treffen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:strike"
-    },
-    {
-      "infinitive": "sweep",
-      "forms": {
-        "past_simple": "swept",
-        "past_participle": "swept"
-      },
-      "meaning": "vegen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:sweep"
-    },
-    {
-      "infinitive": "swing",
-      "forms": {
-        "past_simple": "swung",
-        "past_participle": "swung"
-      },
-      "meaning": "zwaaien",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:swing"
-    },
-    {
-      "infinitive": "breed",
-      "forms": {
-        "past_simple": "bred",
-        "past_participle": "bred"
-      },
-      "meaning": "fokken; kweken",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:breed"
-    },
-    {
-      "infinitive": "cling",
-      "forms": {
-        "past_simple": "clung",
-        "past_participle": "clung"
-      },
-      "meaning": "zich vastklampen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:cling"
-    },
-    {
-      "infinitive": "creep",
-      "forms": {
-        "past_simple": "crept",
-        "past_participle": "crept"
-      },
-      "meaning": "kruipen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:creep"
-    },
-    {
-      "infinitive": "flee",
-      "forms": {
-        "past_simple": "fled",
-        "past_participle": "fled"
-      },
-      "meaning": "vluchten",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:flee"
-    },
-    {
-      "infinitive": "grind",
-      "forms": {
-        "past_simple": "ground",
-        "past_participle": "ground"
-      },
-      "meaning": "malen; slijpen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:grind"
-    },
-    {
-      "infinitive": "mislead",
-      "forms": {
-        "past_simple": "misled",
-        "past_participle": "misled"
-      },
-      "meaning": "misleiden",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:mislead"
-    },
-    {
-      "infinitive": "plead",
-      "forms": {
-        "past_simple": "pleaded / pled",
-        "past_participle": "pleaded / pled"
-      },
-      "meaning": "pleiten; smeken",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:plead"
-    },
-    {
-      "infinitive": "repay",
-      "forms": {
-        "past_simple": "repaid",
-        "past_participle": "repaid"
-      },
-      "meaning": "terugbetalen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:repay"
-    },
-    {
-      "infinitive": "speed",
-      "forms": {
-        "past_simple": "sped / speeded",
-        "past_participle": "sped / speeded"
-      },
-      "meaning": "snel rijden; versnellen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:speed"
-    },
-    {
-      "infinitive": "spin",
-      "forms": {
-        "past_simple": "spun",
-        "past_participle": "spun"
-      },
-      "meaning": "spinnen; ronddraaien",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:spin"
-    },
-    {
-      "infinitive": "spit",
-      "forms": {
-        "past_simple": "spat / spit",
-        "past_participle": "spat / spit"
-      },
-      "meaning": "spugen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:spit"
-    },
-    {
-      "infinitive": "weep",
-      "forms": {
-        "past_simple": "wept",
-        "past_participle": "wept"
-      },
-      "meaning": "wenen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:weep"
-    },
-    {
-      "infinitive": "dwell",
-      "forms": {
-        "past_simple": "dwelt / dwelled",
-        "past_participle": "dwelt / dwelled"
-      },
-      "meaning": "wonen; verblijven",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:dwell"
     },
     {
       "infinitive": "come",
@@ -1802,19 +1399,6 @@
       "dataset_id": "en:mistake"
     },
     {
-      "infinitive": "sew",
-      "forms": {
-        "past_simple": "sewed",
-        "past_participle": "sewn / sewed"
-      },
-      "meaning": "naaien",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:sew"
-    },
-    {
       "infinitive": "shrink",
       "forms": {
         "past_simple": "shrank",
@@ -1841,45 +1425,6 @@
       "dataset_id": "en:swear"
     },
     {
-      "infinitive": "swell",
-      "forms": {
-        "past_simple": "swelled",
-        "past_participle": "swollen / swelled"
-      },
-      "meaning": "zwellen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:swell"
-    },
-    {
-      "infinitive": "undergo",
-      "forms": {
-        "past_simple": "underwent",
-        "past_participle": "undergone"
-      },
-      "meaning": "ondergaan",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:undergo"
-    },
-    {
-      "infinitive": "undertake",
-      "forms": {
-        "past_simple": "undertook",
-        "past_participle": "undertaken"
-      },
-      "meaning": "ondernemen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:undertake"
-    },
-    {
       "infinitive": "undo",
       "forms": {
         "past_simple": "undid",
@@ -1891,32 +1436,6 @@
         "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:undo"
-    },
-    {
-      "infinitive": "weave",
-      "forms": {
-        "past_simple": "wove",
-        "past_participle": "woven"
-      },
-      "meaning": "weven",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:weave"
-    },
-    {
-      "infinitive": "withdraw",
-      "forms": {
-        "past_simple": "withdrew",
-        "past_participle": "withdrawn"
-      },
-      "meaning": "terugtrekken; opnemen",
-      "source_ids": [
-        "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026"
-      ],
-      "dataset_id": "en:withdraw"
     }
   ]
 }
