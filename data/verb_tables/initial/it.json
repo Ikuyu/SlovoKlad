@@ -1,0 +1,1431 @@
+{
+  "schema_version": 1,
+  "language": "it",
+  "dataset_version": "2026-12-11.1",
+  "description": "Curated learner list of 100 common contemporary Italian verbs for mainstream courses and textbooks; selected around high-frequency A1-B2 vocabulary, not an exhaustive dictionary.",
+  "sources": [
+    {
+      "id": "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+      "name": "ian-hamlin/verb-data — Italian conjugations from Wiktionary",
+      "url": "https://github.com/ian-hamlin/verb-data",
+      "license": "CC BY-SA 3.0.",
+      "citation": "Ian Hamlin, verb-data, Italian JSON conjugations sourced from Wiktionary; Creative Commons Attribution-ShareAlike 3.0."
+    },
+    {
+      "id": "wordhoard-it-cc-by-sa-4",
+      "name": "wordhoard — Italian lexical and inflection dataset",
+      "url": "https://github.com/natema/wordhoard",
+      "license": "CC BY-SA 4.0.",
+      "citation": "wordhoard, Italian sample dataset; inflection data derived from Wiktionary via kaikki.org/wiktextract; frequency data derived from OpenSubtitles/FrequencyWords. CC BY-SA 4.0. Preserve upstream NOTICE.md attribution."
+    },
+    {
+      "id": "verbavia-it-frequency-2026-11-11",
+      "name": "Verbavia — The 100 most common Italian verbs, in order",
+      "url": "https://verbavia.com/blog/most-common-italian-verbs/",
+      "license": "Used as a frequency-selection reference only; no conjugation tables or English definitions reproduced.",
+      "citation": "Verbavia, The 100 most common Italian verbs, in order (updated 11 November 2026); ranked from Italian film and television dialogue."
+    }
+  ],
+  "verbs": [
+    {
+      "infinitive": "essere",
+      "forms": {
+        "present_first_person_singular": "sono",
+        "past_participle": "stato"
+      },
+      "meaning": "to be",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:essere"
+    },
+    {
+      "infinitive": "avere",
+      "forms": {
+        "present_first_person_singular": "ho",
+        "past_participle": "avuto"
+      },
+      "meaning": "to have",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:avere"
+    },
+    {
+      "infinitive": "fare",
+      "forms": {
+        "present_first_person_singular": "faccio",
+        "past_participle": "fatto"
+      },
+      "meaning": "to do; to make",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:fare"
+    },
+    {
+      "infinitive": "andare",
+      "forms": {
+        "present_first_person_singular": "vado",
+        "past_participle": "andato"
+      },
+      "meaning": "to go",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:andare"
+    },
+    {
+      "infinitive": "dire",
+      "forms": {
+        "present_first_person_singular": "dico",
+        "past_participle": "detto"
+      },
+      "meaning": "to say; to tell",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:dire"
+    },
+    {
+      "infinitive": "stare",
+      "forms": {
+        "present_first_person_singular": "sto",
+        "past_participle": "stato"
+      },
+      "meaning": "to stay; to be",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:stare"
+    },
+    {
+      "infinitive": "potere",
+      "forms": {
+        "present_first_person_singular": "posso",
+        "past_participle": "potuto"
+      },
+      "meaning": "can; to be able to",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:potere"
+    },
+    {
+      "infinitive": "sapere",
+      "forms": {
+        "present_first_person_singular": "so",
+        "past_participle": "saputo"
+      },
+      "meaning": "to know; to know how",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:sapere"
+    },
+    {
+      "infinitive": "volere",
+      "forms": {
+        "present_first_person_singular": "voglio",
+        "past_participle": "voluto"
+      },
+      "meaning": "to want",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:volere"
+    },
+    {
+      "infinitive": "dovere",
+      "forms": {
+        "present_first_person_singular": "devo",
+        "past_participle": "dovuto"
+      },
+      "meaning": "must; to have to",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:dovere"
+    },
+    {
+      "infinitive": "vedere",
+      "forms": {
+        "present_first_person_singular": "vedo",
+        "past_participle": "visto"
+      },
+      "meaning": "to see",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:vedere"
+    },
+    {
+      "infinitive": "pensare",
+      "forms": {
+        "present_first_person_singular": "penso",
+        "past_participle": "pensato"
+      },
+      "meaning": "to think",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:pensare"
+    },
+    {
+      "infinitive": "venire",
+      "forms": {
+        "present_first_person_singular": "vengo",
+        "past_participle": "venuto"
+      },
+      "meaning": "to come",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:venire"
+    },
+    {
+      "infinitive": "parlare",
+      "forms": {
+        "present_first_person_singular": "parlo",
+        "past_participle": "parlato"
+      },
+      "meaning": "to speak; to talk",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:parlare"
+    },
+    {
+      "infinitive": "prendere",
+      "forms": {
+        "present_first_person_singular": "prendo",
+        "past_participle": "preso"
+      },
+      "meaning": "to take; to catch",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:prendere"
+    },
+    {
+      "infinitive": "sentire",
+      "forms": {
+        "present_first_person_singular": "sento",
+        "past_participle": "sentito"
+      },
+      "meaning": "to hear; to feel",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:sentire"
+    },
+    {
+      "infinitive": "credere",
+      "forms": {
+        "present_first_person_singular": "credo",
+        "past_participle": "creduto"
+      },
+      "meaning": "to believe",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:credere"
+    },
+    {
+      "infinitive": "trovare",
+      "forms": {
+        "present_first_person_singular": "trovo",
+        "past_participle": "trovato"
+      },
+      "meaning": "to find",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:trovare"
+    },
+    {
+      "infinitive": "lasciare",
+      "forms": {
+        "present_first_person_singular": "lascio",
+        "past_participle": "lasciato"
+      },
+      "meaning": "to leave; to let",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:lasciare"
+    },
+    {
+      "infinitive": "capire",
+      "forms": {
+        "present_first_person_singular": "capisco",
+        "past_participle": "capito"
+      },
+      "meaning": "to understand",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:capire"
+    },
+    {
+      "infinitive": "chiamare",
+      "forms": {
+        "present_first_person_singular": "chiamo",
+        "past_participle": "chiamato"
+      },
+      "meaning": "to call",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:chiamare"
+    },
+    {
+      "infinitive": "succedere",
+      "forms": {
+        "present_first_person_singular": "succedo",
+        "past_participle": "successo"
+      },
+      "meaning": "to happen",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:succedere"
+    },
+    {
+      "infinitive": "dare",
+      "forms": {
+        "present_first_person_singular": "do",
+        "past_participle": "dato"
+      },
+      "meaning": "to give",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:dare"
+    },
+    {
+      "infinitive": "aspettare",
+      "forms": {
+        "present_first_person_singular": "aspetto",
+        "past_participle": "aspettato"
+      },
+      "meaning": "to wait; to expect",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:aspettare"
+    },
+    {
+      "infinitive": "guardare",
+      "forms": {
+        "present_first_person_singular": "guardo",
+        "past_participle": "guardato"
+      },
+      "meaning": "to look at; to watch",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:guardare"
+    },
+    {
+      "infinitive": "mettere",
+      "forms": {
+        "present_first_person_singular": "metto",
+        "past_participle": "messo"
+      },
+      "meaning": "to put; to place",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:mettere"
+    },
+    {
+      "infinitive": "cercare",
+      "forms": {
+        "present_first_person_singular": "cerco",
+        "past_participle": "cercato"
+      },
+      "meaning": "to look for; to try",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:cercare"
+    },
+    {
+      "infinitive": "sembrare",
+      "forms": {
+        "present_first_person_singular": "sembro",
+        "past_participle": "sembrato"
+      },
+      "meaning": "to seem; to look",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:sembrare"
+    },
+    {
+      "infinitive": "tornare",
+      "forms": {
+        "present_first_person_singular": "torno",
+        "past_participle": "tornato"
+      },
+      "meaning": "to return; to come back",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:tornare"
+    },
+    {
+      "infinitive": "morire",
+      "forms": {
+        "present_first_person_singular": "muoio",
+        "past_participle": "morto"
+      },
+      "meaning": "to die",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:morire"
+    },
+    {
+      "infinitive": "chiedere",
+      "forms": {
+        "present_first_person_singular": "chiedo",
+        "past_participle": "chiesto"
+      },
+      "meaning": "to ask; to ask for",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:chiedere"
+    },
+    {
+      "infinitive": "piacere",
+      "forms": {
+        "present_first_person_singular": "piaccio",
+        "past_participle": "piaciuto"
+      },
+      "meaning": "to please; to be liked",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:piacere"
+    },
+    {
+      "infinitive": "portare",
+      "forms": {
+        "present_first_person_singular": "porto",
+        "past_participle": "portato"
+      },
+      "meaning": "to bring; to carry; to wear",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:portare"
+    },
+    {
+      "infinitive": "arrivare",
+      "forms": {
+        "present_first_person_singular": "arrivo",
+        "past_participle": "arrivato"
+      },
+      "meaning": "to arrive",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:arrivare"
+    },
+    {
+      "infinitive": "conoscere",
+      "forms": {
+        "present_first_person_singular": "conosco",
+        "past_participle": "conosciuto"
+      },
+      "meaning": "to know; to meet",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:conoscere"
+    },
+    {
+      "infinitive": "riuscire",
+      "forms": {
+        "present_first_person_singular": "riesco",
+        "past_participle": "riuscito"
+      },
+      "meaning": "to manage; to succeed",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:riuscire"
+    },
+    {
+      "infinitive": "finire",
+      "forms": {
+        "present_first_person_singular": "finisco",
+        "past_participle": "finito"
+      },
+      "meaning": "to finish; to end",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:finire"
+    },
+    {
+      "infinitive": "tenere",
+      "forms": {
+        "present_first_person_singular": "tengo",
+        "past_participle": "tenuto"
+      },
+      "meaning": "to hold; to keep",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:tenere"
+    },
+    {
+      "infinitive": "ricordare",
+      "forms": {
+        "present_first_person_singular": "ricordo",
+        "past_participle": "ricordato"
+      },
+      "meaning": "to remember; to remind",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:ricordare"
+    },
+    {
+      "infinitive": "aiutare",
+      "forms": {
+        "present_first_person_singular": "aiuto",
+        "past_participle": "aiutato"
+      },
+      "meaning": "to help",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:aiutare"
+    },
+    {
+      "infinitive": "servire",
+      "forms": {
+        "present_first_person_singular": "servo",
+        "past_participle": "servito"
+      },
+      "meaning": "to serve; to be useful",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:servire"
+    },
+    {
+      "infinitive": "perdere",
+      "forms": {
+        "present_first_person_singular": "perdo",
+        "past_participle": "perso"
+      },
+      "meaning": "to lose; to miss",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:perdere"
+    },
+    {
+      "infinitive": "uscire",
+      "forms": {
+        "present_first_person_singular": "esco",
+        "past_participle": "uscito"
+      },
+      "meaning": "to go out; to leave",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:uscire"
+    },
+    {
+      "infinitive": "entrare",
+      "forms": {
+        "present_first_person_singular": "entro",
+        "past_participle": "entrato"
+      },
+      "meaning": "to enter; to go in",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:entrare"
+    },
+    {
+      "infinitive": "ascoltare",
+      "forms": {
+        "present_first_person_singular": "ascolto",
+        "past_participle": "ascoltato"
+      },
+      "meaning": "to listen",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:ascoltare"
+    },
+    {
+      "infinitive": "provare",
+      "forms": {
+        "present_first_person_singular": "provo",
+        "past_participle": "provato"
+      },
+      "meaning": "to try; to try on",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:provare"
+    },
+    {
+      "infinitive": "lavorare",
+      "forms": {
+        "present_first_person_singular": "lavoro",
+        "past_participle": "lavorato"
+      },
+      "meaning": "to work",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:lavorare"
+    },
+    {
+      "infinitive": "usare",
+      "forms": {
+        "present_first_person_singular": "uso",
+        "past_participle": "usato"
+      },
+      "meaning": "to use",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:usare"
+    },
+    {
+      "infinitive": "amare",
+      "forms": {
+        "present_first_person_singular": "amo",
+        "past_participle": "amato"
+      },
+      "meaning": "to love",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:amare"
+    },
+    {
+      "infinitive": "diventare",
+      "forms": {
+        "present_first_person_singular": "divento",
+        "past_participle": "diventato"
+      },
+      "meaning": "to become",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:diventare"
+    },
+    {
+      "infinitive": "passare",
+      "forms": {
+        "present_first_person_singular": "passo",
+        "past_participle": "passato"
+      },
+      "meaning": "to pass; to spend time",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:passare"
+    },
+    {
+      "infinitive": "rimanere",
+      "forms": {
+        "present_first_person_singular": "rimango",
+        "past_participle": "rimasto"
+      },
+      "meaning": "to stay; to remain",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:rimanere"
+    },
+    {
+      "infinitive": "mangiare",
+      "forms": {
+        "present_first_person_singular": "mangio",
+        "past_participle": "mangiato"
+      },
+      "meaning": "to eat",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:mangiare"
+    },
+    {
+      "infinitive": "mandare",
+      "forms": {
+        "present_first_person_singular": "mando",
+        "past_participle": "mandato"
+      },
+      "meaning": "to send",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:mandare"
+    },
+    {
+      "infinitive": "aprire",
+      "forms": {
+        "present_first_person_singular": "apro",
+        "past_participle": "aperto"
+      },
+      "meaning": "to open",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:aprire"
+    },
+    {
+      "infinitive": "smettere",
+      "forms": {
+        "present_first_person_singular": "smetto",
+        "past_participle": "smesso"
+      },
+      "meaning": "to stop; to quit",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:smettere"
+    },
+    {
+      "infinitive": "restare",
+      "forms": {
+        "present_first_person_singular": "resto",
+        "past_participle": "restato"
+      },
+      "meaning": "to stay; to remain",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:restare"
+    },
+    {
+      "infinitive": "cambiare",
+      "forms": {
+        "present_first_person_singular": "cambio",
+        "past_participle": "cambiato"
+      },
+      "meaning": "to change",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:cambiare"
+    },
+    {
+      "infinitive": "sperare",
+      "forms": {
+        "present_first_person_singular": "spero",
+        "past_participle": "sperato"
+      },
+      "meaning": "to hope",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:sperare"
+    },
+    {
+      "infinitive": "continuare",
+      "forms": {
+        "present_first_person_singular": "continuo",
+        "past_participle": "continuato"
+      },
+      "meaning": "to continue",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:continuare"
+    },
+    {
+      "infinitive": "scoprire",
+      "forms": {
+        "present_first_person_singular": "scopro",
+        "past_participle": "scoperto"
+      },
+      "meaning": "to discover; to find out",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:scoprire"
+    },
+    {
+      "infinitive": "vivere",
+      "forms": {
+        "present_first_person_singular": "vivo",
+        "past_participle": "vissuto"
+      },
+      "meaning": "to live",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:vivere"
+    },
+    {
+      "infinitive": "iniziare",
+      "forms": {
+        "present_first_person_singular": "inizio",
+        "past_participle": "iniziato"
+      },
+      "meaning": "to begin; to start",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:iniziare"
+    },
+    {
+      "infinitive": "scrivere",
+      "forms": {
+        "present_first_person_singular": "scrivo",
+        "past_participle": "scritto"
+      },
+      "meaning": "to write",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:scrivere"
+    },
+    {
+      "infinitive": "bere",
+      "forms": {
+        "present_first_person_singular": "bevo",
+        "past_participle": "bevuto"
+      },
+      "meaning": "to drink",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:bere"
+    },
+    {
+      "infinitive": "fermare",
+      "forms": {
+        "present_first_person_singular": "fermo",
+        "past_participle": "fermato"
+      },
+      "meaning": "to stop",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:fermare"
+    },
+    {
+      "infinitive": "chiudere",
+      "forms": {
+        "present_first_person_singular": "chiudo",
+        "past_participle": "chiuso"
+      },
+      "meaning": "to close; to shut",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:chiudere"
+    },
+    {
+      "infinitive": "pagare",
+      "forms": {
+        "present_first_person_singular": "pago",
+        "past_participle": "pagato"
+      },
+      "meaning": "to pay",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:pagare"
+    },
+    {
+      "infinitive": "dormire",
+      "forms": {
+        "present_first_person_singular": "dormo",
+        "past_participle": "dormito"
+      },
+      "meaning": "to sleep",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:dormire"
+    },
+    {
+      "infinitive": "salvare",
+      "forms": {
+        "present_first_person_singular": "salvo",
+        "past_participle": "salvato"
+      },
+      "meaning": "to save; to rescue",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:salvare"
+    },
+    {
+      "infinitive": "controllare",
+      "forms": {
+        "present_first_person_singular": "controllo",
+        "past_participle": "controllato"
+      },
+      "meaning": "to check; to control",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:controllare"
+    },
+    {
+      "infinitive": "sbagliare",
+      "forms": {
+        "present_first_person_singular": "sbaglio",
+        "past_participle": "sbagliato"
+      },
+      "meaning": "to make a mistake",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:sbagliare"
+    },
+    {
+      "infinitive": "dimenticare",
+      "forms": {
+        "present_first_person_singular": "dimentico",
+        "past_participle": "dimenticato"
+      },
+      "meaning": "to forget",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:dimenticare"
+    },
+    {
+      "infinitive": "immaginare",
+      "forms": {
+        "present_first_person_singular": "immagino",
+        "past_participle": "immaginato"
+      },
+      "meaning": "to imagine",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:immaginare"
+    },
+    {
+      "infinitive": "rispondere",
+      "forms": {
+        "present_first_person_singular": "rispondo",
+        "past_participle": "risposto"
+      },
+      "meaning": "to answer; to reply",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:rispondere"
+    },
+    {
+      "infinitive": "incontrare",
+      "forms": {
+        "present_first_person_singular": "incontro",
+        "past_participle": "incontrato"
+      },
+      "meaning": "to meet",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:incontrare"
+    },
+    {
+      "infinitive": "decidere",
+      "forms": {
+        "present_first_person_singular": "decido",
+        "past_participle": "deciso"
+      },
+      "meaning": "to decide",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:decidere"
+    },
+    {
+      "infinitive": "comprare",
+      "forms": {
+        "present_first_person_singular": "compro",
+        "past_participle": "comprato"
+      },
+      "meaning": "to buy",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:comprare"
+    },
+    {
+      "infinitive": "cominciare",
+      "forms": {
+        "present_first_person_singular": "comincio",
+        "past_participle": "cominciato"
+      },
+      "meaning": "to begin; to start",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:cominciare"
+    },
+    {
+      "infinitive": "nascondere",
+      "forms": {
+        "present_first_person_singular": "nascondo",
+        "past_participle": "nascosto"
+      },
+      "meaning": "to hide",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:nascondere"
+    },
+    {
+      "infinitive": "seguire",
+      "forms": {
+        "present_first_person_singular": "seguo",
+        "past_participle": "seguito"
+      },
+      "meaning": "to follow",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:seguire"
+    },
+    {
+      "infinitive": "giocare",
+      "forms": {
+        "present_first_person_singular": "gioco",
+        "past_participle": "giocato"
+      },
+      "meaning": "to play",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:giocare"
+    },
+    {
+      "infinitive": "vincere",
+      "forms": {
+        "present_first_person_singular": "vinco",
+        "past_participle": "vinto"
+      },
+      "meaning": "to win",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:vincere"
+    },
+    {
+      "infinitive": "ricevere",
+      "forms": {
+        "present_first_person_singular": "ricevo",
+        "past_participle": "ricevuto"
+      },
+      "meaning": "to receive",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:ricevere"
+    },
+    {
+      "infinitive": "leggere",
+      "forms": {
+        "present_first_person_singular": "leggo",
+        "past_participle": "letto"
+      },
+      "meaning": "to read",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:leggere"
+    },
+    {
+      "infinitive": "studiare",
+      "forms": {
+        "present_first_person_singular": "studio",
+        "past_participle": "studiato"
+      },
+      "meaning": "to study",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:studiare"
+    },
+    {
+      "infinitive": "vendere",
+      "forms": {
+        "present_first_person_singular": "vendo",
+        "past_participle": "venduto"
+      },
+      "meaning": "to sell",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:vendere"
+    },
+    {
+      "infinitive": "correre",
+      "forms": {
+        "present_first_person_singular": "corro",
+        "past_participle": "corso"
+      },
+      "meaning": "to run",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:correre"
+    },
+    {
+      "infinitive": "viaggiare",
+      "forms": {
+        "present_first_person_singular": "viaggio",
+        "past_participle": "viaggiato"
+      },
+      "meaning": "to travel",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:viaggiare"
+    },
+    {
+      "infinitive": "abitare",
+      "forms": {
+        "present_first_person_singular": "abito",
+        "past_participle": "abitato"
+      },
+      "meaning": "to live; to reside",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:abitare"
+    },
+    {
+      "infinitive": "svegliarsi",
+      "forms": {
+        "present_first_person_singular": "mi sveglio",
+        "past_participle": "svegliato"
+      },
+      "meaning": "to wake up",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:svegliarsi"
+    },
+    {
+      "infinitive": "alzarsi",
+      "forms": {
+        "present_first_person_singular": "mi alzo",
+        "past_participle": "alzato"
+      },
+      "meaning": "to get up",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:alzarsi"
+    },
+    {
+      "infinitive": "lavarsi",
+      "forms": {
+        "present_first_person_singular": "mi lavo",
+        "past_participle": "lavato"
+      },
+      "meaning": "to wash oneself",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:lavarsi"
+    },
+    {
+      "infinitive": "pulire",
+      "forms": {
+        "present_first_person_singular": "pulisco",
+        "past_participle": "pulito"
+      },
+      "meaning": "to clean",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:pulire"
+    },
+    {
+      "infinitive": "preparare",
+      "forms": {
+        "present_first_person_singular": "preparo",
+        "past_participle": "preparato"
+      },
+      "meaning": "to prepare",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:preparare"
+    },
+    {
+      "infinitive": "cucinare",
+      "forms": {
+        "present_first_person_singular": "cucino",
+        "past_participle": "cucinato"
+      },
+      "meaning": "to cook",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:cucinare"
+    },
+    {
+      "infinitive": "imparare",
+      "forms": {
+        "present_first_person_singular": "imparo",
+        "past_participle": "imparato"
+      },
+      "meaning": "to learn",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:imparare"
+    },
+    {
+      "infinitive": "telefonare",
+      "forms": {
+        "present_first_person_singular": "telefono",
+        "past_participle": "telefonato"
+      },
+      "meaning": "to telephone; to call",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:telefonare"
+    },
+    {
+      "infinitive": "spiegare",
+      "forms": {
+        "present_first_person_singular": "spiego",
+        "past_participle": "spiegato"
+      },
+      "meaning": "to explain",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:spiegare"
+    },
+    {
+      "infinitive": "nuotare",
+      "forms": {
+        "present_first_person_singular": "nuoto",
+        "past_participle": "nuotato"
+      },
+      "meaning": "to swim",
+      "source_ids": [
+        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
+        "wordhoard-it-cc-by-sa-4",
+        "verbavia-it-frequency-2026-11-11"
+      ],
+      "dataset_id": "it:nuotare"
+    }
+  ]
+}
