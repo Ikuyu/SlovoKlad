@@ -11,6 +11,20 @@ require 'zlib'
 # the application. Every generated record is assigned to the extended list.
 module VerbTableDataGenerator
   SUPPORTED_LANGUAGES = %w[en de ru].freeze
+  SOURCE_METADATA = {
+    'en' => {
+      edition: 'English Wiktionary',
+      download_url: 'https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz'
+    },
+    'de' => {
+      edition: 'German Wiktionary',
+      download_url: 'https://kaikki.org/dictionary/downloads/de/de-extract.jsonl.gz'
+    },
+    'ru' => {
+      edition: 'Russian Wiktionary',
+      download_url: 'https://kaikki.org/dictionary/downloads/ru/ru-extract.jsonl.gz'
+    }
+  }.freeze
   LANGUAGE_NAMES = {
     'en' => 'English',
     'de' => 'German',
@@ -81,7 +95,7 @@ module VerbTableDataGenerator
       tags = Array(entry['tags']).map { |tag| tag.to_s.downcase }
       next if (tags & EXCLUDED_TAGS).any?
 
-      { value: value, tags: tags }
+      { value: value, tags: tags, pronouns: Array(entry['pronouns']).map(&:to_s) }
     end
 
     mapped = case language
@@ -101,7 +115,7 @@ module VerbTableDataGenerator
   end
 
   def first_form(forms, &predicate)
-    forms.find { |entry| predicate.call(entry[:tags]) }&.fetch(:value)
+    forms.find { |entry| predicate.call(entry[:tags], entry) }&.fetch(:value)
   end
 
   def english_forms(forms)
@@ -117,21 +131,18 @@ module VerbTableDataGenerator
 
   def german_forms(forms)
     result = {}
-    result['praeteritum'] =
-      first_form(forms) do |tags|
-        tags.include?('preterite') && tags.include?('first-person') && tags.include?('singular') &&
-          tags.include?('indicative') && !tags.include?('subordinate-clause')
-      end ||
-      first_form(forms) { |tags| tags.include?('preterite') } ||
-      first_form(forms) { |tags| tags == ['past'] }
+    result['praeteritum'] = first_form(forms) do |tags, entry|
+      tags.include?('past') && !tags.include?('subjunctive-ii') &&
+        (entry[:pronouns].include?('ich') || (tags.include?('first-person') && tags.include?('singular')))
+    end
     result['partizip_ii'] = first_form(forms) do |tags|
-      tags.include?('past') && tags.include?('participle')
+      tags.include?('participle-2') || (tags.include?('participle') && tags.include?('perfect'))
     end
     result.compact
   end
 
   def russian_forms(record, forms)
-    aspect = russian_aspect(forms) || russian_aspect_from_head_templates(record)
+    aspect = russian_aspect(forms) || russian_aspect_from_categories(record) || russian_aspect_from_head_templates(record)
     return nil unless aspect
 
     result = { 'aspect' => aspect }
@@ -155,7 +166,8 @@ module VerbTableDataGenerator
       tags.include?('neuter') && tags.include?('past') && tags.include?('singular')
     end
     result['past_plural'] = first_form(forms) do |tags|
-      tags.include?('past') && tags.include?('plural')
+      tags.include?('past') &&
+        (tags.include?('plural') || %w[masculine feminine neuter].all? { |gender| tags.include?(gender) })
     end
     result.compact
   end
@@ -168,6 +180,16 @@ module VerbTableDataGenerator
     end
     return 'несовершенный' if selected && selected[:tags].include?('imperfective')
     return 'совершенный' if selected && selected[:tags].include?('perfective')
+
+    nil
+  end
+
+  def russian_aspect_from_categories(record)
+    categories = Array(record['categories']).map do |category|
+      category.is_a?(Hash) ? category['name'].to_s : category.to_s
+    end
+    return 'несовершенный' if categories.any? { |name| name.include?('несовершенного вида') }
+    return 'совершенный' if categories.any? { |name| name.include?('совершенного вида') }
 
     nil
   end
@@ -206,13 +228,14 @@ if $PROGRAM_NAME == __FILE__
   verbs = VerbTableDataGenerator.generate(input: options[:input], language: options[:language])
   raise "No supported verb entries found for #{options[:language]}." if verbs.empty?
 
+  source_metadata = VerbTableDataGenerator::SOURCE_METADATA.fetch(options[:language])
   document = {
     'schema_version' => 1,
     'language' => options[:language],
     'source' => {
       'name' => 'Wiktionary via Kaikki.org / Wiktextract',
-      'edition' => 'English Wiktionary',
-      'download_url' => 'https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz',
+      'edition' => source_metadata[:edition],
+      'download_url' => source_metadata[:download_url],
       'snapshot' => options[:snapshot],
       'wiktextract_version' => options[:wiktextract_version],
       'data_license' => 'CC BY-SA 4.0 (Wiktionary-derived content)'
