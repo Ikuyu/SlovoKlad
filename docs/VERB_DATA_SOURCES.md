@@ -14,9 +14,9 @@ Use the Wiktionary edition matching each target language. Kaikki.org currently
 publishes separate raw Wiktextract JSONL dumps for English, German, and Russian.
 This keeps each input smaller and uses the language's own inflection conventions.
 
-- English: English Wiktionary, approximately 2.9 GB compressed.
-- German: German Wiktionary, approximately 295.8 MB compressed.
-- Russian: Russian Wiktionary, approximately 294.6 MB compressed.
+- English: English Wiktionary, approximately 2.9 GB compressed; dump dated 2026-10-01, extracted 2026-10-30 with Wiktextract identifiers `19f9a30` and `6f96ddf`.
+- German: German Wiktionary, approximately 299.0 MB compressed; dump dated 2026-12-01, extracted 2026-12-11 with identifiers `1f1050a` and `43967f1`.
+- Russian: Russian Wiktionary, approximately 272.5 MB compressed; dump dated 2026-11-01, extracted 2026-11-02 with identifiers `19f9a30` and `6f96ddf`.
 
 The download page is updated regularly, so record the actual dump date and
 Wiktextract extraction identifiers used for every generated file. These are
@@ -26,8 +26,8 @@ smaller.
 
 - [Kaikki.org raw Wiktextract downloads](https://kaikki.org/dictionary/rawdata.html)
 - [Kaikki.org English edition](https://kaikki.org/dictionary/)
-- [Kaikki.org German edition](https://kaikki.org/dewiktionary/)
-- [Kaikki.org Russian edition](https://kaikki.org/ruwiktionary/)
+- [Kaikki.org German raw-data page](https://kaikki.org/dewiktionary/rawdata.html)
+- [Kaikki.org Russian raw-data page](https://kaikki.org/ruwiktionary/rawdata.html)
 - [Wiktionary](https://www.wiktionary.org/)
 
 ## Attribution
