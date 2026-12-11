@@ -1,0 +1,1894 @@
+{
+  "schema_version": 1,
+  "language": "ru",
+  "dataset_version": "2026-12-11.1",
+  "description": "Curated learner list of 100 common contemporary Russian verbs for mainstream courses and textbooks, prioritising A1-B2 vocabulary. Russian aspect is recorded per verb; imperfective verbs show first-person singular present, perfective verbs show first-person singular future, and past tense forms are shown in masculine, feminine, neuter and plural.",
+  "sources": [
+    {
+      "id": "storkst-core-russian-verbs-frequency-reference",
+      "name": "StorkST — Core Russian Verbs for learners",
+      "url": "https://github.com/StorkST/CoreRussianVerbs",
+      "license": "Used as a frequency and aspect-pair verification reference only; conjugation tables and translations are not reproduced.",
+      "citation": "StorkST, Core Russian Verbs for learners. Frequency ranks and aspect-pair metadata based on the Frequency Dictionary of Contemporary Russian Core Vocabulary for Learners (Sharoff, Umanskaya & Wilson, 2013)."
+    },
+    {
+      "id": "masterrussian-common-verbs-reference",
+      "name": "MasterRussian — Top 500 Russian verbs",
+      "url": "https://masterrussian.com/vocabulary/common_verbs.htm",
+      "license": "Used as an independent learner-frequency and aspect-pair reference only.",
+      "citation": "MasterRussian, Top 500 Russian verbs, with English translations and imperfective/perfective pairs."
+    }
+  ],
+  "verbs": [
+    {
+      "infinitive": "быть",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "есть",
+        "past_masculine": "был",
+        "past_feminine": "была",
+        "past_neuter": "было",
+        "past_plural": "были"
+      },
+      "meaning": "to be; to exist",
+      "dataset_id": "ru:быть",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "мочь",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "могу",
+        "past_masculine": "мог",
+        "past_feminine": "могла",
+        "past_neuter": "могло",
+        "past_plural": "могли"
+      },
+      "meaning": "can; to be able to",
+      "dataset_id": "ru:мочь",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "сказать",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "скажу",
+        "past_masculine": "сказал",
+        "past_feminine": "сказала",
+        "past_neuter": "сказало",
+        "past_plural": "сказали"
+      },
+      "meaning": "to say; to tell",
+      "dataset_id": "ru:сказать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "говорить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "говорю",
+        "past_masculine": "говорил",
+        "past_feminine": "говорила",
+        "past_neuter": "говорило",
+        "past_plural": "говорили"
+      },
+      "meaning": "to speak; to talk",
+      "dataset_id": "ru:говорить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "знать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "знаю",
+        "past_masculine": "знал",
+        "past_feminine": "знала",
+        "past_neuter": "знало",
+        "past_plural": "знали"
+      },
+      "meaning": "to know",
+      "dataset_id": "ru:знать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "хотеть",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "хочу",
+        "past_masculine": "хотел",
+        "past_feminine": "хотела",
+        "past_neuter": "хотело",
+        "past_plural": "хотели"
+      },
+      "meaning": "to want",
+      "dataset_id": "ru:хотеть",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "иметь",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "имею",
+        "past_masculine": "имел",
+        "past_feminine": "имела",
+        "past_neuter": "имело",
+        "past_plural": "имели"
+      },
+      "meaning": "to have",
+      "dataset_id": "ru:иметь",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "сделать",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "сделаю",
+        "past_masculine": "сделал",
+        "past_feminine": "сделала",
+        "past_neuter": "сделало",
+        "past_plural": "сделали"
+      },
+      "meaning": "to do; to make",
+      "dataset_id": "ru:сделать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "идти",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "иду",
+        "past_masculine": "шёл",
+        "past_feminine": "шла",
+        "past_neuter": "шло",
+        "past_plural": "шли"
+      },
+      "meaning": "to go on foot (one direction)",
+      "dataset_id": "ru:идти",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "делать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "делаю",
+        "past_masculine": "делал",
+        "past_feminine": "делала",
+        "past_neuter": "делало",
+        "past_plural": "делали"
+      },
+      "meaning": "to do; to make",
+      "dataset_id": "ru:делать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "видеть",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "вижу",
+        "past_masculine": "видел",
+        "past_feminine": "видела",
+        "past_neuter": "видело",
+        "past_plural": "видели"
+      },
+      "meaning": "to see",
+      "dataset_id": "ru:видеть",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "думать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "думаю",
+        "past_masculine": "думал",
+        "past_feminine": "думала",
+        "past_neuter": "думало",
+        "past_plural": "думали"
+      },
+      "meaning": "to think",
+      "dataset_id": "ru:думать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "работать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "работаю",
+        "past_masculine": "работал",
+        "past_feminine": "работала",
+        "past_neuter": "работало",
+        "past_plural": "работали"
+      },
+      "meaning": "to work",
+      "dataset_id": "ru:работать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "жить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "живу",
+        "past_masculine": "жил",
+        "past_feminine": "жила",
+        "past_neuter": "жило",
+        "past_plural": "жили"
+      },
+      "meaning": "to live",
+      "dataset_id": "ru:жить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "смотреть",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "смотрю",
+        "past_masculine": "смотрел",
+        "past_feminine": "смотрела",
+        "past_neuter": "смотрело",
+        "past_plural": "смотрели"
+      },
+      "meaning": "to look; to watch",
+      "dataset_id": "ru:смотреть",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "понимать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "понимаю",
+        "past_masculine": "понимал",
+        "past_feminine": "понимала",
+        "past_neuter": "понимало",
+        "past_plural": "понимали"
+      },
+      "meaning": "to understand",
+      "dataset_id": "ru:понимать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "пойти",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "пойду",
+        "past_masculine": "пошёл",
+        "past_feminine": "пошла",
+        "past_neuter": "пошло",
+        "past_plural": "пошли"
+      },
+      "meaning": "to set off on foot",
+      "dataset_id": "ru:пойти",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "любить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "люблю",
+        "past_masculine": "любил",
+        "past_feminine": "любила",
+        "past_neuter": "любило",
+        "past_plural": "любили"
+      },
+      "meaning": "to love; to like",
+      "dataset_id": "ru:любить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "писать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "пишу",
+        "past_masculine": "писал",
+        "past_feminine": "писала",
+        "past_neuter": "писало",
+        "past_plural": "писали"
+      },
+      "meaning": "to write",
+      "dataset_id": "ru:писать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "сидеть",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "сижу",
+        "past_masculine": "сидел",
+        "past_feminine": "сидела",
+        "past_neuter": "сидело",
+        "past_plural": "сидели"
+      },
+      "meaning": "to sit",
+      "dataset_id": "ru:сидеть",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "стоять",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "стою",
+        "past_masculine": "стоял",
+        "past_feminine": "стояла",
+        "past_neuter": "стояло",
+        "past_plural": "стояли"
+      },
+      "meaning": "to stand",
+      "dataset_id": "ru:стоять",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "давать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "даю",
+        "past_masculine": "давал",
+        "past_feminine": "давала",
+        "past_neuter": "давало",
+        "past_plural": "давали"
+      },
+      "meaning": "to give",
+      "dataset_id": "ru:давать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "начинать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "начинаю",
+        "past_masculine": "начинал",
+        "past_feminine": "начинала",
+        "past_neuter": "начинало",
+        "past_plural": "начинали"
+      },
+      "meaning": "to begin; to start",
+      "dataset_id": "ru:начинать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "ждать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "жду",
+        "past_masculine": "ждал",
+        "past_feminine": "ждала",
+        "past_neuter": "ждало",
+        "past_plural": "ждали"
+      },
+      "meaning": "to wait",
+      "dataset_id": "ru:ждать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "читать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "читаю",
+        "past_masculine": "читал",
+        "past_feminine": "читала",
+        "past_neuter": "читало",
+        "past_plural": "читали"
+      },
+      "meaning": "to read",
+      "dataset_id": "ru:читать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "помнить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "помню",
+        "past_masculine": "помнил",
+        "past_feminine": "помнила",
+        "past_neuter": "помнило",
+        "past_plural": "помнили"
+      },
+      "meaning": "to remember",
+      "dataset_id": "ru:помнить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "называть",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "называю",
+        "past_masculine": "называл",
+        "past_feminine": "называла",
+        "past_neuter": "называло",
+        "past_plural": "называли"
+      },
+      "meaning": "to call; to name",
+      "dataset_id": "ru:называть",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "играть",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "играю",
+        "past_masculine": "играл",
+        "past_feminine": "играла",
+        "past_neuter": "играло",
+        "past_plural": "играли"
+      },
+      "meaning": "to play",
+      "dataset_id": "ru:играть",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "заниматься",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "занимаюсь",
+        "past_masculine": "занимался",
+        "past_feminine": "занималась",
+        "past_neuter": "занималось",
+        "past_plural": "занимались"
+      },
+      "meaning": "to study; to be occupied",
+      "dataset_id": "ru:заниматься",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "лежать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "лежу",
+        "past_masculine": "лежал",
+        "past_feminine": "лежала",
+        "past_neuter": "лежало",
+        "past_plural": "лежали"
+      },
+      "meaning": "to lie; to be lying",
+      "dataset_id": "ru:лежать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "ходить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "хожу",
+        "past_masculine": "ходил",
+        "past_feminine": "ходила",
+        "past_neuter": "ходило",
+        "past_plural": "ходили"
+      },
+      "meaning": "to go; to walk (repeatedly)",
+      "dataset_id": "ru:ходить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "отвечать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "отвечаю",
+        "past_masculine": "отвечал",
+        "past_feminine": "отвечала",
+        "past_neuter": "отвечало",
+        "past_plural": "отвечали"
+      },
+      "meaning": "to answer; to reply",
+      "dataset_id": "ru:отвечать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "просить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "прошу",
+        "past_masculine": "просил",
+        "past_feminine": "просила",
+        "past_neuter": "просило",
+        "past_plural": "просили"
+      },
+      "meaning": "to ask; to request",
+      "dataset_id": "ru:просить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "выходить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "выхожу",
+        "past_masculine": "выходил",
+        "past_feminine": "выходила",
+        "past_neuter": "выходило",
+        "past_plural": "выходили"
+      },
+      "meaning": "to go out; to leave",
+      "dataset_id": "ru:выходить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "получать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "получаю",
+        "past_masculine": "получал",
+        "past_feminine": "получала",
+        "past_neuter": "получало",
+        "past_plural": "получали"
+      },
+      "meaning": "to receive; to get",
+      "dataset_id": "ru:получать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "приходить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "прихожу",
+        "past_masculine": "приходил",
+        "past_feminine": "приходила",
+        "past_neuter": "приходило",
+        "past_plural": "приходили"
+      },
+      "meaning": "to come; to arrive",
+      "dataset_id": "ru:приходить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "спать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "сплю",
+        "past_masculine": "спал",
+        "past_feminine": "спала",
+        "past_neuter": "спало",
+        "past_plural": "спали"
+      },
+      "meaning": "to sleep",
+      "dataset_id": "ru:спать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "брать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "беру",
+        "past_masculine": "брал",
+        "past_feminine": "брала",
+        "past_neuter": "брало",
+        "past_plural": "брали"
+      },
+      "meaning": "to take",
+      "dataset_id": "ru:брать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "купить",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "куплю",
+        "past_masculine": "купил",
+        "past_feminine": "купила",
+        "past_neuter": "купило",
+        "past_plural": "купили"
+      },
+      "meaning": "to buy",
+      "dataset_id": "ru:купить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "слушать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "слушаю",
+        "past_masculine": "слушал",
+        "past_feminine": "слушала",
+        "past_neuter": "слушало",
+        "past_plural": "слушали"
+      },
+      "meaning": "to listen",
+      "dataset_id": "ru:слушать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "рассказывать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "рассказываю",
+        "past_masculine": "рассказывал",
+        "past_feminine": "рассказывала",
+        "past_neuter": "рассказывало",
+        "past_plural": "рассказывали"
+      },
+      "meaning": "to tell; to narrate",
+      "dataset_id": "ru:рассказывать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "уходить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "ухожу",
+        "past_masculine": "уходил",
+        "past_feminine": "уходила",
+        "past_neuter": "уходило",
+        "past_plural": "уходили"
+      },
+      "meaning": "to leave; to go away",
+      "dataset_id": "ru:уходить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "спрашивать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "спрашиваю",
+        "past_masculine": "спрашивал",
+        "past_feminine": "спрашивала",
+        "past_neuter": "спрашивало",
+        "past_plural": "спрашивали"
+      },
+      "meaning": "to ask; to inquire",
+      "dataset_id": "ru:спрашивать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "ехать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "еду",
+        "past_masculine": "ехал",
+        "past_feminine": "ехала",
+        "past_neuter": "ехало",
+        "past_plural": "ехали"
+      },
+      "meaning": "to go by vehicle (one direction)",
+      "dataset_id": "ru:ехать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "нравиться",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "нравлюсь",
+        "past_masculine": "нравился",
+        "past_feminine": "нравилась",
+        "past_neuter": "нравилось",
+        "past_plural": "нравились"
+      },
+      "meaning": "to please; to be liked",
+      "dataset_id": "ru:нравиться",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "пить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "пью",
+        "past_masculine": "пил",
+        "past_feminine": "пила",
+        "past_neuter": "пило",
+        "past_plural": "пили"
+      },
+      "meaning": "to drink",
+      "dataset_id": "ru:пить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "входить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "вхожу",
+        "past_masculine": "входил",
+        "past_feminine": "входила",
+        "past_neuter": "входило",
+        "past_plural": "входили"
+      },
+      "meaning": "to enter; to go in",
+      "dataset_id": "ru:входить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "уметь",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "умею",
+        "past_masculine": "умел",
+        "past_feminine": "умела",
+        "past_neuter": "умело",
+        "past_plural": "умели"
+      },
+      "meaning": "to know how; to be able to",
+      "dataset_id": "ru:уметь",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "помогать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "помогаю",
+        "past_masculine": "помогал",
+        "past_feminine": "помогала",
+        "past_neuter": "помогало",
+        "past_plural": "помогали"
+      },
+      "meaning": "to help",
+      "dataset_id": "ru:помогать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "учиться",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "учусь",
+        "past_masculine": "учился",
+        "past_feminine": "училась",
+        "past_neuter": "училось",
+        "past_plural": "учились"
+      },
+      "meaning": "to study; to learn",
+      "dataset_id": "ru:учиться",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "сесть",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "сяду",
+        "past_masculine": "сел",
+        "past_feminine": "села",
+        "past_neuter": "село",
+        "past_plural": "сели"
+      },
+      "meaning": "to sit down",
+      "dataset_id": "ru:сесть",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "ставить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "ставлю",
+        "past_masculine": "ставил",
+        "past_feminine": "ставила",
+        "past_neuter": "ставило",
+        "past_plural": "ставили"
+      },
+      "meaning": "to put; to place",
+      "dataset_id": "ru:ставить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "бежать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "бегу",
+        "past_masculine": "бежал",
+        "past_feminine": "бежала",
+        "past_neuter": "бежало",
+        "past_plural": "бежали"
+      },
+      "meaning": "to run (one direction)",
+      "dataset_id": "ru:бежать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "положить",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "положу",
+        "past_masculine": "положил",
+        "past_feminine": "положила",
+        "past_neuter": "положило",
+        "past_plural": "положили"
+      },
+      "meaning": "to put; to lay down",
+      "dataset_id": "ru:положить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "есть",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "ем",
+        "past_masculine": "ел",
+        "past_feminine": "ела",
+        "past_neuter": "ело",
+        "past_plural": "ели"
+      },
+      "meaning": "to eat",
+      "dataset_id": "ru:есть",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "позвонить",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "позвоню",
+        "past_masculine": "позвонил",
+        "past_feminine": "позвонила",
+        "past_neuter": "позвонило",
+        "past_plural": "позвонили"
+      },
+      "meaning": "to call; to phone",
+      "dataset_id": "ru:позвонить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "петь",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "пою",
+        "past_masculine": "пел",
+        "past_feminine": "пела",
+        "past_neuter": "пело",
+        "past_plural": "пели"
+      },
+      "meaning": "to sing",
+      "dataset_id": "ru:петь",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "падать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "падаю",
+        "past_masculine": "падал",
+        "past_feminine": "падала",
+        "past_neuter": "падало",
+        "past_plural": "падали"
+      },
+      "meaning": "to fall",
+      "dataset_id": "ru:падать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "покупать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "покупаю",
+        "past_masculine": "покупал",
+        "past_feminine": "покупала",
+        "past_neuter": "покупало",
+        "past_plural": "покупали"
+      },
+      "meaning": "to buy",
+      "dataset_id": "ru:покупать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "открывать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "открываю",
+        "past_masculine": "открывал",
+        "past_feminine": "открывала",
+        "past_neuter": "открывало",
+        "past_plural": "открывали"
+      },
+      "meaning": "to open",
+      "dataset_id": "ru:открывать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "уехать",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "уеду",
+        "past_masculine": "уехал",
+        "past_feminine": "уехала",
+        "past_neuter": "уехало",
+        "past_plural": "уехали"
+      },
+      "meaning": "to leave by vehicle",
+      "dataset_id": "ru:уехать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "снимать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "снимаю",
+        "past_masculine": "снимал",
+        "past_feminine": "снимала",
+        "past_neuter": "снимало",
+        "past_plural": "снимали"
+      },
+      "meaning": "to take off; to rent",
+      "dataset_id": "ru:снимать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "объяснять",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "объясняю",
+        "past_masculine": "объяснял",
+        "past_feminine": "объясняла",
+        "past_neuter": "объясняло",
+        "past_plural": "объясняли"
+      },
+      "meaning": "to explain",
+      "dataset_id": "ru:объяснять",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "выбирать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "выбираю",
+        "past_masculine": "выбирал",
+        "past_feminine": "выбирала",
+        "past_neuter": "выбирало",
+        "past_plural": "выбирали"
+      },
+      "meaning": "to choose",
+      "dataset_id": "ru:выбирать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "включать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "включаю",
+        "past_masculine": "включал",
+        "past_feminine": "включала",
+        "past_neuter": "включало",
+        "past_plural": "включали"
+      },
+      "meaning": "to switch on; to include",
+      "dataset_id": "ru:включать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "забывать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "забываю",
+        "past_masculine": "забывал",
+        "past_feminine": "забывала",
+        "past_neuter": "забывало",
+        "past_plural": "забывали"
+      },
+      "meaning": "to forget",
+      "dataset_id": "ru:забывать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "приносить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "приношу",
+        "past_masculine": "приносил",
+        "past_feminine": "приносила",
+        "past_neuter": "приносило",
+        "past_plural": "приносили"
+      },
+      "meaning": "to bring",
+      "dataset_id": "ru:приносить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "готовить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "готовлю",
+        "past_masculine": "готовил",
+        "past_feminine": "готовила",
+        "past_neuter": "готовило",
+        "past_plural": "готовили"
+      },
+      "meaning": "to prepare; to cook",
+      "dataset_id": "ru:готовить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "переходить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "перехожу",
+        "past_masculine": "переходил",
+        "past_feminine": "переходила",
+        "past_neuter": "переходило",
+        "past_plural": "переходили"
+      },
+      "meaning": "to cross; to go across",
+      "dataset_id": "ru:переходить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "повторять",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "повторяю",
+        "past_masculine": "повторял",
+        "past_feminine": "повторяла",
+        "past_neuter": "повторяло",
+        "past_plural": "повторяли"
+      },
+      "meaning": "to repeat",
+      "dataset_id": "ru:повторять",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "умирать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "умираю",
+        "past_masculine": "умирал",
+        "past_feminine": "умирала",
+        "past_neuter": "умирало",
+        "past_plural": "умирали"
+      },
+      "meaning": "to die",
+      "dataset_id": "ru:умирать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "болеть",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "болею",
+        "past_masculine": "болел",
+        "past_feminine": "болела",
+        "past_neuter": "болело",
+        "past_plural": "болели"
+      },
+      "meaning": "to be ill; to hurt",
+      "dataset_id": "ru:болеть",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "задавать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "задаю",
+        "past_masculine": "задавал",
+        "past_feminine": "задавала",
+        "past_neuter": "задавало",
+        "past_plural": "задавали"
+      },
+      "meaning": "to ask; to set (a question/task)",
+      "dataset_id": "ru:задавать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "заплатить",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "заплачу",
+        "past_masculine": "заплатил",
+        "past_feminine": "заплатила",
+        "past_neuter": "заплатило",
+        "past_plural": "заплатили"
+      },
+      "meaning": "to pay",
+      "dataset_id": "ru:заплатить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "гулять",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "гуляю",
+        "past_masculine": "гулял",
+        "past_feminine": "гуляла",
+        "past_neuter": "гуляло",
+        "past_plural": "гуляли"
+      },
+      "meaning": "to walk; to go for a stroll",
+      "dataset_id": "ru:гулять",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "бегать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "бегаю",
+        "past_masculine": "бегал",
+        "past_feminine": "бегала",
+        "past_neuter": "бегало",
+        "past_plural": "бегали"
+      },
+      "meaning": "to run (repeatedly)",
+      "dataset_id": "ru:бегать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "закрывать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "закрываю",
+        "past_masculine": "закрывал",
+        "past_feminine": "закрывала",
+        "past_neuter": "закрывало",
+        "past_plural": "закрывали"
+      },
+      "meaning": "to close; to shut",
+      "dataset_id": "ru:закрывать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "приглашать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "приглашаю",
+        "past_masculine": "приглашал",
+        "past_feminine": "приглашала",
+        "past_neuter": "приглашало",
+        "past_plural": "приглашали"
+      },
+      "meaning": "to invite",
+      "dataset_id": "ru:приглашать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "отдыхать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "отдыхаю",
+        "past_masculine": "отдыхал",
+        "past_feminine": "отдыхала",
+        "past_neuter": "отдыхало",
+        "past_plural": "отдыхали"
+      },
+      "meaning": "to rest; to relax",
+      "dataset_id": "ru:отдыхать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "танцевать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "танцую",
+        "past_masculine": "танцевал",
+        "past_feminine": "танцевала",
+        "past_neuter": "танцевало",
+        "past_plural": "танцевали"
+      },
+      "meaning": "to dance",
+      "dataset_id": "ru:танцевать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "плавать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "плаваю",
+        "past_masculine": "плавал",
+        "past_feminine": "плавала",
+        "past_neuter": "плавало",
+        "past_plural": "плавали"
+      },
+      "meaning": "to swim",
+      "dataset_id": "ru:плавать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "мыть",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "мою",
+        "past_masculine": "мыл",
+        "past_feminine": "мыла",
+        "past_neuter": "мыло",
+        "past_plural": "мыли"
+      },
+      "meaning": "to wash",
+      "dataset_id": "ru:мыть",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "ломать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "ломаю",
+        "past_masculine": "ломал",
+        "past_feminine": "ломала",
+        "past_neuter": "ломало",
+        "past_plural": "ломали"
+      },
+      "meaning": "to break",
+      "dataset_id": "ru:ломать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "дарить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "дарю",
+        "past_masculine": "дарил",
+        "past_feminine": "дарила",
+        "past_neuter": "дарило",
+        "past_plural": "дарили"
+      },
+      "meaning": "to give as a present",
+      "dataset_id": "ru:дарить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "одеваться",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "одеваюсь",
+        "past_masculine": "одевался",
+        "past_feminine": "одевалась",
+        "past_neuter": "одевалось",
+        "past_plural": "одевались"
+      },
+      "meaning": "to get dressed",
+      "dataset_id": "ru:одеваться",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "обедать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "обедаю",
+        "past_masculine": "обедал",
+        "past_feminine": "обедала",
+        "past_neuter": "обедало",
+        "past_plural": "обедали"
+      },
+      "meaning": "to have lunch",
+      "dataset_id": "ru:обедать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "ужинать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "ужинаю",
+        "past_masculine": "ужинал",
+        "past_feminine": "ужинала",
+        "past_neuter": "ужинало",
+        "past_plural": "ужинали"
+      },
+      "meaning": "to have dinner",
+      "dataset_id": "ru:ужинать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "завтракать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "завтракаю",
+        "past_masculine": "завтракал",
+        "past_feminine": "завтракала",
+        "past_neuter": "завтракало",
+        "past_plural": "завтракали"
+      },
+      "meaning": "to have breakfast",
+      "dataset_id": "ru:завтракать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "выключать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "выключаю",
+        "past_masculine": "выключал",
+        "past_feminine": "выключала",
+        "past_neuter": "выключало",
+        "past_plural": "выключали"
+      },
+      "meaning": "to switch off",
+      "dataset_id": "ru:выключать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "умываться",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "умываюсь",
+        "past_masculine": "умывался",
+        "past_feminine": "умывалась",
+        "past_neuter": "умывалось",
+        "past_plural": "умывались"
+      },
+      "meaning": "to wash oneself",
+      "dataset_id": "ru:умываться",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "бриться",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "бреюсь",
+        "past_masculine": "брился",
+        "past_feminine": "брилась",
+        "past_neuter": "брилось",
+        "past_plural": "брились"
+      },
+      "meaning": "to shave",
+      "dataset_id": "ru:бриться",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "переводить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "перевожу",
+        "past_masculine": "переводил",
+        "past_feminine": "переводила",
+        "past_neuter": "переводило",
+        "past_plural": "переводили"
+      },
+      "meaning": "to translate; to transfer",
+      "dataset_id": "ru:переводить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "считать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "считаю",
+        "past_masculine": "считал",
+        "past_feminine": "считала",
+        "past_neuter": "считало",
+        "past_plural": "считали"
+      },
+      "meaning": "to count; to consider",
+      "dataset_id": "ru:считать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "находить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "нахожу",
+        "past_masculine": "находил",
+        "past_feminine": "находила",
+        "past_neuter": "находило",
+        "past_plural": "находили"
+      },
+      "meaning": "to find",
+      "dataset_id": "ru:находить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "решать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "решаю",
+        "past_masculine": "решал",
+        "past_feminine": "решала",
+        "past_neuter": "решало",
+        "past_plural": "решали"
+      },
+      "meaning": "to decide; to solve",
+      "dataset_id": "ru:решать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "решить",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "решу",
+        "past_masculine": "решил",
+        "past_feminine": "решила",
+        "past_neuter": "решило",
+        "past_plural": "решили"
+      },
+      "meaning": "to decide; to solve",
+      "dataset_id": "ru:решить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "встречать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "встречаю",
+        "past_masculine": "встречал",
+        "past_feminine": "встречала",
+        "past_neuter": "встречало",
+        "past_plural": "встречали"
+      },
+      "meaning": "to meet; to welcome",
+      "dataset_id": "ru:встречать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "встретить",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "встречу",
+        "past_masculine": "встретил",
+        "past_feminine": "встретила",
+        "past_neuter": "встретило",
+        "past_plural": "встретили"
+      },
+      "meaning": "to meet",
+      "dataset_id": "ru:встретить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "искать",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "ищу",
+        "past_masculine": "искал",
+        "past_feminine": "искала",
+        "past_neuter": "искало",
+        "past_plural": "искали"
+      },
+      "meaning": "to search; to look for",
+      "dataset_id": "ru:искать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "найти",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "найду",
+        "past_masculine": "нашёл",
+        "past_feminine": "нашла",
+        "past_neuter": "нашло",
+        "past_plural": "нашли"
+      },
+      "meaning": "to find",
+      "dataset_id": "ru:найти",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "учить",
+      "forms": {
+        "aspect": "несовершенный",
+        "present_first_person_singular": "учу",
+        "past_masculine": "учил",
+        "past_feminine": "учила",
+        "past_neuter": "учило",
+        "past_plural": "учили"
+      },
+      "meaning": "to teach; to learn",
+      "dataset_id": "ru:учить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "выучить",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "выучу",
+        "past_masculine": "выучил",
+        "past_feminine": "выучила",
+        "past_neuter": "выучило",
+        "past_plural": "выучили"
+      },
+      "meaning": "to learn; to memorise",
+      "dataset_id": "ru:выучить",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "помочь",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "помогу",
+        "past_masculine": "помог",
+        "past_feminine": "помогла",
+        "past_neuter": "помогло",
+        "past_plural": "помогли"
+      },
+      "meaning": "to help",
+      "dataset_id": "ru:помочь",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "понять",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "пойму",
+        "past_masculine": "понял",
+        "past_feminine": "поняла",
+        "past_neuter": "поняло",
+        "past_plural": "поняли"
+      },
+      "meaning": "to understand",
+      "dataset_id": "ru:понять",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "прочитать",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "прочитаю",
+        "past_masculine": "прочитал",
+        "past_feminine": "прочитала",
+        "past_neuter": "прочитало",
+        "past_plural": "прочитали"
+      },
+      "meaning": "to read through",
+      "dataset_id": "ru:прочитать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "написать",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "напишу",
+        "past_masculine": "написал",
+        "past_feminine": "написала",
+        "past_neuter": "написало",
+        "past_plural": "написали"
+      },
+      "meaning": "to write; to write down",
+      "dataset_id": "ru:написать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "начать",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "начну",
+        "past_masculine": "начал",
+        "past_feminine": "начала",
+        "past_neuter": "начало",
+        "past_plural": "начали"
+      },
+      "meaning": "to begin; to start",
+      "dataset_id": "ru:начать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "дать",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "дам",
+        "past_masculine": "дал",
+        "past_feminine": "дала",
+        "past_neuter": "дало",
+        "past_plural": "дали"
+      },
+      "meaning": "to give",
+      "dataset_id": "ru:дать",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "взять",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "возьму",
+        "past_masculine": "взял",
+        "past_feminine": "взяла",
+        "past_neuter": "взяло",
+        "past_plural": "взяли"
+      },
+      "meaning": "to take",
+      "dataset_id": "ru:взять",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    },
+    {
+      "infinitive": "выйти",
+      "forms": {
+        "aspect": "совершенный",
+        "future_first_person_singular": "выйду",
+        "past_masculine": "вышел",
+        "past_feminine": "вышла",
+        "past_neuter": "вышло",
+        "past_plural": "вышли"
+      },
+      "meaning": "to go out; to exit",
+      "dataset_id": "ru:выйти",
+      "source_ids": [
+        "storkst-core-russian-verbs-frequency-reference",
+        "masterrussian-common-verbs-reference"
+      ]
+    }
+  ]
+}
