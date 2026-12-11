@@ -109,8 +109,7 @@ class VerbTableDataGeneratorTest < Minitest::Test
 
   def jsonl_file(record)
     file = Tempfile.new('verb-data')
-    file.write(JSON.generate(record) + "
-")
+    file.write(JSON.generate(record) + "\n")
     file.close
     (@temp_paths ||= []) << file.path
     file.path
