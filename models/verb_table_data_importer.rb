@@ -39,6 +39,8 @@ module VerbTableDataImporter
       lemma_key = normalize_verb_lemma(incoming.infinitive)
       next if lemma_key.empty?
   
+      next if incoming.dataset_id && table.deleted_dataset_ids.include?(incoming.dataset_id)
+
       existing = if incoming.dataset_id && !incoming.dataset_id.empty?
                    verbs_by_dataset_id[incoming.dataset_id]
                  end
