@@ -55,6 +55,8 @@ module TableMouseHandler
         @library.select_verb_table(table.id)
         @library_dirty = true
       end
+      imported_count = @library.seed_verb_table_data(table)
+      @library_dirty = true if imported_count.positive?
       @table_state.select(0) if @table_state
       @table_viewport_offset = 0
       @normal_page_viewport_start = 0
@@ -85,6 +87,7 @@ module TableMouseHandler
     table = @library.verb_tables_for_language(normalized_language).first
     table ||= @library.create_verb_table(language: normalized_language)
     @library.select_verb_table(table.id)
+    imported_count = @library.seed_verb_table_data(table)
     @library_dirty = true
 
     @table_state.select(0) if @table_state
