@@ -521,7 +521,7 @@ module TableInputHandler
                               context[:visible_height], context[:has_shift], context[:has_ctrl], focus_on_enter)
     when :space, 'space', ' ', "\u00A0", "\xC2\xA0", 'M', 'm'
       handle_table_space_input(key, context)
-    when 'a', 'e', 't', 'b', 'enter', "\r", "\n", '+', 'f2', 'f7', '='
+    when 'a', 'e', 't', 'b', 'enter', :enter, "\r", "\n", '+', 'f2', :f2, 'f7', :f7, '='
       # Als het '+' of '=' is, handelen we dit af als spraak of mutatie
       if key == '='
         handle_table_speech(context)
