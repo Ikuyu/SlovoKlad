@@ -35,10 +35,12 @@ snapshot details, extraction provenance, and ShareAlike obligations must accompa
 bundled derivative data. See [Verb-table data sources and licensing](docs/VERB_DATA_SOURCES.md)
 for the attribution notice and release requirements.
 
-The compact verb list must be a documented subset of the extended list. Its selection
-criteria must be supported by a verifiable frequency source or another explicitly
-documented method; an entry's presence in Wiktionary alone is not evidence that it is
-common.
+The compact verb list is a subset of the extended list. Its initial selection is
+based on the 250 highest infinitive-lemma frequency scores per language from
+[wordfreq 3.1.1](https://pypi.org/project/wordfreq/3.1.1/); zero-frequency entries
+remain in the extended list. The data source, attribution, selection method, and
+generation steps are documented in
+[Verb-table data sources and licensing](docs/VERB_DATA_SOURCES.md).
 ## Screenshots
 
 <p align="center">
