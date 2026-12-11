@@ -437,7 +437,7 @@ module CliHandler
     begin
       imported_count = db.replace_verb_tables_from_datasets
     rescue StandardError => e
-      warn "\\e[31mError importing verb tables:\\e[0m #{e.message}"
+      warn "\e[31mError importing verb tables:\e[0m #{e.message}"
       exit(1)
     end
 
@@ -448,7 +448,7 @@ module CliHandler
     end
 
     languages = db.verb_tables.map(&:language).join(', ')
-    puts "\\e[32mSuccess:\\e[0m Replaced verb tables with #{imported_count} verbs across: #{languages}."
+    puts "\e[32mSuccess:\e[0m Replaced verb tables with #{imported_count} verbs across: #{languages}."
   end
 
   private_class_method def self.execute_apkg_import_action(options, db, target_file)
