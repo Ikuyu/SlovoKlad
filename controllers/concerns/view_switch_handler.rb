@@ -1,4 +1,8 @@
 module ViewSwitchHandler
+  def active_view_switch_symbol
+    @verb_table_view_active == true ? '⇆' : '⇄'
+  end
+
   TABLE_MODE_STATE_IVARS = %i[
     @table_state @selected_table_rows @selection_anchor @table_shift_selection_active
     @table_drag_selecting @table_drag_anchor @table_drag_last_index
