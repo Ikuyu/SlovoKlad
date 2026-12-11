@@ -6,7 +6,7 @@ The curated starter datasets are stored in `initial/`:
 - `initial/de.json`: 133 common German strong, mixed, modal, and irregular verbs selected for learner courses and textbooks.
 - `initial/fr.json`: 100 common French verbs selected for learner courses and textbooks.
 
-They contain language-specific principal forms, Dutch starter meanings, stable dataset
+They contain language-specific principal forms, English meanings for non-English datasets, stable dataset
 IDs, and per-language source manifests. In a saved library, meanings are stored by
 learner language (for example `meanings.nl` or `meanings.de`), so one verb can have
 a different translation for each learner's native language. Older `meaning` strings
