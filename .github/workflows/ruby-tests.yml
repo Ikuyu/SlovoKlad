@@ -60,6 +60,9 @@ jobs:
       - name: Run verb data extraction tests
         run: ruby -Itest test/verb_table_data_generator_test.rb
 
+      - name: Run packaged verb dataset import tests
+        run: ruby -Itest test/library_verb_dataset_import_test.rb
+
       - name: Check CLI and persistence syntax
         run: |
           ruby -c config/cli_handler.rb
