@@ -1,0 +1,1324 @@
+{
+  "schema_version": 1,
+  "language": "fr",
+  "dataset_version": "2026-12-11.1",
+  "description": "Curated learner list of 100 common contemporary French verbs for mainstream courses and textbooks; selected around high-frequency A1-B2 vocabulary, not an exhaustive dictionary.",
+  "sources": [
+    {
+      "id": "conjugaison-app-fr-cc0-2026-08-05",
+      "name": "Conjugaison.app — open French conjugation data",
+      "url": "https://conjugaison.app/donnees",
+      "license": "CC0-1.0 (public domain dedication).",
+      "citation": "Conjugaison.app, open conjugation data, dataset version 2026-08-05; CC0-1.0."
+    },
+    {
+      "id": "eduscol-french-frequency-150-2021",
+      "name": "Éduscol / DSDEN 06 — Liste des 150 verbes les plus fréquents",
+      "url": "https://www.pedagogie.ac-nice.fr/dsden06/mdll/wp-content/uploads/sites/11/2021/12/Le-verbe-avec-ses-marques-de-temps-et-ses-marques-de-personne.pdf",
+      "license": "Used as a frequency-selection reference; no conjugation forms reproduced from this source.",
+      "citation": "Nathalie Leblanc, Le verbe avec ses marques de temps et ses marques de personne (DSDEN 06, septembre 2021), p. 50."
+    }
+  ],
+  "verbs": [
+    {
+      "infinitive": "être",
+      "forms": {
+        "present_first_person_singular": "suis",
+        "past_participle": "été"
+      },
+      "meaning": "to be",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:être"
+    },
+    {
+      "infinitive": "avoir",
+      "forms": {
+        "present_first_person_singular": "ai",
+        "past_participle": "eu"
+      },
+      "meaning": "to have",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:avoir"
+    },
+    {
+      "infinitive": "faire",
+      "forms": {
+        "present_first_person_singular": "fais",
+        "past_participle": "fait"
+      },
+      "meaning": "to do; to make",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:faire"
+    },
+    {
+      "infinitive": "dire",
+      "forms": {
+        "present_first_person_singular": "dis",
+        "past_participle": "dit"
+      },
+      "meaning": "to say; to tell",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:dire"
+    },
+    {
+      "infinitive": "pouvoir",
+      "forms": {
+        "present_first_person_singular": "peux",
+        "past_participle": "pu"
+      },
+      "meaning": "can; to be able to",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:pouvoir"
+    },
+    {
+      "infinitive": "aller",
+      "forms": {
+        "present_first_person_singular": "vais",
+        "past_participle": "allé"
+      },
+      "meaning": "to go",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:aller"
+    },
+    {
+      "infinitive": "voir",
+      "forms": {
+        "present_first_person_singular": "vois",
+        "past_participle": "vu"
+      },
+      "meaning": "to see",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:voir"
+    },
+    {
+      "infinitive": "vouloir",
+      "forms": {
+        "present_first_person_singular": "veux",
+        "past_participle": "voulu"
+      },
+      "meaning": "to want",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:vouloir"
+    },
+    {
+      "infinitive": "venir",
+      "forms": {
+        "present_first_person_singular": "viens",
+        "past_participle": "venu"
+      },
+      "meaning": "to come",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:venir"
+    },
+    {
+      "infinitive": "devoir",
+      "forms": {
+        "present_first_person_singular": "dois",
+        "past_participle": "dû"
+      },
+      "meaning": "to have to; must",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:devoir"
+    },
+    {
+      "infinitive": "prendre",
+      "forms": {
+        "present_first_person_singular": "prends",
+        "past_participle": "pris"
+      },
+      "meaning": "to take",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:prendre"
+    },
+    {
+      "infinitive": "trouver",
+      "forms": {
+        "present_first_person_singular": "trouve",
+        "past_participle": "trouvé"
+      },
+      "meaning": "to find",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:trouver"
+    },
+    {
+      "infinitive": "donner",
+      "forms": {
+        "present_first_person_singular": "donne",
+        "past_participle": "donné"
+      },
+      "meaning": "to give",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:donner"
+    },
+    {
+      "infinitive": "parler",
+      "forms": {
+        "present_first_person_singular": "parle",
+        "past_participle": "parlé"
+      },
+      "meaning": "to speak; to talk",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:parler"
+    },
+    {
+      "infinitive": "mettre",
+      "forms": {
+        "present_first_person_singular": "mets",
+        "past_participle": "mis"
+      },
+      "meaning": "to put; to place",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:mettre"
+    },
+    {
+      "infinitive": "savoir",
+      "forms": {
+        "present_first_person_singular": "sais",
+        "past_participle": "su"
+      },
+      "meaning": "to know (a fact; how to)",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:savoir"
+    },
+    {
+      "infinitive": "passer",
+      "forms": {
+        "present_first_person_singular": "passe",
+        "past_participle": "passé"
+      },
+      "meaning": "to spend (time); to pass",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:passer"
+    },
+    {
+      "infinitive": "regarder",
+      "forms": {
+        "present_first_person_singular": "regarde",
+        "past_participle": "regardé"
+      },
+      "meaning": "to look at; to watch",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:regarder"
+    },
+    {
+      "infinitive": "aimer",
+      "forms": {
+        "present_first_person_singular": "aime",
+        "past_participle": "aimé"
+      },
+      "meaning": "to like; to love",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:aimer"
+    },
+    {
+      "infinitive": "croire",
+      "forms": {
+        "present_first_person_singular": "crois",
+        "past_participle": "cru"
+      },
+      "meaning": "to believe",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:croire"
+    },
+    {
+      "infinitive": "demander",
+      "forms": {
+        "present_first_person_singular": "demande",
+        "past_participle": "demandé"
+      },
+      "meaning": "to ask; to request",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:demander"
+    },
+    {
+      "infinitive": "rester",
+      "forms": {
+        "present_first_person_singular": "reste",
+        "past_participle": "resté"
+      },
+      "meaning": "to stay; to remain",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:rester"
+    },
+    {
+      "infinitive": "répondre",
+      "forms": {
+        "present_first_person_singular": "réponds",
+        "past_participle": "répondu"
+      },
+      "meaning": "to answer; to reply",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:répondre"
+    },
+    {
+      "infinitive": "entendre",
+      "forms": {
+        "present_first_person_singular": "entends",
+        "past_participle": "entendu"
+      },
+      "meaning": "to hear",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:entendre"
+    },
+    {
+      "infinitive": "penser",
+      "forms": {
+        "present_first_person_singular": "pense",
+        "past_participle": "pensé"
+      },
+      "meaning": "to think",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:penser"
+    },
+    {
+      "infinitive": "arriver",
+      "forms": {
+        "present_first_person_singular": "arrive",
+        "past_participle": "arrivé"
+      },
+      "meaning": "to arrive; to happen",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:arriver"
+    },
+    {
+      "infinitive": "connaître",
+      "forms": {
+        "present_first_person_singular": "connais",
+        "past_participle": "connu"
+      },
+      "meaning": "to know; to be familiar with",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:connaître"
+    },
+    {
+      "infinitive": "devenir",
+      "forms": {
+        "present_first_person_singular": "deviens",
+        "past_participle": "devenu"
+      },
+      "meaning": "to become",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:devenir"
+    },
+    {
+      "infinitive": "sentir",
+      "forms": {
+        "present_first_person_singular": "sens",
+        "past_participle": "senti"
+      },
+      "meaning": "to feel; to smell",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:sentir"
+    },
+    {
+      "infinitive": "tenir",
+      "forms": {
+        "present_first_person_singular": "tiens",
+        "past_participle": "tenu"
+      },
+      "meaning": "to hold; to keep",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:tenir"
+    },
+    {
+      "infinitive": "comprendre",
+      "forms": {
+        "present_first_person_singular": "comprends",
+        "past_participle": "compris"
+      },
+      "meaning": "to understand",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:comprendre"
+    },
+    {
+      "infinitive": "rendre",
+      "forms": {
+        "present_first_person_singular": "rends",
+        "past_participle": "rendu"
+      },
+      "meaning": "to give back; to make",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:rendre"
+    },
+    {
+      "infinitive": "attendre",
+      "forms": {
+        "present_first_person_singular": "attends",
+        "past_participle": "attendu"
+      },
+      "meaning": "to wait for",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:attendre"
+    },
+    {
+      "infinitive": "sortir",
+      "forms": {
+        "present_first_person_singular": "sors",
+        "past_participle": "sorti"
+      },
+      "meaning": "to go out; to take out",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:sortir"
+    },
+    {
+      "infinitive": "vivre",
+      "forms": {
+        "present_first_person_singular": "vis",
+        "past_participle": "vécu"
+      },
+      "meaning": "to live",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:vivre"
+    },
+    {
+      "infinitive": "entrer",
+      "forms": {
+        "present_first_person_singular": "entre",
+        "past_participle": "entré"
+      },
+      "meaning": "to enter",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:entrer"
+    },
+    {
+      "infinitive": "chercher",
+      "forms": {
+        "present_first_person_singular": "cherche",
+        "past_participle": "cherché"
+      },
+      "meaning": "to look for; to search",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:chercher"
+    },
+    {
+      "infinitive": "marcher",
+      "forms": {
+        "present_first_person_singular": "marche",
+        "past_participle": "marché"
+      },
+      "meaning": "to walk; to work",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:marcher"
+    },
+    {
+      "infinitive": "commencer",
+      "forms": {
+        "present_first_person_singular": "commence",
+        "past_participle": "commencé"
+      },
+      "meaning": "to begin; to start",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:commencer"
+    },
+    {
+      "infinitive": "perdre",
+      "forms": {
+        "present_first_person_singular": "perds",
+        "past_participle": "perdu"
+      },
+      "meaning": "to lose",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:perdre"
+    },
+    {
+      "infinitive": "arrêter",
+      "forms": {
+        "present_first_person_singular": "arrête",
+        "past_participle": "arrêté"
+      },
+      "meaning": "to stop",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:arrêter"
+    },
+    {
+      "infinitive": "paraître",
+      "forms": {
+        "present_first_person_singular": "parais",
+        "past_participle": "paru"
+      },
+      "meaning": "to seem; to appear",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:paraître"
+    },
+    {
+      "infinitive": "monter",
+      "forms": {
+        "present_first_person_singular": "monte",
+        "past_participle": "monté"
+      },
+      "meaning": "to go up; to climb",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:monter"
+    },
+    {
+      "infinitive": "ouvrir",
+      "forms": {
+        "present_first_person_singular": "ouvre",
+        "past_participle": "ouvert"
+      },
+      "meaning": "to open",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:ouvrir"
+    },
+    {
+      "infinitive": "tomber",
+      "forms": {
+        "present_first_person_singular": "tombe",
+        "past_participle": "tombé"
+      },
+      "meaning": "to fall",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:tomber"
+    },
+    {
+      "infinitive": "montrer",
+      "forms": {
+        "present_first_person_singular": "montre",
+        "past_participle": "montré"
+      },
+      "meaning": "to show",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:montrer"
+    },
+    {
+      "infinitive": "suivre",
+      "forms": {
+        "present_first_person_singular": "suis",
+        "past_participle": "suivi"
+      },
+      "meaning": "to follow",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:suivre"
+    },
+    {
+      "infinitive": "écrire",
+      "forms": {
+        "present_first_person_singular": "écris",
+        "past_participle": "écrit"
+      },
+      "meaning": "to write",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:écrire"
+    },
+    {
+      "infinitive": "partir",
+      "forms": {
+        "present_first_person_singular": "pars",
+        "past_participle": "parti"
+      },
+      "meaning": "to leave; to depart",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:partir"
+    },
+    {
+      "infinitive": "reprendre",
+      "forms": {
+        "present_first_person_singular": "reprends",
+        "past_participle": "repris"
+      },
+      "meaning": "to take back; to resume",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:reprendre"
+    },
+    {
+      "infinitive": "permettre",
+      "forms": {
+        "present_first_person_singular": "permets",
+        "past_participle": "permis"
+      },
+      "meaning": "to allow; to permit",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:permettre"
+    },
+    {
+      "infinitive": "descendre",
+      "forms": {
+        "present_first_person_singular": "descends",
+        "past_participle": "descendu"
+      },
+      "meaning": "to go down; to descend",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:descendre"
+    },
+    {
+      "infinitive": "essayer",
+      "forms": {
+        "present_first_person_singular": "essaie",
+        "past_participle": "essayé"
+      },
+      "meaning": "to try",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:essayer"
+    },
+    {
+      "infinitive": "compter",
+      "forms": {
+        "present_first_person_singular": "compte",
+        "past_participle": "compté"
+      },
+      "meaning": "to count; to matter",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:compter"
+    },
+    {
+      "infinitive": "occuper",
+      "forms": {
+        "present_first_person_singular": "occupe",
+        "past_participle": "occupé"
+      },
+      "meaning": "to occupy; to keep busy",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:occuper"
+    },
+    {
+      "infinitive": "expliquer",
+      "forms": {
+        "present_first_person_singular": "explique",
+        "past_participle": "expliqué"
+      },
+      "meaning": "to explain",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:expliquer"
+    },
+    {
+      "infinitive": "travailler",
+      "forms": {
+        "present_first_person_singular": "travaille",
+        "past_participle": "travaillé"
+      },
+      "meaning": "to work",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:travailler"
+    },
+    {
+      "infinitive": "frapper",
+      "forms": {
+        "present_first_person_singular": "frappe",
+        "past_participle": "frappé"
+      },
+      "meaning": "to hit; to knock",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:frapper"
+    },
+    {
+      "infinitive": "servir",
+      "forms": {
+        "present_first_person_singular": "sers",
+        "past_participle": "servi"
+      },
+      "meaning": "to serve; to be useful",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:servir"
+    },
+    {
+      "infinitive": "finir",
+      "forms": {
+        "present_first_person_singular": "finis",
+        "past_participle": "fini"
+      },
+      "meaning": "to finish",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:finir"
+    },
+    {
+      "infinitive": "rire",
+      "forms": {
+        "present_first_person_singular": "ris",
+        "past_participle": "ri"
+      },
+      "meaning": "to laugh",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:rire"
+    },
+    {
+      "infinitive": "crier",
+      "forms": {
+        "present_first_person_singular": "crie",
+        "past_participle": "crié"
+      },
+      "meaning": "to shout; to scream",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:crier"
+    },
+    {
+      "infinitive": "jouer",
+      "forms": {
+        "present_first_person_singular": "joue",
+        "past_participle": "joué"
+      },
+      "meaning": "to play",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:jouer"
+    },
+    {
+      "infinitive": "tourner",
+      "forms": {
+        "present_first_person_singular": "tourne",
+        "past_participle": "tourné"
+      },
+      "meaning": "to turn; to rotate",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:tourner"
+    },
+    {
+      "infinitive": "garder",
+      "forms": {
+        "present_first_person_singular": "garde",
+        "past_participle": "gardé"
+      },
+      "meaning": "to keep; to look after",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:garder"
+    },
+    {
+      "infinitive": "reconnaître",
+      "forms": {
+        "present_first_person_singular": "reconnais",
+        "past_participle": "reconnu"
+      },
+      "meaning": "to recognize",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:reconnaître"
+    },
+    {
+      "infinitive": "quitter",
+      "forms": {
+        "present_first_person_singular": "quitte",
+        "past_participle": "quitté"
+      },
+      "meaning": "to leave",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:quitter"
+    },
+    {
+      "infinitive": "envoyer",
+      "forms": {
+        "present_first_person_singular": "envoie",
+        "past_participle": "envoyé"
+      },
+      "meaning": "to send",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:envoyer"
+    },
+    {
+      "infinitive": "dormir",
+      "forms": {
+        "present_first_person_singular": "dors",
+        "past_participle": "dormi"
+      },
+      "meaning": "to sleep",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:dormir"
+    },
+    {
+      "infinitive": "pousser",
+      "forms": {
+        "present_first_person_singular": "pousse",
+        "past_participle": "poussé"
+      },
+      "meaning": "to push; to grow",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:pousser"
+    },
+    {
+      "infinitive": "apprendre",
+      "forms": {
+        "present_first_person_singular": "apprends",
+        "past_participle": "appris"
+      },
+      "meaning": "to learn",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:apprendre"
+    },
+    {
+      "infinitive": "tuer",
+      "forms": {
+        "present_first_person_singular": "tue",
+        "past_participle": "tué"
+      },
+      "meaning": "to kill",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:tuer"
+    },
+    {
+      "infinitive": "retourner",
+      "forms": {
+        "present_first_person_singular": "retourne",
+        "past_participle": "retourné"
+      },
+      "meaning": "to return; to go back",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:retourner"
+    },
+    {
+      "infinitive": "rencontrer",
+      "forms": {
+        "present_first_person_singular": "rencontre",
+        "past_participle": "rencontré"
+      },
+      "meaning": "to meet",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:rencontrer"
+    },
+    {
+      "infinitive": "lire",
+      "forms": {
+        "present_first_person_singular": "lis",
+        "past_participle": "lu"
+      },
+      "meaning": "to read",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:lire"
+    },
+    {
+      "infinitive": "changer",
+      "forms": {
+        "present_first_person_singular": "change",
+        "past_participle": "changé"
+      },
+      "meaning": "to change",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:changer"
+    },
+    {
+      "infinitive": "continuer",
+      "forms": {
+        "present_first_person_singular": "continue",
+        "past_participle": "continué"
+      },
+      "meaning": "to continue",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:continuer"
+    },
+    {
+      "infinitive": "oublier",
+      "forms": {
+        "present_first_person_singular": "oublie",
+        "past_participle": "oublié"
+      },
+      "meaning": "to forget",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:oublier"
+    },
+    {
+      "infinitive": "lever",
+      "forms": {
+        "present_first_person_singular": "lève",
+        "past_participle": "levé"
+      },
+      "meaning": "to raise; to get up",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:lever"
+    },
+    {
+      "infinitive": "appeler",
+      "forms": {
+        "present_first_person_singular": "appelle",
+        "past_participle": "appelé"
+      },
+      "meaning": "to call",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:appeler"
+    },
+    {
+      "infinitive": "mourir",
+      "forms": {
+        "present_first_person_singular": "meurs",
+        "past_participle": "mort"
+      },
+      "meaning": "to die",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:mourir"
+    },
+    {
+      "infinitive": "recevoir",
+      "forms": {
+        "present_first_person_singular": "reçois",
+        "past_participle": "reçu"
+      },
+      "meaning": "to receive",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:recevoir"
+    },
+    {
+      "infinitive": "ajouter",
+      "forms": {
+        "present_first_person_singular": "ajoute",
+        "past_participle": "ajouté"
+      },
+      "meaning": "to add",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:ajouter"
+    },
+    {
+      "infinitive": "agir",
+      "forms": {
+        "present_first_person_singular": "agis",
+        "past_participle": "agi"
+      },
+      "meaning": "to act; to take action",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:agir"
+    },
+    {
+      "infinitive": "retrouver",
+      "forms": {
+        "present_first_person_singular": "retrouve",
+        "past_participle": "retrouvé"
+      },
+      "meaning": "to find again; to meet up with",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:retrouver"
+    },
+    {
+      "infinitive": "offrir",
+      "forms": {
+        "present_first_person_singular": "offre",
+        "past_participle": "offert"
+      },
+      "meaning": "to offer; to give",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:offrir"
+    },
+    {
+      "infinitive": "rentrer",
+      "forms": {
+        "present_first_person_singular": "rentre",
+        "past_participle": "rentré"
+      },
+      "meaning": "to return; to go home",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:rentrer"
+    },
+    {
+      "infinitive": "répéter",
+      "forms": {
+        "present_first_person_singular": "répète",
+        "past_participle": "répété"
+      },
+      "meaning": "to repeat",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:répéter"
+    },
+    {
+      "infinitive": "payer",
+      "forms": {
+        "present_first_person_singular": "paie",
+        "past_participle": "payé"
+      },
+      "meaning": "to pay",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:payer"
+    },
+    {
+      "infinitive": "apporter",
+      "forms": {
+        "present_first_person_singular": "apporte",
+        "past_participle": "apporté"
+      },
+      "meaning": "to bring",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:apporter"
+    },
+    {
+      "infinitive": "boire",
+      "forms": {
+        "present_first_person_singular": "bois",
+        "past_participle": "bu"
+      },
+      "meaning": "to drink",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:boire"
+    },
+    {
+      "infinitive": "sourire",
+      "forms": {
+        "present_first_person_singular": "souris",
+        "past_participle": "souri"
+      },
+      "meaning": "to smile",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:sourire"
+    },
+    {
+      "infinitive": "coucher",
+      "forms": {
+        "present_first_person_singular": "couche",
+        "past_participle": "couché"
+      },
+      "meaning": "to put to bed; to lie down",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:coucher"
+    },
+    {
+      "infinitive": "raconter",
+      "forms": {
+        "present_first_person_singular": "raconte",
+        "past_participle": "raconté"
+      },
+      "meaning": "to tell; to narrate",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:raconter"
+    },
+    {
+      "infinitive": "avancer",
+      "forms": {
+        "present_first_person_singular": "avance",
+        "past_participle": "avancé"
+      },
+      "meaning": "to move forward; to advance",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:avancer"
+    },
+    {
+      "infinitive": "traverser",
+      "forms": {
+        "present_first_person_singular": "traverse",
+        "past_participle": "traversé"
+      },
+      "meaning": "to cross",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:traverser"
+    },
+    {
+      "infinitive": "acheter",
+      "forms": {
+        "present_first_person_singular": "achète",
+        "past_participle": "acheté"
+      },
+      "meaning": "to buy",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:acheter"
+    },
+    {
+      "infinitive": "manger",
+      "forms": {
+        "present_first_person_singular": "mange",
+        "past_participle": "mangé"
+      },
+      "meaning": "to eat",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:manger"
+    },
+    {
+      "infinitive": "choisir",
+      "forms": {
+        "present_first_person_singular": "choisis",
+        "past_participle": "choisi"
+      },
+      "meaning": "to choose",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:choisir"
+    },
+    {
+      "infinitive": "vendre",
+      "forms": {
+        "present_first_person_singular": "vends",
+        "past_participle": "vendu"
+      },
+      "meaning": "to sell",
+      "source_ids": [
+        "conjugaison-app-fr-cc0-2026-08-05",
+        "eduscol-french-frequency-150-2021"
+      ],
+      "dataset_id": "fr:vendre"
+    }
+  ]
+}
