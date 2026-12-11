@@ -262,6 +262,25 @@ def table_column_widths(data_region)
   { checkbox: checkbox, term: [equal_width, 12].max, context: [equal_width, 12].max,
     meaning: [equal_width + remainder, 12].max, divider: div_w }
 end
+def truncate_table_header(text, max_width)
+  value = text.to_s
+  width = [max_width.to_i, 0].max
+  return value if Unicode::DisplayWidth.of(value) <= width
+  return '' if width.zero?
+  return '…' if width == 1
+
+  result = +''
+  used_width = 0
+  value.grapheme_clusters.each do |cluster|
+    cluster_width = Unicode::DisplayWidth.of(cluster)
+    break if used_width + cluster_width + 1 > width
+
+    result << cluster
+    used_width += cluster_width
+  end
+  result + '…'
+end
+
 def render_table_header(tui, frame, region, widths, colors, settings)
   return render_verb_table_header(tui, frame, region, widths, colors, settings) if @verb_table_view_active
   @table_header_mouse_region = {
@@ -310,8 +329,11 @@ def render_table_header(tui, frame, region, widths, colors, settings)
       @sort_indicator_visible == true &&
       @current_sort_col == sort_keys[index]
 
-    make_cell = lambda do |prefix, header_text, suffix = ''|
+    make_cell = lambda do |prefix, header_text, suffix = '', cell_width|
       spans = []
+      prefix_width = Unicode::DisplayWidth.of(prefix) + (prefix.empty? ? 0 : 1)
+      suffix_width = suffix.empty? ? 0 : Unicode::DisplayWidth.of(suffix) + (suffix.start_with?(' ') ? 0 : 1)
+      visible_header = truncate_table_header(header_text, cell_width.to_i - prefix_width - suffix_width)
 
       unless prefix.empty?
         prefix_is_dimmed =
@@ -329,7 +351,7 @@ def render_table_header(tui, frame, region, widths, colors, settings)
       end
 
       spans << tui.text_span(
-        content: header_text
+        content: visible_header
       )
 
       unless suffix.empty?
@@ -374,16 +396,21 @@ def render_table_header(tui, frame, region, widths, colors, settings)
       header_text = header
       suffix = ''
 
+      cell_widths = [widths[:checkbox] + (dividers_on ? 2 : 3),
+                      widths[:term] + 3, widths[:context] + 3, widths[:meaning] + 3]
       make_cell.call(
         prefix,
         index == 0 ? " #{header_text}" : header_text,
-        suffix
+        suffix,
+        cell_widths[index]
       )
     else
+      cell_widths = [widths[:checkbox] + 3, widths[:term] + 3, widths[:context] + 3, widths[:meaning] + 3]
       make_cell.call(
         '',
         " #{header}",
-        is_sorted_col ? triangle : ''
+        is_sorted_col ? triangle : '',
+        cell_widths[index]
       )
     end
   end
@@ -446,8 +473,9 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
     # Apply FriBidi before rendering; the table itself is laid out LTR.
     # Column six's Hebrew label contains Hebrew text followed by a parenthetical
     # qualifier. Force FriBidi's base direction for that one header only.
+    logical_text = truncate_table_header(text, cell_width)
     header_field = force_rtl_visual ? RatinField.new(direction: :rtl) : RatinField.new
-    header_field.text = text.to_s
+    header_field.text = logical_text
     visual_text = header_field.visual_layout.map { |item| item[:char] }.join
     line = build_study_handwritten_line(tui, visual_text, {}, handwritten_headers)
 
