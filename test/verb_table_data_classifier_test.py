@@ -2,84 +2,90 @@ import unittest
 
 from scripts.classify_verb_table_data import (
     classify_verbs,
-    frequency_lookup_form,
-    is_compact_lemma,
+    is_compact_verb,
+    is_irregular_english,
+    is_irregular_german,
+    is_irregular_russian,
 )
 
 
 class VerbTableDataClassifierTest(unittest.TestCase):
-    def test_selects_top_frequency_eligible_lemmas_as_compact(self):
-        verbs = [
-            {"infinitive": "gehen"},
-            {"infinitive": "sein"},
-            {"infinitive": "unbekannt"},
-            {"infinitive": "haben"},
-        ]
-        scores = {"gehen": 4.2, "sein": 5.1, "unbekannt": 0.0, "haben": 4.8}
-        result, compact_count = classify_verbs(
-            verbs, "de", compact_count=2,
-            frequency_fn=lambda word, _language: scores[word],
-        )
-        self.assertEqual(2, compact_count)
-        self.assertEqual(
-            ["extended", "compact", "extended", "compact"],
-            [verb["list_group"] for verb in result],
-        )
+    def test_english_irregular_principal_forms_are_compact(self):
+        self.assertTrue(is_irregular_english({
+            "infinitive": "go",
+            "forms": {"past_simple": "went", "past_participle": "gone"},
+        }))
+        self.assertTrue(is_irregular_english({
+            "infinitive": "write",
+            "forms": {"past_simple": "wrote", "past_participle": "written"},
+        }))
 
-    def test_english_compact_ranking_uses_lemma_and_both_principal_forms(self):
+    def test_english_regular_spelling_rules_stay_extended(self):
+        for lemma, past in (("ask", "asked"), ("study", "studied"), ("stop", "stopped"), ("love", "loved")):
+            with self.subTest(lemma=lemma):
+                self.assertFalse(is_irregular_english({
+                    "infinitive": lemma,
+                    "forms": {"past_simple": past, "past_participle": past},
+                }))
+
+    def test_english_requires_both_principal_forms(self):
+        self.assertFalse(is_irregular_english({
+            "infinitive": "go",
+            "forms": {"past_simple": "went"},
+        }))
+
+    def test_german_strong_and_mixed_verbs_are_compact(self):
+        strong = {
+            "infinitive": "gehen",
+            "forms": {"praeteritum": "ging", "partizip_ii": "gegangen"},
+        }
+        mixed = {
+            "infinitive": "denken",
+            "forms": {"praeteritum": "dachte", "partizip_ii": "gedacht"},
+        }
+        self.assertTrue(is_irregular_german(strong))
+        self.assertTrue(is_irregular_german(mixed))
+
+    def test_german_regular_weak_verbs_stay_extended(self):
+        regular = {
+            "infinitive": "arbeiten",
+            "forms": {"praeteritum": "arbeitete", "partizip_ii": "gearbeitet"},
+        }
+        self.assertFalse(is_irregular_german(regular))
+
+    def test_german_auxiliaries_and_modals_are_compact(self):
+        for lemma in ("sein", "haben", "werden", "können", "müssen"):
+            with self.subTest(lemma=lemma):
+                self.assertTrue(is_irregular_german({"infinitive": lemma, "forms": {}}))
+
+    def test_russian_core_irregular_verbs_are_compact(self):
+        for lemma in ("хотеть", "бежать", "есть", "дать", "быть", "идти"):
+            with self.subTest(lemma=lemma):
+                self.assertTrue(is_irregular_russian({"infinitive": lemma}))
+
+    def test_russian_productive_conjugation_classes_stay_extended(self):
+        for lemma in ("делать", "писать", "говорить", "учиться", "мочь"):
+            with self.subTest(lemma=lemma):
+                self.assertFalse(is_irregular_russian({"infinitive": lemma}))
+
+    def test_classifies_all_records_without_a_fixed_limit(self):
         verbs = [
-            {"infinitive": "and", "forms": {"past_simple": "anded", "past_participle": "anded"}},
+            {"infinitive": "go", "forms": {"past_simple": "went", "past_participle": "gone"}},
             {"infinitive": "ask", "forms": {"past_simple": "asked", "past_participle": "asked"}},
         ]
-        scores = {
-            "and": 5.0, "anded": 0.0,
-            "ask": 4.0, "asked": 4.5,
-        }
-        result, compact_count = classify_verbs(
-            verbs, "en", compact_count=1,
-            frequency_fn=lambda word, _language: scores[word],
-        )
+        result, compact_count = classify_verbs(verbs, "en")
         self.assertEqual(1, compact_count)
-        self.assertEqual(["extended", "compact"], [v["list_group"] for v in result])
-
-    def test_ties_are_resolved_alphabetically(self):
-        verbs = [{"infinitive": "laufen"}, {"infinitive": "arbeiten"}]
-        result, compact_count = classify_verbs(
-            verbs, "de", compact_count=1,
-            frequency_fn=lambda _word, _language: 3.5,
-        )
-        self.assertEqual(1, compact_count)
-        self.assertEqual(["extended", "compact"], [v["list_group"] for v in result])
-
-    def test_compact_filter_excludes_phrases_and_non_infinitive_russian_forms(self):
-        self.assertFalse(is_compact_lemma("back out", "en"))
-        self.assertFalse(is_compact_lemma("don't", "en"))
-        self.assertFalse(is_compact_lemma("A.", "en"))
-        self.assertFalse(is_compact_lemma("back-build", "en"))
-        self.assertFalse(is_compact_lemma("common-place", "en"))
-        self.assertFalse(is_compact_lemma("cum", "en"))
-        self.assertFalse(is_compact_lemma("doe", "en"))
-        self.assertFalse(is_compact_lemma("будучи", "ru"))
-        self.assertFalse(is_compact_lemma("ведущий", "ru"))
-        self.assertFalse(is_compact_lemma("-ти", "ru"))
-        self.assertTrue(is_compact_lemma("делать", "ru"))
-        self.assertTrue(is_compact_lemma("учиться", "ru"))
-
-    def test_stress_mark_is_removed_but_umlaut_is_preserved(self):
-        self.assertEqual("делать", frequency_lookup_form("дела́ть"))
-        self.assertEqual("schön", frequency_lookup_form("schön"))
-
-    def test_zero_frequency_entries_remain_extended(self):
-        result, compact_count = classify_verbs(
-            [{"infinitive": "unknown"}], "en",
-            frequency_fn=lambda _word, _language: 0.0,
-        )
-        self.assertEqual(0, compact_count)
-        self.assertEqual("extended", result[0]["list_group"])
+        self.assertEqual(["compact", "extended"], [verb["list_group"] for verb in result])
 
     def test_rejects_unsupported_language(self):
         with self.assertRaises(ValueError):
             classify_verbs([], "fr")
+
+    def test_dispatches_by_language(self):
+        self.assertTrue(is_compact_verb({
+            "infinitive": "fahren",
+            "forms": {"praeteritum": "fuhr", "partizip_ii": "gefahren"},
+        }, "de"))
 
 
 if __name__ == "__main__":
