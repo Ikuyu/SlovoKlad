@@ -78,28 +78,25 @@ def draw_middle_right_region(tui, frame, region)
       width: 1,
       height: 1
     }
-    @verb_table_list_mode_mouse_regions = {
-      compact: { x: region.x + region.width - 9, y: region.y, width: 1, height: 1 },
-      extended: { x: region.x + region.width - 7, y: region.y, width: 1, height: 1 }
-    }
     table = @library&.selected_verb_table
     list_mode = table&.list_mode.to_s == 'extended' ? 'extended' : 'compact'
+    @verb_table_list_mode_mouse_regions = {
+      toggle: { x: region.x + region.width - 7, y: region.y, width: 1, height: 1 }
+    }
     compact_style = tui.style(
-      fg: settings.theme_item(list_mode == 'compact' ? :window_shortcut_section : :foreground),
-      modifiers: list_mode == 'compact' ? [:bold] : []
+      fg: settings.theme_item(:window_shortcut_section),
+      modifiers: [:bold]
     )
-    extended_style = tui.style(
-      fg: settings.theme_item(list_mode == 'extended' ? :window_shortcut_section : :foreground),
-      modifiers: list_mode == 'extended' ? [:bold] : []
-    )
+    toggle_symbol = list_mode == 'extended' ? '▾' : '▸'
+    toggle_style = list_mode == 'extended' ? text_style : compact_style
     controls = RatatuiRuby::Text::Line.new(spans: [
-      tui.span('▸', compact_style),
+      tui.span(toggle_symbol, toggle_style),
       tui.span(' '),
-      tui.span('▾', extended_style),
-      tui.span(' | '),
+      tui.span('|', text_style),
+      tui.span(' '),
       tui.span('×', tui.style(fg: settings.theme_item(:window_border)))
     ])
-    controls_area = RatatuiRuby::Layout::Rect.new(region.x + region.width - 9, region.y, 8, 1)
+    controls_area = RatatuiRuby::Layout::Rect.new(region.x + region.width - 7, region.y, 5, 1)
     frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: controls, alignment: :left), controls_area)
   else
     @verb_table_close_mouse_region = nil
