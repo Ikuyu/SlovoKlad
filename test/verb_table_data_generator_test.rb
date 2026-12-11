@@ -91,7 +91,7 @@ class VerbTableDataGeneratorTest < Minitest::Test
       'lang_code' => 'ru',
       'pos' => 'verb',
       'word' => 'делаем',
-      'forms' => [{ 'form' => 'делаем', 'tags' => %w[canonical] }],
+      'forms' => [\n        { 'form' => 'делаем', 'tags' => %w[canonical perfective] },\n        { 'form' => 'делаю', 'tags' => %w[first-person present singular] }\n      ],
       'senses' => [{ 'form_of' => [{ 'word' => 'делать' }], 'tags' => %w[form-of] }]
     }
 
