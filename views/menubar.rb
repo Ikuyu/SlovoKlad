@@ -135,10 +135,12 @@ class MenuBarView
         else
           mode_switch_selected = state[:active_focus].to_s == 'menu' &&
                                  state[:active_menu_idx] == mode_switch_index
-          mode_switch_style = tui.style(
-            fg: AppConfig.settings.theme_item(:foreground),
-            bg: mode_switch_selected ? AppConfig.settings.theme_item(:selection_background) :
-                                       AppConfig.settings.theme_item(:background)
+          mode_switch_style = main_menu_style(
+            tui,
+            state[:active_focus].to_s == 'menu',
+            popup_is_displayed,
+            popup_from_menu,
+            mode_switch_selected
           )
 
           frame.render_widget(
