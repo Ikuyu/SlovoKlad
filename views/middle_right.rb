@@ -78,28 +78,17 @@ def draw_middle_right_region(tui, frame, region)
       width: 1,
       height: 1
     }
-    table = @library&.selected_verb_table
-    list_mode = table&.list_mode.to_s == 'extended' ? 'extended' : 'compact'
-    @verb_table_list_mode_mouse_regions = {
-      toggle: { x: region.x + region.width - 7, y: region.y, width: 1, height: 1 }
-    }
-    # Match the primary tree expand/collapse glyphs and their visual scale.
-    toggle_symbol = list_mode == 'extended' ? '▼' : '▶'
-    toggle_style = text_style
     controls = RatatuiRuby::Text::Line.new(spans: [
-      tui.span(' '),
-      tui.span(toggle_symbol, toggle_style),
       tui.span(' '),
       tui.span('|', text_style),
       tui.span(' '),
       tui.span('×', tui.style(fg: settings.theme_item(:window_border))),
       tui.span(' ')
     ])
-    controls_area = RatatuiRuby::Layout::Rect.new(region.x + region.width - 8, region.y, 7, 1)
+    controls_area = RatatuiRuby::Layout::Rect.new(region.x + region.width - 5, region.y, 4, 1)
     frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: controls, alignment: :left), controls_area)
   else
     @verb_table_close_mouse_region = nil
-    @verb_table_list_mode_mouse_regions = nil
   end
   # =========================================================================
 
