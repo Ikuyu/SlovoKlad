@@ -445,13 +445,16 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   active_header_language = table&.language || settings.language
   handwritten_headers = settings.handwritten?(active_header_language)
   header_line = lambda do |text|
-    line = build_study_handwritten_line(tui, text, {}, handwritten_headers)
-    if table_cell_rtl?(text)
-      # Keep the complete Hebrew label in its own RTL bidi isolate. This lets
-      # the terminal resolve parentheses against the Hebrew text, not the
-      # surrounding left-to-right table layout.
+    # Apply FriBidi to the logical header text before rendering. Ratatui's
+    # table is laid out LTR, so pass the visual-order result as an isolated
+    # LTR run to prevent the terminal from applying bidi a second time.
+    header_field = RatinField.new
+    header_field.text = text.to_s
+    visual_text = header_field.visual_layout.map { |item| item[:char] }.join
+    line = build_study_handwritten_line(tui, visual_text, {}, handwritten_headers)
+    if header_field.direction == :rtl
       RatatuiRuby::Text::Line.new(spans: [
-        RatatuiRuby::Text::Span.new(content: "\u2067"),
+        RatatuiRuby::Text::Span.new(content: "\u2066"),
         *line.spans,
         RatatuiRuby::Text::Span.new(content: "\u2069")
       ])
