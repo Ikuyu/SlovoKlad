@@ -935,7 +935,7 @@ module TableInputHandler
     template = VerbLanguageTemplates.fetch!(table.language)
     fields = {
       infinitive: RatinField.new(placeholder: template[:infinitive_label]),
-      meaning: RatinField.new(placeholder: template[:meaning_label])
+      meaning: RatinField.new(placeholder: AppConfig.settings.language_string(:table_header_field4).to_s)
     }
     template[:fields].each do |definition|
       key = definition[:key].to_sym
@@ -950,7 +950,7 @@ module TableInputHandler
       fields[key] = field
     end
     fields[:infinitive].text = verb.infinitive.to_s if verb
-    fields[:meaning].text = verb.meaning.to_s if verb
+    fields[:meaning].text = verb.meaning_for(AppConfig.settings.language).to_s if verb
     fields
   end
 
@@ -1012,7 +1012,10 @@ module TableInputHandler
       allow_snapshot! if respond_to?(:allow_snapshot!)
       save_history_snapshot if respond_to?(:save_history_snapshot)
       table.verbs ||= []
-      table.verbs << Verb.new(infinitive: infinitive, forms: forms, meaning: meaning)
+      locale = AppConfig.settings.language.to_s.strip.downcase
+      localized_meanings = locale.empty? ? {} : { locale => meaning }
+      table.verbs << Verb.new(infinitive: infinitive, forms: forms,
+                              meaning: (locale == 'nl' ? meaning : ''), meanings: localized_meanings)
       @library_dirty = true
       @table_state.select(table.verbs.length - 1)
       @active_focus = :table
@@ -1054,7 +1057,7 @@ module TableInputHandler
       allow_snapshot! if respond_to?(:allow_snapshot!)
       save_history_snapshot if respond_to?(:save_history_snapshot)
       verb.infinitive = infinitive
-      verb.meaning = meaning
+      verb.set_meaning(AppConfig.settings.language, meaning)
       current_template_keys = VerbLanguageTemplates.fetch!(table.language)[:fields].map { |definition| definition[:key] }
       preserved_forms = verb.forms.reject { |key, _value| current_template_keys.include?(key) }
       verb.forms = preserved_forms.merge(forms)
