@@ -136,8 +136,15 @@ ruby scripts/generate_verb_table_data.rb \
   --wiktextract-version 19f9a30,6f96ddf
 ```
 
-Run the same command with `--language de` and `--language ru` for the other
-tables, using the German- and Russian-edition input dumps respectively. The first-stage output classifies all extracted entries as extended;
+Run the extractor separately for each language, using the matching edition's dump:
+
+```bash
+ruby scripts/generate_verb_table_data.rb --input /path/to/enwiktionary.jsonl.gz --language en --output data/verb_tables/en.all.json --snapshot ACTUAL_DUMP_DATE --wiktextract-version ACTUAL_EXTRACTION_ID
+ruby scripts/generate_verb_table_data.rb --input /path/to/dewiktionary.jsonl.gz --language de --output data/verb_tables/de.all.json --snapshot ACTUAL_DUMP_DATE --wiktextract-version ACTUAL_EXTRACTION_ID
+ruby scripts/generate_verb_table_data.rb --input /path/to/ruwiktionary.jsonl.gz --language ru --output data/verb_tables/ru.all.json --snapshot ACTUAL_DUMP_DATE --wiktextract-version ACTUAL_EXTRACTION_ID
+```
+
+The first-stage output classifies all extracted entries as extended;
 the compact subset is a separate, subsequent ranking/selection step. Generated
 files must be inspected against the chosen upstream snapshot before being
 bundled. No generated language dataset is included by this extraction-tool change.
@@ -150,8 +157,8 @@ Install the offline-only frequency dependency:
 python3 -m pip install -r scripts/verb_data_requirements.txt
 ```
 
-First run the Ruby extractor once per language against the same English-edition
-Wiktextract dump. Then classify each intermediate file:
+Run the Ruby extractor once per language against its matching Wiktionary-edition
+dump, as shown above. Then classify each intermediate file:
 
 ```bash
 python3 scripts/classify_verb_table_data.py \
@@ -161,7 +168,8 @@ python3 scripts/classify_verb_table_data.py \
   --compact-count 250
 ```
 
-Repeat with `de` and `ru`. The frequency package is a build-time tool only;
+Repeat the classifier command with `de` and `ru`, using their corresponding
+`.all.json` files and final language filenames. The frequency package is a build-time tool only;
 neither it nor the large Wiktextract source dump is needed by SlovoKlad at
 runtime. The compact/extended labels are stored in the final verb JSON.
 
@@ -170,3 +178,14 @@ Run the classifier unit tests after installing the pinned dependency:
 ```bash
 python3 -m unittest discover -s test -p 'verb_table_data_classifier_test.py'
 ```
+
+
+## Runtime import behavior
+
+At runtime, SlovoKlad reads only the generated `data/verb_tables/{en,de,ru}.json`
+files; it does not download source dumps or contact Kaikki.org. When a language
+table is selected, the application merges in missing dataset entries. The merge
+is repeatable and preserves existing Meaning values, study selections, custom
+list groups, and non-empty user-entered forms. Newly imported verbs always start
+with `study: false` and an empty Meaning field. A missing packaged data file is
+a no-op, allowing the application to continue while datasets are being prepared.
