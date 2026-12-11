@@ -39,7 +39,9 @@ module TableMouseHandler
 
       @library.create_verb_table(language: language, name: name)
       @library_dirty = true
-      @table_state.select(0) if @table_state && @library.selected_verb_table&.verbs&.any?
+      @table_state.select(0) if @table_state
+      @table_viewport_offset = 0
+      @normal_page_viewport_start = 0
       @active_focus = :table
       @last_focus = :table
       true
