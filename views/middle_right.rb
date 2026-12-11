@@ -99,7 +99,7 @@ def draw_middle_right_region(tui, frame, region)
       tui.span(' | '),
       tui.span('×', tui.style(fg: settings.theme_item(:window_border)))
     ])
-    controls_area = RatatuiRuby::Layout::Rect.new(region.x + region.width - 10, region.y, 8, 1)
+    controls_area = RatatuiRuby::Layout::Rect.new(region.x + region.width - 9, region.y, 8, 1)
     frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: controls, alignment: :left), controls_area)
   else
     @verb_table_close_mouse_region = nil
