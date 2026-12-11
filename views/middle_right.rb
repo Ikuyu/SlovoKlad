@@ -151,50 +151,28 @@ def draw_middle_right_region(tui, frame, region)
 end
 
 def render_permanent_table_dividers(tui, frame, data_region, widths)
-  table_context_menu_open =
-    defined?(@popup) && @popup&.active? &&
-    @popup.active_popup[:type] == :context_menu &&
-    @popup.active_popup[:context_menu_source] == :table
-
-  is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? && !table_context_menu_open
-  has_active_error_alert = defined?(@status_message) && !@status_message.nil?
-  is_command_mode = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || defined?(@command_mode_visible) && @command_mode_visible
-  table_has_focus =
-    table_context_menu_open ||
-    (
-      ((@active_focus.to_s == 'table') ||
-       (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) &&
-      !has_active_error_alert &&
-      !is_popup_active &&
-      !is_command_mode
-    )
-  border_color = AppConfig.settings.theme_item(table_has_focus ? :window_border : :foreground)
-
-  divider_style = {
-    fg: border_color,
-    modifiers: table_has_focus ? [] : [:dim]
-  }
-  # Bereken de exacte X-as ankers op basis van de kolomwiskunde + column_spacing (3)
-  # We houden exact rekening met de highlight_spacing (:always) die 1 startmarge pakt.
-  cursor_margin = 1
-
-  sep1_x = data_region.x + cursor_margin + widths[:checkbox] + 1
-  sep2_x = sep1_x + widths[:term] + 3
-  sep3_x = sep2_x + widths[:context] + 3
-
-  (0...data_region.height.to_i).each do |line_offset|
-    line_y = data_region.y + line_offset
-
-    # Draw the three dividers from top to bottom across the entire region.
-    frame.render_widget(tui.paragraph(text: '│', style: divider_style),
-                        RatatuiRuby::Layout::Rect.new(sep1_x, line_y, 1, 1))
-    frame.render_widget(tui.paragraph(text: '│', style: divider_style),
-                        RatatuiRuby::Layout::Rect.new(sep2_x, line_y, 1, 1))
-    frame.render_widget(tui.paragraph(text: '│', style: divider_style),
-                        RatatuiRuby::Layout::Rect.new(sep3_x, line_y, 1, 1))
+  popup_menu = defined?(@popup) && @popup&.active? && @popup.active_popup[:type] == :context_menu && @popup.active_popup[:context_menu_source] == :table
+  popup = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? && !popup_menu
+  command = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || @command_mode_visible
+  error = defined?(@status_message) && !@status_message.nil?
+  focused = popup_menu || (((@active_focus.to_s == 'table') || (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) && !error && !popup && !command)
+  style = { fg: AppConfig.settings.theme_item(focused ? :window_border : :foreground), modifiers: focused ? [] : [:dim] }
+  x = data_region.x + 1 + widths[:checkbox] + 1
+  if @verb_table_view_active
+    widths[:content_columns][0...-1].each do |column_width|
+      data_region.height.to_i.times do |offset|
+        frame.render_widget(tui.paragraph(text: '│', style: style), RatatuiRuby::Layout::Rect.new(x, data_region.y + offset, 1, 1))
+      end
+      x += column_width + 3
+    end
+  else
+    [x, x + widths[:term] + 3, x + widths[:term] + widths[:context] + 6].each do |position|
+      data_region.height.to_i.times do |offset|
+        frame.render_widget(tui.paragraph(text: '│', style: style), RatatuiRuby::Layout::Rect.new(position, data_region.y + offset, 1, 1))
+      end
+    end
   end
 end
-
 def table_colors(active_table)
   settings = AppConfig.settings
 
@@ -259,34 +237,26 @@ end
 def table_column_widths(data_region)
   checkbox = 5
   div_w = 3
-
-  # 1. Bereken de exacte totale binnenruimte die we overhouden voor data
-  # We trekken de checkbox (5) en de 3 dividers (3 * 3 = 9) af van de breedte van de regio
+  if @verb_table_view_active
+    table = @library&.selected_verb_table
+    template = table && VerbLanguageTemplates.fetch(table.language)
+    field_count = template ? template[:fields].length : 1
+    count = field_count + 2
+    available = [data_region.width - checkbox - (div_w * count), count].max
+    base, remainder = available.divmod(count)
+    content_widths = Array.new(count, [base, 1].max)
+    remainder.times { |index| content_widths[index] += 1 }
+    return { checkbox: checkbox, divider: div_w, term: content_widths.first,
+             forms: content_widths[1...-1], meaning: content_widths.last,
+             content_columns: content_widths }
+  end
   total_net = data_region.width - checkbox - (div_w * 3)
-
-  # 2. Verdeel de ruimte exact over de 3 kolommen via integer-divisie
-  equal_width = (total_net / 3).floor
-
-  # 3. Bereken het wiskundige restant (0, 1 of 2 cellen)
-  remainder = total_net % 3
-
-  # 4. Pas de evenredige breedte toe met een veilige ondergrens van 12
-  term    = [equal_width, 12].max
-  context = [equal_width, 12].max
-
-  # De meaning-kolom krijgt de basisbreedte + het eventuele restant
-  meaning = [equal_width + remainder, 12].max
-
-  {
-    checkbox: checkbox,
-    term: term,
-    context: context,
-    meaning: meaning,
-    divider: div_w
-  }
+  equal_width, remainder = total_net.divmod(3)
+  { checkbox: checkbox, term: [equal_width, 12].max, context: [equal_width, 12].max,
+    meaning: [equal_width + remainder, 12].max, divider: div_w }
 end
-
 def render_table_header(tui, frame, region, widths, colors, settings)
+  return render_verb_table_header(tui, frame, region, widths, colors, settings) if @verb_table_view_active
   @table_header_mouse_region = {
     x: region.x,
     y: region.y,
@@ -454,7 +424,32 @@ def render_table_header(tui, frame, region, widths, colors, settings)
   # Draw the character over the border with the highest priority.
   frame.render_widget(indicator_widget, indicator_area)
 end
-
+def render_verb_table_header(tui, frame, region, widths, colors, settings)
+  @table_header_mouse_region = { x: region.x, y: region.y, width: region.width, height: region.height }
+  table = @library&.selected_verb_table
+  template = table && VerbLanguageTemplates.fetch(table.language)
+  headers = [settings.language_string(:table_header_field1).to_s,
+             (template ? template[:infinitive_label] : 'Infinitive')] +
+            (template ? template[:fields].map { |field| field[:label] } : ['Form']) +
+            [settings.language_string(:table_header_field4).to_s]
+  dividers_on = @show_table_dividers == true
+  popup = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
+  command = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || @command_mode_visible
+  error = defined?(@status_message) && !@status_message.nil?
+  focused = ((@active_focus.to_s == 'table') || (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) && !popup && !command && !error
+  divider_style = tui.style(fg: focused ? settings.theme_item(:window_border) : settings.theme_item(:foreground), modifiers: [])
+  cells = headers.each_with_index.map do |header, index|
+    spans = []
+    spans << tui.text_span(content: '│ ', style: divider_style) if dividers_on && index.positive?
+    spans << tui.text_span(content: header)
+    tui.table_cell(content: tui.text_line(spans: spans))
+  end
+  title_style = { fg: settings.theme_item(:table_header_text), modifiers: colors[:active_table] ? [] : [:dim] }
+  constraints = [tui.constraint(:length, widths[:checkbox] + (dividers_on ? 2 : 3))]
+  widths[:content_columns].each { |width| constraints << tui.constraint(:length, width + 3) }
+  frame.render_widget(tui.table(rows: [tui.row(cells: cells, style: title_style)], widths: constraints,
+                                column_spacing: 0, highlight_symbol: '', highlight_spacing: :never), region)
+end
 def render_table_divider(tui, frame, region, color)
   table_context_menu_open =
     defined?(@popup) && @popup&.active? &&
@@ -861,6 +856,36 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
                                                 RatatuiRuby::Text::Span.new(content: ' ' * right_padding,
                                                                             style: row_style)
                                               ])
+
+  if @verb_table_view_active
+    table = @library&.selected_verb_table
+    template = table && VerbLanguageTemplates.fetch(table.language)
+    definitions = template ? template[:fields] : []
+    divider_cell = lambda do
+      if @show_table_dividers == true
+        RatatuiRuby::Widgets::Cell.new(content: RatatuiRuby::Text::Line.new(spans: [
+          RatatuiRuby::Text::Span.new(content: ' ', style: row_style),
+          RatatuiRuby::Text::Span.new(content: '│', style: { fg: table_has_focus ? settings.theme_item(:window_border) : settings.theme_item(:foreground), bg: row_style[:bg], modifiers: selected_row || table_has_focus ? [] : [:dim] }),
+          RatatuiRuby::Text::Span.new(content: ' ', style: row_style)
+        ]))
+      else
+        RatatuiRuby::Widgets::Cell.new(content: '   ')
+      end
+    end
+    cells = [RatatuiRuby::Widgets::Cell.new(content: checkbox_line), divider_cell.call]
+    cells << highlighted_table_cell(card.term, [widths[:term] - 2, 1].max, row_style, highlight_style, search_regex, selected_row, term_hw)
+    definitions.each_with_index do |definition, index|
+      cells << divider_cell.call
+      conditions = definition[:applies_when]
+      applicable = conditions.nil? || conditions.all? { |key, expected| card.forms[key].to_s == expected.to_s }
+      value = applicable ? card.forms[definition[:key]].to_s.strip : ''
+      cells << highlighted_table_cell(value, [widths[:forms][index].to_i - 2, 1].max, row_style, highlight_style, search_regex, selected_row, context_hw)
+    end
+    cells << divider_cell.call
+    meaning_text = card.respond_to?(:meaning_for) ? card.meaning_for(settings.language) : card.meaning
+    cells << highlighted_table_cell(meaning_text, [widths[:meaning] - 2, 1].max, row_style, highlight_style, search_regex, selected_row, meaning_hw)
+    return cells
+  end
 
   safe_meaning_width = [widths[:meaning] - 2, 12].max
 
@@ -1445,25 +1470,19 @@ def table_row_style(selected, visually_active, colors, alternate_background = ni
 end
 
 def render_table_widget(tui, frame, region, widths, rows)
-  constraints = []
-  constraints << tui.constraint(:length, widths[:checkbox])
-  constraints << tui.constraint(:length, widths[:divider])
-  constraints << tui.constraint(:length, widths[:term])
-  constraints << tui.constraint(:length, widths[:divider])
-  constraints << tui.constraint(:length, widths[:context])
-  constraints << tui.constraint(:length, widths[:divider])
-  constraints << tui.constraint(:length, widths[:meaning] + 3) # FIX: Spacing pariteit voor Meaning!
-
-  table = tui.table(
-    rows: rows,
-    widths: constraints,
-    column_spacing: 0,
-    highlight_symbol: ' ',
-    highlight_spacing: :always
-  )
-  frame.render_widget(table, region)
+  constraints = [tui.constraint(:length, widths[:checkbox])]
+  if @verb_table_view_active
+    widths[:content_columns].each { |width| constraints << tui.constraint(:length, width + 3) }
+  else
+    constraints.concat([
+      tui.constraint(:length, widths[:divider]), tui.constraint(:length, widths[:term]),
+      tui.constraint(:length, widths[:divider]), tui.constraint(:length, widths[:context]),
+      tui.constraint(:length, widths[:divider]), tui.constraint(:length, widths[:meaning] + 3)
+    ])
+  end
+  frame.render_widget(tui.table(rows: rows, widths: constraints, column_spacing: 0,
+                                highlight_symbol: ' ', highlight_spacing: :always), region)
 end
-
 def render_table_scrollbar(tui, frame, region, total_rows, colors, visually_active)
   return unless total_rows > region.height.to_i
 
