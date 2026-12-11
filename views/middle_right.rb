@@ -309,7 +309,7 @@ def render_table_header(tui, frame, region, widths, colors, settings)
                 settings.language_string(:table_header_field1).to_s,
                 template ? template[:infinitive_label] : 'Infinitive',
                 template ? template[:fields].map { |definition| definition[:label] }.join(' · ') : 'Principal forms',
-                template ? template[:meaning_label] : 'Betekenis'
+                settings.language_string(:table_header_field4).to_s
               ]
             else
               [
