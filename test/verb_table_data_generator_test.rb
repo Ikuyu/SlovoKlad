@@ -144,6 +144,51 @@ class VerbTableDataGeneratorTest < Minitest::Test
     assert_empty VerbTableDataGenerator.generate(input: jsonl_file(record), language: 'ru')
   end
 
+
+  def test_extracts_russian_begat_forms_without_present_tags
+    record = {
+      'lang_code' => 'ru', 'pos' => 'verb', 'word' => 'бежать',
+      'forms' => [
+        { 'form' => 'бегу́', 'tags' => %w[singular first-person] },
+        { 'form' => 'бежа́л', 'tags' => %w[past masculine] },
+        { 'form' => 'бежа́ла', 'tags' => %w[past feminine] },
+        { 'form' => 'бежа́ло', 'tags' => %w[past neuter] },
+        { 'form' => 'бежа́ли', 'tags' => %w[past masculine feminine neuter] }
+      ]
+    }
+    verb = VerbTableDataGenerator.generate(input: jsonl_file(record), language: 'ru').first
+    assert_equal 'несовершенный', verb['forms']['aspect']
+    assert_equal 'бегу́', verb['forms']['present_first_person_singular']
+    assert_equal 'бежа́л', verb['forms']['past_masculine']
+  end
+
+  def test_supplies_curated_forms_for_russian_dat_verb_without_dump_forms
+    record = {
+      'lang_code' => 'ru', 'pos' => 'verb', 'word' => 'дать',
+      'categories' => [{ 'name' => 'Русские глаголы совершенного вида' }],
+      'forms' => []
+    }
+    verb = VerbTableDataGenerator.generate(input: jsonl_file(record), language: 'ru').first
+    assert_equal 'совершенный', verb['forms']['aspect']
+    assert_equal 'дам', verb['forms']['future_first_person_singular']
+    assert_equal 'дал', verb['forms']['past_masculine']
+    assert_equal 'дала', verb['forms']['past_feminine']
+    assert_equal 'дало', verb['forms']['past_neuter']
+    assert_equal 'дали', verb['forms']['past_plural']
+  end
+
+  def test_ignores_parenthesized_uncertain_german_forms
+    record = {
+      'lang_code' => 'de', 'pos' => 'verb', 'word' => 'abblatteln',
+      'forms' => [
+        { 'form' => '(blattelte ab)', 'tags' => %w[past], 'pronouns' => ['ich'] },
+        { 'form' => 'abgeblattelt', 'tags' => %w[participle-2 perfect] }
+      ]
+    }
+    verb = VerbTableDataGenerator.generate(input: jsonl_file(record), language: 'de').first
+    assert_equal({ 'partizip_ii' => 'abgeblattelt' }, verb['forms'])
+  end
+
   def test_new_verbs_and_legacy_records_default_to_unselected
     assert_equal false, Verb.new.study
     assert_equal false, Verb.from_h({ 'infinitive' => 'go' }).study
