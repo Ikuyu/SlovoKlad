@@ -14,7 +14,7 @@ SlovoKlad `data/verb_tables/initial/de.json` (145 records).
 | beweisen | bewies | hat | bewiesen | to prove | add |
 | entscheiden | entschied | hat | entschieden | to decide | add |
 | verbinden | verband | hat | verbunden | to connect; to link | add as its own prefixed lemma |
-| to stink | stank | hat | gestunken | to stink | add |
+| stinken | stank | hat | gestunken | to stink | add |
 | gebären | gebar | hat | geboren | to give birth | add; mark as less frequent / specific |
 | einladen | lud ... ein | hat | eingeladen | to invite | add as its own separable-prefix lemma |
 | wiegen | wog | hat | gewogen | to weigh | add |
@@ -83,7 +83,7 @@ current dataset. Preserve separate senses or notes for at least:
 ## Recommendation
 
 Add the ten entries to a reviewed German candidate set, but do not modify
-`de.json` until the Dutch glosses, reflexive display convention, and auxiliary
+`de.json` until the English translations, reflexive display convention, and auxiliary
 field representation have been approved and tested. Keep the other 49
 non-Hueber records under separate learner-value review; Hueber coverage alone
 is not a deletion criterion.
@@ -94,5 +94,5 @@ Hueber, *Akademie Deutsch — Unregelmäßige Verben (Lernliste nach Vokalen)*,
 ISBN 978-3-19-121650-4, © 2020:
 https://legacy.hueber.de/media/36/Akademie%20Deutsch%20Unregelmaessige%20Verben%20nach%20Vokalen.pdf
 
-Hueber's source provides German forms and auxiliaries, not the Dutch glosses
-or SlovoKlad-specific lemma policy proposed here.
+Hueber's source provides German forms and auxiliaries, not the English
+translations or SlovoKlad-specific lemma policy proposed here.
