@@ -130,11 +130,20 @@ def draw_middle_right_region(tui, frame, region)
 
   # DYNAMIC ANKER TRACKING: Bereken exact waar de lijnen kruisen op basis van de echte kolomgrootte!
   sep1_x = data_region.x + 1 + widths[:checkbox] + 1
-  sep2_x = sep1_x + widths[:term] + 3
-  sep3_x = sep2_x + widths[:context] + 3
-
-  top_divider_positions = [sep2_x, sep3_x]
-  all_divider_positions = [sep1_x, sep2_x, sep3_x]
+  if @verb_table_view_active
+    all_divider_positions = []
+    x = sep1_x
+    widths[:content_columns][0...-1].each do |column_width|
+      all_divider_positions << x
+      x += widths[:divider] + column_width + 3
+    end
+    top_divider_positions = all_divider_positions
+  else
+    sep2_x = sep1_x + widths[:term] + 3
+    sep3_x = sep2_x + widths[:context] + 3
+    top_divider_positions = [sep2_x, sep3_x]
+    all_divider_positions = [sep1_x, sep2_x, sep3_x]
+  end
 
   top_divider_positions.each do |div_x|
     frame.render_widget(tui.paragraph(text: '┬', style: style_junction),
@@ -163,7 +172,7 @@ def render_permanent_table_dividers(tui, frame, data_region, widths)
       data_region.height.to_i.times do |offset|
         frame.render_widget(tui.paragraph(text: '│', style: style), RatatuiRuby::Layout::Rect.new(x, data_region.y + offset, 1, 1))
       end
-      x += column_width + 3
+      x += widths[:divider] + column_width + 3
     end
   else
     [x, x + widths[:term] + 3, x + widths[:term] + widths[:context] + 6].each do |position|
@@ -438,15 +447,17 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   error = defined?(@status_message) && !@status_message.nil?
   focused = ((@active_focus.to_s == 'table') || (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) && !popup && !command && !error
   divider_style = tui.style(fg: focused ? settings.theme_item(:window_border) : settings.theme_item(:foreground), modifiers: [])
-  cells = headers.each_with_index.map do |header, index|
-    spans = []
-    spans << tui.text_span(content: '│ ', style: divider_style) if dividers_on && index.positive?
-    spans << tui.text_span(content: header)
-    tui.table_cell(content: tui.text_line(spans: spans))
+  cells = []
+  headers.each_with_index do |header, index|
+    cells << tui.table_cell(content: tui.text_line(spans: [tui.text_span(content: header)]))
+    cells << tui.table_cell(content: tui.text_line(spans: [tui.text_span(content: dividers_on ? '│' : '   ', style: divider_style)])) if index < headers.length - 1
   end
   title_style = { fg: settings.theme_item(:table_header_text), modifiers: colors[:active_table] ? [] : [:dim] }
-  constraints = [tui.constraint(:length, widths[:checkbox] + (dividers_on ? 2 : 3))]
-  widths[:content_columns].each { |width| constraints << tui.constraint(:length, width + 3) }
+  constraints = [tui.constraint(:length, widths[:checkbox] + 3)]
+  headers.length.times do |index|
+    constraints << tui.constraint(:length, widths[:content_columns][index] + 3)
+    constraints << tui.constraint(:length, widths[:divider]) if index < headers.length - 1
+  end
   frame.render_widget(tui.table(rows: [tui.row(cells: cells, style: title_style)], widths: constraints,
                                 column_spacing: 0, highlight_symbol: '', highlight_spacing: :never), region)
 end
@@ -527,16 +538,19 @@ def render_table_data(tui, frame, data_region, widths, colors, settings, outer_r
       row_style = alternate_background ? { bg: alternate_background } : {}
       divider = @show_table_dividers == true ? ' │ ' : '   '
 
-      cells = [
-        widths[:checkbox],
-        widths[:divider],
-        widths[:term],
-        widths[:divider],
-        widths[:context],
-        widths[:divider],
-        widths[:meaning] + 3
-      ].each_with_index.map do |width, cell_index|        content = cell_index.odd? ? divider : ' ' * width.to_i
-        RatatuiRuby::Widgets::Cell.new(content: content)
+      if @verb_table_view_active
+        cells = [widths[:checkbox]]
+        widths[:content_columns].each_with_index do |width, column_index|
+          cells << RatatuiRuby::Widgets::Cell.new(content: ' ' * width.to_i)
+          cells << RatatuiRuby::Widgets::Cell.new(content: divider) if column_index < widths[:content_columns].length - 1
+        end
+        cells.map! { |cell| cell.is_a?(String) ? RatatuiRuby::Widgets::Cell.new(content: cell) : cell }
+      else
+        cells = [widths[:checkbox], widths[:divider], widths[:term], widths[:divider],
+                 widths[:context], widths[:divider], widths[:meaning] + 3].each_with_index.map do |width, cell_index|
+          content = cell_index.odd? ? divider : ' ' * width.to_i
+          RatatuiRuby::Widgets::Cell.new(content: content)
+        end
       end
 
       table_rows << tui.row(cells: cells, style: row_style)
@@ -1472,7 +1486,10 @@ end
 def render_table_widget(tui, frame, region, widths, rows)
   constraints = [tui.constraint(:length, widths[:checkbox])]
   if @verb_table_view_active
-    widths[:content_columns].each { |width| constraints << tui.constraint(:length, width + 3) }
+    widths[:content_columns].each_with_index do |width, index|
+      constraints << tui.constraint(:length, width + 3)
+      constraints << tui.constraint(:length, widths[:divider]) if index < widths[:content_columns].length - 1
+    end
   else
     constraints.concat([
       tui.constraint(:length, widths[:divider]), tui.constraint(:length, widths[:term]),
