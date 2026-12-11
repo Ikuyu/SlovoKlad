@@ -577,10 +577,7 @@ end
 def active_cards_for_table
   if @verb_table_view_active
     table = @library&.selected_verb_table
-    verbs = Array(table&.verbs)
-    return verbs if table&.list_mode.to_s == 'extended'
-
-    return verbs.reject { |verb| verb.respond_to?(:list_group) && verb.list_group.to_s == 'extended' }
+    return Array(table&.verbs)
   end
 
   return active_cards if respond_to?(:active_cards, true)
