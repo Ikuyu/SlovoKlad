@@ -664,7 +664,8 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
 
   # UNIVERSELE MEMORY GATEWAY:
   # Vraag live de handgeschreven status op van de actieve taal-omgeving.
-  active_lang = AppConfig.settings.language || :ru
+  active_verb_table = @verb_table_view_active ? @library&.selected_verb_table : nil
+  active_lang = active_verb_table ? active_verb_table.language : (AppConfig.settings.language || :ru)
   is_handwritten = AppConfig.settings.handwritten?(active_lang)
 
   cards.each_with_index.map do |card, screen_index|
