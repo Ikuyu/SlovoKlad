@@ -422,11 +422,11 @@ module AppTranslations
         Shift+N, Control+P, K, ↑        : Search previous
         Control+Z                       : Undo
         Control+Y, Control+Shift+Z      : Redo
-        Number                          : Sort column
+        1, 2, 3, 4                      : Sort column
         M                               : Switch modus
         D                               : Remove duplicates from selected deck(s)
         R                               : Reset selected deck(s)
-        Alt+1                           : Start a study session
+        Alt+1, Alt+2, Alt+3,\n        Alt+4, Alt+5                    : Start a study session
       TEXT
       help_verbs: <<~TEXT,
         Control+P, K, ↑                 : Row up
