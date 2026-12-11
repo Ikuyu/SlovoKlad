@@ -264,6 +264,7 @@ module TableInputHandler
       wipe_all_search_artifacts
       @last_focus = :tree
       @active_focus = :tree
+      trigger_rotation_indicator
 
       @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
 
