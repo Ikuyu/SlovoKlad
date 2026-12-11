@@ -37,7 +37,7 @@ def draw_middle_right_region(tui, frame, region)
   title_area = RatatuiRuby::Layout::Rect.new(
     region.x + 2,
     region.y,
-    [region.width - (@verb_table_view_active ? 7 : 4), 1].max,
+    [region.width - (@verb_table_view_active ? 11 : 4), 1].max,
     1
   )
 
@@ -73,15 +73,37 @@ def draw_middle_right_region(tui, frame, region)
 
   if @verb_table_view_active
     @verb_table_close_mouse_region = {
-      # The title is right-aligned as ' × '; the glyph itself is one cell
-      # after the leading padding space.
       x: region.x + region.width - 3,
       y: region.y,
       width: 1,
       height: 1
     }
+    @verb_table_list_mode_mouse_regions = {
+      compact: { x: region.x + region.width - 9, y: region.y, width: 1, height: 1 },
+      extended: { x: region.x + region.width - 7, y: region.y, width: 1, height: 1 }
+    }
+    table = @library&.selected_verb_table
+    list_mode = table&.list_mode.to_s == 'extended' ? 'extended' : 'compact'
+    compact_style = tui.style(
+      fg: settings.theme_item(list_mode == 'compact' ? :window_shortcut_section : :foreground),
+      modifiers: list_mode == 'compact' ? [:bold] : []
+    )
+    extended_style = tui.style(
+      fg: settings.theme_item(list_mode == 'extended' ? :window_shortcut_section : :foreground),
+      modifiers: list_mode == 'extended' ? [:bold] : []
+    )
+    controls = RatatuiRuby::Text::Line.new(spans: [
+      tui.span('▸', compact_style),
+      tui.span(' '),
+      tui.span('▾', extended_style),
+      tui.span(' | '),
+      tui.span('×', tui.style(fg: settings.theme_item(:window_border)))
+    ])
+    controls_area = RatatuiRuby::Layout::Rect.new(region.x + region.width - 10, region.y, 8, 1)
+    frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: controls, alignment: :left), controls_area)
   else
     @verb_table_close_mouse_region = nil
+    @verb_table_list_mode_mouse_regions = nil
   end
   # =========================================================================
 
@@ -584,7 +606,10 @@ end
 def active_cards_for_table
   if @verb_table_view_active
     table = @library&.selected_verb_table
-    return Array(table&.verbs)
+    verbs = Array(table&.verbs)
+    return verbs if table&.list_mode.to_s == 'extended'
+
+    return verbs.reject { |verb| verb.respond_to?(:list_group) && verb.list_group.to_s == 'extended' }
   end
 
   return active_cards if respond_to?(:active_cards, true)
