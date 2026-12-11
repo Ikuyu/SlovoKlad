@@ -189,13 +189,13 @@ end
 if $PROGRAM_NAME == __FILE__
   options = {}
   parser = OptionParser.new do |opts|
-  opts.banner = 'Usage: ruby scripts/generate_verb_table_data.rb --input DUMP.jsonl.gz --language en --output data/verb_tables/en.json --snapshot DATE --wiktextract-version VERSION'
-  opts.on('--input PATH', 'Wiktextract JSONL or JSONL.GZ input') { |value| options[:input] = value }
-  opts.on('--language CODE', 'Target language: en, de, or ru') { |value| options[:language] = value }
-  opts.on('--output PATH', 'Generated JSON output path') { |value| options[:output] = value }
-  opts.on('--snapshot VALUE', 'Source dump/snapshot identifier (required)') { |value| options[:snapshot] = value }
-  opts.on('--wiktextract-version VALUE', 'Wiktextract version or Kaikki extraction identifier (required)') { |value| options[:wiktextract_version] = value }
-end
+    opts.banner = 'Usage: ruby scripts/generate_verb_table_data.rb --input DUMP.jsonl.gz --language en --output data/verb_tables/en.json --snapshot DATE --wiktextract-version VERSION'
+    opts.on('--input PATH', 'Wiktextract JSONL or JSONL.GZ input') { |value| options[:input] = value }
+    opts.on('--language CODE', 'Target language: en, de, or ru') { |value| options[:language] = value }
+    opts.on('--output PATH', 'Generated JSON output path') { |value| options[:output] = value }
+    opts.on('--snapshot VALUE', 'Source dump/snapshot identifier (required)') { |value| options[:snapshot] = value }
+    opts.on('--wiktextract-version VALUE', 'Wiktextract version or Kaikki extraction identifier (required)') { |value| options[:wiktextract_version] = value }
+  end
   parser.parse!
 
   %i[input language output snapshot wiktextract_version].each do |key|
@@ -225,5 +225,4 @@ end
   FileUtils.mkdir_p(File.dirname(options[:output]))
   File.write(options[:output], JSON.pretty_generate(document) + "\n")
   warn "Generated #{verbs.length} #{VerbTableDataGenerator::LANGUAGE_NAMES.fetch(options[:language])} verbs in #{options[:output]} (all classified as extended)."
-
 end
