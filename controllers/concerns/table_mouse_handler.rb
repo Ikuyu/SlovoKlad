@@ -32,13 +32,21 @@ module TableMouseHandler
     table = @library&.selected_verb_table
     normalized_language = language.to_s.strip.downcase
     return false unless table && VerbLanguageTemplates.supported?(normalized_language)
-    return true if table.language.to_s.downcase == normalized_language
 
-    allow_snapshot! if respond_to?(:allow_snapshot!)
-    save_history_snapshot if respond_to?(:save_history_snapshot)
-    table.language = normalized_language
-    @library_dirty = true
-    @table_visual_layout_cache&.clear
+    if table.language.to_s.strip.downcase != normalized_language
+      allow_snapshot! if respond_to?(:allow_snapshot!)
+      save_history_snapshot if respond_to?(:save_history_snapshot)
+      table.language = normalized_language
+      @library_dirty = true
+    end
+
+    # Rebuild all table presentation data from the selected table's new template.
+    @table_visual_layout_cache = {}
+    @table_visual_cache = {}
+    @table_search_regex_signature = nil
+    @table_search_regex_cache = nil
+    @active_cards_cache_node = nil
+    @active_cards_cache_cards = nil
     @active_focus = :table
     @last_focus = :table
     true
