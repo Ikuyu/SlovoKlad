@@ -98,7 +98,7 @@ class MenuBarView
           :@verb_table_language_menu_mouse_region,
           { x: language_item_x, y: shared_indicator_y, width: language_item_width, height: 1 }
         )
-        language_selected = state[:active_focus].to_s == 'menu' &&
+        language_selected = (state[:active_focus].to_s == 'menu' || popup_from_menu) &&
                             state[:active_menu_idx] == language_menu_index
         language_style = main_menu_style(
           tui, state[:active_focus].to_s == 'menu', popup_is_displayed, popup_from_menu, language_selected
@@ -303,6 +303,9 @@ class MenuBarView
           fg: settings.theme_item(:foreground),
           bg: settings.theme_item(:selection_background)
         )
+      elsif popup_from_menu
+        # Keep the rest of the menu bar bright while its popup is active.
+        tui.style(fg: settings.theme_item(:foreground))
       elsif menu_has_focus
         # Menu is actief maar niet geselecteerd -> Helder wit
         tui.style(fg: settings.theme_item(:foreground))
