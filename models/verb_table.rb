@@ -104,13 +104,14 @@ end
 
 # A language-specific collection of verbs stored inside a Library.
 class VerbTable
-  attr_accessor :id, :language, :name, :verbs
+  attr_accessor :id, :language, :name, :verbs, :list_mode
 
-  def initialize(language:, name: nil, verbs: [], id: nil)
+  def initialize(language:, name: nil, verbs: [], list_mode: 'compact', id: nil)
     @id = id || SecureRandom.uuid
     @language = language
     @name = name
     @verbs = verbs
+    @list_mode = normalize_list_mode(list_mode)
   end
 
   def self.from_h(data, path = 'verb_table')
@@ -121,6 +122,7 @@ class VerbTable
     language = data.fetch('language', '')
     name = data['name']
     verbs_data = data.fetch('verbs', [])
+    list_mode = data.fetch('list_mode', 'compact')
 
     unless language.is_a?(String) && !language.strip.empty?
       raise ArgumentError, "Invalid SlovoKlad library: #{path}.language must be a non-empty string."
@@ -136,7 +138,14 @@ class VerbTable
       Verb.from_h(verb_data, "#{path}.verbs[#{verb_index}]")
     end
 
-    new(id: data['id'], language: language, name: name, verbs: verbs)
+    new(id: data['id'], language: language, name: name, verbs: verbs, list_mode: list_mode)
+  end
+
+  def normalize_list_mode(value)
+    normalized = value.to_s.strip.downcase
+    return normalized if %w[compact extended].include?(normalized)
+
+    raise ArgumentError, 'Verb-table list_mode must be compact or extended.'
   end
 
   def add_verb(verb)
@@ -157,6 +166,7 @@ class VerbTable
       id: @id,
       language: @language,
       name: @name,
+      list_mode: @list_mode,
       verbs: Array(@verbs).map(&:to_h)
     }
   end
