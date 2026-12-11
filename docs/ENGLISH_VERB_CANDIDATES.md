@@ -159,8 +159,8 @@ Other variant-sensitive items:
 ## Scope decisions
 
 The 100-item list is a practical learner shortlist, not a frequency-ranked
-corpus list. Ten extension candidates beyond the source union are *arise, bear,
-bite, blow, freeze, forgive, forbid, mistake, prove,* and *rise*. These are
+corpus list. Eleven extension candidates beyond the source union are *arise, bear,
+bite, blow, freeze, forgive, forbid, mistake, prove, rise,* and *swear*. These are
 already in the current 146-entry pool and are retained for useful everyday or
 high-value meanings.
 
