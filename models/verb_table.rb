@@ -95,7 +95,7 @@ end
 class VerbTable
   attr_accessor :id, :language, :name, :verbs
 
-  def initialize(language:, name:, verbs: [], id: nil)
+  def initialize(language:, name: nil, verbs: [], id: nil)
     @id = id || SecureRandom.uuid
     @language = language
     @name = name
@@ -108,14 +108,14 @@ class VerbTable
     end
 
     language = data.fetch('language', '')
-    name = data.fetch('name', '')
+    name = data['name']
     verbs_data = data.fetch('verbs', [])
 
     unless language.is_a?(String) && !language.strip.empty?
       raise ArgumentError, "Invalid SlovoKlad library: #{path}.language must be a non-empty string."
     end
-    unless name.is_a?(String) && !name.strip.empty?
-      raise ArgumentError, "Invalid SlovoKlad library: #{path}.name must be a non-empty string."
+    unless name.nil? || name.is_a?(String)
+      raise ArgumentError, "Invalid SlovoKlad library: #{path}.name must be a string when provided."
     end
     unless verbs_data.is_a?(Array)
       raise ArgumentError, "Invalid SlovoKlad library: #{path}.verbs must be an array."
