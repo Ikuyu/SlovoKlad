@@ -92,15 +92,20 @@ class Library
       raise ArgumentError, "Invalid packaged verb dataset for language #{language}."
     end
 
+    # Build an index once: generated datasets may contain thousands of verbs,
+    # so scanning the entire table for every imported record would be quadratic.
+    verbs_by_lemma = Array(table.verbs).each_with_object({}) do |verb, index|
+      key = normalize_verb_lemma(verb.infinitive)
+      index[key] ||= verb unless key.empty?
+    end
+
     changed = 0
     document['verbs'].each_with_index do |record, index|
       incoming = Verb.from_h(record, "data/#{language}.json.verbs[#{index}]")
-      next if incoming.infinitive.to_s.strip.empty?
+      lemma_key = normalize_verb_lemma(incoming.infinitive)
+      next if lemma_key.empty?
 
-      existing = Array(table.verbs).find do |verb|
-        verb.infinitive.to_s.strip.downcase == incoming.infinitive.to_s.strip.downcase
-      end
-
+      existing = verbs_by_lemma[lemma_key]
       if existing
         merged_forms = merge_missing_verb_forms(existing.forms, incoming.forms)
         next if merged_forms == existing.forms
@@ -111,11 +116,16 @@ class Library
         incoming.study = false
         incoming.meaning = ''
         table.add_verb(incoming)
+        verbs_by_lemma[lemma_key] = incoming
         changed += 1
       end
     end
 
     changed
+  end
+
+  def normalize_verb_lemma(value)
+    value.to_s.strip.unicode_normalize(:nfc).downcase
   end
 
   def merge_missing_verb_forms(existing, incoming)
