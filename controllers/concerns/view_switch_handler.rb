@@ -82,11 +82,18 @@ module ViewSwitchHandler
     candidates.find { |focus| %i[tree table].include?(focus) } || :tree
   end
 
-  # Load the bundled data as soon as an existing language table becomes
-  # active, including when the workspace is entered through the view switch
-  # or command alias rather than the language selector.
+  # Ensure the first visit starts with an English verb table. Once a table
+  # exists, Library persists selected_verb_table_id, so subsequent visits
+  # restore the last selected language instead of resetting to English.
+  # Seed bundled data whenever the active table is entered.
   def seed_active_verb_table_dataset
-    table = @library&.selected_verb_table
+    return 0 unless @library
+
+    table = @library.selected_verb_table
+    unless table
+      table = @library.create_verb_table(language: 'en')
+      @library_dirty = true
+    end
     return 0 unless table && @library.respond_to?(:seed_verb_table_data)
 
     imported_count = @library.seed_verb_table_data(table)
