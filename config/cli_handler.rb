@@ -429,7 +429,11 @@ module CliHandler
   end
 
   private_class_method def self.execute_verb_table_import_action(db, target_file)
-    unless confirm_verb_table_replacement
+    has_existing_verb_data = db.verb_tables.any? do |table|
+      !Array(table.verbs).empty?
+    end
+
+    if has_existing_verb_data && !confirm_verb_table_replacement
       puts "\e[33mCancelled:\e[0m The library was left unchanged."
       return
     end
