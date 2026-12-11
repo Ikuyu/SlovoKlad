@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the offline EN/DE/RU verb tables from the matching Kaikki.org dumps.
-# Requires curl, Ruby, Python 3, and the pinned wordfreq dependency.
+# Requires curl, Ruby, and Python 3.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -90,17 +90,10 @@ download_and_extract() {
   "$PYTHON" scripts/classify_verb_table_data.py \
     --input "$intermediate" \
     --language "$language" \
-    --output "$DATA_DIR/${language}.json" \
-    --compact-count 250
+    --output "$DATA_DIR/${language}.json"
 }
 
-python3 -m venv "$WORK_DIR/venv"
-if [[ -x "$WORK_DIR/venv/bin/python" ]]; then
-  PYTHON="$WORK_DIR/venv/bin/python"
-else
-  PYTHON="$WORK_DIR/venv/Scripts/python.exe"
-fi
-"$PYTHON" -m pip install -r scripts/verb_data_requirements.txt
+PYTHON="${PYTHON:-python3}"
 
 download_and_extract en \
   "https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz" \
