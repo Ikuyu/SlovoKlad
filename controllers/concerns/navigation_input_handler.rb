@@ -188,7 +188,11 @@ module NavigationInputHandler
     active_card_lang = nil
 
     # 🔍 DYNAMIC LIFECYCLE DETECTION
-    if defined?(@current_study_mode) && @current_study_mode && defined?(@cards_to_test) && @cards_to_test
+    # In de werkwoordentabel hoort F3 bij de taal van die tabel,
+    # niet bij de algemene interface-taal.
+    if @verb_table_view_active && defined?(@library) && @library&.selected_verb_table
+      active_card_lang = @library.selected_verb_table.language
+    elsif defined?(@current_study_mode) && @current_study_mode && defined?(@cards_to_test) && @cards_to_test
       current_card = @cards_to_test[@test_current_idx]
       active_card_lang = current_card.respond_to?(:language) ? current_card.language : nil
     elsif @active_focus == :table && defined?(@library)
