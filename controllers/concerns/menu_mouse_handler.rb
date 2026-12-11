@@ -31,14 +31,13 @@ module MenuMouseHandler
        y >= language_region[:y] && y < language_region[:y] + language_region[:height]
       focus_before_switch = @active_focus
       language_index = MenuBarView.menu_data(self).length
+      first_click = @active_focus != :menu || @active_menu_idx != language_index
       unless @active_focus == :menu
         clear_panel_selections_for_menu_focus
         @menu_origin_focus = @active_focus
         @cockpit_panel_anchor = @active_focus
         close_command_mode_for_mouse(:menu)
       end
-
-      first_click = @active_focus != :menu || @active_menu_idx != language_index
       @active_focus = :menu
       @last_focus = :menu
       @active_menu_idx = language_index
@@ -55,14 +54,13 @@ module MenuMouseHandler
        y >= mode_region[:y] && y < mode_region[:y] + mode_region[:height]
       focus_before_switch = @active_focus
       mode_index = MenuBarView.menu_data(self).length + (@verb_table_view_active ? 1 : 0)
+      first_click = @active_focus != :menu || @active_menu_idx != mode_index
       unless @active_focus == :menu
         clear_panel_selections_for_menu_focus
         @menu_origin_focus = @active_focus
         @cockpit_panel_anchor = @active_focus
         close_command_mode_for_mouse(:menu)
       end
-
-      first_click = @active_focus != :menu || @active_menu_idx != mode_index
       @active_focus = :menu
       @last_focus = :menu
       @active_menu_idx = mode_index
