@@ -10,6 +10,37 @@ DATA_DIR="$ROOT_DIR/data/verb_tables"
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/slovoklad-verb-data.XXXXXX")"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
+REFRESH_DUMPS=false
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --refresh)
+      REFRESH_DUMPS=true
+      shift
+      ;;
+    --help|-h)
+      cat <<'HELP'
+Usage: bash scripts/build_verb_table_datasets.sh [--refresh]
+
+Build the EN/DE/RU verb datasets. Source dumps are cached outside the repository
+and reused on later runs. Pass --refresh to download the dumps again.
+
+Set VERB_DUMP_CACHE_DIR to choose a different cache directory.
+The EN_SNAPSHOT, DE_SNAPSHOT, RU_SNAPSHOT and corresponding
+WIKTEXTRACT_VERSION environment variables can override source metadata.
+HELP
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1" >&2
+      echo "Run with --help for usage." >&2
+      exit 2
+      ;;
+  esac
+done
+
+# Keep multi-gigabyte source dumps out of the repository working tree.
+CACHE_DIR="${VERB_DUMP_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/slovoklad/verb-dumps}"
+
 # Override these values when rebuilding from a newer Kaikki snapshot.
 EN_SNAPSHOT="${EN_SNAPSHOT:-2026-10-01}"
 EN_WIKTEXTRACT_VERSION="${EN_WIKTEXTRACT_VERSION:-19f9a30,6f96ddf}"
@@ -18,16 +49,36 @@ DE_WIKTEXTRACT_VERSION="${DE_WIKTEXTRACT_VERSION:-1f1050a,43967f1}"
 RU_SNAPSHOT="${RU_SNAPSHOT:-2026-11-01}"
 RU_WIKTEXTRACT_VERSION="${RU_WIKTEXTRACT_VERSION:-19f9a30,6f96ddf}"
 
+mkdir -p "$DATA_DIR" "$CACHE_DIR"
+
+get_dump() {
+  local language="$1"
+  local url="$2"
+  local snapshot="$3"
+  local dump="$CACHE_DIR/${language}-${snapshot}.jsonl.gz"
+  local partial="${dump}.part"
+
+  if [[ "$REFRESH_DUMPS" == true || ! -s "$dump" ]]; then
+    echo "Downloading ${language} Wiktionary dump from ${url}"
+    rm -f "$partial"
+    curl --fail --location --retry 3 --output "$partial" "$url"
+    mv "$partial" "$dump"
+  else
+    echo "Reusing cached ${language} Wiktionary dump: $dump"
+  fi
+
+  printf '%s\\n' "$dump"
+}
+
 download_and_extract() {
   local language="$1"
   local url="$2"
   local snapshot="$3"
   local extraction_id="$4"
-  local dump="$WORK_DIR/${language}.jsonl.gz"
+  local dump
   local intermediate="$WORK_DIR/${language}.all.json"
 
-  echo "Downloading ${language} Wiktionary dump from ${url}"
-  curl --fail --location --retry 3 --output "$dump" "$url"
+  dump="$(get_dump "$language" "$url" "$snapshot")"
 
   ruby scripts/generate_verb_table_data.rb \
     --input "$dump" \
@@ -43,7 +94,6 @@ download_and_extract() {
     --compact-count 250
 }
 
-mkdir -p "$DATA_DIR"
 python3 -m venv "$WORK_DIR/venv"
 if [[ -x "$WORK_DIR/venv/bin/python" ]]; then
   PYTHON="$WORK_DIR/venv/bin/python"
@@ -67,4 +117,6 @@ ruby -Itest test/verb_table_data_generator_test.rb
 ruby -Itest test/library_verb_dataset_import_test.rb
 
 echo "Generated offline verb datasets in $DATA_DIR"
+echo "Source dump cache: $CACHE_DIR"
+echo "Use --refresh to download the source dumps again."
 echo "Review each manifest and run the importer tests before committing the files."
