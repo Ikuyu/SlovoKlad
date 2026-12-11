@@ -47,6 +47,9 @@ module VerbTableDataGenerator
     read_records(input) do |record|
       next unless record.is_a?(Hash)
       next unless record['lang_code'] == language && record['pos'] == 'verb'
+      next if Array(record['senses']).any? do |sense|
+        sense.is_a?(Hash) && Array(sense['tags']).include?('form-of')
+      end
 
       lemma = record['word'].to_s.strip
       next if lemma.empty?
