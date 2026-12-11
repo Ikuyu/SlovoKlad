@@ -80,7 +80,7 @@ def draw_middle_right_region(tui, frame, region)
     }
     controls = RatatuiRuby::Text::Line.new(spans: [
       tui.span(' '),
-      tui.span('|', text_style),
+      tui.span(' ', text_style),
       tui.span(' '),
       tui.span('×', tui.style(fg: settings.theme_item(:window_border))),
       tui.span(' ')
