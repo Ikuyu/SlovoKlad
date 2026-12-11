@@ -4,15 +4,14 @@ require 'securerandom'
 
 # A single verb and its language-specific principal forms.
 class Verb
-  attr_accessor :id, :study, :infinitive, :forms, :meaning, :list_group, :dataset_id, :source_ids
+  attr_accessor :id, :study, :infinitive, :forms, :meaning, :dataset_id, :source_ids
 
-  def initialize(infinitive: '', forms: {}, meaning: '', study: false, list_group: 'compact', id: nil, dataset_id: nil, source_ids: [])
+  def initialize(infinitive: '', forms: {}, meaning: '', study: false, id: nil, dataset_id: nil, source_ids: [])
     @id = id || SecureRandom.uuid
     @study = study
     @infinitive = infinitive
     @forms = self.class.normalize_hash(forms)
     @meaning = meaning
-    @list_group = normalize_list_group(list_group)
     @dataset_id = dataset_id
     @source_ids = self.class.normalize_source_ids(source_ids)
   end
@@ -26,7 +25,6 @@ class Verb
     forms = data.fetch('forms', {})
     meaning = data.fetch('meaning', '')
     study = data.fetch('study', false)
-    list_group = data.fetch('list_group', 'compact')
     dataset_id = data['dataset_id']
     source_ids = data.fetch('source_ids', [])
 
@@ -52,7 +50,6 @@ class Verb
       forms: forms,
       meaning: meaning,
       study: study,
-      list_group: list_group,
       dataset_id: dataset_id,
       source_ids: source_ids
     )
@@ -91,13 +88,6 @@ class Verb
   end
   private_class_method :normalize_value
 
-  def normalize_list_group(value)
-    normalized = value.to_s.strip.downcase
-    return normalized if %w[compact extended].include?(normalized)
-
-    raise ArgumentError, 'Verb list_group must be compact or extended.'
-  end
-
   # Compatibility with the shared Deck-table renderer and sorter.
   def term
     @infinitive
@@ -116,7 +106,6 @@ class Verb
       infinitive: @infinitive,
       forms: @forms,
       meaning: @meaning,
-      list_group: @list_group,
       dataset_id: @dataset_id,
       source_ids: @source_ids
     }
@@ -125,14 +114,13 @@ end
 
 # A language-specific collection of verbs stored inside a Library.
 class VerbTable
-  attr_accessor :id, :language, :name, :verbs, :list_mode, :deleted_dataset_ids, :sources
+  attr_accessor :id, :language, :name, :verbs, :deleted_dataset_ids, :sources
 
-  def initialize(language:, name: nil, verbs: [], list_mode: 'compact', id: nil, deleted_dataset_ids: [], sources: [])
+  def initialize(language:, name: nil, verbs: [], id: nil, deleted_dataset_ids: [], sources: [])
     @id = id || SecureRandom.uuid
     @language = language
     @name = name
     @verbs = verbs
-    @list_mode = normalize_list_mode(list_mode)
     @deleted_dataset_ids = self.class.normalize_deleted_dataset_ids(deleted_dataset_ids)
     @sources = self.class.normalize_sources(sources)
   end
@@ -145,7 +133,6 @@ class VerbTable
     language = data.fetch('language', '')
     name = data['name']
     verbs_data = data.fetch('verbs', [])
-    list_mode = data.fetch('list_mode', 'compact')
     deleted_dataset_ids = data.fetch('deleted_dataset_ids', [])
     sources = data.fetch('sources', [])
 
@@ -163,7 +150,7 @@ class VerbTable
       Verb.from_h(verb_data, "#{path}.verbs[#{verb_index}]")
     end
 
-    new(id: data['id'], language: language, name: name, verbs: verbs, list_mode: list_mode,
+    new(id: data['id'], language: language, name: name, verbs: verbs,
         deleted_dataset_ids: deleted_dataset_ids, sources: sources)
   end
 
@@ -201,13 +188,6 @@ class VerbTable
     value.map(&:strip).uniq
   end
 
-  def normalize_list_mode(value)
-    normalized = value.to_s.strip.downcase
-    return normalized if %w[compact extended].include?(normalized)
-
-    raise ArgumentError, 'Verb-table list_mode must be compact or extended.'
-  end
-
   def add_verb(verb)
     raise ArgumentError, 'Expected a Verb instance.' unless verb.is_a?(Verb)
 
@@ -231,7 +211,6 @@ class VerbTable
       id: @id,
       language: @language,
       name: @name,
-      list_mode: @list_mode,
       deleted_dataset_ids: @deleted_dataset_ids,
       sources: @sources,
       verbs: Array(@verbs).map(&:to_h)
