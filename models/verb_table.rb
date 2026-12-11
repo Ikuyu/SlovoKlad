@@ -6,7 +6,7 @@ require 'securerandom'
 class Verb
   attr_accessor :id, :study, :infinitive, :forms, :meaning, :dataset_id, :source_ids
 
-  def initialize(infinitive: '', forms: {}, meaning: '', study: true, id: nil, dataset_id: nil, source_ids: [])
+  def initialize(infinitive: '', forms: {}, meaning: '', study: false, id: nil, dataset_id: nil, source_ids: [])
     @id = id || SecureRandom.uuid
     @study = study
     @infinitive = infinitive
@@ -24,7 +24,7 @@ class Verb
     infinitive = data.fetch('infinitive', '')
     forms = data.fetch('forms', {})
     meaning = data.fetch('meaning', '')
-    study = data.fetch('study', true)
+    study = data.fetch('study', false)
     dataset_id = data['dataset_id']
     source_ids = data.fetch('source_ids', [])
 
