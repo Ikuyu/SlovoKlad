@@ -91,6 +91,19 @@
       "list_group": "compact"
     },
     {
+      "infinitive": "bersten",
+      "forms": {
+        "praeteritum": "barst",
+        "partizip_ii": "geborsten"
+      },
+      "meaning": "barsten",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:bersten",
+      "list_group": "compact"
+    },
+    {
       "infinitive": "betrügen",
       "forms": {
         "praeteritum": "betrog",
@@ -102,6 +115,19 @@
         "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:betrügen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "bewegen",
+      "forms": {
+        "praeteritum": "bewog",
+        "partizip_ii": "bewogen"
+      },
+      "meaning": "bewegen; ertoe brengen",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:bewegen",
       "list_group": "compact"
     },
     {
@@ -298,6 +324,19 @@
         "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:empfehlen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "empfinden",
+      "forms": {
+        "praeteritum": "empfand",
+        "partizip_ii": "empfunden"
+      },
+      "meaning": "ervaren; voelen",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:empfinden",
       "list_group": "compact"
     },
     {
@@ -581,6 +620,32 @@
       "list_group": "compact"
     },
     {
+      "infinitive": "gleichen",
+      "forms": {
+        "praeteritum": "glich",
+        "partizip_ii": "geglichen"
+      },
+      "meaning": "lijken op",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:gleichen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "gleiten",
+      "forms": {
+        "praeteritum": "glitt",
+        "partizip_ii": "geglitten"
+      },
+      "meaning": "glijden",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:gleiten",
+      "list_group": "compact"
+    },
+    {
       "infinitive": "graben",
       "forms": {
         "praeteritum": "grub",
@@ -732,6 +797,19 @@
         "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:kommen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "können",
+      "forms": {
+        "praeteritum": "konnte",
+        "partizip_ii": "gekonnt"
+      },
+      "meaning": "kunnen",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:können",
       "list_group": "compact"
     },
     {
@@ -889,6 +967,19 @@
       "list_group": "compact"
     },
     {
+      "infinitive": "misslingen",
+      "forms": {
+        "praeteritum": "misslang",
+        "partizip_ii": "misslungen"
+      },
+      "meaning": "mislukken",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:misslingen",
+      "list_group": "compact"
+    },
+    {
       "infinitive": "mögen",
       "forms": {
         "praeteritum": "mochte",
@@ -1043,6 +1134,19 @@
       "list_group": "compact"
     },
     {
+      "infinitive": "ringen",
+      "forms": {
+        "praeteritum": "rang",
+        "partizip_ii": "gerungen"
+      },
+      "meaning": "worstelen",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:ringen",
+      "list_group": "compact"
+    },
+    {
       "infinitive": "rufen",
       "forms": {
         "praeteritum": "rief",
@@ -1057,6 +1161,19 @@
       "list_group": "compact"
     },
     {
+      "infinitive": "saufen",
+      "forms": {
+        "praeteritum": "soff",
+        "partizip_ii": "gesoffen"
+      },
+      "meaning": "zuipen; drinken",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:saufen",
+      "list_group": "compact"
+    },
+    {
       "infinitive": "schaffen",
       "forms": {
         "praeteritum": "schuf",
@@ -1068,6 +1185,19 @@
         "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:schaffen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "scheiden",
+      "forms": {
+        "praeteritum": "schied",
+        "partizip_ii": "geschieden"
+      },
+      "meaning": "scheiden",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:scheiden",
       "list_group": "compact"
     },
     {
@@ -1141,6 +1271,19 @@
       "list_group": "compact"
     },
     {
+      "infinitive": "schleichen",
+      "forms": {
+        "praeteritum": "schlich",
+        "partizip_ii": "geschlichen"
+      },
+      "meaning": "sluipen",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schleichen",
+      "list_group": "compact"
+    },
+    {
       "infinitive": "schließen",
       "forms": {
         "praeteritum": "schloss",
@@ -1152,6 +1295,32 @@
         "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:schließen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "schmeißen",
+      "forms": {
+        "praeteritum": "schmiss",
+        "partizip_ii": "geschmissen"
+      },
+      "meaning": "smijten",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schmeißen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "schmelzen",
+      "forms": {
+        "praeteritum": "schmolz",
+        "partizip_ii": "geschmolzen"
+      },
+      "meaning": "smelten",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schmelzen",
       "list_group": "compact"
     },
     {
@@ -1197,6 +1366,19 @@
       "list_group": "compact"
     },
     {
+      "infinitive": "schreiten",
+      "forms": {
+        "praeteritum": "schritt",
+        "partizip_ii": "geschritten"
+      },
+      "meaning": "voortschrijden",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schreiten",
+      "list_group": "compact"
+    },
+    {
       "infinitive": "schweigen",
       "forms": {
         "praeteritum": "schwieg",
@@ -1211,6 +1393,19 @@
       "list_group": "compact"
     },
     {
+      "infinitive": "schwellen",
+      "forms": {
+        "praeteritum": "schwoll",
+        "partizip_ii": "geschwollen"
+      },
+      "meaning": "zwellen",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schwellen",
+      "list_group": "compact"
+    },
+    {
       "infinitive": "schwimmen",
       "forms": {
         "praeteritum": "schwamm",
@@ -1222,6 +1417,45 @@
         "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:schwimmen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "schwinden",
+      "forms": {
+        "praeteritum": "schwand",
+        "partizip_ii": "geschwunden"
+      },
+      "meaning": "verdwijnen; slinken",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schwinden",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "schwingen",
+      "forms": {
+        "praeteritum": "schwang",
+        "partizip_ii": "geschwungen"
+      },
+      "meaning": "zwaaien",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schwingen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "schwören",
+      "forms": {
+        "praeteritum": "schwor",
+        "partizip_ii": "geschworen"
+      },
+      "meaning": "zweren",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schwören",
       "list_group": "compact"
     },
     {
@@ -1351,6 +1585,32 @@
       "list_group": "compact"
     },
     {
+      "infinitive": "stechen",
+      "forms": {
+        "praeteritum": "stach",
+        "partizip_ii": "gestochen"
+      },
+      "meaning": "steken",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:stechen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "stecken",
+      "forms": {
+        "praeteritum": "stak / steckte",
+        "partizip_ii": "gesteckt"
+      },
+      "meaning": "steken; zitten",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:stecken",
+      "list_group": "compact"
+    },
+    {
       "infinitive": "stehen",
       "forms": {
         "praeteritum": "stand",
@@ -1404,6 +1664,19 @@
         "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:sterben",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "streichen",
+      "forms": {
+        "praeteritum": "strich",
+        "partizip_ii": "gestrichen"
+      },
+      "meaning": "strijken; doorhalen",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:streichen",
       "list_group": "compact"
     },
     {
@@ -1505,6 +1778,19 @@
       "list_group": "compact"
     },
     {
+      "infinitive": "verderben",
+      "forms": {
+        "praeteritum": "verdarb",
+        "partizip_ii": "verdorben"
+      },
+      "meaning": "bederven",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:verderben",
+      "list_group": "compact"
+    },
+    {
       "infinitive": "vergessen",
       "forms": {
         "praeteritum": "vergaß",
@@ -1533,6 +1819,32 @@
       "list_group": "compact"
     },
     {
+      "infinitive": "verschwinden",
+      "forms": {
+        "praeteritum": "verschwand",
+        "partizip_ii": "verschwunden"
+      },
+      "meaning": "verdwijnen",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:verschwinden",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "verzeihen",
+      "forms": {
+        "praeteritum": "verzieh",
+        "partizip_ii": "verziehen"
+      },
+      "meaning": "vergeven",
+      "source_ids": [
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:verzeihen",
+      "list_group": "compact"
+    },
+    {
       "infinitive": "wachsen",
       "forms": {
         "praeteritum": "wuchs",
@@ -1558,375 +1870,6 @@
         "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:waschen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "werden",
-      "forms": {
-        "praeteritum": "wurde",
-        "partizip_ii": "geworden"
-      },
-      "meaning": "worden",
-      "source_ids": [
-        "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:werden",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "werfen",
-      "forms": {
-        "praeteritum": "warf",
-        "partizip_ii": "geworfen"
-      },
-      "meaning": "gooien",
-      "source_ids": [
-        "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:werfen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "wissen",
-      "forms": {
-        "praeteritum": "wusste",
-        "partizip_ii": "gewusst"
-      },
-      "meaning": "weten",
-      "source_ids": [
-        "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:wissen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "ziehen",
-      "forms": {
-        "praeteritum": "zog",
-        "partizip_ii": "gezogen"
-      },
-      "meaning": "trekken",
-      "source_ids": [
-        "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:ziehen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "zwingen",
-      "forms": {
-        "praeteritum": "zwang",
-        "partizip_ii": "gezwungen"
-      },
-      "meaning": "dwingen",
-      "source_ids": [
-        "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:zwingen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "bersten",
-      "forms": {
-        "praeteritum": "barst",
-        "partizip_ii": "geborsten"
-      },
-      "meaning": "barsten",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:bersten",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "bewegen",
-      "forms": {
-        "praeteritum": "bewog",
-        "partizip_ii": "bewogen"
-      },
-      "meaning": "bewegen; ertoe brengen",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:bewegen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "empfinden",
-      "forms": {
-        "praeteritum": "empfand",
-        "partizip_ii": "empfunden"
-      },
-      "meaning": "ervaren; voelen",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:empfinden",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "gleichen",
-      "forms": {
-        "praeteritum": "glich",
-        "partizip_ii": "geglichen"
-      },
-      "meaning": "lijken op",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:gleichen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "gleiten",
-      "forms": {
-        "praeteritum": "glitt",
-        "partizip_ii": "geglitten"
-      },
-      "meaning": "glijden",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:gleiten",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "misslingen",
-      "forms": {
-        "praeteritum": "misslang",
-        "partizip_ii": "misslungen"
-      },
-      "meaning": "mislukken",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:misslingen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "ringen",
-      "forms": {
-        "praeteritum": "rang",
-        "partizip_ii": "gerungen"
-      },
-      "meaning": "worstelen",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:ringen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "saufen",
-      "forms": {
-        "praeteritum": "soff",
-        "partizip_ii": "gesoffen"
-      },
-      "meaning": "zuipen; drinken",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:saufen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "scheiden",
-      "forms": {
-        "praeteritum": "schied",
-        "partizip_ii": "geschieden"
-      },
-      "meaning": "scheiden",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:scheiden",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "schleichen",
-      "forms": {
-        "praeteritum": "schlich",
-        "partizip_ii": "geschlichen"
-      },
-      "meaning": "sluipen",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:schleichen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "schmelzen",
-      "forms": {
-        "praeteritum": "schmolz",
-        "partizip_ii": "geschmolzen"
-      },
-      "meaning": "smelten",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:schmelzen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "schmeißen",
-      "forms": {
-        "praeteritum": "schmiss",
-        "partizip_ii": "geschmissen"
-      },
-      "meaning": "smijten",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:schmeißen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "schreiten",
-      "forms": {
-        "praeteritum": "schritt",
-        "partizip_ii": "geschritten"
-      },
-      "meaning": "voortschrijden",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:schreiten",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "schwellen",
-      "forms": {
-        "praeteritum": "schwoll",
-        "partizip_ii": "geschwollen"
-      },
-      "meaning": "zwellen",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:schwellen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "schwinden",
-      "forms": {
-        "praeteritum": "schwand",
-        "partizip_ii": "geschwunden"
-      },
-      "meaning": "verdwijnen; slinken",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:schwinden",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "schwingen",
-      "forms": {
-        "praeteritum": "schwang",
-        "partizip_ii": "geschwungen"
-      },
-      "meaning": "zwaaien",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:schwingen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "schwören",
-      "forms": {
-        "praeteritum": "schwor",
-        "partizip_ii": "geschworen"
-      },
-      "meaning": "zweren",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:schwören",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "stechen",
-      "forms": {
-        "praeteritum": "stach",
-        "partizip_ii": "gestochen"
-      },
-      "meaning": "steken",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:stechen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "stecken",
-      "forms": {
-        "praeteritum": "stak / steckte",
-        "partizip_ii": "gesteckt"
-      },
-      "meaning": "steken; zitten",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:stecken",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "streichen",
-      "forms": {
-        "praeteritum": "strich",
-        "partizip_ii": "gestrichen"
-      },
-      "meaning": "strijken; doorhalen",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:streichen",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "verderben",
-      "forms": {
-        "praeteritum": "verdarb",
-        "partizip_ii": "verdorben"
-      },
-      "meaning": "bederven",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:verderben",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "verschwinden",
-      "forms": {
-        "praeteritum": "verschwand",
-        "partizip_ii": "verschwunden"
-      },
-      "meaning": "verdwijnen",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:verschwinden",
-      "list_group": "compact"
-    },
-    {
-      "infinitive": "verzeihen",
-      "forms": {
-        "praeteritum": "verzieh",
-        "partizip_ii": "verziehen"
-      },
-      "meaning": "vergeven",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:verzeihen",
       "list_group": "compact"
     },
     {
@@ -1982,6 +1925,34 @@
       "list_group": "compact"
     },
     {
+      "infinitive": "werden",
+      "forms": {
+        "praeteritum": "wurde",
+        "partizip_ii": "geworden"
+      },
+      "meaning": "worden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:werden",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "werfen",
+      "forms": {
+        "praeteritum": "warf",
+        "partizip_ii": "geworfen"
+      },
+      "meaning": "gooien",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:werfen",
+      "list_group": "compact"
+    },
+    {
       "infinitive": "winden",
       "forms": {
         "praeteritum": "wand",
@@ -1995,29 +1966,58 @@
       "list_group": "compact"
     },
     {
-      "infinitive": "trügen",
+      "infinitive": "wissen",
       "forms": {
-        "praeteritum": "trog",
-        "partizip_ii": "getrogen"
+        "praeteritum": "wusste",
+        "partizip_ii": "gewusst"
       },
-      "meaning": "bedriegen",
+      "meaning": "weten",
       "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:trügen",
+      "dataset_id": "de:wissen",
       "list_group": "compact"
     },
     {
-      "infinitive": "gebären",
+      "infinitive": "wollen",
       "forms": {
-        "praeteritum": "gebar",
-        "partizip_ii": "geboren"
+        "praeteritum": "wollte",
+        "partizip_ii": "gewollt"
       },
-      "meaning": "baren",
+      "meaning": "willen",
       "source_ids": [
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:gebären",
+      "dataset_id": "de:wollen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "ziehen",
+      "forms": {
+        "praeteritum": "zog",
+        "partizip_ii": "gezogen"
+      },
+      "meaning": "trekken",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:ziehen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "zwingen",
+      "forms": {
+        "praeteritum": "zwang",
+        "partizip_ii": "gezwungen"
+      },
+      "meaning": "dwingen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:zwingen",
       "list_group": "compact"
     }
   ]
