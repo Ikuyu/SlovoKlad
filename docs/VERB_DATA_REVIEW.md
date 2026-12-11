@@ -29,33 +29,33 @@ rather than silently collapsing meanings.
 The working document's initial 25-entry sample remains the approved starting
 candidate set:
 
-| Infinitive | Past Simple | Past Participle | Dutch |
+| Infinitive | Past Simple | Past Participle | English meaning |
 |---|---|---|---|
-| be | was / were | been | zijn |
-| become | became | become | worden |
-| begin | began | begun | beginnen |
-| break | broke | broken | breken |
-| bring | brought | brought | brengen |
-| build | built | built | bouwen |
-| buy | bought | bought | kopen |
-| catch | caught | caught | vangen |
-| choose | chose | chosen | kiezen |
-| come | came | come | komen |
-| do | did | done | doen |
-| drink | drank | drunk | drinken |
-| drive | drove | driven | rijden |
-| eat | ate | eaten | eten |
-| find | found | found | vinden |
-| get | got | got | krijgen |
-| give | gave | given | geven |
-| go | went | gone | gaan |
-| have | had | had | hebben |
-| know | knew | known | weten; kennen |
-| make | made | made | maken |
-| see | saw | seen | zien |
-| take | took | taken | nemen |
-| think | thought | thought | denken |
-| write | wrote | written | schrijven |
+| be | was / were | been | to exist; to be |
+| become | became | become | to become |
+| begin | began | begun | to start |
+| break | broke | broken | to break |
+| bring | brought | brought | to bring |
+| build | built | built | to construct |
+| buy | bought | bought | to purchase |
+| catch | caught | caught | to catch |
+| choose | chose | chosen | to select |
+| come | came | come | to come |
+| do | did | done | to do; to perform |
+| drink | drank | drunk | to drink |
+| drive | drove | driven | to drive |
+| eat | ate | eaten | to eat |
+| find | found | found | to find |
+| get | got | got | to get; to receive |
+| give | gave | given | to give |
+| go | went | gone | to go |
+| have | had | had | to have |
+| know | knew | known | to know |
+| make | made | made | to make; to create |
+| see | saw | seen | to see |
+| take | took | taken | to take |
+| think | thought | thought | to think |
+| write | wrote | written | to write |
 
 A 100-item candidate shortlist has now been drafted in
 [`docs/ENGLISH_VERB_CANDIDATES.md`](ENGLISH_VERB_CANDIDATES.md). It retains the
@@ -65,7 +65,7 @@ verb *set off*), and adds eleven useful entries from the existing pool. This is
 still a review proposal, not an approved replacement dataset. Six entries in
 the shortlist (*burn, dream, learn, light, oversleep,* and *smell*) do not yet
 have records in the staged JSON; the proposal records Pearson's forms and
-provisional Dutch glosses for editorial review. The shortlist also flags
+proposed English meanings for editorial review. The shortlist also flags
 variant-sensitive entries such as *get/gotten*, *hang/hanged*, *lie*, *read*,
 *shine*, *show*, and *bear*. The current 146-item JSON remains unchanged.
 
@@ -135,7 +135,7 @@ silently omit the auxiliary in the final German learner table.
 ## Next steps
 
 1. Review and approve the 100-item English shortlist and its six proposed
-   additions; verify Dutch glosses and variant notes before changing JSON.
+   additions; review English meanings and variant notes before changing JSON.
 2. Review the ten proposed German Hueber additions and English meanings in
    `docs/GERMAN_HUEBER_GAP_REVIEW.md`; the 49 non-Hueber candidates and their
    proposed English meanings / learner tiers are documented in
