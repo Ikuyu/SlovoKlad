@@ -10,10 +10,20 @@ form by [Kaikki.org](https://kaikki.org/). Kaikki.org extracts Wiktionary conten
 with [Wiktextract](https://github.com/tatuylonen/wiktextract), a project created
 by Tatu Ylonen.
 
-The relevant source collections are the English Wiktionary edition's
-machine-readable dictionaries for English, German, and Russian entries:
+Use the **English Wiktionary edition** as the common source for all three
+target languages. Its dump contains entries in hundreds of languages; the
+`lang_code` field distinguishes English (`en`), German (`de`), and Russian
+(`ru`) entries. This avoids downloading the separate German- and
+Russian-language Wiktionary editions, whose glosses are in those languages and
+whose extraction is described by Kaikki.org as work in progress.
 
-- [Kaikki.org English edition](https://kaikki.org/dictionary/)
+At the time this source was checked (2026-12-11), the English-edition raw dump
+was based on the 2026-10-01 Wiktionary snapshot and its compressed JSONL file
+was approximately 2.9 GB. This is a one-time preprocessing input, not an
+application dependency. The generated SlovoKlad JSON files should contain only
+the selected verb records and therefore be much smaller.
+
+- [Kaikki.org English-edition dictionaries](https://kaikki.org/dictionary/)
 - [Kaikki.org raw Wiktextract downloads](https://kaikki.org/dictionary/rawdata.html)
 - [Wiktionary](https://www.wiktionary.org/)
 
@@ -103,7 +113,7 @@ ruby scripts/generate_verb_table_data.rb \
 ```
 
 Run the same command with `--language de` and `--language ru` for the other
-tables. The first-stage output classifies all extracted entries as extended;
+tables, using the same English-edition input dump. The first-stage output classifies all extracted entries as extended;
 the compact subset is a separate, subsequent ranking/selection step. Generated
 files must be inspected against the chosen upstream snapshot before being
 bundled. No generated language dataset is included by this extraction-tool change.
