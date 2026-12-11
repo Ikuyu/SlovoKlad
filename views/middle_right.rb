@@ -471,7 +471,9 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   end
   frame.render_widget(tui.table(rows: [tui.row(cells: cells, style: title_style)], widths: constraints,
                                 column_spacing: 0, highlight_symbol: '', highlight_spacing: :never), region)
-enddef render_table_divider(tui, frame, region, color)
+end
+
+def render_table_divider(tui, frame, region, color)
   table_context_menu_open =
     defined?(@popup) && @popup&.active? &&
     @popup.active_popup[:type] == :context_menu &&
@@ -549,9 +551,10 @@ def render_table_data(tui, frame, data_region, widths, colors, settings, outer_r
 
       if @verb_table_view_active
         cells = [RatatuiRuby::Widgets::Cell.new(content: ' ' * widths[:checkbox].to_i)]
-        widths[:content_columns].each do |width|
+        widths[:content_columns].each_with_index do |width, column_index|
           cells << RatatuiRuby::Widgets::Cell.new(content: divider)
-          cells << RatatuiRuby::Widgets::Cell.new(content: ' ' * (width.to_i + (width == widths[:content_columns].last ? 3 : 0)))
+          extra_padding = column_index == widths[:content_columns].length - 1 ? 3 : 0
+          cells << RatatuiRuby::Widgets::Cell.new(content: ' ' * (width.to_i + extra_padding))
         end
       else
         cells = [widths[:checkbox], widths[:divider], widths[:term], widths[:divider],
