@@ -29,6 +29,7 @@ The curated initial verb lists are staged in `data/verb_tables/initial/`:
 - **Spanish:** 109 common verbs, with Presente (yo), Pretérito indefinido (yo), and Participio.
 - **Italian:** 100 common verbs, with Presente (io) and Participio passato.
 - **Russian:** 110 common verbs, with aspect, first-person singular present or future, and four past-tense forms.
+- **Hebrew:** 85 common Modern Hebrew verbs, with present and past masculine/feminine singular forms and first-person singular future.
 
 The lists are compact learner references, not exhaustive dictionaries. The newer French, Spanish, Italian, and Russian datasets use English meanings; the older English and German meaning values are retained and still need a separate language-consistency pass. Each dataset records its sources and per-verb provenance. See
 [the verb-table dataset notes](data/verb_tables/initial/README.md) for attribution and licensing details.
