@@ -1904,11 +1904,10 @@ class PopupView
     frame.render_widget(
       RatatuiRuby::Widgets::Paragraph.new(
         text: line,
-        alignment: if field_obj.text.to_s.empty?
-                     :left
-                   else
-                     input_field_alignment(field_obj)
-                   end,
+        # Keep the empty-field cursor aligned with the placeholder direction.
+        # For RTL placeholders the first logical character (and its cursor)
+        # belongs at the right edge of the input area.
+        alignment: input_field_alignment(field_obj),
         wrap: false
       ),
       field_inner_area
