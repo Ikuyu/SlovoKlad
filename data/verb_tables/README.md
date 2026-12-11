@@ -5,8 +5,11 @@ The curated starter datasets are stored in `initial/`:
 - `initial/en.json`: 146 common English irregular verbs.
 - `initial/de.json`: 145 common German strong, mixed, modal, and irregular verbs.
 
-They contain language-specific principal forms, Dutch meanings, stable dataset
-IDs, and per-language source manifests. See [the initial dataset notes](initial/README.md)
+They contain language-specific principal forms, Dutch starter meanings, stable dataset
+IDs, and per-language source manifests. In a saved library, meanings are stored by
+learner language (for example `meanings.nl` or `meanings.de`), so one verb can have
+a different translation for each learner's native language. Older `meaning` strings
+remain readable as Dutch (`nl`) meanings. See [the initial dataset notes](initial/README.md)
 for attribution and licensing details.
 
 These files are not imported automatically at startup. To explicitly replace
