@@ -6,7 +6,7 @@ These files are curated starter lists for the language-specific verb tables:
 - `de.json`: 133 common German strong, mixed, modal, and irregular verbs selected for learner courses and textbooks.
 - `fr.json`: 100 common French verbs selected for learner courses and textbooks.
 
-Each entry has a stable `dataset_id`, source references, language-specific principal forms, and an English meaning for non-English datasets. The lists are deliberately compact learner references, not exhaustive dictionaries. The English dataset's optional meaning field contains short English explanations only where useful.
+Each entry has a stable `dataset_id`, source references, and language-specific principal forms. The new French dataset uses English meanings. The existing English and German meaning values are retained from earlier dataset versions and still need a separate language-consistency pass. The lists are deliberately compact learner references, not exhaustive dictionaries.
 
 ## Sources and reuse
 
