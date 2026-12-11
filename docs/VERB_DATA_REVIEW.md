@@ -10,10 +10,11 @@ staged JSON, language templates, importer, and generator remain unchanged.
   on Pearson InSync and supplemented by common learner material.
 - German: approximately 100–150 verbs, based on Hueber Akademie Deutsch, with
   important modal and mixed verbs included.
-- Fill the `meaning` column with concise **English meanings for every language**.
-  For English verbs, use a short English definition or sense gloss. Meanings are
-  editorial learner aids, not Dutch translations. Merge duplicates, check
-  variants and exceptions, and retain source attribution.
+- For non-English datasets, fill `meaning` with concise **English translations**.
+  For the English dataset, leave `meaning` blank by default; add a short English
+  explanatory definition only when it genuinely clarifies a particular sense.
+  Do not put Dutch translations in any dataset. Merge duplicates, check variants
+  and exceptions, and retain source attribution.
 - Do not copy complete publisher tables as datasets. The sources are references
   for selection and verification, not blanket reuse permissions.
 
@@ -31,31 +32,31 @@ candidate set:
 
 | Infinitive | Past Simple | Past Participle | English meaning |
 |---|---|---|---|
-| be | was / were | been | to exist; to be |
-| become | became | become | to become |
-| begin | began | begun | to start |
-| break | broke | broken | to break |
-| bring | brought | brought | to bring |
-| build | built | built | to construct |
-| buy | bought | bought | to purchase |
-| catch | caught | caught | to catch |
-| choose | chose | chosen | to select |
-| come | came | come | to come |
-| do | did | done | to do; to perform |
-| drink | drank | drunk | to drink |
-| drive | drove | driven | to drive |
-| eat | ate | eaten | to eat |
-| find | found | found | to find |
-| get | got | got | to get; to receive |
-| give | gave | given | to give |
-| go | went | gone | to go |
-| have | had | had | to have |
-| know | knew | known | to know |
-| make | made | made | to make; to create |
-| see | saw | seen | to see |
-| take | took | taken | to take |
-| think | thought | thought | to think |
-| write | wrote | written | to write |
+| be | was / were | been |  |
+| become | became | become |  |
+| begin | began | begun |  |
+| break | broke | broken |  |
+| bring | brought | brought |  |
+| build | built | built |  |
+| buy | bought | bought |  |
+| catch | caught | caught |  |
+| choose | chose | chosen |  |
+| come | came | come |  |
+| do | did | done |  |
+| drink | drank | drunk |  |
+| drive | drove | driven |  |
+| eat | ate | eaten |  |
+| find | found | found |  |
+| get | got | got |  |
+| give | gave | given |  |
+| go | went | gone |  |
+| have | had | had |  |
+| know | knew | known |  |
+| make | made | made |  |
+| see | saw | seen |  |
+| take | took | taken |  |
+| think | thought | thought |  |
+| write | wrote | written |  |
 
 A 100-item candidate shortlist has now been drafted in
 [`docs/ENGLISH_VERB_CANDIDATES.md`](ENGLISH_VERB_CANDIDATES.md). It retains the
@@ -135,7 +136,7 @@ silently omit the auxiliary in the final German learner table.
 ## Next steps
 
 1. Review and approve the 100-item English shortlist and its six proposed
-   additions; review English meanings and variant notes before changing JSON.
+   additions; review the optional English descriptions (blank by default) and variant notes before changing JSON.
 2. Review the ten proposed German Hueber additions and English meanings in
    `docs/GERMAN_HUEBER_GAP_REVIEW.md`; the 49 non-Hueber candidates and their
    proposed English meanings / learner tiers are documented in
@@ -166,5 +167,5 @@ The product requirement is now explicit: the eventual `meaning` field must
 contain English meanings across all language datasets, not Dutch translations.
 For German, the new non-Hueber review supplies English gloss proposals for all
 49 unmatched records and groups them by learner priority. These are editorial
-proposals and have not been written into `de.json`. The English dataset should
-use concise English definitions/sense glosses rather than Dutch equivalents.
+proposals and have not been written into `de.json`. The English dataset should leave `meaning` blank by default; an explanatory
+English definition is optional only when it adds real learner value.
