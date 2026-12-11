@@ -73,17 +73,12 @@ def draw_middle_right_region(tui, frame, region)
   frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: formatted_title, alignment: :left), title_area)
 
   if @verb_table_view_active
-    verb_table = @library&.selected_verb_table
-    template = verb_table && VerbLanguageTemplates.fetch(verb_table.language)
-    language_label = template ? template[:code].upcase : 'EN'
-    control_label = " #{language_label} | × "
+    control_label = ' × '
     control_width = control_label.length
     control_x = [title_area.x + title_area.width - control_width, title_area.x].max
-    @verb_table_close_mouse_region = { x: control_x + control_width - 2, y: title_area.y, width: 1, height: 1 }
+    @verb_table_close_mouse_region = { x: control_x + 1, y: title_area.y, width: 1, height: 1 }
     control_spans = [
       tui.span(' ', text_style),
-      tui.span(language_label, text_style),
-      tui.span(' | ', text_style),
       tui.span('×', accent_style),
       tui.span(' ', text_style)
     ]
