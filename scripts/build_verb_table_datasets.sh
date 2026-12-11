@@ -59,12 +59,12 @@ get_dump() {
   local partial="${dump}.part"
 
   if [[ "$REFRESH_DUMPS" == true || ! -s "$dump" ]]; then
-    echo "Downloading ${language} Wiktionary dump from ${url}"
+    echo "Downloading ${language} Wiktionary dump from ${url}" >&2
     rm -f "$partial"
     curl --fail --location --retry 3 --output "$partial" "$url"
     mv "$partial" "$dump"
   else
-    echo "Reusing cached ${language} Wiktionary dump: $dump"
+    echo "Reusing cached ${language} Wiktionary dump: $dump" >&2
   fi
 
   printf '%s\\n' "$dump"
