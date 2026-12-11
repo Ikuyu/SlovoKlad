@@ -58,14 +58,18 @@ class Library
     end
   end
 
-  def create_verb_table(language:, name:, select: true)
+  def create_verb_table(language:, name: nil, select: true)
     normalized_language = language.to_s.strip.downcase
-    normalized_name = name.to_s.strip
 
     raise ArgumentError, 'Verb-table language must not be empty.' if normalized_language.empty?
-    raise ArgumentError, 'Verb-table name must not be empty.' if normalized_name.empty?
 
-    table = VerbTable.new(language: normalized_language, name: normalized_name)
+    existing_table = verb_tables_for_language(normalized_language).first
+    if existing_table
+      select_verb_table(existing_table.id) if select
+      return existing_table
+    end
+
+    table = VerbTable.new(language: normalized_language, name: name)
     add_verb_table(table, select: select)
     table
   end
