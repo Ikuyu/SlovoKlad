@@ -449,6 +449,10 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
     header_field = force_rtl_visual ? RatinField.new(direction: :rtl) : RatinField.new
     header_field.text = text.to_s
     visual_text = header_field.visual_layout.map { |item| item[:char] }.join
+    # FriBidi reorders the RTL run but does not mirror paired punctuation.
+    # In the LTR-rendered visual string, mirror the parentheses for this
+    # specific Hebrew header so they visibly enclose the qualifier.
+    visual_text = visual_text.tr('()', ')(') if force_rtl_visual
     line = build_study_handwritten_line(tui, visual_text, {}, handwritten_headers)
 
     if force_rtl_visual
