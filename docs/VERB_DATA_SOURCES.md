@@ -187,11 +187,11 @@ python3 scripts/classify_verb_table_data.py \
 ```
 
 Repeat the classifier command with `de` and `ru`, using their corresponding
-`.all.json` files and final language filenames. The frequency package is a build-time tool only;
-neither it nor the large Wiktextract source dump is needed by SlovoKlad at
-runtime. The compact/extended labels are stored in the final verb JSON.
+`.all.json` files and final language filenames. The classifier uses only the Python standard library; neither it nor the large
+Wiktextract source dump is needed by SlovoKlad at runtime. The compact/extended
+labels are stored in the final verb JSON.
 
-Run the classifier unit tests after installing the pinned dependency:
+Run the classifier unit tests directly:
 
 ```bash
 python3 -m unittest discover -s test -p 'verb_table_data_classifier_test.py'
