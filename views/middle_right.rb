@@ -442,16 +442,22 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   # Headerlabels volgen dezelfde taalgebonden handwritten-instelling als de rijen.
   active_header_language = table&.language || settings.language
   handwritten_headers = settings.handwritten?(active_header_language)
-  header_line = lambda do |text, cell_width|
+  header_line = lambda do |text, cell_width, force_rtl_visual: false|
     # Apply FriBidi before rendering; the table itself is laid out LTR.
-    # Hebrew headers are RTL even when punctuation (for example parentheses)
-    # appears before the first Hebrew letter and would confuse auto-detection.
-    header_field = RatinField.new(direction: active_header_language.to_s == 'he' ? :rtl : :ltr)
+    # Only the parenthesized Hebrew title in column six needs an explicit
+    # RTL base direction; its cell remains in the normal (non-right-aligned) layout.
+    header_field = if force_rtl_visual
+                     RatinField.new(direction: :rtl)
+                   else
+                     RatinField.new
+                   end
     header_field.text = text.to_s
     visual_text = header_field.visual_layout.map { |item| item[:char] }.join
     line = build_study_handwritten_line(tui, visual_text, {}, handwritten_headers)
 
-    if header_field.direction == :rtl
+    if force_rtl_visual
+      line
+    elsif header_field.direction == :rtl
       # The visual-order RTL string is an LTR run. Pad it on the left so its
       # right edge lines up with the right edge of the table cell.
       padding = [cell_width.to_i - Unicode::DisplayWidth.of(visual_text), 0].max
@@ -492,7 +498,8 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
                end
     suffix = @sort_indicator_visible == true && @current_sort_col == sort_key ? " #{triangle}" : ''
     cell_width = widths[:content_columns][offset] + (offset == widths[:content_columns].length - 1 ? 3 : 0)
-    cells << tui.table_cell(content: header_line.call("#{header}#{suffix}", cell_width))
+    force_rtl_visual = active_header_language.to_s == 'he' && index == 5 && header.to_s.match?(/\A\s*\(.*\)\s*\z/)
+    cells << tui.table_cell(content: header_line.call("#{header}#{suffix}", cell_width, force_rtl_visual: force_rtl_visual))
   end
 
   title_style = { fg: settings.theme_item(:table_header_text), modifiers: colors[:active_table] ? [] : [:dim] }
