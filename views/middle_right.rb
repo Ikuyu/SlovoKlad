@@ -456,7 +456,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
                elsif index == headers.length - 1
                  :meaning
                else
-                 template[:fields][index - 2][:key].to_sym
+                 (template ? template[:fields][index - 2][:key].to_sym : :context)
                end
     triangle = @current_sort_dir == :asc ? '╿' : '╽'
     suffix = @sort_indicator_visible == true && @current_sort_col == sort_key ? " #{triangle}" : ''
