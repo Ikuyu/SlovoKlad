@@ -308,7 +308,7 @@ def render_table_header(tui, frame, region, widths, colors, settings)
               [
                 settings.language_string(:table_header_field1).to_s,
                 template ? template[:infinitive_label] : 'Infinitive',
-                'Principal forms',
+                template ? template[:fields].map { |definition| definition[:label] }.join(' · ') : 'Principal forms',
                 template ? template[:meaning_label] : 'Betekenis'
               ]
             else
@@ -881,7 +881,30 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
                                   term_hw)
   cells << RatatuiRuby::Widgets::Cell.new(content: make_divider_line.call)
 
-  cells << highlighted_table_cell(card.context, widths[:context], row_style, highlight_style, search_regex,
+  context_text = if @verb_table_view_active
+                    verb_table = @library&.selected_verb_table
+                    template = verb_table && VerbLanguageTemplates.fetch(verb_table.language)
+                    if template
+                      template[:fields].filter_map do |definition|
+                        conditions = definition[:applies_when]
+                        applicable = conditions.nil? || conditions.all? do |field_key, expected_value|
+                          card.forms[field_key].to_s == expected_value.to_s
+                        end
+                        next unless applicable
+
+                        value = card.forms[definition[:key]].to_s.strip
+                        next if value.empty?
+
+                        "#{definition[:label]}: #{value}"
+                      end.join(' · ')
+                    else
+                      card.context
+                    end
+                  else
+                    card.context
+                  end
+
+  cells << highlighted_table_cell(context_text, widths[:context], row_style, highlight_style, search_regex,
                                   selected_row, context_hw)
   cells << RatatuiRuby::Widgets::Cell.new(content: make_divider_line.call)
 
