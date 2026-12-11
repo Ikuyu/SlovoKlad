@@ -3,6 +3,7 @@
 require 'minitest/autorun'
 require 'tempfile'
 require_relative '../scripts/generate_verb_table_data'
+require_relative '../models/verb_table'
 
 class VerbTableDataGeneratorTest < Minitest::Test
   def test_extracts_english_simple_past_and_past_participle
@@ -22,6 +23,7 @@ class VerbTableDataGeneratorTest < Minitest::Test
     assert_equal 'go', verb['infinitive']
     assert_equal({ 'past_simple' => 'went', 'past_participle' => 'gone' }, verb['forms'])
     assert_equal '', verb['meaning']
+    assert_equal false, verb['study']
     assert_equal 'extended', verb['list_group']
   end
 
@@ -99,6 +101,12 @@ class VerbTableDataGeneratorTest < Minitest::Test
     }
 
     assert_empty VerbTableDataGenerator.generate(input: jsonl_file(record), language: 'ru')
+  end
+
+
+  def test_new_verbs_and_legacy_records_default_to_unselected
+    assert_equal false, Verb.new.study
+    assert_equal false, Verb.from_h({ 'infinitive' => 'go' }).study
   end
 
   def teardown
