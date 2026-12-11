@@ -55,12 +55,17 @@ candidate set:
 | think | thought | thought | denken |
 | write | wrote | written | schrijven |
 
-This is a candidate core, not a finished 100-item selection. Next pass:
-compare all Pearson InSync entries with the British Council beginner list,
-then add only high-value verbs not already represented. Keep dialect and
-meaning-dependent variants explicit (for example *got/gotten*, *learned/learnt*,
-and the two senses of *hang*). Do not use the current 146-item English JSON as
-the selection authority: it is a larger legacy candidate pool.
+A 100-item candidate shortlist has now been drafted in
+[`docs/ENGLISH_VERB_CANDIDATES.md`](ENGLISH_VERB_CANDIDATES.md). It retains the
+25-verb starter sample, covers the union of the British Council beginner list
+and Pearson InSync reference (excluding modal-only *can/must* and the phrasal
+verb *set off*), and adds eleven useful entries from the existing pool. This is
+still a review proposal, not an approved replacement dataset. Six entries in
+the shortlist (*burn, dream, learn, light, oversleep,* and *smell*) do not yet
+have records in the staged JSON; the proposal records Pearson's forms and
+provisional Dutch glosses for editorial review. The shortlist also flags
+variant-sensitive entries such as *get/gotten*, *hang/hanged*, *lie*, *read*,
+*shine*, *show*, and *bear*. The current 146-item JSON remains unchanged.
 
 ## German: Hueber list checked
 
@@ -123,8 +128,8 @@ silently omit the auxiliary in the final German learner table.
 
 ## Next steps
 
-1. Finalize the English ~100-item candidate list using Pearson + British Council
-   coverage and learner relevance.
+1. Review and approve the 100-item English shortlist and its six proposed
+   additions; verify Dutch glosses and variant notes before changing JSON.
 2. Resolve the ten German Hueber lexical gaps and the prefix/reflexive lemma
    convention; review the 49 non-Hueber candidates rather than bulk-removing.
 3. Independently validate Dutch meanings and document variant / usage notes.
