@@ -84,19 +84,22 @@ module ViewSwitchHandler
     @verb_table_view_active = entering_verb_table
     trigger_view_switch_animation
 
-    if @active_focus == :menu
-      target_focus = if @verb_table_view_active
-                       :table
-                     else
-                       @verb_table_return_focus || :tree
-                     end
+    if entering_verb_table
+      if @active_focus == :menu
+        @active_focus = :table
+        @last_focus = :table
+      end
+    else
+      target_focus = @verb_table_return_focus || :tree
+      # Command completion also consults this origin after the command runs.
+      @menu_origin_focus = target_focus if @active_focus == :command_mode
       @active_focus = target_focus
       @last_focus = target_focus
       @menu_dropdown_open = false
       @menu_submenu_pinned = false
+      @verb_table_return_focus = nil
     end
 
-    @verb_table_return_focus = nil unless @verb_table_view_active
     true
   end
 
