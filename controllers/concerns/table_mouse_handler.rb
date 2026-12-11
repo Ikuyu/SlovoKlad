@@ -29,11 +29,24 @@ module TableMouseHandler
   end
 
   def apply_selected_verb_table_language(language)
-    table = @library&.selected_verb_table
     normalized_language = language.to_s.strip.downcase
-    return false unless table && VerbLanguageTemplates.supported?(normalized_language)
+    table = @library&.selected_verb_table
 
-    if table.language.to_s.strip.downcase != normalized_language
+    # Recover gracefully if the persisted selected-table ID is stale.
+    if table.nil? && @library && Array(@library.verb_tables).any?
+      table = Array(@library.verb_tables).first
+      @library.select_verb_table(table.id)
+    end
+
+    unless table && VerbLanguageTemplates.supported?(normalized_language)
+      trigger_statusbar_message(
+        AppConfig.settings.language_string(:verb_table_language_error),
+        type: :warning
+      ) if respond_to?(:trigger_statusbar_message)
+      return false
+    end
+
+    unless table.language.to_s.strip.downcase == normalized_language
       allow_snapshot! if respond_to?(:allow_snapshot!)
       save_history_snapshot if respond_to?(:save_history_snapshot)
       table.language = normalized_language
@@ -47,13 +60,15 @@ module TableMouseHandler
     @table_search_regex_cache = nil
     @active_cards_cache_node = nil
     @active_cards_cache_cards = nil
+    true
+  ensure
+    # Always return to the table, even when the selected table or language is invalid.
     @active_focus = :table
     @last_focus = :table
     @cockpit_panel_anchor = nil
     @menu_origin_focus = nil
     @menu_dropdown_open = false
     @active_submenu_idx = 0
-    true
   end
 
   def show_new_verb_table_popup(language: nil)
