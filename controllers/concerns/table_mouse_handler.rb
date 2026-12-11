@@ -30,45 +30,45 @@ module TableMouseHandler
 
   def apply_selected_verb_table_language(language)
     normalized_language = language.to_s.strip.downcase
-    table = @library&.selected_verb_table
 
-    # Recover gracefully if the persisted selected-table ID is stale.
-    if table.nil? && @library && Array(@library.verb_tables).any?
-      table = Array(@library.verb_tables).first
-      @library.select_verb_table(table.id)
-    end
-
-    unless table && VerbLanguageTemplates.supported?(normalized_language)
+    unless VerbLanguageTemplates.supported?(normalized_language)
       trigger_statusbar_message(
         AppConfig.settings.language_string(:verb_table_language_error),
         type: :warning
       ) if respond_to?(:trigger_statusbar_message)
+      @active_focus = :table
+      @last_focus = :table
       return false
     end
 
-    unless table.language.to_s.strip.downcase == normalized_language
-      allow_snapshot! if respond_to?(:allow_snapshot!)
-      save_history_snapshot if respond_to?(:save_history_snapshot)
-      table.language = normalized_language
+    # Each language has its own verb table. Reuse an existing table for the
+    # selected language rather than changing the language of the current table.
+    table = Array(@library&.verb_tables_for_language(normalized_language)).first
+
+    if table
+      @library.select_verb_table(table.id)
       @library_dirty = true
+      @table_state.select(0) if @table_state
+      @table_viewport_offset = 0
+      @normal_page_viewport_start = 0
+      @active_focus = :table
+      @last_focus = :table
+      invalidate_verb_table_presentation_caches
+      return true
     end
 
-    # Rebuild all table presentation data from the selected table's new template.
+    # No table exists for this language yet: create a separate one and leave
+    # all tables in other languages untouched.
+    show_new_verb_table_popup(language: normalized_language)
+  end
+
+  def invalidate_verb_table_presentation_caches
     @table_visual_layout_cache = {}
     @table_visual_cache = {}
     @table_search_regex_signature = nil
     @table_search_regex_cache = nil
     @active_cards_cache_node = nil
     @active_cards_cache_cards = nil
-    true
-  ensure
-    # Always return to the table, even when the selected table or language is invalid.
-    @active_focus = :table
-    @last_focus = :table
-    @cockpit_panel_anchor = nil
-    @menu_origin_focus = nil
-    @menu_dropdown_open = false
-    @active_submenu_idx = 0
   end
 
   def show_new_verb_table_popup(language: nil)
