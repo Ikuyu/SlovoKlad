@@ -1,6 +1,6 @@
 # German non-Hueber candidate review
 
-Status: **49-record comparison completed; recommendations are editorial, not dataset edits**.
+Status: **49-record comparison completed; 12 low-priority entries excluded from the compact German starter list**
 
 The current German starter JSON contains 145 records. The official Hueber
 *Akademie Deutsch — Unregelmäßige Verben (Lernliste nach Vokalen)* contains
@@ -110,8 +110,7 @@ is optimal. In particular, re-check:
   usage vary substantially by context; a short English gloss may need more
   than one sense or an editorial note.
 
-No JSON, language template, importer, or generator has been changed in this
-review. English glosses are proposals for the later approved data revision.
+The compact German starter dataset now excludes these 12 lower-priority or specialist lemmas: `bergen`, `bersten`, `gleiten`, `kriechen`, `reiten`, `ringen`, `saufen`, `schmeißen`, `schreiten`, `schwinden`, `weichen`, and `winden`. The other 37 non-Hueber records remain because their everyday or useful-extension value is relevant to learner courses. No language template, importer, or generator change was needed. English glosses remain proposals for a later approved data revision.
 
 ## Source boundary
 
