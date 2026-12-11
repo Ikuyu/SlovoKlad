@@ -1,15 +1,26 @@
-# Packaged verb-table datasets
+# Verb-table datasets
 
-Place the generated `en.json`, `de.json`, and `ru.json` files in this
-directory. Generate them using the steps in
-[the data-source and attribution guide](../../docs/VERB_DATA_SOURCES.md).
+The curated starter datasets are stored in `initial/`:
 
-The JSON files are build-time generated application data. Do not place the raw
-Kaikki.org/Wiktextract dumps or intermediate `.all.json` files here.
+- `initial/en.json`: 146 common English irregular verbs.
+- `initial/de.json`: 145 common German strong, mixed, modal, and irregular verbs.
 
-Keep both `WIKTIONARY_DATA_NOTICE.md` and `WORD_FREQ_NOTICE.md` alongside the
-generated JSON files in every source distribution that includes these datasets.
-Each JSON file also carries a source manifest and compact-selection metadata.
-The application imports the files offline
-and preserves existing user edits. Until the final datasets are generated and
-added, the runtime importer safely does nothing for a missing language file.
+They contain language-specific principal forms, Dutch meanings, stable dataset
+IDs, and per-language source manifests. See [the initial dataset notes](initial/README.md)
+for attribution and licensing details.
+
+These files are not imported automatically at startup. To explicitly replace
+all verb tables in an existing library, run:
+
+```bash
+bundle exec ruby app.rb --import-verb-tables path/to/library.json
+```
+
+The command displays a destructive-change warning and asks for confirmation.
+It replaces existing verb tables, including custom verbs and edits, while
+preserving the library's ordinary vocabulary subjects. Without the switch,
+verb-table data is left untouched.
+
+The older Kaikki.org/Wiktextract extraction scripts and notices in this
+directory are retained as research/build tooling; they are not the source of
+the current English and German initial lists.
