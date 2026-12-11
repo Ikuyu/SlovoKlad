@@ -1840,6 +1840,16 @@ class RatatuiRubyApp
 
         false
       else
+        # Route the verb-table close control before the menu bar gets first
+        # refusal on the shared top row.
+        close_region = @verb_table_close_mouse_region
+        if @verb_table_view_active && close_region &&
+           x >= close_region[:x] && x < close_region[:x] + close_region[:width] &&
+           y >= close_region[:y] && y < close_region[:y] + close_region[:height]
+          handle_mouse_table_click(x, y, Array(raw_mods))
+          return false
+        end
+
         handled = handle_mouse_menu_click(x, y)
 
         unless handled
