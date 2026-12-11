@@ -430,18 +430,36 @@ module AppTranslations
         Alt+4, Alt+5                    : Start a study session
       TEXT
       help_verbs: <<~TEXT,
-        >, <                              : Switch between Tree/Table and Verbs
-        A, +, F7, Alt+Enter               : Add verb
-        E, F2                             : Edit selected verb
-        Backspace, -, F8                  : Delete selected verb
-        Space                             : Toggle study status
-        /, Control+F, F                   : Search
-        \\, Control+H, Shift+F             : Search and replace
-        N, Control+N, J, ↓                : Search next
-        Shift+N, Control+P, K, ↑          : Search previous
-        Control+Z                         : Undo
-        Control+Y, Shift+Control+Z        : Redo
-
+        Control+P, K, ↑                 : Row up
+        Control+N, J, ↓                 : Row down
+        G, Home                         : Jump to top
+        Shift+G, End                    : Jump to bottom
+        Control+U, PageUp               : Page up
+        Control+D, PageDown             : Page down
+        Alt+N, Alt+P,
+           Shift+J, Shift+K,
+           Shift+↓, Shift+↑,
+           Control+Shift+A
+           Shift+M, Alt+Space,
+           Shift+Home, Shift+End,
+           Shift+PageUp, Shift+PageDown : Mark verbs for bulk deletion
+        Shift+Enter                     : Go to library
+        Shift+F10                       : Open contextmenu
+        Space                           : (De)select verb(s)
+        A, +, F7, Alt+Enter             : Add verb
+        Enter, E, F2                    : Edit verb
+        Backspace, -, F8                : Delete verb(s)
+        /, Control+F, F                 : Search
+        \\, Control+H, Shift+F           : Search and replace
+        N, Control+N, J, ↓              : Search next
+        Shift+N, Control+P, K, ↑        : Search previous
+        Control+Z                       : Undo
+        Control+Y, Control+Shift+Z      : Redo
+        1, 2, 3, 4                      : Sort column
+        D                               : Remove duplicates from selected verb(s)
+        R                               : Reset selected verb(s)
+        Alt+1 Alt+2 Alt+3,
+        Alt+4, Alt+5                    : Start a study session
       TEXT
       help_study: <<~TEXT,
         D = Drill
@@ -944,18 +962,36 @@ module AppTranslations
         Alt+4, Alt+5                    : Start een studiesessie
       TEXT
       help_verbs: <<~TEXT,
-        >, <                              : Wissel tussen Tree/Table en Werkwoorden
-        A, +, F7, Alt+Enter               : Werkwoord toevoegen
-        E, F2                             : Geselecteerd werkwoord bewerken
-        Backspace, -, F8                  : Geselecteerd werkwoord verwijderen
-        Space                             : Oefenstatus aan/uit zetten
-        /, Control+F, F                   : Zoeken
-        \\, Control+H, Shift+F             : Zoeken en vervangen
-        N, Control+N, J, ↓                : Volgende zoekresultaat
-        Shift+N, Control+P, K, ↑          : Vorige zoekresultaat
-        Control+Z                         : Ongedaan maken
-        Control+Y, Shift+Control+Z        : Opnieuw uitvoeren
-
+        Control+P, K, ↑                 : Rij omhoog
+        Control+N, J, ↓                 : Rij omlaag
+        G, Home                         : Spring naar het begin
+        Shift+G, End                    : Spring naar het einde
+        Control+U, PageUp               : Pagina omhoog
+        Control+D, PageDown             : Pagina omlaag
+        Alt+N, Alt+P,
+           Shift+J, Shift+K,
+           Shift+↓, Shift+↑,
+           Control+Shift+A
+           Shift+M, Alt+Space,
+           Shift+Home, Shift+End,
+           Shift+PageUp, Shift+PageDown : Markeer werkwoorden voor bulk verwijdering
+        Shift+Enter                     : Naar bibliotheek
+        Shift+F10                       : Open contextmenu
+        Space                           : werkwoord(en) (de)selecteren
+        A, +, F7, Alt+Enter             : werkwoord toevoegen
+        Enter, E, F2                    : werkwoord wijzigen
+        Backspace, -, F8                : werkwoord(en) verwijderen
+        /, Control+F, F                 : Zoeken
+        \\, Control+H, Shift+F           : Zoeken en vervangen
+        N, Control+N, J, ↓              : Zoek volgende
+        Shift+N, Control+P, K, ↑        : Zoek vorige
+        Control+Z                       : Herstel
+        Control+Y, Control+Shift+Z      : Herstel ongedaan maken
+        1, 2, 3, 4                      : Kolom sorteren
+        D                               : Dubbele werkwoorden uit geselecteerde werkwoord(ken) verwijderen
+        R                               : Geselecteerde werkwoord(ken) resetten
+        Alt+1, Alt+2, Alt+3,
+        Alt+4, Alt+5                    : Start een studiesessie
       TEXT
       help_study: <<~TEXT,
         D = Stampen
