@@ -51,81 +51,81 @@ exact 100-item selection.
 | 23 | take | took | taken |  | BC + Pearson | startset |
 | 24 | think | thought | thought |  | BC + Pearson | startset |
 | 25 | write | wrote | written |  | BC + Pearson | startset |
-| 26 | cost | cost | cost | kosten | BC + Pearson |  |
-| 27 | cut | cut | cut | snijden | BC + Pearson |  |
-| 28 | draw | drew | drawn | tekenen; trekken | BC + Pearson |  |
-| 29 | feel | felt | felt | voelen | BC + Pearson |  |
-| 30 | hear | heard | heard | horen | BC + Pearson |  |
-| 31 | hold | held | held | vasthouden | BC + Pearson |  |
-| 32 | keep | kept | kept | houden; bewaren | BC + Pearson |  |
-| 33 | leave | left | left | verlaten; vertrekken | BC + Pearson |  |
-| 34 | lead | led | led | leiden | BC |  |
-| 35 | let | let | let | laten | BC |  |
-| 36 | lie | lay | lain | liggen | BC |  |
-| 37 | lose | lost | lost | verliezen | BC + Pearson |  |
-| 38 | mean | meant | meant | betekenen; bedoelen | BC + Pearson |  |
-| 39 | meet | met | met | ontmoeten | BC + Pearson |  |
-| 40 | pay | paid | paid | betalen | BC + Pearson |  |
-| 41 | put | put | put | zetten; leggen | BC + Pearson |  |
-| 42 | run | ran | run | rennen; lopen | BC + Pearson |  |
-| 43 | say | said | said | zeggen | BC + Pearson |  |
-| 44 | sell | sold | sold | verkopen | BC + Pearson |  |
-| 45 | send | sent | sent | sturen; verzenden | BC + Pearson |  |
-| 46 | set | set | set | zetten; instellen | BC |  |
-| 47 | sit | sat | sat | zitten | BC + Pearson |  |
-| 48 | speak | spoke | spoken | spreken | BC + Pearson |  |
-| 49 | spend | spent | spent | besteden; uitgeven | BC + Pearson |  |
-| 50 | stand | stood | stood | staan | BC + Pearson |  |
-| 51 | teach | taught | taught | onderwijzen; lesgeven | BC + Pearson |  |
-| 52 | tell | told | told | vertellen | BC + Pearson |  |
-| 53 | understand | understood | understood | begrijpen | BC + Pearson |  |
-| 54 | wear | wore | worn | dragen | BC + Pearson |  |
-| 55 | win | won | won | winnen | BC + Pearson |  |
-| 56 | beat | beat | beaten | slaan; verslaan | Pearson |  |
-| 57 | bend | bent | bent | buigen | Pearson |  |
+| 26 | cost | cost | cost |  | BC + Pearson |  |
+| 27 | cut | cut | cut |  | BC + Pearson |  |
+| 28 | draw | drew | drawn |  | BC + Pearson |  |
+| 29 | feel | felt | felt |  | BC + Pearson |  |
+| 30 | hear | heard | heard |  | BC + Pearson |  |
+| 31 | hold | held | held |  | BC + Pearson |  |
+| 32 | keep | kept | kept |  | BC + Pearson |  |
+| 33 | leave | left | left |  | BC + Pearson |  |
+| 34 | lead | led | led |  | BC |  |
+| 35 | let | let | let |  | BC |  |
+| 36 | lie | lay | lain |  | BC |  |
+| 37 | lose | lost | lost |  | BC + Pearson |  |
+| 38 | mean | meant | meant |  | BC + Pearson |  |
+| 39 | meet | met | met |  | BC + Pearson |  |
+| 40 | pay | paid | paid |  | BC + Pearson |  |
+| 41 | put | put | put |  | BC + Pearson |  |
+| 42 | run | ran | run |  | BC + Pearson |  |
+| 43 | say | said | said |  | BC + Pearson |  |
+| 44 | sell | sold | sold |  | BC + Pearson |  |
+| 45 | send | sent | sent |  | BC + Pearson |  |
+| 46 | set | set | set |  | BC |  |
+| 47 | sit | sat | sat |  | BC + Pearson |  |
+| 48 | speak | spoke | spoken |  | BC + Pearson |  |
+| 49 | spend | spent | spent |  | BC + Pearson |  |
+| 50 | stand | stood | stood |  | BC + Pearson |  |
+| 51 | teach | taught | taught |  | BC + Pearson |  |
+| 52 | tell | told | told |  | BC + Pearson |  |
+| 53 | understand | understood | understood |  | BC + Pearson |  |
+| 54 | wear | wore | worn |  | BC + Pearson |  |
+| 55 | win | won | won |  | BC + Pearson |  |
+| 56 | beat | beat | beaten |  | Pearson |  |
+| 57 | bend | bent | bent |  | Pearson |  |
 | 58 | burn | burned | burned |  | Pearson | toevoegen aan JSON |
 | 59 | dream | dreamed | dreamed |  | Pearson | toevoegen aan JSON |
-| 60 | fall | fell | fallen | vallen | Pearson |  |
-| 61 | fight | fought | fought | vechten | Pearson |  |
-| 62 | fly | flew | flown | vliegen | Pearson |  |
-| 63 | forget | forgot | forgotten | vergeten | Pearson |  |
-| 64 | grow | grew | grown | groeien | Pearson |  |
-| 65 | hang | hung | hung | hangen | Pearson |  |
-| 66 | hide | hid | hidden | verbergen | Pearson |  |
-| 67 | hit | hit | hit | slaan; raken | Pearson |  |
+| 60 | fall | fell | fallen |  | Pearson |  |
+| 61 | fight | fought | fought |  | Pearson |  |
+| 62 | fly | flew | flown |  | Pearson |  |
+| 63 | forget | forgot | forgotten |  | Pearson |  |
+| 64 | grow | grew | grown |  | Pearson |  |
+| 65 | hang | hung | hung |  | Pearson |  |
+| 66 | hide | hid | hidden |  | Pearson |  |
+| 67 | hit | hit | hit |  | Pearson |  |
 | 68 | learn | learned | learned |  | Pearson | toevoegen aan JSON |
-| 69 | lend | lent | lent | uitlenen | Pearson |  |
+| 69 | lend | lent | lent |  | Pearson |  |
 | 70 | light | lit | lit |  | Pearson | toevoegen aan JSON |
 | 71 | oversleep | overslept | overslept |  | Pearson | toevoegen aan JSON |
-| 72 | read | read | read | lezen | Pearson |  |
-| 73 | ride | rode | ridden | rijden | Pearson |  |
-| 74 | ring | rang | rung | bellen; rinkelen | Pearson |  |
-| 75 | shake | shook | shaken | schudden | Pearson |  |
-| 76 | shine | shone | shone | schijnen; glanzen | Pearson |  |
-| 77 | show | showed | shown | tonen; laten zien | Pearson |  |
-| 78 | shut | shut | shut | sluiten | Pearson |  |
-| 79 | sing | sang | sung | zingen | Pearson |  |
-| 80 | sink | sank | sunk | zinken | Pearson |  |
-| 81 | sleep | slept | slept | slapen | Pearson |  |
+| 72 | read | read | read |  | Pearson |  |
+| 73 | ride | rode | ridden |  | Pearson |  |
+| 74 | ring | rang | rung |  | Pearson |  |
+| 75 | shake | shook | shaken |  | Pearson |  |
+| 76 | shine | shone | shone |  | Pearson |  |
+| 77 | show | showed | shown |  | Pearson |  |
+| 78 | shut | shut | shut |  | Pearson |  |
+| 79 | sing | sang | sung |  | Pearson |  |
+| 80 | sink | sank | sunk |  | Pearson |  |
+| 81 | sleep | slept | slept |  | Pearson |  |
 | 82 | smell | smelled | smelled |  | Pearson | toevoegen aan JSON |
-| 83 | spread | spread | spread | verspreiden; uitsmeren | Pearson |  |
-| 84 | steal | stole | stolen | stelen | Pearson |  |
-| 85 | sting | stung | stung | steken | Pearson |  |
-| 86 | swim | swam | swum | zwemmen | Pearson |  |
-| 87 | tear | tore | torn | scheuren | Pearson |  |
-| 88 | throw | threw | thrown | gooien | Pearson |  |
-| 89 | wake | woke | woken | wakker worden; wekken | Pearson |  |
-| 90 | arise | arose | arisen | ontstaan; oprijzen | aanvulling |  |
-| 91 | bear | bore | borne | dragen; verdragen | aanvulling |  |
-| 92 | bite | bit | bitten | bijten | aanvulling |  |
-| 93 | blow | blew | blown | blazen | aanvulling |  |
-| 94 | freeze | froze | frozen | bevriezen | aanvulling |  |
-| 95 | forgive | forgave | forgiven | vergeven | aanvulling |  |
-| 96 | forbid | forbade | forbidden | verbieden | aanvulling |  |
-| 97 | mistake | mistook | mistaken | zich vergissen | aanvulling |  |
-| 98 | prove | proved | proven / proved | bewijzen | aanvulling |  |
-| 99 | rise | rose | risen | stijgen; opstaan | aanvulling |  |
-| 100 | swear | swore | sworn | zweren; vloeken | aanvulling |  |
+| 83 | spread | spread | spread |  | Pearson |  |
+| 84 | steal | stole | stolen |  | Pearson |  |
+| 85 | sting | stung | stung |  | Pearson |  |
+| 86 | swim | swam | swum |  | Pearson |  |
+| 87 | tear | tore | torn |  | Pearson |  |
+| 88 | throw | threw | thrown |  | Pearson |  |
+| 89 | wake | woke | woken |  | Pearson |  |
+| 90 | arise | arose | arisen |  | aanvulling |  |
+| 91 | bear | bore | borne |  | aanvulling |  |
+| 92 | bite | bit | bitten |  | aanvulling |  |
+| 93 | blow | blew | blown |  | aanvulling |  |
+| 94 | freeze | froze | frozen |  | aanvulling |  |
+| 95 | forgive | forgave | forgiven |  | aanvulling |  |
+| 96 | forbid | forbade | forbidden |  | aanvulling |  |
+| 97 | mistake | mistook | mistaken |  | aanvulling |  |
+| 98 | prove | proved | proven / proved |  | aanvulling |  |
+| 99 | rise | rose | risen |  | aanvulling |  |
+| 100 | swear | swore | sworn |  | aanvulling |  |
 
 ## Items requiring data review
 
