@@ -6,8 +6,15 @@ class RatatuiRubyApp
     popup_is_displayed = (defined?(@active_focus) && @active_focus.to_s == 'popup') ||
                          (defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?)
 
-    # The menu has focus only when focus is :menu and no popup is open.
-    menu_has_focus = (@active_focus.to_s == 'menu') && !popup_is_displayed
+    # A verb-table language selector is opened from the menu, so the menu
+    # panel remains visually active while that selector owns keyboard focus.
+    active_popup = @popup&.active_popup
+    language_selector_popup =
+      popup_is_displayed &&
+      active_popup.is_a?(Hash) &&
+      active_popup[:context_menu_source] == :verb_table_selector
+    menu_has_focus = (@active_focus.to_s == 'menu' && !popup_is_displayed) ||
+                     language_selector_popup
 
     # 2. Determine the window border style.
     border_style = if menu_has_focus
