@@ -110,9 +110,10 @@ class Library
             }
           end
         }
-      end,
-      verb_tables: Array(@verb_tables).map(&:to_h)
+      end
     }
+    # Keep legacy files unchanged when no verb tables have been created.
+    data[:verb_tables] = Array(@verb_tables).map(&:to_h) unless @verb_tables.nil? || @verb_tables.empty?
 
     serialized_data = JSON.pretty_generate(data)
     expanded_target = File.expand_path(target_file.to_s)
