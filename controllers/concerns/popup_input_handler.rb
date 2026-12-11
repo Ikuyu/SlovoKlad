@@ -166,7 +166,7 @@ module PopupInputHandler
     )
 
     # Add the 'All' checkbox only when the table has focus.
-    if @active_focus == :table || @active_focus == :replace_mode && @last_focus == :table
+    if !@verb_table_view_active && (@active_focus == :table || @active_focus == :replace_mode && @last_focus == :table)
       fields[:global] = RatinCheckbox.new(
         label: ' All decks', checked: false
       )
@@ -208,6 +208,11 @@ module PopupInputHandler
         process_tree_search_replace_submission(
           query_text, replace_text, is_replace_trigger, is_case_checked,
           is_ignore_accents_checked, origin_focus, remembered_tree_path
+        )
+      elsif @verb_table_view_active
+        process_verb_table_search_replace_submission(
+          query_text, replace_text, is_replace_trigger,
+          is_case_checked, is_ignore_accents_checked
         )
       else
         process_table_search_replace_submission(
@@ -417,6 +422,57 @@ module PopupInputHandler
       activate_table_search_replace(is_replace_trigger)
     else
       handle_table_search_no_result(is_replace_trigger)
+    end
+  end
+
+  def process_verb_table_search_replace_submission(query_text, replace_text, is_replace_trigger,
+                                                     is_case_checked, ignore_accents)
+    verb_table = @library&.selected_verb_table
+    verbs = Array(verb_table&.verbs)
+    @last_search_query = query_text
+    @last_replace_text = replace_text if is_replace_trigger
+    @table_case_sensitive = is_case_checked
+    @table_ignore_accents = ignore_accents
+    @search_matches = []
+    @search_current_match_idx = 0
+
+    regex = if @table_regex_mode
+              build_user_regex(query_text.to_s, is_case_checked ? 0 : Regexp::IGNORECASE)
+            else
+              build_script_insensitive_regex(query_text, is_case_checked, ignore_accents)
+            end
+    operation_deadline = @table_regex_mode ? regex_operation_deadline : nil
+
+    verbs.each_with_index do |verb, index|
+      searchable_values = [verb.infinitive, verb.meaning, *verb_form_strings(verb.forms)]
+      matched = searchable_values.any? do |value|
+        check_regex_operation_deadline!(operation_deadline) if @table_regex_mode
+        value.to_s.unicode_normalize(:nfd).match?(regex)
+      end
+      @search_matches << index if matched
+    end
+
+    if @search_matches.any?
+      activate_table_search_replace(is_replace_trigger)
+    else
+      handle_table_search_no_result(is_replace_trigger)
+    end
+  rescue RegexSafety::OperationTimeout, Regexp::TimeoutError
+    @search_matches = []
+    notify_regex_timeout
+    false
+  end
+
+  def verb_form_strings(value)
+    case value
+    when Hash
+      value.values.flat_map { |item| verb_form_strings(item) }
+    when Array
+      value.flat_map { |item| verb_form_strings(item) }
+    when String
+      [value]
+    else
+      []
     end
   end
 
