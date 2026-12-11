@@ -1055,7 +1055,9 @@ module TableInputHandler
       save_history_snapshot if respond_to?(:save_history_snapshot)
       verb.infinitive = infinitive
       verb.meaning = meaning
-      verb.forms = forms
+      current_template_keys = VerbLanguageTemplates.fetch!(table.language)[:fields].map { |definition| definition[:key] }
+      preserved_forms = verb.forms.reject { |key, _value| current_template_keys.include?(key) }
+      verb.forms = preserved_forms.merge(forms)
       @library_dirty = true
       @active_focus = :table
       @last_focus = :table
