@@ -6,12 +6,15 @@ The curated starter datasets are stored in `initial/`:
 - `initial/de.json`: 133 common German strong, mixed, modal, and irregular verbs selected for learner courses and textbooks.
 - `initial/fr.json`: 100 common French verbs selected for learner courses and textbooks.
 - `initial/es.json`: 109 common Spanish verbs selected for learner courses and textbooks.
+- `initial/it.json`: 100 common Italian verbs selected for learner courses and textbooks.
 
 They contain language-specific principal forms, English meanings, stable dataset IDs, and per-language source manifests. The existing English and German meaning values have not been normalized in this change. In a saved library, meanings are stored by
 learner language (for example `meanings.nl` or `meanings.de`), so one verb can have
 a different translation for each learner's native language. Older `meaning` strings
 remain readable as Dutch (`nl`) meanings. See [the initial dataset notes](initial/README.md)
 for attribution and licensing details.
+
+The Italian dataset stores the first-person singular present form and the masculine singular past-participle citation form. For reflexive infinitives, the present form includes the reflexive pronoun (for example `mi sveglio`). Verbs that take `essere` form compound tenses with past-participle agreement in gender and number; the table stores the masculine singular reference form.
 
 These files are not imported automatically at startup. To explicitly replace
 all verb tables in an existing library, run:
