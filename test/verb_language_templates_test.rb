@@ -24,9 +24,8 @@ class VerbLanguageTemplatesTest < Minitest::Test
   def test_german_template_uses_german_grammar_labels
     template = VerbLanguageTemplates.fetch!('de')
 
-    assert_equal %w[praeteritum partizip_ii hilfsverb], template[:fields].map { |field| field[:key] }
-    assert_equal ['Präteritum', 'Partizip II', 'Hilfsverb (haben / sein)'], template[:fields].map { |field| field[:label] }
-    assert_equal %w[haben sein], template[:fields].last[:options]
+    assert_equal %w[praeteritum partizip_ii], template[:fields].map { |field| field[:key] }
+    assert_equal ['Präteritum', 'Partizip II'], template[:fields].map { |field| field[:label] }
   end
 
   def test_russian_template_distinguishes_aspect_and_applicable_reference_forms
@@ -38,13 +37,11 @@ class VerbLanguageTemplatesTest < Minitest::Test
     assert_equal 'совершенный', fields['future_first_person_singular'].dig(:applies_when, 'aspect')
   end
 
-  def test_french_template_represents_the_compound_past_auxiliary
+  def test_french_template_uses_basic_learner_reference_forms
     template = VerbLanguageTemplates.fetch!('fr')
-    fields = template[:fields].to_h { |field| [field[:key], field] }
 
-    assert_equal 'Participe passé', fields['past_participle'][:label]
-    assert_equal 'Passé composé (je)', fields['passe_compose_first_person_singular'][:label]
-    assert_equal %w[avoir être], fields['auxiliary'][:options]
+    assert_equal %w[present_first_person_singular past_participle], template[:fields].map { |field| field[:key] }
+    assert_equal ['Présent (je)', 'Participe passé'], template[:fields].map { |field| field[:label] }
   end
 
   def test_spanish_template_uses_spanish_learner_forms
@@ -54,11 +51,10 @@ class VerbLanguageTemplatesTest < Minitest::Test
                  template[:fields].map { |field| field[:key] }
   end
 
-  def test_italian_template_represents_auxiliary_choice
+  def test_italian_template_uses_basic_learner_reference_forms
     template = VerbLanguageTemplates.fetch!('it')
-    auxiliary = template[:fields].find { |field| field[:key] == 'auxiliary' }
 
-    assert_equal %w[avere essere], auxiliary[:options]
+    assert_equal %w[present_first_person_singular past_participle], template[:fields].map { |field| field[:key] }
   end
 
   def test_hebrew_template_distinguishes_gendered_forms
