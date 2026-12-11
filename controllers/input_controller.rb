@@ -1919,6 +1919,12 @@ def handle_global_input_shortcuts(key, modifiers, key_raw_check, has_ctrl_check,
                                   is_already_studying)
   return nil if key_raw_check.nil?
 
+  # F3 is a global display shortcut: keep it independent of the focused panel.
+  if key_raw_check == 'f3' && !popup_is_active
+    toggle_handwritten_font_style
+    return true
+  end
+
   # Verwerk het wisselen van tabelscheidingslijnen apart.
   return true if handle_table_divider_shortcut(key_raw_check, popup_is_active)
   if has_shift_check && !has_ctrl_check && key_raw_check.to_s.downcase == 'a' && !popup_is_active && toggle_alternate_rows
