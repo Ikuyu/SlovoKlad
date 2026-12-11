@@ -445,7 +445,19 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   active_header_language = table&.language || settings.language
   handwritten_headers = settings.handwritten?(active_header_language)
   header_line = lambda do |text|
-    build_study_handwritten_line(tui, text, {}, handwritten_headers)
+    line = build_study_handwritten_line(tui, text, {}, handwritten_headers)
+    if table_cell_rtl?(text)
+      # Keep the complete Hebrew label in its own RTL bidi isolate. This lets
+      # the terminal resolve parentheses against the Hebrew text, not the
+      # surrounding left-to-right table layout.
+      RatatuiRuby::Text::Line.new(spans: [
+        RatatuiRuby::Text::Span.new(content: "\u2067"),
+        *line.spans,
+        RatatuiRuby::Text::Span.new(content: "\u2069")
+      ])
+    else
+      line
+    end
   end
   dividers_on = @show_table_dividers == true
   popup = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
