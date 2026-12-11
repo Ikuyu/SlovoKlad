@@ -39,11 +39,10 @@ for the attribution notices, reproducible build instructions, and release requir
 The Wiktionary and word-frequency notices are kept in `data/verb_tables/` and must
 ship with any generated datasets.
 
-The compact verb list is a subset of the extended list. Its initial selection is
-based on the 250 highest infinitive-lemma frequency scores per language from
-[wordfreq 3.1.1](https://pypi.org/project/wordfreq/3.1.1/); zero-frequency entries
-remain in the extended list. The data source, attribution, selection method, and
-generation steps are documented in
+The compact verb list is a subset of the extended list and focuses on verbs with
+irregular or otherwise non-rule-based principal forms. Regular verbs that can be
+conjugated by applying productive spelling or conjugation rules remain in the
+extended list. The selection rules and their reference sources are documented in
 [Verb-table data sources and licensing](docs/VERB_DATA_SOURCES.md).
 ## Screenshots
 
