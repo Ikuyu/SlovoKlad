@@ -2,8 +2,8 @@
 
 These files are curated starter lists for the language-specific verb tables:
 
-- `en.json`: 146 common English irregular verbs.
-- `de.json`: 145 common German strong, mixed, modal, and irregular verbs.
+- `en.json`: 109 common English irregular verbs selected for learner courses and textbooks.
+- `de.json`: 133 common German strong, mixed, modal, and irregular verbs selected for learner courses and textbooks.
 
 Each entry has a stable `dataset_id`, source references, language-specific principal forms, and a Dutch meaning. The lists are deliberately compact learner references, not exhaustive dictionaries.
 
