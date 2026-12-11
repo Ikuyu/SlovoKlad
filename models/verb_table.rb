@@ -4,14 +4,15 @@ require 'securerandom'
 
 # A single verb and its language-specific principal forms.
 class Verb
-  attr_accessor :id, :study, :infinitive, :forms, :meaning
+  attr_accessor :id, :study, :infinitive, :forms, :meaning, :list_group
 
-  def initialize(infinitive: '', forms: {}, meaning: '', study: true, id: nil)
+  def initialize(infinitive: '', forms: {}, meaning: '', study: true, list_group: 'compact', id: nil)
     @id = id || SecureRandom.uuid
     @study = study
     @infinitive = infinitive
     @forms = self.class.normalize_hash(forms)
     @meaning = meaning
+    @list_group = normalize_list_group(list_group)
   end
 
   def self.from_h(data, path = 'verb')
@@ -23,6 +24,7 @@ class Verb
     forms = data.fetch('forms', {})
     meaning = data.fetch('meaning', '')
     study = data.fetch('study', true)
+    list_group = data.fetch('list_group', 'compact')
 
     unless study == true || study == false
       raise ArgumentError, "Invalid SlovoKlad library: #{path}.study must be true or false."
@@ -39,7 +41,8 @@ class Verb
       infinitive: infinitive,
       forms: forms,
       meaning: meaning,
-      study: study
+      study: study,
+      list_group: list_group
     )
   end
 
@@ -69,6 +72,13 @@ class Verb
   end
   private_class_method :normalize_value
 
+  def normalize_list_group(value)
+    normalized = value.to_s.strip.downcase
+    return normalized if %w[compact extended].include?(normalized)
+
+    raise ArgumentError, 'Verb list_group must be compact or extended.'
+  end
+
   # Compatibility with the shared Deck-table renderer and sorter.
   def term
     @infinitive
@@ -86,7 +96,8 @@ class Verb
       study: @study,
       infinitive: @infinitive,
       forms: @forms,
-      meaning: @meaning
+      meaning: @meaning,
+      list_group: @list_group
     }
   end
 end
