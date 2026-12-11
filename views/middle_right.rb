@@ -86,13 +86,15 @@ def draw_middle_right_region(tui, frame, region)
     toggle_symbol = list_mode == 'extended' ? '▾' : '▸'
     toggle_style = text_style
     controls = RatatuiRuby::Text::Line.new(spans: [
+      tui.span(' '),
       tui.span(toggle_symbol, toggle_style),
       tui.span(' '),
       tui.span('|', text_style),
       tui.span(' '),
-      tui.span('×', tui.style(fg: settings.theme_item(:window_border)))
+      tui.span('×', tui.style(fg: settings.theme_item(:window_border))),
+      tui.span(' ')
     ])
-    controls_area = RatatuiRuby::Layout::Rect.new(region.x + region.width - 7, region.y, 5, 1)
+    controls_area = RatatuiRuby::Layout::Rect.new(region.x + region.width - 8, region.y, 7, 1)
     frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: controls, alignment: :left), controls_area)
   else
     @verb_table_close_mouse_region = nil
