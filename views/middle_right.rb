@@ -37,7 +37,7 @@ def draw_middle_right_region(tui, frame, region)
   title_area = RatatuiRuby::Layout::Rect.new(
     region.x + 2,
     region.y,
-    [region.width - 4, 1].max,
+    [region.width - (@verb_table_view_active ? 7 : 4), 1].max,
     1
   )
 
