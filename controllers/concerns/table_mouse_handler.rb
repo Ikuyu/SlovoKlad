@@ -53,7 +53,6 @@ module TableMouseHandler
     if table
       if current_table&.id != table.id
         @library.select_verb_table(table.id)
-        @library_dirty = true
       end
       @table_state.select(0) if @table_state
       @table_viewport_offset = 0
