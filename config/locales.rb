@@ -256,8 +256,9 @@ module AppTranslations
       help_commands_title: 'Help (4): commands',
       help_library_title: 'Help (5): library',
       help_deck_title: 'Help (6): deck',
-      help_study_title: 'Help (7): study',
-      help_input_fields_title: 'Help (8): input fields',
+      help_verbs_title: 'Help (7): verbs',
+      help_study_title: 'Help (8): study',
+      help_input_fields_title: 'Help (9): input fields',
       mail_subject: '%<app_name>s support request',
       about_message: <<~TEXT,
         %<app_name>s
@@ -279,8 +280,9 @@ module AppTranslations
         4 : Commands
         5 : Library
         6 : Deck
-        7 : Study
-        8 : Input fields
+        7 : Verbs
+        8 : Study
+        9 : Input fields
       TEXT
       help_startup_screen: <<~TEXT,
         F       : Next font
@@ -423,6 +425,24 @@ module AppTranslations
         R                               : Reset selected deck(s)
         Alt+1 Alt+2 Alt+3,
         Alt+4, Alt+5                    : Start a study session
+      TEXT
+      help_verbs: <<~TEXT,
+        >, <                              : Switch between Tree/Table and Verbs
+        A, +, F7, Alt+Enter               : Add verb
+        E, F2                             : Edit selected verb
+        Backspace, -, F8                  : Delete selected verb
+        Space                             : Toggle study status
+        /, Control+F, F                   : Search
+        \\, Control+H, Shift+F             : Search and replace
+        N, Control+N, J, ↓                : Search next
+        Shift+N, Control+P, K, ↑          : Search previous
+        Control+Z                         : Undo
+        Control+Y, Shift+Control+Z        : Redo
+
+        :verbs, :vs                       : Open the verbs workspace
+        :add-verb, :av                    : Add a verb
+        :edit-verb, :ev                   : Edit the selected verb
+        :delete-verb, :dv                 : Delete the selected verb
       TEXT
       help_study: <<~TEXT,
         D = Drill
@@ -751,8 +771,9 @@ module AppTranslations
       help_commands_title: "Help (4): commando's",
       help_library_title: 'Help (5): bibliotheek',
       help_deck_title: 'Help (6): kaartenbak',
-      help_study_title: 'Help (7): studeren',
-      help_input_fields_title: 'Help (8): invoervelden',
+      help_verbs_title: 'Help (7): werkwoorden',
+      help_study_title: 'Help (8): studeren',
+      help_input_fields_title: 'Help (9): invoervelden',
       mail_subject: '%<app_name>s-supportverzoek',
       about_message: <<~TEXT,
         %<app_name>s
@@ -774,8 +795,9 @@ module AppTranslations
         4 : Commando's
         5 : Bibliotheek
         6 : Kaartenbak
-        7 : Studeren
-        8 : Invoervelden
+        7 : Werkwoorden
+        8 : Studeren
+        9 : Invoervelden
       TEXT
       help_startup_screen: <<~TEXT,
         F       : Volgend font
@@ -918,6 +940,24 @@ module AppTranslations
         R                               : Geselecteerde kaartenbak(ken) resetten
         Alt+1, Alt+2, Alt+3,
         Alt+4, Alt+5                    : Start een studiesessie
+      TEXT
+      help_verbs: <<~TEXT,
+        >, <                              : Wissel tussen Tree/Table en Werkwoorden
+        A, +, F7, Alt+Enter               : Werkwoord toevoegen
+        E, F2                             : Geselecteerd werkwoord bewerken
+        Backspace, -, F8                  : Geselecteerd werkwoord verwijderen
+        Space                             : Oefenstatus aan/uit zetten
+        /, Control+F, F                   : Zoeken
+        \\, Control+H, Shift+F             : Zoeken en vervangen
+        N, Control+N, J, ↓                : Volgende zoekresultaat
+        Shift+N, Control+P, K, ↑          : Vorige zoekresultaat
+        Control+Z                         : Ongedaan maken
+        Control+Y, Shift+Control+Z        : Opnieuw uitvoeren
+
+        :verbs, :vs                       : Werkruimte Werkwoorden openen
+        :add-verb, :av                    : Werkwoord toevoegen
+        :edit-verb, :ev                   : Geselecteerd werkwoord bewerken
+        :delete-verb, :dv                 : Geselecteerd werkwoord verwijderen
       TEXT
       help_study: <<~TEXT,
         D = Stampen
