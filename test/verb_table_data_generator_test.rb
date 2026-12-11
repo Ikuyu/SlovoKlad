@@ -33,9 +33,9 @@ class VerbTableDataGeneratorTest < Minitest::Test
       'pos' => 'verb',
       'word' => 'gehen',
       'forms' => [
-        { 'form' => 'ging', 'tags' => %w[first-person indicative preterite singular] },
-        { 'form' => 'ginge', 'tags' => %w[first-person singular subjunctive subjunctive-ii] },
-        { 'form' => 'gegangen', 'tags' => %w[participle past] }
+        { 'form' => 'ging', 'pronouns' => ['ich'], 'tags' => %w[past] },
+        { 'form' => 'ginge', 'pronouns' => ['ich'], 'tags' => %w[subjunctive-ii] },
+        { 'form' => 'gegangen', 'tags' => %w[participle-2 perfect] }
       ]
     }
 
@@ -50,13 +50,14 @@ class VerbTableDataGeneratorTest < Minitest::Test
       'lang_code' => 'ru',
       'pos' => 'verb',
       'word' => 'ходить',
+      'categories' => [{ 'name' => 'Русские глаголы несовершенного вида' }],
       'forms' => [
-        { 'form' => 'ходить', 'tags' => %w[canonical imperfective] },
+        { 'form' => 'ходить', 'tags' => %w[canonical] },
         { 'form' => 'хожу', 'tags' => %w[first-person present singular] },
         { 'form' => 'ходил', 'tags' => %w[masculine past singular] },
         { 'form' => 'ходила', 'tags' => %w[feminine past singular] },
         { 'form' => 'ходило', 'tags' => %w[neuter past singular] },
-        { 'form' => 'ходили', 'tags' => %w[masculine past plural] }
+        { 'form' => 'ходили', 'tags' => %w[masculine feminine neuter past] }
       ]
     }
 
