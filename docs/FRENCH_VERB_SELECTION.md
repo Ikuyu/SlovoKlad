@@ -29,7 +29,7 @@ For verbs that elide the subject pronoun, the field stores the verb form alone (
 
 ## Sources and licensing
 
-1. [Conjugaison.app open data](https://conjugaison.app/donnees), dataset version 2026-08-05. The source publishes 7,567 conjugated French verbs as JSON under CC0-1.0. It is used for checking the selected conjugation forms; no complete source list is copied into SlovoKlad.
+1. [Conjugaison.app open data](https://conjugaison.app/donnees), dataset version 2026-08-05. The source publishes 7,567 conjugated French verbs as JSON under CC0-1.0. It is the selected primary reference for contemporary conjugation forms; no complete source list is copied into SlovoKlad. A full automated field-by-field comparison against the downloadable source records has not yet been run.
 2. [Nathalie Leblanc, *Le verbe avec ses marques de temps et ses marques de personne*](https://www.pedagogie.ac-nice.fr/dsden06/mdll/wp-content/uploads/sites/11/2021/12/Le-verbe-avec-ses-marques-de-temps-et-ses-marques-de-personne.pdf), DSDEN 06, September 2021, p. 50. Its ranked list of 150 frequent French verbs is used as a lexical-selection reference, not as a source of conjugation forms.
 
 The source IDs and URLs are recorded in every record's `source_ids` and in the dataset-level `sources` manifest.
