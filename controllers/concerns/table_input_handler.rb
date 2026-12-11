@@ -642,6 +642,25 @@ module TableInputHandler
         @current_sort_dir = :asc
       end
 
+      if @verb_table_view_active
+        verb_table = @library&.selected_verb_table
+        verbs = Array(verb_table&.verbs)
+        sort_method = case @current_sort_col
+                      when :study then ->(verb) { verb.study ? 0 : 1 }
+                      when :term then ->(verb) { verb.term.to_s.downcase }
+                      when :context then ->(verb) { verb.context.to_s.downcase }
+                      when :meaning then ->(verb) { verb.meaning.to_s.downcase }
+                      end
+        if sort_method
+          verbs.sort_by!(&sort_method)
+          verbs.reverse! if @current_sort_dir == :desc
+        end
+        @table_state.select(0)
+        @table_state.scroll_up_by(verbs.length) if @table_state.respond_to?(:scroll_up_by)
+        @library_dirty = true if verb_table
+        return true
+      end
+
       # Dynamische deck-selectie op basis van actieve indices
       s_idx   = @current_subject_idx || 0
       src_idx = @current_source_idx || 0
