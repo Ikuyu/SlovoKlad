@@ -21,29 +21,25 @@
 
 ## Verb-table data sources
 
-The English, German, and Russian verb-table data is prepared as compact, preprocessed
-JSON so that it can be bundled and used offline. The application does not download
-dictionary data at runtime. The generation pipeline is provided in
-`scripts/build_verb_table_datasets.sh`; the generated language JSON files have not
-yet been added to this branch.
+The curated initial verb lists are staged in `data/verb_tables/initial/`:
 
-The source is [Kaikki.org's machine-readable Wiktionary data](https://kaikki.org/),
-extracted with [Wiktextract](https://github.com/tatuylonen/wiktextract). Only the lemma
-and principal forms needed by SlovoKlad should be retained; definitions and translations
-are intentionally excluded, so the **Meaning** field remains empty.
+- **English:** 146 common irregular verbs, with Past Simple, Past Participle, and Dutch meanings. The forms are based on EnglishCue's learner list, published under CC BY 4.0 with attribution.
+- **German:** 145 common strong, mixed, modal, and irregular verbs, with Präteritum, Partizip II, and Dutch meanings. The forms are curated and checked against German learner references; their redistribution permissions are not assumed.
 
-The upstream data is dual-licensed under CC BY-SA 4.0 and GFDL. Attribution, source
-snapshot details, extraction provenance, and ShareAlike obligations must accompany any
-bundled derivative data. See [Verb-table data sources and licensing](docs/VERB_DATA_SOURCES.md)
-for the attribution notices, reproducible build instructions, and release requirements.
-The Wiktionary attribution notice is kept in `data/verb_tables/` and must ship
-with any generated datasets.
+Each dataset records its sources and per-verb provenance. See
+[Verb-table data sources and attribution](docs/VERB_DATA_SOURCES.md).
 
-The compact verb list is a subset of the extended list and focuses on verbs with
-irregular or otherwise non-rule-based principal forms. Regular verbs that can be
-conjugated by applying productive spelling or conjugation rules remain in the
-extended list. The selection rules and their reference sources are documented in
-[Verb-table data sources and licensing](docs/VERB_DATA_SOURCES.md).
+The lists are not imported automatically. To explicitly replace the verb tables
+in an existing library, run:
+
+```bash
+bundle exec ruby app.rb --import-verb-tables path/to/library.json
+```
+
+The command warns that all existing verb tables, custom verbs, and edits will
+be replaced, then asks for confirmation. Other vocabulary subjects are
+preserved. Without this option, no verb-table import takes place.
+ 
 ## Screenshots
 
 <p align="center">
