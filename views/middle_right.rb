@@ -444,19 +444,20 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   handwritten_headers = settings.handwritten?(active_header_language)
   header_line = lambda do |text, cell_width, force_rtl_visual: false|
     # Apply FriBidi before rendering; the table itself is laid out LTR.
-    # Only the parenthesized Hebrew title in column six needs an explicit
-    # RTL base direction; its cell remains in the normal (non-right-aligned) layout.
-    header_field = if force_rtl_visual
-                     RatinField.new(direction: :rtl)
-                   else
-                     RatinField.new
-                   end
+    # Column six's Hebrew label contains Hebrew text followed by a parenthetical
+    # qualifier. Force FriBidi's base direction for that one header only.
+    header_field = force_rtl_visual ? RatinField.new(direction: :rtl) : RatinField.new
     header_field.text = text.to_s
     visual_text = header_field.visual_layout.map { |item| item[:char] }.join
     line = build_study_handwritten_line(tui, visual_text, {}, handwritten_headers)
 
     if force_rtl_visual
-      line
+      # Keep the visual-order text isolated, but do not add alignment padding.
+      RatatuiRuby::Text::Line.new(spans: [
+        RatatuiRuby::Text::Span.new(content: "\u2066"),
+        *line.spans,
+        RatatuiRuby::Text::Span.new(content: "\u2069")
+      ])
     elsif header_field.direction == :rtl
       # The visual-order RTL string is an LTR run. Pad it on the left so its
       # right edge lines up with the right edge of the table cell.
@@ -498,7 +499,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
                end
     suffix = @sort_indicator_visible == true && @current_sort_col == sort_key ? " #{triangle}" : ''
     cell_width = widths[:content_columns][offset] + (offset == widths[:content_columns].length - 1 ? 3 : 0)
-    force_rtl_visual = active_header_language.to_s == 'he' && index == 5 && header.to_s.match?(/\A\s*\(.*\)\s*\z/)
+    force_rtl_visual = active_header_language.to_s == 'he' && index == 5
     cells << tui.table_cell(content: header_line.call("#{header}#{suffix}", cell_width, force_rtl_visual: force_rtl_visual))
   end
 
