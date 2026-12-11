@@ -1687,7 +1687,6 @@ class RatatuiRubyApp
               when :verb_table_select
                 table_id = popup[:verb_table_ids]&.[](index)
                 if @library&.select_verb_table(table_id)
-                  @library_dirty = true
                   @table_state.select(0) if @table_state && @library.selected_verb_table&.verbs&.any?
                   @table_viewport_offset = 0
                   @normal_page_viewport_start = 0
