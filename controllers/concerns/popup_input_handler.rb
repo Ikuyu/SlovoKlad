@@ -649,7 +649,7 @@ module PopupInputHandler
       # A Table context menu must always return to the Table. Do this before
       # the generic command-mode/help restoration checks, whose stale focus
       # markers can otherwise redirect Escape to another panel.
-      if is_context_menu && context_menu_source == :table
+      if is_context_menu && %i[table verb_table_selector].include?(context_menu_source)
         @active_focus = :table
         @last_focus = :table
         @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
