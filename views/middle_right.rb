@@ -83,12 +83,8 @@ def draw_middle_right_region(tui, frame, region)
     @verb_table_list_mode_mouse_regions = {
       toggle: { x: region.x + region.width - 7, y: region.y, width: 1, height: 1 }
     }
-    compact_style = tui.style(
-      fg: settings.theme_item(:window_shortcut_section),
-      modifiers: [:bold]
-    )
     toggle_symbol = list_mode == 'extended' ? '▾' : '▸'
-    toggle_style = list_mode == 'extended' ? text_style : compact_style
+    toggle_style = text_style
     controls = RatatuiRuby::Text::Line.new(spans: [
       tui.span(toggle_symbol, toggle_style),
       tui.span(' '),
