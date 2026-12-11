@@ -25,9 +25,12 @@ module VerbTableDataImporter
   
     # Build an index once: generated datasets may contain thousands of verbs,
     # so scanning the entire table for every imported record would be quadratic.
-    verbs_by_lemma = Array(table.verbs).each_with_object({}) do |verb, index|
+    verbs_by_lemma = {}
+    verbs_by_dataset_id = {}
+    Array(table.verbs).each do |verb|
       key = normalize_verb_lemma(verb.infinitive)
-      index[key] ||= verb unless key.empty?
+      verbs_by_lemma[key] ||= verb unless key.empty?
+      verbs_by_dataset_id[verb.dataset_id] ||= verb unless verb.dataset_id.to_s.empty?
     end
   
     changed = 0
