@@ -426,8 +426,7 @@ module AppTranslations
         M                               : Switch modus
         D                               : Remove duplicates from selected deck(s)
         R                               : Reset selected deck(s)
-        Alt+1 Alt+2 Alt+3,
-        Alt+4, Alt+5                    : Start a study session
+        Alt+1                           : Start a study session
       TEXT
       help_verbs: <<~TEXT,
         Control+P, K, ↑                 : Row up
@@ -455,7 +454,7 @@ module AppTranslations
         Shift+N, Control+P, K, ↑        : Search previous
         Control+Z                       : Undo
         Control+Y, Control+Shift+Z      : Redo
-        1, 2, 3, 4                      : Sort column
+        Number                          : Sort column
         D                               : Remove duplicates from selected verb(s)
         R                               : Reset selected verb(s)
         Alt+1 Alt+2 Alt+3,
@@ -925,8 +924,7 @@ module AppTranslations
         M                               : Wissel modus
         D                               : Dubbele kaarten uit geselecteerde kaartenbak(ken) verwijderen
         R                               : Geselecteerde kaartenbak(ken) resetten
-        Alt+1, Alt+2, Alt+3,
-        Alt+4, Alt+5                    : Start een studiesessie met de geselecteerde kaartenbak
+        Alt+1                           : Start een studiesessie met de geselecteerde kaartenbak
       TEXT
       help_deck: <<~TEXT,
         Control+P, K, ↑                 : Rij omhoog
@@ -987,7 +985,7 @@ module AppTranslations
         Shift+N, Control+P, K, ↑        : Zoek vorige
         Control+Z                       : Herstel
         Control+Y, Control+Shift+Z      : Herstel ongedaan maken
-        1, 2, 3, 4                      : Kolom sorteren
+        Cijfer                           : Kolom sorteren
         D                               : Dubbele werkwoorden uit geselecteerde werkwoord(ken) verwijderen
         R                               : Geselecteerde werkwoord(ken) resetten
         Alt+1, Alt+2, Alt+3,
