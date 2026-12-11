@@ -69,6 +69,6 @@ class VerbLanguageTemplatesTest < Minitest::Test
   def test_unknown_language_returns_nil_or_raises
     assert_nil VerbLanguageTemplates.fetch('xx')
     refute VerbLanguageTemplates.supported?('xx')
-    assert_raises(ArgumentError) { VerbLanguageTemplates.fetch!('fr') }
+    assert_raises(ArgumentError) { VerbLanguageTemplates.fetch!('xx') }
   end
 end
