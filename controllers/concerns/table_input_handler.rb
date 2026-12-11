@@ -953,6 +953,19 @@ module TableInputHandler
     value.respond_to?(:text) ? value.text.to_s.strip : value.to_s.strip
   end
 
+  def collect_verb_form_values(table, form_data)
+    template = VerbLanguageTemplates.fetch!(table.language)
+    values = template[:fields].each_with_object({}) do |definition, result|
+      result[definition[:key]] = verb_form_data_value(form_data, definition[:key].to_sym)
+    end
+    missing = template[:fields].select do |definition|
+      next false unless definition[:required]
+
+      values[definition[:key]].to_s.empty?
+    end
+    [values, missing]
+  end
+
   def handle_table_add_verb(context)
     table = context[:verb_table]
     @last_focus = :table
@@ -966,8 +979,12 @@ module TableInputHandler
         next false
       end
 
-      forms = VerbLanguageTemplates.fetch!(table.language)[:fields].each_with_object({}) do |definition, result|
-        result[definition[:key]] = verb_form_data_value(form_data, definition[:key].to_sym)
+      forms, missing_fields = collect_verb_form_values(table, form_data)
+      unless missing_fields.empty?
+        trigger_statusbar_message("Required field: #{missing_fields.first[:label]}.", type: :warning)
+        mark_popup_for_input_indicators
+        @active_focus = :popup
+        next false
       end
       allow_snapshot! if respond_to?(:allow_snapshot!)
       save_history_snapshot if respond_to?(:save_history_snapshot)
@@ -1001,8 +1018,12 @@ module TableInputHandler
         next false
       end
 
-      forms = VerbLanguageTemplates.fetch!(table.language)[:fields].each_with_object({}) do |definition, result|
-        result[definition[:key]] = verb_form_data_value(form_data, definition[:key].to_sym)
+      forms, missing_fields = collect_verb_form_values(table, form_data)
+      unless missing_fields.empty?
+        trigger_statusbar_message("Required field: #{missing_fields.first[:label]}.", type: :warning)
+        mark_popup_for_input_indicators
+        @active_focus = :popup
+        next false
       end
       allow_snapshot! if respond_to?(:allow_snapshot!)
       save_history_snapshot if respond_to?(:save_history_snapshot)
