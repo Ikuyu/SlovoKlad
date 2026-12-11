@@ -55,8 +55,6 @@ module TableMouseHandler
         @library.select_verb_table(table.id)
         @library_dirty = true
       end
-      imported_count = @library.seed_verb_table_data(table)
-      @library_dirty = true if imported_count.positive?
       @table_state.select(0) if @table_state
       @table_viewport_offset = 0
       @normal_page_viewport_start = 0
@@ -87,7 +85,6 @@ module TableMouseHandler
     table = @library.verb_tables_for_language(normalized_language).first
     table ||= @library.create_verb_table(language: normalized_language)
     @library.select_verb_table(table.id)
-    imported_count = @library.seed_verb_table_data(table)
     @library_dirty = true
 
     @table_state.select(0) if @table_state
@@ -104,22 +101,6 @@ module TableMouseHandler
     return false if @active_focus == :study_focus_mode
 
     close_tree_context_menu_for_panel_click(:table)
-
-    toggle_region = (@verb_table_list_mode_mouse_regions || {})[:toggle]
-    if @verb_table_view_active && toggle_region &&
-       x >= toggle_region[:x] && x < toggle_region[:x] + toggle_region[:width] &&
-       y >= toggle_region[:y] && y < toggle_region[:y] + toggle_region[:height]
-      table = @library&.selected_verb_table
-      if table
-        table.list_mode = table.list_mode.to_s == 'extended' ? 'compact' : 'extended'
-        @library_dirty = true
-        @table_state.select(0) if @table_state
-        @table_viewport_offset = 0
-        @normal_page_viewport_start = 0
-        invalidate_verb_table_presentation_caches
-      end
-      return true
-    end
 
     close_region = @verb_table_close_mouse_region
     if @verb_table_view_active && close_region &&
