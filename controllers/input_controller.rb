@@ -286,6 +286,29 @@ class RatatuiRubyApp
     popup_title = begin; active_pop[:title].to_s.downcase; rescue StandardError; ''; end
     form_fields = active_pop[:fields] || {}
 
+    # The verb-language selector is a context menu, not a submit form.
+    # Handle Enter here before the generic search/replace submit route resets
+    # focus to the menu and leaves the workspace dimmed.
+    if active_pop[:type] == :context_menu &&
+       active_pop[:context_menu_source] == :verb_table_selector
+      selected_index = active_pop[:selected_index].to_i
+      language = active_pop[:verb_table_languages]&.[](selected_index)
+      @popup.close
+
+      if language
+        apply_selected_verb_table_language(language)
+      else
+        @active_focus = :table
+        @last_focus = :table
+      end
+
+      @cockpit_panel_anchor = nil
+      @menu_origin_focus = nil
+      @menu_dropdown_open = false
+      @active_submenu_idx = 0
+      return true
+    end
+
     # Dedicated study help: close and return directly to the study session.
     if active_pop[:type] == :study_session_help
       restore_study_timer_after_help
