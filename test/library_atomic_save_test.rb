@@ -81,4 +81,39 @@ class LibraryAtomicSaveTest < Minitest::Test
       assert_equal 'Subject', loaded.subjects.first.name
     end
   end
+
+  def test_save_and_open_preserve_verb_tables
+    with_directory do |directory|
+      path = File.join(directory, 'verb tables.json')
+      verb = Verb.new(
+        infinitive: 'говорить',
+        forms: { aspect: 'imperfective', present: { first_person: 'говорю' } },
+        meaning: 'spreken'
+      )
+      table = VerbTable.new(language: 'ru', name: 'Basiswerkwoorden', verbs: [verb])
+
+      assert_equal true, Library.new([], [table]).save(path)
+
+      loaded = Library.new
+      assert_nil loaded.open(path)
+      loaded_table = loaded.verb_tables.fetch(0)
+
+      assert_equal table.id, loaded_table.id
+      assert_equal 'ru', loaded_table.language
+      assert_equal 'говорить', loaded_table.verbs.first.infinitive
+      assert_equal 'говорю', loaded_table.verbs.first.forms.fetch('present').fetch('first_person')
+      assert_equal 'spreken', loaded_table.verbs.first.meaning
+    end
+  end
+
+  def test_open_legacy_library_initializes_empty_verb_tables
+    with_directory do |directory|
+      path = File.join(directory, 'legacy.json')
+      File.write(path, '{"subjects": []}')
+
+      loaded = Library.new
+      assert_nil loaded.open(path)
+      assert_empty loaded.verb_tables
+    end
+  end
 end
