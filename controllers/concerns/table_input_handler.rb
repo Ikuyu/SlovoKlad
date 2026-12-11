@@ -1051,7 +1051,7 @@ module TableInputHandler
       modifier_names = Array(modifiers).map { |m| m.to_s.downcase }
       has_alt = modifier_names.intersect?(%w[alt option meta])
       has_ctrl = modifier_names.intersect?(%w[ctrl control])
-      is_enter = ['enter', "\\r", "\\n'].include?(key_str)
+      is_enter = key_str == 'enter' || key_str == 13.chr || key_str == 10.chr
       is_add_action = (((has_alt || has_ctrl) && is_enter) || %w[+ f7 a].include?(key_str)) && !has_ctrl
       is_edit_action = (!has_alt && !has_ctrl && is_enter) || key_str == 'f2' || (key_str == 'e' && !has_ctrl)
       return false unless is_add_action || is_edit_action
