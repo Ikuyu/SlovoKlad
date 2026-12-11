@@ -21,11 +21,13 @@
 
 ## Verb-table data sources
 
-The built-in English, German, and Russian verb tables are intended to ship as compact,
-preprocessed JSON data so that they are available offline. The application does not
-download dictionary data at runtime.
+The English, German, and Russian verb-table data is prepared as compact, preprocessed
+JSON so that it can be bundled and used offline. The application does not download
+dictionary data at runtime. The generation pipeline is provided in
+`scripts/build_verb_table_datasets.sh`; the generated language JSON files have not
+yet been added to this branch.
 
-The planned source is [Kaikki.org's machine-readable Wiktionary data](https://kaikki.org/),
+The source is [Kaikki.org's machine-readable Wiktionary data](https://kaikki.org/),
 extracted with [Wiktextract](https://github.com/tatuylonen/wiktextract). Only the lemma
 and principal forms needed by SlovoKlad should be retained; definitions and translations
 are intentionally excluded, so the **Meaning** field remains empty.
@@ -33,7 +35,9 @@ are intentionally excluded, so the **Meaning** field remains empty.
 The upstream data is dual-licensed under CC BY-SA 4.0 and GFDL. Attribution, source
 snapshot details, extraction provenance, and ShareAlike obligations must accompany any
 bundled derivative data. See [Verb-table data sources and licensing](docs/VERB_DATA_SOURCES.md)
-for the attribution notice and release requirements.
+for the attribution notices, reproducible build instructions, and release requirements.
+The Wiktionary and word-frequency notices are kept in `data/verb_tables/` and must
+ship with any generated datasets.
 
 The compact verb list is a subset of the extended list. Its initial selection is
 based on the 250 highest infinitive-lemma frequency scores per language from
