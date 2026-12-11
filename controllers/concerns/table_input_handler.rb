@@ -1073,8 +1073,7 @@ module TableInputHandler
     modifier_names = Array(modifiers).map { |m| m.to_s.downcase }
     has_alt = modifier_names.intersect?(%w[alt option meta])
     has_ctrl = modifier_names.intersect?(%w[ctrl control])
-    lang = AppConfig.settings.language
-    is_enter = ['enter', "\r", "\n"].include?(key_str)
+    is_enter = key_str == 'enter' || key_str == 13.chr || key_str == 10.chr
 
     is_add_action = (((has_alt || has_ctrl) && is_enter) || key_str == '+' || key_str == 'f7' || key_str == 'a') && !has_ctrl
     is_edit_action = (!has_alt && !has_ctrl && is_enter) || key_str == 'f2' || key_str == 'e' && !has_ctrl
