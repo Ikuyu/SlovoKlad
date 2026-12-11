@@ -657,9 +657,7 @@ module PopupInputHandler
             language = popup[:verb_table_languages]&.[](selected_index)
             @popup.close
             if language
-              @active_focus = :table
-              @last_focus = :table
-              show_new_verb_table_popup(language: language)
+              apply_selected_verb_table_language(language)
             else
               @active_focus = :table
               @last_focus = :table
