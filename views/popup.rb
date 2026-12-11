@@ -121,19 +121,27 @@ class PopupView
   end
 
   # Bepaal de uitlijning aan de hand van de eerste sterke letter.
+  # Een leeg veld gebruikt de richting van de placeholder; zodra de gebruiker
+  # tekst invoert, bepaalt de richting van die tekst de uitlijning.
   def self.input_field_alignment(field_obj)
     text = field_obj.respond_to?(:text) ? field_obj.text.to_s : ''
 
-    return :left if text.empty?
+    direction = if text.empty?
+                  placeholder = field_obj.respond_to?(:placeholder) ? field_obj.placeholder.to_s : ''
+                  if !placeholder.empty? && field_obj.respond_to?(:detect_direction)
+                    field_obj.detect_direction(placeholder)
+                  elsif field_obj.respond_to?(:direction)
+                    field_obj.direction
+                  else
+                    :ltr
+                  end
+                elsif field_obj.respond_to?(:direction)
+                  field_obj.direction
+                else
+                  :ltr
+                end
 
-    direction =
-      if field_obj.respond_to?(:direction)
-        field_obj.direction.to_s.downcase.to_sym
-      else
-        :ltr
-      end
-
-    %i[rtl right_to_left].include?(direction) ? :right : :left
+    %i[rtl right_to_left].include?(direction.to_s.downcase.to_sym) ? :right : :left
   end
 
   def self.draw_text_popup(frame, popup_data, tui, keyboard_layout = nil)
@@ -1575,7 +1583,7 @@ class PopupView
 
     # FIX: Gebruik Unicode::DisplayWidth voor het inactieve invoerveld
     if Unicode::DisplayWidth.of(display_text) > max_width
-      is_rtl = field_obj.direction == :rtl
+      is_rtl = input_field_alignment(field_obj) == :right
       target_space = [max_width - 1, 0].max
 
       if is_rtl
