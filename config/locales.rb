@@ -456,8 +456,8 @@ module AppTranslations
         Control+Z                       : Undo
         Control+Y, Control+Shift+Z      : Redo
         1, 2, 3, 4                      : Sort column
-        D                               : Remove duplicates from selected verb(s)
-        R                               : Reset selected verb(s)
+        D                               : Remove duplicate verb(s)
+        R                               : Reset verb(s)
         Alt+1 Alt+2 Alt+3,
         Alt+4, Alt+5                    : Start a study session
       TEXT
@@ -988,8 +988,8 @@ module AppTranslations
         Control+Z                       : Herstel
         Control+Y, Control+Shift+Z      : Herstel ongedaan maken
         1, 2, 3, 4                      : Kolom sorteren
-        D                               : Dubbele werkwoorden uit geselecteerde werkwoord(ken) verwijderen
-        R                               : Geselecteerde werkwoord(ken) resetten
+        D                               : Dubbele werkwoorden uit de lijst verwijderen
+        R                               : Werkwoord(en) resetten
         Alt+1, Alt+2, Alt+3,
         Alt+4, Alt+5                    : Start een studiesessie
       TEXT
