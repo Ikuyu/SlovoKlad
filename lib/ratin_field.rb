@@ -2321,7 +2321,7 @@ class RatinField
       # Place the cursor on the first strong letter, not blindly on the
       # first logical character. For Hebrew that letter is displayed at right.
       cursor_cluster_index = placeholder_clusters.index do |cluster|
-        cluster.match?(/[\\p{L}]/u)
+        cluster.match?(/[\p{L}]/u)
       end || 0
 
       cursor_style =
