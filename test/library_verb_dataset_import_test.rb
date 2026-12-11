@@ -36,6 +36,8 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     write_dataset([
       {
         'infinitive' => 'go',
+        'dataset_id' => 'en-go',
+        'source_ids' => ['pearson-irregular-verbs'],
         'forms' => { 'past_simple' => 'went', 'past_participle' => 'gone' },
         'meaning' => 'must remain blank',
         'study' => true,
@@ -46,6 +48,8 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     assert_equal 1, @library.seed_verb_table_data(@table, data_dir: @data_dir)
     verb = @table.verbs.first
     assert_equal 'go', verb.infinitive
+    assert_equal 'en-go', verb.dataset_id
+    assert_equal ['pearson-irregular-verbs'], verb.source_ids
     assert_equal({ 'past_simple' => 'went', 'past_participle' => 'gone' }, verb.forms)
     assert_equal '', verb.meaning
     assert_equal false, verb.study
