@@ -12,7 +12,7 @@ module TableMouseHandler
     current_template = current_table && VerbLanguageTemplates.fetch(current_table.language)
     current_language_label = current_template ? current_template[:code].upcase : 'EN'
 
-    @popup.show(title: current_language_label, type: :context_menu, alignment: :left) { true }
+    @popup.show(title: '', type: :context_menu, alignment: :left) { true }
     popup = @popup.active_popup
     popup[:items] = labels
     popup[:actions] = Array.new(templates.length, :verb_table_template_select)
