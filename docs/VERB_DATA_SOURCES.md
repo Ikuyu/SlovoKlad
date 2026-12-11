@@ -131,7 +131,7 @@ download actually used):
 ruby scripts/generate_verb_table_data.rb \
   --input /path/to/kaikki-wiktextract.jsonl.gz \
   --language en \
-  --output data/verb_tables/en.json \
+  --output data/verb_tables/en.all.json \
   --snapshot enwiktionary-2026-10-01 \
   --wiktextract-version 19f9a30,6f96ddf
 ```
@@ -150,6 +150,16 @@ files must be inspected against the chosen upstream snapshot before being
 bundled. No generated language dataset is included by this extraction-tool change.
 
 ## Two-stage generation
+
+The complete download, extraction, and classification sequence can be run with
+`scripts/build_verb_table_datasets.sh` on macOS or Linux (or from Git Bash on
+Windows). It downloads the three edition-specific dumps to a temporary directory,
+uses the pinned frequency dependency, and writes only the final JSON files into
+`data/verb_tables/`. The compressed source dumps and intermediate JSON files are
+removed when the script exits. The default snapshot dates and extraction IDs are
+recorded in the script and can be overridden with the corresponding `EN_*`,
+`DE_*`, and `RU_*` environment variables when using a newer source snapshot.
+
 
 Install the offline-only frequency dependency:
 
