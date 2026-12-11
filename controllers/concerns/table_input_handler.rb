@@ -955,13 +955,22 @@ module TableInputHandler
 
   def collect_verb_form_values(table, form_data)
     template = VerbLanguageTemplates.fetch!(table.language)
-    values = template[:fields].each_with_object({}) do |definition, result|
+    submitted_values = template[:fields].each_with_object({}) do |definition, result|
       result[definition[:key]] = verb_form_data_value(form_data, definition[:key].to_sym)
     end
-    missing = template[:fields].select do |definition|
-      next false unless definition[:required]
 
-      values[definition[:key]].to_s.empty?
+    applicable_fields = template[:fields].select do |definition|
+      conditions = definition[:applies_when]
+      conditions.nil? || conditions.all? do |field_key, expected_value|
+        submitted_values[field_key].to_s == expected_value.to_s
+      end
+    end
+
+    values = applicable_fields.each_with_object({}) do |definition, result|
+      result[definition[:key]] = submitted_values[definition[:key]]
+    end
+    missing = applicable_fields.select do |definition|
+      definition[:required] && values[definition[:key]].to_s.empty?
     end
     [values, missing]
   end
