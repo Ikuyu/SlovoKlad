@@ -5,7 +5,7 @@ module TableMouseHandler
 
     close_tree_context_menu_for_panel_click(:table)
 
-    return false if %i[subject source].include?(@selected_tree_type)
+    return false if !@verb_table_view_active && %i[subject source].include?(@selected_tree_type)
 
     header = @table_header_mouse_region
 
