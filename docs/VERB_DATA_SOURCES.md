@@ -78,11 +78,17 @@ Wiktionary entry.
 The compact list is generated from the extended list using
 [wordfreq](https://github.com/rspeer/wordfreq), pinned to version 3.1.1 in
 `scripts/verb_data_requirements.txt`. Multiword verbs remain available in the
-extended list but are not candidates for the compact list. Russian compact
-candidates must also match a Russian infinitive ending. For English, the
-classifier requires a positive frequency score for the lemma, past simple, and
-past participle, then ranks by the mean of those three Zipf scores. This reduces
-the risk that a common noun/adjective homograph is selected as a common verb.
+extended list but are not candidates for the compact list. English hyphenated
+compounds are also kept in the extended list rather than the learner-focused
+compact list. The English compact list additionally omits the editorially
+excluded entries `cum` and `doe`: the former is unsuitable for a general
+learner list, while the latter is an uncommon/non-core verb homograph. Russian
+compact candidates must also match a Russian infinitive ending. For English,
+the classifier requires a positive frequency score for the lemma, past simple,
+and past participle, then ranks by the mean of those three Zipf scores. This
+reduces the risk that a common noun/adjective homograph is selected as a common
+verb. These filters affect only compact-list eligibility; excluded entries
+remain in the extended dataset.
 German and Russian candidates are ranked by the infinitive lemma's Zipf score.
 Eligible entries are ranked by descending score; ties are resolved
 alphabetically. The default compact limit is 250 lemmas per language. Entries
