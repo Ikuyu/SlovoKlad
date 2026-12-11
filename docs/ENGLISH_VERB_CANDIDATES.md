@@ -18,39 +18,39 @@ exact 100-item selection.
   the regular three-column V1/V2/V3 table; exclude Pearson's *set off* because
   it is a phrasal verb, not a simple lemma.
 - Add ten common, useful entries from the existing SlovoKlad pool to reach 100.
-- Dutch meanings are learner glosses and need final editorial review.
+- The English list's `meaning` field should be empty by default: translating an English verb into English is redundant. Fill it only when a concise explanatory definition genuinely helps distinguish the verb or a particular sense; do not put Dutch translations there.
 - Keep meaning- or variety-dependent forms in notes rather than implying that
   every alternative is interchangeable.
 
 ## Candidate list
 
-| # | Base form | Past simple | Past participle | Dutch meaning | Reference coverage | Review note |
+| # | Base form | Past simple | Past participle | English description (optional) | Reference coverage | Review note |
 |---:|---|---|---|---|---|---|
-| 1 | be | was / were | been | zijn | BC + Pearson | startset |
-| 2 | become | became | become | worden | Pearson | startset |
-| 3 | begin | began | begun | beginnen | BC + Pearson | startset |
-| 4 | break | broke | broken | breken | BC + Pearson | startset |
-| 5 | bring | brought | brought | brengen | BC + Pearson | startset |
-| 6 | build | built | built | bouwen | BC + Pearson | startset |
-| 7 | buy | bought | bought | kopen | BC + Pearson | startset |
-| 8 | catch | caught | caught | vangen | Pearson | startset |
-| 9 | choose | chose | chosen | kiezen | BC + Pearson | startset |
-| 10 | come | came | come | komen | BC + Pearson | startset |
-| 11 | do | did | done | doen | BC + Pearson | startset |
-| 12 | drink | drank | drunk | drinken | Pearson | startset |
-| 13 | drive | drove | driven | rijden; besturen | BC + Pearson | startset |
-| 14 | eat | ate | eaten | eten | BC + Pearson | startset |
-| 15 | find | found | found | vinden | BC + Pearson | startset |
-| 16 | get | got | gotten / got | krijgen; worden | BC + Pearson | startset |
-| 17 | give | gave | given | geven | BC + Pearson | startset |
-| 18 | go | went | gone | gaan | BC + Pearson | startset |
-| 19 | have | had | had | hebben | BC + Pearson | startset |
-| 20 | know | knew | known | weten; kennen | BC + Pearson | startset |
-| 21 | make | made | made | maken | BC + Pearson | startset |
-| 22 | see | saw | seen | zien | BC + Pearson | startset |
-| 23 | take | took | taken | nemen | BC + Pearson | startset |
-| 24 | think | thought | thought | denken | BC + Pearson | startset |
-| 25 | write | wrote | written | schrijven | BC + Pearson | startset |
+| 1 | be | was / were | been |  | BC + Pearson | startset |
+| 2 | become | became | become |  | Pearson | startset |
+| 3 | begin | began | begun |  | BC + Pearson | startset |
+| 4 | break | broke | broken |  | BC + Pearson | startset |
+| 5 | bring | brought | brought |  | BC + Pearson | startset |
+| 6 | build | built | built |  | BC + Pearson | startset |
+| 7 | buy | bought | bought |  | BC + Pearson | startset |
+| 8 | catch | caught | caught |  | Pearson | startset |
+| 9 | choose | chose | chosen |  | BC + Pearson | startset |
+| 10 | come | came | come |  | BC + Pearson | startset |
+| 11 | do | did | done |  | BC + Pearson | startset |
+| 12 | drink | drank | drunk |  | Pearson | startset |
+| 13 | drive | drove | driven |  | BC + Pearson | startset |
+| 14 | eat | ate | eaten |  | BC + Pearson | startset |
+| 15 | find | found | found |  | BC + Pearson | startset |
+| 16 | get | got | gotten / got |  | BC + Pearson | startset |
+| 17 | give | gave | given |  | BC + Pearson | startset |
+| 18 | go | went | gone |  | BC + Pearson | startset |
+| 19 | have | had | had |  | BC + Pearson | startset |
+| 20 | know | knew | known |  | BC + Pearson | startset |
+| 21 | make | made | made |  | BC + Pearson | startset |
+| 22 | see | saw | seen |  | BC + Pearson | startset |
+| 23 | take | took | taken |  | BC + Pearson | startset |
+| 24 | think | thought | thought |  | BC + Pearson | startset |
+| 25 | write | wrote | written |  | BC + Pearson | startset |
 | 26 | cost | cost | cost | kosten | BC + Pearson |  |
 | 27 | cut | cut | cut | snijden | BC + Pearson |  |
 | 28 | draw | drew | drawn | tekenen; trekken | BC + Pearson |  |
@@ -83,8 +83,8 @@ exact 100-item selection.
 | 55 | win | won | won | winnen | BC + Pearson |  |
 | 56 | beat | beat | beaten | slaan; verslaan | Pearson |  |
 | 57 | bend | bent | bent | buigen | Pearson |  |
-| 58 | burn | burned | burned | branden | Pearson | toevoegen aan JSON |
-| 59 | dream | dreamed | dreamed | dromen | Pearson | toevoegen aan JSON |
+| 58 | burn | burned | burned |  | Pearson | toevoegen aan JSON |
+| 59 | dream | dreamed | dreamed |  | Pearson | toevoegen aan JSON |
 | 60 | fall | fell | fallen | vallen | Pearson |  |
 | 61 | fight | fought | fought | vechten | Pearson |  |
 | 62 | fly | flew | flown | vliegen | Pearson |  |
@@ -93,10 +93,10 @@ exact 100-item selection.
 | 65 | hang | hung | hung | hangen | Pearson |  |
 | 66 | hide | hid | hidden | verbergen | Pearson |  |
 | 67 | hit | hit | hit | slaan; raken | Pearson |  |
-| 68 | learn | learned | learned | leren | Pearson | toevoegen aan JSON |
+| 68 | learn | learned | learned |  | Pearson | toevoegen aan JSON |
 | 69 | lend | lent | lent | uitlenen | Pearson |  |
-| 70 | light | lit | lit | aansteken; verlichten | Pearson | toevoegen aan JSON |
-| 71 | oversleep | overslept | overslept | zich verslapen | Pearson | toevoegen aan JSON |
+| 70 | light | lit | lit |  | Pearson | toevoegen aan JSON |
+| 71 | oversleep | overslept | overslept |  | Pearson | toevoegen aan JSON |
 | 72 | read | read | read | lezen | Pearson |  |
 | 73 | ride | rode | ridden | rijden | Pearson |  |
 | 74 | ring | rang | rung | bellen; rinkelen | Pearson |  |
@@ -107,7 +107,7 @@ exact 100-item selection.
 | 79 | sing | sang | sung | zingen | Pearson |  |
 | 80 | sink | sank | sunk | zinken | Pearson |  |
 | 81 | sleep | slept | slept | slapen | Pearson |  |
-| 82 | smell | smelled | smelled | ruiken | Pearson | toevoegen aan JSON |
+| 82 | smell | smelled | smelled |  | Pearson | toevoegen aan JSON |
 | 83 | spread | spread | spread | verspreiden; uitsmeren | Pearson |  |
 | 84 | steal | stole | stolen | stelen | Pearson |  |
 | 85 | sting | stung | stung | steken | Pearson |  |
@@ -131,9 +131,10 @@ exact 100-item selection.
 
 Six Pearson entries in this candidate list do not currently have a matching
 record in `data/verb_tables/initial/en.json`: *burn, dream, learn, light,
-oversleep,* and *smell*. Their forms above follow Pearson's table; Dutch glosses
-are editorial proposals. Add them to the staged JSON only after checking
-the glosses and deciding the preferred regional spelling/variant policy.
+oversleep,* and *smell*. Their forms above follow Pearson's table. Add them to
+the staged JSON only after checking the forms and deciding the preferred
+regional spelling/variant policy. The English-list meaning field remains blank
+unless an explanatory definition is judged useful.
 
 Other variant-sensitive items:
 
@@ -168,7 +169,7 @@ high-value meanings.
 The staged `en.json` remains unchanged. This review artifact does not authorize
 a bulk replacement or deletion of the other 46 current entries. After this
 candidate list is approved, compare its forms and Dutch glosses line by line
-against the staged records, then update JSON in a separate commit.
+against the staged records, then update JSON in a separate commit. Keep English-list meanings empty unless a short explanatory definition adds learner value; for non-English lists, use English translations in the meaning field.
 
 ## References
 
