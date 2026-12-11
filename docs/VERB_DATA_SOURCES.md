@@ -183,8 +183,7 @@ dump, as shown above. Then classify each intermediate file:
 python3 scripts/classify_verb_table_data.py \
   --input data/verb_tables/en.all.json \
   --language en \
-  --output data/verb_tables/en.json \
-  --compact-count 250
+  --output data/verb_tables/en.json
 ```
 
 Repeat the classifier command with `de` and `ru`, using their corresponding
