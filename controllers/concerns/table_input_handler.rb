@@ -441,6 +441,26 @@ module TableInputHandler
   end
 
   def enrich_table_input_context(context)
+    if @verb_table_view_active
+      verbs = Array(@library&.selected_verb_table&.verbs)
+      terminal_height = RatatuiRuby.terminal_size&.height || 24
+      visible_height = [terminal_height - 10, 1].max
+      selected_row = @table_state.selected || 0
+      step = [table_page_step(visible_height) - 1, 1].max
+      @total_pages = [(verbs.length.to_f / step).ceil, 1].max
+      @current_page = [[(selected_row / step) + 1, 1].max, @total_pages].min
+      return context.merge(
+        cards_list: verbs,
+        number_of_rows: verbs.length,
+        selected_row: selected_row,
+        visible_height: visible_height,
+        current_idx: selected_row,
+        normalized_nav_key: context[:key_str].to_s.tr('-', '_').downcase,
+        has_active_search: @search_matches && @search_matches.any?,
+        is_replace_mode: (@active_focus == :replace_mode)
+      )
+    end
+
     s_idx = @current_subject_idx || 0
     src_idx = @current_source_idx || 0
     d_idx = @current_deck_idx || 0
