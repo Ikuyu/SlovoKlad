@@ -55,7 +55,11 @@ module ViewSwitchHandler
     trigger_view_switch_animation if respond_to?(:trigger_view_switch_animation, true)
 
     if @active_focus == :menu
-      target_focus = @menu_origin_focus || @cockpit_panel_anchor || :tree
+      target_focus = if @verb_table_view_active
+                       :table
+                     else
+                       @menu_origin_focus || @cockpit_panel_anchor || :tree
+                     end
       target_focus = :tree unless %i[tree table].include?(target_focus)
       @active_focus = target_focus
       @last_focus = target_focus
@@ -71,6 +75,8 @@ module ViewSwitchHandler
 
     switch_table_mode_state
     @verb_table_view_active = true
+    @active_focus = :table
+    @last_focus = :table
     trigger_view_switch_animation if respond_to?(:trigger_view_switch_animation, true)
     true
   end
