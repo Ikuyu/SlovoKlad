@@ -3,6 +3,15 @@ module MenuMouseHandler
     focus_before_switch = @active_focus
     close_tree_context_menu_for_panel_click
 
+    # The verb-table close control shares the top row with the menu bar.
+    # Let the table handler receive clicks inside that control first.
+    close_region = @verb_table_close_mouse_region
+    if @verb_table_view_active && close_region &&
+       x >= close_region[:x] && x < close_region[:x] + close_region[:width] &&
+       y >= close_region[:y] && y < close_region[:y] + close_region[:height]
+      return false
+    end
+
     # Titel en menubalk activeren allebei het hoofdmenu.
     if y == 0 &&
        ![@verb_table_language_menu_mouse_region, @mode_switch_mouse_region].compact.any? { |region|
