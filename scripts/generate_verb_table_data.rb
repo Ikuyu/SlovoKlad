@@ -1,0 +1,216 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'json'
+require 'optparse'
+require 'time'
+require 'zlib'
+
+# Converts a Wiktextract JSONL dump into the small verb records used by
+# SlovoKlad. The source dump is read line by line; it is never copied into
+# the application. Every generated record is assigned to the extended list.
+module VerbTableDataGenerator
+  SUPPORTED_LANGUAGES = %w[en de ru].freeze
+  LANGUAGE_NAMES = {
+    'en' => 'English',
+    'de' => 'German',
+    'ru' => 'Russian'
+  }.freeze
+  EXCLUDED_TAGS = %w[dated obsolete archaic dialectal nonstandard].freeze
+
+  module_function
+
+  def read_records(path)
+    reader = path.end_with?('.gz') ? Zlib::GzipReader.open(path) : File.open(path, 'r:utf-8')
+    return enum_for(__method__, path) unless block_given?
+
+    reader.each_line do |line|
+      next if line.strip.empty?
+
+      begin
+        yield JSON.parse(line)
+      rescue JSON::ParserError => e
+        raise ArgumentError, "Invalid JSONL record in #{path}: #{e.message}"
+      end
+    end
+  ensure
+    reader&.close
+  end
+
+  def generate(input:, language:)
+    language = language.to_s.downcase
+    raise ArgumentError, "Unsupported language: #{language}" unless SUPPORTED_LANGUAGES.include?(language)
+
+    by_lemma = {}
+    read_records(input) do |record|
+      next unless record.is_a?(Hash)
+      next unless record['lang_code'] == language && record['pos'] == 'verb'
+
+      lemma = record['word'].to_s.strip
+      next if lemma.empty?
+
+      extracted = extract_verb(record, language)
+      next unless extracted
+
+      key = lemma.downcase
+      if by_lemma.key?(key)
+        by_lemma[key]['forms'].merge!(extracted['forms']) do |_form_key, old_value, new_value|
+          old_value.to_s.empty? ? new_value : old_value
+        end
+      else
+        by_lemma[key] = extracted
+      end
+    end
+
+    by_lemma.values.sort_by { |verb| verb['infinitive'].downcase }
+  end
+
+  def extract_verb(record, language)
+    lemma = record['word'].to_s.strip
+    forms = Array(record['forms']).filter_map do |entry|
+      next unless entry.is_a?(Hash)
+
+      value = entry['form'].to_s.strip
+      next if value.empty? || value == '-'
+
+      tags = Array(entry['tags']).map { |tag| tag.to_s.downcase }
+      next if (tags & EXCLUDED_TAGS).any?
+
+      { value: value, tags: tags }
+    end
+
+    mapped = case language
+             when 'en' then english_forms(forms)
+             when 'de' then german_forms(forms)
+             when 'ru' then russian_forms(record, forms)
+             end
+    return nil if mapped.nil? || mapped.empty?
+
+    {
+      'infinitive' => lemma,
+      'forms' => mapped,
+      'meaning' => '',
+      'study' => true,
+      'list_group' => 'extended'
+    }
+  end
+
+  def first_form(forms, &predicate)
+    forms.find { |entry| predicate.call(entry[:tags]) }&.fetch(:value)
+  end
+
+  def english_forms(forms)
+    result = {}
+    result['past_simple'] = first_form(forms) do |tags|
+      tags.include?('past') && tags.include?('simple') && !tags.include?('participle')
+    end
+    result['past_participle'] = first_form(forms) do |tags|
+      tags.include?('past') && tags.include?('participle')
+    end
+    result.compact
+  end
+
+  def german_forms(forms)
+    result = {}
+    result['praeteritum'] =
+      first_form(forms) do |tags|
+        tags.include?('preterite') && tags.include?('first-person') && tags.include?('singular')
+      end ||
+      first_form(forms) { |tags| tags.include?('preterite') } ||
+      first_form(forms) { |tags| tags == ['past'] }
+    result['partizip_ii'] = first_form(forms) do |tags|
+      tags.include?('past') && tags.include?('participle')
+    end
+    result.compact
+  end
+
+  def russian_forms(record, forms)
+    aspect = russian_aspect(forms) || russian_aspect_from_head_templates(record)
+    return nil unless aspect
+
+    result = { 'aspect' => aspect }
+    if aspect == 'несовершенный'
+      result['present_first_person_singular'] = first_form(forms) do |tags|
+        tags.include?('first-person') && tags.include?('present') && tags.include?('singular')
+      end
+    else
+      result['future_first_person_singular'] = first_form(forms) do |tags|
+        tags.include?('first-person') && tags.include?('future') &&
+          tags.include?('singular') && !tags.include?('multiword-construction')
+      end
+    end
+
+    result['past_masculine'] = first_form(forms) do |tags|
+      tags.include?('masculine') && tags.include?('past') && tags.include?('singular')
+    end
+    result['past_feminine'] = first_form(forms) do |tags|
+      tags.include?('feminine') && tags.include?('past') && tags.include?('singular')
+    end
+    result['past_neuter'] = first_form(forms) do |tags|
+      tags.include?('neuter') && tags.include?('past') && tags.include?('singular')
+    end
+    result['past_plural'] = first_form(forms) do |tags|
+      tags.include?('past') && tags.include?('plural')
+    end
+    result.compact
+  end
+
+  def russian_aspect(forms)
+    canonical = forms.find { |entry| entry[:tags].include?('canonical') }
+    candidates = canonical ? [canonical] : forms
+    selected = candidates.find do |entry|
+      entry[:tags].include?('imperfective') || entry[:tags].include?('perfective')
+    end
+    return 'несовершенный' if selected && selected[:tags].include?('imperfective')
+    return 'совершенный' if selected && selected[:tags].include?('perfective')
+
+    nil
+  end
+
+  def russian_aspect_from_head_templates(record)
+    templates = Array(record['head_templates'])
+    template = templates.find { |item| item.is_a?(Hash) && item['name'].to_s.start_with?('ru-verb') }
+    args = template && template['args']
+    return nil unless args.is_a?(Hash)
+
+    values = args.values.map { |value| value.to_s.downcase }
+    return 'несовершенный' if values.include?('impf')
+    return 'совершенный' if values.include?('pf')
+
+    nil
+  end
+end
+
+options = {}
+parser = OptionParser.new do |opts|
+  opts.banner = 'Usage: ruby scripts/generate_verb_table_data.rb --input DUMP.jsonl.gz --language en --output data/verb_tables/en.json --snapshot DATE --wiktextract-version VERSION'
+  opts.on('--input PATH', 'Wiktextract JSONL or JSONL.GZ input') { |value| options[:input] = value }
+  opts.on('--language CODE', 'Target language: en, de, or ru') { |value| options[:language] = value }
+  opts.on('--output PATH', 'Generated JSON output path') { |value| options[:output] = value }
+  opts.on('--snapshot VALUE', 'Source dump/snapshot identifier (required)') { |value| options[:snapshot] = value }
+  opts.on('--wiktextract-version VALUE', 'Wiktextract version or Kaikki extraction identifier (required)') { |value| options[:wiktextract_version] = value }
+end
+parser.parse!
+
+%i[input language output snapshot wiktextract_version].each do |key|
+  raise OptionParser::MissingArgument, key unless options[key] && !options[key].to_s.empty?
+end
+
+verbs = VerbTableDataGenerator.generate(input: options[:input], language: options[:language])
+raise "No supported verb entries found for #{options[:language]}." if verbs.empty?
+
+document = {
+  'schema_version' => 1,
+  'language' => options[:language],
+  'source' => {
+    'name' => 'Wiktionary via Kaikki.org / Wiktextract',
+    'edition' => 'English Wiktionary',
+    'snapshot' => options[:snapshot],
+    'wiktextract_version' => options[:wiktextract_version]
+  },
+  'generated_at' => Time.now.utc.iso8601,
+  'verbs' => verbs
+}
+
+File.write(options[:output], JSON.pretty_generate(document) + "\n")
+warn "Generated #{verbs.length} #{VerbTableDataGenerator::LANGUAGE_NAMES.fetch(options[:language])} verbs in #{options[:output]} (all classified as extended)."
