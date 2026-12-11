@@ -37,6 +37,8 @@ class VerbTableDataClassifierTest(unittest.TestCase):
 
     def test_compact_filter_excludes_phrases_and_non_infinitive_russian_forms(self):
         self.assertFalse(is_compact_lemma("back out", "en"))
+        self.assertFalse(is_compact_lemma("don't", "en"))
+        self.assertFalse(is_compact_lemma("A.", "en"))
         self.assertFalse(is_compact_lemma("будучи", "ru"))
         self.assertFalse(is_compact_lemma("ведущий", "ru"))
         self.assertFalse(is_compact_lemma("-ти", "ru"))
