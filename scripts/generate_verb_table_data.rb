@@ -103,7 +103,7 @@ module VerbTableDataGenerator
              when 'ru' then russian_forms(record, forms)
              end
     return nil unless mapped && !mapped.empty?
-    return nil if language == 'ru' && mapped.keys == ['aspect']
+    return nil if language == 'ru' && mapped.keys == ['aspect'] && lemma != 'быть'
 
     {
       'infinitive' => lemma,
@@ -139,6 +139,7 @@ module VerbTableDataGenerator
 
   def russian_forms(record, forms)
     aspect = russian_aspect(forms) || russian_aspect_from_categories(record) || russian_aspect_from_head_templates(record)
+    aspect ||= 'несовершенный' if record['word'].to_s == 'быть'
     return nil unless aspect
 
     result = { 'aspect' => aspect }
