@@ -62,7 +62,7 @@ class CliVerbTableImportTest < Minitest::Test
     end
 
     assert_equal false, result
-    assert_equal 2, output.scan(/\\[Y\\/n\\]/).length
+    assert_equal 2, output.scan(/\[Y\/n\]/).length
   end
 
   def test_end_of_input_cancels
