@@ -83,6 +83,24 @@ class VerbTableDataGeneratorTest < Minitest::Test
     assert_equal 'дела́ть', verb['infinitive']
   end
 
+  def test_retains_russian_defective_verb_byt_without_an_aspect_template
+    record = {
+      'lang_code' => 'ru', 'pos' => 'verb', 'word' => 'быть',
+      'forms' => [
+        { 'form' => 'был', 'tags' => %w[masculine past singular] },
+        { 'form' => 'была', 'tags' => %w[feminine past singular] },
+        { 'form' => 'было', 'tags' => %w[neuter past singular] },
+        { 'form' => 'были', 'tags' => %w[masculine feminine neuter past] }
+      ]
+    }
+    verb = VerbTableDataGenerator.generate(input: jsonl_file(record), language: 'ru').first
+    assert_equal 'быть', verb['infinitive']
+    assert_equal 'несовершенный', verb['forms']['aspect']
+    assert_equal 'был', verb['forms']['past_masculine']
+    assert_equal 'была', verb['forms']['past_feminine']
+    assert_equal 'были', verb['forms']['past_plural']
+  end
+
   def test_rejects_russian_non_infinitives_and_records_without_aspect_or_forms
     records = [
       { 'word' => 'будучи', 'forms' => [], 'categories' => [] },
