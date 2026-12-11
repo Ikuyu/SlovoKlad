@@ -38,7 +38,7 @@ class VerbLanguageTemplatesTest < Minitest::Test
   end
 
   def test_french_template_represents_the_compound_past_auxiliary
-    template = VerbLanguageTemplates.fetch!('xx')
+    template = VerbLanguageTemplates.fetch!('fr')
     fields = template[:fields].to_h { |field| [field[:key], field] }
 
     assert_equal 'Participe passé', fields['past_participle'][:label]
