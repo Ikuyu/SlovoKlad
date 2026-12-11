@@ -60,30 +60,50 @@ module ViewSwitchHandler
     end
   end
 
+  # Resolve the panel behind temporary focus locations before entering the
+  # verb-table workspace. The menu and command mode are not return targets.
+  def verb_table_return_focus_target
+    candidates =
+      case @active_focus
+      when :tree, :table
+        [@active_focus]
+      when :menu, :command_mode, :popup
+        [@menu_origin_focus, @cockpit_panel_anchor, @last_focus]
+      else
+        [@last_focus, @menu_origin_focus, @cockpit_panel_anchor]
+      end
+
+    candidates.find { |focus| %i[tree table].include?(focus) } || :tree
+  end
+
   def toggle_main_view
+    entering_verb_table = @verb_table_view_active != true
+    @verb_table_return_focus = verb_table_return_focus_target if entering_verb_table
+
     switch_table_mode_state
-    @verb_table_view_active = !@verb_table_view_active
+    @verb_table_view_active = entering_verb_table
     trigger_view_switch_animation
 
     if @active_focus == :menu
       target_focus = if @verb_table_view_active
                        :table
                      else
-                       @menu_origin_focus || @cockpit_panel_anchor || :tree
+                       @verb_table_return_focus || :tree
                      end
-      target_focus = :tree unless %i[tree table].include?(target_focus)
       @active_focus = target_focus
       @last_focus = target_focus
       @menu_dropdown_open = false
       @menu_submenu_pinned = false
     end
 
+    @verb_table_return_focus = nil unless @verb_table_view_active
     true
   end
 
   def activate_verb_table_view
     return true if @verb_table_view_active == true
 
+    @verb_table_return_focus = verb_table_return_focus_target
     switch_table_mode_state
     @verb_table_view_active = true
     @active_focus = :table
@@ -96,7 +116,11 @@ module ViewSwitchHandler
     return false unless %i[tree table].include?(panel)
 
     was_verb_table_active = @verb_table_view_active == true
-    switch_table_mode_state if was_verb_table_active
+    if was_verb_table_active
+      panel = @verb_table_return_focus || panel
+      panel = :tree unless %i[tree table].include?(panel)
+      switch_table_mode_state
+    end
     @verb_table_view_active = false
     trigger_view_switch_animation if was_verb_table_active
 
@@ -106,6 +130,7 @@ module ViewSwitchHandler
     @menu_dropdown_open = false
     @menu_submenu_pinned = false
     @active_submenu_idx = 0
+    @verb_table_return_focus = nil if was_verb_table_active
     @tree.refresh_nodes if @tree&.respond_to?(:refresh_nodes)
 
     finalize_navigation_switch(previous_focus) if respond_to?(:finalize_navigation_switch, true)
