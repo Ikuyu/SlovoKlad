@@ -155,7 +155,7 @@ module VerbTableDataGenerator
 
     result = { 'aspect' => aspect }
     if aspect == 'несовершенный'
-        result['present_first_person_singular'] = first_form(forms) do |tags|
+      result['present_first_person_singular'] = first_form(forms) do |tags|
         tags.include?('first-person') && tags.include?('singular') &&
           tags.include?('present')
       end
@@ -170,9 +170,9 @@ module VerbTableDataGenerator
         tags.include?('first-person') && tags.include?('present') && tags.include?('singular')
       end
     end
-    result['past_masculine'] = first_form(forms) { |tags| tags.include?('masculine') && tags.include?('past') && tags.include?('singular') }
-    result['past_feminine'] = first_form(forms) { |tags| tags.include?('feminine') && tags.include?('past') && tags.include?('singular') }
-    result['past_neuter'] = first_form(forms) { |tags| tags.include?('neuter') && tags.include?('past') && tags.include?('singular') }
+    result['past_masculine'] = first_form(forms) { |tags| tags.include?('masculine') && tags.include?('past') && !tags.include?('plural') }
+    result['past_feminine'] = first_form(forms) { |tags| tags.include?('feminine') && tags.include?('past') && !tags.include?('plural') }
+    result['past_neuter'] = first_form(forms) { |tags| tags.include?('neuter') && tags.include?('past') && !tags.include?('plural') }
     result['past_plural'] = first_form(forms) do |tags|
       tags.include?('past') && (tags.include?('plural') || %w[masculine feminine neuter].all? { |gender| tags.include?(gender) })
     end
