@@ -36,7 +36,7 @@ download_and_extract() {
     --snapshot "$snapshot" \
     --wiktextract-version "$extraction_id"
 
-  python3 scripts/classify_verb_table_data.py \
+  "$PYTHON" scripts/classify_verb_table_data.py \
     --input "$intermediate" \
     --language "$language" \
     --output "$DATA_DIR/${language}.json" \
@@ -44,7 +44,13 @@ download_and_extract() {
 }
 
 mkdir -p "$DATA_DIR"
-python3 -m pip install -r scripts/verb_data_requirements.txt
+python3 -m venv "$WORK_DIR/venv"
+if [[ -x "$WORK_DIR/venv/bin/python" ]]; then
+  PYTHON="$WORK_DIR/venv/bin/python"
+else
+  PYTHON="$WORK_DIR/venv/Scripts/python.exe"
+fi
+"$PYTHON" -m pip install -r scripts/verb_data_requirements.txt
 
 download_and_extract en \
   "https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz" \
@@ -56,7 +62,7 @@ download_and_extract ru \
   "https://kaikki.org/ruwiktionary/raw-wiktextract-data.jsonl.gz" \
   "$RU_SNAPSHOT" "$RU_WIKTEXTRACT_VERSION"
 
-python3 -m unittest discover -s test -p 'verb_table_data_classifier_test.py'
+"$PYTHON" -m unittest discover -s test -p 'verb_table_data_classifier_test.py'
 ruby -Itest test/verb_table_data_generator_test.rb
 ruby -Itest test/library_verb_dataset_import_test.rb
 
