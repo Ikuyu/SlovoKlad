@@ -65,8 +65,8 @@ and Pearson InSync reference (excluding modal-only *can/must* and the phrasal
 verb *set off*), and adds eleven useful entries from the existing pool. This is
 still a review proposal, not an approved replacement dataset. Six entries in
 the shortlist (*burn, dream, learn, light, oversleep,* and *smell*) do not yet
-have records in the staged JSON; the proposal records Pearson's forms and
-proposed English meanings for editorial review. The shortlist also flags
+have records in the staged JSON; the proposal records Pearson's forms for editorial review; its optional
+English-description column is blank by default. The shortlist also flags
 variant-sensitive entries such as *get/gotten*, *hang/hanged*, *lie*, *read*,
 *shine*, *show*, and *bear*. The current 146-item JSON remains unchanged.
 
@@ -136,13 +136,16 @@ silently omit the auxiliary in the final German learner table.
 ## Next steps
 
 1. Review and approve the 100-item English shortlist and its six proposed
-   additions; review the optional English descriptions (blank by default) and variant notes before changing JSON.
+   additions; review the optional English descriptions (blank by default),
+   variant notes, and the 52 out-of-shortlist records in
+   `docs/ENGLISH_NON_SHORTLIST_REVIEW.md` before changing JSON.
 2. Review the ten proposed German Hueber additions and English meanings in
    `docs/GERMAN_HUEBER_GAP_REVIEW.md`; the 49 non-Hueber candidates and their
    proposed English meanings / learner tiers are documented in
    `docs/GERMAN_NON_HUEBER_REVIEW.md`. Do not bulk-remove them.
-3. Review and standardize the English meanings across every language dataset;
-   verify sense-dependent forms and document variant / usage notes.
+3. Review and standardize English translations in every non-English dataset;
+   keep the English dataset's meaning field blank by default. Verify
+   sense-dependent forms and document variant / usage notes.
 4. Decide and test the German auxiliary field representation.
 5. Only after content approval, update staged JSON and then consider template,
    importer, or generator changes.
