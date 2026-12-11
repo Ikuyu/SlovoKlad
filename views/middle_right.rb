@@ -437,7 +437,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   @table_header_mouse_region = { x: region.x, y: region.y, width: region.width, height: region.height }
   table = @library&.selected_verb_table
   template = table && VerbLanguageTemplates.fetch(table.language)
-  headers = [settings.language_string(:table_header_field1).to_s,
+  headers = [" #{settings.language_string(:table_header_field1).to_s}",
              (template ? template[:infinitive_label] : 'Infinitive')] +
             (template ? template[:fields].map { |field| field[:label] } : ['Form']) +
             [settings.language_string(:table_header_field4).to_s]
@@ -464,7 +464,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
     cells << tui.table_cell(content: tui.text_line(spans: [tui.text_span(content: dividers_on ? '│' : '   ', style: divider_style)])) if index < headers.length - 1
   end
   title_style = { fg: settings.theme_item(:table_header_text), modifiers: colors[:active_table] ? [] : [:dim] }
-  constraints = [tui.constraint(:length, widths[:checkbox] + 3)]
+  constraints = [tui.constraint(:length, widths[:checkbox] + 2)]
   widths[:content_columns].each do |width|
     constraints << tui.constraint(:length, widths[:divider])
     constraints << tui.constraint(:length, width)
