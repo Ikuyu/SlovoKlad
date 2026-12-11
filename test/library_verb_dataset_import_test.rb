@@ -210,6 +210,19 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     end
   end
 
+  def test_staged_initial_datasets_are_valid_and_import_all_meanings
+    initial_dir = File.expand_path('../data/verb_tables/initial', __dir__)
+    imported_count = @library.replace_verb_tables_from_datasets(data_dir: initial_dir)
+    tables = @library.instance_variable_get(:@verb_tables)
+
+    assert_equal 290, imported_count
+    assert_equal %w[en de], tables.map(&:language)
+    assert_equal [146, 145], tables.map { |table| table.verbs.length }
+    assert tables.all? { |table| table.sources.any? }
+    assert tables.all? { |table| table.verbs.all? { |verb| !verb.meaning.strip.empty? } }
+    assert tables.all? { |table| table.verbs.all? { |verb| !verb.source_ids.empty? } }
+  end
+
   def test_missing_dataset_is_a_no_op
     assert_equal 0, @library.seed_verb_table_data(@table, data_dir: @data_dir)
     assert_empty @table.verbs
