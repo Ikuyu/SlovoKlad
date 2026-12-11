@@ -15,7 +15,7 @@ from wordfreq import zipf_frequency
 
 LANGUAGES = ("en", "de", "ru")
 WORD_FREQ_PACKAGE = "wordfreq"
-SINGLE_WORD = re.compile(r"^[^\W\d_]+(?:['’-][^\W\d_]+)*$", re.UNICODE)
+SINGLE_WORD = re.compile(r"^[^\W\d_]+(?:-[^\W\d_]+)*$", re.UNICODE)
 RUSSIAN_INFINITIVE = re.compile(r"^[А-Яа-яЁё]+(?:ться|тись|ть|ти|чь)$")
 
 
