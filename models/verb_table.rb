@@ -78,7 +78,7 @@ class Verb
 
   def meaning_for(language_code)
     code = language_code.to_s.strip.downcase
-    @meanings[code] || (code == 'nl' ? @meaning : nil) || @meaning
+    @meanings[code] || (code == 'nl' ? @meaning : nil)
   end
 
   def set_meaning(language_code, text)
