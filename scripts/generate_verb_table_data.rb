@@ -170,9 +170,19 @@ module VerbTableDataGenerator
         tags.include?('first-person') && tags.include?('present') && tags.include?('singular')
       end
     end
-    result['past_masculine'] = first_form(forms) { |tags| tags.include?('masculine') && tags.include?('past') && !tags.include?('plural') }
-    result['past_feminine'] = first_form(forms) { |tags| tags.include?('feminine') && tags.include?('past') && !tags.include?('plural') }
-    result['past_neuter'] = first_form(forms) { |tags| tags.include?('neuter') && tags.include?('past') && !tags.include?('plural') }
+    all_genders = %w[masculine feminine neuter]
+    result['past_masculine'] = first_form(forms) do |tags|
+      tags.include?('masculine') && tags.include?('past') &&
+        !(all_genders - tags).empty?
+    end
+    result['past_feminine'] = first_form(forms) do |tags|
+      tags.include?('feminine') && tags.include?('past') &&
+        !(all_genders - tags).empty?
+    end
+    result['past_neuter'] = first_form(forms) do |tags|
+      tags.include?('neuter') && tags.include?('past') &&
+        !(all_genders - tags).empty?
+    end
     result['past_plural'] = first_form(forms) do |tags|
       tags.include?('past') && (tags.include?('plural') || %w[masculine feminine neuter].all? { |gender| tags.include?(gender) })
     end
