@@ -1313,11 +1313,13 @@ class PopupView
       is_replace = field_keys.include?(:replace)
       has_all_checkbox = field_keys.include?(:global) # Gecreëerd door de tabel-focus
 
-      popup_data[:title] = if has_all_checkbox
+      popup_data[:title] = if @verb_table_view_active
+                             is_replace ? settings.language_string(:search_and_replace_title_verbs) : settings.language_string(:search_title_verbs)
+                           elsif has_all_checkbox
                              is_replace ? settings.language_string(:search_and_replace_title_table) : settings.language_string(:search_title_table)
                            else
                              is_replace ? settings.language_string(:search_and_replace_title_tree) : settings.language_string(:search_title_tree)
-                           end # settings.language_string(:search_and_replace_title_tree)
+                           end
     end
 
     focus = popup_data[:form_focus] || field_keys.first
