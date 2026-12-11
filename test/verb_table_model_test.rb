@@ -29,6 +29,26 @@ class VerbTableModelTest < Minitest::Test
     assert_equal 'gaan', verb.meaning
   end
 
+  def test_dataset_provenance_round_trips
+    verb = Verb.new(infinitive: 'gehen', dataset_id: 'de-gehen', source_ids: ['hueber-a1'])
+    restored = Verb.from_h(verb.to_h.transform_keys(&:to_s))
+
+    assert_equal 'de-gehen', restored.dataset_id
+    assert_equal ['hueber-a1'], restored.source_ids
+  end
+
+  def test_removing_seeded_verb_records_dataset_exclusion
+    table = VerbTable.new(language: 'de')
+    verb = Verb.new(infinitive: 'gehen', dataset_id: 'de-gehen')
+    table.add_verb(verb)
+
+    assert_same verb, table.remove_verb(verb.id)
+    assert_equal ['de-gehen'], table.deleted_dataset_ids
+
+    restored = VerbTable.from_h(table.to_h.transform_keys(&:to_s))
+    assert_equal ['de-gehen'], restored.deleted_dataset_ids
+  end
+
   def test_nested_forms_are_flattened_for_table_display
     verb = Verb.new(
       infinitive: 'идти',
