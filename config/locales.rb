@@ -442,7 +442,7 @@ module AppTranslations
         :verbs, :vs                       : Open the verbs workspace
         :add-verb, :av                    : Add a verb
         :edit-verb, :ev                   : Edit the selected verb
-        :delete-verb, :dv                 : Delete the selected verb
+        :delete-verbs, :dv                : Delete the selected verb
       TEXT
       help_study: <<~TEXT,
         D = Drill
@@ -957,7 +957,7 @@ module AppTranslations
         :verbs, :vs                       : Werkruimte Werkwoorden openen
         :add-verb, :av                    : Werkwoord toevoegen
         :edit-verb, :ev                   : Geselecteerd werkwoord bewerken
-        :delete-verb, :dv                 : Geselecteerd werkwoord verwijderen
+        :delete-verbs, :dv                : Geselecteerd werkwoord verwijderen
       TEXT
       help_study: <<~TEXT,
         D = Stampen
