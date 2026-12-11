@@ -426,7 +426,8 @@ module AppTranslations
         M                               : Switch modus
         D                               : Remove duplicates from selected deck(s)
         R                               : Reset selected deck(s)
-        Alt+1, Alt+2, Alt+3,\n        Alt+4, Alt+5                    : Start a study session
+        Alt+1, Alt+2, Alt+3,
+        Alt+4, Alt+5                    : Start a study session
       TEXT
       help_verbs: <<~TEXT,
         Control+P, K, ↑                 : Row up
@@ -457,8 +458,7 @@ module AppTranslations
         Number                          : Sort column
         D                               : Remove duplicates from selected verb(s)
         R                               : Reset selected verb(s)
-        Alt+1 Alt+2 Alt+3,
-        Alt+4, Alt+5                    : Start a study session
+        Alt+1                           : Start a study session
       TEXT
       help_study: <<~TEXT,
         D = Drill
@@ -988,8 +988,7 @@ module AppTranslations
         Cijfer                           : Kolom sorteren
         D                               : Dubbele werkwoorden uit geselecteerde werkwoord(ken) verwijderen
         R                               : Geselecteerde werkwoord(ken) resetten
-        Alt+1, Alt+2, Alt+3,
-        Alt+4, Alt+5                    : Start een studiesessie
+        Alt+1                           : Start een studiesessie
       TEXT
       help_study: <<~TEXT,
         D = Stampen
