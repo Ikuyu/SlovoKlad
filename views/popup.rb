@@ -1756,7 +1756,14 @@ class PopupView
     # Empty field: show the placeholder with the cursor on the first cluster.
     if field_obj.text.to_s.empty?
       placeholder_clusters = field_obj.placeholder.to_s.grapheme_clusters
-      first_cluster = placeholder_clusters.shift || ' '
+      placeholder_clusters = [' '] if placeholder_clusters.empty?
+
+      placeholder_direction = field_obj.respond_to?(:detect_direction) ?
+                                field_obj.detect_direction(field_obj.placeholder.to_s) :
+                                input_field_alignment(field_obj)
+      first_letter_index = placeholder_clusters.index do |cluster|
+        cluster.match?(/[\\p{L}]/)
+      end || 0
 
       cursor_style =
         if cursor_visible
@@ -1779,23 +1786,19 @@ class PopupView
         modifiers: [:dim]
       }
 
-      cells = [{
-        char: first_cluster,
-        style: cursor_style,
-        logical_index: nil,
-        width: [Unicode::DisplayWidth.of(first_cluster), 1].max
-      }]
-
-      placeholder_clusters.each do |cluster|
-        cells << {
+      cells = placeholder_clusters.each_with_index.map do |cluster, index|
+        {
           char: cluster,
-          style: placeholder_style,
+          style: index == first_letter_index ? cursor_style : placeholder_style,
           logical_index: nil,
           width: [Unicode::DisplayWidth.of(cluster), 1].max
         }
       end
 
-      cursor_index = 0
+      # In an RTL placeholder, the first logical letter is displayed at the
+      # right edge. Keep its cursor attached to that letter, not to punctuation
+      # or to the leftmost visual cell.
+      cursor_index = first_letter_index
     end
 
     # Defensieve fallback.
