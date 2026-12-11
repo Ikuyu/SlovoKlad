@@ -851,8 +851,9 @@ module PopupInputHandler
       '4' => :help_commands,
       '5' => :help_library,
       '6' => :help_deck,
-      '7' => :help_study,
-      '8' => :help_input_fields
+      '7' => :help_verbs,
+      '8' => :help_study,
+      '9' => :help_input_fields
     }
     message_key = tabs[key_down]
     return false unless message_key
@@ -864,6 +865,7 @@ module PopupInputHandler
       help_commands: :help_commands_title,
       help_library: :help_library_title,
       help_deck: :help_deck_title,
+      help_verbs: :help_verbs_title,
       help_study: :help_study_title,
       help_input_fields: :help_input_fields_title
     }[message_key]
