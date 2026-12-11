@@ -27,8 +27,9 @@ The curated initial verb lists are staged in `data/verb_tables/initial/`:
 - **German:** 133 common strong, mixed, modal, and irregular verbs.
 - **French:** 100 common verbs, with Présent (je) and Participe passé.
 - **Spanish:** 109 common verbs, with Presente (yo), Pretérito indefinido (yo), and Participio.
+- **Italian:** 100 common verbs, with Presente (io) and Participio passato.
 
-The lists are compact learner references, not exhaustive dictionaries. The newer French and Spanish datasets use English meanings; the older English and German meaning values are retained and still need a separate language-consistency pass. Each dataset records its sources and per-verb provenance. See
+The lists are compact learner references, not exhaustive dictionaries. The newer French, Spanish, and Italian datasets use English meanings; the older English and German meaning values are retained and still need a separate language-consistency pass. Each dataset records its sources and per-verb provenance. See
 [the verb-table dataset notes](data/verb_tables/initial/README.md) for attribution and licensing details.
 
 The lists are not imported automatically. To explicitly replace the verb tables
