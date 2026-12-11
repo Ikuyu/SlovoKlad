@@ -1,17 +1,18 @@
 module TableMouseHandler
   def show_verb_table_selector_popup(x, y)
-    tables = Array(@library&.verb_tables)
-    labels = tables.map do |table|
-      template = VerbLanguageTemplates.fetch(table.language)
-      language = template ? template[:language_name] : table.language.to_s.upcase
-      "#{table.name} — #{language}"
+    templates = VerbLanguageTemplates.supported_languages.filter_map do |language|
+      template = VerbLanguageTemplates.fetch(language)
+      [language, template] if template
     end
-    labels << "＋ #{AppConfig.settings.language_string(:verb_table_new)}"
+    labels = templates.map do |language, template|
+      "#{template[:code].upcase} — #{template[:language_name]}"
+    end
+
     @popup.show(title: AppConfig.settings.language_string(:verb_table_selector_title), type: :context_menu, alignment: :left) { true }
     popup = @popup.active_popup
     popup[:items] = labels
-    popup[:actions] = (Array.new(tables.length, :verb_table_select) + [:verb_table_new])
-    popup[:verb_table_ids] = tables.map(&:id)
+    popup[:actions] = Array.new(templates.length, :verb_table_template_select)
+    popup[:verb_table_languages] = templates.map(&:first)
     popup[:context_menu_source] = :verb_table_selector
     popup[:disabled_actions] = []
     popup[:submenu_items] = []
@@ -24,21 +25,32 @@ module TableMouseHandler
     true
   end
 
-  def show_new_verb_table_popup
-    language_field = RatinField.new(placeholder: AppConfig.settings.language_string(:verb_table_language_placeholder))
-    language_field.text = 'en'
+  def show_new_verb_table_popup(language: nil)
+    template = language && VerbLanguageTemplates.fetch(language)
+    return false if language && !template
+
+    fields = {}
+    unless language
+      language_field = RatinField.new(placeholder: AppConfig.settings.language_string(:verb_table_language_placeholder))
+      language_field.text = 'en'
+      fields[:language] = language_field
+    end
+
     name_field = RatinField.new(placeholder: AppConfig.settings.language_string(:verb_table_name_placeholder))
-    @popup.show(title: AppConfig.settings.language_string(:verb_table_new), type: :form, fields: { language: language_field, name: name_field }) do |data|
-      language = data[:language].respond_to?(:text) ? data[:language].text.to_s.strip.downcase : data[:language].to_s.strip.downcase
+    name_field.text = template[:language_name] if template
+    fields[:name] = name_field
+
+    @popup.show(title: AppConfig.settings.language_string(:verb_table_new), type: :form, fields: fields) do |data|
+      selected_language = language || (data[:language].respond_to?(:text) ? data[:language].text.to_s.strip.downcase : data[:language].to_s.strip.downcase)
       name = data[:name].respond_to?(:text) ? data[:name].text.to_s.strip : data[:name].to_s.strip
-      unless VerbLanguageTemplates.supported?(language) && !name.empty?
+      unless VerbLanguageTemplates.supported?(selected_language) && !name.empty?
         trigger_statusbar_message(AppConfig.settings.language_string(:verb_table_language_error), type: :warning)
         mark_popup_for_input_indicators
         @active_focus = :popup
         next false
       end
 
-      @library.create_verb_table(language: language, name: name)
+      @library.create_verb_table(language: selected_language, name: name)
       @library_dirty = true
       @table_state.select(0) if @table_state
       @table_viewport_offset = 0
