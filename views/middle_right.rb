@@ -79,7 +79,6 @@ def draw_middle_right_region(tui, frame, region)
     control_label = " #{language_label} | × "
     control_width = control_label.length
     control_x = [title_area.x + title_area.width - control_width, title_area.x].max
-    @verb_table_language_mouse_region = { x: control_x + 1, y: title_area.y, width: language_label.length, height: 1 }
     @verb_table_close_mouse_region = { x: control_x + control_width - 2, y: title_area.y, width: 1, height: 1 }
     control_spans = [
       tui.span(' ', text_style),
@@ -94,7 +93,6 @@ def draw_middle_right_region(tui, frame, region)
       title_area
     )
   else
-    @verb_table_language_mouse_region = nil
     @verb_table_close_mouse_region = nil
   end
   # =========================================================================
