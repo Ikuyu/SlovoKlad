@@ -595,6 +595,26 @@ module PopupInputHandler
           elsif popup[:context_menu_source] == :study_session
             @popup.close
             handle_study_session_exit(:escape, [], true)
+          elsif popup[:context_menu_source] == :verb_table_selector
+            selected_index = popup[:selected_index].to_i
+            action = popup[:actions][selected_index]
+            table_id = popup[:verb_table_ids]&.[](selected_index)
+            @popup.close
+            if action == :verb_table_new
+              @active_focus = :table
+              @last_focus = :table
+              show_new_verb_table_popup
+            elsif action == :verb_table_select && @library&.select_verb_table(table_id)
+              @library_dirty = true
+              @table_state.select(0) if @table_state && @library.selected_verb_table&.verbs&.any?
+              @table_viewport_offset = 0
+              @normal_page_viewport_start = 0
+              @active_focus = :table
+              @last_focus = :table
+            else
+              @active_focus = :table
+              @last_focus = :table
+            end
           else
             @popup.close
             @active_focus = popup[:context_menu_source] == :table ? :table : :tree
