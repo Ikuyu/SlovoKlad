@@ -51,6 +51,25 @@ class Library
     table
   end
 
+  def verb_tables_for_language(language_code)
+    normalized_code = language_code.to_s.strip.downcase
+    Array(@verb_tables).select do |table|
+      table.language.to_s.strip.downcase == normalized_code
+    end
+  end
+
+  def create_verb_table(language:, name:, select: true)
+    normalized_language = language.to_s.strip.downcase
+    normalized_name = name.to_s.strip
+
+    raise ArgumentError, 'Verb-table language must not be empty.' if normalized_language.empty?
+    raise ArgumentError, 'Verb-table name must not be empty.' if normalized_name.empty?
+
+    table = VerbTable.new(language: normalized_language, name: normalized_name)
+    add_verb_table(table, select: select)
+    table
+  end
+
   def find_verb_table(table_id)
     Array(@verb_tables).find { |table| table.id == table_id }
   end
