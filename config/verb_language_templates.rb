@@ -44,8 +44,7 @@ module VerbLanguageTemplates
         { key: 'past_neuter', label: 'Прошедшее время (ср. р.)', kind: 'form', required: false },
         { key: 'past_plural', label: 'Прошедшее время (мн. ч.)', kind: 'form', required: false }
       ]
-    }
-    ,
+    },
     'fr' => {
       code: 'fr',
       language_name: 'Français',
