@@ -1919,6 +1919,30 @@ def handle_global_input_shortcuts(key, modifiers, key_raw_check, has_ctrl_check,
                                   is_already_studying)
   return nil if key_raw_check.nil?
 
+  # F10 activates the menu bar and opens the verb-table language selector.
+  # Shift+F10 remains reserved for the focused item's context menu.
+  if key_raw_check == 'f10' && !has_shift_check && !has_ctrl_check && !has_alt_check && !popup_is_active
+    unless @active_focus == :menu
+      clear_panel_selections_for_menu_focus if respond_to?(:clear_panel_selections_for_menu_focus, true)
+      @menu_origin_focus = @active_focus
+      @cockpit_panel_anchor = @active_focus
+      close_command_mode_for_mouse(:menu) if respond_to?(:close_command_mode_for_mouse, true)
+    end
+
+    @active_focus = :menu
+    @last_focus = :menu
+    @menu_dropdown_open = false
+    @active_submenu_idx = 0
+
+    if @verb_table_view_active == true
+      @active_menu_idx = MenuBarView.menu_data(self).length
+      handle_menu_input(:enter)
+    else
+      @active_menu_idx = 0
+    end
+    return true
+  end
+
   # F3 is a global display shortcut: keep it independent of the focused panel.
   if key_raw_check == 'f3' && !popup_is_active
     toggle_handwritten_font_style
