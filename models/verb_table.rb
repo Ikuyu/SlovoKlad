@@ -125,15 +125,16 @@ end
 
 # A language-specific collection of verbs stored inside a Library.
 class VerbTable
-  attr_accessor :id, :language, :name, :verbs, :list_mode, :deleted_dataset_ids
+  attr_accessor :id, :language, :name, :verbs, :list_mode, :deleted_dataset_ids, :sources
 
-  def initialize(language:, name: nil, verbs: [], list_mode: 'compact', id: nil, deleted_dataset_ids: [])
+  def initialize(language:, name: nil, verbs: [], list_mode: 'compact', id: nil, deleted_dataset_ids: [], sources: [])
     @id = id || SecureRandom.uuid
     @language = language
     @name = name
     @verbs = verbs
     @list_mode = normalize_list_mode(list_mode)
     @deleted_dataset_ids = self.class.normalize_deleted_dataset_ids(deleted_dataset_ids)
+    @sources = self.class.normalize_sources(sources)
   end
 
   def self.from_h(data, path = 'verb_table')
@@ -146,6 +147,7 @@ class VerbTable
     verbs_data = data.fetch('verbs', [])
     list_mode = data.fetch('list_mode', 'compact')
     deleted_dataset_ids = data.fetch('deleted_dataset_ids', [])
+    sources = data.fetch('sources', [])
 
     unless language.is_a?(String) && !language.strip.empty?
       raise ArgumentError, "Invalid SlovoKlad library: #{path}.language must be a non-empty string."
@@ -162,7 +164,33 @@ class VerbTable
     end
 
     new(id: data['id'], language: language, name: name, verbs: verbs, list_mode: list_mode,
-        deleted_dataset_ids: deleted_dataset_ids)
+        deleted_dataset_ids: deleted_dataset_ids, sources: sources)
+  end
+
+  def self.normalize_sources(value)
+    unless value.is_a?(Array) && value.all? { |source| source.is_a?(Hash) }
+      raise ArgumentError, 'Verb-table sources must be an array of objects.'
+    end
+
+    normalized = value.map do |source|
+      source = source.transform_keys(&:to_s)
+      source_id = source['id']
+      unless source_id.is_a?(String) && !source_id.strip.empty?
+        raise ArgumentError, 'Each verb-table source must have a non-empty id.'
+      end
+
+      source.each do |key, item|
+        unless item.nil? || item.is_a?(String) || item.is_a?(Integer)
+          raise ArgumentError, "Verb-table source field #{key} must be a string, integer, or null."
+        end
+      end
+      source
+    end
+
+    ids = normalized.map { |source| source['id'] }
+    raise ArgumentError, 'Verb-table source ids must be unique.' unless ids.uniq.length == ids.length
+
+    normalized
   end
 
   def self.normalize_deleted_dataset_ids(value)
@@ -205,6 +233,7 @@ class VerbTable
       name: @name,
       list_mode: @list_mode,
       deleted_dataset_ids: @deleted_dataset_ids,
+      sources: @sources,
       verbs: Array(@verbs).map(&:to_h)
     }
   end
