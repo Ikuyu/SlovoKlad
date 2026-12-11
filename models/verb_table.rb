@@ -4,10 +4,11 @@ require 'securerandom'
 
 # A single verb and its language-specific principal forms.
 class Verb
-  attr_accessor :id, :infinitive, :forms, :meaning
+  attr_accessor :id, :study, :infinitive, :forms, :meaning
 
-  def initialize(infinitive: '', forms: {}, meaning: '', id: nil)
+  def initialize(infinitive: '', forms: {}, meaning: '', study: true, id: nil)
     @id = id || SecureRandom.uuid
+    @study = study
     @infinitive = infinitive
     @forms = self.class.normalize_hash(forms)
     @meaning = meaning
@@ -21,7 +22,11 @@ class Verb
     infinitive = data.fetch('infinitive', '')
     forms = data.fetch('forms', {})
     meaning = data.fetch('meaning', '')
+    study = data.fetch('study', true)
 
+    unless study == true || study == false
+      raise ArgumentError, "Invalid SlovoKlad library: #{path}.study must be true or false."
+    end
     unless infinitive.is_a?(String) && meaning.is_a?(String)
       raise ArgumentError, "Invalid SlovoKlad library: #{path} infinitive and meaning must be strings."
     end
@@ -33,7 +38,8 @@ class Verb
       id: data['id'],
       infinitive: infinitive,
       forms: forms,
-      meaning: meaning
+      meaning: meaning,
+      study: study
     )
   end
 
@@ -66,6 +72,7 @@ class Verb
   def to_h
     {
       id: @id,
+      study: @study,
       infinitive: @infinitive,
       forms: @forms,
       meaning: @meaning
