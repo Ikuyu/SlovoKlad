@@ -215,7 +215,7 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     imported_count = @library.replace_verb_tables_from_datasets(data_dir: initial_dir)
     tables = @library.instance_variable_get(:@verb_tables)
 
-    assert_equal 290, imported_count
+    assert_equal 291, imported_count
     assert_equal %w[en de], tables.map(&:language)
     assert_equal [146, 145], tables.map { |table| table.verbs.length }
     assert tables.all? { |table| table.sources.any? }
