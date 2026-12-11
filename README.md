@@ -36,8 +36,8 @@ The upstream data is dual-licensed under CC BY-SA 4.0 and GFDL. Attribution, sou
 snapshot details, extraction provenance, and ShareAlike obligations must accompany any
 bundled derivative data. See [Verb-table data sources and licensing](docs/VERB_DATA_SOURCES.md)
 for the attribution notices, reproducible build instructions, and release requirements.
-The Wiktionary and word-frequency notices are kept in `data/verb_tables/` and must
-ship with any generated datasets.
+The Wiktionary attribution notice is kept in `data/verb_tables/` and must ship
+with any generated datasets.
 
 The compact verb list is a subset of the extended list and focuses on verbs with
 irregular or otherwise non-rule-based principal forms. Regular verbs that can be
