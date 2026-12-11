@@ -4,17 +4,17 @@ require 'minitest/autorun'
 require_relative '../models/verb_table'
 
 class VerbTableModelTest < Minitest::Test
-  def test_study_status_defaults_to_true_and_round_trips
+  def test_study_status_defaults_to_false_and_round_trips
     verb = Verb.new(infinitive: 'go', forms: { 'Past Simple' => 'went' }, meaning: 'gaan')
 
-    assert_equal true, verb.study
-    assert_equal true, Verb.from_h(verb.to_h.transform_keys(&:to_s)).study
+    assert_equal false, verb.study
+    assert_equal false, Verb.from_h(verb.to_h.transform_keys(&:to_s)).study
   end
 
   def test_legacy_verb_without_study_status_remains_compatible
     verb = Verb.from_h('infinitive' => 'go', 'forms' => { 'Past Simple' => 'went' }, 'meaning' => 'gaan')
 
-    assert_equal true, verb.study
+    assert_equal false, verb.study
   end
 
   def test_verb_exposes_shared_table_renderer_fields
