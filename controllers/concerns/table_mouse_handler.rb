@@ -136,20 +136,45 @@ module TableMouseHandler
 
       relative_x = x - header[:x]
 
-      study_width = widths[:checkbox] + (@show_table_dividers == true ? 2 : 3)
-      term_width = widths[:term] + 3
-      context_width = widths[:context] + 3
-
-      sort_key =
+      if @verb_table_view_active
+        study_width = widths[:checkbox] + 3
         if relative_x < study_width
-          '1'
-        elsif relative_x < study_width + term_width
-          '2'
-        elsif relative_x < study_width + term_width + context_width
-          '3'
+          sort_key = '1'
         else
-          '4'
+          table = @library&.selected_verb_table
+          template = table && VerbLanguageTemplates.fetch(table.language)
+          definitions = template ? template[:fields] : []
+          cursor = study_width
+          sort_key = '4'
+          widths[:content_columns].each_with_index do |column_width, column_index|
+            cursor += widths[:divider]
+            if relative_x < cursor + column_width + 3
+              sort_key = if column_index.zero?
+                           '2'
+                         elsif column_index == widths[:content_columns].length - 1
+                           '4'
+                         else
+                           "form:#{definitions[column_index - 1][:key]}"
+                         end
+              break
+            end
+            cursor += column_width + 3
+          end
         end
+      else
+        study_width = widths[:checkbox] + (@show_table_dividers == true ? 2 : 3)
+        term_width = widths[:term] + 3
+        context_width = widths[:context] + 3
+        sort_key = if relative_x < study_width
+                     '1'
+                   elsif relative_x < study_width + term_width
+                     '2'
+                   elsif relative_x < study_width + term_width + context_width
+                     '3'
+                   else
+                     '4'
+                   end
+      end
 
       handle_table_sorting(sort_key)
       return true
