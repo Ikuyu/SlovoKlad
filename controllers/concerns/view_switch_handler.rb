@@ -1,6 +1,17 @@
 module ViewSwitchHandler
   def active_view_switch_symbol
+    if @view_switch_animation_expires_at &&
+       Process.clock_gettime(Process::CLOCK_MONOTONIC) < @view_switch_animation_expires_at
+      return '↔'
+    end
+
     @verb_table_view_active == true ? '⇆' : '⇄'
+  end
+
+  def trigger_view_switch_animation
+    duration = self.class.const_defined?(:VIEW_SWITCH_ANIMATION_DURATION) ?
+                 self.class::VIEW_SWITCH_ANIMATION_DURATION : 0.24
+    @view_switch_animation_expires_at = Process.clock_gettime(Process::CLOCK_MONOTONIC) + duration
   end
 
   TABLE_MODE_STATE_IVARS = %i[
@@ -52,7 +63,7 @@ module ViewSwitchHandler
   def toggle_main_view
     switch_table_mode_state
     @verb_table_view_active = !@verb_table_view_active
-    trigger_view_switch_animation if respond_to?(:trigger_view_switch_animation, true)
+    trigger_view_switch_animation
 
     if @active_focus == :menu
       target_focus = if @verb_table_view_active
@@ -87,7 +98,7 @@ module ViewSwitchHandler
     was_verb_table_active = @verb_table_view_active == true
     switch_table_mode_state if was_verb_table_active
     @verb_table_view_active = false
-    trigger_view_switch_animation if was_verb_table_active && respond_to?(:trigger_view_switch_animation, true)
+    trigger_view_switch_animation if was_verb_table_active
 
     previous_focus = @active_focus
     @active_focus = panel
