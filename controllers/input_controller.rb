@@ -1773,7 +1773,7 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
         @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
         @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
         @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
-        @active_focus = @menu_origin_focus || :tree
+        @active_focus = @verb_table_view_active == true ? :table : (@menu_origin_focus || :tree)
         @last_focus = @active_focus
         @menu_origin_focus = nil
       end
@@ -1839,7 +1839,7 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
 
       @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
 
-      @active_focus = @menu_origin_focus || :tree
+      @active_focus = @verb_table_view_active == true ? :table : (@menu_origin_focus || :tree)
       @last_focus = @active_focus
       @menu_origin_focus = nil
     end
