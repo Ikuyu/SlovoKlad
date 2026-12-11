@@ -104,7 +104,7 @@ module VerbTableDataGenerator
   def english_forms(forms)
     result = {}
     result['past_simple'] = first_form(forms) do |tags|
-      tags.include?('past') && tags.include?('simple')
+      tags.include?('past') && !tags.include?('participle')
     end
     result['past_participle'] = first_form(forms) do |tags|
       tags.include?('past') && tags.include?('participle')
@@ -116,7 +116,7 @@ module VerbTableDataGenerator
     result = {}
     result['praeteritum'] =
       first_form(forms) do |tags|
-        tags.include?('preterite') && tags.include?('first-person') && tags.include?('singular')
+        tags.include?('preterite') && tags.include?('first-person') && tags.include?('singular') &&\n          tags.include?('indicative') && !tags.include?('subordinate-clause')
       end ||
       first_form(forms) { |tags| tags.include?('preterite') } ||
       first_form(forms) { |tags| tags == ['past'] }
@@ -192,30 +192,32 @@ parser = OptionParser.new do |opts|
   opts.on('--snapshot VALUE', 'Source dump/snapshot identifier (required)') { |value| options[:snapshot] = value }
   opts.on('--wiktextract-version VALUE', 'Wiktextract version or Kaikki extraction identifier (required)') { |value| options[:wiktextract_version] = value }
 end
-parser.parse!
+  parser.parse!
 
-%i[input language output snapshot wiktextract_version].each do |key|
-  raise OptionParser::MissingArgument, key unless options[key] && !options[key].to_s.empty?
+  %i[input language output snapshot wiktextract_version].each do |key|
+    raise OptionParser::MissingArgument, key unless options[key] && !options[key].to_s.empty?
+  end
+
+  options[:language] = options[:language].to_s.downcase
+  verbs = VerbTableDataGenerator.generate(input: options[:input], language: options[:language])
+  raise "No supported verb entries found for #{options[:language]}." if verbs.empty?
+
+  document = {
+    'schema_version' => 1,
+    'language' => options[:language],
+    'source' => {
+      'name' => 'Wiktionary via Kaikki.org / Wiktextract',
+      'edition' => 'English Wiktionary',
+      'snapshot' => options[:snapshot],
+      'wiktextract_version' => options[:wiktextract_version]
+    },
+    'generated_at' => Time.now.utc.iso8601,
+    'verbs' => verbs
+  }
+
+  require 'fileutils'
+  FileUtils.mkdir_p(File.dirname(options[:output]))
+  File.write(options[:output], JSON.pretty_generate(document) + "\n")
+  warn "Generated #{verbs.length} #{VerbTableDataGenerator::LANGUAGE_NAMES.fetch(options[:language])} verbs in #{options[:output]} (all classified as extended)."
+
 end
-
-options[:language] = options[:language].to_s.downcase
-verbs = VerbTableDataGenerator.generate(input: options[:input], language: options[:language])
-raise "No supported verb entries found for #{options[:language]}." if verbs.empty?
-
-document = {
-  'schema_version' => 1,
-  'language' => options[:language],
-  'source' => {
-    'name' => 'Wiktionary via Kaikki.org / Wiktextract',
-    'edition' => 'English Wiktionary',
-    'snapshot' => options[:snapshot],
-    'wiktextract_version' => options[:wiktextract_version]
-  },
-  'generated_at' => Time.now.utc.iso8601,
-  'verbs' => verbs
-}
-
-require 'fileutils'
-FileUtils.mkdir_p(File.dirname(options[:output]))
-File.write(options[:output], JSON.pretty_generate(document) + "\n")
-warn "Generated #{verbs.length} #{VerbTableDataGenerator::LANGUAGE_NAMES.fetch(options[:language])} verbs in #{options[:output]} (all classified as extended)."
