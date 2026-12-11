@@ -45,6 +45,55 @@ module VerbLanguageTemplates
         { key: 'past_plural', label: 'Прошедшее время (мн. ч.)', kind: 'form', required: false }
       ]
     }
+    ,
+    'fr' => {
+      code: 'fr',
+      language_name: 'Français',
+      infinitive_label: 'Infinitif',
+      meaning_label: 'Betekenis',
+      fields: [
+        { key: 'present_first_person_singular', label: 'Présent (je)', kind: 'form', required: false },
+        { key: 'past_participle', label: 'Participe passé', kind: 'form', required: false },
+        { key: 'auxiliary', label: 'Auxiliaire (avoir / être)', kind: 'attribute', required: false,
+          options: %w[avoir être] }
+      ]
+    },
+    'es' => {
+      code: 'es',
+      language_name: 'Español',
+      infinitive_label: 'Infinitivo',
+      meaning_label: 'Betekenis',
+      fields: [
+        { key: 'present_first_person_singular', label: 'Presente (yo)', kind: 'form', required: false },
+        { key: 'preterite_first_person_singular', label: 'Pretérito indefinido (yo)', kind: 'form', required: false },
+        { key: 'past_participle', label: 'Participio', kind: 'form', required: false }
+      ]
+    },
+    'it' => {
+      code: 'it',
+      language_name: 'Italiano',
+      infinitive_label: 'Infinito',
+      meaning_label: 'Betekenis',
+      fields: [
+        { key: 'present_first_person_singular', label: 'Presente (io)', kind: 'form', required: false },
+        { key: 'past_participle', label: 'Participio passato', kind: 'form', required: false },
+        { key: 'auxiliary', label: 'Ausiliare (avere / essere)', kind: 'attribute', required: false,
+          options: %w[avere essere] }
+      ]
+    },
+    'he' => {
+      code: 'he',
+      language_name: 'עברית',
+      infinitive_label: 'שם הפועל',
+      meaning_label: 'Betekenis',
+      fields: [
+        { key: 'present_masculine_singular', label: 'הווה (זכר יחיד)', kind: 'form', required: false },
+        { key: 'present_feminine_singular', label: 'הווה (נקבה יחידה)', kind: 'form', required: false },
+        { key: 'past_masculine_singular', label: 'עבר (זכר יחיד)', kind: 'form', required: false },
+        { key: 'past_feminine_singular', label: 'עבר (נקבה יחידה)', kind: 'form', required: false },
+        { key: 'future_first_person_singular', label: 'עתיד (אני)', kind: 'form', required: false }
+      ]
+    }
   }.freeze
 
   module_function
