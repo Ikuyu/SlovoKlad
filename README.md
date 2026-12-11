@@ -19,6 +19,30 @@
 - Work with right-to-left languages, including Arabic and Hebrew (see the limitations below).
 - Use keyboard shortcuts, mouse interaction, and built-in help.
 
+## Verb-table data sources
+
+The built-in English, German, and Russian verb tables are intended to ship as compact,
+preprocessed JSON data so that they are available offline. The application does not
+download dictionary data at runtime.
+
+The source for the verb forms is [Kaikki.org's machine-readable Wiktionary data](https://kaikki.org/),
+which is extracted with [Wiktextract](https://github.com/tatuylonen/wiktextract).
+Only the lemma and the principal forms needed by SlovoKlad should be retained in the
+generated application data; definitions and translations are intentionally excluded,
+so the **Meaning** field remains empty for users to complete themselves.
+
+Wiktionary-derived data is made available under the [Creative Commons
+Attribution-ShareAlike (CC BY-SA)](https://creativecommons.org/licenses/by-sa/4.0/)
+and [GNU Free Documentation License (GFDL)](https://www.gnu.org/licenses/fdl-1.3.html).
+Any bundled derivative dataset must retain the required attribution and licensing
+information. The upstream data is updated regularly, so generated datasets should
+record the source snapshot date and extraction version.
+
+The compact verb list is a curated subset of the extended list. The extended list
+must include every compact-list entry. This project-specific selection is kept
+separate from the source extraction so that the selection criteria can be reviewed
+and updated without changing the source-data parser.
+
 ## Screenshots
 
 <p align="center">
