@@ -5,8 +5,9 @@ The curated starter datasets are stored in `initial/`:
 - `initial/en.json`: 109 common English irregular verbs selected for learner courses and textbooks.
 - `initial/de.json`: 133 common German strong, mixed, modal, and irregular verbs selected for learner courses and textbooks.
 - `initial/fr.json`: 100 common French verbs selected for learner courses and textbooks.
+- `initial/es.json`: 109 common Spanish verbs selected for learner courses and textbooks.
 
-They contain language-specific principal forms, meanings, stable dataset IDs, and per-language source manifests. The new French dataset uses English meanings; the existing English and German meaning values have not been normalized in this change. In a saved library, meanings are stored by
+They contain language-specific principal forms, English meanings, stable dataset IDs, and per-language source manifests. The existing English and German meaning values have not been normalized in this change. In a saved library, meanings are stored by
 learner language (for example `meanings.nl` or `meanings.de`), so one verb can have
 a different translation for each learner's native language. Older `meaning` strings
 remain readable as Dutch (`nl`) meanings. See [the initial dataset notes](initial/README.md)
