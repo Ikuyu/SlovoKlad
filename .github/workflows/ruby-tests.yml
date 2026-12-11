@@ -63,6 +63,9 @@ jobs:
       - name: Run packaged verb dataset import tests
         run: ruby -Itest test/library_verb_dataset_import_test.rb
 
+      - name: Run verb language template tests
+        run: ruby -Itest test/verb_language_templates_test.rb
+
       - name: Check CLI and persistence syntax
         run: |
           ruby -c config/cli_handler.rb
