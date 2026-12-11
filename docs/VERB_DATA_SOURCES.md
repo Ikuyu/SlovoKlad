@@ -170,12 +170,6 @@ in the script and can be overridden with the corresponding `EN_*`, `DE_*`,
 and `RU_*` environment variables when using a newer source snapshot.
 
 
-Install the offline-only frequency dependency:
-
-```bash
-python3 -m pip install -r scripts/verb_data_requirements.txt
-```
-
 Run the Ruby extractor once per language against its matching Wiktionary-edition
 dump, as shown above. Then classify each intermediate file:
 
