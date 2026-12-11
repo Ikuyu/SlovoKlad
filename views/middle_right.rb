@@ -929,18 +929,19 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
         RatatuiRuby::Widgets::Cell.new(content: '   ')
       end
     end
+    rtl_table = table&.language.to_s == 'he'
     cells = [RatatuiRuby::Widgets::Cell.new(content: checkbox_line), divider_cell.call]
-    cells << highlighted_table_cell(card.term, [widths[:term] - 2, 1].max, row_style, highlight_style, search_regex, selected_row, term_hw)
+    cells << highlighted_table_cell(card.term, [widths[:term] - 2, 1].max, row_style, highlight_style, search_regex, selected_row, term_hw, rtl_table)
     definitions.each_with_index do |definition, index|
       cells << divider_cell.call
       conditions = definition[:applies_when]
       applicable = conditions.nil? || conditions.all? { |key, expected| card.forms[key].to_s == expected.to_s }
       value = applicable ? card.forms[definition[:key]].to_s.strip : ''
-      cells << highlighted_table_cell(value, [widths[:forms][index].to_i - 2, 1].max, row_style, highlight_style, search_regex, selected_row, context_hw)
+      cells << highlighted_table_cell(value, [widths[:forms][index].to_i - 2, 1].max, row_style, highlight_style, search_regex, selected_row, context_hw, rtl_table)
     end
     cells << divider_cell.call
     meaning_text = card.respond_to?(:meaning_for) ? card.meaning_for(settings.language) : card.meaning
-    cells << highlighted_table_cell(meaning_text, [widths[:meaning] - 2, 1].max, row_style, highlight_style, search_regex, selected_row, meaning_hw)
+    cells << highlighted_table_cell(meaning_text, [widths[:meaning] - 2, 1].max, row_style, highlight_style, search_regex, selected_row, meaning_hw, rtl_table)
     return cells
   end
 
@@ -1008,7 +1009,7 @@ def table_cell_rtl?(text)
 end
 
 def highlighted_table_cell(raw_text, max_width, base_style, highlight_style, search_regex, is_row_selected = false,
-                           is_handwritten = false)
+                           is_handwritten = false, force_right_align = false)
   raw_value = raw_text.to_s
   visual_field = RatinField.new
   visual_field.text = raw_value
@@ -1177,7 +1178,7 @@ def highlighted_table_cell(raw_text, max_width, base_style, highlight_style, sea
 
   # Right-align RTL cells by adding leading spaces.
   # Keep the text in its existing visual order.
-  if table_cell_rtl?(raw_value)
+  if force_right_align || table_cell_rtl?(raw_value)
     visible_width = Unicode::DisplayWidth.of(visual_text)
     leading_padding = [max_width - visible_width, 0].max
 
@@ -1210,7 +1211,7 @@ def highlighted_table_cell(raw_text, max_width, base_style, highlight_style, sea
   RatatuiRuby::Widgets::Cell.new(content: line)
 rescue Regexp::TimeoutError
   notify_regex_timeout
-  highlighted_table_cell(raw_text, max_width, base_style, highlight_style, nil, is_row_selected, is_handwritten)
+  highlighted_table_cell(raw_text, max_width, base_style, highlight_style, nil, is_row_selected, is_handwritten, force_right_align)
 end
 
 # DE ABSOLUTE DOORBRAAK: Voegt :italic rechtstreeks samen op het diepste Span-niveau!
