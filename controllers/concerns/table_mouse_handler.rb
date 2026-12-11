@@ -102,15 +102,13 @@ module TableMouseHandler
 
     close_tree_context_menu_for_panel_click(:table)
 
-    list_regions = @verb_table_list_mode_mouse_regions || {}
-    list_regions.each do |mode, hit_region|
-      next unless @verb_table_view_active && hit_region &&
-                  x >= hit_region[:x] && x < hit_region[:x] + hit_region[:width] &&
-                  y >= hit_region[:y] && y < hit_region[:y] + hit_region[:height]
-
+    toggle_region = (@verb_table_list_mode_mouse_regions || {})[:toggle]
+    if @verb_table_view_active && toggle_region &&
+       x >= toggle_region[:x] && x < toggle_region[:x] + toggle_region[:width] &&
+       y >= toggle_region[:y] && y < toggle_region[:y] + toggle_region[:height]
       table = @library&.selected_verb_table
-      if table && table.list_mode.to_s != mode.to_s
-        table.list_mode = mode.to_s
+      if table
+        table.list_mode = table.list_mode.to_s == 'extended' ? 'compact' : 'extended'
         @library_dirty = true
         @table_state.select(0) if @table_state
         @table_viewport_offset = 0
