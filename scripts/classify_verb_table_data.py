@@ -12,7 +12,7 @@ LANGUAGES = ("en", "de", "ru")
 
 # Russian verbs whose conjugation or principal past forms cannot be reliably
 # derived from the two productive conjugation patterns.
-RUSSIAN_IRREGULAR_VERBS = {"бежать", "быть", "дать", "есть", "идти", "хотеть", "чтить"}
+RUSSIAN_IRREGULAR_VERBS = {"бежать", "быть", "дать", "есть", "идти", "мочь", "хотеть", "чтить"}
 
 # German auxiliaries and modal verbs are conventionally learned as a separate
 # irregular group, including forms whose past/participle alone look weak.
@@ -41,13 +41,15 @@ def english_regular_ed_forms(lemma: str) -> set[str]:
 
     # Final consonant doubling after a stressed short vowel. This deliberately
     # covers common one-syllable forms; uncertain cases remain for review.
-    if (
+    short_cvc = len(word) == 2 and word[-2] in "aeiou" and word[-1] not in "aeiouwxy"
+    long_cvc = (
         len(word) >= 3
         and word[-1] not in "aeiou"
         and word[-2] in "aeiou"
         and word[-3] not in "aeiou"
         and word[-1] not in "wxy"
-    ):
+    )
+    if short_cvc or long_cvc:
         candidates.add(word + word[-1] + "ed")
     if word.endswith("c"):
         candidates.add(word + "ked")
@@ -60,7 +62,12 @@ def is_irregular_english(verb: dict) -> bool:
     participle = normalize_form(forms.get("past_participle", ""))
     if not past or not participle:
         return False
-    regular_forms = english_regular_ed_forms(verb.get("infinitive", ""))
+    lemma = normalize_form(verb.get("infinitive", ""))
+    # Multiword and hyphenated expressions belong in the extended list, not
+    # among compact principal-part irregular verbs.
+    if not lemma.isalpha():
+        return False
+    regular_forms = english_regular_ed_forms(lemma)
     return past not in regular_forms or participle not in regular_forms
 
 
@@ -84,16 +91,30 @@ def is_irregular_german(verb: dict) -> bool:
     if not past or not participle:
         return False
 
+    # In separable-prefix verbs, Wiktionary writes the preterite particle as
+    # a separate final word (arbeitete ab; bog ab). Compare the verb base.
+    past_parts = past.split()
+    base_lemma = lemma
+    base_past = past
+    base_participle = participle
+    if len(past_parts) > 1:
+        particle = past_parts[-1]
+        if lemma.startswith(particle) and len(lemma) > len(particle):
+            base_lemma = lemma[len(particle):]
+            base_past = " ".join(past_parts[:-1])
+            if participle.startswith(particle + "ge"):
+                base_participle = participle[len(particle):]
+
     # Strong verbs have a non -te preterite and an -en participle. Mixed verbs
     # retain weak endings but change the lexical stem (denken -> dachte).
-    if not past.endswith("te") or participle.endswith("en"):
+    if not base_past.endswith("te") or base_participle.endswith("en"):
         return True
 
-    if past.endswith("ete"):
-        past_stem = past[:-3]
+    if base_past.endswith("ete"):
+        past_stem = base_past[:-3]
     else:
-        past_stem = past[:-2]
-    return past_stem != german_lemma_stem(lemma)
+        past_stem = base_past[:-2]
+    return past_stem != german_lemma_stem(base_lemma)
 
 
 def is_irregular_russian(verb: dict) -> bool:
