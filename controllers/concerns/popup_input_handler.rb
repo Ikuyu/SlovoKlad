@@ -137,6 +137,7 @@ module PopupInputHandler
       true
     end
 
+    @popup.active_popup[:search_context] = :verbs if @verb_table_view_active
     mark_popup_for_input_indicators
     @active_focus = :popup
 
