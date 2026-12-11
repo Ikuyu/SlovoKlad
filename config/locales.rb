@@ -422,7 +422,7 @@ module AppTranslations
         Shift+N, Control+P, K, ↑        : Search previous
         Control+Z                       : Undo
         Control+Y, Control+Shift+Z      : Redo
-        1, 2, 3, 4                      : Sort column
+        Number                          : Sort column
         M                               : Switch modus
         D                               : Remove duplicates from selected deck(s)
         R                               : Reset selected deck(s)
@@ -954,7 +954,7 @@ module AppTranslations
         Shift+N, Control+P, K, ↑        : Zoek vorige
         Control+Z                       : Herstel
         Control+Y, Control+Shift+Z      : Herstel ongedaan maken
-        1, 2, 3, 4                      : Kolom sorteren
+        Cijfer                          : Kolom sorteren
         M                               : Wissel modus
         D                               : Dubbele kaarten uit geselecteerde kaartenbak(ken) verwijderen
         R                               : Geselecteerde kaartenbak(ken) resetten
