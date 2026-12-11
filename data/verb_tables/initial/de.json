@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "language": "de",
-  "dataset_version": "2026-12-11.1",
-  "description": "Independently curated core list of common German strong, mixed and irregular verbs; Dutch meanings added for SlovoKlad.",
+  "dataset_version": "2026-12-11.2",
+  "description": "Curated core list of 133 common German strong, mixed and modal verbs for learner courses and textbooks; excludes low-priority specialist and uncommon entries.",
   "sources": [
     {
       "id": "deutsch-mit-anna-strong-verbs-2024",
@@ -71,31 +71,6 @@
         "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:beißen"
-    },
-    {
-      "infinitive": "bergen",
-      "forms": {
-        "praeteritum": "barg",
-        "partizip_ii": "geborgen"
-      },
-      "meaning": "bergen",
-      "source_ids": [
-        "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:bergen"
-    },
-    {
-      "infinitive": "bersten",
-      "forms": {
-        "praeteritum": "barst",
-        "partizip_ii": "geborsten"
-      },
-      "meaning": "barsten",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:bersten"
     },
     {
       "infinitive": "betrügen",
@@ -589,18 +564,6 @@
       "dataset_id": "de:gleichen"
     },
     {
-      "infinitive": "gleiten",
-      "forms": {
-        "praeteritum": "glitt",
-        "partizip_ii": "geglitten"
-      },
-      "meaning": "glijden",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:gleiten"
-    },
-    {
       "infinitive": "graben",
       "forms": {
         "praeteritum": "grub",
@@ -754,19 +717,6 @@
         "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:können"
-    },
-    {
-      "infinitive": "kriechen",
-      "forms": {
-        "praeteritum": "kroch",
-        "partizip_ii": "gekrochen"
-      },
-      "meaning": "kruipen",
-      "source_ids": [
-        "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:kriechen"
     },
     {
       "infinitive": "laden",
@@ -1015,19 +965,6 @@
       "dataset_id": "de:reißen"
     },
     {
-      "infinitive": "reiten",
-      "forms": {
-        "praeteritum": "ritt",
-        "partizip_ii": "geritten"
-      },
-      "meaning": "paardrijden",
-      "source_ids": [
-        "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:reiten"
-    },
-    {
       "infinitive": "rennen",
       "forms": {
         "praeteritum": "rannte",
@@ -1054,18 +991,6 @@
       "dataset_id": "de:riechen"
     },
     {
-      "infinitive": "ringen",
-      "forms": {
-        "praeteritum": "rang",
-        "partizip_ii": "gerungen"
-      },
-      "meaning": "worstelen",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:ringen"
-    },
-    {
       "infinitive": "rufen",
       "forms": {
         "praeteritum": "rief",
@@ -1077,18 +1002,6 @@
         "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:rufen"
-    },
-    {
-      "infinitive": "saufen",
-      "forms": {
-        "praeteritum": "soff",
-        "partizip_ii": "gesoffen"
-      },
-      "meaning": "zuipen; drinken",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:saufen"
     },
     {
       "infinitive": "schaffen",
@@ -1206,18 +1119,6 @@
       "dataset_id": "de:schließen"
     },
     {
-      "infinitive": "schmeißen",
-      "forms": {
-        "praeteritum": "schmiss",
-        "partizip_ii": "geschmissen"
-      },
-      "meaning": "smijten",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:schmeißen"
-    },
-    {
       "infinitive": "schmelzen",
       "forms": {
         "praeteritum": "schmolz",
@@ -1269,18 +1170,6 @@
       "dataset_id": "de:schreien"
     },
     {
-      "infinitive": "schreiten",
-      "forms": {
-        "praeteritum": "schritt",
-        "partizip_ii": "geschritten"
-      },
-      "meaning": "voortschrijden",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:schreiten"
-    },
-    {
       "infinitive": "schweigen",
       "forms": {
         "praeteritum": "schwieg",
@@ -1317,18 +1206,6 @@
         "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:schwimmen"
-    },
-    {
-      "infinitive": "schwinden",
-      "forms": {
-        "praeteritum": "schwand",
-        "partizip_ii": "geschwunden"
-      },
-      "meaning": "verdwijnen; slinken",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:schwinden"
     },
     {
       "infinitive": "schwingen",
@@ -1739,18 +1616,6 @@
       "dataset_id": "de:waschen"
     },
     {
-      "infinitive": "weichen",
-      "forms": {
-        "praeteritum": "wich",
-        "partizip_ii": "gewichen"
-      },
-      "meaning": "wijken",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:weichen"
-    },
-    {
       "infinitive": "weisen",
       "forms": {
         "praeteritum": "wies",
@@ -1811,18 +1676,6 @@
         "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:werfen"
-    },
-    {
-      "infinitive": "winden",
-      "forms": {
-        "praeteritum": "wand",
-        "partizip_ii": "gewunden"
-      },
-      "meaning": "winden",
-      "source_ids": [
-        "d-seite-strong-verbs-reference"
-      ],
-      "dataset_id": "de:winden"
     },
     {
       "infinitive": "wissen",
