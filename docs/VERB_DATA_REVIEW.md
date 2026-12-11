@@ -86,10 +86,14 @@ normalized infinitives for straightforward spelling/reflexive-prefix matching:
   but each needs a learner-value rationale and form verification.
 
 The comparison is a lexical cross-check, not an automatic instruction to add
-all ten or remove the 49. In particular, Hueber uses parenthesized separable
-prefixes such as `(an)greifen`, `(ein)laden`, and `(an)fangen`, and the
-reflexive form `sich bewerben`; these require a deliberate SlovoKlad lemma
-convention before mapping. Hueber also records meaning-sensitive alternants:
+all ten or remove the 49. A separate review now documents all ten absent
+lemmas, their Hueber forms and auxiliaries, proposed Dutch glosses, and a
+recommended complete-lemma convention:
+[`docs/GERMAN_HUEBER_GAP_REVIEW.md`](GERMAN_HUEBER_GAP_REVIEW.md).
+The recommended mapping keeps `angreifen`, `verbinden`, `einladen`, and
+`anfangen` distinct from their base verbs, and stores `sich bewerben` as a
+reflexive lemma. The Dutch glosses remain editorial proposals. Hueber also
+records meaning-sensitive alternants:
 
 - `erschrecken`: intransitive `erschrak — ist erschrocken`; transitive
   `erschreckte — hat erschreckt`.
@@ -130,8 +134,9 @@ silently omit the auxiliary in the final German learner table.
 
 1. Review and approve the 100-item English shortlist and its six proposed
    additions; verify Dutch glosses and variant notes before changing JSON.
-2. Resolve the ten German Hueber lexical gaps and the prefix/reflexive lemma
-   convention; review the 49 non-Hueber candidates rather than bulk-removing.
+2. Approve the ten proposed German Hueber additions and Dutch glosses in
+   `docs/GERMAN_HUEBER_GAP_REVIEW.md`; review the 49 non-Hueber candidates
+   rather than bulk-removing.
 3. Independently validate Dutch meanings and document variant / usage notes.
 4. Decide and test the German auxiliary field representation.
 5. Only after content approval, update staged JSON and then consider template,
