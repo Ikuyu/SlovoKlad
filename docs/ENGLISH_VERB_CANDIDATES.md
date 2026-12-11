@@ -125,6 +125,7 @@ exact 100-item selection.
 | 97 | mistake | mistook | mistaken | zich vergissen | aanvulling |  |
 | 98 | prove | proved | proven / proved | bewijzen | aanvulling |  |
 | 99 | rise | rose | risen | stijgen; opstaan | aanvulling |  |
+| 100 | swear | swore | sworn | zweren; vloeken | aanvulling |  |
 
 ## Items requiring data review
 
