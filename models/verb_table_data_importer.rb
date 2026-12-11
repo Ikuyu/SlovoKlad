@@ -110,12 +110,15 @@ module VerbTableDataImporter
         merged_forms = merge_missing_verb_forms(existing.forms, incoming.forms)
         merged_source_ids = (Array(existing.source_ids) + Array(incoming.source_ids)).uniq
         merged_dataset_id = existing.dataset_id || incoming.dataset_id
+        merged_meanings = merge_missing_verb_meanings(existing.meanings, incoming.meanings)
         merged_meaning = existing.meaning.to_s.strip.empty? ? incoming.meaning : existing.meaning
         next if merged_forms == existing.forms && merged_source_ids == existing.source_ids &&
-                merged_dataset_id == existing.dataset_id && merged_meaning == existing.meaning
+                merged_dataset_id == existing.dataset_id && merged_meaning == existing.meaning &&
+                merged_meanings == existing.meanings
 
         existing.forms = merged_forms
         existing.meaning = merged_meaning
+        existing.meanings = merged_meanings
         existing.source_ids = merged_source_ids
         existing.dataset_id = merged_dataset_id
         verbs_by_dataset_id[existing.dataset_id] = existing unless existing.dataset_id.to_s.empty?
@@ -168,6 +171,16 @@ module VerbTableDataImporter
     value.to_s.strip.unicode_normalize(:nfc).downcase
   end
   
+  def merge_missing_verb_meanings(existing, incoming)
+    existing.each_with_object(existing.dup) do |(locale, value), merged|
+      merged[locale] = value
+    end.tap do |merged|
+      incoming.each do |locale, value|
+        merged[locale] = value if merged[locale].to_s.strip.empty?
+      end
+    end
+  end
+
   def merge_missing_verb_forms(existing, incoming)
     existing.each_with_object({}) do |(key, value), result|
       result[key] = value
