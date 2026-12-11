@@ -14,15 +14,18 @@ module VerbTableDataGenerator
   SOURCE_METADATA = {
     'en' => {
       edition: 'English Wiktionary',
-      download_url: 'https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz'
+      download_url: 'https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz',
+      source_page_url: 'https://kaikki.org/dictionary/rawdata.html'
     },
     'de' => {
       edition: 'German Wiktionary',
-      download_url: 'https://kaikki.org/dewiktionary/raw-wiktextract-data.jsonl.gz'
+      download_url: 'https://kaikki.org/dewiktionary/raw-wiktextract-data.jsonl.gz',
+      source_page_url: 'https://kaikki.org/dewiktionary/rawdata.html'
     },
     'ru' => {
       edition: 'Russian Wiktionary',
-      download_url: 'https://kaikki.org/ruwiktionary/raw-wiktextract-data.jsonl.gz'
+      download_url: 'https://kaikki.org/ruwiktionary/raw-wiktextract-data.jsonl.gz',
+      source_page_url: 'https://kaikki.org/ruwiktionary/rawdata.html'
     }
   }.freeze
   LANGUAGE_NAMES = {
@@ -237,6 +240,7 @@ if $PROGRAM_NAME == __FILE__
       'name' => 'Wiktionary via Kaikki.org / Wiktextract',
       'edition' => source_metadata[:edition],
       'download_url' => source_metadata[:download_url],
+      'source_page_url' => source_metadata[:source_page_url],
       'snapshot' => options[:snapshot],
       'wiktextract_version' => options[:wiktextract_version],
       'data_license' => 'CC BY-SA 4.0 (Wiktionary-derived content)'
