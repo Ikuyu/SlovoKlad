@@ -447,8 +447,15 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   error = defined?(@status_message) && !@status_message.nil?
   focused = ((@active_focus.to_s == 'table') || (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) && !popup && !command && !error
   divider_style = tui.style(fg: focused ? settings.theme_item(:window_border) : settings.theme_item(:foreground), modifiers: [])
-  cells = []
+  triangle = @current_sort_dir == :asc ? '╿' : '╽'
+
+  # Match the data-row layout exactly: checkbox area, then divider/content pairs.
+  cells = [tui.table_cell(content: tui.text_line(spans: [tui.text_span(content: ' ' * widths[:checkbox])]))]
   headers.each_with_index do |header, index|
+    cells << tui.table_cell(content: tui.text_line(spans: [
+      tui.text_span(content: dividers_on ? '│' : ' ' * widths[:divider], style: divider_style)
+    ]))
+
     sort_key = if index.zero?
                  :study
                elsif index == 1
@@ -458,17 +465,20 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
                else
                  (template ? template[:fields][index - 2][:key].to_sym : :context)
                end
-    triangle = @current_sort_dir == :asc ? '╿' : '╽'
     suffix = @sort_indicator_visible == true && @current_sort_col == sort_key ? " #{triangle}" : ''
-    cells << tui.table_cell(content: tui.text_line(spans: [tui.text_span(content: "#{header} #{suffix}")]))
-    cells << tui.table_cell(content: tui.text_line(spans: [tui.text_span(content: dividers_on ? '│' : '   ', style: divider_style)])) if index < headers.length - 1
+    cells << tui.table_cell(content: tui.text_line(spans: [
+      tui.text_span(content: "#{header}#{suffix}")
+    ]))
   end
+
   title_style = { fg: settings.theme_item(:table_header_text), modifiers: colors[:active_table] ? [] : [:dim] }
-  constraints = [tui.constraint(:length, widths[:checkbox] + 3)]
-  widths[:content_columns].each do |width|
+  constraints = [tui.constraint(:length, widths[:checkbox])]
+  widths[:content_columns].each_with_index do |width, index|
     constraints << tui.constraint(:length, widths[:divider])
-    constraints << tui.constraint(:length, width + 1)
+    extra_padding = index == widths[:content_columns].length - 1 ? 3 : 0
+    constraints << tui.constraint(:length, width + extra_padding)
   end
+
   frame.render_widget(tui.table(rows: [tui.row(cells: cells, style: title_style)], widths: constraints,
                                 column_spacing: 0, highlight_symbol: '', highlight_spacing: :never), region)
 end
