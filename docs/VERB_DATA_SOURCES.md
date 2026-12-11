@@ -72,24 +72,35 @@ Wiktionary entry.
 
 ## Frequency-based compact selection
 
-A candidate for ranking common lemmas is
-[wordfreq](https://github.com/rspeer/wordfreq), which provides frequency estimates
-for English, German, and Russian. Its project documentation states that the package
-code is Apache-2.0 licensed and its bundled frequency data is redistributable under
-CC BY-SA 4.0. The frequency data combines several sources, including Google Books,
-Leeds Internet Corpus, Wikipedia, ParaCrawl, OpenSubtitles, and SUBTLEX lists.
+The compact list is generated from the extended list using
+[wordfreq](https://github.com/rspeer/wordfreq), pinned to version 3.1.1 in
+`scripts/verb_data_requirements.txt`. The classifier calls `zipf_frequency`
+for each infinitive lemma in its own language (English, German, or Russian).
+It ranks entries by descending Zipf score; ties are resolved alphabetically.
+The default compact limit is 250 lemmas per language. Entries with a zero
+frequency score remain in the extended list. The extended list always contains
+the compact list.
 
-If this source is adopted, the generated-data attribution must also credit Robyn Speer
-and preserve the upstream data-source notices, including SUBTLEX authors and the
-OpenSubtitles attribution. The package's code and data licences must be treated
-separately. See the [wordfreq project notice](https://github.com/rspeer/wordfreq/blob/master/NOTICE.md)
-and [PyPI licence/source notes](https://pypi.org/project/wordfreq/).
+The classifier removes Wiktionary's combining acute stress marker (U+0301)
+before looking up Russian lemmas, but preserves other diacritics such as German
+umlauts. It records the frequency package version, selection method, requested
+limit, and actual compact count in the generated JSON manifest. Frequency is
+used only as a ranking signal, not as a measure of teaching value.
 
-Frequency scores are only a ranking signal, not a measure of teaching value. The
-generation process must rank lemmas (not arbitrary inflected surface forms), record
-the exact wordfreq version and selection threshold, and verify that the compact set
-is always a subset of the extended set. This source remains a candidate until the
-lemma matching and licence notices have been validated against the actual data.
+The wordfreq package code is Apache-2.0 licensed; its bundled frequency data is
+redistributable under CC BY-SA 4.0. The frequency data combines sources including
+Google Books, Leeds Internet Corpus, Wikipedia, ParaCrawl, OpenSubtitles, and
+SUBTLEX lists. The data attribution must credit **Robyn Speer** and preserve the
+upstream data-source notices, including SUBTLEX authors and OpenSubtitles.
+The package code and data licences must be treated separately. See the
+[wordfreq project notice](https://github.com/rspeer/wordfreq/blob/master/NOTICE.md)
+and [PyPI release information](https://pypi.org/project/wordfreq/3.1.1/).
+
+The ranking is based on the infinitive lemma's own frequency, not the combined
+frequency of every conjugated form. This is a transparent and reproducible first
+pass; it may under-rank verbs whose infinitives are less common than their
+conjugated forms. The exact wordfreq version and compact limit are recorded so
+that later releases can reproduce or revise the selection.
 
 ## Reproducible extraction
 
@@ -117,3 +128,26 @@ tables, using the same English-edition input dump. The first-stage output classi
 the compact subset is a separate, subsequent ranking/selection step. Generated
 files must be inspected against the chosen upstream snapshot before being
 bundled. No generated language dataset is included by this extraction-tool change.
+
+## Two-stage generation
+
+Install the offline-only frequency dependency:
+
+```bash
+python3 -m pip install -r scripts/verb_data_requirements.txt
+```
+
+First run the Ruby extractor once per language against the same English-edition
+Wiktextract dump. Then classify each intermediate file:
+
+```bash
+python3 scripts/classify_verb_table_data.py \
+  --input data/verb_tables/en.all.json \
+  --language en \
+  --output data/verb_tables/en.json \
+  --compact-count 250
+```
+
+Repeat with `de` and `ru`. The frequency package is a build-time tool only;
+neither it nor the large Wiktextract source dump is needed by SlovoKlad at
+runtime. The compact/extended labels are stored in the final verb JSON.
