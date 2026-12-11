@@ -231,6 +231,8 @@ class RatatuiRubyApp
     if File.exist?(last_file)
       open_result = db.open(last_file)
       @library_load_error = { filename: last_file, error: open_result } if open_result.is_a?(StandardError)
+      remembered_table_id = AppConfig.settings.last_selected_verb_table_id
+      db.select_verb_table(remembered_table_id) if !open_result.is_a?(StandardError) && remembered_table_id.is_a?(String)
     elsif configured_last_file && !configured_last_file.to_s.strip.empty?
       @library_load_error = {
         filename: last_file,
@@ -1687,6 +1689,8 @@ class RatatuiRubyApp
               when :verb_table_select
                 table_id = popup[:verb_table_ids]&.[](index)
                 if @library&.select_verb_table(table_id)
+                  AppConfig.settings.last_selected_verb_table_id = table_id
+                  AppConfig.settings.save
                   @table_state.select(0) if @table_state && @library.selected_verb_table&.verbs&.any?
                   @table_viewport_offset = 0
                   @normal_page_viewport_start = 0
