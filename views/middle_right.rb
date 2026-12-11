@@ -449,7 +449,18 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   divider_style = tui.style(fg: focused ? settings.theme_item(:window_border) : settings.theme_item(:foreground), modifiers: [])
   cells = []
   headers.each_with_index do |header, index|
-    cells << tui.table_cell(content: tui.text_line(spans: [tui.text_span(content: header)]))
+    sort_key = if index.zero?
+                 :study
+               elsif index == 1
+                 :term
+               elsif index == headers.length - 1
+                 :meaning
+               else
+                 template[:fields][index - 2][:key].to_sym
+               end
+    triangle = @current_sort_dir == :asc ? '╿' : '╽'
+    suffix = @sort_indicator_visible == true && @current_sort_col == sort_key ? " #{triangle}" : ''
+    cells << tui.table_cell(content: tui.text_line(spans: [tui.text_span(content: header + suffix)]))
     cells << tui.table_cell(content: tui.text_line(spans: [tui.text_span(content: dividers_on ? '│' : '   ', style: divider_style)])) if index < headers.length - 1
   end
   title_style = { fg: settings.theme_item(:table_header_text), modifiers: colors[:active_table] ? [] : [:dim] }
@@ -460,8 +471,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   end
   frame.render_widget(tui.table(rows: [tui.row(cells: cells, style: title_style)], widths: constraints,
                                 column_spacing: 0, highlight_symbol: '', highlight_spacing: :never), region)
-end
-def render_table_divider(tui, frame, region, color)
+enddef render_table_divider(tui, frame, region, color)
   table_context_menu_open =
     defined?(@popup) && @popup&.active? &&
     @popup.active_popup[:type] == :context_menu &&
