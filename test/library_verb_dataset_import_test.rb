@@ -81,6 +81,25 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     assert_equal 'gone', existing.forms['past_participle']
   end
 
+  def test_deleted_seed_verb_is_not_reintroduced_by_later_import
+    write_dataset([
+      {
+        'infinitive' => 'go',
+        'dataset_id' => 'en-go',
+        'forms' => { 'past_simple' => 'went' },
+        'source_ids' => ['course-a']
+      }
+    ])
+
+    assert_equal 1, @library.seed_verb_table_data(@table, data_dir: @data_dir)
+    seeded = @table.verbs.first
+    @table.remove_verb(seeded.id)
+
+    assert_equal ['en-go'], @table.deleted_dataset_ids
+    assert_equal 0, @library.seed_verb_table_data(@table, data_dir: @data_dir)
+    assert_empty @table.verbs
+  end
+
   def test_missing_dataset_is_a_no_op
     assert_equal 0, @library.seed_verb_table_data(@table, data_dir: @data_dir)
     assert_empty @table.verbs
