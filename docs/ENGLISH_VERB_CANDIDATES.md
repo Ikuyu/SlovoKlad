@@ -3,7 +3,7 @@
 Status: **proposal for content review; not yet approved for import**.
 
 This list is built from the 25-verb starter sample, the beginner list published by
-British Council, the Pearson InSync irregular-verb reference, and ten additional
+British Council, the Pearson InSync irregular-verb reference, and eleven additional
 high-value candidates already present in SlovoKlad's 146-entry English pool.
 The British Council page explicitly labels its list beginner level and says it
 is not comprehensive. Pearson provides a broader reference table. Source
@@ -17,7 +17,7 @@ exact 100-item selection.
   entries, excluding *can* and *must* because their modal paradigms do not fit
   the regular three-column V1/V2/V3 table; exclude Pearson's *set off* because
   it is a phrasal verb, not a simple lemma.
-- Add ten common, useful entries from the existing SlovoKlad pool to reach 100.
+- Add eleven common, useful entries from the existing SlovoKlad pool to reach 100.
 - The English list's `meaning` field should be empty by default: translating an English verb into English is redundant. Fill it only when a concise explanatory definition genuinely helps distinguish the verb or a particular sense; do not put Dutch translations there.
 - Keep meaning- or variety-dependent forms in notes rather than implying that
   every alternative is interchangeable.
@@ -167,9 +167,10 @@ already in the current 146-entry pool and are retained for useful everyday or
 high-value meanings.
 
 The staged `en.json` remains unchanged. This review artifact does not authorize
-a bulk replacement or deletion of the other 46 current entries. After this
-candidate list is approved, compare its forms and Dutch glosses line by line
-against the staged records, then update JSON in a separate commit. Keep English-list meanings empty unless a short explanatory definition adds learner value; for non-English lists, use English translations in the meaning field.
+a bulk replacement or deletion of the other 52 current entries. After this
+candidate list is approved, compare its forms line by line against the staged
+records, then update JSON in a separate commit. The English meaning field stays
+blank by default; non-English datasets use English translations. Keep English-list meanings empty unless a short explanatory definition adds learner value; for non-English lists, use English translations in the meaning field.
 
 ## References
 
