@@ -163,6 +163,58 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     assert_equal 'English Wiktionary', @table.sources.first['edition']
   end
 
+  def test_explicit_replacement_imports_meanings_and_replaces_all_tables
+    @library.instance_variable_set(:@verb_tables, [VerbTable.new(language: 'fr')])
+    @library.instance_variable_set(:@selected_verb_table_id, 'old-table')
+    File.write(
+      File.join(@data_dir, 'en.json'),
+      JSON.generate(
+        'schema_version' => 1,
+        'language' => 'en',
+        'sources' => [{ 'id' => 'open-source-list', 'name' => 'Open source list' }],
+        'verbs' => [
+          { 'infinitive' => 'go', 'forms' => { 'past_simple' => 'went' },
+            'meaning' => 'gaan', 'study' => true, 'source_ids' => ['open-source-list'] }
+        ]
+      )
+    )
+
+    assert_equal 1, @library.replace_verb_tables_from_datasets(data_dir: @data_dir)
+    tables = @library.instance_variable_get(:@verb_tables)
+    assert_equal ['en'], tables.map(&:language)
+    assert_equal 'gaan', tables.first.verbs.first.meaning
+    assert_equal false, tables.first.verbs.first.study
+    assert_equal ['open-source-list'], tables.first.verbs.first.source_ids
+    assert_equal tables.first.id, @library.instance_variable_get(:@selected_verb_table_id)
+  end
+
+  def test_replacement_is_atomic_when_a_dataset_is_invalid
+    existing_table = VerbTable.new(language: 'fr')
+    @library.instance_variable_set(:@verb_tables, [existing_table])
+    @library.instance_variable_set(:@selected_verb_table_id, existing_table.id)
+    File.write(
+      File.join(@data_dir, 'en.json'),
+      JSON.generate('schema_version' => 1, 'language' => 'de', 'verbs' => [])
+    )
+
+    assert_raises(ArgumentError) do
+      @library.replace_verb_tables_from_datasets(data_dir: @data_dir)
+    end
+    assert_equal [existing_table], @library.instance_variable_get(:@verb_tables)
+    assert_equal existing_table.id, @library.instance_variable_get(:@selected_verb_table_id)
+  end
+
+  def test_replacement_rejects_duplicate_lemmas
+    write_dataset([
+      { 'infinitive' => 'go', 'forms' => { 'past_simple' => 'went' } },
+      { 'infinitive' => ' GO ', 'forms' => { 'past_simple' => 'went' } }
+    ])
+
+    assert_raises(ArgumentError) do
+      @library.replace_verb_tables_from_datasets(data_dir: @data_dir)
+    end
+  end
+
   def test_missing_dataset_is_a_no_op
     assert_equal 0, @library.seed_verb_table_data(@table, data_dir: @data_dir)
     assert_empty @table.verbs
