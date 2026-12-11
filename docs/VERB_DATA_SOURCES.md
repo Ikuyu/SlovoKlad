@@ -73,57 +73,48 @@ criteria and any frequency source must be recorded separately from the extractio
 process. Do not infer frequency or commonness from the mere presence of a
 Wiktionary entry.
 
-## Frequency-based compact selection
+## Compact-list selection: irregular and non-rule-based verbs
 
-The compact list is generated from the extended list using
-[wordfreq](https://github.com/rspeer/wordfreq), pinned to version 3.1.1 in
-`scripts/verb_data_requirements.txt`. Multiword verbs remain available in the
-extended list but are not candidates for the compact list. English hyphenated
-compounds are also kept in the extended list rather than the learner-focused
-compact list. The English compact list additionally omits the editorially
-excluded entries `cum` and `doe`: the former is unsuitable for a general
-learner list, while the latter is an uncommon/non-core verb homograph. Russian
-compact candidates must also match a Russian infinitive ending. For English,
-the classifier requires a positive frequency score for the lemma, past simple,
-and past participle, then ranks by the mean of those three Zipf scores. This
-reduces the risk that a common noun/adjective homograph is selected as a common
-verb. These filters affect only compact-list eligibility; excluded entries
-remain in the extended dataset.
-German and Russian candidates are ranked by the infinitive lemma's Zipf score.
-Eligible entries are ranked by descending score; ties are resolved
-alphabetically. The default compact limit is 250 lemmas per language. Entries
-that do not meet the language-specific frequency requirements remain in the
-extended list. The extended list always contains the compact list.
+The compact list is intended as a school-style learning list of verbs whose
+principal forms cannot simply be produced by applying the ordinary conjugation
+rules. It is not a frequency ranking and has no fixed item limit. The extended
+list continues to contain all extracted verbs, including regular verbs.
 
-The classifier removes Wiktionary's combining acute stress marker (U+0301)
-before looking up Russian lemmas and forms, but preserves other diacritics such
-as German umlauts. It records the frequency package version, selection method,
-requested limit, and actual compact count in the generated JSON manifest.
-Frequency is used only as a ranking signal, not as a measure of teaching value.
-The English multi-form check is a heuristic, not a full part-of-speech
-disambiguator; review the resulting compact list before distribution.
+The selection is language-specific:
 
-For Russian perfective verbs, the first-person present form is stored in
-SlovoKlad's future-form field: perfective present-tense morphology normally
-has future meaning. Imperfective verbs use the first-person present form in
-the present-form field.
+- **English:** include a verb when its past simple or past participle differs
+  from the common regular `-ed` spelling rules. The classifier accounts for
+  common regular patterns such as adding `-ed`, adding `-d`, changing
+  consonant + `y` to `-ied`, and consonant doubling. Both principal forms
+  must be available. This is a practical heuristic; ambiguous or dialectal
+  variants should be reviewed against established learner references.
+- **German:** include strong verbs, mixed verbs whose lexical stem changes,
+  and the conventional auxiliary/modal verbs (`sein`, `haben`, `werden`,
+  `dürfen`, `können`, `mögen`, `müssen`, `sollen`, `wollen`).
+  Regular weak verbs remain in the extended list. The form-based classifier
+  uses the preterite and Partizip II forms; unusual or variant forms should be
+  checked against a learner reference.
+- **Russian:** include a deliberately small core set of verbs with genuinely
+  irregular or mixed conjugation/principal forms: `бежать`, `быть`,
+  `дать`, `есть`, `идти`, and `хотеть`. Productive conjugation classes
+  and predictable stem alternations remain in the extended list. This is a
+  curated starter set, not a claim that no other Russian verb has an irregular
+  form.
 
-The wordfreq package code is Apache-2.0 licensed; its bundled frequency data is
-redistributable under CC BY-SA 4.0. The frequency data combines sources including
-Google Books, Leeds Internet Corpus, Wikipedia, ParaCrawl, OpenSubtitles, and
-SUBTLEX lists. The data attribution must credit **Robyn Speer** and preserve the
-upstream data-source notices, including the SUBTLEX authors and OpenSubtitles.
-The upstream notice is reproduced in [WORD_FREQ_NOTICE.md](WORD_FREQ_NOTICE.md)
-and must accompany any distributed frequency-derived data. The package code
-and data licences must be treated separately. See also the
-[wordfreq project notice](https://github.com/rspeer/wordfreq/blob/master/NOTICE.md)
-and [PyPI release information](https://pypi.org/project/wordfreq/3.1.1/).
+The classifier records its language-specific method and reference URLs in the
+generated JSON selection metadata. The reference basis includes the
+[British Council irregular verb list](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/irregular-verbs)
+and [Cambridge irregular verb table](https://dictionary.cambridge.org/grammar/british-grammar/irregular-verbs)
+for English; [DeutschPlus strong verbs](https://www.deutschplus.net/en/pages/Tabelle_starker_Verben)
+and the [University of Michigan overview of strong, weak, and mixed verbs](https://sites.lsa.umich.edu/german-resources/grammatik/strong-weak-mixed/)
+for German; and established Russian grammar references including Wade's
+*A Comprehensive Russian Grammar* and the Chamilanguerusse reference on
+irregular verbs. These references guide the selection policy; Wiktionary via
+Kaikki.org remains the source of the bundled inflected forms.
 
-The ranking is based on the infinitive lemma's own frequency, not the combined
-frequency of every conjugated form. This is a transparent and reproducible first
-pass; it may under-rank verbs whose infinitives are less common than their
-conjugated forms. The exact wordfreq version and compact limit are recorded so
-that later releases can reproduce or revise the selection.
+The classifier has no third-party Python package dependency. The previous
+word-frequency ranking is no longer used for compact-list selection, and
+frequency-derived metadata is not written to newly generated datasets.
 
 ## Reproducible extraction
 
