@@ -43,9 +43,12 @@ class MenuBarView
                            (app.instance_variable_get(:@popup)&.respond_to?(:active?) && app.instance_variable_get(:@popup).active?)
 
       # COCKPIT PARITEIT: Controleer of de geopende popup daadwerkelijk uit het menu is ontstaan
+      popup_instance = app.instance_variable_get(:@popup)
+      active_popup = popup_instance&.active_popup
       popup_from_menu =
         popup_is_displayed &&
-        app.instance_variable_get(:@menu_dropdown_open) == true
+        (app.instance_variable_get(:@menu_dropdown_open) == true ||
+         active_popup.is_a?(Hash) && active_popup[:context_menu_source] == :verb_table_selector)
 
       # Het menu is visueel open als hij de focus heeft óf als er een popup vanuit het menu openstaat
       menu_is_visually_open = (state[:active_focus].to_s == 'menu') || popup_from_menu
@@ -168,9 +171,12 @@ class MenuBarView
         active_focus.to_s == 'popup' ||
         (popup&.respond_to?(:active?) && popup.active?)
 
+      popup_instance = app.instance_variable_get(:@popup)
+      active_popup = popup_instance&.active_popup
       popup_from_menu =
         popup_is_active &&
-        app.instance_variable_get(:@menu_dropdown_open) == true
+        (app.instance_variable_get(:@menu_dropdown_open) == true ||
+         active_popup.is_a?(Hash) && active_popup[:context_menu_source] == :verb_table_selector)
 
       if popup_from_menu
         {
