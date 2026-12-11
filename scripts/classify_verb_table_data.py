@@ -15,7 +15,7 @@ from wordfreq import zipf_frequency
 
 LANGUAGES = ("en", "de", "ru")
 WORD_FREQ_PACKAGE = "wordfreq"
-SINGLE_WORD = re.compile(r"^[^\\W_]+(?:['’\\-][^\\W_]+)*$", re.UNICODE)
+SINGLE_WORD = re.compile(r"^[^\W\d_]+(?:['’-][^\W\d_]+)*$", re.UNICODE)
 RUSSIAN_INFINITIVE = re.compile(r"^[А-Яа-яЁё]+(?:ться|тись|ть|ти|чь)$")
 
 
@@ -47,9 +47,10 @@ def classify_verbs(
     scored = []
     for index, verb in enumerate(verbs):
         lemma = str(verb.get("infinitive", "")).strip()
-        if not lemma or not is_compact_lemma(lemma, language):
+        normalized_lemma = frequency_lookup_form(lemma)
+        if not lemma or not is_compact_lemma(normalized_lemma, language):
             continue
-        score = float(frequency_fn(frequency_lookup_form(lemma), language))
+        score = float(frequency_fn(normalized_lemma, language))
         if score > 0:
             scored.append((score, lemma.casefold(), index))
 
