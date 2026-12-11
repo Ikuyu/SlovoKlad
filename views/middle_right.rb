@@ -83,7 +83,8 @@ def draw_middle_right_region(tui, frame, region)
     @verb_table_list_mode_mouse_regions = {
       toggle: { x: region.x + region.width - 7, y: region.y, width: 1, height: 1 }
     }
-    toggle_symbol = list_mode == 'extended' ? '▾' : '▸'
+    # Match the primary tree expand/collapse glyphs and their visual scale.
+    toggle_symbol = list_mode == 'extended' ? '▼' : '▶'
     toggle_style = text_style
     controls = RatatuiRuby::Text::Line.new(spans: [
       tui.span(' '),
