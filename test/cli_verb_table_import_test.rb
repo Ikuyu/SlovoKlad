@@ -62,7 +62,7 @@ class CliVerbTableImportTest < Minitest::Test
     end
 
     assert_equal false, result
-    assert_equal 2, output.lines.count { |prompt| prompt.include?('[Y/n]') }
+    assert_equal 2, output.split('[Y/n]', -1).length - 1
   end
 
   def test_end_of_input_cancels
