@@ -95,7 +95,7 @@ module VerbTableDataGenerator
       'infinitive' => lemma,
       'forms' => mapped,
       'meaning' => '',
-      'study' => true,
+      'study' => false,
       'list_group' => 'extended'
     }
   end
