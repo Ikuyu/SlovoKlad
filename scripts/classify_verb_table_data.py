@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assign compact/extended groups using reproducible word-frequency ranks."""
+"""Select learner-focused irregular verbs for the compact verb table."""
 
 from __future__ import annotations
 
@@ -9,88 +9,126 @@ import re
 import unicodedata
 from importlib.metadata import version
 from pathlib import Path
-from typing import Callable
-
-from wordfreq import zipf_frequency
 
 LANGUAGES = ("en", "de", "ru")
 WORD_FREQ_PACKAGE = "wordfreq"
-SINGLE_WORD = re.compile(r"^[^\W\d_]+(?:-[^\W\d_]+)*$", re.UNICODE)
-RUSSIAN_INFINITIVE = re.compile(r"^[А-Яа-яЁё]+(?:ться|тись|ть|ти|чь)$")
-# Editorial exclusions: avoid a vulgar term and a highly uncommon/non-core verb homograph.
-ENGLISH_COMPACT_EXCLUSIONS = {"cum", "doe"}
+
+# Russian verbs whose conjugation or principal past forms cannot be reliably
+# derived from the two productive conjugation patterns.
+RUSSIAN_IRREGULAR_VERBS = {"бежать", "быть", "дать", "есть", "идти", "хотеть"}
+
+# German auxiliaries and modal verbs are conventionally learned as a separate
+# irregular group, including forms whose past/participle alone look weak.
+GERMAN_AUXILIARY_AND_MODAL_VERBS = {
+    "sein", "haben", "werden", "dürfen", "können", "mögen",
+    "müssen", "sollen", "wollen",
+}
 
 
-def frequency_lookup_form(word: str) -> str:
-    """Remove Wiktionary's acute stress marker without stripping other diacritics."""
-    return unicodedata.normalize("NFC", word.replace("\u0301", "")).strip()
+def normalize_form(value: str) -> str:
+    """Normalize Unicode and whitespace without discarding meaningful marks."""
+    return unicodedata.normalize("NFC", str(value)).strip().casefold()
 
 
-def is_compact_lemma(lemma: str, language: str) -> bool:
-    """Only rank single lexical tokens; Russian entries must be infinitives."""
-    if not SINGLE_WORD.fullmatch(lemma):
+def english_regular_ed_forms(lemma: str) -> set[str]:
+    """Return common spelling-rule outputs for a regular English -ed verb."""
+    word = normalize_form(lemma)
+    if not word or not word.isalpha():
+        return set()
+
+    candidates = {word + "ed"}
+    if word.endswith("e"):
+        candidates.add(word + "d")
+    if len(word) > 1 and word.endswith("y") and word[-2] not in "aeiou":
+        candidates.add(word[:-1] + "ied")
+
+    # Final consonant doubling after a stressed short vowel. This deliberately
+    # covers common one-syllable forms; uncertain cases remain for review.
+    if (
+        len(word) >= 3
+        and word[-1] not in "aeiou"
+        and word[-2] in "aeiou"
+        and word[-3] not in "aeiou"
+        and word[-1] not in "wxy"
+    ):
+        candidates.add(word + word[-1] + "ed")
+    if word.endswith("c"):
+        candidates.add(word + "ked")
+    return candidates
+
+
+def is_irregular_english(verb: dict) -> bool:
+    forms = verb.get("forms", {})
+    past = normalize_form(forms.get("past_simple", ""))
+    participle = normalize_form(forms.get("past_participle", ""))
+    if not past or not participle:
         return False
+    regular_forms = english_regular_ed_forms(verb.get("infinitive", ""))
+    return past not in regular_forms or participle not in regular_forms
+
+
+def german_lemma_stem(lemma: str) -> str:
+    word = normalize_form(lemma)
+    if word.endswith("en") or word.endswith("ern"):
+        return word[:-2] if word.endswith("en") else word[:-2]
+    if word.endswith("n"):
+        return word[:-1]
+    return word
+
+
+def is_irregular_german(verb: dict) -> bool:
+    lemma = normalize_form(verb.get("infinitive", ""))
+    forms = verb.get("forms", {})
+    past = normalize_form(forms.get("praeteritum", ""))
+    participle = normalize_form(forms.get("partizip_ii", ""))
+
+    if lemma in GERMAN_AUXILIARY_AND_MODAL_VERBS:
+        return True
+    if not past or not participle:
+        return False
+
+    # Strong verbs have a non -te preterite and an -en participle. Mixed verbs
+    # retain weak endings but change the lexical stem (denken -> dachte).
+    if not past.endswith("te") or participle.endswith("en"):
+        return True
+
+    if past.endswith("ete"):
+        past_stem = past[:-3]
+    else:
+        past_stem = past[:-2]
+    return past_stem != german_lemma_stem(lemma)
+
+
+def is_irregular_russian(verb: dict) -> bool:
+    return normalize_form(verb.get("infinitive", "")) in RUSSIAN_IRREGULAR_VERBS
+
+
+def is_compact_verb(verb: dict, language: str) -> bool:
     if language == "en":
-        # Keep hyphenated compounds in the learner-focused extended list.
-        # Also omit a small, documented set of unsuitable entries.
-        if "-" in lemma or lemma.casefold() in ENGLISH_COMPACT_EXCLUSIONS:
-            return False
+        return is_irregular_english(verb)
+    if language == "de":
+        return is_irregular_german(verb)
     if language == "ru":
-        return bool(RUSSIAN_INFINITIVE.fullmatch(lemma))
-    return language in ("en", "de")
+        return is_irregular_russian(verb)
+    raise ValueError(f"Unsupported language: {language}")
 
 
-def classify_verbs(
-    verbs: list[dict],
-    language: str,
-    compact_count: int = 250,
-    frequency_fn: Callable[[str, str], float] = zipf_frequency,
-) -> tuple[list[dict], int]:
+def classify_verbs(verbs: list[dict], language: str) -> tuple[list[dict], int]:
     if language not in LANGUAGES:
         raise ValueError(f"Unsupported language: {language}")
-    if compact_count < 1:
-        raise ValueError("compact_count must be at least 1")
 
-    scored = []
-    for index, verb in enumerate(verbs):
-        lemma = str(verb.get("infinitive", "")).strip()
-        normalized_lemma = frequency_lookup_form(lemma)
-        if not lemma or not is_compact_lemma(normalized_lemma, language):
-            continue
-        if language == "en":
-            forms = verb.get("forms", {})
-            principal_forms = [
-                str(forms.get("past_simple", "")).strip(),
-                str(forms.get("past_participle", "")).strip(),
-            ]
-            if not all(principal_forms):
-                continue
-            frequencies = [
-                float(frequency_fn(normalized_lemma, language)),
-                *(float(frequency_fn(frequency_lookup_form(form), language)) for form in principal_forms),
-            ]
-            # wordfreq has no part-of-speech filter. Requiring attested frequency
-            # for both principal forms helps avoid ranking noun/adjective homographs
-            # such as "anything" as common verbs.
-            if not all(score > 0 for score in frequencies):
-                continue
-            score = sum(frequencies) / len(frequencies)
-        else:
-            score = float(frequency_fn(normalized_lemma, language))
-        if score > 0:
-            scored.append((score, lemma.casefold(), index))
-
-    scored.sort(key=lambda item: (-item[0], item[1]))
-    compact_indices = {index for _, _, index in scored[:compact_count]}
     classified = []
-    for index, verb in enumerate(verbs):
+    compact_count = 0
+    for verb in verbs:
         updated = dict(verb)
-        updated["list_group"] = "compact" if index in compact_indices else "extended"
+        compact = is_compact_verb(verb, language)
+        updated["list_group"] = "compact" if compact else "extended"
+        compact_count += int(compact)
         classified.append(updated)
-    return classified, len(compact_indices)
+    return classified, compact_count
 
 
-def classify_document(document: dict, language: str, compact_count: int = 250) -> dict:
+def classify_document(document: dict, language: str) -> dict:
     if document.get("language") != language:
         raise ValueError(
             f"Input language {document.get('language')!r} does not match {language!r}"
@@ -98,22 +136,34 @@ def classify_document(document: dict, language: str, compact_count: int = 250) -
     verbs = document.get("verbs")
     if not isinstance(verbs, list):
         raise ValueError("Input document must contain a verbs array")
-    classified, actual_compact_count = classify_verbs(
-        verbs, language, compact_count=compact_count
-    )
+    classified, actual_compact_count = classify_verbs(verbs, language)
     result = dict(document)
     result["verbs"] = classified
+
+    selection_methods = {
+        "en": "Include verbs whose past simple or past participle differs from regular -ed spelling rules; require both principal forms.",
+        "de": "Include strong verbs, mixed-stem verbs, and the conventional auxiliary/modal verb set; weak regular verbs remain extended.",
+        "ru": "Curated core set of verbs with genuinely irregular or mixed conjugation/principal past forms; productive stem-change classes remain extended.",
+    }
     result["selection"] = {
-        "method": "Highest wordfreq Zipf frequency among eligible single-token verb lemmas; English uses the mean frequency of the lemma, past simple, and past participle",
-        "frequency_source": "wordfreq",
-        "frequency_source_version": version(WORD_FREQ_PACKAGE),
-        "frequency_source_author": "Robyn Speer",
-        "frequency_data_license": "CC BY-SA 4.0",
-        "requested_compact_count": compact_count,
+        "method": selection_methods[language],
+        "classification": "rule-based and language-specific; no frequency ranking or fixed compact-list limit",
         "actual_compact_count": actual_compact_count,
+        "reference_basis": {
+            "en": [
+                "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/irregular-verbs",
+                "https://dictionary.cambridge.org/grammar/british-grammar/irregular-verbs",
+            ],
+            "de": [
+                "https://www.deutschplus.net/en/pages/Tabelle_starker_Verben",
+                "https://sites.lsa.umich.edu/german-resources/grammatik/strong-weak-mixed/",
+            ],
+            "ru": [
+                "https://theswissbay.ch/pdf/Books/Linguistics/Mega%20linguistics%20pack/Indo-European/Balto-Slavic/Russian%20Grammar%2C%20A%20Comprehensive%20%28Wade%29.pdf",
+                "https://chamilanguerussepourtous.nethouse.ru/static/doc/0000/0000/0238/238082.st7fzxcuqu.pdf",
+            ],
+        }[language],
         "zero_frequency_entries_remain_extended": True,
-        "compact_lemma_filter": "Single lexical token; Russian must match an infinitive ending; English excludes hyphenated compounds and selected unsuitable entries, and requires positive frequency for the lemma and both principal forms",
-        "normalization": "Remove U+0301 acute stress marks; preserve other diacritics",
     }
     return result
 
@@ -123,10 +173,9 @@ def main() -> None:
     parser.add_argument("--input", required=True, help="Generated verb JSON from the first stage")
     parser.add_argument("--language", required=True, choices=LANGUAGES)
     parser.add_argument("--output", required=True)
-    parser.add_argument("--compact-count", type=int, default=250)
     args = parser.parse_args()
     document = json.loads(Path(args.input).read_text(encoding="utf-8"))
-    result = classify_document(document, args.language, args.compact_count)
+    result = classify_document(document, args.language)
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
