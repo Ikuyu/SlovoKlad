@@ -1125,6 +1125,12 @@ class RatatuiRubyApp
       return
     end
 
+    if @verb_table_view_active
+      draw_top_region(tui, frame, top_region)
+      draw_middle_right_region(tui, frame, middle_region)
+      return
+    end
+
     middle_left_region, _middle_buffer_region, middle_right_region = tui.layout_split(
       middle_region,
       direction: :horizontal,
