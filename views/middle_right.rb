@@ -454,9 +454,9 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   end
   title_style = { fg: settings.theme_item(:table_header_text), modifiers: colors[:active_table] ? [] : [:dim] }
   constraints = [tui.constraint(:length, widths[:checkbox] + 3)]
-  headers.length.times do |index|
-    constraints << tui.constraint(:length, widths[:content_columns][index] + 3)
-    constraints << tui.constraint(:length, widths[:divider]) if index < headers.length - 1
+  widths[:content_columns].each do |width|
+    constraints << tui.constraint(:length, widths[:divider])
+    constraints << tui.constraint(:length, width + 3)
   end
   frame.render_widget(tui.table(rows: [tui.row(cells: cells, style: title_style)], widths: constraints,
                                 column_spacing: 0, highlight_symbol: '', highlight_spacing: :never), region)
@@ -540,11 +540,10 @@ def render_table_data(tui, frame, data_region, widths, colors, settings, outer_r
 
       if @verb_table_view_active
         cells = [RatatuiRuby::Widgets::Cell.new(content: ' ' * widths[:checkbox].to_i)]
-        widths[:content_columns].each_with_index do |width, column_index|
+        widths[:content_columns].each do |width|
+          cells << RatatuiRuby::Widgets::Cell.new(content: divider)
           cells << RatatuiRuby::Widgets::Cell.new(content: ' ' * width.to_i)
-          cells << RatatuiRuby::Widgets::Cell.new(content: divider) if column_index < widths[:content_columns].length - 1
         end
-        cells.map! { |cell| cell.is_a?(String) ? RatatuiRuby::Widgets::Cell.new(content: cell) : cell }
       else
         cells = [widths[:checkbox], widths[:divider], widths[:term], widths[:divider],
                  widths[:context], widths[:divider], widths[:meaning] + 3].each_with_index.map do |width, cell_index|
@@ -1486,9 +1485,9 @@ end
 def render_table_widget(tui, frame, region, widths, rows)
   constraints = [tui.constraint(:length, widths[:checkbox])]
   if @verb_table_view_active
-    widths[:content_columns].each_with_index do |width, index|
+    widths[:content_columns].each do |width|
+      constraints << tui.constraint(:length, widths[:divider])
       constraints << tui.constraint(:length, width + 3)
-      constraints << tui.constraint(:length, widths[:divider]) if index < widths[:content_columns].length - 1
     end
   else
     constraints.concat([
