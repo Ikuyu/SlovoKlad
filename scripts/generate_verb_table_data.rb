@@ -62,7 +62,8 @@ module VerbTableDataGenerator
       next unless record.is_a?(Hash)
       next unless record['lang_code'] == language && record['pos'] == 'verb'
       next if Array(record['senses']).any? do |sense|
-        sense.is_a?(Hash) && Array(sense['tags']).include?('form-of')
+        sense.is_a?(Hash) &&
+          (Array(sense['tags']).include?('form-of') || !Array(sense['form_of']).empty?)
       end
 
       lemma = record['word'].to_s.strip
@@ -103,7 +104,7 @@ module VerbTableDataGenerator
              when 'de' then german_forms(forms)
              when 'ru' then russian_forms(record, forms)
              end
-    return nil if mapped.nil? || mapped.empty?
+    mapped ||= {}
 
     {
       'infinitive' => lemma,
