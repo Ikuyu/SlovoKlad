@@ -127,7 +127,7 @@ silently omit the auxiliary in the final German learner table.
 
 - `data/verb_tables/initial/en.json`: now curated to 109 learner-relevant entries; its source manifest includes
   EnglishCue, including a CC BY 4.0 verb-forms dataset.
-- `data/verb_tables/initial/de.json`: 145 entries; current manifest records
+- `data/verb_tables/initial/de.json`: now curated to 133 learner-relevant entries; current manifest records
   Deutsch mit Anna and D-Seite as form-verification references, with no
   redistribution rights established for those reference tables.
 - Current templates expose two principal past-form fields for both languages;
