@@ -108,8 +108,8 @@ ruby scripts/generate_verb_table_data.rb \
   --input /path/to/kaikki-wiktextract.jsonl.gz \
   --language en \
   --output data/verb_tables/en.json \
-  --snapshot enwiktionary-YYYY-MM-DD \
-  --wiktextract-version EXTRACTION-ID
+  --snapshot enwiktionary-2026-10-01 \
+  --wiktextract-version 19f9a30,6f96ddf
 ```
 
 Run the same command with `--language de` and `--language ru` for the other
