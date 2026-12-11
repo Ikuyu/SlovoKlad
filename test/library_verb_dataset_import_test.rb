@@ -136,6 +136,33 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     assert_equal 'hueber-a1', @table.sources.last['id']
   end
 
+  def test_legacy_generator_source_is_attached_to_verbs_with_stable_ids
+    File.write(
+      File.join(@data_dir, 'en.json'),
+      JSON.generate(
+        'schema_version' => 1,
+        'language' => 'en',
+        'source' => {
+          'name' => 'Wiktionary via Kaikki.org / Wiktextract',
+          'edition' => 'English Wiktionary',
+          'snapshot' => '2026-10-01'
+        },
+        'verbs' => [
+          {
+            'infinitive' => 'be',
+            'forms' => { 'past_simple' => 'was' }
+          }
+        ]
+      )
+    )
+
+    assert_equal 2, @library.seed_verb_table_data(@table, data_dir: @data_dir)
+    verb = @table.verbs.first
+    assert_equal 'en:be', verb.dataset_id
+    assert_equal ['wiktionary-kaikki-en'], verb.source_ids
+    assert_equal 'English Wiktionary', @table.sources.first['edition']
+  end
+
   def test_missing_dataset_is_a_no_op
     assert_equal 0, @library.seed_verb_table_data(@table, data_dir: @data_dir)
     assert_empty @table.verbs
