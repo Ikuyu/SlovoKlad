@@ -35,9 +35,9 @@ def draw_middle_right_region(tui, frame, region)
   # Bereken de exacte celcoördinaten op de bovenrand van de actieve regio (y = region.y)
   # We schuiven 2 cellen op naar rechts (x + 2) voor de strakke padding look
   title_area = RatatuiRuby::Layout::Rect.new(
-    region.x + 2,
+    region.x + 1,
     region.y,
-    [region.width - (@verb_table_view_active ? 12 : 4), 1].max,
+    [region.width - 2, 1].max,
     1
   )
 
