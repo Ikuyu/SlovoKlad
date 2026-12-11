@@ -35,10 +35,19 @@ module VerbTableDataImporter
       verbs_by_dataset_id[verb.dataset_id] ||= verb unless verb.dataset_id.to_s.empty?
     end
   
-    changed = merge_verb_table_sources(table, document.fetch('sources', []))
+    dataset_sources = document.fetch('sources', [])
+    if dataset_sources.empty? && document['source'].is_a?(Hash)
+      legacy_source = document['source'].transform_keys(&:to_s)
+      legacy_source['id'] ||= "wiktionary-kaikki-#{language}"
+      dataset_sources = [legacy_source]
+    end
+    changed = merge_verb_table_sources(table, dataset_sources)
+    default_source_id = dataset_sources.first && dataset_sources.first['id']
 
     document['verbs'].each_with_index do |record, index|
       incoming = Verb.from_h(record, "data/#{language}.json.verbs[#{index}]")
+      incoming.dataset_id ||= "#{language}:#{normalize_verb_lemma(incoming.infinitive)}"
+      incoming.source_ids = (Array(incoming.source_ids) + [default_source_id]).compact.uniq
       lemma_key = normalize_verb_lemma(incoming.infinitive)
       next if lemma_key.empty?
   
