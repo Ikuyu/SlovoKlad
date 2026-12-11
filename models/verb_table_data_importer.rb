@@ -30,6 +30,7 @@ module VerbTableDataImporter
 
       document['verbs'].each_with_index do |record, index|
         verb = Verb.from_h(record, "data/#{language}.json.verbs[#{index}]")
+        validate_verb_record_against_template!(verb, language, index)
         lemma = normalize_verb_lemma(verb.infinitive)
         raise ArgumentError, "Empty infinitive in #{language} dataset at index #{index}." if lemma.empty?
 
@@ -95,6 +96,7 @@ module VerbTableDataImporter
 
     document['verbs'].each_with_index do |record, index|
       incoming = Verb.from_h(record, "data/#{language}.json.verbs[#{index}]")
+      validate_verb_record_against_template!(incoming, language, index)
       incoming.dataset_id ||= "#{language}:#{normalize_verb_lemma(incoming.infinitive)}"
       incoming.source_ids = (Array(incoming.source_ids) + [default_source_id]).compact.uniq
       lemma_key = normalize_verb_lemma(incoming.infinitive)
@@ -165,6 +167,34 @@ module VerbTableDataImporter
     end
 
     changed
+  end
+
+  def validate_verb_record_against_template!(verb, language, index)
+    template = VerbLanguageTemplates.fetch!(language)
+    definitions = template[:fields]
+    allowed_keys = definitions.map { |definition| definition[:key].to_s }
+    unknown_keys = verb.forms.keys - allowed_keys
+
+    unless unknown_keys.empty?
+      raise ArgumentError,
+            "Unknown form field(s) in #{language} dataset at index #{index}: #{unknown_keys.join(', ')}."
+    end
+
+    definitions.each do |definition|
+      next unless definition[:required]
+
+      conditions = definition[:applies_when]
+      applicable = conditions.nil? || conditions.all? do |field_key, expected|
+        verb.forms[field_key].to_s == expected.to_s
+      end
+      next unless applicable
+
+      value = verb.forms[definition[:key]]
+      if value.nil? || value.to_s.strip.empty?
+        raise ArgumentError,
+              "Missing required form #{definition[:key]} in #{language} dataset at index #{index}."
+      end
+    end
   end
 
   def normalize_verb_lemma(value)
