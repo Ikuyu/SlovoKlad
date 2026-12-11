@@ -26,7 +26,7 @@ def draw_middle_right_region(tui, frame, region)
   menu_is_active = table_has_actual_focus
 
   colors = table_colors(menu_is_active)
-  block = build_table_block(tui, colors)
+  block = build_table_block(tui, colors, show_close_control: @verb_table_view_active)
   frame.render_widget(block, region)
 
   # =========================================================================
@@ -73,20 +73,12 @@ def draw_middle_right_region(tui, frame, region)
   frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: formatted_title, alignment: :left), title_area)
 
   if @verb_table_view_active
-    control_label = ' × '
-    control_width = control_label.length
-    control_x = [title_area.x + title_area.width - control_width, title_area.x].max
-    @verb_table_close_mouse_region = { x: control_x + 1, y: title_area.y, width: 1, height: 1 }
-    control_spans = [
-      tui.span(' ', text_style),
-      tui.span('×', accent_style),
-      tui.span(' ', text_style)
-    ]
-    control_line = RatatuiRuby::Text::Line.new(spans: control_spans)
-    frame.render_widget(
-      RatatuiRuby::Widgets::Paragraph.new(text: control_line, alignment: :right),
-      title_area
-    )
+    @verb_table_close_mouse_region = {
+      x: region.x + region.width - 4,
+      y: region.y,
+      width: 1,
+      height: 1
+    }
   else
     @verb_table_close_mouse_region = nil
   end
@@ -212,7 +204,7 @@ def table_colors(active_table)
   }
 end
 
-def build_table_block(tui, colors)
+def build_table_block(tui, colors, show_close_control: false)
   settings = AppConfig.settings
 
   table_context_menu_open =
@@ -232,8 +224,30 @@ def build_table_block(tui, colors)
                    { fg: settings.theme_item(:foreground), modifiers: [:dim] }
                  end
 
-  tui.block(title: nil, border_style: border_style, style: { bg: settings.theme_item(:background) }, borders: [:all],
-            border_type: settings.corner)
+  titles = if show_close_control
+             [
+               {
+                 content: ' × ',
+                 alignment: :right,
+                 position: :top,
+                 style: {
+                   fg: settings.theme_item(:window_border),
+                   bg: settings.theme_item(:background)
+                 }
+               }
+             ]
+           else
+             []
+           end
+
+  RatatuiRuby::Widgets::Block.new(
+    title: nil,
+    titles: titles,
+    border_style: border_style,
+    style: { bg: settings.theme_item(:background) },
+    borders: [:all],
+    border_type: settings.corner
+  )
 end
 
 def table_regions(tui, interior)
