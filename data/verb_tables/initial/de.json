@@ -1,0 +1,1634 @@
+{
+  "schema_version": 1,
+  "language": "de",
+  "dataset_version": "2026-12-11.1",
+  "description": "Independently curated core list of common German strong, mixed and irregular verbs; Dutch meanings added for SlovoKlad.",
+  "sources": [
+    {
+      "id": "deutsch-mit-anna-strong-verbs-2024",
+      "name": "Deutsch mit Anna — Liste starker Verben",
+      "url": "https://deutsch-mit-anna.de/wp-content/uploads/2024/01/Starke-Verben-Liste.pdf",
+      "license": "Reference consulted for form verification; redistribution license not established.",
+      "citation": "Deutsch mit Anna, Liste starker Verben (PDF)."
+    },
+    {
+      "id": "d-seite-strong-verbs-reference",
+      "name": "D-Seite — Wichtige starke und unregelmäßige Verben",
+      "url": "https://d-seite.de/grammatik/ab_pdf/starke_verben.pdf",
+      "license": "Reference consulted for form verification; redistribution license not established.",
+      "citation": "D-Seite, Wichtige starke und unregelmäßige Verben."
+    }
+  ],
+  "verbs": [
+    {
+      "infinitive": "backen",
+      "forms": {
+        "praeteritum": "backte / buk",
+        "partizip_ii": "gebacken"
+      },
+      "meaning": "bakken",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:backen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "befehlen",
+      "forms": {
+        "praeteritum": "befahl",
+        "partizip_ii": "befohlen"
+      },
+      "meaning": "bevelen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:befehlen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "beginnen",
+      "forms": {
+        "praeteritum": "begann",
+        "partizip_ii": "begonnen"
+      },
+      "meaning": "beginnen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:beginnen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "beißen",
+      "forms": {
+        "praeteritum": "biss",
+        "partizip_ii": "gebissen"
+      },
+      "meaning": "bijten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:beißen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "bergen",
+      "forms": {
+        "praeteritum": "barg",
+        "partizip_ii": "geborgen"
+      },
+      "meaning": "bergen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:bergen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "betrügen",
+      "forms": {
+        "praeteritum": "betrog",
+        "partizip_ii": "betrogen"
+      },
+      "meaning": "bedriegen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:betrügen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "biegen",
+      "forms": {
+        "praeteritum": "bog",
+        "partizip_ii": "gebogen"
+      },
+      "meaning": "buigen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:biegen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "bieten",
+      "forms": {
+        "praeteritum": "bot",
+        "partizip_ii": "geboten"
+      },
+      "meaning": "bieden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:bieten",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "binden",
+      "forms": {
+        "praeteritum": "band",
+        "partizip_ii": "gebunden"
+      },
+      "meaning": "binden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:binden",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "bitten",
+      "forms": {
+        "praeteritum": "bat",
+        "partizip_ii": "gebeten"
+      },
+      "meaning": "vragen; verzoeken",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:bitten",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "blasen",
+      "forms": {
+        "praeteritum": "blies",
+        "partizip_ii": "geblasen"
+      },
+      "meaning": "blazen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:blasen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "bleiben",
+      "forms": {
+        "praeteritum": "blieb",
+        "partizip_ii": "geblieben"
+      },
+      "meaning": "blijven",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:bleiben",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "braten",
+      "forms": {
+        "praeteritum": "briet",
+        "partizip_ii": "gebraten"
+      },
+      "meaning": "braden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:braten",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "brechen",
+      "forms": {
+        "praeteritum": "brach",
+        "partizip_ii": "gebrochen"
+      },
+      "meaning": "breken",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:brechen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "brennen",
+      "forms": {
+        "praeteritum": "brannte",
+        "partizip_ii": "gebrannt"
+      },
+      "meaning": "branden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:brennen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "bringen",
+      "forms": {
+        "praeteritum": "brachte",
+        "partizip_ii": "gebracht"
+      },
+      "meaning": "brengen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:bringen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "denken",
+      "forms": {
+        "praeteritum": "dachte",
+        "partizip_ii": "gedacht"
+      },
+      "meaning": "denken",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:denken",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "dürfen",
+      "forms": {
+        "praeteritum": "durfte",
+        "partizip_ii": "gedurft"
+      },
+      "meaning": "mogen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:dürfen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "empfangen",
+      "forms": {
+        "praeteritum": "empfing",
+        "partizip_ii": "empfangen"
+      },
+      "meaning": "ontvangen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:empfangen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "empfehlen",
+      "forms": {
+        "praeteritum": "empfahl",
+        "partizip_ii": "empfohlen"
+      },
+      "meaning": "aanbevelen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:empfehlen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "erschrecken",
+      "forms": {
+        "praeteritum": "erschrak",
+        "partizip_ii": "erschrocken"
+      },
+      "meaning": "schrikken",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:erschrecken",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "essen",
+      "forms": {
+        "praeteritum": "aß",
+        "partizip_ii": "gegessen"
+      },
+      "meaning": "eten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:essen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "fahren",
+      "forms": {
+        "praeteritum": "fuhr",
+        "partizip_ii": "gefahren"
+      },
+      "meaning": "rijden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:fahren",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "fallen",
+      "forms": {
+        "praeteritum": "fiel",
+        "partizip_ii": "gefallen"
+      },
+      "meaning": "vallen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:fallen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "fangen",
+      "forms": {
+        "praeteritum": "fing",
+        "partizip_ii": "gefangen"
+      },
+      "meaning": "vangen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:fangen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "finden",
+      "forms": {
+        "praeteritum": "fand",
+        "partizip_ii": "gefunden"
+      },
+      "meaning": "vinden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:finden",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "fliegen",
+      "forms": {
+        "praeteritum": "flog",
+        "partizip_ii": "geflogen"
+      },
+      "meaning": "vliegen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:fliegen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "fliehen",
+      "forms": {
+        "praeteritum": "floh",
+        "partizip_ii": "geflohen"
+      },
+      "meaning": "vluchten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:fliehen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "fließen",
+      "forms": {
+        "praeteritum": "floss",
+        "partizip_ii": "geflossen"
+      },
+      "meaning": "stromen; vloeien",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:fließen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "fressen",
+      "forms": {
+        "praeteritum": "fraß",
+        "partizip_ii": "gefressen"
+      },
+      "meaning": "vreten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:fressen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "frieren",
+      "forms": {
+        "praeteritum": "fror",
+        "partizip_ii": "gefroren"
+      },
+      "meaning": "vriezen; het koud hebben",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:frieren",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "geben",
+      "forms": {
+        "praeteritum": "gab",
+        "partizip_ii": "gegeben"
+      },
+      "meaning": "geven",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:geben",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "gefallen",
+      "forms": {
+        "praeteritum": "gefiel",
+        "partizip_ii": "gefallen"
+      },
+      "meaning": "bevallen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:gefallen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "gehen",
+      "forms": {
+        "praeteritum": "ging",
+        "partizip_ii": "gegangen"
+      },
+      "meaning": "gaan",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:gehen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "gelingen",
+      "forms": {
+        "praeteritum": "gelang",
+        "partizip_ii": "gelungen"
+      },
+      "meaning": "lukken",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:gelingen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "gelten",
+      "forms": {
+        "praeteritum": "galt",
+        "partizip_ii": "gegolten"
+      },
+      "meaning": "gelden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:gelten",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "genießen",
+      "forms": {
+        "praeteritum": "genoss",
+        "partizip_ii": "genossen"
+      },
+      "meaning": "genieten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:genießen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "geschehen",
+      "forms": {
+        "praeteritum": "geschah",
+        "partizip_ii": "geschehen"
+      },
+      "meaning": "gebeuren",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:geschehen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "gewinnen",
+      "forms": {
+        "praeteritum": "gewann",
+        "partizip_ii": "gewonnen"
+      },
+      "meaning": "winnen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:gewinnen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "gießen",
+      "forms": {
+        "praeteritum": "goss",
+        "partizip_ii": "gegossen"
+      },
+      "meaning": "gieten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:gießen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "graben",
+      "forms": {
+        "praeteritum": "grub",
+        "partizip_ii": "gegraben"
+      },
+      "meaning": "graven",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:graben",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "greifen",
+      "forms": {
+        "praeteritum": "griff",
+        "partizip_ii": "gegriffen"
+      },
+      "meaning": "grijpen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:greifen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "haben",
+      "forms": {
+        "praeteritum": "hatte",
+        "partizip_ii": "gehabt"
+      },
+      "meaning": "hebben",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:haben",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "halten",
+      "forms": {
+        "praeteritum": "hielt",
+        "partizip_ii": "gehalten"
+      },
+      "meaning": "houden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:halten",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "hängen",
+      "forms": {
+        "praeteritum": "hing",
+        "partizip_ii": "gehangen"
+      },
+      "meaning": "hangen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:hängen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "heben",
+      "forms": {
+        "praeteritum": "hob",
+        "partizip_ii": "gehoben"
+      },
+      "meaning": "optillen; heffen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:heben",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "heißen",
+      "forms": {
+        "praeteritum": "hieß",
+        "partizip_ii": "geheißen"
+      },
+      "meaning": "heten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:heißen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "helfen",
+      "forms": {
+        "praeteritum": "half",
+        "partizip_ii": "geholfen"
+      },
+      "meaning": "helpen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:helfen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "kennen",
+      "forms": {
+        "praeteritum": "kannte",
+        "partizip_ii": "gekannt"
+      },
+      "meaning": "kennen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:kennen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "klingen",
+      "forms": {
+        "praeteritum": "klang",
+        "partizip_ii": "geklungen"
+      },
+      "meaning": "klinken",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:klingen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "kommen",
+      "forms": {
+        "praeteritum": "kam",
+        "partizip_ii": "gekommen"
+      },
+      "meaning": "komen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:kommen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "kriechen",
+      "forms": {
+        "praeteritum": "kroch",
+        "partizip_ii": "gekrochen"
+      },
+      "meaning": "kruipen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:kriechen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "laden",
+      "forms": {
+        "praeteritum": "lud",
+        "partizip_ii": "geladen"
+      },
+      "meaning": "laden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:laden",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "lassen",
+      "forms": {
+        "praeteritum": "ließ",
+        "partizip_ii": "gelassen"
+      },
+      "meaning": "laten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:lassen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "laufen",
+      "forms": {
+        "praeteritum": "lief",
+        "partizip_ii": "gelaufen"
+      },
+      "meaning": "lopen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:laufen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "leiden",
+      "forms": {
+        "praeteritum": "litt",
+        "partizip_ii": "gelitten"
+      },
+      "meaning": "lijden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:leiden",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "leihen",
+      "forms": {
+        "praeteritum": "lieh",
+        "partizip_ii": "geliehen"
+      },
+      "meaning": "lenen; uitlenen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:leihen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "lesen",
+      "forms": {
+        "praeteritum": "las",
+        "partizip_ii": "gelesen"
+      },
+      "meaning": "lezen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:lesen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "liegen",
+      "forms": {
+        "praeteritum": "lag",
+        "partizip_ii": "gelegen"
+      },
+      "meaning": "liggen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:liegen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "lügen",
+      "forms": {
+        "praeteritum": "log",
+        "partizip_ii": "gelogen"
+      },
+      "meaning": "liegen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:lügen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "meiden",
+      "forms": {
+        "praeteritum": "mied",
+        "partizip_ii": "gemieden"
+      },
+      "meaning": "vermijden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:meiden",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "messen",
+      "forms": {
+        "praeteritum": "maß",
+        "partizip_ii": "gemessen"
+      },
+      "meaning": "meten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:messen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "mögen",
+      "forms": {
+        "praeteritum": "mochte",
+        "partizip_ii": "gemocht"
+      },
+      "meaning": "houden van; mogen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:mögen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "müssen",
+      "forms": {
+        "praeteritum": "musste",
+        "partizip_ii": "gemusst"
+      },
+      "meaning": "moeten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:müssen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "nehmen",
+      "forms": {
+        "praeteritum": "nahm",
+        "partizip_ii": "genommen"
+      },
+      "meaning": "nemen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:nehmen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "nennen",
+      "forms": {
+        "praeteritum": "nannte",
+        "partizip_ii": "genannt"
+      },
+      "meaning": "noemen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:nennen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "pfeifen",
+      "forms": {
+        "praeteritum": "pfiff",
+        "partizip_ii": "gepfiffen"
+      },
+      "meaning": "fluiten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:pfeifen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "raten",
+      "forms": {
+        "praeteritum": "riet",
+        "partizip_ii": "geraten"
+      },
+      "meaning": "adviseren; raden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:raten",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "reiben",
+      "forms": {
+        "praeteritum": "rieb",
+        "partizip_ii": "gerieben"
+      },
+      "meaning": "wrijven",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:reiben",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "reißen",
+      "forms": {
+        "praeteritum": "riss",
+        "partizip_ii": "gerissen"
+      },
+      "meaning": "scheuren",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:reißen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "reiten",
+      "forms": {
+        "praeteritum": "ritt",
+        "partizip_ii": "geritten"
+      },
+      "meaning": "paardrijden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:reiten",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "rennen",
+      "forms": {
+        "praeteritum": "rannte",
+        "partizip_ii": "gerannt"
+      },
+      "meaning": "rennen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:rennen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "riechen",
+      "forms": {
+        "praeteritum": "roch",
+        "partizip_ii": "gerochen"
+      },
+      "meaning": "ruiken",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:riechen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "rufen",
+      "forms": {
+        "praeteritum": "rief",
+        "partizip_ii": "gerufen"
+      },
+      "meaning": "roepen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:rufen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "schaffen",
+      "forms": {
+        "praeteritum": "schuf",
+        "partizip_ii": "geschaffen"
+      },
+      "meaning": "scheppen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schaffen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "scheinen",
+      "forms": {
+        "praeteritum": "schien",
+        "partizip_ii": "geschienen"
+      },
+      "meaning": "schijnen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:scheinen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "schieben",
+      "forms": {
+        "praeteritum": "schob",
+        "partizip_ii": "geschoben"
+      },
+      "meaning": "duwen; schuiven",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schieben",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "schießen",
+      "forms": {
+        "praeteritum": "schoss",
+        "partizip_ii": "geschossen"
+      },
+      "meaning": "schieten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schießen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "schlafen",
+      "forms": {
+        "praeteritum": "schlief",
+        "partizip_ii": "geschlafen"
+      },
+      "meaning": "slapen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schlafen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "schlagen",
+      "forms": {
+        "praeteritum": "schlug",
+        "partizip_ii": "geschlagen"
+      },
+      "meaning": "slaan",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schlagen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "schließen",
+      "forms": {
+        "praeteritum": "schloss",
+        "partizip_ii": "geschlossen"
+      },
+      "meaning": "sluiten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schließen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "schneiden",
+      "forms": {
+        "praeteritum": "schnitt",
+        "partizip_ii": "geschnitten"
+      },
+      "meaning": "snijden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schneiden",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "schreiben",
+      "forms": {
+        "praeteritum": "schrieb",
+        "partizip_ii": "geschrieben"
+      },
+      "meaning": "schrijven",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schreiben",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "schreien",
+      "forms": {
+        "praeteritum": "schrie",
+        "partizip_ii": "geschrien"
+      },
+      "meaning": "schreeuwen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schreien",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "schweigen",
+      "forms": {
+        "praeteritum": "schwieg",
+        "partizip_ii": "geschwiegen"
+      },
+      "meaning": "zwijgen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schweigen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "schwimmen",
+      "forms": {
+        "praeteritum": "schwamm",
+        "partizip_ii": "geschwommen"
+      },
+      "meaning": "zwemmen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:schwimmen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "sehen",
+      "forms": {
+        "praeteritum": "sah",
+        "partizip_ii": "gesehen"
+      },
+      "meaning": "zien",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:sehen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "sein",
+      "forms": {
+        "praeteritum": "war",
+        "partizip_ii": "gewesen"
+      },
+      "meaning": "zijn",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:sein",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "senden",
+      "forms": {
+        "praeteritum": "sandte / sendete",
+        "partizip_ii": "gesandt / gesendet"
+      },
+      "meaning": "zenden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:senden",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "singen",
+      "forms": {
+        "praeteritum": "sang",
+        "partizip_ii": "gesungen"
+      },
+      "meaning": "zingen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:singen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "sinken",
+      "forms": {
+        "praeteritum": "sank",
+        "partizip_ii": "gesunken"
+      },
+      "meaning": "zinken",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:sinken",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "sitzen",
+      "forms": {
+        "praeteritum": "saß",
+        "partizip_ii": "gesessen"
+      },
+      "meaning": "zitten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:sitzen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "sollen",
+      "forms": {
+        "praeteritum": "sollte",
+        "partizip_ii": "gesollt"
+      },
+      "meaning": "zullen; moeten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:sollen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "sprechen",
+      "forms": {
+        "praeteritum": "sprach",
+        "partizip_ii": "gesprochen"
+      },
+      "meaning": "spreken",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:sprechen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "springen",
+      "forms": {
+        "praeteritum": "sprang",
+        "partizip_ii": "gesprungen"
+      },
+      "meaning": "springen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:springen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "stehen",
+      "forms": {
+        "praeteritum": "stand",
+        "partizip_ii": "gestanden"
+      },
+      "meaning": "staan",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:stehen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "stehlen",
+      "forms": {
+        "praeteritum": "stahl",
+        "partizip_ii": "gestohlen"
+      },
+      "meaning": "stelen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:stehlen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "steigen",
+      "forms": {
+        "praeteritum": "stieg",
+        "partizip_ii": "gestiegen"
+      },
+      "meaning": "stijgen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:steigen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "sterben",
+      "forms": {
+        "praeteritum": "starb",
+        "partizip_ii": "gestorben"
+      },
+      "meaning": "sterven",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:sterben",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "streiten",
+      "forms": {
+        "praeteritum": "stritt",
+        "partizip_ii": "gestritten"
+      },
+      "meaning": "ruziën; twisten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:streiten",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "tragen",
+      "forms": {
+        "praeteritum": "trug",
+        "partizip_ii": "getragen"
+      },
+      "meaning": "dragen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:tragen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "treffen",
+      "forms": {
+        "praeteritum": "traf",
+        "partizip_ii": "getroffen"
+      },
+      "meaning": "ontmoeten; treffen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:treffen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "treiben",
+      "forms": {
+        "praeteritum": "trieb",
+        "partizip_ii": "getrieben"
+      },
+      "meaning": "drijven",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:treiben",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "treten",
+      "forms": {
+        "praeteritum": "trat",
+        "partizip_ii": "getreten"
+      },
+      "meaning": "treden; trappen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:treten",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "trinken",
+      "forms": {
+        "praeteritum": "trank",
+        "partizip_ii": "getrunken"
+      },
+      "meaning": "drinken",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:trinken",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "tun",
+      "forms": {
+        "praeteritum": "tat",
+        "partizip_ii": "getan"
+      },
+      "meaning": "doen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:tun",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "vergessen",
+      "forms": {
+        "praeteritum": "vergaß",
+        "partizip_ii": "vergessen"
+      },
+      "meaning": "vergeten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:vergessen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "verlieren",
+      "forms": {
+        "praeteritum": "verlor",
+        "partizip_ii": "verloren"
+      },
+      "meaning": "verliezen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:verlieren",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "wachsen",
+      "forms": {
+        "praeteritum": "wuchs",
+        "partizip_ii": "gewachsen"
+      },
+      "meaning": "groeien",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:wachsen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "waschen",
+      "forms": {
+        "praeteritum": "wusch",
+        "partizip_ii": "gewaschen"
+      },
+      "meaning": "wassen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:waschen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "werden",
+      "forms": {
+        "praeteritum": "wurde",
+        "partizip_ii": "geworden"
+      },
+      "meaning": "worden",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:werden",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "werfen",
+      "forms": {
+        "praeteritum": "warf",
+        "partizip_ii": "geworfen"
+      },
+      "meaning": "gooien",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:werfen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "wissen",
+      "forms": {
+        "praeteritum": "wusste",
+        "partizip_ii": "gewusst"
+      },
+      "meaning": "weten",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:wissen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "ziehen",
+      "forms": {
+        "praeteritum": "zog",
+        "partizip_ii": "gezogen"
+      },
+      "meaning": "trekken",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:ziehen",
+      "list_group": "compact"
+    },
+    {
+      "infinitive": "zwingen",
+      "forms": {
+        "praeteritum": "zwang",
+        "partizip_ii": "gezwungen"
+      },
+      "meaning": "dwingen",
+      "source_ids": [
+        "deutsch-mit-anna-strong-verbs-2024",
+        "d-seite-strong-verbs-reference"
+      ],
+      "dataset_id": "de:zwingen",
+      "list_group": "compact"
+    }
+  ]
+}
