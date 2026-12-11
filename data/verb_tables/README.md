@@ -8,6 +8,7 @@ The curated starter datasets are stored in `initial/`:
 - `initial/es.json`: 109 common Spanish verbs selected for learner courses and textbooks.
 - `initial/it.json`: 100 common Italian verbs selected for learner courses and textbooks.
 - `initial/ru.json`: 110 common Russian verbs selected for learner courses and textbooks.
+- `initial/he.json`: 85 common Modern Hebrew verbs selected for learner courses and ulpan study.
 
 They contain language-specific principal forms, English meanings, stable dataset IDs, and per-language source manifests. The existing English and German meaning values have not been normalized in this change. In a saved library, meanings are stored by
 learner language (for example `meanings.nl` or `meanings.de`), so one verb can have
@@ -15,7 +16,7 @@ a different translation for each learner's native language. Older `meaning` stri
 remain readable as Dutch (`nl`) meanings. See [the initial dataset notes](initial/README.md)
 for attribution and licensing details.
 
-The Russian dataset records grammatical aspect for every verb. Imperfective verbs show the first-person singular present; perfective verbs show the first-person singular future. Past forms are stored for masculine, feminine, neuter, and plural subjects. The verb быть has no ordinary present-tense personal form in modern Russian, so that field is intentionally blank.
+The Hebrew dataset stores unpointed Modern Hebrew forms: present third-person masculine and feminine singular, past third-person masculine and feminine singular, and future first-person singular. The verb להיות has no ordinary present-tense form, so its present fields are omitted.\n\nThe Russian dataset records grammatical aspect for every verb. Imperfective verbs show the first-person singular present; perfective verbs show the first-person singular future. Past forms are stored for masculine, feminine, neuter, and plural subjects. The verb быть has no ordinary present-tense personal form in modern Russian, so that field is intentionally blank.
 
 The Italian dataset stores the first-person singular present form and the masculine singular past-participle citation form. For reflexive infinitives, the present form includes the reflexive pronoun (for example `mi sveglio`). Verbs that take `essere` form compound tenses with past-participle agreement in gender and number; the table stores the masculine singular reference form.
 
