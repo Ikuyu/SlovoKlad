@@ -39,12 +39,21 @@ module VerbTableDataImporter
       lemma_key = normalize_verb_lemma(incoming.infinitive)
       next if lemma_key.empty?
   
-      existing = verbs_by_lemma[lemma_key]
+      existing = if incoming.dataset_id && !incoming.dataset_id.empty?
+                   verbs_by_dataset_id[incoming.dataset_id]
+                 end
+      existing ||= verbs_by_lemma[lemma_key]
       if existing
         merged_forms = merge_missing_verb_forms(existing.forms, incoming.forms)
-        next if merged_forms == existing.forms
-  
+        merged_source_ids = (Array(existing.source_ids) + Array(incoming.source_ids)).uniq
+        merged_dataset_id = existing.dataset_id || incoming.dataset_id
+        next if merged_forms == existing.forms && merged_source_ids == existing.source_ids &&
+                merged_dataset_id == existing.dataset_id
+
         existing.forms = merged_forms
+        existing.source_ids = merged_source_ids
+        existing.dataset_id = merged_dataset_id
+        verbs_by_dataset_id[existing.dataset_id] = existing unless existing.dataset_id.to_s.empty?
         changed += 1
       else
         incoming.study = false
