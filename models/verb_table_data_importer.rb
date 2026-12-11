@@ -2,6 +2,7 @@
 
 require 'json'
 require_relative 'verb_table'
+require_relative '../config/verb_language_templates'
 
 # Offline merge of packaged verb datasets into a user's language table.
 module VerbTableDataImporter
@@ -12,7 +13,7 @@ module VerbTableDataImporter
     raise ArgumentError, 'Expected a VerbTable instance.' unless table.is_a?(VerbTable)
   
     language = table.language.to_s.strip.downcase
-    return 0 unless %w[en de ru].include?(language)
+    return 0 unless VerbLanguageTemplates.supported?(language)
   
     data_path = File.join(data_dir, "#{language}.json")
     return 0 unless File.file?(data_path)
