@@ -480,7 +480,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   end
 
   frame.render_widget(tui.table(rows: [tui.row(cells: cells, style: title_style)], widths: constraints,
-                                column_spacing: 0, highlight_symbol: '', highlight_spacing: :never), region)
+                                column_spacing: 0, highlight_symbol: ' ', highlight_spacing: :always), region)
 end
 
 def render_table_divider(tui, frame, region, color)
