@@ -94,7 +94,7 @@ The selection is language-specific:
   checked against a learner reference.
 - **Russian:** include a deliberately small core set of verbs with genuinely
   irregular or mixed conjugation/principal forms: `бежать`, `быть`,
-  `дать`, `есть`, `идти`, and `хотеть`. Productive conjugation classes
+  `дать`, `есть`, `идти`, `хотеть`, and `чтить`. Productive conjugation classes
   and predictable stem alternations remain in the extended list. This is a
   curated starter set, not a claim that no other Russian verb has an irregular
   form.
