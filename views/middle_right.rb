@@ -133,7 +133,7 @@ def draw_middle_right_region(tui, frame, region)
   if @verb_table_view_active
     all_divider_positions = []
     x = sep1_x
-    widths[:content_columns][0...-1].each do |column_width|
+    widths[:content_columns].each do |column_width|
       all_divider_positions << x
       x += widths[:divider] + column_width
     end
