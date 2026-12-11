@@ -10,7 +10,7 @@ module VerbLanguageTemplates
     'en' => {
       code: 'en',
       language_name: 'English',
-      meaning_label: 'Meaning',
+      meaning_label: 'Betekenis',
       fields: [
         { key: 'past_simple', label: 'Past Simple', kind: 'form', required: false },
         { key: 'past_participle', label: 'Past Participle', kind: 'form', required: false }
