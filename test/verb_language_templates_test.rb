@@ -24,8 +24,9 @@ class VerbLanguageTemplatesTest < Minitest::Test
   def test_german_template_uses_german_grammar_labels
     template = VerbLanguageTemplates.fetch!('de')
 
-    assert_equal %w[praeteritum partizip_ii], template[:fields].map { |field| field[:key] }
-    assert_equal ['Präteritum', 'Partizip II'], template[:fields].map { |field| field[:label] }
+    assert_equal %w[praeteritum partizip_ii hilfsverb], template[:fields].map { |field| field[:key] }
+    assert_equal ['Präteritum', 'Partizip II', 'Hilfsverb (haben / sein)'], template[:fields].map { |field| field[:label] }
+    assert_equal %w[haben sein], template[:fields].last[:options]
   end
 
   def test_russian_template_distinguishes_aspect_and_applicable_reference_forms
@@ -42,6 +43,7 @@ class VerbLanguageTemplatesTest < Minitest::Test
     fields = template[:fields].to_h { |field| [field[:key], field] }
 
     assert_equal 'Participe passé', fields['past_participle'][:label]
+    assert_equal 'Passé composé (je)', fields['passe_compose_first_person_singular'][:label]
     assert_equal %w[avoir être], fields['auxiliary'][:options]
   end
 
