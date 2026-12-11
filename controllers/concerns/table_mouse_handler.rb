@@ -9,8 +9,6 @@ module TableMouseHandler
     end
 
     current_table = @library&.selected_verb_table
-    current_template = current_table && VerbLanguageTemplates.fetch(current_table.language)
-    current_language_label = current_template ? current_template[:code].upcase : 'EN'
 
     @popup.show(title: '', type: :context_menu, alignment: :left) { true }
     popup = @popup.active_popup
@@ -24,7 +22,8 @@ module TableMouseHandler
     popup[:submenu_actions] = []
     popup[:selected_index] = templates.index { |language, _template| language.to_s == current_table&.language.to_s } || 0
     popup[:x] = x
-    popup[:y] = y
+    # Open below the title bar so the menu border does not cover the panel title.
+    popup[:y] = y + 1
     @active_focus = :popup
     true
   end
