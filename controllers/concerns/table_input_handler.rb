@@ -640,14 +640,19 @@ module TableInputHandler
 
   def handle_table_sorting(key)
     key_str = key.to_s.strip
-    return false unless %w[1 2 3 4].include?(key_str)
+    dynamic_form_sort = key_str.start_with?('form:')
+    return false unless %w[1 2 3 4].include?(key_str) || dynamic_form_sort
     return false unless @active_focus == :table
 
-    target_column = case key_str
-                    when '1' then :study
-                    when '2' then :term
-                    when '3' then :context
-                    when '4' then :meaning
+    target_column = if dynamic_form_sort
+                      key_str.delete_prefix('form:').to_sym
+                    else
+                      case key_str
+                      when '1' then :study
+                      when '2' then :term
+                      when '3' then :context
+                      when '4' then :meaning
+                      end
                     end
 
     if target_column
@@ -671,7 +676,8 @@ module TableInputHandler
                       when :study then ->(verb) { verb.study ? 0 : 1 }
                       when :term then ->(verb) { verb.term.to_s.downcase }
                       when :context then ->(verb) { verb.context.to_s.downcase }
-                      when :meaning then ->(verb) { verb.meaning.to_s.downcase }
+                      when :meaning then ->(verb) { (verb.respond_to?(:meaning_for) ? verb.meaning_for(AppConfig.settings.language) : verb.meaning).to_s.downcase }
+                      else ->(verb) { verb.forms[target_column.to_s].to_s.downcase }
                       end
         if sort_method
           verbs.sort_by!(&sort_method)
