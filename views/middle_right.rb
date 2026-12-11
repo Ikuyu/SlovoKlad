@@ -78,12 +78,22 @@ def draw_middle_right_region(tui, frame, region)
       language_flag = { 'en' => '🇬🇧', 'de' => '🇩🇪', 'ru' => '🇷🇺' }.fetch(template[:code], '🌐')
       language_label = "#{language_flag} #{template[:language_name]} (#{template[:code].upcase})"
       language_spans = [tui.span(language_label, text_style)]
+      language_width = [language_label.length + 2, 1].max
+      @verb_table_language_mouse_region = {
+        x: [title_area.x + title_area.width - language_width, title_area.x].max,
+        y: title_area.y,
+        width: [language_width, title_area.width].min,
+        height: 1
+      }
       language_line = RatatuiRuby::Text::Line.new(spans: language_spans)
       frame.render_widget(
         RatatuiRuby::Widgets::Paragraph.new(text: language_line, alignment: :right),
         title_area
       )
     end
+  end
+  else
+    @verb_table_language_mouse_region = nil
   end
   # =========================================================================
 
