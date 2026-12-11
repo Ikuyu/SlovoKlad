@@ -49,6 +49,36 @@ class VerbTableModelTest < Minitest::Test
     assert_equal ['de-gehen'], restored.deleted_dataset_ids
   end
 
+  def test_table_source_metadata_round_trips
+    table = VerbTable.new(
+      language: 'en',
+      sources: [
+        {
+          'id' => 'pearson-focus',
+          'title' => 'Focus',
+          'publisher' => 'Pearson',
+          'edition' => 'Second edition',
+          'year' => 2024,
+          'license' => 'All rights reserved'
+        }
+      ]
+    )
+    restored = VerbTable.from_h(table.to_h.transform_keys(&:to_s))
+
+    assert_equal 'pearson-focus', restored.sources.first['id']
+    assert_equal 'Pearson', restored.sources.first['publisher']
+    assert_equal 2024, restored.sources.first['year']
+  end
+
+  def test_table_rejects_duplicate_source_ids
+    assert_raises(ArgumentError) do
+      VerbTable.new(
+        language: 'en',
+        sources: [{ 'id' => 'book-a' }, { 'id' => 'book-a' }]
+      )
+    end
+  end
+
   def test_nested_forms_are_flattened_for_table_display
     verb = Verb.new(
       infinitive: 'идти',
