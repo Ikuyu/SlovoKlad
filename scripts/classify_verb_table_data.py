@@ -5,13 +5,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import unicodedata
-from importlib.metadata import version
 from pathlib import Path
 
 LANGUAGES = ("en", "de", "ru")
-WORD_FREQ_PACKAGE = "wordfreq"
 
 # Russian verbs whose conjugation or principal past forms cannot be reliably
 # derived from the two productive conjugation patterns.
@@ -69,8 +66,8 @@ def is_irregular_english(verb: dict) -> bool:
 
 def german_lemma_stem(lemma: str) -> str:
     word = normalize_form(lemma)
-    if word.endswith("en") or word.endswith("ern"):
-        return word[:-2] if word.endswith("en") else word[:-2]
+    if word.endswith("en"):
+        return word[:-2]
     if word.endswith("n"):
         return word[:-1]
     return word
