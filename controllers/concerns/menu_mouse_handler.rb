@@ -5,7 +5,7 @@ module MenuMouseHandler
 
     # Titel en menubalk activeren allebei het hoofdmenu.
     if y == 0 &&
-       ![@verb_table_language_menu_mouse_region, @mode_switch_mouse_region].compact.any? { |region|
+       ![@verb_table_language_menu_mouse_region, @mode_switch_mouse_region, @verb_table_close_mouse_region].compact.any? { |region|
          x >= region[:x] && x < region[:x] + region[:width] &&
            y >= region[:y] && y < region[:y] + region[:height]
        }
