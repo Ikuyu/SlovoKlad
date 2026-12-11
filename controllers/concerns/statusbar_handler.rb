@@ -816,14 +816,17 @@ module StatusbarInputHandler
   def add_verb_via_command
     return false unless prepare_verb_table_command_action
 
-    handle_table_mutation('a', [], :table, @table_state&.selected) if respond_to?(:handle_table_mutation, true)
+    table = @library.selected_verb_table
+    handle_table_add_verb(verb_table: table) if respond_to?(:handle_table_add_verb, true)
     true
   end
 
   def edit_verb_via_command
     return false unless prepare_verb_table_command_action
 
-    handle_table_mutation('e', [], :table, @table_state&.selected) if respond_to?(:handle_table_mutation, true)
+    table = @library.selected_verb_table
+    selected_row = @table_state&.selected
+    handle_table_edit_verb(verb_table: table, selected_row: selected_row) if respond_to?(:handle_table_edit_verb, true)
     true
   end
 
