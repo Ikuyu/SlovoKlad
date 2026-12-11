@@ -939,7 +939,13 @@ module TableInputHandler
     }
     template[:fields].each do |definition|
       key = definition[:key].to_sym
-      field = RatinField.new(placeholder: definition[:label])
+      options = Array(definition[:options])
+      placeholder = if options.empty?
+                      definition[:label]
+                    else
+                      "#{definition[:label]} (#{options.join(' / ')})"
+                    end
+      field = RatinField.new(placeholder: placeholder)
       field.text = verb.forms.fetch(definition[:key], '').to_s if verb
       fields[key] = field
     end
@@ -969,10 +975,15 @@ module TableInputHandler
     values = applicable_fields.each_with_object({}) do |definition, result|
       result[definition[:key]] = submitted_values[definition[:key]]
     end
+    invalid = applicable_fields.select do |definition|
+      options = Array(definition[:options])
+      !options.empty? && !values[definition[:key]].to_s.empty? &&
+        !options.include?(values[definition[:key]])
+    end
     missing = applicable_fields.select do |definition|
       definition[:required] && values[definition[:key]].to_s.empty?
     end
-    [values, missing]
+    [values, missing + invalid]
   end
 
   def handle_table_add_verb(context)
@@ -990,7 +1001,10 @@ module TableInputHandler
 
       forms, missing_fields = collect_verb_form_values(table, form_data)
       unless missing_fields.empty?
-        trigger_statusbar_message("Required field: #{missing_fields.first[:label]}.", type: :warning)
+        field = missing_fields.first
+        message = Array(field[:options]).empty? ? "Required field: #{field[:label]}." :
+                  "Choose one of the listed options for #{field[:label]}."
+        trigger_statusbar_message(message, type: :warning)
         mark_popup_for_input_indicators
         @active_focus = :popup
         next false
@@ -1029,7 +1043,10 @@ module TableInputHandler
 
       forms, missing_fields = collect_verb_form_values(table, form_data)
       unless missing_fields.empty?
-        trigger_statusbar_message("Required field: #{missing_fields.first[:label]}.", type: :warning)
+        field = missing_fields.first
+        message = Array(field[:options]).empty? ? "Required field: #{field[:label]}." :
+                  "Choose one of the listed options for #{field[:label]}."
+        trigger_statusbar_message(message, type: :warning)
         mark_popup_for_input_indicators
         @active_focus = :popup
         next false
