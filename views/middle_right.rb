@@ -83,7 +83,7 @@ def draw_middle_right_region(tui, frame, region)
     @verb_table_language_mouse_region = { x: control_x + 4, y: title_area.y, width: language_label.length, height: 1 }
     @verb_table_close_mouse_region = { x: control_x + control_width - 1, y: title_area.y, width: 1, height: 1 }
     control_spans = [
-      tui.span('+', accent_style),
+      tui.span('+', text_style),
       tui.span(' | ', text_style),
       tui.span(language_label, text_style),
       tui.span(' | ', text_style),
