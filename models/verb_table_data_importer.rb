@@ -110,17 +110,18 @@ module VerbTableDataImporter
         merged_forms = merge_missing_verb_forms(existing.forms, incoming.forms)
         merged_source_ids = (Array(existing.source_ids) + Array(incoming.source_ids)).uniq
         merged_dataset_id = existing.dataset_id || incoming.dataset_id
+        merged_meaning = existing.meaning.to_s.strip.empty? ? incoming.meaning : existing.meaning
         next if merged_forms == existing.forms && merged_source_ids == existing.source_ids &&
-                merged_dataset_id == existing.dataset_id
+                merged_dataset_id == existing.dataset_id && merged_meaning == existing.meaning
 
         existing.forms = merged_forms
+        existing.meaning = merged_meaning
         existing.source_ids = merged_source_ids
         existing.dataset_id = merged_dataset_id
         verbs_by_dataset_id[existing.dataset_id] = existing unless existing.dataset_id.to_s.empty?
         changed += 1
       else
         incoming.study = false
-        incoming.meaning = ''
         table.add_verb(incoming)
         verbs_by_lemma[lemma_key] = incoming
         changed += 1
