@@ -135,7 +135,7 @@ def draw_middle_right_region(tui, frame, region)
     x = sep1_x
     widths[:content_columns][0...-1].each do |column_width|
       all_divider_positions << x
-      x += widths[:divider] + column_width + 3
+      x += widths[:divider] + column_width
     end
     top_divider_positions = all_divider_positions
   else
@@ -172,7 +172,7 @@ def render_permanent_table_dividers(tui, frame, data_region, widths)
       data_region.height.to_i.times do |offset|
         frame.render_widget(tui.paragraph(text: '│', style: style), RatatuiRuby::Layout::Rect.new(x, data_region.y + offset, 1, 1))
       end
-      x += widths[:divider] + column_width + 3
+      x += widths[:divider] + column_width
     end
   else
     [x, x + widths[:term] + 3, x + widths[:term] + widths[:context] + 6].each do |position|
@@ -251,7 +251,7 @@ def table_column_widths(data_region)
     template = table && VerbLanguageTemplates.fetch(table.language)
     field_count = template ? template[:fields].length : 1
     count = field_count + 2
-    available = [data_region.width - checkbox - (div_w * count), count].max
+    available = [data_region.width - checkbox - (div_w * count) - 3, count].max
     base, remainder = available.divmod(count)
     content_widths = Array.new(count, [base, 1].max)
     remainder.times { |index| content_widths[index] += 1 }
@@ -467,7 +467,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   constraints = [tui.constraint(:length, widths[:checkbox] + 3)]
   widths[:content_columns].each do |width|
     constraints << tui.constraint(:length, widths[:divider])
-    constraints << tui.constraint(:length, width + 3)
+    constraints << tui.constraint(:length, width)
   end
   frame.render_widget(tui.table(rows: [tui.row(cells: cells, style: title_style)], widths: constraints,
                                 column_spacing: 0, highlight_symbol: '', highlight_spacing: :never), region)
@@ -490,7 +490,6 @@ enddef render_table_divider(tui, frame, region, color)
     region
   )
 end
-
 def render_table_data(tui, frame, data_region, widths, colors, settings, outer_region)
   @table_panel_mouse_region = {
     x: outer_region.x,
@@ -552,7 +551,7 @@ def render_table_data(tui, frame, data_region, widths, colors, settings, outer_r
         cells = [RatatuiRuby::Widgets::Cell.new(content: ' ' * widths[:checkbox].to_i)]
         widths[:content_columns].each do |width|
           cells << RatatuiRuby::Widgets::Cell.new(content: divider)
-          cells << RatatuiRuby::Widgets::Cell.new(content: ' ' * width.to_i)
+          cells << RatatuiRuby::Widgets::Cell.new(content: ' ' * (width.to_i + (width == widths[:content_columns].last ? 3 : 0)))
         end
       else
         cells = [widths[:checkbox], widths[:divider], widths[:term], widths[:divider],
@@ -1495,9 +1494,9 @@ end
 def render_table_widget(tui, frame, region, widths, rows)
   constraints = [tui.constraint(:length, widths[:checkbox])]
   if @verb_table_view_active
-    widths[:content_columns].each do |width|
+    widths[:content_columns].each_with_index do |width, index|
       constraints << tui.constraint(:length, widths[:divider])
-      constraints << tui.constraint(:length, width + 3)
+      constraints << tui.constraint(:length, width + (index == widths[:content_columns].length - 1 ? 3 : 0))
     end
   else
     constraints.concat([
