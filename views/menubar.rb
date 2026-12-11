@@ -179,11 +179,13 @@ class MenuBarView
          active_popup.is_a?(Hash) && active_popup[:context_menu_source] == :verb_table_selector)
 
       if popup_from_menu
+        language_selector_popup =
+          active_popup.is_a?(Hash) && active_popup[:context_menu_source] == :verb_table_selector
         {
           active_focus: active_focus,
           active_menu_idx: app.instance_variable_get(:@active_menu_idx).to_i,
           active_submenu_idx: app.instance_variable_get(:@active_submenu_idx).to_i,
-          dropdown_open: true
+          dropdown_open: !language_selector_popup
         }
       else
         {
@@ -296,11 +298,10 @@ class MenuBarView
           bg: settings.theme_item(:selection_background)
         )
       elsif popup_from_menu && selected
-        # 🟡 POPUP GEOPEND VANUIT HET MENU -> Toon de gedimde inactieve cursorbalk!
+        # A menu-originated popup keeps its selected parent item fully highlighted.
         tui.style(
           fg: settings.theme_item(:foreground),
-          bg: settings.theme_item(:selection_background),
-          modifiers: %i[dim]
+          bg: settings.theme_item(:selection_background)
         )
       elsif menu_has_focus
         # Menu is actief maar niet geselecteerd -> Helder wit
