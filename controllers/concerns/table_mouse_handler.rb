@@ -148,7 +148,7 @@ module TableMouseHandler
           sort_key = '4'
           widths[:content_columns].each_with_index do |column_width, column_index|
             cursor += widths[:divider]
-            if relative_x < cursor + column_width + 3
+            if relative_x < cursor + column_width
               sort_key = if column_index.zero?
                            '2'
                          elsif column_index == widths[:content_columns].length - 1
@@ -158,7 +158,7 @@ module TableMouseHandler
                          end
               break
             end
-            cursor += column_width + 3
+            cursor += column_width
           end
         end
       else
