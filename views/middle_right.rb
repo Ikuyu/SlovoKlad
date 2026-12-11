@@ -57,8 +57,7 @@ def draw_middle_right_region(tui, frame, region)
 
   # Smeed de spans handmatig samen tot de definitieve titellijn
   if @verb_table_view_active
-    verb_table = @library&.selected_verb_table
-    table_title = verb_table ? "#{settings.language_string(:verb_table_title)}  #{verb_table.name}" : settings.language_string(:verb_table_title)
+    table_title = settings.language_string(:verb_table_title)
     title_spans = [tui.span(" #{table_title} ", text_style)]
   else
     label, key = AppConfig.settings.language_string(:table_title).split(/\s+/, 2)
