@@ -5,10 +5,10 @@ module MenuMouseHandler
 
     # Titel en menubalk activeren allebei het hoofdmenu.
     if y == 0 &&
-       ![@verb_table_language_menu_mouse_region, @mode_switch_mouse_region].compact.any? do |region|
+       ![@verb_table_language_menu_mouse_region, @mode_switch_mouse_region].compact.any? { |region|
          x >= region[:x] && x < region[:x] + region[:width] &&
            y >= region[:y] && y < region[:y] + region[:height]
-       end
+       }
       focus_before_switch = @active_focus
       clear_panel_selections_for_menu_focus unless @active_focus == :menu
       unless @active_focus == :menu
