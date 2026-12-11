@@ -67,7 +67,7 @@ get_dump() {
     echo "Reusing cached ${language} Wiktionary dump: $dump" >&2
   fi
 
-  printf '%s\\n' "$dump"
+  printf '%s\n' "$dump"
 }
 
 download_and_extract() {
