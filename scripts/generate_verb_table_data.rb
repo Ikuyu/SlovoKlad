@@ -102,7 +102,7 @@ module VerbTableDataGenerator
   def english_forms(forms)
     result = {}
     result['past_simple'] = first_form(forms) do |tags|
-      tags.include?('past') && tags.include?('simple') && !tags.include?('participle')
+      tags.include?('past') && tags.include?('simple')
     end
     result['past_participle'] = first_form(forms) do |tags|
       tags.include?('past') && tags.include?('participle')
