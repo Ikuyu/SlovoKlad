@@ -25,24 +25,20 @@ The built-in English, German, and Russian verb tables are intended to ship as co
 preprocessed JSON data so that they are available offline. The application does not
 download dictionary data at runtime.
 
-The source for the verb forms is [Kaikki.org's machine-readable Wiktionary data](https://kaikki.org/),
-which is extracted with [Wiktextract](https://github.com/tatuylonen/wiktextract).
-Only the lemma and the principal forms needed by SlovoKlad should be retained in the
-generated application data; definitions and translations are intentionally excluded,
-so the **Meaning** field remains empty for users to complete themselves.
+The planned source is [Kaikki.org's machine-readable Wiktionary data](https://kaikki.org/),
+extracted with [Wiktextract](https://github.com/tatuylonen/wiktextract). Only the lemma
+and principal forms needed by SlovoKlad should be retained; definitions and translations
+are intentionally excluded, so the **Meaning** field remains empty.
 
-Wiktionary-derived data is made available under the [Creative Commons
-Attribution-ShareAlike (CC BY-SA)](https://creativecommons.org/licenses/by-sa/4.0/)
-and [GNU Free Documentation License (GFDL)](https://www.gnu.org/licenses/fdl-1.3.html).
-Any bundled derivative dataset must retain the required attribution and licensing
-information. The upstream data is updated regularly, so generated datasets should
-record the source snapshot date and extraction version.
+The upstream data is dual-licensed under CC BY-SA 4.0 and GFDL. Attribution, source
+snapshot details, extraction provenance, and ShareAlike obligations must accompany any
+bundled derivative data. See [Verb-table data sources and licensing](docs/VERB_DATA_SOURCES.md)
+for the attribution notice and release requirements.
 
-The compact verb list is a curated subset of the extended list. The extended list
-must include every compact-list entry. This project-specific selection is kept
-separate from the source extraction so that the selection criteria can be reviewed
-and updated without changing the source-data parser.
-
+The compact verb list must be a documented subset of the extended list. Its selection
+criteria must be supported by a verifiable frequency source or another explicitly
+documented method; an entry's presence in Wiktionary alone is not evidence that it is
+common.
 ## Screenshots
 
 <p align="center">
