@@ -4,6 +4,7 @@ require 'minitest/autorun'
 require 'stringio'
 
 # The CLI parser and confirmation prompt do not need the native terminal layer.
+$LOADED_FEATURES << 'ffi'
 $LOADED_FEATURES << 'ffi.rb'
 $LOADED_FEATURES << File.expand_path('../lib/ratin_field.rb', __dir__)
 require_relative '../config/cli_handler'
