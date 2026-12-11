@@ -17,6 +17,15 @@ class CliVerbTableImportTest < Minitest::Test
     $stdout = original_stdout
   end
 
+  def test_cli_option_selects_the_replacement_import_action
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--import-verb-tables'])
+
+    assert_equal true, options[:import_verb_tables]
+    assert CliHandler.send(:data_action_requested?, options)
+  end
+
   def test_confirmation_defaults_to_yes
     result, output = with_confirmation_input("\n") do
       CliHandler.send(:confirm_verb_table_replacement)
