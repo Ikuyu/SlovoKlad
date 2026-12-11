@@ -340,17 +340,6 @@ module DrillInputHandler
 
       return true
 
-    when 'f3'
-      SoundManager.play(:toggle)
-      # Omdat toggle_handwritten_font_style inside de NavigationInputHandler module leeft,
-      # kunnen we deze hier direct veilig aanroepen op de app-instantie!
-      if respond_to?(:toggle_handwritten_font_style, true)
-        toggle_handwritten_font_style
-      elsif respond_to?(:toggle_handwritten_font_style)
-        toggle_handwritten_font_style
-      end
-
-      return true
 
     # =========================================================================
     # TOETS: s (UNIVERSELE DRILL-TIMER SNELHEIDS-SCHAKELAAR: 5" ➔ 4" ➔ 6" ➔ 5")
