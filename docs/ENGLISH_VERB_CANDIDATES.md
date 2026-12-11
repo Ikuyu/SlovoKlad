@@ -1,6 +1,6 @@
 # English irregular verbs — 100-item candidate review
 
-Status: **proposal for content review; not yet approved for import**.
+Status: **selection applied to the English starter dataset on 2026-12-11**.
 
 This list is built from the 25-verb starter sample, the beginner list published by
 British Council, the Pearson InSync irregular-verb reference, and eleven additional
@@ -166,10 +166,7 @@ bite, blow, freeze, forgive, forbid, mistake, prove, rise,* and *swear*. These a
 already in the current 146-entry pool and are retained for useful everyday or
 high-value meanings.
 
-The staged `en.json` remains unchanged. This review artifact does not authorize
-a bulk replacement or deletion of the other 52 current entries. After this
-candidate list is approved, compare its forms line by line against the staged
-records, then update JSON in a separate commit. The English meaning field stays
+The staged `en.json` now contains 109 entries: the 94 existing records from this 100-item candidate list, plus 15 high-priority everyday verbs retained from the former out-of-shortlist pool (`hurt, quit, split, upset, deal, dig, feed, lay, shoot, slide, stick, overcome, dive, shrink, undo`). The six proposed additions absent from the source JSON were not added because their forms are regular-looking variants and need separate pedagogical justification. Lower-priority and specialist records were excluded from the compact starter list; the original review remains useful as an audit trail. The English meaning field stays
 blank by default; non-English datasets use English translations. Keep English-list meanings empty unless a short explanatory definition adds learner value; for non-English lists, use English translations in the meaning field.
 
 ## References
