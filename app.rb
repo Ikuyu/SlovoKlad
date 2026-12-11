@@ -1583,6 +1583,25 @@ class RatatuiRubyApp
           return false
         end
 
+        if popup[:context_menu_source] == :verb_table_selector
+          items = popup[:items] || []
+          x0 = popup[:x].to_i
+          y0 = popup[:y].to_i
+          width = items.map { |item| Unicode::DisplayWidth.of(item.to_s) }.max.to_i + 4
+          index = y - y0 - 1
+
+          if x >= x0 && x < x0 + width - 1 && index >= 0 && index < items.length
+            language = popup[:verb_table_languages]&.[](index)
+            @popup.close
+            apply_selected_verb_table_language(language) if language
+          else
+            @popup.close
+            @active_focus = :table
+            @last_focus = :table
+          end
+          return false
+        end
+
         if popup[:context_menu_source] == :study_session
           items = popup[:items] || []
           x0 = popup[:x].to_i
