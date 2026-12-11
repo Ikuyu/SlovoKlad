@@ -365,7 +365,7 @@ ruby app.rb --help
 
 ## Verb table data
 
-The built-in language-specific verb-table datasets are generated from structured Wiktionary data published by [Kaikki.org](https://kaikki.org/) using [Wiktextract](https://github.com/tatuylonen/wiktextract). The data-generation process uses the matching English, German, or Russian Wiktionary edition for each table.
+The built-in language-specific verb-table datasets will be generated from structured Wiktionary data published by [Kaikki.org](https://kaikki.org/) using [Wiktextract](https://github.com/tatuylonen/wiktextract). The data-generation process uses the matching English, German, or Russian Wiktionary edition for each table. See [verb-table data sources and attribution](docs/VERB_DATA_SOURCES.md) for the extraction steps and licence notices.
 
 Wiktionary-derived data are made available under the **Creative Commons Attribution-ShareAlike (CC BY-SA)** and **GNU Free Documentation License (GFDL)**. The source data and derived datasets must retain the applicable attribution and share-alike notices. See the [Wiktionary copyright and licensing terms](https://en.wiktionary.org/wiki/Wiktionary:Copyrights) and the [Kaikki.org data documentation](https://kaikki.org/dictionary/).
 
