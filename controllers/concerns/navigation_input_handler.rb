@@ -18,7 +18,7 @@ module NavigationInputHandler
   def handle_navigation_input(key, modifiers = [])
     # Tijdens een actieve studie F3 toestaan voor de handwritten-stijl
     if @active_focus == :study_focus_mode
-      if key.to_s.downcase == 'f3'
+      if key.to_s.downcase.delete_prefix(':') == 'f3'
         toggle_handwritten_font_style
         return true
       end
@@ -286,7 +286,7 @@ module NavigationInputHandler
       rotate_marker_symbol
       true
 
-    when 'f3', :f3
+    when 'f3', 'F3', :f3
       toggle_handwritten_font_style
       true
 
