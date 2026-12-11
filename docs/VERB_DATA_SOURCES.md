@@ -80,3 +80,30 @@ generation process must rank lemmas (not arbitrary inflected surface forms), rec
 the exact wordfreq version and selection threshold, and verify that the compact set
 is always a subset of the extended set. This source remains a candidate until the
 lemma matching and licence notices have been validated against the actual data.
+
+## Reproducible extraction
+
+The first-stage extractor is
+`scripts/generate_verb_table_data.rb`. It reads Wiktextract JSONL or compressed
+JSONL one record at a time, selects verb lemmas for one target language, and maps
+the available principal-form tags to SlovoKlad's existing field keys. It emits
+only the lemma, mapped forms, an empty Meaning value, and the extended-list
+classification. It does not bundle or retain the raw dump.
+
+Example (replace the snapshot and extraction identifier with the values for the
+download actually used):
+
+```bash
+ruby scripts/generate_verb_table_data.rb \
+  --input /path/to/kaikki-wiktextract.jsonl.gz \
+  --language en \
+  --output data/verb_tables/en.json \
+  --snapshot enwiktionary-YYYY-MM-DD \
+  --wiktextract-version EXTRACTION-ID
+```
+
+Run the same command with `--language de` and `--language ru` for the other
+tables. The first-stage output classifies all extracted entries as extended;
+the compact subset is a separate, subsequent ranking/selection step. Generated
+files must be inspected against the chosen upstream snapshot before being
+bundled. No generated language dataset is included by this extraction-tool change.
