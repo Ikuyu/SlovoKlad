@@ -6,8 +6,8 @@ module TableMouseHandler
       language = template ? template[:language_name] : table.language.to_s.upcase
       "#{table.name} — #{language}"
     end
-    labels << '＋ New verb table'
-    @popup.show(title: 'Verb tables', type: :context_menu, alignment: :left) { true }
+    labels << "＋ #{AppConfig.settings.language_string(:verb_table_new)}"
+    @popup.show(title: AppConfig.settings.language_string(:verb_table_selector_title), type: :context_menu, alignment: :left) { true }
     popup = @popup.active_popup
     popup[:items] = labels
     popup[:actions] = (Array.new(tables.length, :verb_table_select) + [:verb_table_new])
@@ -25,13 +25,14 @@ module TableMouseHandler
   end
 
   def show_new_verb_table_popup
-    language_field = RatinField.new(placeholder: 'Language code: en, de or ru')
-    name_field = RatinField.new(placeholder: 'Table name')
-    @popup.show(title: 'New verb table', type: :form, fields: { language: language_field, name: name_field }) do |data|
+    language_field = RatinField.new(placeholder: AppConfig.settings.language_string(:verb_table_language_placeholder))
+    language_field.text = 'en'
+    name_field = RatinField.new(placeholder: AppConfig.settings.language_string(:verb_table_name_placeholder))
+    @popup.show(title: AppConfig.settings.language_string(:verb_table_new), type: :form, fields: { language: language_field, name: name_field }) do |data|
       language = data[:language].respond_to?(:text) ? data[:language].text.to_s.strip.downcase : data[:language].to_s.strip.downcase
       name = data[:name].respond_to?(:text) ? data[:name].text.to_s.strip : data[:name].to_s.strip
       unless VerbLanguageTemplates.supported?(language) && !name.empty?
-        trigger_statusbar_message('Choose en, de or ru and enter a table name.', type: :warning)
+        trigger_statusbar_message(AppConfig.settings.language_string(:verb_table_language_error), type: :warning)
         mark_popup_for_input_indicators
         @active_focus = :popup
         next false
@@ -56,6 +57,15 @@ module TableMouseHandler
     return false if @active_focus == :study_focus_mode
 
     close_tree_context_menu_for_panel_click(:table)
+
+    add_region = @verb_table_add_mouse_region
+    if @verb_table_view_active && add_region &&
+       x >= add_region[:x] && x < add_region[:x] + add_region[:width] &&
+       y >= add_region[:y] && y < add_region[:y] + add_region[:height]
+      close_command_mode_for_mouse(:table)
+      show_new_verb_table_popup
+      return true
+    end
 
     language_region = @verb_table_language_mouse_region
     if @verb_table_view_active && language_region &&
