@@ -4,15 +4,17 @@ require 'securerandom'
 
 # A single verb and its language-specific principal forms.
 class Verb
-  attr_accessor :id, :study, :infinitive, :forms, :meaning, :list_group
+  attr_accessor :id, :study, :infinitive, :forms, :meaning, :list_group, :dataset_id, :source_ids
 
-  def initialize(infinitive: '', forms: {}, meaning: '', study: false, list_group: 'compact', id: nil)
+  def initialize(infinitive: '', forms: {}, meaning: '', study: false, list_group: 'compact', id: nil, dataset_id: nil, source_ids: [])
     @id = id || SecureRandom.uuid
     @study = study
     @infinitive = infinitive
     @forms = self.class.normalize_hash(forms)
     @meaning = meaning
     @list_group = normalize_list_group(list_group)
+    @dataset_id = dataset_id
+    @source_ids = self.class.normalize_source_ids(source_ids)
   end
 
   def self.from_h(data, path = 'verb')
@@ -25,6 +27,8 @@ class Verb
     meaning = data.fetch('meaning', '')
     study = data.fetch('study', false)
     list_group = data.fetch('list_group', 'compact')
+    dataset_id = data['dataset_id']
+    source_ids = data.fetch('source_ids', [])
 
     unless study == true || study == false
       raise ArgumentError, "Invalid SlovoKlad library: #{path}.study must be true or false."
@@ -35,6 +39,12 @@ class Verb
     unless forms.is_a?(Hash)
       raise ArgumentError, "Invalid SlovoKlad library: #{path}.forms must be an object."
     end
+    unless dataset_id.nil? || (dataset_id.is_a?(String) && !dataset_id.strip.empty?)
+      raise ArgumentError, "Invalid SlovoKlad library: #{path}.dataset_id must be a non-empty string when provided."
+    end
+    unless source_ids.is_a?(Array) && source_ids.all? { |source_id| source_id.is_a?(String) && !source_id.strip.empty? }
+      raise ArgumentError, "Invalid SlovoKlad library: #{path}.source_ids must be an array of non-empty strings."
+    end
 
     new(
       id: data['id'],
@@ -42,8 +52,17 @@ class Verb
       forms: forms,
       meaning: meaning,
       study: study,
-      list_group: list_group
+      list_group: list_group,
+      dataset_id: dataset_id,
+      source_ids: source_ids
     )
+  end
+
+  def self.normalize_source_ids(value)
+    raise ArgumentError, 'Verb source_ids must be an array.' unless value.is_a?(Array)
+    raise ArgumentError, 'Verb source_ids must contain non-empty strings.' unless value.all? { |item| item.is_a?(String) && !item.strip.empty? }
+
+    value.map(&:strip).uniq
   end
 
   def self.normalize_hash(value)
@@ -97,7 +116,9 @@ class Verb
       infinitive: @infinitive,
       forms: @forms,
       meaning: @meaning,
-      list_group: @list_group
+      list_group: @list_group,
+      dataset_id: @dataset_id,
+      source_ids: @source_ids
     }
   end
 end
