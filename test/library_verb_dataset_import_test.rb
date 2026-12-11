@@ -21,12 +21,13 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     FileUtils.remove_entry(@data_dir) if @data_dir && File.directory?(@data_dir)
   end
 
-  def write_dataset(verbs)
+  def write_dataset(verbs, sources: [])
     File.write(
       File.join(@data_dir, 'en.json'),
       JSON.generate(
         'schema_version' => 1,
         'language' => 'en',
+        'sources' => sources,
         'verbs' => verbs
       )
     )
@@ -102,6 +103,37 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     assert_equal ['en-go'], @table.deleted_dataset_ids
     assert_equal 0, @library.seed_verb_table_data(@table, data_dir: @data_dir)
     assert_empty @table.verbs
+  end
+
+  def test_imports_source_metadata_and_preserves_user_filled_fields
+    @table.sources << {
+      'id' => 'pearson-focus',
+      'title' => 'My edited title',
+      'publisher' => ''
+    }
+    write_dataset(
+      [],
+      sources: [
+        {
+          'id' => 'pearson-focus',
+          'title' => 'Focus',
+          'publisher' => 'Pearson',
+          'edition' => 'Second edition',
+          'year' => 2024
+        },
+        {
+          'id' => 'hueber-a1',
+          'title' => 'Akademie Deutsch A1',
+          'publisher' => 'Hueber'
+        }
+      ]
+    )
+
+    assert_equal 2, @library.seed_verb_table_data(@table, data_dir: @data_dir)
+    assert_equal 'My edited title', @table.sources.first['title']
+    assert_equal 'Pearson', @table.sources.first['publisher']
+    assert_equal 'Second edition', @table.sources.first['edition']
+    assert_equal 'hueber-a1', @table.sources.last['id']
   end
 
   def test_missing_dataset_is_a_no_op
