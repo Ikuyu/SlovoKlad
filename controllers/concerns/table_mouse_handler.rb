@@ -1,9 +1,68 @@
 module TableMouseHandler
+  def show_verb_table_selector_popup(x, y)
+    tables = Array(@library&.verb_tables)
+    labels = tables.map do |table|
+      template = VerbLanguageTemplates.fetch(table.language)
+      language = template ? template[:language_name] : table.language.to_s.upcase
+      "#{table.name} — #{language}"
+    end
+    labels << '＋ New verb table'
+    @popup.show(title: 'Verb tables', type: :context_menu, alignment: :left) { true }
+    popup = @popup.active_popup
+    popup[:items] = labels
+    popup[:actions] = (Array.new(tables.length, :verb_table_select) + [:verb_table_new])
+    popup[:verb_table_ids] = tables.map(&:id)
+    popup[:context_menu_source] = :verb_table_selector
+    popup[:disabled_actions] = []
+    popup[:submenu_items] = []
+    popup[:submenu_options] = []
+    popup[:submenu_actions] = []
+    popup[:selected_index] = 0
+    popup[:x] = x
+    popup[:y] = y
+    @active_focus = :popup
+    true
+  end
+
+  def show_new_verb_table_popup
+    language_field = RatinField.new(placeholder: 'Language code: en, de or ru')
+    name_field = RatinField.new(placeholder: 'Table name')
+    @popup.show(title: 'New verb table', type: :form, fields: { language: language_field, name: name_field }) do |data|
+      language = data[:language].respond_to?(:text) ? data[:language].text.to_s.strip.downcase : data[:language].to_s.strip.downcase
+      name = data[:name].respond_to?(:text) ? data[:name].text.to_s.strip : data[:name].to_s.strip
+      unless VerbLanguageTemplates.supported?(language) && !name.empty?
+        trigger_statusbar_message('Choose en, de or ru and enter a table name.', type: :warning)
+        mark_popup_for_input_indicators
+        @active_focus = :popup
+        next false
+      end
+
+      @library.create_verb_table(language: language, name: name)
+      @library_dirty = true
+      @table_state.select(0) if @table_state && @library.selected_verb_table&.verbs&.any?
+      @active_focus = :table
+      @last_focus = :table
+      true
+    end
+    mark_popup_for_input_indicators
+    @active_focus = :popup
+    true
+  end
+
   def handle_mouse_table_click(x, y, modifiers = [])
     focus_before_switch = @active_focus
     return false if @active_focus == :study_focus_mode
 
     close_tree_context_menu_for_panel_click(:table)
+
+    language_region = @verb_table_language_mouse_region
+    if @verb_table_view_active && language_region &&
+       x >= language_region[:x] && x < language_region[:x] + language_region[:width] &&
+       y >= language_region[:y] && y < language_region[:y] + language_region[:height]
+      close_command_mode_for_mouse(:table)
+      show_verb_table_selector_popup(x, y)
+      return true
+    end
 
     return false if !@verb_table_view_active && %i[subject source].include?(@selected_tree_type)
 
