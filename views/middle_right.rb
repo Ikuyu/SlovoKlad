@@ -75,20 +75,24 @@ def draw_middle_right_region(tui, frame, region)
   if @verb_table_view_active
     verb_table = @library&.selected_verb_table
     template = verb_table && VerbLanguageTemplates.fetch(verb_table.language)
-    language_label = if template
-                       language_flag = { 'en' => '🇬🇧', 'de' => '🇩🇪', 'ru' => '🇷🇺' }.fetch(template[:code], '🌐')
-                       "#{language_flag} #{template[:language_name]} (#{template[:code].upcase})"
-                     else
-                       '＋ Choose verb table'
-                     end
-    language_spans = [tui.span(language_label, text_style)]
-    language_width = [language_label.length + 2, 1].max
+    language_code = template ? template[:code].upcase : 'EN'
+    language_label = language_code
+    plus_label = '+'
+    language_width = language_label.length
+    plus_width = 3
     @verb_table_language_mouse_region = {
-      x: [title_area.x + title_area.width - language_width, title_area.x].max,
+      x: [title_area.x + title_area.width - language_width - plus_width, title_area.x].max,
       y: title_area.y,
-      width: [language_width, title_area.width].min,
+      width: language_width,
       height: 1
     }
+    @verb_table_add_mouse_region = {
+      x: [title_area.x + title_area.width - plus_width, title_area.x].max,
+      y: title_area.y,
+      width: [plus_width, title_area.width].min,
+      height: 1
+    }
+    language_spans = [tui.span(language_label, text_style), tui.span('  +', accent_style)]
     language_line = RatatuiRuby::Text::Line.new(spans: language_spans)
     frame.render_widget(
       RatatuiRuby::Widgets::Paragraph.new(text: language_line, alignment: :right),
@@ -96,6 +100,7 @@ def draw_middle_right_region(tui, frame, region)
     )
   else
     @verb_table_language_mouse_region = nil
+    @verb_table_add_mouse_region = nil
   end
   # =========================================================================
 
