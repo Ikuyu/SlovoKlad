@@ -58,6 +58,7 @@ download_and_extract ru \
 
 python3 -m unittest discover -s test -p 'verb_table_data_classifier_test.py'
 ruby -Itest test/verb_table_data_generator_test.rb
+ruby -Itest test/library_verb_dataset_import_test.rb
 
 echo "Generated offline verb datasets in $DATA_DIR"
 echo "Review each manifest and run the importer tests before committing the files."
