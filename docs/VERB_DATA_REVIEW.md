@@ -10,8 +10,10 @@ staged JSON, language templates, importer, and generator remain unchanged.
   on Pearson InSync and supplemented by common learner material.
 - German: approximately 100–150 verbs, based on Hueber Akademie Deutsch, with
   important modal and mixed verbs included.
-- Add Dutch meanings independently, merge duplicates, check variants and
-  exceptions, and retain source attribution.
+- Fill the `meaning` column with concise **English meanings for every language**.
+  For English verbs, use a short English definition or sense gloss. Meanings are
+  editorial learner aids, not Dutch translations. Merge duplicates, check
+  variants and exceptions, and retain source attribution.
 - Do not copy complete publisher tables as datasets. The sources are references
   for selection and verification, not blanket reuse permissions.
 
@@ -87,12 +89,12 @@ normalized infinitives for straightforward spelling/reflexive-prefix matching:
 
 The comparison is a lexical cross-check, not an automatic instruction to add
 all ten or remove the 49. A separate review now documents all ten absent
-lemmas, their Hueber forms and auxiliaries, proposed Dutch glosses, and a
+lemmas, their Hueber forms and auxiliaries, proposed English meanings, and a
 recommended complete-lemma convention:
 [`docs/GERMAN_HUEBER_GAP_REVIEW.md`](GERMAN_HUEBER_GAP_REVIEW.md).
 The recommended mapping keeps `angreifen`, `verbinden`, `einladen`, and
 `anfangen` distinct from their base verbs, and stores `sich bewerben` as a
-reflexive lemma. The Dutch glosses remain editorial proposals. Hueber also
+reflexive lemma. The English glosses remain editorial proposals. Hueber also
 records meaning-sensitive alternants:
 
 - `erschrecken`: intransitive `erschrak — ist erschrocken`; transitive
@@ -134,10 +136,12 @@ silently omit the auxiliary in the final German learner table.
 
 1. Review and approve the 100-item English shortlist and its six proposed
    additions; verify Dutch glosses and variant notes before changing JSON.
-2. Approve the ten proposed German Hueber additions and Dutch glosses in
-   `docs/GERMAN_HUEBER_GAP_REVIEW.md`; review the 49 non-Hueber candidates
-   rather than bulk-removing.
-3. Independently validate Dutch meanings and document variant / usage notes.
+2. Review the ten proposed German Hueber additions and English meanings in
+   `docs/GERMAN_HUEBER_GAP_REVIEW.md`; the 49 non-Hueber candidates and their
+   proposed English meanings / learner tiers are documented in
+   `docs/GERMAN_NON_HUEBER_REVIEW.md`. Do not bulk-remove them.
+3. Review and standardize the English meanings across every language dataset;
+   verify sense-dependent forms and document variant / usage notes.
 4. Decide and test the German auxiliary field representation.
 5. Only after content approval, update staged JSON and then consider template,
    importer, or generator changes.
@@ -154,3 +158,13 @@ silently omit the auxiliary in the final German learner table.
 
 Publisher materials are cited for selection and checking. Their publication
 does not by itself grant permission to reproduce their tables.
+
+
+## English meaning-field requirement
+
+The product requirement is now explicit: the eventual `meaning` field must
+contain English meanings across all language datasets, not Dutch translations.
+For German, the new non-Hueber review supplies English gloss proposals for all
+49 unmatched records and groups them by learner priority. These are editorial
+proposals and have not been written into `de.json`. The English dataset should
+use concise English definitions/sense glosses rather than Dutch equivalents.
