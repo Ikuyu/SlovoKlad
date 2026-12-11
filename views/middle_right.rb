@@ -56,12 +56,17 @@ def draw_middle_right_region(tui, frame, region)
                end
 
   # Smeed de spans handmatig samen tot de definitieve titellijn
-  label, key = AppConfig.settings.language_string(:table_title).split(/\s+/, 2)
-
-  title_spans = [
-    tui.span(" #{label} ", text_style), # Fel gekleurd bij Menu/Table, helder wit bij de rest!
-    tui.span("#{key} ", accent_style)
-  ]
+  if @verb_table_view_active
+    verb_table = @library&.selected_verb_table
+    table_title = verb_table ? "Werkwoordentabel  #{verb_table.name}" : 'Werkwoordentabel'
+    title_spans = [tui.span(" #{table_title} ", text_style)]
+  else
+    label, key = AppConfig.settings.language_string(:table_title).split(/\s+/, 2)
+    title_spans = [
+      tui.span(" #{label} ", text_style),
+      tui.span("#{key} ", accent_style)
+    ]
+  end
 
   # Render de spans als een Paragraph widget bovenop de rand
   formatted_title = RatatuiRuby::Text::Line.new(spans: title_spans)
@@ -262,12 +267,23 @@ def render_table_header(tui, frame, region, widths, colors, settings)
     height: region.height
   }
 
-  headers = [
-    settings.language_string(:table_header_field1).to_s, # Study (Index 0)
-    settings.language_string(:table_header_field2).to_s, # Term (Index 1)
-    settings.language_string(:table_header_field3).to_s, # Context (Index 2)
-    settings.language_string(:table_header_field4).to_s  # Meaning (Index 3)
-  ]
+  headers = if @verb_table_view_active
+              verb_table = @library&.selected_verb_table
+              template = verb_table && VerbLanguageTemplates.fetch(verb_table.language)
+              [
+                settings.language_string(:table_header_field1).to_s,
+                template ? template[:infinitive_label] : 'Infinitive',
+                'Principal forms',
+                template ? template[:meaning_label] : 'Meaning'
+              ]
+            else
+              [
+                settings.language_string(:table_header_field1).to_s,
+                settings.language_string(:table_header_field2).to_s,
+                settings.language_string(:table_header_field3).to_s,
+                settings.language_string(:table_header_field4).to_s
+              ]
+            end
   triangle = @current_sort_dir == :asc ? '╿' : '╽'
   dividers_on = (@show_table_dividers == true)
 
@@ -532,6 +548,11 @@ def split_table_content_region(data_region, outer_region)
 end
 
 def active_cards_for_table
+  if @verb_table_view_active
+    table = @library&.selected_verb_table
+    return Array(table&.verbs)
+  end
+
   return active_cards if respond_to?(:active_cards, true)
 
   nodes = @tree&.respond_to?(:visible_nodes) ? @tree.visible_nodes : []
@@ -540,6 +561,8 @@ def active_cards_for_table
 end
 
 def alternate_table_rows_allowed?
+  return true if @verb_table_view_active
+
   nodes = @tree&.respond_to?(:visible_nodes) ? @tree.visible_nodes : []
   selected_node = nodes[@tree_state&.selected || 0]
 
