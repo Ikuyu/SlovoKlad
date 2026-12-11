@@ -63,6 +63,12 @@ jobs:
       - name: Run packaged verb dataset import tests
         run: ruby -Itest test/library_verb_dataset_import_test.rb
 
+      - name: Run verb table model tests
+        run: ruby -Itest test/verb_table_model_test.rb
+
+      - name: Run verb import CLI tests
+        run: ruby -Itest test/cli_verb_table_import_test.rb
+
       - name: Run verb language template tests
         run: ruby -Itest test/verb_language_templates_test.rb
 
@@ -71,6 +77,7 @@ jobs:
           ruby -c config/cli_handler.rb
           ruby -c config/settings.rb
           ruby -c models/library.rb
+          ruby -c models/verb_table.rb
           ruby -c models/verb_table_data_importer.rb
           ruby -c controllers/concerns/view_switch_handler.rb
           ruby -c models/csv_codec.rb
