@@ -24,7 +24,9 @@ module VerbLanguageTemplates
       meaning_label: 'Betekenis',
       fields: [
         { key: 'praeteritum', label: 'Präteritum', kind: 'form', required: false },
-        { key: 'partizip_ii', label: 'Partizip II', kind: 'form', required: false }
+        { key: 'partizip_ii', label: 'Partizip II', kind: 'form', required: false },
+        { key: 'hilfsverb', label: 'Hilfsverb (haben / sein)', kind: 'attribute', required: false,
+          options: %w[haben sein] }
       ]
     },
     'ru' => {
@@ -52,6 +54,7 @@ module VerbLanguageTemplates
       meaning_label: 'Betekenis',
       fields: [
         { key: 'present_first_person_singular', label: 'Présent (je)', kind: 'form', required: false },
+        { key: 'passe_compose_first_person_singular', label: 'Passé composé (je)', kind: 'form', required: false },
         { key: 'past_participle', label: 'Participe passé', kind: 'form', required: false },
         { key: 'auxiliary', label: 'Auxiliaire (avoir / être)', kind: 'attribute', required: false,
           options: %w[avoir être] }
