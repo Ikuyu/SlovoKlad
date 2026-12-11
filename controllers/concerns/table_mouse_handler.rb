@@ -49,6 +49,10 @@ module TableMouseHandler
     @active_cards_cache_cards = nil
     @active_focus = :table
     @last_focus = :table
+    @cockpit_panel_anchor = nil
+    @menu_origin_focus = nil
+    @menu_dropdown_open = false
+    @active_submenu_idx = 0
     true
   end
 
