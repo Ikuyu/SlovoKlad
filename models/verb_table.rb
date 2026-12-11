@@ -125,14 +125,15 @@ end
 
 # A language-specific collection of verbs stored inside a Library.
 class VerbTable
-  attr_accessor :id, :language, :name, :verbs, :list_mode
+  attr_accessor :id, :language, :name, :verbs, :list_mode, :deleted_dataset_ids
 
-  def initialize(language:, name: nil, verbs: [], list_mode: 'compact', id: nil)
+  def initialize(language:, name: nil, verbs: [], list_mode: 'compact', id: nil, deleted_dataset_ids: [])
     @id = id || SecureRandom.uuid
     @language = language
     @name = name
     @verbs = verbs
     @list_mode = normalize_list_mode(list_mode)
+    @deleted_dataset_ids = self.class.normalize_deleted_dataset_ids(deleted_dataset_ids)
   end
 
   def self.from_h(data, path = 'verb_table')
@@ -144,6 +145,7 @@ class VerbTable
     name = data['name']
     verbs_data = data.fetch('verbs', [])
     list_mode = data.fetch('list_mode', 'compact')
+    deleted_dataset_ids = data.fetch('deleted_dataset_ids', [])
 
     unless language.is_a?(String) && !language.strip.empty?
       raise ArgumentError, "Invalid SlovoKlad library: #{path}.language must be a non-empty string."
@@ -159,7 +161,16 @@ class VerbTable
       Verb.from_h(verb_data, "#{path}.verbs[#{verb_index}]")
     end
 
-    new(id: data['id'], language: language, name: name, verbs: verbs, list_mode: list_mode)
+    new(id: data['id'], language: language, name: name, verbs: verbs, list_mode: list_mode,
+        deleted_dataset_ids: deleted_dataset_ids)
+  end
+
+  def self.normalize_deleted_dataset_ids(value)
+    unless value.is_a?(Array) && value.all? { |item| item.is_a?(String) && !item.strip.empty? }
+      raise ArgumentError, 'Verb-table deleted_dataset_ids must be an array of non-empty strings.'
+    end
+
+    value.map(&:strip).uniq
   end
 
   def normalize_list_mode(value)
@@ -178,7 +189,12 @@ class VerbTable
 
   def remove_verb(verb_id)
     removed = @verbs.find { |verb| verb.id == verb_id }
-    @verbs.delete(removed) if removed
+    if removed
+      @verbs.delete(removed)
+      if removed.dataset_id && !removed.dataset_id.empty?
+        @deleted_dataset_ids << removed.dataset_id unless @deleted_dataset_ids.include?(removed.dataset_id)
+      end
+    end
     removed
   end
 
@@ -188,6 +204,7 @@ class VerbTable
       language: @language,
       name: @name,
       list_mode: @list_mode,
+      deleted_dataset_ids: @deleted_dataset_ids,
       verbs: Array(@verbs).map(&:to_h)
     }
   end
