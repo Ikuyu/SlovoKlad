@@ -90,6 +90,13 @@ class Library
     return false unless table
 
     @selected_verb_table_id = table.id
+
+    # Keep the last active table in user settings as well as in the library.
+    # This selection is UI state and must not make the library dirty.
+    settings = AppConfig.settings
+    settings.last_selected_verb_table_id = table.id
+    settings.save if settings.respond_to?(:save)
+
     true
   end
 
