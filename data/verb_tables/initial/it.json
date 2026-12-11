@@ -2,14 +2,14 @@
   "schema_version": 1,
   "language": "it",
   "dataset_version": "2026-12-11.1",
-  "description": "Curated learner list of 100 common contemporary Italian verbs for mainstream courses and textbooks; selected around high-frequency A1-B2 vocabulary, not an exhaustive dictionary.",
+  "description": "Curated learner list of 100 common contemporary Italian verbs for mainstream courses and textbooks; selected around high-frequency A1-B2 vocabulary, not an exhaustive dictionary. Present forms for reflexive infinitives include the first-person reflexive pronoun. Past participles are stored in the masculine singular citation form; verbs taking essere agree with the subject in gender and number in compound tenses.",
   "sources": [
     {
       "id": "ian-hamlin-italian-wiktionary-cc-by-sa-3",
       "name": "ian-hamlin/verb-data — Italian conjugations from Wiktionary",
       "url": "https://github.com/ian-hamlin/verb-data",
-      "license": "CC BY-SA 3.0.",
-      "citation": "Ian Hamlin, verb-data, Italian JSON conjugations sourced from Wiktionary; Creative Commons Attribution-ShareAlike 3.0."
+      "license": "CC BY-SA 3.0; used as an independent verification reference, not as a bulk source import.",
+      "citation": "Ian Hamlin, verb-data, Italian JSON conjugations sourced from Wiktionary; consulted for independent form checks. Creative Commons Attribution-ShareAlike 3.0."
     },
     {
       "id": "wordhoard-it-cc-by-sa-4",
