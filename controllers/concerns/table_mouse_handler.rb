@@ -67,15 +67,6 @@ module TableMouseHandler
       return true
     end
 
-    add_region = @verb_table_add_mouse_region
-    if @verb_table_view_active && add_region &&
-       x >= add_region[:x] && x < add_region[:x] + add_region[:width] &&
-       y >= add_region[:y] && y < add_region[:y] + add_region[:height]
-      close_command_mode_for_mouse(:table)
-      show_new_verb_table_popup
-      return true
-    end
-
     language_region = @verb_table_language_mouse_region
     if @verb_table_view_active && language_region &&
        x >= language_region[:x] && x < language_region[:x] + language_region[:width] &&
