@@ -21,6 +21,41 @@ module MenuMouseHandler
       return true
     end
 
+    language_region = @verb_table_language_menu_mouse_region
+    if @verb_table_view_active && language_region &&
+       x >= language_region[:x] && x < language_region[:x] + language_region[:width] &&
+       y >= language_region[:y] && y < language_region[:y] + language_region[:height]
+      focus_before_switch = @active_focus
+      unless @active_focus == :menu
+        @menu_origin_focus = @active_focus
+        @cockpit_panel_anchor = @active_focus
+      end
+      close_command_mode_for_mouse(:menu)
+      @active_focus = :menu
+      @last_focus = :menu
+      @active_menu_idx = MenuBarView.menu_data(self).length + (@verb_table_view_active ? 1 : 0)
+      @active_submenu_idx = 0
+      @menu_dropdown_open = false
+      show_verb_table_selector_popup(language_region[:x], language_region[:y])
+      return true
+    end
+
+    language_region = @verb_table_language_menu_mouse_region
+    if @verb_table_view_active && language_region &&
+       x >= language_region[:x] && x < language_region[:x] + language_region[:width] &&
+       y >= language_region[:y] && y < language_region[:y] + language_region[:height]
+      return false unless AppConfig.settings.mouse_focus_on_hover || @active_focus == :menu
+
+      changed = @active_focus != :menu ||
+                @active_menu_idx != MenuBarView.menu_data(self).length
+      @active_focus = :menu
+      @last_focus = :menu
+      @active_menu_idx = mode_switch_index
+      @active_submenu_idx = 0
+      @menu_dropdown_open = false
+      return changed
+    end
+
     mode_region = @mode_switch_mouse_region
     if mode_region &&
        x >= mode_region[:x] && x < mode_region[:x] + mode_region[:width] &&
@@ -186,7 +221,8 @@ module MenuMouseHandler
        y >= mode_region[:y] && y < mode_region[:y] + mode_region[:height]
       return false unless AppConfig.settings.mouse_focus_on_hover || @active_focus == :menu
 
-      changed = @active_focus != :menu || @active_menu_idx != MenuBarView.menu_data(self).length
+      mode_switch_index = MenuBarView.menu_data(self).length + (@verb_table_view_active ? 1 : 0)
+      changed = @active_focus != :menu || @active_menu_idx != mode_switch_index
       @active_focus = :menu
       @last_focus = :menu
       @active_menu_idx = MenuBarView.menu_data(self).length
