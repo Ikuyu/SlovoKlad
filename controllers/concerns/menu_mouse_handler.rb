@@ -244,14 +244,17 @@ module MenuMouseHandler
       return changed
     end
 
-    return false unless y == 1
+    menu_row_y = @mode_switch_mouse_region&.dig(:y) ||
+                  @verb_table_language_menu_mouse_region&.dig(:y) || 1
+    return false unless y == menu_row_y
 
     focus_before_switch = @active_focus
     menu_keys = MenuBarView.menu_data(self).keys
     cursor_x = 1
 
-    # Without hover-focus, moving over the main menu must not activate it.
-    # A click (or another explicit keyboard action) must activate it first.
+    # Hover-focus applies to the whole main-menu row, not just the labels.
+    # This keeps the menu bar reachable in both workspaces, including its
+    # blank areas, while preserving the selected item until another is hovered.
     return false unless AppConfig.settings.mouse_focus_on_hover || @active_focus == :menu
 
     # When a submenu is open, mouse movement selects its items just like
@@ -303,7 +306,19 @@ module MenuMouseHandler
       cursor_x += menu_width + [MenuBarView::MENU_GAP, 3].min
     end
 
-    false
+    # Hovering over empty space in the menu row still gives the menu bar
+    # focus, just like hovering over an empty part of another panel.
+    unless @active_focus == :menu
+      clear_panel_selections_for_menu_focus
+      @cockpit_panel_anchor = @active_focus
+      @menu_origin_focus = @active_focus
+      close_command_mode_for_mouse(:menu)
+      @active_focus = :menu
+      @last_focus = :menu
+    end
+
+    changed = focus_before_switch != @active_focus
+    changed
   ensure
     finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
   end
