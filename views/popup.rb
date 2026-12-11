@@ -578,7 +578,8 @@ class PopupView
     longest_item_width = items.reject { |item| item == :separator }
                           .map { |item| Unicode::DisplayWidth.of(item.to_s) }
                           .max || 0
-    width = longest_item_width + 4
+    title_width = Unicode::DisplayWidth.of(popup_data[:title].to_s)
+    width = [longest_item_width + 4, title_width + 4].max
     height = items.length + 2
 
     width = [width, frame.area.width].min
