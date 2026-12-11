@@ -437,7 +437,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   @table_header_mouse_region = { x: region.x, y: region.y, width: region.width, height: region.height }
   table = @library&.selected_verb_table
   template = table && VerbLanguageTemplates.fetch(table.language)
-  headers = [" #{settings.language_string(:table_header_field1).to_s}",
+  headers = [settings.language_string(:table_header_field1).to_s,
              (template ? template[:infinitive_label] : 'Infinitive')] +
             (template ? template[:fields].map { |field| field[:label] } : ['Form']) +
             [settings.language_string(:table_header_field4).to_s]
@@ -449,16 +449,19 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   divider_style = tui.style(fg: focused ? settings.theme_item(:window_border) : settings.theme_item(:foreground), modifiers: [])
   triangle = @current_sort_dir == :asc ? '╿' : '╽'
 
-  # Match the data-row layout exactly: checkbox area, then divider/content pairs.
-  cells = [tui.table_cell(content: tui.text_line(spans: [tui.text_span(content: ' ' * widths[:checkbox])]))]
-  headers.each_with_index do |header, index|
+  # Study belongs in the first (checkbox/study) column, just like in the deck.
+  study_suffix = @sort_indicator_visible == true && @current_sort_col == :study ? " #{triangle}" : ''
+  cells = [tui.table_cell(content: tui.text_line(spans: [
+    tui.text_span(content: "#{headers.first}#{study_suffix}")
+  ]))]
+
+  headers.drop(1).each_with_index do |header, offset|
+    index = offset + 1
     cells << tui.table_cell(content: tui.text_line(spans: [
       tui.text_span(content: dividers_on ? ' │ ' : ' ' * widths[:divider], style: divider_style)
     ]))
 
-    sort_key = if index.zero?
-                 :study
-               elsif index == 1
+    sort_key = if index == 1
                  :term
                elsif index == headers.length - 1
                  :meaning
