@@ -1652,6 +1652,16 @@ class RatatuiRubyApp
               selected_row = @context_menu_table_index || @table_state&.selected
 
               case selected_action
+              when :verb_table_select
+                table_id = popup[:verb_table_ids]&.[](index)
+                if @library&.select_verb_table(table_id)
+                  @library_dirty = true
+                  @table_state.select(0) if @table_state && @library.selected_verb_table&.verbs&.any?
+                  @table_viewport_offset = 0
+                  @normal_page_viewport_start = 0
+                end
+              when :verb_table_new
+                show_new_verb_table_popup
               when :add
                 handle_table_mutation('a', [], :table, selected_row)
               when :edit
