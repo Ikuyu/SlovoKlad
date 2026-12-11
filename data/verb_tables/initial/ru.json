@@ -2,7 +2,7 @@
   "schema_version": 1,
   "language": "ru",
   "dataset_version": "2026-12-11.1",
-  "description": "Curated learner list of 100 common contemporary Russian verbs for mainstream courses and textbooks, prioritising A1-B2 vocabulary. Russian aspect is recorded per verb; imperfective verbs show first-person singular present, perfective verbs show first-person singular future, and past tense forms are shown in masculine, feminine, neuter and plural.",
+  "description": "Curated learner list of 110 common contemporary Russian verbs for mainstream courses and textbooks, prioritising A1-B2 vocabulary. Russian aspect is recorded per verb; imperfective verbs show first-person singular present, perfective verbs show first-person singular future, and past tense forms are shown in masculine, feminine, neuter and plural.",
   "sources": [
     {
       "id": "storkst-core-russian-verbs-frequency-reference",
@@ -24,7 +24,6 @@
       "infinitive": "быть",
       "forms": {
         "aspect": "несовершенный",
-        "present_first_person_singular": "есть",
         "past_masculine": "был",
         "past_feminine": "была",
         "past_neuter": "было",
