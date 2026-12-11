@@ -58,6 +58,15 @@ module TableMouseHandler
 
     close_tree_context_menu_for_panel_click(:table)
 
+    close_region = @verb_table_close_mouse_region
+    if @verb_table_view_active && close_region &&
+       x >= close_region[:x] && x < close_region[:x] + close_region[:width] &&
+       y >= close_region[:y] && y < close_region[:y] + close_region[:height]
+      close_command_mode_for_mouse(:tree)
+      activate_tree_table_panel(:tree)
+      return true
+    end
+
     add_region = @verb_table_add_mouse_region
     if @verb_table_view_active && add_region &&
        x >= add_region[:x] && x < add_region[:x] + add_region[:width] &&
