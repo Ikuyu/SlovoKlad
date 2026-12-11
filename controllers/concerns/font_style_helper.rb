@@ -7,17 +7,14 @@ module FontStyleHelper
   # UNIVERSELE TAAL-GEÏSOLEERDE SPAN SPLITTER
   # 👉 Beschikbaar voor álle schermen (Tabel, Tree, Drill, Quiz, Memory, etc.)
   #    Vangt alle Latijnse letters met accenten (é, ë, ç, etc.) kogelvrij op.
-  #    Parentheses stay with the adjacent non-Latin run so RTL punctuation is
-  #    resolved in the same span as the Hebrew/Arabic text.
+  #    All digits, Western letters, spaces, and punctuation remain upright.
   # =========================================================================
   def build_study_handwritten_line(tui, raw_value, base_style, is_handwritten)
     text = raw_value.to_s
 
     is_latin_or_common = lambda do |char|
       # \p{Latin} vangt alle letters met accenten (é, ë, ç, etc.) kogelvrij op!
-      # Haakjes niet als common behandelen: losse spans kunnen ze in RTL-koppen
-      # aan de verkeerde kant laten verschijnen of visueel laten verdwijnen.
-      char =~ /\A[\p{Latin}0-9\s[:punct:]]\z/ && !'()'.include?(char)
+      char =~ /\A[\p{Latin}0-9\s[:punct:]]\z/
     end
 
     build_span_style = lambda do |content_str|
