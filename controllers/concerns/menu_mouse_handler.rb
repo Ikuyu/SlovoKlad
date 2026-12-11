@@ -208,6 +208,8 @@ module MenuMouseHandler
   end
 
   def handle_mouse_menu_move(x, y)
+    focus_before_switch = @active_focus
+
     # A visible popup normally owns mouse interaction. A pinned, open menu is
     # the exception: its submenu must remain navigable with the mouse.
     menu_navigation_active = @menu_submenu_pinned && @menu_dropdown_open && @active_focus == :menu
@@ -248,7 +250,6 @@ module MenuMouseHandler
                   @verb_table_language_menu_mouse_region&.dig(:y) || 1
     return false unless y == menu_row_y
 
-    focus_before_switch = @active_focus
     menu_keys = MenuBarView.menu_data(self).keys
     cursor_x = 1
 
