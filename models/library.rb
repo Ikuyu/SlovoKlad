@@ -12,6 +12,7 @@ require 'time'
 require 'cgi'
 require 'set'
 require 'shellwords' # Veiligheidsgrendel voor mappen met spaties op de Mac
+require_relative 'verb_table'
 
 module Mode
   ALL_MODES = [
@@ -31,10 +32,11 @@ class Library
   MAX_APKG_DATABASE_SIZE = 512 * 1024 * 1024
   APKG_COPY_CHUNK_SIZE = 64 * 1024
 
-  attr_accessor :subjects
+  attr_accessor :subjects, :verb_tables
 
-  def initialize(subjects = [])
+  def initialize(subjects = [], verb_tables = [])
     @subjects = subjects # '@' means: instance variable; no need for 'self'
+    @verb_tables = verb_tables
     @last_opened_filename = nil # Start als nil
   end
 
@@ -108,7 +110,8 @@ class Library
             }
           end
         }
-      end
+      end,
+      verb_tables: Array(@verb_tables).map(&:to_h)
     }
 
     serialized_data = JSON.pretty_generate(data)
@@ -178,6 +181,15 @@ class Library
     subjects_data = raw_data['subjects']
     unless subjects_data.is_a?(Array)
       raise ArgumentError, 'Invalid SlovoKlad library: "subjects" must be an array.'
+    end
+
+    verb_tables_data = raw_data.fetch('verb_tables', [])
+    unless verb_tables_data.is_a?(Array)
+      raise ArgumentError, 'Invalid SlovoKlad library: "verb_tables" must be an array.'
+    end
+
+    new_verb_tables = verb_tables_data.each_with_index.map do |table_hash, table_index|
+      VerbTable.from_h(table_hash, "verb_tables[#{table_index}]")
     end
 
     new_subjects = subjects_data.each_with_index.map do |sub_hash, subject_index|
@@ -302,6 +314,7 @@ class Library
 
     # Commit the newly built hierarchy only after every part of the file passed validation.
     @subjects = new_subjects
+    @verb_tables = new_verb_tables
 
     settings = AppConfig.settings
     settings.last_opened_filename = filename
