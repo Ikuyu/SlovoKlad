@@ -286,8 +286,7 @@ module NavigationInputHandler
       rotate_marker_symbol
       true
 
-    when 'f3'
-      SoundManager.play(:toggle)
+    when 'f3', :f3
       toggle_handwritten_font_style
       true
 
