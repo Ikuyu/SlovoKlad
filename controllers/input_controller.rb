@@ -1138,7 +1138,7 @@ end
 # Handle the help shortcut, with a dedicated help menu during study sessions.
 
 def handle_global_help_shortcut(key, modifiers, key_raw_check, has_ctrl_check, has_alt_check, popup_is_active)
-  return nil unless key_raw_check == '?' && !has_ctrl_check && !has_alt_check
+  return nil unless %w[? f1].include?(key_raw_check) && !has_ctrl_check && !has_alt_check
 
   study_modes = %i[drill quiz multiple_choice memory two_of_a_kind]
 
