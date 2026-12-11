@@ -102,6 +102,24 @@ module TableMouseHandler
 
     close_tree_context_menu_for_panel_click(:table)
 
+    list_regions = @verb_table_list_mode_mouse_regions || {}
+    list_regions.each do |mode, hit_region|
+      next unless @verb_table_view_active && hit_region &&
+                  x >= hit_region[:x] && x < hit_region[:x] + hit_region[:width] &&
+                  y >= hit_region[:y] && y < hit_region[:y] + hit_region[:height]
+
+      table = @library&.selected_verb_table
+      if table && table.list_mode.to_s != mode.to_s
+        table.list_mode = mode.to_s
+        @library_dirty = true
+        @table_state.select(0) if @table_state
+        @table_viewport_offset = 0
+        @normal_page_viewport_start = 0
+        invalidate_verb_table_presentation_caches
+      end
+      return true
+    end
+
     close_region = @verb_table_close_mouse_region
     if @verb_table_view_active && close_region &&
        x >= close_region[:x] && x < close_region[:x] + close_region[:width] &&
