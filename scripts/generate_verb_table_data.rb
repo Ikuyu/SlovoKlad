@@ -6,33 +6,15 @@ require 'optparse'
 require 'time'
 require 'zlib'
 
-# Converts a Wiktextract JSONL dump into the small verb records used by
-# SlovoKlad. The source dump is read line by line; it is never copied into
-# the application. Every generated record is assigned to the extended list.
+# Converts Wiktextract JSONL into SlovoKlad verb records.
 module VerbTableDataGenerator
   SUPPORTED_LANGUAGES = %w[en de ru].freeze
   SOURCE_METADATA = {
-    'en' => {
-      edition: 'English Wiktionary',
-      download_url: 'https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz',
-      source_page_url: 'https://kaikki.org/dictionary/rawdata.html'
-    },
-    'de' => {
-      edition: 'German Wiktionary',
-      download_url: 'https://kaikki.org/dewiktionary/raw-wiktextract-data.jsonl.gz',
-      source_page_url: 'https://kaikki.org/dewiktionary/rawdata.html'
-    },
-    'ru' => {
-      edition: 'Russian Wiktionary',
-      download_url: 'https://kaikki.org/ruwiktionary/raw-wiktextract-data.jsonl.gz',
-      source_page_url: 'https://kaikki.org/ruwiktionary/rawdata.html'
-    }
+    'en' => { edition: 'English Wiktionary', download_url: 'https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz', source_page_url: 'https://kaikki.org/dictionary/rawdata.html' },
+    'de' => { edition: 'German Wiktionary', download_url: 'https://kaikki.org/dewiktionary/raw-wiktextract-data.jsonl.gz', source_page_url: 'https://kaikki.org/dewiktionary/rawdata.html' },
+    'ru' => { edition: 'Russian Wiktionary', download_url: 'https://kaikki.org/ruwiktionary/raw-wiktextract-data.jsonl.gz', source_page_url: 'https://kaikki.org/ruwiktionary/rawdata.html' }
   }.freeze
-  LANGUAGE_NAMES = {
-    'en' => 'English',
-    'de' => 'German',
-    'ru' => 'Russian'
-  }.freeze
+  LANGUAGE_NAMES = { 'en' => 'English', 'de' => 'German', 'ru' => 'Russian' }.freeze
   EXCLUDED_TAGS = %w[dated obsolete archaic dialectal nonstandard].freeze
 
   module_function
@@ -42,10 +24,8 @@ module VerbTableDataGenerator
 
     reader = path.end_with?('.gz') ? Zlib::GzipReader.open(path) : File.open(path, 'r:utf-8')
     reader.set_encoding(Encoding::UTF_8) if reader.respond_to?(:set_encoding)
-
     reader.each_line do |line|
       next if line.strip.empty?
-
       begin
         yield JSON.parse(line)
       rescue JSON::ParserError => e
@@ -62,20 +42,16 @@ module VerbTableDataGenerator
 
     by_lemma = {}
     read_records(input) do |record|
-      next unless record.is_a?(Hash)
-      next unless record['lang_code'] == language && record['pos'] == 'verb'
-      next if Array(record['senses']).any? do |sense|
-        sense.is_a?(Hash) &&
-          (Array(sense['tags']).include?('form-of') || !Array(sense['form_of']).empty?)
-      end
+      next unless record.is_a?(Hash) && record['lang_code'] == language && record['pos'] == 'verb'
+      next if form_of_record?(record)
 
       lemma = record['word'].to_s.strip
-      next if lemma.empty?
+      next unless valid_lemma?(lemma, language)
 
       extracted = extract_verb(record, language)
       next unless extracted
 
-      key = lemma.downcase
+      key = lemma.unicode_normalize(:nfc).downcase
       if by_lemma.key?(key)
         by_lemma[key]['forms'].merge!(extracted['forms']) do |_form_key, old_value, new_value|
           old_value.to_s.empty? ? new_value : old_value
@@ -88,17 +64,36 @@ module VerbTableDataGenerator
     by_lemma.values.sort_by { |verb| verb['infinitive'].downcase }
   end
 
+  def form_of_record?(record)
+    Array(record['senses']).any? do |sense|
+      sense.is_a?(Hash) &&
+        (Array(sense['tags']).include?('form-of') || !Array(sense['form_of']).empty?)
+    end
+  end
+
+  # Keep legitimate multiword verbs in the extended list, but reject punctuation,
+  # stray fragments, and non-lexical dump artefacts.
+  def valid_lemma?(lemma, language)
+    return false if lemma.empty?
+
+    case language
+    when 'ru'
+      lemma.match?(/\A[\p{Cyrillic}]+(?:ть|ти|чь|ться|тись)\z/u)
+    when 'en', 'de'
+      lemma.match?(/\A[\p{L}]+(?:[’'-][\p{L}]+)*(?: [\p{L}]+(?:[’'-][\p{L}]+)*)*\z/u)
+    else
+      false
+    end
+  end
+
   def extract_verb(record, language)
     lemma = record['word'].to_s.strip
     forms = Array(record['forms']).filter_map do |entry|
       next unless entry.is_a?(Hash)
-
       value = entry['form'].to_s.strip
       next if value.empty? || value == '-'
-
       tags = Array(entry['tags']).map { |tag| tag.to_s.downcase }
       next if (tags & EXCLUDED_TAGS).any?
-
       { value: value, tags: tags, pronouns: Array(entry['pronouns']).map(&:to_s) }
     end
 
@@ -107,7 +102,8 @@ module VerbTableDataGenerator
              when 'de' then german_forms(forms)
              when 'ru' then russian_forms(record, forms)
              end
-    mapped ||= {}
+    return nil unless mapped && !mapped.empty?
+    return nil if language == 'ru' && mapped.keys == ['aspect']
 
     {
       'infinitive' => lemma,
@@ -124,12 +120,8 @@ module VerbTableDataGenerator
 
   def english_forms(forms)
     result = {}
-    result['past_simple'] = first_form(forms) do |tags|
-      tags.include?('past') && !tags.include?('participle')
-    end
-    result['past_participle'] = first_form(forms) do |tags|
-      tags.include?('past') && tags.include?('participle')
-    end
+    result['past_simple'] = first_form(forms) { |tags| tags.include?('past') && !tags.include?('participle') }
+    result['past_participle'] = first_form(forms) { |tags| tags.include?('past') && tags.include?('participle') }
     result.compact
   end
 
@@ -159,19 +151,11 @@ module VerbTableDataGenerator
         tags.include?('first-person') && tags.include?('present') && tags.include?('singular')
       end
     end
-
-    result['past_masculine'] = first_form(forms) do |tags|
-      tags.include?('masculine') && tags.include?('past') && tags.include?('singular')
-    end
-    result['past_feminine'] = first_form(forms) do |tags|
-      tags.include?('feminine') && tags.include?('past') && tags.include?('singular')
-    end
-    result['past_neuter'] = first_form(forms) do |tags|
-      tags.include?('neuter') && tags.include?('past') && tags.include?('singular')
-    end
+    result['past_masculine'] = first_form(forms) { |tags| tags.include?('masculine') && tags.include?('past') && tags.include?('singular') }
+    result['past_feminine'] = first_form(forms) { |tags| tags.include?('feminine') && tags.include?('past') && tags.include?('singular') }
+    result['past_neuter'] = first_form(forms) { |tags| tags.include?('neuter') && tags.include?('past') && tags.include?('singular') }
     result['past_plural'] = first_form(forms) do |tags|
-      tags.include?('past') &&
-        (tags.include?('plural') || %w[masculine feminine neuter].all? { |gender| tags.include?(gender) })
+      tags.include?('past') && (tags.include?('plural') || %w[masculine feminine neuter].all? { |gender| tags.include?(gender) })
     end
     result.compact
   end
@@ -179,22 +163,16 @@ module VerbTableDataGenerator
   def russian_aspect(forms)
     canonical = forms.find { |entry| entry[:tags].include?('canonical') }
     candidates = canonical ? [canonical] : forms
-    selected = candidates.find do |entry|
-      entry[:tags].include?('imperfective') || entry[:tags].include?('perfective')
-    end
+    selected = candidates.find { |entry| entry[:tags].include?('imperfective') || entry[:tags].include?('perfective') }
     return 'несовершенный' if selected && selected[:tags].include?('imperfective')
     return 'совершенный' if selected && selected[:tags].include?('perfective')
-
     nil
   end
 
   def russian_aspect_from_categories(record)
-    categories = Array(record['categories']).map do |category|
-      category.is_a?(Hash) ? category['name'].to_s : category.to_s
-    end
+    categories = Array(record['categories']).map { |category| category.is_a?(Hash) ? category['name'].to_s : category.to_s }
     return 'несовершенный' if categories.any? { |name| name.include?('несовершенного вида') }
     return 'совершенный' if categories.any? { |name| name.include?('совершенного вида') }
-
     nil
   end
 
@@ -203,11 +181,9 @@ module VerbTableDataGenerator
     template = templates.find { |item| item.is_a?(Hash) && item['name'].to_s.start_with?('ru-verb') }
     args = template && template['args']
     return nil unless args.is_a?(Hash)
-
     values = args.values.map { |value| value.to_s.downcase }
     return 'несовершенный' if values.include?('impf')
     return 'совершенный' if values.include?('pf')
-
     nil
   end
 end
@@ -223,7 +199,6 @@ if $PROGRAM_NAME == __FILE__
     opts.on('--wiktextract-version VALUE', 'Wiktextract version or Kaikki extraction identifier (required)') { |value| options[:wiktextract_version] = value }
   end
   parser.parse!
-
   %i[input language output snapshot wiktextract_version].each do |key|
     raise OptionParser::MissingArgument, key unless options[key] && !options[key].to_s.empty?
   end
@@ -231,7 +206,6 @@ if $PROGRAM_NAME == __FILE__
   options[:language] = options[:language].to_s.downcase
   verbs = VerbTableDataGenerator.generate(input: options[:input], language: options[:language])
   raise "No supported verb entries found for #{options[:language]}." if verbs.empty?
-
   source_metadata = VerbTableDataGenerator::SOURCE_METADATA.fetch(options[:language])
   document = {
     'schema_version' => 1,
@@ -248,9 +222,8 @@ if $PROGRAM_NAME == __FILE__
     'generated_at' => Time.now.utc.iso8601,
     'verbs' => verbs
   }
-
   require 'fileutils'
   FileUtils.mkdir_p(File.dirname(options[:output]))
   File.write(options[:output], JSON.pretty_generate(document) + "\n")
-  warn "Generated #{verbs.length} #{VerbTableDataGenerator::LANGUAGE_NAMES.fetch(options[:language])} verbs in #{options[:output]} (all classified as extended)."
+  warn "Generated #{verbs.length} #{VerbTableDataGenerator::LANGUAGE_NAMES.fetch(options[:language])} verbs in #{options[:output]}."
 end
