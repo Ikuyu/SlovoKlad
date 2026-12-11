@@ -10,21 +10,24 @@ form by [Kaikki.org](https://kaikki.org/). Kaikki.org extracts Wiktionary conten
 with [Wiktextract](https://github.com/tatuylonen/wiktextract), a project created
 by Tatu Ylonen.
 
-Use the **English Wiktionary edition** as the common source for all three
-target languages. Its dump contains entries in hundreds of languages; the
-`lang_code` field distinguishes English (`en`), German (`de`), and Russian
-(`ru`) entries. This avoids downloading the separate German- and
-Russian-language Wiktionary editions, whose glosses are in those languages and
-whose extraction is described by Kaikki.org as work in progress.
+Use the Wiktionary edition matching each target language. Kaikki.org currently
+publishes separate raw Wiktextract JSONL dumps for English, German, and Russian.
+This keeps each input smaller and uses the language's own inflection conventions.
 
-At the time this source was checked (2026-12-11), the English-edition raw dump
-was based on the 2026-10-01 Wiktionary snapshot and its compressed JSONL file
-was approximately 2.9 GB. This is a one-time preprocessing input, not an
-application dependency. The generated SlovoKlad JSON files should contain only
-the selected verb records and therefore be much smaller.
+- English: English Wiktionary, approximately 2.9 GB compressed.
+- German: German Wiktionary, approximately 295.8 MB compressed.
+- Russian: Russian Wiktionary, approximately 294.6 MB compressed.
 
-- [Kaikki.org English-edition dictionaries](https://kaikki.org/dictionary/)
+The download page is updated regularly, so record the actual dump date and
+Wiktextract extraction identifiers used for every generated file. These are
+one-time preprocessing inputs, not application dependencies. The generated
+SlovoKlad JSON files should contain only selected verb records and be much
+smaller.
+
 - [Kaikki.org raw Wiktextract downloads](https://kaikki.org/dictionary/rawdata.html)
+- [Kaikki.org English edition](https://kaikki.org/dictionary/)
+- [Kaikki.org German edition](https://kaikki.org/dewiktionary/)
+- [Kaikki.org Russian edition](https://kaikki.org/ruwiktionary/)
 - [Wiktionary](https://www.wiktionary.org/)
 
 ## Attribution
@@ -111,8 +114,11 @@ that later releases can reproduce or revise the selection.
 
 The first-stage extractor is
 `scripts/generate_verb_table_data.rb`. It reads Wiktextract JSONL or compressed
-JSONL one record at a time, selects verb lemmas for one target language, and maps
-the available principal-form tags to SlovoKlad's existing field keys. It emits
+JSONL one record at a time, selects verb lemmas from the matching language edition,
+and maps the available principal-form tags to SlovoKlad's existing field keys.
+For German it uses the first-person indicative past form and the participle-2 form;
+for Russian it uses Wiktionary aspect categories and the tagged first-person and
+past forms. It emits
 only the lemma, mapped forms, an empty Meaning value, and the extended-list
 classification. It does not bundle or retain the raw dump.
 
@@ -129,7 +135,7 @@ ruby scripts/generate_verb_table_data.rb \
 ```
 
 Run the same command with `--language de` and `--language ru` for the other
-tables, using the same English-edition input dump. The first-stage output classifies all extracted entries as extended;
+tables, using the German- and Russian-edition input dumps respectively. The first-stage output classifies all extracted entries as extended;
 the compact subset is a separate, subsequent ranking/selection step. Generated
 files must be inspected against the chosen upstream snapshot before being
 bundled. No generated language dataset is included by this extraction-tool change.
