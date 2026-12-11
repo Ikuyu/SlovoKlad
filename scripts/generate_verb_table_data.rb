@@ -119,7 +119,8 @@ module VerbTableDataGenerator
     result = {}
     result['praeteritum'] =
       first_form(forms) do |tags|
-        tags.include?('preterite') && tags.include?('first-person') && tags.include?('singular') &&\n          tags.include?('indicative') && !tags.include?('subordinate-clause')
+        tags.include?('preterite') && tags.include?('first-person') && tags.include?('singular') &&
+          tags.include?('indicative') && !tags.include?('subordinate-clause')
       end ||
       first_form(forms) { |tags| tags.include?('preterite') } ||
       first_form(forms) { |tags| tags == ['past'] }
