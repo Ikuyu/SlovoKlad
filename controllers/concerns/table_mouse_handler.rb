@@ -82,15 +82,6 @@ module TableMouseHandler
       return true
     end
 
-    language_region = @verb_table_language_mouse_region
-    if @verb_table_view_active && language_region &&
-       x >= language_region[:x] && x < language_region[:x] + language_region[:width] &&
-       y >= language_region[:y] && y < language_region[:y] + language_region[:height]
-      close_command_mode_for_mouse(:table)
-      show_verb_table_selector_popup(x, y)
-      return true
-    end
-
     return false if !@verb_table_view_active && %i[subject source].include?(@selected_tree_type)
 
     header = @table_header_mouse_region
