@@ -37,7 +37,7 @@ class Library
   def initialize(subjects = [], verb_tables = [], selected_verb_table_id = nil)
     @subjects = subjects # '@' means: instance variable; no need for 'self'
     @verb_tables = verb_tables
-    @selected_verb_table_id = selected_verb_table_id || @verb_tables.first&.id
+    @selected_verb_table_id = selected_verb_table_id || Array(@verb_tables).first&.id
     @last_opened_filename = nil # Start als nil
   end
 
