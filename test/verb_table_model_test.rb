@@ -29,6 +29,23 @@ class VerbTableModelTest < Minitest::Test
     assert_equal 'gaan', verb.meaning
   end
 
+  def test_legacy_compact_extended_keys_are_ignored_and_not_serialized
+    verb = Verb.from_h(
+      'infinitive' => 'gehen',
+      'forms' => { 'praeteritum' => 'ging' },
+      'list_group' => 'extended'
+    )
+    table = VerbTable.from_h(
+      'language' => 'de',
+      'list_mode' => 'extended',
+      'verbs' => [verb.to_h.transform_keys(&:to_s)]
+    )
+
+    refute_includes verb.to_h.keys, :list_group
+    refute_includes table.to_h.keys, :list_mode
+    assert_equal ['gehen'], table.verbs.map(&:infinitive)
+  end
+
   def test_dataset_provenance_round_trips
     verb = Verb.new(infinitive: 'gehen', dataset_id: 'de-gehen', source_ids: ['hueber-a1'])
     restored = Verb.from_h(verb.to_h.transform_keys(&:to_s))
