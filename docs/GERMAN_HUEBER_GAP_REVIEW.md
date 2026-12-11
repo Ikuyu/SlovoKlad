@@ -8,18 +8,18 @@ SlovoKlad `data/verb_tables/initial/de.json` (145 records).
 
 ## Ten Hueber entries absent from the current dataset
 
-| Hueber lemma | Präteritum | Hilfsverb | Partizip II | Proposed Dutch gloss | Decision |
+| Hueber lemma | Präteritum | Hilfsverb | Partizip II | Proposed English meaning | Decision |
 |---|---|---|---|---|---|
-| angreifen | griff ... an | hat | angegriffen | aanvallen | add as its own separable-prefix lemma |
-| beweisen | bewies | hat | bewiesen | bewijzen | add |
-| entscheiden | entschied | hat | entschieden | beslissen; besluiten | add |
-| verbinden | verband | hat | verbunden | verbinden; aansluiten | add as its own prefixed lemma |
-| stinken | stank | hat | gestunken | stinken | add |
-| gebären | gebar | hat | geboren | baren; ter wereld brengen | add; mark as less frequent / specific |
-| einladen | lud ... ein | hat | eingeladen | uitnodigen | add as its own separable-prefix lemma |
-| wiegen | wog | hat | gewogen | wegen | add |
-| sich bewerben | bewarb sich | hat | sich beworben | solliciteren | add as reflexive lemma |
-| anfangen | fing ... an | hat | angefangen | beginnen; aanvangen | add as its own separable-prefix lemma |
+| angreifen | griff ... an | hat | angegriffen | to attack | add as its own separable-prefix lemma |
+| beweisen | bewies | hat | bewiesen | to prove | add |
+| entscheiden | entschied | hat | entschieden | to decide | add |
+| verbinden | verband | hat | verbunden | to connect; to link | add as its own prefixed lemma |
+| to stink | stank | hat | gestunken | to stink | add |
+| gebären | gebar | hat | geboren | to give birth | add; mark as less frequent / specific |
+| einladen | lud ... ein | hat | eingeladen | to invite | add as its own separable-prefix lemma |
+| wiegen | wog | hat | gewogen | to weigh | add |
+| sich bewerben | bewarb sich | hat | sich beworben | to apply for a job | add as reflexive lemma |
+| anfangen | fing ... an | hat | angefangen | to begin; to start | add as its own separable-prefix lemma |
 
 The Hueber source writes three separable-prefix lemmas in parenthesized form:
 `(an)greifen`, `(ein)laden`, and `(an)fangen`; it writes `(ver)binden`
@@ -40,13 +40,13 @@ consistent structured convention if the app already supports one.
   dataset. Related base lemmas (`greifen`, `binden`, `laden`, `fangen`,
   and `werben`) do not make the prefixed/reflexive lemma redundant.
 - Hueber supplies a direct form and auxiliary reference for each of the ten.
-- The Dutch glosses above are editorial proposals, not translations supplied
+- The English meanings above are editorial proposals, not translations supplied
   by Hueber; they need native-level review before publication.
 - `gebären` is semantically specific and less central to everyday beginner
   conversation than the others. It is still a valid Hueber-list candidate;
   consider marking it as an extension / lower-priority item if the target
   list is capped at 100–150.
-- `stinken` is common enough in everyday contexts but has a narrower,
+- `to stink` is common enough in everyday contexts but has a narrower,
   evaluative meaning. Keep it if the list aims to cover Hueber's vowel-pattern
   groups rather than only neutral high-frequency verbs.
 
