@@ -930,6 +930,20 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
       end
     end
     rtl_table = table&.language.to_s == 'he'
+    if rtl_table
+      # In RTL tables the text sits one cell before the divider/border.
+      # Move the vertical rule to the first position of its 3-cell divider.
+      divider_cell = lambda do
+        if @show_table_dividers == true
+          RatatuiRuby::Widgets::Cell.new(content: RatatuiRuby::Text::Line.new(spans: [
+            RatatuiRuby::Text::Span.new(content: '│', style: { fg: table_has_focus ? settings.theme_item(:window_border) : settings.theme_item(:foreground), bg: row_style[:bg], modifiers: selected_row || table_has_focus ? [] : [:dim] }),
+            RatatuiRuby::Text::Span.new(content: '  ', style: row_style)
+          ]))
+        else
+          RatatuiRuby::Widgets::Cell.new(content: '   ')
+        end
+      end
+    end
     cells = [RatatuiRuby::Widgets::Cell.new(content: checkbox_line), divider_cell.call]
     cells << highlighted_table_cell(card.term, [widths[:term] - 2, 1].max, row_style, highlight_style, search_regex, selected_row, term_hw, rtl_table)
     definitions.each_with_index do |definition, index|
