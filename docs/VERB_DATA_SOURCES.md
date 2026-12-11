@@ -87,6 +87,11 @@ umlauts. It records the frequency package version, selection method, requested
 limit, and actual compact count in the generated JSON manifest. Frequency is
 used only as a ranking signal, not as a measure of teaching value.
 
+For Russian perfective verbs, the first-person present form is stored in
+SlovoKlad's future-form field: perfective present-tense morphology normally
+has future meaning. Imperfective verbs use the first-person present form in
+the present-form field.
+
 The wordfreq package code is Apache-2.0 licensed; its bundled frequency data is
 redistributable under CC BY-SA 4.0. The frequency data combines sources including
 Google Books, Leeds Internet Corpus, Wikipedia, ParaCrawl, OpenSubtitles, and
@@ -151,3 +156,9 @@ python3 scripts/classify_verb_table_data.py \
 Repeat with `de` and `ru`. The frequency package is a build-time tool only;
 neither it nor the large Wiktextract source dump is needed by SlovoKlad at
 runtime. The compact/extended labels are stored in the final verb JSON.
+
+Run the classifier unit tests after installing the pinned dependency:
+
+```bash
+python3 -m unittest discover -s test -p 'verb_table_data_classifier_test.py'
+```
