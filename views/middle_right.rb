@@ -71,6 +71,20 @@ def draw_middle_right_region(tui, frame, region)
   # Render de spans als een Paragraph widget bovenop de rand
   formatted_title = RatatuiRuby::Text::Line.new(spans: title_spans)
   frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: formatted_title, alignment: :left), title_area)
+
+  if @verb_table_view_active && (verb_table = @library&.selected_verb_table)
+    template = VerbLanguageTemplates.fetch(verb_table.language)
+    if template
+      language_flag = { 'en' => '🇬🇧', 'de' => '🇩🇪', 'ru' => '🇷🇺' }.fetch(template[:code], '🌐')
+      language_label = "#{language_flag} #{template[:language_name]} (#{template[:code].upcase})"
+      language_spans = [tui.span(language_label, text_style)]
+      language_line = RatatuiRuby::Text::Line.new(spans: language_spans)
+      frame.render_widget(
+        RatatuiRuby::Widgets::Paragraph.new(text: language_line, alignment: :right),
+        title_area
+      )
+    end
+  end
   # =========================================================================
 
   # Keep the rest of the original table layout and data rendering unchanged from here on.
