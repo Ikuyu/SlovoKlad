@@ -43,11 +43,18 @@ module TableMouseHandler
 
     # Each language has its own verb table. Reuse an existing table for the
     # selected language rather than changing the language of the current table.
-    table = Array(@library&.verb_tables_for_language(normalized_language)).first
+    current_table = @library&.selected_verb_table
+    table = if current_table&.language.to_s.strip.downcase == normalized_language
+              current_table
+            else
+              Array(@library&.verb_tables_for_language(normalized_language)).first
+            end
 
     if table
-      @library.select_verb_table(table.id)
-      @library_dirty = true
+      if current_table&.id != table.id
+        @library.select_verb_table(table.id)
+        @library_dirty = true
+      end
       @table_state.select(0) if @table_state
       @table_viewport_offset = 0
       @normal_page_viewport_start = 0
