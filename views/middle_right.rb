@@ -900,7 +900,12 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
                                   selected_row, context_hw)
   cells << RatatuiRuby::Widgets::Cell.new(content: make_divider_line.call)
 
-  cells << highlighted_table_cell(card.meaning, safe_meaning_width, row_style, highlight_style, search_regex,
+  meaning_text = if @verb_table_view_active && card.respond_to?(:meaning_for)
+                   card.meaning_for(settings.language)
+                 else
+                   card.meaning
+                 end
+  cells << highlighted_table_cell(meaning_text, safe_meaning_width, row_style, highlight_style, search_regex,
                                   selected_row, meaning_hw)
 
   cells
