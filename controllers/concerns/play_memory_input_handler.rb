@@ -110,14 +110,6 @@ module PlayMemoryInputHandler
       @test_last_tick_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       return true
 
-    when 'f3'
-      SoundManager.play(:toggle)
-      if respond_to?(:toggle_handwritten_font_style, true)
-        toggle_handwritten_font_style
-      elsif respond_to?(:toggle_handwritten_font_style)
-        toggle_handwritten_font_style
-      end
-      return true
 
     when 'f2'
       was_already_paused = (@test_timer_paused == true)
