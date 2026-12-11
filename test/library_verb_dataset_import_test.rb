@@ -1,0 +1,84 @@
+# frozen_string_literal: true
+
+require 'minitest/autorun'
+require 'tmpdir'
+require 'fileutils'
+require 'json'
+require_relative '../models/library'
+
+class LibraryVerbDatasetImportTest < Minitest::Test
+  def setup
+    @data_dir = Dir.mktmpdir('slovoklad-verb-data-')
+    @library = Library.new
+    @table = @library.create_verb_table(language: 'en')
+  end
+
+  def teardown
+    FileUtils.remove_entry(@data_dir) if @data_dir && File.directory?(@data_dir)
+  end
+
+  def write_dataset(verbs)
+    File.write(
+      File.join(@data_dir, 'en.json'),
+      JSON.generate(
+        'schema_version' => 1,
+        'language' => 'en',
+        'verbs' => verbs
+      )
+    )
+  end
+
+  def test_imports_new_verbs_as_unselected_and_is_idempotent
+    write_dataset([
+      {
+        'infinitive' => 'go',
+        'forms' => { 'past_simple' => 'went', 'past_participle' => 'gone' },
+        'meaning' => 'must remain blank',
+        'study' => true,
+        'list_group' => 'compact'
+      }
+    ])
+
+    assert_equal 1, @library.seed_verb_table_data(@table, data_dir: @data_dir)
+    verb = @table.verbs.first
+    assert_equal 'go', verb.infinitive
+    assert_equal({ 'past_simple' => 'went', 'past_participle' => 'gone' }, verb.forms)
+    assert_equal '', verb.meaning
+    assert_equal false, verb.study
+    assert_equal 'compact', verb.list_group
+    assert_equal 0, @library.seed_verb_table_data(@table, data_dir: @data_dir)
+    assert_equal 1, @table.verbs.length
+  end
+
+  def test_import_fills_missing_forms_without_overwriting_user_data
+    existing = Verb.new(
+      infinitive: 'go',
+      forms: { 'past_simple' => '' },
+      meaning: 'to move',
+      study: true,
+      list_group: 'compact'
+    )
+    @table.add_verb(existing)
+    write_dataset([
+      {
+        'infinitive' => 'go',
+        'forms' => { 'past_simple' => 'went', 'past_participle' => 'gone' },
+        'meaning' => '',
+        'study' => false,
+        'list_group' => 'extended'
+      }
+    ])
+
+    assert_equal 1, @library.seed_verb_table_data(@table, data_dir: @data_dir)
+    assert_equal 'to move', existing.meaning
+    assert_equal true, existing.study
+    assert_equal 'compact', existing.list_group
+    assert_equal 'went', existing.forms['past_simple']
+    assert_equal 'gone', existing.forms['past_participle']
+  end
+
+  def test_missing_dataset_is_a_no_op
+    assert_equal 0, @library.seed_verb_table_data(@table, data_dir: @data_dir)
+    assert_empty @table.verbs
+  end
+end
