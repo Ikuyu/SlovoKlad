@@ -442,10 +442,6 @@ module AppTranslations
         Control+Z                         : Undo
         Control+Y, Shift+Control+Z        : Redo
 
-        :verbs, :vs                       : Open the verbs workspace
-        :add-verb, :av                    : Add a verb
-        :edit-verb, :ev                   : Edit the selected verb
-        :delete-verbs, :dv                : Delete the selected verb
       TEXT
       help_study: <<~TEXT,
         D = Drill
@@ -960,10 +956,6 @@ module AppTranslations
         Control+Z                         : Ongedaan maken
         Control+Y, Shift+Control+Z        : Opnieuw uitvoeren
 
-        :verbs, :vs                       : Werkruimte Werkwoorden openen
-        :add-verb, :av                    : Werkwoord toevoegen
-        :edit-verb, :ev                   : Geselecteerd werkwoord bewerken
-        :delete-verbs, :dv                : Geselecteerd werkwoord verwijderen
       TEXT
       help_study: <<~TEXT,
         D = Stampen
