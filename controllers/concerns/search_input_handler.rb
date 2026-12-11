@@ -632,6 +632,8 @@ module SearchInputHandler
   end
 
   def handle_all_interactive_replace(is_tree_mode)
+    return handle_verb_table_interactive_replace(all: true) if @verb_table_view_active
+
     is_strict = is_tree_mode ? @tree_case_sensitive : @table_case_sensitive
     raw_query = is_tree_mode ? @last_tree_search_query : @last_search_query
     return false if raw_query.to_s.empty?
@@ -741,6 +743,93 @@ module SearchInputHandler
     false
   end
 
+  def handle_verb_table_interactive_replace(all:)
+    query = @last_search_query.to_s
+    return false if query.empty?
+
+    regex = if @table_regex_mode
+              build_user_regex(query, @table_case_sensitive ? 0 : Regexp::IGNORECASE)
+            else
+              build_script_insensitive_regex(query, @table_case_sensitive, @table_ignore_accents)
+            end
+    operation_deadline = @table_regex_mode ? regex_operation_deadline : nil
+    replacement = @last_replace_text.to_s
+    verbs = Array(@library&.selected_verb_table&.verbs)
+    indices = if all
+                Array(@search_matches)
+              else
+                index = @search_matches&.[](@search_current_match_idx)
+                index.nil? ? [] : [index]
+              end
+
+    pending_changes = []
+    indices.each do |index|
+      verb = verbs[index]
+      next unless verb
+
+      replace_text = lambda do |value|
+        check_regex_operation_deadline!(operation_deadline) if @table_regex_mode
+        value.to_s.unicode_normalize(:nfd).gsub(regex, replacement).unicode_normalize(:nfc)
+      end
+      new_infinitive = replace_text.call(verb.infinitive)
+      new_forms = replace_verb_form_values(verb.forms, replace_text)
+      new_meaning = replace_text.call(verb.meaning)
+      pending_changes << [verb, :infinitive, new_infinitive] if new_infinitive != verb.infinitive
+      pending_changes << [verb, :forms, new_forms] if new_forms != verb.forms
+      pending_changes << [verb, :meaning, new_meaning] if new_meaning != verb.meaning
+    end
+
+    unless pending_changes.empty?
+      allow_snapshot! if respond_to?(:allow_snapshot!)
+      save_history_snapshot if respond_to?(:save_history_snapshot)
+      pending_changes.each { |object, field, value| object.public_send("#{field}=", value) }
+      @library_dirty = true
+    end
+
+    if all
+      @search_matches = nil
+      @search_current_match_idx = nil
+      @last_search_query = nil
+      @last_replace_text = nil
+      @active_focus = :table
+      @last_focus = :table
+      @interactively_replacing = false
+    elsif @search_matches && @search_matches.any?
+      @search_matches.delete_at(@search_current_match_idx)
+      if @search_matches.any?
+        @search_current_match_idx %= @search_matches.length
+        @table_state.select(@search_matches[@search_current_match_idx]) if @table_state
+      else
+        @search_matches = nil
+        @search_current_match_idx = nil
+        @last_replace_text = nil
+        @active_focus = :table
+        @last_focus = :table
+        @interactively_replacing = false
+      end
+    end
+
+    true
+  rescue RegexSafety::OperationTimeout, Regexp::TimeoutError
+    notify_regex_timeout
+    false
+  end
+
+  def replace_verb_form_values(value, replace_text)
+    case value
+    when Hash
+      value.each_with_object({}) do |(key, item), result|
+        result[key] = replace_verb_form_values(item, replace_text)
+      end
+    when Array
+      value.map { |item| replace_verb_form_values(item, replace_text) }
+    when String
+      replace_text.call(value)
+    else
+      value
+    end
+  end
+
   def handle_interactive_replace_mode(key, has_shift, modifiers = [])
     return false unless @active_focus == :replace_mode || @interactively_replacing == true
 
@@ -766,6 +855,8 @@ module SearchInputHandler
   end
 
   def handle_single_interactive_replace(is_tree_mode)
+    return handle_verb_table_interactive_replace(all: false) if @verb_table_view_active
+
     is_strict = is_tree_mode ? @tree_case_sensitive : @table_case_sensitive
     raw_query = is_tree_mode ? @last_tree_search_query : @last_search_query
     return false if raw_query.to_s.empty?
