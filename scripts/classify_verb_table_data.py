@@ -12,7 +12,7 @@ LANGUAGES = ("en", "de", "ru")
 
 # Russian verbs whose conjugation or principal past forms cannot be reliably
 # derived from the two productive conjugation patterns.
-RUSSIAN_IRREGULAR_VERBS = {"бежать", "быть", "дать", "есть", "идти", "хотеть"}
+RUSSIAN_IRREGULAR_VERBS = {"бежать", "быть", "дать", "есть", "идти", "хотеть", "чтить"}
 
 # German auxiliaries and modal verbs are conventionally learned as a separate
 # irregular group, including forms whose past/participle alone look weak.
@@ -160,7 +160,6 @@ def classify_document(document: dict, language: str) -> dict:
                 "https://chamilanguerussepourtous.nethouse.ru/static/doc/0000/0000/0238/238082.st7fzxcuqu.pdf",
             ],
         }[language],
-        "zero_frequency_entries_remain_extended": True,
     }
     return result
 
