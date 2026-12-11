@@ -441,6 +441,12 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
              (template ? template[:infinitive_label] : 'Infinitive')] +
             (template ? template[:fields].map { |field| field[:label] } : ['Form']) +
             [settings.language_string(:table_header_field4).to_s]
+  # Headerlabels volgen dezelfde taalgebonden handwritten-instelling als de rijen.
+  active_header_language = table&.language || settings.language
+  handwritten_headers = settings.handwritten?(active_header_language)
+  header_line = lambda do |text|
+    build_study_handwritten_line(tui, text, {}, handwritten_headers)
+  end
   dividers_on = @show_table_dividers == true
   popup = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
   command = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || @command_mode_visible
@@ -451,9 +457,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
 
   # Study belongs in the first (checkbox/study) column, just like in the deck.
   study_suffix = @sort_indicator_visible == true && @current_sort_col == :study ? " #{triangle}" : ''
-  cells = [tui.table_cell(content: tui.text_line(spans: [
-    tui.text_span(content: "#{headers.first}#{study_suffix}")
-  ]))]
+  cells = [tui.table_cell(content: header_line.call("#{headers.first}#{study_suffix}"))]
 
   headers.drop(1).each_with_index do |header, offset|
     index = offset + 1
@@ -469,9 +473,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
                  (template ? template[:fields][index - 2][:key].to_sym : :context)
                end
     suffix = @sort_indicator_visible == true && @current_sort_col == sort_key ? " #{triangle}" : ''
-    cells << tui.table_cell(content: tui.text_line(spans: [
-      tui.text_span(content: "#{header}#{suffix}")
-    ]))
+    cells << tui.table_cell(content: header_line.call("#{header}#{suffix}"))
   end
 
   title_style = { fg: settings.theme_item(:table_header_text), modifiers: colors[:active_table] ? [] : [:dim] }
