@@ -59,3 +59,24 @@ The compact list must be a documented subset of the extended list. Its selection
 criteria and any frequency source must be recorded separately from the extraction
 process. Do not infer frequency or commonness from the mere presence of a
 Wiktionary entry.
+
+## Frequency-based compact selection
+
+A candidate for ranking common lemmas is
+[ wordfreq ](https://github.com/rspeer/wordfreq), which provides frequency estimates
+for English, German, and Russian. Its project documentation states that the package
+code is Apache-2.0 licensed and its bundled frequency data is redistributable under
+CC BY-SA 4.0. The frequency data combines several sources, including Google Books,
+Leeds Internet Corpus, Wikipedia, ParaCrawl, OpenSubtitles, and SUBTLEX lists.
+
+If this source is adopted, the generated-data attribution must also credit Robyn Speer
+and preserve the upstream data-source notices, including SUBTLEX authors and the
+OpenSubtitles attribution. The package's code and data licences must be treated
+separately. See the [wordfreq project notice](https://github.com/rspeer/wordfreq/blob/master/NOTICE.md)
+and [PyPI licence/source notes](https://pypi.org/project/wordfreq/).
+
+Frequency scores are only a ranking signal, not a measure of teaching value. The
+generation process must rank lemmas (not arbitrary inflected surface forms), record
+the exact wordfreq version and selection threshold, and verify that the compact set
+is always a subset of the extended set. This source remains a candidate until the
+lemma matching and licence notices have been validated against the actual data.
