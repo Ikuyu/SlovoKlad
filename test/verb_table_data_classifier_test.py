@@ -26,6 +26,22 @@ class VerbTableDataClassifierTest(unittest.TestCase):
             [verb["list_group"] for verb in result],
         )
 
+    def test_english_compact_ranking_uses_lemma_and_both_principal_forms(self):
+        verbs = [
+            {"infinitive": "and", "forms": {"past_simple": "anded", "past_participle": "anded"}},
+            {"infinitive": "ask", "forms": {"past_simple": "asked", "past_participle": "asked"}},
+        ]
+        scores = {
+            "and": 5.0, "anded": 0.0,
+            "ask": 4.0, "asked": 4.5,
+        }
+        result, compact_count = classify_verbs(
+            verbs, "en", compact_count=1,
+            frequency_fn=lambda word, _language: scores[word],
+        )
+        self.assertEqual(1, compact_count)
+        self.assertEqual(["extended", "compact"], [v["list_group"] for v in result])
+
     def test_ties_are_resolved_alphabetically(self):
         verbs = [{"infinitive": "laufen"}, {"infinitive": "arbeiten"}]
         result, compact_count = classify_verbs(
