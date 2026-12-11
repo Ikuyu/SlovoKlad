@@ -163,12 +163,16 @@ bundled. No generated language dataset is included by this extraction-tool chang
 
 The complete download, extraction, and classification sequence can be run with
 `scripts/build_verb_table_datasets.sh` on macOS or Linux (or from Git Bash on
-Windows). It downloads the three edition-specific dumps to a temporary directory,
-uses the pinned frequency dependency, and writes only the final JSON files into
-`data/verb_tables/`. The compressed source dumps and intermediate JSON files are
-removed when the script exits. The default snapshot dates and extraction IDs are
-recorded in the script and can be overridden with the corresponding `EN_*`,
-`DE_*`, and `RU_*` environment variables when using a newer source snapshot.
+Windows). Compressed source dumps are cached outside the repository by default
+in `~/.cache/slovoklad/verb-dumps/` (or under `XDG_CACHE_HOME` when set).
+Subsequent runs reuse a cached dump for the same language and snapshot, so changes
+to the extractor or classifier do not require downloading the multi-gigabyte
+sources again. Pass `--refresh` to download all three dumps again, or set
+`VERB_DUMP_CACHE_DIR` to use another cache location. Intermediate JSON files
+remain temporary; only the final language JSON files are written into
+`data/verb_tables/`. The default snapshot dates and extraction IDs are recorded
+in the script and can be overridden with the corresponding `EN_*`, `DE_*`,
+and `RU_*` environment variables when using a newer source snapshot.
 
 
 Install the offline-only frequency dependency:
