@@ -444,7 +444,9 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   handwritten_headers = settings.handwritten?(active_header_language)
   header_line = lambda do |text, cell_width|
     # Apply FriBidi before rendering; the table itself is laid out LTR.
-    header_field = RatinField.new
+    # Hebrew headers are RTL even when punctuation (for example parentheses)
+    # appears before the first Hebrew letter and would confuse auto-detection.
+    header_field = RatinField.new(direction: active_header_language.to_s == 'he' ? :rtl : :ltr)
     header_field.text = text.to_s
     visual_text = header_field.visual_layout.map { |item| item[:char] }.join
     line = build_study_handwritten_line(tui, visual_text, {}, handwritten_headers)
