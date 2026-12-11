@@ -79,41 +79,20 @@ module TableMouseHandler
   end
 
   def show_new_verb_table_popup(language: nil)
-    template = language && VerbLanguageTemplates.fetch(language)
-    return false if language && !template
+    normalized_language = language.to_s.strip.downcase
+    return false unless VerbLanguageTemplates.supported?(normalized_language)
 
-    fields = {}
-    unless language
-      language_field = RatinField.new(placeholder: AppConfig.settings.language_string(:verb_table_language_placeholder))
-      language_field.text = 'en'
-      fields[:language] = language_field
-    end
+    table = @library.verb_tables_for_language(normalized_language).first
+    table ||= @library.create_verb_table(language: normalized_language)
+    @library.select_verb_table(table.id)
+    @library_dirty = true
 
-    name_field = RatinField.new(placeholder: AppConfig.settings.language_string(:verb_table_name_placeholder))
-    name_field.text = template[:language_name] if template
-    fields[:name] = name_field
-
-    @popup.show(title: AppConfig.settings.language_string(:verb_table_new), type: :form, fields: fields) do |data|
-      selected_language = language || (data[:language].respond_to?(:text) ? data[:language].text.to_s.strip.downcase : data[:language].to_s.strip.downcase)
-      name = data[:name].respond_to?(:text) ? data[:name].text.to_s.strip : data[:name].to_s.strip
-      unless VerbLanguageTemplates.supported?(selected_language) && !name.empty?
-        trigger_statusbar_message(AppConfig.settings.language_string(:verb_table_language_error), type: :warning)
-        mark_popup_for_input_indicators
-        @active_focus = :popup
-        next false
-      end
-
-      @library.create_verb_table(language: selected_language, name: name)
-      @library_dirty = true
-      @table_state.select(0) if @table_state
-      @table_viewport_offset = 0
-      @normal_page_viewport_start = 0
-      @active_focus = :table
-      @last_focus = :table
-      true
-    end
-    mark_popup_for_input_indicators
-    @active_focus = :popup
+    @table_state.select(0) if @table_state
+    @table_viewport_offset = 0
+    @normal_page_viewport_start = 0
+    @active_focus = :table
+    @last_focus = :table
+    invalidate_verb_table_presentation_caches
     true
   end
 
