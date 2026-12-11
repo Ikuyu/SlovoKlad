@@ -1758,9 +1758,6 @@ class PopupView
       placeholder_clusters = field_obj.placeholder.to_s.grapheme_clusters
       placeholder_clusters = [' '] if placeholder_clusters.empty?
 
-      placeholder_direction = field_obj.respond_to?(:detect_direction) ?
-                                field_obj.detect_direction(field_obj.placeholder.to_s) :
-                                input_field_alignment(field_obj)
       first_letter_index = placeholder_clusters.index do |cluster|
         cluster.match?(/[\\p{L}]/)
       end || 0
