@@ -19,8 +19,10 @@ module ViewSwitchHandler
     @table_drag_selecting @table_drag_anchor @table_drag_last_index
     @table_viewport_offset @normal_page_viewport_start @search_page_viewport_start
     @table_visible_height @current_sort_col @current_sort_dir @sort_indicator_visible
-    @search_matches @search_current_match_idx @last_search_query @table_search_regex_signature
-    @table_search_regex_cache @table_mouse_scroll_active
+    @search_matches @search_current_match_idx @last_search_query @last_replace_text
+    @table_case_sensitive @table_regex_mode @table_ignore_accents
+    @interactively_replacing @replace_action_performed
+    @table_search_regex_signature @table_search_regex_cache @table_mouse_scroll_active
   ].freeze
 
   def switch_table_mode_state
