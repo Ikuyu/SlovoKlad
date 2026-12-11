@@ -4,14 +4,16 @@ require 'securerandom'
 
 # A single verb and its language-specific principal forms.
 class Verb
-  attr_accessor :id, :study, :infinitive, :forms, :meaning, :dataset_id, :source_ids
+  attr_accessor :id, :study, :infinitive, :forms, :meaning, :meanings, :dataset_id, :source_ids
 
-  def initialize(infinitive: '', forms: {}, meaning: '', study: false, id: nil, dataset_id: nil, source_ids: [])
+  def initialize(infinitive: '', forms: {}, meaning: '', meanings: {}, study: false, id: nil, dataset_id: nil, source_ids: [])
     @id = id || SecureRandom.uuid
     @study = study
     @infinitive = infinitive
     @forms = self.class.normalize_hash(forms)
     @meaning = meaning
+    @meanings = self.class.normalize_meanings(meanings)
+    @meanings['nl'] = meaning unless meaning.to_s.strip.empty? || @meanings.key?('nl')
     @dataset_id = dataset_id
     @source_ids = self.class.normalize_source_ids(source_ids)
   end
@@ -24,6 +26,7 @@ class Verb
     infinitive = data.fetch('infinitive', '')
     forms = data.fetch('forms', {})
     meaning = data.fetch('meaning', '')
+    meanings = data.fetch('meanings', {})
     study = data.fetch('study', false)
     dataset_id = data['dataset_id']
     source_ids = data.fetch('source_ids', [])
@@ -33,6 +36,9 @@ class Verb
     end
     unless infinitive.is_a?(String) && meaning.is_a?(String)
       raise ArgumentError, "Invalid SlovoKlad library: #{path} infinitive and meaning must be strings."
+    end
+    unless meanings.is_a?(Hash) && meanings.all? { |locale, text| locale.is_a?(String) && text.is_a?(String) }
+      raise ArgumentError, "Invalid SlovoKlad library: #{path}.meanings must map language codes to strings."
     end
     unless forms.is_a?(Hash)
       raise ArgumentError, "Invalid SlovoKlad library: #{path}.forms must be an object."
@@ -49,10 +55,40 @@ class Verb
       infinitive: infinitive,
       forms: forms,
       meaning: meaning,
+      meanings: meanings,
       study: study,
       dataset_id: dataset_id,
       source_ids: source_ids
     )
+  end
+
+  def self.normalize_meanings(value)
+    raise ArgumentError, 'Verb meanings must be a hash.' unless value.is_a?(Hash)
+    unless value.all? { |locale, text| (locale.is_a?(String) || locale.is_a?(Symbol)) && text.is_a?(String) }
+      raise ArgumentError, 'Verb meanings must map language codes to strings.'
+    end
+
+    value.each_with_object({}) do |(locale, text), result|
+      code = locale.to_s.strip.downcase
+      raise ArgumentError, 'Verb meaning language codes must not be empty.' if code.empty?
+
+      result[code] = text
+    end
+  end
+
+  def meaning_for(language_code)
+    code = language_code.to_s.strip.downcase
+    @meanings[code] || (code == 'nl' ? @meaning : nil) || @meaning
+  end
+
+  def set_meaning(language_code, text)
+    code = language_code.to_s.strip.downcase
+    raise ArgumentError, 'Meaning language code must not be empty.' if code.empty?
+    raise ArgumentError, 'Meaning must be a string.' unless text.is_a?(String)
+
+    @meanings[code] = text
+    @meaning = text if code == 'nl'
+    text
   end
 
   def self.normalize_source_ids(value)
@@ -106,6 +142,7 @@ class Verb
       infinitive: @infinitive,
       forms: @forms,
       meaning: @meaning,
+      meanings: @meanings,
       dataset_id: @dataset_id,
       source_ids: @source_ids
     }
