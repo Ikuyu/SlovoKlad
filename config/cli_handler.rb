@@ -417,7 +417,7 @@ module CliHandler
 
   private_class_method def self.confirm_verb_table_replacement
     loop do
-      print "\\e[33mWarning:\\e[0m This replaces every existing verb table, including custom verbs and edits. Other library vocabulary is preserved. Continue? [Y/n] "
+      print "\e[33mWarning:\e[0m This replaces every existing verb table, including custom verbs and edits. Other library vocabulary is preserved. Continue? [Y/n] "
       $stdout.flush
       answer = $stdin.gets
       return false if answer.nil?
@@ -430,7 +430,7 @@ module CliHandler
 
   private_class_method def self.execute_verb_table_import_action(db, target_file)
     unless confirm_verb_table_replacement
-      puts "\\e[33mCancelled:\\e[0m The library was left unchanged."
+      puts "\e[33mCancelled:\e[0m The library was left unchanged."
       return
     end
 
@@ -443,7 +443,7 @@ module CliHandler
 
     save_result = db.save(target_file)
     if save_result.is_a?(StandardError)
-      warn "\\e[31mError writing \\"#{File.basename(target_file)}\\":\\e[0m #{save_result.message}"
+      warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
       exit(1)
     end
 
@@ -603,7 +603,7 @@ module CliHandler
       save_result = db.save(target_file)
 
       if save_result.is_a?(StandardError)
-        warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
+      warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
         exit(1)
       end
     else
