@@ -1,0 +1,76 @@
+# frozen_string_literal: true
+
+require 'json'
+require_relative 'verb_table'
+
+# Offline merge of packaged verb datasets into a user's language table.
+module VerbTableDataImporter
+  # Merge packaged language data into a table without replacing user edits.
+  # This is intentionally idempotent so newer bundled datasets can add entries
+  # on a later launch while preserving meanings, study flags, and custom forms.
+  def seed_verb_table_data(table, data_dir: File.expand_path('../data/verb_tables', __dir__))
+    raise ArgumentError, 'Expected a VerbTable instance.' unless table.is_a?(VerbTable)
+  
+    language = table.language.to_s.strip.downcase
+    return 0 unless %w[en de ru].include?(language)
+  
+    data_path = File.join(data_dir, "#{language}.json")
+    return 0 unless File.file?(data_path)
+  
+    document = JSON.parse(File.read(data_path, encoding: 'UTF-8'))
+    unless document.is_a?(Hash) && document['schema_version'] == 1 &&
+           document['language'].to_s.downcase == language && document['verbs'].is_a?(Array)
+      raise ArgumentError, "Invalid packaged verb dataset for language #{language}."
+    end
+  
+    # Build an index once: generated datasets may contain thousands of verbs,
+    # so scanning the entire table for every imported record would be quadratic.
+    verbs_by_lemma = Array(table.verbs).each_with_object({}) do |verb, index|
+      key = normalize_verb_lemma(verb.infinitive)
+      index[key] ||= verb unless key.empty?
+    end
+  
+    changed = 0
+    document['verbs'].each_with_index do |record, index|
+      incoming = Verb.from_h(record, "data/#{language}.json.verbs[#{index}]")
+      lemma_key = normalize_verb_lemma(incoming.infinitive)
+      next if lemma_key.empty?
+  
+      existing = verbs_by_lemma[lemma_key]
+      if existing
+        merged_forms = merge_missing_verb_forms(existing.forms, incoming.forms)
+        next if merged_forms == existing.forms
+  
+        existing.forms = merged_forms
+        changed += 1
+      else
+        incoming.study = false
+        incoming.meaning = ''
+        table.add_verb(incoming)
+        verbs_by_lemma[lemma_key] = incoming
+        changed += 1
+      end
+    end
+  
+    changed
+  end
+  
+  def normalize_verb_lemma(value)
+    value.to_s.strip.unicode_normalize(:nfc).downcase
+  end
+  
+  def merge_missing_verb_forms(existing, incoming)
+    existing.each_with_object({}) do |(key, value), result|
+      result[key] = value
+    end.tap do |merged|
+      incoming.each do |key, value|
+        current = merged[key]
+        if current.nil? || current.to_s.strip.empty?
+          merged[key] = value
+        elsif current.is_a?(Hash) && value.is_a?(Hash)
+          merged[key] = merge_missing_verb_forms(current, value)
+        end
+      end
+    end
+  end
+end
