@@ -1,0 +1,61 @@
+# frozen_string_literal: true
+
+require 'minitest/autorun'
+require 'stringio'
+require_relative '../config/cli_handler'
+
+class CliVerbTableImportTest < Minitest::Test
+  def with_confirmation_input(input)
+    original_stdin = $stdin
+    original_stdout = $stdout
+    $stdin = StringIO.new(input)
+    $stdout = StringIO.new
+    result = yield
+    [result, $stdout.string]
+  ensure
+    $stdin = original_stdin
+    $stdout = original_stdout
+  end
+
+  def test_confirmation_defaults_to_yes
+    result, output = with_confirmation_input("\n") do
+      CliHandler.send(:confirm_verb_table_replacement)
+    end
+
+    assert_equal true, result
+    assert_includes output, '[Y/n]'
+  end
+
+  def test_confirmation_accepts_explicit_yes
+    result, = with_confirmation_input("Y\n") do
+      CliHandler.send(:confirm_verb_table_replacement)
+    end
+
+    assert_equal true, result
+  end
+
+  def test_confirmation_accepts_no
+    result, = with_confirmation_input("n\n") do
+      CliHandler.send(:confirm_verb_table_replacement)
+    end
+
+    assert_equal false, result
+  end
+
+  def test_invalid_confirmation_repeats_prompt
+    result, output = with_confirmation_input("maybe\nN\n") do
+      CliHandler.send(:confirm_verb_table_replacement)
+    end
+
+    assert_equal false, result
+    assert_equal 2, output.scan('[Y/n]').length
+  end
+
+  def test_end_of_input_cancels
+    result, = with_confirmation_input('') do
+      CliHandler.send(:confirm_verb_table_replacement)
+    end
+
+    assert_equal false, result
+  end
+end
