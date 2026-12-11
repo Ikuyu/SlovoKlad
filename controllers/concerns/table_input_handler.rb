@@ -424,6 +424,8 @@ module TableInputHandler
   end
 
   def table_input_active_deck?(context)
+    return !!@library&.selected_verb_table if @verb_table_view_active
+
     s_idx = @current_subject_idx || 0
     src_idx = @current_source_idx || 0
     d_idx = @current_deck_idx || 0
@@ -901,14 +903,126 @@ module TableInputHandler
   def handle_table_mutation(key, modifiers, focus_on_enter, selected_row)
     context = build_table_mutation_context(key, modifiers, selected_row)
     return false unless context
+    return handle_table_add_verb(context) if context[:is_add_action] && context[:verb_table]
+    return handle_table_edit_verb(context) if context[:is_edit_action] && context[:verb_table]
     return handle_table_add_card(context) if context[:is_add_action]
     return handle_table_edit_card(context) if context[:is_edit_action]
 
     false
   end
 
+  def verb_popup_fields(table, verb = nil)
+    template = VerbLanguageTemplates.fetch!(table.language)
+    fields = {
+      infinitive: RatinField.new(placeholder: template[:infinitive_label]),
+      meaning: RatinField.new(placeholder: template[:meaning_label])
+    }
+    template[:fields].each do |definition|
+      key = definition[:key].to_sym
+      field = RatinField.new(placeholder: definition[:label])
+      field.text = verb.forms.fetch(definition[:key], '').to_s if verb
+      fields[key] = field
+    end
+    fields[:infinitive].text = verb.infinitive.to_s if verb
+    fields[:meaning].text = verb.meaning.to_s if verb
+    fields
+  end
+
+  def verb_form_data_value(form_data, key)
+    value = form_data[key]
+    value.respond_to?(:text) ? value.text.to_s.strip : value.to_s.strip
+  end
+
+  def handle_table_add_verb(context)
+    table = context[:verb_table]
+    @last_focus = :table
+    @popup.show(title: 'Add verb', type: :form, fields: verb_popup_fields(table)) do |form_data|
+      infinitive = verb_form_data_value(form_data, :infinitive)
+      meaning = verb_form_data_value(form_data, :meaning)
+      if infinitive.empty? || meaning.empty?
+        trigger_statusbar_message('Infinitive and meaning are required.', type: :warning)
+        mark_popup_for_input_indicators
+        @active_focus = :popup
+        next false
+      end
+
+      forms = VerbLanguageTemplates.fetch!(table.language)[:fields].each_with_object({}) do |definition, result|
+        result[definition[:key]] = verb_form_data_value(form_data, definition[:key].to_sym)
+      end
+      allow_snapshot! if respond_to?(:allow_snapshot!)
+      save_history_snapshot if respond_to?(:save_history_snapshot)
+      table.verbs ||= []
+      table.verbs << Verb.new(infinitive: infinitive, forms: forms, meaning: meaning)
+      @library_dirty = true
+      @table_state.select(table.verbs.length - 1)
+      @active_focus = :table
+      @last_focus = :table
+      true
+    end
+    mark_popup_for_input_indicators
+    @active_focus = :popup
+    true
+  end
+
+  def handle_table_edit_verb(context)
+    table = context[:verb_table]
+    index = context[:selected_row]
+    verb = table.verbs&.[](index) if index.is_a?(Integer)
+    return true unless verb
+
+    @last_focus = :table
+    @popup.show(title: 'Edit verb', type: :form, fields: verb_popup_fields(table, verb)) do |form_data|
+      infinitive = verb_form_data_value(form_data, :infinitive)
+      meaning = verb_form_data_value(form_data, :meaning)
+      if infinitive.empty? || meaning.empty?
+        trigger_statusbar_message('Infinitive and meaning are required.', type: :warning)
+        mark_popup_for_input_indicators
+        @active_focus = :popup
+        next false
+      end
+
+      forms = VerbLanguageTemplates.fetch!(table.language)[:fields].each_with_object({}) do |definition, result|
+        result[definition[:key]] = verb_form_data_value(form_data, definition[:key].to_sym)
+      end
+      allow_snapshot! if respond_to?(:allow_snapshot!)
+      save_history_snapshot if respond_to?(:save_history_snapshot)
+      verb.infinitive = infinitive
+      verb.meaning = meaning
+      verb.forms = forms
+      @library_dirty = true
+      @active_focus = :table
+      @last_focus = :table
+      true
+    end
+    mark_popup_for_input_indicators
+    @active_focus = :popup
+    true
+  end
+
   def build_table_mutation_context(key, modifiers, selected_row)
     return false unless @active_focus == :table || @active_focus == :replace_mode
+
+    if @verb_table_view_active
+      table = @library&.selected_verb_table
+      return false unless table
+
+      key_str = key.to_s.strip.downcase
+      modifier_names = Array(modifiers).map { |m| m.to_s.downcase }
+      has_alt = modifier_names.intersect?(%w[alt option meta])
+      has_ctrl = modifier_names.intersect?(%w[ctrl control])
+      is_enter = ['enter', "\\r", "\\n'].include?(key_str)
+      is_add_action = (((has_alt || has_ctrl) && is_enter) || %w[+ f7 a].include?(key_str)) && !has_ctrl
+      is_edit_action = (!has_alt && !has_ctrl && is_enter) || key_str == 'f2' || (key_str == 'e' && !has_ctrl)
+      return false unless is_add_action || is_edit_action
+
+      return {
+        is_add_action: is_add_action,
+        is_edit_action: is_edit_action,
+        selected_row: selected_row,
+        verbs_list: table.verbs || [],
+        verb_table: table
+      }
+    end
 
     wipe_all_search_artifacts
     key_str = key.to_s.strip.downcase
