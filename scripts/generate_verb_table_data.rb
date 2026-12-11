@@ -18,11 +18,11 @@ module VerbTableDataGenerator
     },
     'de' => {
       edition: 'German Wiktionary',
-      download_url: 'https://kaikki.org/dictionary/downloads/de/de-extract.jsonl.gz'
+      download_url: 'https://kaikki.org/dewiktionary/raw-wiktextract-data.jsonl.gz'
     },
     'ru' => {
       edition: 'Russian Wiktionary',
-      download_url: 'https://kaikki.org/dictionary/downloads/ru/ru-extract.jsonl.gz'
+      download_url: 'https://kaikki.org/ruwiktionary/raw-wiktextract-data.jsonl.gz'
     }
   }.freeze
   LANGUAGE_NAMES = {
