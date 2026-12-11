@@ -32,12 +32,48 @@ class Library
   MAX_APKG_DATABASE_SIZE = 512 * 1024 * 1024
   APKG_COPY_CHUNK_SIZE = 64 * 1024
 
-  attr_accessor :subjects, :verb_tables
+  attr_accessor :subjects, :verb_tables, :selected_verb_table_id
 
-  def initialize(subjects = [], verb_tables = [])
+  def initialize(subjects = [], verb_tables = [], selected_verb_table_id = nil)
     @subjects = subjects # '@' means: instance variable; no need for 'self'
     @verb_tables = verb_tables
+    @selected_verb_table_id = selected_verb_table_id || @verb_tables.first&.id
     @last_opened_filename = nil # Start als nil
+  end
+
+  def add_verb_table(table, select: true)
+    raise ArgumentError, 'Expected a VerbTable instance.' unless table.is_a?(VerbTable)
+    raise ArgumentError, 'A verb table with this ID already exists.' if find_verb_table(table.id)
+
+    @verb_tables ||= []
+    @verb_tables << table
+    @selected_verb_table_id = table.id if select || @selected_verb_table_id.nil?
+    table
+  end
+
+  def find_verb_table(table_id)
+    Array(@verb_tables).find { |table| table.id == table_id }
+  end
+
+  def selected_verb_table
+    find_verb_table(@selected_verb_table_id)
+  end
+
+  def select_verb_table(table_id)
+    table = find_verb_table(table_id)
+    return false unless table
+
+    @selected_verb_table_id = table.id
+    true
+  end
+
+  def remove_verb_table(table_id)
+    table = find_verb_table(table_id)
+    return nil unless table
+
+    @verb_tables.delete(table)
+    @selected_verb_table_id = @verb_tables.first&.id if @selected_verb_table_id == table_id
+    table
   end
 
   def inspect_db
@@ -113,7 +149,10 @@ class Library
       end
     }
     # Keep legacy files unchanged when no verb tables have been created.
-    data[:verb_tables] = Array(@verb_tables).map(&:to_h) unless @verb_tables.nil? || @verb_tables.empty?
+    unless @verb_tables.nil? || @verb_tables.empty?
+      data[:verb_tables] = Array(@verb_tables).map(&:to_h)
+      data[:selected_verb_table_id] = @selected_verb_table_id
+    end
 
     serialized_data = JSON.pretty_generate(data)
     expanded_target = File.expand_path(target_file.to_s)
@@ -191,6 +230,14 @@ class Library
 
     new_verb_tables = verb_tables_data.each_with_index.map do |table_hash, table_index|
       VerbTable.from_h(table_hash, "verb_tables[#{table_index}]")
+    end
+
+    selected_verb_table_id = raw_data['selected_verb_table_id']
+    unless selected_verb_table_id.nil? || selected_verb_table_id.is_a?(String)
+      raise ArgumentError, 'Invalid SlovoKlad library: "selected_verb_table_id" must be a string or null.'
+    end
+    unless new_verb_tables.any? { |table| table.id == selected_verb_table_id }
+      selected_verb_table_id = new_verb_tables.first&.id
     end
 
     new_subjects = subjects_data.each_with_index.map do |sub_hash, subject_index|
@@ -316,6 +363,7 @@ class Library
     # Commit the newly built hierarchy only after every part of the file passed validation.
     @subjects = new_subjects
     @verb_tables = new_verb_tables
+    @selected_verb_table_id = selected_verb_table_id
 
     settings = AppConfig.settings
     settings.last_opened_filename = filename
