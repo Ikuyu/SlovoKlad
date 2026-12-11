@@ -444,16 +444,19 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   # Headerlabels volgen dezelfde taalgebonden handwritten-instelling als de rijen.
   active_header_language = table&.language || settings.language
   handwritten_headers = settings.handwritten?(active_header_language)
-  header_line = lambda do |text|
-    # Apply FriBidi to the logical header text before rendering. Ratatui's
-    # table is laid out LTR, so pass the visual-order result as an isolated
-    # LTR run to prevent the terminal from applying bidi a second time.
+  header_line = lambda do |text, cell_width|
+    # Apply FriBidi before rendering; the table itself is laid out LTR.
     header_field = RatinField.new
     header_field.text = text.to_s
     visual_text = header_field.visual_layout.map { |item| item[:char] }.join
     line = build_study_handwritten_line(tui, visual_text, {}, handwritten_headers)
+
     if header_field.direction == :rtl
+      # The visual-order RTL string is an LTR run. Pad it on the left so its
+      # right edge lines up with the right edge of the table cell.
+      padding = [cell_width.to_i - Unicode::DisplayWidth.of(visual_text), 0].max
       RatatuiRuby::Text::Line.new(spans: [
+        RatatuiRuby::Text::Span.new(content: ' ' * padding),
         RatatuiRuby::Text::Span.new(content: "\u2066"),
         *line.spans,
         RatatuiRuby::Text::Span.new(content: "\u2069")
@@ -472,7 +475,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
 
   # Study belongs in the first (checkbox/study) column, just like in the deck.
   study_suffix = @sort_indicator_visible == true && @current_sort_col == :study ? " #{triangle}" : ''
-  cells = [tui.table_cell(content: header_line.call("#{headers.first}#{study_suffix}"))]
+  cells = [tui.table_cell(content: header_line.call("#{headers.first}#{study_suffix}", widths[:checkbox]))]
 
   headers.drop(1).each_with_index do |header, offset|
     index = offset + 1
@@ -488,7 +491,8 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
                  (template ? template[:fields][index - 2][:key].to_sym : :context)
                end
     suffix = @sort_indicator_visible == true && @current_sort_col == sort_key ? " #{triangle}" : ''
-    cells << tui.table_cell(content: header_line.call("#{header}#{suffix}"))
+    cell_width = widths[:content_columns][offset] + (offset == widths[:content_columns].length - 1 ? 3 : 0)
+    cells << tui.table_cell(content: header_line.call("#{header}#{suffix}", cell_width))
   end
 
   title_style = { fg: settings.theme_item(:table_header_text), modifiers: colors[:active_table] ? [] : [:dim] }
