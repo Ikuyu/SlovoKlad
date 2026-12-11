@@ -78,7 +78,7 @@ module VerbTableDataGenerator
 
     case language
     when 'ru'
-      lemma.match?(/\A[\p{Cyrillic}]+(?:ть|ти|чь|ться|тись)\z/u)
+      lemma.match?(/\A[\p{Cyrillic}\u0301]+(?:ть|ти|чь|ться|тись)\z/u)
     when 'en', 'de'
       lemma.match?(/\A[\p{L}]+(?:[’'-][\p{L}]+)*(?: [\p{L}]+(?:[’'-][\p{L}]+)*)*\z/u)
     else
