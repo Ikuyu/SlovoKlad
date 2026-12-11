@@ -99,6 +99,8 @@ class LibraryAtomicSaveTest < Minitest::Test
       loaded_table = loaded.verb_tables.fetch(0)
 
       assert_equal table.id, loaded_table.id
+      assert_equal table.id, loaded.selected_verb_table_id
+      assert_equal loaded_table, loaded.selected_verb_table
       assert_equal 'ru', loaded_table.language
       assert_equal 'говорить', loaded_table.verbs.first.infinitive
       assert_equal 'говорю', loaded_table.verbs.first.forms.fetch('present').fetch('first_person')
