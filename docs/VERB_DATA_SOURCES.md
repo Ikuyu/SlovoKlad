@@ -68,10 +68,8 @@ for the compact/extended view. The Meaning field is intentionally empty.
 Definitions, translations, examples, audio, and other dictionary metadata are
 not copied into the application dataset.
 
-The compact list must be a documented subset of the extended list. Its selection
-criteria and any frequency source must be recorded separately from the extraction
-process. Do not infer frequency or commonness from the mere presence of a
-Wiktionary entry.
+The compact list must be a documented subset of the extended list. Its selection criteria must be recorded separately from the extraction
+process. Do not infer irregularity from the mere presence of a Wiktionary entry.
 
 ## Compact-list selection: irregular and non-rule-based verbs
 
@@ -124,7 +122,7 @@ JSONL one record at a time and selects verb lemmas from the matching language
 edition. It rejects form-of records, malformed/non-lexical lemma strings, and
 records without any mapped principal forms. Russian records must have a
 recognised aspect, an infinitive-shaped lemma, and at least one mapped inflected
-form; aspect-only records are not retained. For German it maps the first-person
+form, with a specific exception for the defective verb быть. For German it maps the first-person
 indicative past form and participle-2 form; for Russian it maps the aspect and
 tagged first-person and past forms. Valid multiword verbs are retained in the
 extended list. The extractor emits only the lemma, mapped forms, an empty Meaning
