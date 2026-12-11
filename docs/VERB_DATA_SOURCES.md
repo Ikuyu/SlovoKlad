@@ -99,8 +99,10 @@ The wordfreq package code is Apache-2.0 licensed; its bundled frequency data is
 redistributable under CC BY-SA 4.0. The frequency data combines sources including
 Google Books, Leeds Internet Corpus, Wikipedia, ParaCrawl, OpenSubtitles, and
 SUBTLEX lists. The data attribution must credit **Robyn Speer** and preserve the
-upstream data-source notices, including SUBTLEX authors and OpenSubtitles.
-The package code and data licences must be treated separately. See the
+upstream data-source notices, including the SUBTLEX authors and OpenSubtitles.
+The upstream notice is reproduced in [WORD_FREQ_NOTICE.md](WORD_FREQ_NOTICE.md)
+and must accompany any distributed frequency-derived data. The package code
+and data licences must be treated separately. See also the
 [wordfreq project notice](https://github.com/rspeer/wordfreq/blob/master/NOTICE.md)
 and [PyPI release information](https://pypi.org/project/wordfreq/3.1.1/).
 
