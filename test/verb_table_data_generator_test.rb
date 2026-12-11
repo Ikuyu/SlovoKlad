@@ -91,19 +91,28 @@ class VerbTableDataGeneratorTest < Minitest::Test
       'lang_code' => 'ru',
       'pos' => 'verb',
       'word' => 'делаем',
-      'forms' => [\n        { 'form' => 'делаем', 'tags' => %w[canonical perfective] },\n        { 'form' => 'делаю', 'tags' => %w[first-person present singular] }\n      ],
+      'forms' => [
+        { 'form' => 'делаем', 'tags' => %w[canonical perfective] },
+        { 'form' => 'делаю', 'tags' => %w[first-person present singular] }
+      ],
       'senses' => [{ 'form_of' => [{ 'word' => 'делать' }], 'tags' => %w[form-of] }]
     }
 
     assert_empty VerbTableDataGenerator.generate(input: jsonl_file(record), language: 'ru')
   end
 
+  def teardown
+    Array(@temp_paths).each { |path| File.delete(path) if File.exist?(path) }
+  end
+
   private
 
   def jsonl_file(record)
     file = Tempfile.new('verb-data')
-    file.write(JSON.generate(record) + "\n")
+    file.write(JSON.generate(record) + "
+")
     file.close
+    (@temp_paths ||= []) << file.path
     file.path
   end
 end
