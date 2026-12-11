@@ -10,6 +10,7 @@ module VerbLanguageTemplates
     'en' => {
       code: 'en',
       language_name: 'English',
+      infinitive_label: 'Infinitive',
       meaning_label: 'Betekenis',
       fields: [
         { key: 'past_simple', label: 'Past Simple', kind: 'form', required: false },
@@ -19,6 +20,7 @@ module VerbLanguageTemplates
     'de' => {
       code: 'de',
       language_name: 'Deutsch',
+      infinitive_label: 'Infinitiv',
       meaning_label: 'Betekenis',
       fields: [
         { key: 'praeteritum', label: 'Präteritum', kind: 'form', required: false },
@@ -28,6 +30,7 @@ module VerbLanguageTemplates
     'ru' => {
       code: 'ru',
       language_name: 'Русский',
+      infinitive_label: 'Инфинитив',
       meaning_label: 'Betekenis',
       fields: [
         { key: 'aspect', label: 'Вид', kind: 'attribute', required: true,
