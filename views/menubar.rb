@@ -81,10 +81,11 @@ class MenuBarView
       shared_indicator_x = area.x + reg_width - 3
       shared_indicator_y = area.y
       mode_switch_visible = !(state[:dropdown_open] && menu_is_visually_open)
+      verb_table_mode = app.instance_variable_get(:@verb_table_view_active) == true
       language_menu_index = menu_keys.length
-      mode_switch_index = menu_keys.length + (@verb_table_view_active ? 1 : 0)
+      mode_switch_index = menu_keys.length + (verb_table_mode ? 1 : 0)
 
-      if mode_switch_visible && @verb_table_view_active
+      if mode_switch_visible && verb_table_mode
         verb_table = app.instance_variable_get(:@library)&.selected_verb_table
         template = verb_table && VerbLanguageTemplates.fetch(verb_table.language)
         language_label = template ? template[:code].upcase : 'EN'
