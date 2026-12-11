@@ -437,10 +437,20 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   @table_header_mouse_region = { x: region.x, y: region.y, width: region.width, height: region.height }
   table = @library&.selected_verb_table
   template = table && VerbLanguageTemplates.fetch(table.language)
-  headers = [" #{settings.language_string(:table_header_field1).to_s}",
-             (template ? template[:infinitive_label] : 'Infinitive')] +
-            (template ? template[:fields].map { |field| field[:label] } : ['Form']) +
-            [settings.language_string(:table_header_field4).to_s]
+
+  # Header labels start one content column earlier than the data fields:
+  # Infinitive sits over the first content column, and the final column stays blank.
+  header_items = [[template ? template[:infinitive_label] : 'Infinitive', :term]]
+  if template
+    template[:fields].each do |field|
+      header_items << [field[:label], field[:key].to_sym]
+    end
+  else
+    header_items << ['Form', :context]
+  end
+  header_items << [settings.language_string(:table_header_field4).to_s, :meaning]
+  header_items = header_items.drop(1) + [['', nil]]
+
   dividers_on = @show_table_dividers == true
   popup = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
   command = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || @command_mode_visible
@@ -451,21 +461,12 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
 
   # Match the data-row layout exactly: checkbox area, then divider/content pairs.
   cells = [tui.table_cell(content: tui.text_line(spans: [tui.text_span(content: ' ' * widths[:checkbox])]))]
-  headers.each_with_index do |header, index|
+  header_items.each do |header, sort_key|
     cells << tui.table_cell(content: tui.text_line(spans: [
       tui.text_span(content: dividers_on ? ' │ ' : ' ' * widths[:divider], style: divider_style)
     ]))
 
-    sort_key = if index.zero?
-                 :study
-               elsif index == 1
-                 :term
-               elsif index == headers.length - 1
-                 :meaning
-               else
-                 (template ? template[:fields][index - 2][:key].to_sym : :context)
-               end
-    suffix = @sort_indicator_visible == true && @current_sort_col == sort_key ? " #{triangle}" : ''
+    suffix = @sort_indicator_visible == true && sort_key && @current_sort_col == sort_key ? " #{triangle}" : ''
     cells << tui.table_cell(content: tui.text_line(spans: [
       tui.text_span(content: "#{header}#{suffix}")
     ]))
