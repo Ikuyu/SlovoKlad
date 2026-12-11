@@ -1759,7 +1759,7 @@ class PopupView
       placeholder_clusters = [' '] if placeholder_clusters.empty?
 
       first_letter_index = placeholder_clusters.index do |cluster|
-        cluster.match?(/[\\p{L}]/)
+        cluster.match?(/[\p{L}]/)
       end || 0
 
       cursor_style =
