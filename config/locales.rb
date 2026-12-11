@@ -341,9 +341,9 @@ module AppTranslations
         :add-card           : Add card to a deck
         :edit-card          : Edit card in a deck
         :delete-cards       : Delete card(s) from a deck
-        :add-verb           : Add a verb to the selected verb table
-        :edit-verb          : Edit the selected verb
-        :delete-verbs       : Delete the selected verb(s)
+        :add-verb, :av      : Add a verb to the selected verb table
+        :edit-verb, :ev     : Edit the selected verb
+        :delete-verbs, :dv  : Delete the selected verb(s)
         :dr                 : Drill
         :qz                 : Quiz
         :mc                 : Multiple choice
@@ -859,9 +859,9 @@ module AppTranslations
         :add-card           : Kaart aan een kaartenbak toevoegen
         :edit-card          : Kaart in een kaartenbak bewerken
         :delete-cards       : Kaart(en) uit een kaartenbak verwijderen
-        :add-verb           : Werkwoord aan de geselecteerde werkwoordentabel toevoegen
-        :edit-verb          : Geselecteerd werkwoord bewerken
-        :delete-verbs       : Geselecteerde werkwoord(en) verwijderen
+        :add-verb, :av      : Werkwoord aan de geselecteerde werkwoordentabel toevoegen
+        :edit-verb, :ev     : Geselecteerd werkwoord bewerken
+        :delete-verbs, :dv  : Geselecteerde werkwoord(en) verwijderen
         :dr                 : Stampen
         :qz                 : Overhoren
         :mc                 : Meerkeuzevragen
