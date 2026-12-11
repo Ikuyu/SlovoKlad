@@ -6,6 +6,55 @@ require_relative '../config/verb_language_templates'
 
 # Offline merge of packaged verb datasets into a user's language table.
 module VerbTableDataImporter
+  # Replace all verb tables from the explicitly selected initial datasets.
+  # The library's vocabulary subjects are not touched. Build and validate every
+  # table before assigning anything so a malformed file cannot partially replace data.
+  def replace_verb_tables_from_datasets(data_dir: File.expand_path('../data/verb_tables/initial', __dir__))
+    replacement_tables = []
+
+    VerbLanguageTemplates.supported_languages.each do |language|
+      data_path = File.join(data_dir, "#{language}.json")
+      next unless File.file?(data_path)
+
+      document = JSON.parse(File.read(data_path, encoding: 'UTF-8'))
+      unless document.is_a?(Hash) && document['schema_version'] == 1 &&
+             document['language'].to_s.downcase == language && document['verbs'].is_a?(Array) &&
+             (document['sources'].nil? || document['sources'].is_a?(Array))
+        raise ArgumentError, "Invalid initial verb dataset for language #{language}."
+      end
+
+      sources = document.fetch('sources', [])
+      table = VerbTable.new(language: language, sources: sources)
+      seen_dataset_ids = {}
+      seen_lemmas = {}
+
+      document['verbs'].each_with_index do |record, index|
+        verb = Verb.from_h(record, "data/#{language}.json.verbs[#{index}]")
+        lemma = normalize_verb_lemma(verb.infinitive)
+        raise ArgumentError, "Empty infinitive in #{language} dataset at index #{index}." if lemma.empty?
+
+        verb.dataset_id ||= "#{language}:#{lemma}"
+        raise ArgumentError, "Duplicate dataset ID #{verb.dataset_id} in #{language} dataset." if seen_dataset_ids[verb.dataset_id]
+        raise ArgumentError, "Duplicate infinitive #{verb.infinitive} in #{language} dataset." if seen_lemmas[lemma]
+
+        seen_dataset_ids[verb.dataset_id] = true
+        seen_lemmas[lemma] = true
+        default_source_id = sources.first && sources.first['id']
+        verb.source_ids = (Array(verb.source_ids) + [default_source_id]).compact.uniq
+        verb.study = false
+        table.add_verb(verb)
+      end
+
+      replacement_tables << table
+    end
+
+    raise ArgumentError, "No initial verb datasets found in #{data_dir}." if replacement_tables.empty?
+
+    @verb_tables = replacement_tables
+    @selected_verb_table_id = replacement_tables.first.id
+    replacement_tables.sum { |table| table.verbs.length }
+  end
+
   # Merge packaged language data into a table without replacing user edits.
   # This is intentionally idempotent so newer bundled datasets can add entries
   # on a later launch while preserving meanings, study flags, and custom forms.
