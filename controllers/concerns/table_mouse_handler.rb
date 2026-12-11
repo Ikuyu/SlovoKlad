@@ -106,6 +106,22 @@ module TableMouseHandler
       return true
     end
 
+    # In the verb table, the first column is the persistent Study checkbox.
+    if @verb_table_view_active && @table_column_widths
+      study_column_end = region[:x] + @table_column_widths[:checkbox].to_i + 3
+      if x < study_column_end
+        verb = cards[index]
+        if verb
+          verb.study = !verb.study
+          @library_dirty = true
+          @table_state.select(index)
+          @active_focus = :table
+          @last_focus = :table
+          return true
+        end
+      end
+    end
+
     # Tijdens Table Search/Replace zijn alleen gevonden rijen aanklikbaar.
     table_search_active = @search_matches && @search_matches.any? &&
                           (@active_focus == :table ||
