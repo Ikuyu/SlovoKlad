@@ -2317,7 +2317,12 @@ class RatinField
       placeholder = @placeholder.to_s
       placeholder_clusters = placeholder.scan(/\X/)
 
-      first_cluster = placeholder_clusters.shift || ' '
+      placeholder_clusters = [' '] if placeholder_clusters.empty?
+      # Place the cursor on the first strong letter, not blindly on the
+      # first logical character. For Hebrew that letter is displayed at right.
+      cursor_cluster_index = placeholder_clusters.index do |cluster|
+        cluster.match?(/[\\p{L}]/u)
+      end || 0
 
       cursor_style =
         if @is_focused && cursor_is_currently_visible
@@ -2334,21 +2339,15 @@ class RatinField
           }
         end
 
-      spans = [
+      placeholder_style = {
+        fg: inactive_color,
+        bg: settings.theme_item(:background),
+        modifiers: [:dim]
+      }
+      spans = placeholder_clusters.each_with_index.map do |cluster, index|
         RatatuiRuby::Text::Span.new(
-          content: first_cluster,
-          style: cursor_style
-        )
-      ]
-
-      unless placeholder_clusters.empty?
-        spans << RatatuiRuby::Text::Span.new(
-          content: placeholder_clusters.join,
-          style: {
-            fg: inactive_color,
-            bg: settings.theme_item(:background),
-            modifiers: [:dim]
-          }
+          content: cluster,
+          style: index == cursor_cluster_index ? cursor_style : placeholder_style
         )
       end
 
