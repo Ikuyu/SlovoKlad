@@ -78,11 +78,13 @@ Wiktionary entry.
 The compact list is generated from the extended list using
 [wordfreq](https://github.com/rspeer/wordfreq), pinned to version 3.1.1 in
 `scripts/verb_data_requirements.txt`. The classifier calls `zipf_frequency`
-for each infinitive lemma in its own language (English, German, or Russian).
-It ranks entries by descending Zipf score; ties are resolved alphabetically.
-The default compact limit is 250 lemmas per language. Entries with a zero
-frequency score remain in the extended list. The extended list always contains
-the compact list.
+for eligible single-token infinitive lemmas in their own language. Multiword
+verbs remain available in the extended list but are not candidates for the
+compact list. Russian compact candidates must also match a Russian infinitive
+ending. Eligible entries are ranked by descending Zipf score; ties are resolved
+alphabetically. The default compact limit is 250 lemmas per language. Entries
+with a zero frequency score remain in the extended list. The extended list
+always contains the compact list.
 
 The classifier removes Wiktionary's combining acute stress marker (U+0301)
 before looking up Russian lemmas, but preserves other diacritics such as German
@@ -116,13 +118,16 @@ that later releases can reproduce or revise the selection.
 
 The first-stage extractor is
 `scripts/generate_verb_table_data.rb`. It reads Wiktextract JSONL or compressed
-JSONL one record at a time, selects verb lemmas from the matching language edition,
-and maps the available principal-form tags to SlovoKlad's existing field keys.
-For German it uses the first-person indicative past form and the participle-2 form;
-for Russian it uses Wiktionary aspect categories and the tagged first-person and
-past forms. It emits
-only the lemma, mapped forms, an empty Meaning value, and the extended-list
-classification. It does not bundle or retain the raw dump.
+JSONL one record at a time and selects verb lemmas from the matching language
+edition. It rejects form-of records, malformed/non-lexical lemma strings, and
+records without any mapped principal forms. Russian records must have a
+recognised aspect, an infinitive-shaped lemma, and at least one mapped inflected
+form; aspect-only records are not retained. For German it maps the first-person
+indicative past form and participle-2 form; for Russian it maps the aspect and
+tagged first-person and past forms. Valid multiword verbs are retained in the
+extended list. The extractor emits only the lemma, mapped forms, an empty Meaning
+value, and the extended-list classification. It does not bundle or retain the
+raw dump.
 
 Example (replace the snapshot and extraction identifier with the values for the
 download actually used):
