@@ -94,6 +94,10 @@ module ViewSwitchHandler
       table = @library.create_verb_table(language: 'en')
       @library_dirty = true
     end
+    if table
+      AppConfig.settings.last_selected_verb_table_id = table.id
+      AppConfig.settings.save
+    end
     return 0 unless table && @library.respond_to?(:seed_verb_table_data)
 
     imported_count = @library.seed_verb_table_data(table)
