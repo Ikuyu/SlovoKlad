@@ -74,7 +74,9 @@ def draw_middle_right_region(tui, frame, region)
 
   if @verb_table_view_active
     @verb_table_close_mouse_region = {
-      x: region.x + region.width - 4,
+      # The title is right-aligned as ' × '; the glyph itself is one cell
+      # after the leading padding space.
+      x: region.x + region.width - 3,
       y: region.y,
       width: 1,
       height: 1
