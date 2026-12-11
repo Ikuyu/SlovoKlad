@@ -58,6 +58,10 @@ module ViewSwitchHandler
       @table_search_regex_signature = nil
       @table_search_regex_cache = nil
     end
+
+    # Switching between the deck table and verb table is a central-panel
+    # transition, so it uses the same optional rotation indicator as Tree/Table.
+    trigger_rotation_indicator if respond_to?(:trigger_rotation_indicator, true)
   end
 
   # Resolve the panel behind temporary focus locations before entering the
