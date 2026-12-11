@@ -50,7 +50,26 @@ def classify_verbs(
         normalized_lemma = frequency_lookup_form(lemma)
         if not lemma or not is_compact_lemma(normalized_lemma, language):
             continue
-        score = float(frequency_fn(normalized_lemma, language))
+        if language == "en":
+            forms = verb.get("forms", {})
+            principal_forms = [
+                str(forms.get("past_simple", "")).strip(),
+                str(forms.get("past_participle", "")).strip(),
+            ]
+            if not all(principal_forms):
+                continue
+            frequencies = [
+                float(frequency_fn(normalized_lemma, language)),
+                *(float(frequency_fn(frequency_lookup_form(form), language)) for form in principal_forms),
+            ]
+            # wordfreq has no part-of-speech filter. Requiring attested frequency
+            # for both principal forms helps avoid ranking noun/adjective homographs
+            # such as "anything" as common verbs.
+            if not all(score > 0 for score in frequencies):
+                continue
+            score = sum(frequencies) / len(frequencies)
+        else:
+            score = float(frequency_fn(normalized_lemma, language))
         if score > 0:
             scored.append((score, lemma.casefold(), index))
 
@@ -78,7 +97,7 @@ def classify_document(document: dict, language: str, compact_count: int = 250) -
     result = dict(document)
     result["verbs"] = classified
     result["selection"] = {
-        "method": "Highest wordfreq Zipf frequency among single-token lexical infinitives",
+        "method": "Highest wordfreq Zipf frequency among eligible single-token verb lemmas; English uses the mean frequency of the lemma, past simple, and past participle",
         "frequency_source": "wordfreq",
         "frequency_source_version": version(WORD_FREQ_PACKAGE),
         "frequency_source_author": "Robyn Speer",
@@ -86,7 +105,7 @@ def classify_document(document: dict, language: str, compact_count: int = 250) -
         "requested_compact_count": compact_count,
         "actual_compact_count": actual_compact_count,
         "zero_frequency_entries_remain_extended": True,
-        "compact_lemma_filter": "Single lexical token; Russian must match an infinitive ending",
+        "compact_lemma_filter": "Single lexical token; Russian must match an infinitive ending; English requires positive frequency for the lemma and both principal forms",
         "normalization": "Remove U+0301 acute stress marks; preserve other diacritics",
     }
     return result
