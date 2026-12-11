@@ -20,7 +20,8 @@ module VerbTableDataImporter
   
     document = JSON.parse(File.read(data_path, encoding: 'UTF-8'))
     unless document.is_a?(Hash) && document['schema_version'] == 1 &&
-           document['language'].to_s.downcase == language && document['verbs'].is_a?(Array)
+           document['language'].to_s.downcase == language && document['verbs'].is_a?(Array) &&
+           (document['sources'].nil? || document['sources'].is_a?(Array))
       raise ArgumentError, "Invalid packaged verb dataset for language #{language}."
     end
   
@@ -34,7 +35,8 @@ module VerbTableDataImporter
       verbs_by_dataset_id[verb.dataset_id] ||= verb unless verb.dataset_id.to_s.empty?
     end
   
-    changed = 0
+    changed = merge_verb_table_sources(table, document.fetch('sources', []))
+
     document['verbs'].each_with_index do |record, index|
       incoming = Verb.from_h(record, "data/#{language}.json.verbs[#{index}]")
       lemma_key = normalize_verb_lemma(incoming.infinitive)
@@ -70,6 +72,39 @@ module VerbTableDataImporter
     changed
   end
   
+  def merge_verb_table_sources(table, incoming_sources)
+    return 0 if incoming_sources.empty?
+
+    existing_by_id = Array(table.sources).to_h { |source| [source['id'], source] }
+    changed = 0
+
+    incoming_sources.each do |source|
+      unless source.is_a?(Hash) && source['id'].is_a?(String) && !source['id'].strip.empty?
+        raise ArgumentError, 'Invalid source entry in packaged verb dataset.'
+      end
+
+      existing = existing_by_id[source['id']]
+      if existing
+        merged = source.each_with_object(existing.dup) do |(key, value), result|
+          result[key] = value if result[key].nil? || result[key].to_s.strip.empty?
+        end
+        next if merged == existing
+
+        index = table.sources.index(existing)
+        table.sources[index] = merged
+        existing_by_id[source['id']] = merged
+        changed += 1
+      else
+        normalized = source.transform_keys(&:to_s)
+        table.sources << normalized
+        existing_by_id[normalized['id']] = normalized
+        changed += 1
+      end
+    end
+
+    changed
+  end
+
   def normalize_verb_lemma(value)
     value.to_s.strip.unicode_normalize(:nfc).downcase
   end
