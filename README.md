@@ -23,11 +23,13 @@
 
 The curated initial verb lists are staged in `data/verb_tables/initial/`:
 
-- **English:** 146 common irregular verbs, with Past Simple, Past Participle, and Dutch meanings. The forms are based on EnglishCue's learner list, published under CC BY 4.0 with attribution.
-- **German:** 145 common strong, mixed, modal, and irregular verbs, with Präteritum, Partizip II, and Dutch meanings. The forms are curated and checked against German learner references; their redistribution permissions are not assumed.
+- **English:** 109 common irregular verbs.
+- **German:** 133 common strong, mixed, modal, and irregular verbs.
+- **French:** 100 common verbs, with Présent (je) and Participe passé.
+- **Spanish:** 109 common verbs, with Presente (yo), Pretérito indefinido (yo), and Participio.
 
-Each dataset records its sources and per-verb provenance. See
-[Verb-table data sources and attribution](docs/VERB_DATA_SOURCES.md).
+The lists are compact learner references, not exhaustive dictionaries. The newer French and Spanish datasets use English meanings; the older English and German meaning values are retained and still need a separate language-consistency pass. Each dataset records its sources and per-verb provenance. See
+[the verb-table dataset notes](data/verb_tables/initial/README.md) for attribution and licensing details.
 
 The lists are not imported automatically. To explicitly replace the verb tables
 in an existing library, run:
