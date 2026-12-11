@@ -92,6 +92,7 @@ module CliHandler
       import_to: nil,
       import_to_deck: nil,
       import_apkg: false,
+      import_verb_tables: false,
       apkg_path: nil,
       skip_startup: false,
       speech_command: nil,
@@ -113,6 +114,9 @@ module CliHandler
 
         #{@app_name} --import-apkg APKG_FILE FILE
             Import an Anki package (.apkg) directly into FILE, rebuilding hierarchies.
+
+        #{@app_name} --import-verb-tables FILE
+            Replace all verb tables with the bundled initial language datasets.
 
         #{@app_name} --import CSV... FILE
             Import CSV files into a new Source in FILE.
@@ -205,6 +209,10 @@ module CliHandler
         options[:import_to_deck] = index.to_s.strip
       end
 
+      opts.on('--import-verb-tables', 'Replace all verb tables with the bundled initial datasets') do
+        options[:import_verb_tables] = true
+      end
+
       opts.on('--import-apkg FILE', 'Import an Anki package (.apkg file)') do |file|
         options[:import_apkg] = true
         options[:apkg_path] = File.expand_path(file.to_s.strip.gsub(/["']/, ''), Dir.pwd)
@@ -262,7 +270,8 @@ module CliHandler
       options[:import] ||
       options[:import_to] ||
       options[:import_to_deck] ||
-      options[:import_apkg]
+      options[:import_apkg] ||
+      options[:import_verb_tables]
   end
 
   private_class_method def self.validate_import_library_argument!(options, target_file)
@@ -374,6 +383,11 @@ module CliHandler
     db = prepare_data_action_library(options, target_file)
 
     # Display the tree separately so the main handler can manage the action choice.
+    if options[:import_verb_tables]
+      execute_verb_table_import_action(db, target_file)
+      exit(0)
+    end
+
     if options[:tree]
       print_library_tree(db)
       exit(0)
@@ -399,6 +413,42 @@ module CliHandler
     return unless options[:dedup]
 
     execute_dedup_action(db, target_file)
+  end
+
+  private_class_method def self.confirm_verb_table_replacement
+    loop do
+      print "\\e[33mWarning:\\e[0m This replaces every existing verb table, including custom verbs and edits. Other library vocabulary is preserved. Continue? [Y/n] "
+      $stdout.flush
+      answer = $stdin.gets
+      return false if answer.nil?
+
+      normalized = answer.strip
+      return true if normalized.empty? || normalized.casecmp('y').zero?
+      return false if normalized.casecmp('n').zero?
+    end
+  end
+
+  private_class_method def self.execute_verb_table_import_action(db, target_file)
+    unless confirm_verb_table_replacement
+      puts "\\e[33mCancelled:\\e[0m The library was left unchanged."
+      return
+    end
+
+    begin
+      imported_count = db.replace_verb_tables_from_datasets
+    rescue StandardError => e
+      warn "\\e[31mError importing verb tables:\\e[0m #{e.message}"
+      exit(1)
+    end
+
+    save_result = db.save(target_file)
+    if save_result.is_a?(StandardError)
+      warn "\\e[31mError writing \\"#{File.basename(target_file)}\\":\\e[0m #{save_result.message}"
+      exit(1)
+    end
+
+    languages = db.verb_tables.map(&:language).join(', ')
+    puts "\\e[32mSuccess:\\e[0m Replaced verb tables with #{imported_count} verbs across: #{languages}."
   end
 
   private_class_method def self.execute_apkg_import_action(options, db, target_file)
