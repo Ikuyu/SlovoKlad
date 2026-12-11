@@ -38,6 +38,12 @@ module StatusbarInputHandler
       @last_focus = target_focus
     when 'verb', 'verbs', 'vs'
       activate_verb_table_view
+    when 'add-verb', 'av'
+      add_verb_via_command
+    when 'edit-verb', 'ev'
+      edit_verb_via_command
+    when 'delete-verb', 'dv'
+      delete_verb_via_command
     when 'an', 'add-nodes'
       add_tree_node_via_command
     when 'rn', 'rename-node'
@@ -787,6 +793,61 @@ module StatusbarInputHandler
       handle_tree_input('f2', []) # Verander 'r' naar jouw fysieke hernoemtoets mocht die afwijken
     end
 
+    true
+  end
+
+  def prepare_verb_table_command_action
+    settings = AppConfig.settings
+    unless @verb_table_view_active && @library&.selected_verb_table
+      trigger_statusbar_message('This command is only available in the Verbs workspace.', type: :error, beep: settings.sounds) if respond_to?(:trigger_statusbar_message, true)
+      @active_focus = :command_mode
+      return false
+    end
+
+    @active_focus = :table
+    @menu_origin_focus = :table
+    @focus_before_help = :command_mode
+    @last_focus = :command_mode
+    @command_mode_visible = false if defined?(@command_mode_visible)
+    @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+    true
+  end
+
+  def add_verb_via_command
+    return false unless prepare_verb_table_command_action
+
+    handle_table_mutation('a', [], :table, @table_state&.selected) if respond_to?(:handle_table_mutation, true)
+    true
+  end
+
+  def edit_verb_via_command
+    return false unless prepare_verb_table_command_action
+
+    handle_table_mutation('e', [], :table, @table_state&.selected) if respond_to?(:handle_table_mutation, true)
+    true
+  end
+
+  def delete_verb_via_command
+    return false unless prepare_verb_table_command_action
+
+    table = @library.selected_verb_table
+    verbs = Array(table.verbs)
+    selected_index = @table_state&.selected
+    unless selected_index.is_a?(Integer) && selected_index >= 0 && selected_index < verbs.length
+      trigger_statusbar_message('Select a verb to delete.', type: :warning) if respond_to?(:trigger_statusbar_message, true)
+      @active_focus = :table
+      @last_focus = :table
+      return false
+    end
+
+    allow_snapshot! if respond_to?(:allow_snapshot!)
+    save_history_snapshot if respond_to?(:save_history_snapshot)
+    verbs.delete_at(selected_index)
+    @library_dirty = true
+    @table_state.select(verbs.empty? ? nil : [selected_index, verbs.length - 1].min)
+    @selected_table_rows = []
+    @active_focus = :table
+    @last_focus = :table
     true
   end
 
