@@ -28,6 +28,22 @@ module TableMouseHandler
     true
   end
 
+  def apply_selected_verb_table_language(language)
+    table = @library&.selected_verb_table
+    normalized_language = language.to_s.strip.downcase
+    return false unless table && VerbLanguageTemplates.supported?(normalized_language)
+    return true if table.language.to_s.downcase == normalized_language
+
+    allow_snapshot! if respond_to?(:allow_snapshot!)
+    save_history_snapshot if respond_to?(:save_history_snapshot)
+    table.language = normalized_language
+    @library_dirty = true
+    @table_visual_layout_cache&.clear
+    @active_focus = :table
+    @last_focus = :table
+    true
+  end
+
   def show_new_verb_table_popup(language: nil)
     template = language && VerbLanguageTemplates.fetch(language)
     return false if language && !template
