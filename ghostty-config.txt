@@ -11,9 +11,13 @@ font-size = 20
 macos-option-as-alt = left
 mouse-shift-capture = true
 
-font-family = "JetBrains Mono", "Victor Mono"
-font-style = "Regular"
+font-family = "JetBrains Mono"
+font-family = "Victor Mono"
+
+font-family-italic = "Victor Mono"
 font-style-italic = "Italic"
+
+font-style = "Regular"
 
 # Custom keybindings
 
