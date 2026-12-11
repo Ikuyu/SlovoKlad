@@ -17,6 +17,8 @@ LANGUAGES = ("en", "de", "ru")
 WORD_FREQ_PACKAGE = "wordfreq"
 SINGLE_WORD = re.compile(r"^[^\W\d_]+(?:-[^\W\d_]+)*$", re.UNICODE)
 RUSSIAN_INFINITIVE = re.compile(r"^[А-Яа-яЁё]+(?:ться|тись|ть|ти|чь)$")
+# Editorial exclusions: avoid a vulgar term and a highly uncommon/non-core verb homograph.
+ENGLISH_COMPACT_EXCLUSIONS = {"cum", "doe"}
 
 
 def frequency_lookup_form(word: str) -> str:
@@ -28,6 +30,11 @@ def is_compact_lemma(lemma: str, language: str) -> bool:
     """Only rank single lexical tokens; Russian entries must be infinitives."""
     if not SINGLE_WORD.fullmatch(lemma):
         return False
+    if language == "en":
+        # Keep hyphenated compounds in the learner-focused extended list.
+        # Also omit a small, documented set of unsuitable entries.
+        if "-" in lemma or lemma.casefold() in ENGLISH_COMPACT_EXCLUSIONS:
+            return False
     if language == "ru":
         return bool(RUSSIAN_INFINITIVE.fullmatch(lemma))
     return language in ("en", "de")
@@ -105,7 +112,7 @@ def classify_document(document: dict, language: str, compact_count: int = 250) -
         "requested_compact_count": compact_count,
         "actual_compact_count": actual_compact_count,
         "zero_frequency_entries_remain_extended": True,
-        "compact_lemma_filter": "Single lexical token; Russian must match an infinitive ending; English requires positive frequency for the lemma and both principal forms",
+        "compact_lemma_filter": "Single lexical token; Russian must match an infinitive ending; English excludes hyphenated compounds and selected unsuitable entries, and requires positive frequency for the lemma and both principal forms",
         "normalization": "Remove U+0301 acute stress marks; preserve other diacritics",
     }
     return result
