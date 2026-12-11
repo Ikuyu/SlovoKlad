@@ -105,6 +105,23 @@ class VerbTableDataGeneratorTest < Minitest::Test
   end
 
 
+
+  def test_keeps_lemma_when_principal_forms_are_missing
+    record = {
+      'lang_code' => 'en',
+      'pos' => 'verb',
+      'word' => 'befall',
+      'forms' => [],
+      'senses' => [{ 'glosses' => ['to happen to'] }]
+    }
+
+    verb = VerbTableDataGenerator.generate(input: jsonl_file(record), language: 'en').first
+
+    assert_equal 'befall', verb['infinitive']
+    assert_equal({}, verb['forms'])
+    assert_equal false, verb['study']
+  end
+
   def test_new_verbs_and_legacy_records_default_to_unselected
     assert_equal false, Verb.new.study
     assert_equal false, Verb.from_h({ 'infinitive' => 'go' }).study
