@@ -931,17 +931,17 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
     end
     rtl_table = table&.language.to_s == 'he'
     cells = [RatatuiRuby::Widgets::Cell.new(content: checkbox_line), divider_cell.call]
-    cells << highlighted_table_cell(card.term, [widths[:term] - 1, 1].max, row_style, highlight_style, search_regex, selected_row, term_hw, rtl_table)
+    cells << highlighted_table_cell(card.term, widths[:term], row_style, highlight_style, search_regex, selected_row, term_hw, rtl_table)
     definitions.each_with_index do |definition, index|
       cells << divider_cell.call
       conditions = definition[:applies_when]
       applicable = conditions.nil? || conditions.all? { |key, expected| card.forms[key].to_s == expected.to_s }
       value = applicable ? card.forms[definition[:key]].to_s.strip : ''
-      cells << highlighted_table_cell(value, [widths[:forms][index].to_i - 1, 1].max, row_style, highlight_style, search_regex, selected_row, context_hw, rtl_table)
+      cells << highlighted_table_cell(value, widths[:forms][index].to_i, row_style, highlight_style, search_regex, selected_row, context_hw, rtl_table)
     end
     cells << divider_cell.call
     meaning_text = card.respond_to?(:meaning_for) ? card.meaning_for(settings.language) : card.meaning
-    cells << highlighted_table_cell(meaning_text, [widths[:meaning] - 1, 1].max, row_style, highlight_style, search_regex, selected_row, meaning_hw, rtl_table)
+    cells << highlighted_table_cell(meaning_text, widths[:meaning], row_style, highlight_style, search_regex, selected_row, meaning_hw, rtl_table)
     return cells
   end
 
