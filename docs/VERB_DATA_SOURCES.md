@@ -72,6 +72,7 @@ tables are therefore lost. Ordinary vocabulary subjects are preserved. If the
 user declines the confirmation, the library file is not changed.
 
 The older Kaikki.org/Wiktextract extraction and classification scripts remain
-in the repository for research and possible future use. Their historic
-compact/extended metadata is legacy compatibility data, not a category used
-by the curated starter lists or the new learner-facing verb tables.
+in the repository for research and possible future use. Historic `list_mode`
+and `list_group` keys are ignored when old library files are read and are
+omitted the next time those files are saved. They are not categories in the
+current data model or learner-facing verb tables.
