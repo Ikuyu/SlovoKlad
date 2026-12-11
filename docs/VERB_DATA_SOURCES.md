@@ -77,20 +77,25 @@ Wiktionary entry.
 
 The compact list is generated from the extended list using
 [wordfreq](https://github.com/rspeer/wordfreq), pinned to version 3.1.1 in
-`scripts/verb_data_requirements.txt`. The classifier calls `zipf_frequency`
-for eligible single-token infinitive lemmas in their own language. Multiword
-verbs remain available in the extended list but are not candidates for the
-compact list. Russian compact candidates must also match a Russian infinitive
-ending. Eligible entries are ranked by descending Zipf score; ties are resolved
+`scripts/verb_data_requirements.txt`. Multiword verbs remain available in the
+extended list but are not candidates for the compact list. Russian compact
+candidates must also match a Russian infinitive ending. For English, the
+classifier requires a positive frequency score for the lemma, past simple, and
+past participle, then ranks by the mean of those three Zipf scores. This reduces
+the risk that a common noun/adjective homograph is selected as a common verb.
+German and Russian candidates are ranked by the infinitive lemma's Zipf score.
+Eligible entries are ranked by descending score; ties are resolved
 alphabetically. The default compact limit is 250 lemmas per language. Entries
-with a zero frequency score remain in the extended list. The extended list
-always contains the compact list.
+that do not meet the language-specific frequency requirements remain in the
+extended list. The extended list always contains the compact list.
 
 The classifier removes Wiktionary's combining acute stress marker (U+0301)
-before looking up Russian lemmas, but preserves other diacritics such as German
-umlauts. It records the frequency package version, selection method, requested
-limit, and actual compact count in the generated JSON manifest. Frequency is
-used only as a ranking signal, not as a measure of teaching value.
+before looking up Russian lemmas and forms, but preserves other diacritics such
+as German umlauts. It records the frequency package version, selection method,
+requested limit, and actual compact count in the generated JSON manifest.
+Frequency is used only as a ranking signal, not as a measure of teaching value.
+The English multi-form check is a heuristic, not a full part-of-speech
+disambiguator; review the resulting compact list before distribution.
 
 For Russian perfective verbs, the first-person present form is stored in
 SlovoKlad's future-form field: perfective present-tense morphology normally
