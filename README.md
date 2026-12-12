@@ -394,8 +394,7 @@ python3 scripts/generate_verb_meanings_from_cygnet.py --target-language nl --wri
 The generator downloads the pinned Cygnet 2026.12.05 SQLite and provenance snapshots
 (about 480 MB compressed, about 1.5 GB unpacked) into the user's cache. It uses
 shared verb synsets, requires both language entries to be verbs and the target
-form to be a dictionary lemma, and rejects Wiktionary/Kaikki provenance. If
-several target lemmas are equally supported, it leaves the meaning blank. The
+form to be a dictionary lemma, and rejects Wiktionary/Kaikki provenance. If several target lemmas are equally supported, it records all tied verb lemmas as semicolon-separated alternatives instead of choosing one arbitrarily. The
 resulting JSON files include source IDs, citations, and licences, so normal
 SlovoKlad imports remain offline. See [verb-table data sources and attribution](docs/VERB_DATA_SOURCES.md).
 
