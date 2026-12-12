@@ -30,6 +30,14 @@ class VerbLocalizedMeaningTest < Minitest::Test
     assert_equal({ 'de' => 'arbeiten' }, verb.to_h[:meanings])
   end
 
+  def test_verb_table_persists_meaning_language
+    table = VerbTable.new(language: 'en', meaning_language: 'nl')
+    restored = VerbTable.from_h(table.to_h.transform_keys(&:to_s))
+
+    assert_equal 'nl', restored.meaning_language
+    assert_equal 'nl', restored.to_h[:meaning_language]
+  end
+
   def test_rejects_invalid_meanings
     assert_raises(ArgumentError) do
       Verb.from_h('infinitive' => 'work', 'meanings' => { 'nl' => 42 })
