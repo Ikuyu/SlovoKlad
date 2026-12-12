@@ -305,7 +305,7 @@ class RatatuiRubyApp
   def initialize_application_state
     @cli_no_sounds_override = defined?(CliHandler) && CliHandler.options[:no_sounds] == true
     @test_show_context = true
-    @show_table_dividers = true
+    @show_table_dividers = AppConfig.settings.table_dividers_enabled
     @current_sort_col = :none
     @current_sort_dir = :asc
     @current_page = 1
