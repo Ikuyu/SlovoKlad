@@ -4,10 +4,10 @@ require 'json'
 require 'net/http'
 require 'uri'
 
-# Looks up Wiktionary definitions through the structured WiktAPI service.
+# Looks up translations directly from source-language Wiktionary pages.
 class WiktionaryMeaningFetcher
   BASE_URL = 'https://api.wiktapi.dev/v1'.freeze
-  USER_AGENT = 'SlovoKlad/1.0 (verb meaning lookup)'.freeze
+  USER_AGENT = 'SlovoKlad/1.0 (https://github.com/Ikuyu/SlovoKlad; verb meaning lookup)'.freeze
   TRANSLATION_FALLBACK_EDITION = 'en'.freeze
 
   def initialize(open_timeout: 5, read_timeout: 15)
