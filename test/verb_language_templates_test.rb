@@ -5,7 +5,7 @@ require_relative '../config/verb_language_templates'
 
 class VerbLanguageTemplatesTest < Minitest::Test
   def test_exposes_the_initial_supported_languages
-    assert_equal %w[en de ru fr es it he], VerbLanguageTemplates.supported_languages
+    assert_equal %w[en de ru fr es it he pt ja], VerbLanguageTemplates.supported_languages
   end
 
   def test_normalizes_language_codes
@@ -62,6 +62,21 @@ class VerbLanguageTemplatesTest < Minitest::Test
 
     assert_includes template[:fields].map { |field| field[:key] }, 'present_feminine_singular'
     assert_includes template[:fields].map { |field| field[:key] }, 'past_masculine_singular'
+  end
+
+  def test_portuguese_template_uses_portuguese_reference_forms
+    template = VerbLanguageTemplates.fetch!('pt')
+
+    assert_equal %w[present_first_person_singular preterite_first_person_singular past_participle],
+                 template[:fields].map { |field| field[:key] }
+    assert_equal 'Português', template[:language_name]
+  end
+
+  def test_japanese_template_uses_dictionary_form_and_common_conjugations
+    template = VerbLanguageTemplates.fetch!('ja')
+
+    assert_equal %w[polite_non_past past_plain te_form], template[:fields].map { |field| field[:key] }
+    assert_equal '辞書形', template[:infinitive_label]
   end
 
   def test_unknown_language_returns_nil_or_raises
