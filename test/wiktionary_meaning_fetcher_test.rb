@@ -8,135 +8,90 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     @fetcher = WiktionaryMeaningFetcher.new
   end
 
-  def test_extracts_only_verb_senses_for_requested_word_language
-    document = {
-      'definitions' => [
-        {
-          'lang_code' => 'de',
-          'pos' => 'verb',
-          'senses' => [
-            { 'glosses' => ['gaan', 'zich verplaatsen'] },
-            { 'glosses' => ['bewegen'] }
-          ]
-        },
-        {
-          'lang_code' => 'de',
-          'pos' => 'noun',
-          'senses' => [{ 'glosses' => ['gang'] }]
-        },
-        {
-          'lang_code' => 'fr',
-          'pos' => 'verb',
-          'senses' => [{ 'glosses' => ['aller'] }]
-        }
-      ]
-    }
+  def test_dictionary_uri_uses_language_and_encoded_word_path
+    uri = @fetcher.send(:dictionary_uri, 'להיות', 'he')
 
-    result = @fetcher.send(:extract_verb_glosses, document, 'de')
-    assert_equal ['gaan', 'zich verplaatsen', 'bewegen'], result
+    assert_equal 'kaikki.org', uri.host
+    assert_equal '/dictionary/Hebrew/meaning/%D7%9C/%D7%9C%D7%94/%D7%9C%D7%94%D7%99%D7%95%D7%AA.jsonl', uri.path
   end
 
-  def test_extracts_target_language_translations_only_for_verb_entries
-    document = {
-      'translations' => [
-        {
-          'lang_code' => 'fr',
-          'pos' => 'verb',
-          'translations' => [
-            { 'lang_code' => 'nl', 'word' => 'gaan' },
-            { 'lang_code' => 'de', 'word' => 'gehen' }
-          ]
-        },
-        {
-          'lang_code' => 'fr',
-          'pos' => 'noun',
-          'translations' => [{ 'lang_code' => 'nl', 'word' => 'gang' }]
-        },
-        {
-          'lang_code' => 'es',
-          'pos' => 'verb',
-          'translations' => [{ 'lang_code' => 'nl', 'word' => 'ir' }]
-        }
-      ]
-    }
+  def test_extracts_only_the_requested_language_entry
+    body = [
+      { 'word' => 'servir', 'lang_code' => 'fr', 'pos' => 'verb',
+        'senses' => [{ 'glosses' => ['to serve'] }] },
+      { 'word' => 'servir', 'lang_code' => 'fr', 'pos' => 'noun',
+        'senses' => [{ 'glosses' => ['service'] }] },
+      { 'word' => 'servir', 'lang_code' => 'es', 'pos' => 'verb',
+        'senses' => [{ 'glosses' => ['to serve'] }] }
+    ].map { |entry| JSON.generate(entry) }.join("\n")
 
-    result = @fetcher.send(:extract_verb_translations, document, 'fr', 'nl')
-    assert_equal ['gaan'], result
-  end
-
-  def test_accepts_legacy_translation_code_field
-    document = {
-      'translations' => [
-        {
-          'lang_code' => 'it',
-          'pos' => 'verb',
-          'translations' => [{ 'code' => 'nl', 'word' => 'zijn' }]
-        }
-      ]
-    }
-
-    result = @fetcher.send(:extract_verb_translations, document, 'it', 'nl')
-    assert_equal ['zijn'], result
-  end
-
-  def test_rate_limited_request_returns_immediately_without_retrying
-    response = Struct.new(:code).new('429')
-    http = Object.new
-    calls = 0
-    http.define_singleton_method(:request) do |_request|
-      calls += 1
-      response
+    response = Struct.new(:code, :body).new('200', body)
+    @fetcher.stub(:request, ->(_uri) { response }) do
+      entries = @fetcher.send(:dictionary_entries, 'servir', 'fr')
+      assert_equal ['verb', 'noun'], entries.map { |entry| entry['pos'] }
     end
-
-    Net::HTTP.stub(:start, ->(*_args, **_kwargs, &block) { block.call(http) }) do
-      result = @fetcher.send(:request, URI('https://example.test/'))
-      assert_same response, result
-    end
-
-    assert_equal 1, calls
   end
 
-  def test_fetch_many_uses_direct_verb_translation_without_fallback
-    calls = []
-    @fetcher.stub(:fetch_verb_translation, lambda { |word, source, target|
-      calls << [word, source, target]
-      { 'hablar' => 'spreken', 'parler' => 'praten' }[word]
-    }) do
-      @fetcher.stub(:fetch_verb_gloss, ->(*) { flunk 'English fallback should not be used' }) do
-        result = @fetcher.fetch_many(%w[hablar parler], word_language: 'es', meaning_language: 'nl')
-        assert_equal({ 'hablar' => 'spreken', 'parler' => 'praten' }, result)
+  def test_uses_direct_translation_only_after_target_verb_validation
+    source_entries = [
+      { 'pos' => 'verb', 'senses' => [{ 'translations' => [
+        { 'lang_code' => 'nl', 'word' => 'bediening' },
+        { 'lang_code' => 'nl', 'word' => 'dienen' }
+      ], 'glosses' => ['to serve'] }] }
+    ]
+
+    @fetcher.stub(:dictionary_entries, lambda { |word, language|
+      if language == 'fr'
+        source_entries
+      elsif word == 'bediening'
+        [{ 'pos' => 'noun' }]
+      elsif word == 'dienen'
+        [{ 'pos' => 'verb' }]
+      else
+        []
       end
-    end
-    assert_equal [['hablar', 'es', 'nl'], ['parler', 'es', 'nl']], calls
-  end
-
-  def test_fetch_many_uses_single_word_english_gloss_as_fallback
-    @fetcher.stub(:fetch_verb_translation, lambda { |_word, source, target|
-      source == 'en' && target == 'nl' ? 'spreken' : nil
     }) do
-      @fetcher.stub(:fetch_verb_gloss, ->(_word, _source, _gloss_language) { ['to speak', 'speech'] }) do
-        result = @fetcher.fetch_many(['hablar'], word_language: 'es', meaning_language: 'nl')
-        assert_equal({ 'hablar' => 'spreken' }, result)
+      @fetcher.stub(:translate, ->(*) { flunk 'Direct translation should be used' }) do
+        assert_equal({ 'servir' => 'dienen' },
+                     @fetcher.fetch_many(['servir'], word_language: 'fr', meaning_language: 'nl'))
       end
     end
   end
 
-  def test_fetch_many_skips_multiword_glosses_and_tries_later_single_word_glosses
-    attempted = []
-    @fetcher.stub(:fetch_verb_translation, lambda { |word, source, target|
-      attempted << word if source == 'en'
-      word == 'speak' ? 'spreken' : nil
-    }) do
-      @fetcher.stub(:fetch_verb_gloss, ->(*) { ['to be able to speak', 'to speak', 'to talk'] }) do
-        result = @fetcher.fetch_many(['hablar'], word_language: 'es', meaning_language: 'nl')
-        assert_equal({ 'hablar' => 'spreken' }, result)
+  def test_uses_english_gloss_and_checks_translated_word_as_verb
+    source_entries = [
+      { 'pos' => 'verb', 'senses' => [{ 'glosses' => ['to be able to, can'] }] }
+    ]
+
+    @fetcher.stub(:dictionary_entries, ->(_word, language) { language == 'es' ? source_entries : [{ 'pos' => 'verb' }] }) do
+      @fetcher.stub(:direct_translations, []) do
+        @fetcher.stub(:translate, ->(_gloss, _target) { 'kunnen' }) do
+          assert_equal({ 'poder' => 'kunnen' },
+                       @fetcher.fetch_many(['poder'], word_language: 'es', meaning_language: 'nl'))
+        end
       end
     end
-    assert_equal ['speak'], attempted
   end
 
-  def test_returns_no_glosses_when_entry_is_missing
-    assert_empty @fetcher.send(:extract_verb_glosses, {}, 'de')
+  def test_rejects_translations_that_are_not_verbs
+    source_entries = [
+      { 'pos' => 'verb', 'senses' => [{ 'glosses' => ['to serve'] }] }
+    ]
+
+    @fetcher.stub(:dictionary_entries, lambda { |word, language|
+      language == 'fr' ? source_entries : (word == 'bediening' ? [{ 'pos' => 'noun' }] : [])
+    }) do
+      @fetcher.stub(:direct_translations, []) do
+        @fetcher.stub(:translate, ->(_gloss, _target) { 'bediening' }) do
+          assert_empty @fetcher.fetch_many(['servir'], word_language: 'fr', meaning_language: 'nl')
+        end
+      end
+    end
   end
 
+  def test_rejects_unsupported_language_codes
+    assert_raises(ArgumentError) do
+      @fetcher.fetch_many(['word'], word_language: 'xx', meaning_language: 'nl')
+    end
+  end
 end
