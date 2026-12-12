@@ -180,7 +180,7 @@ class WiktionaryMeaningFetcher
 
     if !retry_after.empty?
       begin
-        return [[Time.httpdate(retry_after) - Time.now, 1].max, 60].min
+        return [Time.httpdate(retry_after) - Time.now, 1].max
       rescue ArgumentError
         # Ignore malformed Retry-After headers and use exponential backoff.
       end
