@@ -26,3 +26,27 @@ Review linguistic edge cases and source permissions before a public release. Fre
 ## Next language candidates (research, not imported datasets)
 
 There are currently no further language datasets in this starter-list sequence. Additional languages should be added only after the same source, licensing, learner-selection, and form-verification checks.
+
+
+## Verified target-language meanings
+
+Target-language meanings can be generated with
+`scripts/generate_verb_meanings_from_cygnet.py`. The default target is Dutch:
+
+```bash
+python3 scripts/generate_verb_meanings_from_cygnet.py --target-language nl
+python3 scripts/generate_verb_meanings_from_cygnet.py --target-language nl --write
+```
+
+The first command reports coverage without changing files. The second writes
+verified meanings into each starter dataset, preserves any existing meaning in
+its original locale, and records the upstream source metadata and per-verb
+provenance. The generator only accepts shared verb synsets with `VERB` on both
+sides and a rank-0 target lemma. It rejects Wiktionary/Kaikki provenance and
+leaves ambiguous or missing matches blank.
+
+Generation downloads Cygnet's pinned SQLite and provenance snapshots once
+(about 480 MB compressed, about 1.5 GB unpacked) into
+`~/.cache/slovoklad/cygnet`. The app uses only the generated JSON afterwards,
+so importing and using the verb tables is offline. Upstream wordnet licences
+and citations are retained in each dataset's `sources` manifest.
