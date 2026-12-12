@@ -152,12 +152,12 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     response = Net::HTTPOK.new('1.1', '200', 'OK')
     response.instance_variable_set(:@read, true)
     response.instance_variable_set(:@body, {
-      translations: [
+      entries: [
         { pos: 'noun', lang_code: 'fr', translations: [{ lang_code: 'nl', word: 'wrong' }] },
         { pos: 'verb', lang_code: 'fr', translations: [
           { lang_code: 'nl', word: 'zijn' },
           { lang_code: 'de', word: 'sein' }
-        ] }
+        ], senses: [] }
       ]
     }.to_json)
 
@@ -172,7 +172,7 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     response = Net::HTTPOK.new('1.1', '200', 'OK')
     response.instance_variable_set(:@read, true)
     response.instance_variable_set(:@body, {
-      translations: [{ pos: 'verb', lang_code: 'fr', translations: [{ lang_code: 'de', word: 'sein' }] }]
+      entries: [{ pos: 'verb', lang_code: 'fr', translations: [{ lang_code: 'de', word: 'sein' }], senses: [] }]
     }.to_json)
 
     http = Object.new
@@ -211,9 +211,9 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     definitions = Net::HTTPOK.new('1.1', '200', 'OK')
     definitions.instance_variable_set(:@read, true)
     definitions.instance_variable_set(:@body, {
-      definitions: [
-        { pos: 'noun', lang_code: 'fr', senses: [{ glosses: ['wrong'] }] },
-        { pos: 'verb', lang_code: 'fr', senses: [{ glosses: ['to be'] }] }
+      entries: [
+        { pos: 'noun', lang_code: 'fr', senses: [{ glosses: ['wrong'] }], translations: [] },
+        { pos: 'verb', lang_code: 'fr', senses: [{ glosses: ['to be'] }], translations: [] }
       ]
     }.to_json)
     translation = Net::HTTPOK.new('1.1', '200', 'OK')
