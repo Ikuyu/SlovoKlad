@@ -96,6 +96,30 @@ class VerbTableModelTest < Minitest::Test
     end
   end
 
+  def test_custom_table_structure_round_trips
+    table = VerbTable.new(language: 'xx', name: 'My verbs', custom: true,
+                          form_columns: ['Present', 'Past'])
+    table.add_verb(Verb.new(infinitive: 'do', forms: { 'custom_0' => 'does', 'custom_1' => 'did' }))
+    restored = VerbTable.from_h(table.to_h.transform_keys(&:to_s))
+
+    assert restored.custom
+    assert_equal ['Present', 'Past'], restored.form_columns
+    assert_equal 'did', restored.verbs.first.forms['custom_1']
+  end
+
+  def test_legacy_table_defaults_to_predefined_and_empty_custom_columns
+    table = VerbTable.from_h('language' => 'en', 'verbs' => [])
+
+    refute table.custom
+    assert_equal [], table.form_columns
+  end
+
+  def test_custom_table_rejects_duplicate_column_names
+    assert_raises(ArgumentError) do
+      VerbTable.new(language: 'xx', custom: true, form_columns: ['Past', 'past'])
+    end
+  end
+
   def test_nested_forms_are_flattened_for_table_display
     verb = Verb.new(
       infinitive: 'идти',
