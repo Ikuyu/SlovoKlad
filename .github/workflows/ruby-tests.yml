@@ -57,6 +57,9 @@ jobs:
       - name: Check verb data generator syntax
         run: ruby -c scripts/generate_verb_table_data.rb
 
+      - name: Check verb meaning coverage diagnostic syntax
+        run: ruby -c scripts/check_verb_meaning_coverage.rb
+
       - name: Run verb data extraction tests
         run: ruby -Itest test/verb_table_data_generator_test.rb
 
