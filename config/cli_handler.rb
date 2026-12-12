@@ -565,7 +565,12 @@ module CliHandler
     errors = []
 
     source_tables = []
+    table_settings_changed = false
     Array(db.verb_tables).each do |table|
+      if table.meaning_language != meaning_language
+        table.meaning_language = meaning_language
+        table_settings_changed = true
+      end
       table_filled = false
       word_language = table.language.to_s.strip.downcase
       Array(table.verbs).each do |verb|
@@ -607,6 +612,9 @@ module CliHandler
       source_tables.each do |table|
         table.sources << source.dup unless Array(table.sources).any? { |item| item['id'] == source['id'] }
       end
+    end
+
+    if filled.positive? || table_settings_changed
       save_result = db.save(target_file)
       if save_result.is_a?(StandardError)
         warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
