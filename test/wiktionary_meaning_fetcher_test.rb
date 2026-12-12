@@ -35,6 +35,35 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     assert_nil @fetcher.send(:extract_translation, wikitext, 'German', 'nl')
   end
 
+  def test_extracts_portuguese_and_japanese_source_language_sections
+    portuguese = <<~WIKITEXT
+      ==Portuguese==
+      ===Verb===
+      ====Translations====
+      * Dutch: {{t|nl|spreken}}
+      ==English==
+      ===Verb===
+      ====Translations====
+      * Dutch: {{t|nl|verkeerde sectie}}
+    WIKITEXT
+    japanese = <<~WIKITEXT
+      ==Japanese==
+      ===Verb===
+      ====Translations====
+      * Dutch: {{t|nl|eten}}
+    WIKITEXT
+
+    assert_equal 'spreken', @fetcher.send(:extract_translation, portuguese, 'Portuguese', 'nl')
+    assert_equal 'eten', @fetcher.send(:extract_translation, japanese, 'Japanese', 'nl')
+  end
+
+  def test_japanese_and_portuguese_are_supported_verb_table_languages
+    assert VerbLanguageTemplates.supported?('ja')
+    assert VerbLanguageTemplates.supported?('pt')
+    assert_equal '日本語', VerbLanguageTemplates.fetch!('ja')[:language_name]
+    assert_equal 'Português', VerbLanguageTemplates.fetch!('pt')[:language_name]
+  end
+
   def test_validates_language_codes_against_wiktionary
     @fetcher.define_singleton_method(:api_request) do |_parameters|
       { 'expandtemplates' => { 'wikitext' => '1' } }
