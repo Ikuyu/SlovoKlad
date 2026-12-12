@@ -211,7 +211,7 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     end
   end
 
-  def test_staged_initial_datasets_are_valid_and_import_all_meanings
+  def test_staged_initial_datasets_import_verified_meanings_and_allow_unmatched_blanks
     initial_dir = File.expand_path('../data/verb_tables/initial', __dir__)
     imported_count = @library.replace_verb_tables_from_datasets(data_dir: initial_dir)
     tables = @library.instance_variable_get(:@verb_tables)
@@ -220,8 +220,18 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     assert_equal %w[en de ru fr es it he], tables.map(&:language)
     assert_equal [109, 133, 110, 100, 109, 100, 85], tables.map { |table| table.verbs.length }
     assert tables.all? { |table| table.sources.any? }
-    assert tables.all? { |table| table.verbs.all? { |verb| verb.meanings.values.any? { |meaning| !meaning.strip.empty? } || !verb.meaning.strip.empty? } }
+    assert tables.all? { |table| table.verbs.any? { |verb| verb.meanings.values.any? { |meaning| !meaning.strip.empty? } || !verb.meaning.strip.empty? } }
     assert tables.all? { |table| table.verbs.all? { |verb| !verb.source_ids.empty? } }
+
+    english_be = tables.find { |table| table.language == 'en' }.verbs.find { |verb| verb.infinitive == 'be' }
+    german_sein = tables.find { |table| table.language == 'de' }.verbs.find { |verb| verb.infinitive == 'sein' }
+    russian_byt = tables.find { |table| table.language == 'ru' }.verbs.find { |verb| verb.infinitive == 'быть' }
+    hebrew_lehiyot = tables.find { |table| table.language == 'he' }.verbs.find { |verb| verb.infinitive == 'להיות' }
+
+    assert_equal 'zijn', english_be.meanings['nl']
+    assert_equal 'zijn', german_sein.meanings['nl']
+    assert_includes russian_byt.meanings['nl'], 'zijn'
+    assert_equal '', hebrew_lehiyot.meanings['nl']
   end
 
   def test_missing_dataset_is_a_no_op
