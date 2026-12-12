@@ -566,17 +566,7 @@ module TableInputHandler
       toggle_mark(context[:current_idx])
       false
     elsif context[:current_idx]
-      if @verb_table_view_active
-        verb = context[:cards_list]&.[](context[:current_idx])
-        if verb
-          allow_snapshot! if respond_to?(:allow_snapshot!)
-          save_history_snapshot if respond_to?(:save_history_snapshot)
-          verb.study = !verb.study
-          @library_dirty = true
-        end
-      else
-        handle_table_space_key(key, context[:current_idx])
-      end
+      handle_table_space_key(key, context[:current_idx])
       true
     else
       false
