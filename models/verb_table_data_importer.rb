@@ -74,7 +74,7 @@ module VerbTableDataImporter
           target_language: target_meaning_language
         )
         wiktionary_source_id = "wiktionary-en-#{target_meaning_language}"
-        unless translations.empty?
+        unless translations.empty? || table.sources.any? { |source| source['id'] == wiktionary_source_id }
           table.sources << {
             'id' => wiktionary_source_id,
             'name' => "English Wiktionary (#{target_meaning_language} translations)",
