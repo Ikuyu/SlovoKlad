@@ -249,13 +249,23 @@ def table_column_widths(data_region)
     template = table && VerbLanguageTemplates.fetch(table.language)
     field_count = template ? template[:fields].length : 1
     count = field_count + 2
-    available = [data_region.width - checkbox - (div_w * count) - 3, count].max
+
+    # Keep the complete column grid inside narrow terminals. The old minimum
+    # width of one cell per column could still make the table wider than its
+    # viewport, so the final header was clipped by the table widget before
+    # its own ellipsis logic could run.
+    minimum_with_wide_dividers = checkbox + (count * (div_w + 1)) + 3
+    div_w = 1 if data_region.width < minimum_with_wide_dividers
+    last_padding = [3, [data_region.width - checkbox - (count * (div_w + 1)), 0].max].min
+    checkbox = [checkbox, [data_region.width - (count * (div_w + 1)) - last_padding, 1].max].min
+
+    available = [data_region.width - checkbox - (div_w * count) - last_padding, count].max
     base, remainder = available.divmod(count)
-    content_widths = Array.new(count, [base, 1].max)
+    content_widths = Array.new(count, base)
     remainder.times { |index| content_widths[index] += 1 }
-    return { checkbox: checkbox, divider: div_w, term: content_widths.first,
-             forms: content_widths[1...-1], meaning: content_widths.last,
-             content_columns: content_widths }
+    return { checkbox: checkbox, divider: div_w, last_padding: last_padding,
+             term: content_widths.first, forms: content_widths[1...-1],
+             meaning: content_widths.last, content_columns: content_widths }
   end
   total_net = data_region.width - checkbox - (div_w * 3)
   equal_width, remainder = total_net.divmod(3)
@@ -561,7 +571,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
     show_header_marker = !dividers_on &&
                          @sort_indicator_visible == true &&
                          @current_sort_col == sort_key
-    cell_width = widths[:content_columns][offset] + (is_last_column ? 3 : 0)
+    cell_width = widths[:content_columns][offset] + (is_last_column ? widths[:last_padding].to_i : 0)
     force_rtl_visual = active_header_language.to_s == 'he' && index == 5
     cells << tui.table_cell(content: header_line.call(
       header, cell_width,
@@ -574,7 +584,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   constraints = [tui.constraint(:length, widths[:checkbox])]
   widths[:content_columns].each_with_index do |width, index|
     constraints << tui.constraint(:length, widths[:divider])
-    extra_padding = index == widths[:content_columns].length - 1 ? 3 : 0
+    extra_padding = index == widths[:content_columns].length - 1 ? widths[:last_padding].to_i : 0
     constraints << tui.constraint(:length, width + extra_padding)
   end
 
@@ -670,7 +680,7 @@ def render_table_data(tui, frame, data_region, widths, colors, settings, outer_r
         cells = [RatatuiRuby::Widgets::Cell.new(content: ' ' * widths[:checkbox].to_i)]
         widths[:content_columns].each_with_index do |width, column_index|
           cells << RatatuiRuby::Widgets::Cell.new(content: divider)
-          extra_padding = column_index == widths[:content_columns].length - 1 ? 3 : 0
+          extra_padding = column_index == widths[:content_columns].length - 1 ? widths[:last_padding].to_i : 0
           cells << RatatuiRuby::Widgets::Cell.new(content: ' ' * (width.to_i + extra_padding))
         end
       else
@@ -1633,7 +1643,7 @@ def render_table_widget(tui, frame, region, widths, rows)
   if @verb_table_view_active
     widths[:content_columns].each_with_index do |width, index|
       constraints << tui.constraint(:length, widths[:divider])
-      constraints << tui.constraint(:length, width + (index == widths[:content_columns].length - 1 ? 3 : 0))
+      constraints << tui.constraint(:length, width + (index == widths[:content_columns].length - 1 ? widths[:last_padding].to_i : 0))
     end
   else
     constraints.concat([
