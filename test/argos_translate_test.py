@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.argos_translate import round_trip_matches, translate_infinitive
+from scripts.argos_translate import normalize_english_pivot, round_trip_matches, translate_infinitive
 
 
 class FakeTranslator:
@@ -119,6 +119,14 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
             translator.calls,
         )
 
+    def test_normalizes_repeated_english_pivot_artifacts(self):
+        self.assertEqual("travel", normalize_english_pivot("Traveling to Travel"))
+        self.assertEqual("decide", normalize_english_pivot("Decide to Decide"))
+        self.assertEqual("become", normalize_english_pivot("Become a Become"))
+        self.assertEqual("participate", normalize_english_pivot("Participate in participating"))
+        self.assertEqual("seem to sound", normalize_english_pivot("seem to seem to sound"))
+        self.assertEqual("wait", normalize_english_pivot("wait wait wait wait"))
+
     def test_round_trip_accepts_a_prepositional_verb_translation(self):
         self.assertTrue(round_trip_matches("listen", "listen to"))
 
@@ -128,6 +136,9 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
         self.assertTrue(round_trip_matches("calling", "call"))
         self.assertTrue(round_trip_matches("stand up", "get up"))
         self.assertTrue(round_trip_matches("sicken", "sick"))
+        self.assertTrue(round_trip_matches("awaken", "awake"))
+        self.assertTrue(round_trip_matches("exit", "quit"))
+        self.assertTrue(round_trip_matches("pardon", "forgiveness"))
         self.assertTrue(round_trip_matches("begin", "start"))
         self.assertTrue(round_trip_matches("perform", "execute"))
         self.assertTrue(round_trip_matches("ask", "questions"))
