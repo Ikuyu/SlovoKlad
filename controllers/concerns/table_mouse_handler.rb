@@ -649,9 +649,16 @@ module TableMouseHandler
     @menu_submenu_pinned = false
     @active_submenu_idx = 0
     if @popup&.active? && @popup.active_popup[:type] == :context_menu
-      return true if @popup.active_popup[:context_menu_source] == :table
+      if @popup.active_popup[:context_menu_source] == :table
+        # A table context menu can outlive a switch between the deck and
+        # verb-table views. Reuse it only when its menu type still matches
+        # the currently active table view.
+        existing_verb_table_context = @popup.active_popup[:verb_table_context] == true
+        current_verb_table_context = @verb_table_view_active == true
+        return true if existing_verb_table_context == current_verb_table_context
+      end
 
-      # Een contextmenu uit het andere paneel vervangen door dit paneelmenu.
+      # Replace a menu from the other panel or from the previous table view.
       @popup.close
     end
 
@@ -742,6 +749,9 @@ module TableMouseHandler
     end
 
     @popup.active_popup[:context_menu_source] = :table
+    # Store an explicit false as well, so deck menus can be distinguished
+    # reliably from verb-table menus when a popup is reused.
+    @popup.active_popup[:verb_table_context] = verb_table_menu
 
     @popup.active_popup[:disabled_actions] = []
     @popup.active_popup[:submenu_items] = []
