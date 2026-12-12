@@ -66,6 +66,15 @@ class CygnetVerbMeaningLookupTest < Minitest::Test
                  @lookup.sources_for(result[:source_ids])
   end
 
+  def test_reads_real_packaged_cygnet_verb_mappings
+    lookup = CygnetVerbMeaningLookup.new
+
+    assert_equal 'zijn', lookup.lookup(language: 'en', lemma: 'be', target_language: 'nl')[:meaning]
+    assert_equal 'zijn', lookup.lookup(language: 'de', lemma: 'sein', target_language: 'nl')[:meaning]
+    assert_includes lookup.lookup(language: 'ru', lemma: 'быть', target_language: 'nl')[:meaning].split('; '), 'zijn'
+    assert_nil lookup.lookup(language: 'he', lemma: 'להיות', target_language: 'nl')
+  end
+
   def test_normalizes_combining_diacritics_for_lemma_matching
     document = {
       'language' => 'fr',
