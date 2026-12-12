@@ -1,4 +1,4 @@
-# frozen_string_literal: true
+<sub># frozen_string_literal: true
 
 require 'minitest/autorun'
 require_relative '../models/wiktionary_meaning_fetcher'
@@ -40,3 +40,4 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     assert_empty @fetcher.send(:extract_verb_glosses, {}, 'de')
   end
 end
+</sub>
