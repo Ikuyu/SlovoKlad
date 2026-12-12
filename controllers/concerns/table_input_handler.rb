@@ -232,7 +232,11 @@ module TableInputHandler
       src_idx = @current_source_idx || 0
       d_idx = @current_deck_idx || 0
       active_deck = @library.subjects[s_idx]&.sources&.[](src_idx)&.decks&.[](d_idx)
-      cards_list = active_deck ? (active_deck.cards || []) : []
+      cards_list = if @verb_table_view_active
+                     Array(@library&.selected_verb_table&.verbs)
+                   else
+                     active_deck ? (active_deck.cards || []) : []
+                   end
 
       # GEFIXEERD: Alle zwevende breuken en komma's zijn hier viltstrak opgeruimd!
       simulated_context = {
@@ -611,11 +615,15 @@ module TableInputHandler
     key_str = key.to_s.strip
     return false unless key == :space || key_str == ''
 
-    s_idx   = @current_subject_idx || 0
-    src_idx = @current_source_idx || 0
-    d_idx   = @current_deck_idx || 0
-    deck = @library.subjects[s_idx]&.sources[src_idx]&.decks[d_idx]
-    card = deck&.cards&.[](selected_row)
+    if @verb_table_view_active
+      card = @library&.selected_verb_table&.verbs&.[](selected_row)
+    else
+      s_idx   = @current_subject_idx || 0
+      src_idx = @current_source_idx || 0
+      d_idx   = @current_deck_idx || 0
+      deck = @library.subjects[s_idx]&.sources[src_idx]&.decks[d_idx]
+      card = deck&.cards&.[](selected_row)
+    end
     return false unless card
 
     allow_snapshot! if respond_to?(:allow_snapshot!)
