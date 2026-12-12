@@ -87,6 +87,9 @@ ENGLISH_EQUIVALENCE_GROUPS = (
     {"lose", "loss"},
     {"win", "gain"},
     {"awaken", "wake"},
+    {"exit", "quit"},
+    {"switch", "disable"},
+    {"pardon", "forgive"},
     {"sicken", "sick"},
     {"serve", "administer"},
     {"ask", "question", "inquire"},
@@ -129,6 +132,9 @@ def english_lemma(token):
         "taken": "take", "given": "give", "eaten": "eat", "written": "write",
         "spoken": "speak", "seen": "see", "gone": "go", "done": "do", "worn": "wear",
         "made": "make", "known": "know", "sales": "sale", "kept": "keep", "preparing": "prepare",
+        "awake": "awaken", "traveling": "travel", "travelling": "travel",
+        "arriving": "arrive", "losing": "lose", "singing": "sing", "laughing": "laugh",
+        "forgiveness": "forgive",
     }
     if token in irregular:
         return irregular[token]
@@ -146,6 +152,31 @@ def english_lemma(token):
     if len(token) > 3 and token.endswith("s"):
         return token[:-1]
     return token
+
+
+def normalize_english_pivot(value):
+    """Collapse common Argos repetition artifacts in the English source pivot."""
+    tokens = re.findall(r"[a-z0-9]+(?:['’][a-z0-9]+)?", value.casefold())
+    if not tokens:
+        return value.strip()
+
+    # Models sometimes translate an infinitive as e.g. "Traveling to Travel".
+    # If the first and last words are the same English lemma, keep one verb.
+    if len(tokens) == 3 and tokens[1] in {"to", "a", "in", "for"}:
+        if english_lemma(tokens[0]) == english_lemma(tokens[2]):
+            return english_lemma(tokens[2])
+
+    # Collapse duplicated beginnings such as "seem to seem to sound".
+    if len(tokens) >= 5 and len(tokens) % 2 == 1:
+        half = len(tokens) // 2
+        if tokens[:half] == tokens[half:half * 2]:
+            tokens = tokens[:half] + tokens[half * 2:]
+
+    # A fully repeated pivot ("wait wait wait") is a model artifact, not
+    # additional meaning. Keep its lexical cue once for the target model.
+    if len(set(tokens)) == 1:
+        tokens = tokens[:1]
+    return " ".join(tokens)
 
 
 def english_equivalent(left, right):
@@ -193,6 +224,7 @@ def translate_infinitive(translate, word, source, target, direct_route=False, ro
 
     # Remove an infinitive marker supplied by the source-to-English model.
     english_verb = english_verb[3:].strip() if english_verb.lower().startswith("to ") else english_verb
+    english_verb = normalize_english_pivot(english_verb)
     if not english_verb:
         if debug:
             print(f"REJECT {source}:{word} | empty English pivot after normalization", file=sys.stderr)
