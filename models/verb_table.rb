@@ -162,7 +162,8 @@ class VerbTable
     @form_columns = self.class.normalize_form_columns(form_columns)
     @meaning_language = meaning_language.nil? ? nil : meaning_language.to_s.strip.downcase
     raise ArgumentError, 'Verb-table meaning_language must not be empty.' if !meaning_language.nil? && @meaning_language.empty?
-    @name = name
+    # Custom tables are identified by their language code; legacy names are ignored.
+    @name = @custom ? nil : name
     @verbs = verbs
     @deleted_dataset_ids = self.class.normalize_deleted_dataset_ids(deleted_dataset_ids)
     @sources = self.class.normalize_sources(sources)
