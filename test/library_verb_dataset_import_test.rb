@@ -8,6 +8,50 @@ require_relative '../models/verb_table_data_importer'
 
 class VerbTableDataImportHarness
   include VerbTableDataImporter
+  def test_fill_missing_meanings_preserves_existing_verbs_forms_and_meanings
+    table = VerbTable.new(language: 'en')
+    existing = Verb.new(
+      infinitive: 'go',
+      forms: { 'past_simple' => 'went-custom', 'past_participle' => 'gone' },
+      meanings: { 'en' => 'to move', 'nl' => '' },
+      study: true
+    )
+    table.add_verb(existing)
+    custom = Verb.new(
+      infinitive: 'custom verb',
+      forms: { 'past_simple' => 'custom form' },
+      meaning: 'eigen betekenis',
+      study: true
+    )
+    table.add_verb(custom)
+    @library.instance_variable_set(:@verb_tables, [table])
+    fetcher = FakeWiktionaryMeaningFetcher.new
+
+    result = @library.fill_missing_verb_meanings(target_language: 'nl', meaning_fetcher: fetcher)
+
+    assert_equal({ added: 1, missing: 1 }, result)
+    assert_equal 'gaan', existing.meaning_for('nl')
+    assert_equal 'went-custom', existing.forms['past_simple']
+    assert_equal true, existing.study
+    assert_equal 'eigen betekenis', custom.meaning
+    assert_equal 'custom form', custom.forms['past_simple']
+    assert_includes existing.source_ids, 'wiktionary-en-nl'
+    assert_equal 'nl', table.meaning_language
+    assert_equal 'English Wiktionary', table.sources.last['edition']
+  end
+
+  def test_fill_missing_meanings_does_not_overwrite_existing_translation
+    table = VerbTable.new(language: 'en')
+    verb = Verb.new(infinitive: 'go', meanings: { 'nl' => 'handmatig' })
+    table.add_verb(verb)
+    @library.instance_variable_set(:@verb_tables, [table])
+
+    result = @library.fill_missing_verb_meanings(target_language: 'nl', meaning_fetcher: FakeWiktionaryMeaningFetcher.new)
+
+    assert_equal({ added: 0, missing: 0 }, result)
+    assert_equal 'handmatig', verb.meaning_for('nl')
+  end
+
 end
 
 class FakeWiktionaryMeaningFetcher
