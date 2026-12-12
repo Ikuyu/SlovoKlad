@@ -550,11 +550,19 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
                end
     # The final column has no following internal divider, so retain its
     # indicator in the header when dividers are enabled.
-    suffix = @sort_indicator_visible == true && @current_sort_col == sort_key &&
-             (!dividers_on || index == headers.length - 1) ? " #{triangle}" : ''
+    # The final Meaning column has no divider after it. Always put its
+    # marker inside that column's header rather than beyond the table edge.
+    is_final_column = index == headers.length - 1
+    show_header_marker = @sort_indicator_visible == true &&
+                         @current_sort_col == sort_key &&
+                         (!dividers_on || is_final_column)
     cell_width = widths[:content_columns][offset] + (offset == widths[:content_columns].length - 1 ? 3 : 0)
     force_rtl_visual = active_header_language.to_s == 'he' && index == 5
-    cells << tui.table_cell(content: header_line.call(header, cell_width, force_rtl_visual: force_rtl_visual, suffix: suffix.empty? ? '' : triangle))
+    cells << tui.table_cell(content: header_line.call(
+      header, cell_width,
+      force_rtl_visual: force_rtl_visual,
+      suffix: show_header_marker ? triangle : ''
+    ))
   end
 
   title_style = { fg: settings.theme_item(:table_header_text), modifiers: colors[:active_table] ? [] : [:dim] }
@@ -568,13 +576,6 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   frame.render_widget(tui.table(rows: [tui.row(cells: cells, style: title_style)], widths: constraints,
                                 column_spacing: 0, highlight_symbol: ' ', highlight_spacing: :always), region)
 
-  return unless dividers_on && @sort_indicator_visible == true && @current_sort_col == :meaning
-
-  # Match the deck table: the final column's sort marker sits on the
-  # table's outer right border because there is no internal divider after it.
-  right_border_x = region.x + region.width
-  indicator_area = RatatuiRuby::Layout::Rect.new(right_border_x, region.y, 1, 1)
-  frame.render_widget(tui.paragraph(text: triangle, style: divider_style), indicator_area)
 end
 
 def render_table_divider(tui, frame, region, color)
