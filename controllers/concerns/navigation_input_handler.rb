@@ -180,6 +180,7 @@ module NavigationInputHandler
     settings = AppConfig.settings
     SoundManager.play(:toggle)
     settings.toggle_handwritten
+    settings.save
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
   end
 
