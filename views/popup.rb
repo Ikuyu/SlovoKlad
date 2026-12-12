@@ -1781,12 +1781,11 @@ class PopupView
       placeholder_layout = placeholder_field.editor_visual_layout
       placeholder_layout = [{ char: ' ', logical_index: 0, logical_end: 1 }] if placeholder_layout.empty?
 
-      first_letter_offset = placeholder_text.each_char.with_index.find do |char, _index|
-        char.match?(/[\p{L}]/u)
-      end&.last
-      first_letter_index = placeholder_layout.index do |item|
-        first_letter_offset && item[:logical_index] <= first_letter_offset &&
-          item[:logical_end] > first_letter_offset
+      # Anchor the placeholder cursor to its first logical character, not
+      # its first letter. Some Russian labels begin with a digit (for example
+      # "1-е лицо"), and the cursor must remain on that leading digit.
+      first_character_index = placeholder_layout.index do |item|
+        item[:logical_index] == 0
       end || 0
 
       cursor_style =
@@ -1814,7 +1813,7 @@ class PopupView
         cluster = item[:char].to_s
         {
           char: cluster,
-          style: index == first_letter_index ? cursor_style : placeholder_style,
+          style: index == first_character_index ? cursor_style : placeholder_style,
           logical_index: nil,
           width: [Unicode::DisplayWidth.of(cluster), 1].max
         }
@@ -1822,7 +1821,7 @@ class PopupView
 
       # The cells are already in FriBidi visual order; the cursor style stays
       # attached to the first logical letter (the rightmost Hebrew letter).
-      cursor_index = first_letter_index
+      cursor_index = first_character_index
     end
 
     # Defensieve fallback.
