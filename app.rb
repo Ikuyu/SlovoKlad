@@ -1707,15 +1707,32 @@ class RatatuiRubyApp
               when :edit
                 handle_table_mutation('e', [], :table, selected_row)
               when :delete
-                handle_card_deletion(:backspace, false)
+                if popup[:verb_table_context]
+                  table = @library&.selected_verb_table
+                  verbs = table&.verbs
+                  if table && selected_row.is_a?(Integer) && verbs && selected_row.between?(0, verbs.length - 1)
+                    allow_snapshot! if respond_to?(:allow_snapshot!)
+                    save_history_snapshot if respond_to?(:save_history_snapshot)
+                    verbs.delete_at(selected_row)
+                    @library_dirty = true
+                    @table_state.select(verbs.empty? ? nil : [selected_row - 1, verbs.length - 1].min)
+                  end
+                else
+                  handle_card_deletion(:backspace, false)
+                end
               when :search
                 trigger_context_menu_search_replace(false)
               when :replace
                 trigger_context_menu_search_replace(true)
               when :play
-                cards = active_cards_for_table
-                card = cards && cards[selected_row]
-                speak_term(card.term) if card
+                if popup[:verb_table_context]
+                  table = @library&.selected_verb_table
+                  handle_table_speech(cards_list: Array(table&.verbs), selected_row: selected_row)
+                else
+                  cards = active_cards_for_table
+                  card = cards && cards[selected_row]
+                  speak_term(card.term) if card
+                end
               when :undo
                 handle_undo_redo_shortcuts('z', true, false)
               when :redo
