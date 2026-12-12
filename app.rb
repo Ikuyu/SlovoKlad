@@ -1479,7 +1479,13 @@ class RatatuiRubyApp
         x >= submenu_x && x < submenu_x + submenu_width &&
         y >= submenu_y && y < submenu_y + submenu_items.length + 2
 
-      unless pointer_in_submenu
+      if pointer_in_submenu
+        submenu_index = y - submenu_y - 1
+        if submenu_index >= 0 && submenu_index < submenu_items.length
+          popup[:submenu_selected_index] = submenu_index
+          popup[:submenu_hovered] = true
+        end
+      else
         index = y - y0 - 1
         pointer_in_menu =
           x >= x0 && x < x0 + menu_width &&
@@ -1490,8 +1496,6 @@ class RatatuiRubyApp
           selected_action = actions[index]
 
           if %i[sort_submenu study_submenu].include?(selected_action)
-            # Rebuild on hover, rather than retaining submenu contents from a
-            # previously opened deck/table context menu.
             configure_context_menu_submenu(popup, selected_action)
           else
             popup[:submenu_items] = []
