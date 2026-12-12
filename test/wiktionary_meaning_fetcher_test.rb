@@ -82,4 +82,26 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
   def test_returns_no_glosses_when_entry_is_missing
     assert_empty @fetcher.send(:extract_verb_glosses, {}, 'de')
   end
+  def test_extracts_requested_language_from_source_wiktionary_translation_templates
+    wikitext = <<~WIKI
+      == Русский ==
+      === Значение ===
+      # иметь мысли
+      === Перевод ===
+      {{перев|nl|[[denken]]}}
+      {{перев|nl|[[размышлять|nadenken]]}}
+      {{перев|de|denken}}
+    WIKI
+
+    result = @fetcher.send(:extract_wiktionary_translation_templates, wikitext, 'nl')
+    assert_equal ['denken', 'nadenken'], result
+  end
+
+  def test_extracts_simple_translation_template_and_plain_link
+    wikitext = '{{перев|nl|denken}} {{t|nl|nadenken}}'
+
+    result = @fetcher.send(:extract_wiktionary_translation_templates, wikitext, 'nl')
+    assert_equal ['denken', 'nadenken'], result
+  end
+
 end
