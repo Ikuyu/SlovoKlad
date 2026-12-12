@@ -177,12 +177,30 @@ def normalize_english_pivot(value):
     return " ".join(tokens)
 
 
+def english_lemma_variants(token):
+    """Return conservative English lemma candidates, including silent-e forms."""
+    lemma = english_lemma(token)
+    variants = {lemma}
+    # English gerunds often drop a final silent e (baking -> bake,
+    # driving -> drive). Keep the plain stem too, so forms such as
+    # running -> run continue to work.
+    if token.endswith("ing") and len(lemma) >= 3 and not lemma.endswith("e"):
+        variants.add(lemma + "e")
+    return variants
+
+
 def english_equivalent(left, right):
-    left = english_lemma(left)
-    right = english_lemma(right)
-    if left == right:
-        return True
-    return right in ENGLISH_EQUIVALENTS.get(left, {left})
+    left_variants = english_lemma_variants(left)
+    right_variants = english_lemma_variants(right)
+    for left_lemma in left_variants:
+        for right_lemma in right_variants:
+            if left_lemma == right_lemma:
+                return True
+            if right_lemma in ENGLISH_EQUIVALENTS.get(left_lemma, {left_lemma}):
+                return True
+            if left_lemma in ENGLISH_EQUIVALENTS.get(right_lemma, {right_lemma}):
+                return True
+    return False
 
 
 def has_repeated_token_artifact(value):
@@ -296,7 +314,11 @@ def translate_infinitive(translate, word, source, target, direct_route=False, ro
             return candidate
 
     if debug and not candidates:
-        print(f"REJECT {source}:{word} | pivot={english_verb!r} | no target candidate", file=sys.stderr)
+        print(
+            f"REJECT {source}:{word} | pivot={compact_debug_value(english_verb)!r} "
+            f"| no target candidate",
+            file=sys.stderr,
+        )
 
     # An empty meaning is safer than a misleading noun, inflected phrase, or
     # an English pivot accidentally stored as the target-language translation.
