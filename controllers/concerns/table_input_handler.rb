@@ -704,6 +704,7 @@ module TableInputHandler
         sort_method = case @current_sort_col
                       when :study then ->(verb) { verb.study ? 0 : 1 }
                       when :term then ->(verb) { verb.term.to_s.downcase }
+                      when :infinitive then ->(verb) { verb.infinitive.to_s.downcase }
                       when :context then ->(verb) { verb.context.to_s.downcase }
                       when :meaning then ->(verb) { (verb.respond_to?(:meaning_for) ? verb.meaning_for(AppConfig.settings.language) : verb.meaning).to_s.downcase }
                       else ->(verb) { verb.forms[target_column.to_s].to_s.downcase }
