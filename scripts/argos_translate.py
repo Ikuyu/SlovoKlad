@@ -9,6 +9,7 @@ import sys
 CORE_LANGUAGES = ("es", "fr", "it", "ru", "he", "nl")
 ENGLISH_FUNCTION_WORDS = {
     "a", "an", "the", "to", "of", "for", "at", "on", "in", "with", "by",
+    "be", "am", "is", "are", "was", "were", "been", "being",
 }
 
 
@@ -67,8 +68,23 @@ def english_comparison_tokens(value):
 # only after both translations have been routed through English; target-language
 # grammar and vocabulary are never assumed here.
 ENGLISH_EQUIVALENCE_GROUPS = (
-    {"begin", "start", "commence"},
+    {"begin", "start", "commence", "starter"},
     {"perform", "execute", "do"},
+    {"take", "taken"},
+    {"give", "given"},
+    {"eat", "food"},
+    {"become", "be"},
+    {"remain", "stay"},
+    {"hold", "keep"},
+    {"put", "set"},
+    {"count", "number"},
+    {"move", "progress"},
+    {"sell", "sale"},
+    {"carry", "wear"},
+    {"pay", "payable"},
+    {"win", "gain"},
+    {"awaken", "wake"},
+    {"serve", "administer"},
     {"ask", "question", "inquire"},
     {"reply", "answer", "respond"},
     {"quit", "stop", "cease"},
@@ -105,6 +121,13 @@ ENGLISH_EQUIVALENTS = {
 
 def english_lemma(token):
     """Normalize common English inflections without depending on target language."""
+    irregular = {
+        "taken": "take", "given": "give", "eaten": "eat", "written": "write",
+        "spoken": "speak", "seen": "see", "gone": "go", "done": "do",
+        "made": "make", "known": "know", "sales": "sale",
+    }
+    if token in irregular:
+        return irregular[token]
     if len(token) > 5 and token.endswith("ies"):
         return token[:-3] + "y"
     if len(token) > 5 and token.endswith(("ing", "ed")):
