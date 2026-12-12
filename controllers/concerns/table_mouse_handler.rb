@@ -30,11 +30,13 @@ module TableMouseHandler
   end
 
   def show_custom_verb_table_popup(table: nil)
-    fields = {
-      language: RatinField.new(text: table&.language.to_s, placeholder: 'Language code (e.g. en)'),
-      name: RatinField.new(text: table&.name.to_s, placeholder: 'Table name'),
-      columns: RatinField.new(text: table&.form_columns.to_a.join(', '), placeholder: 'Columns, separated by commas')
-    }
+    language_field = RatinField.new(placeholder: 'Language code (e.g. en)')
+    language_field.text = table&.language.to_s
+    name_field = RatinField.new(placeholder: 'Table name')
+    name_field.text = table&.name.to_s
+    columns_field = RatinField.new(placeholder: 'Columns, separated by commas')
+    columns_field.text = table&.form_columns.to_a.join(', ')
+    fields = { language: language_field, name: name_field, columns: columns_field }
     @popup.show(title: table ? 'Edit custom verb table' : 'New custom verb table',
                 type: :form, fields: fields) do |data|
       language = data[:language].to_s.strip.downcase
