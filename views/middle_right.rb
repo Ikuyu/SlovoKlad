@@ -466,6 +466,8 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
              (template ? template[:infinitive_label] : 'Infinitive')] +
             (template ? template[:fields].map { |field| field[:label] } : ['Form']) +
             [settings.language_string(:table_header_field4).to_s]
+  # De taal blijft nodig voor taalspecifieke RTL-kopweergave.
+  active_header_language = table&.language || settings.language
   # Kolomkoppen blijven altijd in het normale lettertype; de handwritten-optie
   # geldt alleen voor de inhoud van tabelrijen.
   handwritten_headers = false
