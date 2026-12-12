@@ -94,6 +94,7 @@ module CliHandler
       import_apkg: false,
       import_verb_tables: false,
       meaning_language: nil,
+      reset_verb_tables: false, 
       apkg_path: nil,
       skip_startup: false,
       speech_command: nil,
@@ -121,6 +122,9 @@ module CliHandler
 
         #{@app_name} --meaning-language LANG FILE
             Fill missing meanings in existing verb tables from Wiktionary.
+
+        #{@app_name} --reset-verb-tables FILE
+            Delete all verb tables from FILE.
 
         #{@app_name} --import CSV... FILE
             Import CSV files into a new Source in FILE.
@@ -221,6 +225,10 @@ module CliHandler
         options[:meaning_language] = lang.to_s.strip.downcase
       end
 
+      opts.on('--reset-verb-tables', 'Delete all verb tables from FILE') do
+        options[:reset_verb_tables] = true
+      end
+
       opts.on('--import-apkg FILE', 'Import an Anki package (.apkg file)') do |file|
         options[:import_apkg] = true
         options[:apkg_path] = File.expand_path(file.to_s.strip.gsub(/["']/, ''), Dir.pwd)
@@ -280,7 +288,8 @@ module CliHandler
       options[:import_to_deck] ||
       options[:import_apkg] ||
       options[:import_verb_tables] ||
-      options[:meaning_language]
+      options[:meaning_language] ||
+      options[:reset_verb_tables]
   end
 
   private_class_method def self.validate_import_library_argument!(options, target_file)
@@ -391,6 +400,11 @@ module CliHandler
   private_class_method def self.execute_data_action(options, target_file)
     db = prepare_data_action_library(options, target_file)
 
+    if options[:reset_verb_tables]
+      execute_verb_table_reset_action(db, target_file)
+      exit(0)
+    end
+
     # Display the tree separately so the main handler can manage the action choice.
     if options[:import_verb_tables]
       execute_verb_table_import_action(db, target_file)
@@ -427,6 +441,49 @@ module CliHandler
     return unless options[:dedup]
 
     execute_dedup_action(db, target_file)
+  end
+
+  private_class_method def self.confirm_verb_table_reset
+    loop do
+      print "\\e[33mWarning:\\e[0m This permanently deletes all verb tables and their contents. Other library vocabulary is not affected. Continue? [y/N] "
+      $stdout.flush
+      answer = $stdin.gets
+      return false if answer.nil?
+
+      normalized = answer.strip
+      return true if normalized.casecmp('y').zero?
+      return false if normalized.empty? || normalized.casecmp('n').zero?
+    end
+  end
+
+  private_class_method def self.execute_verb_table_reset_action(db, target_file)
+    table_count = Array(db.verb_tables).length
+    if table_count.zero?
+      puts "\\e[33mNote:\\e[0m No verb tables were found."
+      return
+    end
+
+    unless confirm_verb_table_reset
+      puts "\\e[33mCancelled:\\e[0m The library was left unchanged."
+      return
+    end
+
+    db.verb_tables.clear
+    db.selected_verb_table_id = nil
+
+    if defined?(AppConfig) && AppConfig.respond_to?(:settings)
+      settings = AppConfig.settings
+      settings.last_selected_verb_table_id = nil if settings.respond_to?(:last_selected_verb_table_id=)
+      settings.save if settings.respond_to?(:save)
+    end
+
+    save_result = db.save(target_file)
+    if save_result.is_a?(StandardError)
+      warn "\\e[31mError writing \\"#{File.basename(target_file)}\\":\\e[0m #{save_result.message}"
+      exit(1)
+    end
+
+    puts "\\e[32mSuccess:\\e[0m Removed #{table_count} verb table(s)."
   end
 
   private_class_method def self.confirm_verb_table_replacement
