@@ -174,3 +174,5 @@ jobs:
 
       - name: Run verb data classifier tests
         run: python -m unittest discover -s test -p 'verb_table_data_classifier_test.py'
+      - name: Run Cygnet verb meaning generator tests
+        run: python -m unittest discover -s test -p 'cygnet_verb_meaning_generator_test.py'
