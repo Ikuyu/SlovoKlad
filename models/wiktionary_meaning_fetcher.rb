@@ -10,6 +10,11 @@ class WiktionaryMeaningFetcher
   API_URL = 'https://en.wiktionary.org/w/api.php'
   USER_AGENT = 'SlovoKlad/1.0 (verb-table meaning import)'
   BATCH_SIZE = 40
+  WIKTIONARY_SECTION_NAMES = {
+    'en' => 'English', 'de' => 'German', 'ru' => 'Russian',
+    'fr' => 'French', 'es' => 'Spanish', 'it' => 'Italian',
+    'he' => 'Hebrew'
+  }.freeze
 
   def validate_language!(language_code)
     code = normalize_code(language_code)
@@ -30,8 +35,9 @@ class WiktionaryMeaningFetcher
   # Returns only translations found in the selected source-language entry.
   def fetch_meanings(verbs, source_language:, target_language:)
     target = validate_language!(target_language)
-    source_template = VerbLanguageTemplates.fetch!(source_language)
-    source_name = source_template[:language_name]
+    source = source_language.to_s.strip.downcase
+    VerbLanguageTemplates.fetch!(source)
+    source_name = WIKTIONARY_SECTION_NAMES.fetch(source)
     words = Array(verbs).map { |verb| verb.infinitive.to_s.strip }.reject(&:empty?).uniq
     results = {}
 
