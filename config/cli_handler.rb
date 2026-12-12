@@ -551,6 +551,73 @@ module CliHandler
     end
   end
 
+  private_class_method def self.execute_verb_meaning_fill_action(db, target_file, meaning_language)
+    unless meaning_language.match?(/\\A[a-z]{2,3}\\z/)
+      warn "\\e[31mError:\\e[0m Invalid language code: #{meaning_language.inspect}. Use a 2- or 3-letter code."
+      exit(1)
+    end
+
+    require_relative '../models/wiktionary_meaning_fetcher'
+    fetcher = WiktionaryMeaningFetcher.new
+    filled = 0
+    skipped = 0
+    missing = []
+    errors = []
+
+    Array(db.verb_tables).each do |table|
+      word_language = table.language.to_s.strip.downcase
+      Array(table.verbs).each do |verb|
+        current = verb.meaning_for(meaning_language)
+        unless current.to_s.strip.empty?
+          skipped += 1
+          next
+        end
+
+        begin
+          definition = fetcher.fetch(
+            verb.infinitive,
+            word_language: word_language,
+            meaning_language: meaning_language
+          )
+          if definition.to_s.strip.empty?
+            missing << "#{word_language}: #{verb.infinitive}"
+            next
+          end
+
+          verb.set_meaning(meaning_language, definition)
+          verb.source_ids = (Array(verb.source_ids) + ['wiktionary-wiktapi']).uniq
+          filled += 1
+        rescue StandardError => e
+          errors << "#{word_language}: #{verb.infinitive} (#{e.message})"
+        end
+      end
+    end
+
+    unless filled.zero?
+      source = {
+        'id' => 'wiktionary-wiktapi',
+        'name' => 'Wiktionary via WiktAPI',
+        'url' => 'https://wiktapi.dev/',
+        'license' => 'CC BY-SA 4.0'
+      }
+      Array(db.verb_tables).each do |table|
+        table.sources << source.dup unless Array(table.sources).any? { |item| item['id'] == source['id'] }
+      end
+      save_result = db.save(target_file)
+      if save_result.is_a?(StandardError)
+        warn "\\e[31mError writing \"#{File.basename(target_file)}\":\\e[0m #{save_result.message}"
+        exit(1)
+      end
+    end
+
+    puts "\\e[32mSuccess:\\e[0m Filled #{filled} meaning(s) in #{meaning_language}; skipped #{skipped} existing meaning(s)."
+    puts "\\e[33mNo definition found for #{missing.length} verb(s):\\e[0m #{missing.join(', ')}" unless missing.empty?
+    unless errors.empty?
+      warn "\\e[31mLookup errors for #{errors.length} verb(s):\\e[0m"
+      errors.each { |message| warn "  #{message}" }
+    end
+  end
+
   private_class_method def self.execute_verb_table_import_action(db, target_file)
     has_existing_verb_data = db.verb_tables.any? do |table|
       !Array(table.verbs).empty?
