@@ -5,7 +5,6 @@ require 'shellwords'
 require 'yaml'
 require 'ffi'
 require_relative '../lib/ratin_field'
-require_relative '../models/argos_translation_fetcher'
 
 module CliHandler
   def self.options
@@ -20,8 +19,8 @@ module CliHandler
 
     parser = build_option_parser(options)
     parse_cli_arguments!(parser)
-    if options[:reset_verb_tables] && (options[:import_verb_tables] || options[:meaning_language])
-      warn "\e[31mError:\e[0m --reset-verb-tables cannot be combined with --import-verb-tables or --meaning-language."
+    if options[:reset_verb_tables] && options[:import_verb_tables]
+      warn "\e[31mError:\e[0m --reset-verb-tables cannot be combined with --import-verb-tables."
       exit(1)
     end
     # A persistent worker receives each utterance as a JSON line on stdin.
@@ -98,7 +97,6 @@ module CliHandler
       import_to_deck: nil,
       import_apkg: false,
       import_verb_tables: false,
-      meaning_language: nil,
       reset_verb_tables: false,
       apkg_path: nil,
       skip_startup: false,
@@ -121,12 +119,6 @@ module CliHandler
 
         #{@app_name} --import-apkg APKG_FILE FILE
             Import an Anki package (.apkg) directly into FILE, rebuilding hierarchies.
-
-        #{@app_name} --import-verb-tables [--meaning-language LANG] FILE
-            Replace verb tables with bundled datasets; optionally fill meanings with Argos Translate.
-
-        #{@app_name} --meaning-language LANG FILE
-            Fill missing meanings in existing verb tables with Argos Translate, using any language code with an Argos model.
 
         #{@app_name} --reset-verb-tables FILE
             Delete all verb tables from FILE.
@@ -226,10 +218,6 @@ module CliHandler
         options[:import_verb_tables] = true
       end
 
-      opts.on('--meaning-language LANG', 'Fill missing meanings using any language code supported by Argos Translate') do |lang|
-        options[:meaning_language] = lang.to_s.strip.downcase
-      end
-
       opts.on('--reset-verb-tables', 'Delete all verb tables from FILE') do
         options[:reset_verb_tables] = true
       end
@@ -293,7 +281,6 @@ module CliHandler
       options[:import_to_deck] ||
       options[:import_apkg] ||
       options[:import_verb_tables] ||
-      options[:meaning_language] ||
       options[:reset_verb_tables]
   end
 
@@ -413,11 +400,6 @@ module CliHandler
     # Display the tree separately so the main handler can manage the action choice.
     if options[:import_verb_tables]
       execute_verb_table_import_action(db, target_file)
-      exit(0)
-    end
-
-    if options[:meaning_language]
-      execute_fill_verb_meanings_action(db, target_file)
       exit(0)
     end
 
@@ -558,56 +540,7 @@ module CliHandler
     end
   end
 
-  private_class_method def self.execute_fill_verb_meanings_action(db, target_file)
-    meaning_fetcher = ArgosTranslationFetcher.new
-    begin
-      meaning_fetcher.validate_language!(options[:meaning_language])
-      result = with_cli_spinner("Translating verb meanings with Argos") do
-        db.fill_missing_verb_meanings(
-          target_language: options[:meaning_language],
-          meaning_fetcher: meaning_fetcher
-        )
-      end
-    rescue StandardError => e
-      warn "\e[31mError filling verb meanings:\e[0m #{e.message} No changes were saved."
-      exit(1)
-    end
-
-    if result[:added].zero?
-      if result[:missing].positive?
-        puts "\e[33mNote:\e[0m No #{options[:meaning_language]} translations could be added for #{result[:missing]} verb(s)."
-      else
-        puts "\e[33mNote:\e[0m No missing #{options[:meaning_language]} verb meanings were found."
-      end
-      return
-    end
-
-    save_result = db.save(target_file)
-    if save_result.is_a?(StandardError)
-      warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
-      exit(1)
-    end
-
-    puts "\e[32mSuccess:\e[0m Added #{result[:added]} missing #{options[:meaning_language]} verb meaning(s)."
-    if result[:missing].positive?
-      puts "\e[33mWarning:\e[0m No Argos translation was found for #{result[:missing]} verb(s):"
-      result.fetch(:missing_by_language, {}).each do |language, count|
-        puts "  #{language}: #{count}"
-      end
-    end
-  end
-
   private_class_method def self.execute_verb_table_import_action(db, target_file)
-    meaning_fetcher = ArgosTranslationFetcher.new
-    if options[:meaning_language]
-      begin
-        meaning_fetcher.validate_language!(options[:meaning_language])
-      rescue StandardError => e
-        warn "\e[31mError:\e[0m Cannot use Argos Translate meaning language '#{options[:meaning_language]}': #{e.message} No verb tables were changed."
-        exit(1)
-      end
-    end
-
     has_existing_verb_data = db.verb_tables.any? do |table|
       !Array(table.verbs).empty?
     end
@@ -618,17 +551,9 @@ module CliHandler
     end
 
     begin
-      import_operation = lambda do
-        db.replace_verb_tables_from_datasets(
-          meaning_language: options[:meaning_language],
-          meaning_fetcher: meaning_fetcher
-        )
+      imported_count = with_cli_spinner("Importing verb tables") do
+        db.replace_verb_tables_from_datasets
       end
-      imported_count = if options[:meaning_language]
-                         with_cli_spinner("Translating verb meanings with Argos", &import_operation)
-                       else
-                         with_cli_spinner("Importing verb tables", &import_operation)
-                       end
     rescue StandardError => e
       warn "\e[31mError importing verb tables:\e[0m #{e.message}"
       exit(1)
@@ -641,21 +566,6 @@ module CliHandler
     end
 
     puts "\e[32mSuccess:\e[0m Loaded #{imported_count} verbs from the bundled datasets."
-    if options[:meaning_language]
-      missing_by_language = db.verb_tables.each_with_object({}) do |table, counts|
-        missing = table.verbs.count do |verb|
-          verb.meaning_for(options[:meaning_language]).to_s.strip.empty?
-        end
-        counts[table.language] = missing if missing.positive?
-      end
-      missing_count = missing_by_language.values.sum
-      if missing_count.positive?
-        puts "\e[33mWarning:\e[0m Argos Translate returned no #{options[:meaning_language]} translation for #{missing_count} verb(s):"
-        missing_by_language.each do |language, count|
-          puts "  #{language}: #{count}"
-        end
-      end
-    end
   end
 
   private_class_method def self.execute_apkg_import_action(options, db, target_file)
