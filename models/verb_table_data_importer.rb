@@ -80,7 +80,7 @@ module VerbTableDataImporter
             'name' => "Argos Translate (#{target_meaning_language})",
             'url' => 'https://github.com/argosopentech/argos-translate',
             'edition' => 'Argos Translate local models',
-            'license' => 'Google Cloud terms of service',
+            'license' => 'See individual Argos model package licences',
             'citation' => 'Local machine translation via Argos Translate; English is used as an intermediate language when needed.'
           }
         end
@@ -168,7 +168,7 @@ module VerbTableDataImporter
           'name' => "Argos Translate (#{target})",
           'url' => 'https://github.com/argosopentech/argos-translate',
           'edition' => 'Argos Translate local models',
-          'license' => 'Google Cloud terms of service',
+          'license' => 'See individual Argos model package licences',
           'citation' => 'Local machine translation via Argos Translate; English is used as an intermediate language when needed.'
         } unless table.sources.any? { |source| source['id'] == source_id }
         table.meaning_language = target
