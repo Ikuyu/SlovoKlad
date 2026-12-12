@@ -94,12 +94,12 @@ class WiktionaryMeaningFetcher
 
   def extract_translation(wikitext, source_language_name, target_code)
     sections = wikitext.split(/^(==[^=].*?==)\s*$/)
-    language_section = sections.each_slice(2).find do |heading, _body|
-      heading && heading.delete('=').strip.casecmp?(source_language_name)
+    heading_index = sections.each_index.find do |index|
+      index.odd? && sections[index].delete('=').strip.casecmp?(source_language_name)
     end
-    return nil unless language_section
+    return nil unless heading_index
 
-    body = language_section[1].to_s
+    body = sections[heading_index + 1].to_s
     translation_section = body.split(/^===\s*Translations\s*===\s*$/i, 2)[1]
     return nil unless translation_section
 
