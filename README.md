@@ -31,10 +31,16 @@ The curated initial verb lists are staged in `data/verb_tables/initial/`:
 - **Russian:** 110 common verbs, with aspect, first-person singular present or future, and four past-tense forms.
 - **Hebrew:** 85 common Modern Hebrew verbs, with present and past masculine/feminine singular forms and first-person singular future.
 
-The lists are compact learner references, not exhaustive dictionaries. Each dataset declares the language of its bundled meanings: English and German currently contain Dutch meanings; French, Spanish, Italian, Russian, and Hebrew contain English meanings. Japanese (`ja`) and Portuguese (`pt`) are also available as verb-table languages for user-created tables, with language-specific form fields; they do not yet have bundled starter datasets. Their missing meanings can be filled with Google Cloud Translation with `--meaning-language LANG`, just like the other supported table languages. Each dataset records its sources and per-verb provenance. See
+The lists are compact learner references, not exhaustive dictionaries. Each dataset declares the language of its bundled meanings: English and German currently contain Dutch meanings; French, Spanish, Italian, Russian, and Hebrew contain English meanings. Japanese (`ja`) and Portuguese (`pt`) are also available as verb-table languages for user-created tables, with language-specific form fields; they do not yet have bundled starter datasets. Their missing meanings can be filled with Argos Translate with `--meaning-language LANG`, just like the other supported table languages. Each dataset records its sources and per-verb provenance. See
 [the verb-table dataset notes](data/verb_tables/initial/README.md) for attribution and licensing details.
 
-Meaning translations use Google Cloud Translation Basic (v2). Enable the Cloud Translation API in a Google Cloud project, create an API key, and set `GOOGLE_CLOUD_TRANSLATE_API_KEY` in your shell before importing. The importer translates each infinitive directly from its table language to the requested meaning language; if the result is missing or unchanged, it retries via English. Google Cloud Translation pricing includes the first 500,000 characters per month at no charge, with usage beyond that billed per character; see [Google Cloud Translation pricing](https://cloud.google.com/translate/pricing).
+Meaning translations use [Argos Translate](https://github.com/argosopentech/argos-translate), an open-source translation engine that runs locally. No Google Cloud account, API key, or paid translation service is required. Install its Python environment and the core language models once on macOS with:
+
+```bash
+./scripts/setup_argos_translation.sh
+```
+
+The setup creates a project-local `.venv`, installs Argos Translate, and downloads the English bridge models for Dutch, Spanish, French, Italian, Russian, and Hebrew. When a different target language is requested, the needed English-to-target model is downloaded automatically if it is available. Argos can translate between language pairs through English when no direct model exists; this may reduce translation quality slightly.
 
 The lists are not imported automatically. To explicitly replace the verb tables
 in an existing library, run:
@@ -42,17 +48,17 @@ in an existing library, run:
 ```bash
 bundle exec ruby app.rb --import-verb-tables path/to/library.json
 
-# Optionally fill missing meanings in Dutch with Google Cloud Translation:
+# Optionally fill missing meanings in Dutch with Argos Translate:
 bundle exec ruby app.rb --import-verb-tables --meaning-language nl path/to/library.json
 ```
 
-The command asks for confirmation before rebuilding every verb table. Verbs you added yourself and manual changes to conjugated forms are lost, but existing meanings for verbs with matching infinitives are retained. Other vocabulary subjects are preserved. The `--meaning-language LANG` option fills missing meanings with Google Cloud Translation during import. Used on its own, `--meaning-language LANG` fills missing meanings in the existing verb tables without replacing or otherwise changing their verbs or forms. To remove all verb tables while preserving the rest of the library, use `--reset-verb-tables`; this requires explicit confirmation. The option sets the Meaning column's
+The command asks for confirmation before rebuilding every verb table. Verbs you added yourself and manual changes to conjugated forms are lost, but existing meanings for verbs with matching infinitives are retained. Other vocabulary subjects are preserved. The `--meaning-language LANG` option fills missing meanings with Argos Translate during import. Used on its own, `--meaning-language LANG` fills missing meanings in the existing verb tables without replacing or otherwise changing their verbs or forms. To remove all verb tables while preserving the rest of the library, use `--reset-verb-tables`; this requires explicit confirmation. The option sets the Meaning column's
 language for every imported table and fills only missing translations from
-Google Cloud Translation. Existing dataset meanings are kept in their declared
+Argos Translate. Existing dataset meanings are kept in their declared
 language, and an existing translation in the requested language is never
-overwritten. Wiktionary language support is checked before the replacement
+overwritten. Argos model availability is checked before the replacement
 prompt; unavailable languages or lookup failures abort the import without
-changing the library. Individual verbs without a Wiktionary translation are
+changing the library. Individual verbs without an Argos translation are
 left empty in that language and reported after import. The library filename
 can appear before or after the options.
  
