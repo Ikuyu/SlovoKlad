@@ -6,6 +6,7 @@ on:
       - feature/verb-table
     paths:
       - 'scripts/generate_verb_meanings_from_cygnet.py'
+      - '.github/workflows/cygnet-meaning-generation.yml'
   workflow_dispatch:
     inputs:
       target_language:
@@ -33,6 +34,10 @@ jobs:
         run: |
           git fetch origin "$GITHUB_REF_NAME"
           git reset --hard "origin/$GITHUB_REF_NAME"
+      - name: Test Danish coverage (dry run)
+        run: python3 scripts/generate_verb_meanings_from_cygnet.py --target-language da
+      - name: Test Turkish coverage (dry run)
+        run: python3 scripts/generate_verb_meanings_from_cygnet.py --target-language tr
       - name: Generate local verb meaning data
         env:
           TARGET_LANGUAGE: ${{ github.event.inputs.target_language || 'nl' }}
