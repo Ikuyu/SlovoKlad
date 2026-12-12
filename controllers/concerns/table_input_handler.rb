@@ -519,7 +519,7 @@ module TableInputHandler
     case key
     when 'A'
       handle_table_select_all_visible(context)
-    when '1', '2', '3', '4'
+    when '1', '2', '3', '4', '5', '6', '7', '8', '9'
       handle_table_sorting(key)
     when 'up', 'down', 'j', 'k', 'J', 'K', 'g', 'G', 'd', 'u', 'home', 'end', 'page_up', 'page_down'
       handle_table_navigation(key, context[:selected_row], context[:number_of_rows], context[:visible_height],
@@ -670,11 +670,20 @@ module TableInputHandler
   def handle_table_sorting(key)
     key_str = key.to_s.strip
     dynamic_form_sort = key_str.start_with?('form:')
-    return false unless %w[1 2 3 4].include?(key_str) || dynamic_form_sort
+    return false unless %w[1 2 3 4 5 6 7 8 9].include?(key_str) || dynamic_form_sort
     return false unless @active_focus == :table
 
     target_column = if dynamic_form_sort
                       key_str.delete_prefix('form:').to_sym
+                    elsif @verb_table_view_active
+                      table = @library&.selected_verb_table
+                      template = VerbLanguageTemplates.fetch(table&.language)
+                      sortable_columns = if template
+                                           [:infinitive] + template[:fields].map { |field| field[:key].to_sym } + [:meaning]
+                                         else
+                                           []
+                                         end
+                      sortable_columns[key_str.to_i - 1]
                     else
                       case key_str
                       when '1' then :study
