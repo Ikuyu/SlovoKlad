@@ -1,5 +1,6 @@
 name: Cygnet verb lemma probe
 
+# Re-run after adding source-level provenance checks.
 on:
   push:
     branches:
