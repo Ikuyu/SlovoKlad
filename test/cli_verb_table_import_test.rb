@@ -32,6 +32,17 @@ class CliVerbTableImportTest < Minitest::Test
     assert CliHandler.send(:data_action_requested?, options)
   end
 
+
+  def test_meaning_language_alone_selects_non_destructive_fill_action
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--meaning-language', 'nl'])
+
+    assert_equal 'nl', options[:meaning_language]
+    refute options[:import_verb_tables]
+    assert CliHandler.send(:data_action_requested?, options)
+  end
+
   def test_file_argument_can_precede_or_follow_options
     [
       ['library.json', '--import-verb-tables', '--meaning-language', 'nl'],
