@@ -747,7 +747,7 @@ class PopupView
                        padding = [
                          submenu_inner.width - Unicode::DisplayWidth.of(visual_text), 0
                        ].max
-                       "#{' ' * padding}\\u2066#{visual_text}\\u2069"
+                       "#{' ' * padding}\u2066#{visual_text}\u2069"
                      else
                        " #{item.to_s.ljust(submenu_inner.width - 1)}"
                      end
