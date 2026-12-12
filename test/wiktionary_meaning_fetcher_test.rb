@@ -22,7 +22,9 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
       { 'word' => 'servir', 'lang_code' => 'es', 'pos' => 'verb', 'senses' => [] }
     ].map { |entry| JSON.generate(entry) }.join("\n")
 
-    response = Struct.new(:code, :body).new('200', body)
+    response = Net::HTTPOK.new('1.1', '200', 'OK')
+    response.instance_variable_set(:@read, true)
+    response.instance_variable_set(:@body, body)
     @fetcher.stub(:request, ->(_uri) { response }) do
       entries = @fetcher.send(:dictionary_entries, 'servir', 'fr')
       assert_equal ['verb', 'noun'], entries.map { |entry| entry['pos'] }
