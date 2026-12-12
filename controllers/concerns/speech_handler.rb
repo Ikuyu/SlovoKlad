@@ -13,7 +13,7 @@ module SpeechHandler
        !speech_language.to_s.downcase.start_with?('ru')
       message = settings.language_string(:statusbar_speech_language_not_supported)
       context_receiver.trigger_statusbar_message(
-        "#{message}!",
+        message,
         type: :warn,
         beep: true,
         expires: true
