@@ -89,7 +89,6 @@ ENGLISH_EQUIVALENCE_GROUPS = (
     {"awaken", "wake"},
     {"exit", "quit"},
     {"switch", "disable"},
-    {"pardon", "forgive"},
     {"sicken", "sick"},
     {"serve", "administer"},
     {"ask", "question", "inquire"},
@@ -132,9 +131,8 @@ def english_lemma(token):
         "taken": "take", "given": "give", "eaten": "eat", "written": "write",
         "spoken": "speak", "seen": "see", "gone": "go", "done": "do", "worn": "wear",
         "made": "make", "known": "know", "sales": "sale", "kept": "keep", "preparing": "prepare",
-        "awake": "awaken", "traveling": "travel", "travelling": "travel",
+        "traveling": "travel", "travelling": "travel",
         "arriving": "arrive", "losing": "lose", "singing": "sing", "laughing": "laugh",
-        "forgiveness": "forgive",
     }
     if token in irregular:
         return irregular[token]
