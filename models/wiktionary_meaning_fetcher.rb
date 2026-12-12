@@ -39,7 +39,7 @@ class WiktionaryMeaningFetcher
   private
 
   def fetch_verb_gloss(word, word_language, _meaning_language)
-    uri = word_uri(TRANSLATION_FALLBACK_EDITION, word)
+    uri = word_uri(TRANSLATION_FALLBACK_EDITION, word, 'definitions')
     uri.query = URI.encode_www_form(lang: word_language)
     response = request(uri)
     return nil if response.code.to_i == 404
@@ -108,7 +108,7 @@ class WiktionaryMeaningFetcher
   end
 
   def extract_verb_glosses(document, word_language)
-    entries = document.is_a?(Hash) ? document['entries'] : nil
+    entries = document.is_a?(Hash) ? document['definitions'] : nil
     return [] unless entries.is_a?(Array)
 
     entries.select do |entry|
