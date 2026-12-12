@@ -12,11 +12,9 @@ class FakeTranslator:
         if (source, target) == ("es", "en"):
             return "speak"
         if (source, target) == ("en", "nl"):
-            return "spreken"
+            return {"to speak": "spreken", "to be": "zijn"}.get(text, text)
         if (source, target) == ("fr", "en"):
             return "to be"
-        if (source, target) == ("en", "nl") and text == "to be":
-            return "zijn"
         return text
 
 
@@ -29,6 +27,12 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
             [("hablar", "es", "en"), ("to speak", "en", "nl")],
             translator.calls,
         )
+
+    def test_preserves_verb_form_when_translating_french_to_dutch(self):
+        translator = FakeTranslator()
+        result = translate_infinitive(translator, "être", "fr", "nl")
+        self.assertEqual("zijn", result)
+        self.assertEqual([("être", "fr", "en"), ("to be", "en", "nl")], translator.calls)
 
     def test_removes_existing_english_to_prefix(self):
         translator = FakeTranslator()
