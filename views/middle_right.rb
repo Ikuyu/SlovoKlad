@@ -578,9 +578,13 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
                          @sort_indicator_visible == true &&
                          @current_sort_col == sort_key
     cell_width = widths[:content_columns][offset] + (is_last_column ? widths[:last_padding].to_i : 0)
+    # The final cell includes the reserved right-side padding in its widget
+    # width. Do not let the header text consume that padding: keep one blank
+    # terminal cell between the text (and optional sort marker) and the border.
+    header_cell_width = is_last_column ? [cell_width - 1, 0].max : cell_width
     force_rtl_visual = active_header_language.to_s == 'he' && index == 5
     cells << tui.table_cell(content: header_line.call(
-      header, cell_width,
+      header, header_cell_width,
       force_rtl_visual: force_rtl_visual,
       suffix: show_header_marker ? triangle : ''
     ))
