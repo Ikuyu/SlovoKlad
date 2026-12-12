@@ -36,6 +36,24 @@ def prepare_models(package_module, translate_module):
             install_route(package_module, translate_module, available, "en", language)
 
 
+def translate_infinitive(translate, word, source, target):
+    """Translate with an English infinitive cue to favour verb meanings."""
+    if source == "en":
+        english_verb = word.strip()
+    else:
+        english_verb = translate.translate(word, source, "en").strip()
+
+    if not english_verb:
+        return ""
+
+    # Some source-to-English models already include the infinitive marker.
+    english_verb = english_verb[3:].strip() if english_verb.lower().startswith("to ") else english_verb
+    if target == "en":
+        return english_verb
+
+    return translate.translate(f"to {english_verb}", "en", target).strip()
+
+
 def main():
     import argostranslate.package
     import argostranslate.translate
@@ -70,7 +88,7 @@ def main():
         original = str(word).strip()
         if not original:
             continue
-        translated = argostranslate.translate.translate(original, source, target).strip()
+        translated = translate_infinitive(argostranslate.translate, original, source, target)
         if translated and translated.casefold() != original.casefold():
             translations[original] = translated
     print(json.dumps({"translations": translations}, ensure_ascii=False))
