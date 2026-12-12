@@ -1,4 +1,5 @@
 require 'fileutils'
+require 'io/console'
 require 'optparse'
 require 'shellwords'
 require 'yaml'
@@ -447,17 +448,37 @@ module CliHandler
     execute_dedup_action(db, target_file)
   end
 
-  private_class_method def self.confirm_verb_table_reset
+  # Read one y/n key in an interactive terminal; Enter accepts the default.
+  # Fall back to line input when stdin is redirected or piped.
+  private_class_method def self.prompt_yes_no(question, default:)
+    choices = default ? '[Y/n]' : '[y/N]'
     loop do
-      print "\e[33mWarning:\e[0m This permanently deletes all verb tables and their contents. Other library vocabulary is not affected. Continue? [y/N] "
+      print "#{question} #{choices} "
       $stdout.flush
-      answer = $stdin.gets
-      return false if answer.nil?
+      answer = if $stdin.tty?
+                 $stdin.getch
+               else
+                 $stdin.gets
+               end
+      return default unless answer
 
-      normalized = answer.strip
-      return true if normalized.casecmp('y').zero?
-      return false if normalized.empty? || normalized.casecmp('n').zero?
+      answer = answer.to_s.strip.downcase
+      puts if $stdin.tty?
+
+      case answer
+      when 'y', 'yes' then return true
+      when 'n', 'no' then return false
+      when '' then return default
+      else puts 'Please enter y or n (yes or no).'
+      end
     end
+  end
+
+  private_class_method def self.confirm_verb_table_reset
+    prompt_yes_no(
+      "\e[33mWarning:\e[0m This permanently deletes all verb tables and their contents. Other library vocabulary is not affected. Continue?",
+      default: false
+    )
   end
 
   private_class_method def self.execute_verb_table_reset_action(db, target_file)
@@ -492,19 +513,12 @@ module CliHandler
   end
 
   private_class_method def self.confirm_verb_table_replacement
-    loop do
-      print "\e[33mWarning:\e[0m This replaces all verb tables with the bundled datasets. Verbs you added yourself and manual changes to conjugated forms will be lost. Meanings are kept for verbs with matching infinitives. Other library vocabulary is not affected. Continue? [Y/n] "
-      $stdout.flush
-      answer = $stdin.gets
-      return false if answer.nil?
-
-      normalized = answer.strip
-      return true if normalized.empty? || normalized.casecmp('y').zero?
-      return false if normalized.casecmp('n').zero?
-    end
+    prompt_yes_no(
+      "\e[33mWarning:\e[0m This replaces all verb tables with the bundled datasets. Verbs you added yourself and manual changes to conjugated forms will be lost. Meanings are kept for verbs with matching infinitives. Other library vocabulary is not affected. Continue?",
+      default: true
+    )
   end
 
-  # Animate only on an interactive stderr; redirected CLI output stays clean.
   private_class_method def self.with_cli_spinner(message)
     return yield unless $stderr.tty? && ENV['TERM'] != 'dumb'
 
