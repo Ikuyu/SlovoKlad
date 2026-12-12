@@ -132,7 +132,7 @@ class WiktionaryMeaningFetcher
   end
 
   def fetch_wiktapi_translation(word, source_code, target_code)
-    escaped_word = URI::DEFAULT_PARSER.escape(word, /[^A-Za-z0-9\\-._~]/)
+    escaped_word = URI::DEFAULT_PARSER.escape(word, /[^A-Za-z0-9_.~-]/)
     uri = URI("#{WIKTAPI_URL}/#{escaped_word}/translations")
     uri.query = URI.encode_www_form(lang: source_code)
     request = Net::HTTP::Get.new(uri)
