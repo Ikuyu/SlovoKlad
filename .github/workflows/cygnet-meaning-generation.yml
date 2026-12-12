@@ -1,0 +1,45 @@
+name: Generate verified verb meanings
+
+on:
+  push:
+    branches:
+      - feature/verb-table
+    paths:
+      - 'scripts/generate_verb_meanings_from_cygnet.py'
+      - '.github/workflows/cygnet-meaning-generation.yml'
+  workflow_dispatch:
+    inputs:
+      target_language:
+        description: Target language code for generated verb meanings
+        required: true
+        default: nl
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Generate local verb meaning data
+        env:
+          TARGET_LANGUAGE: ${{ github.event.inputs.target_language || 'nl' }}
+        run: |
+          python3 scripts/generate_verb_meanings_from_cygnet.py \
+            --target-language "$TARGET_LANGUAGE" --write
+      - name: Commit generated JSON datasets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/verb_tables/initial/*.json
+          if git diff --cached --quiet; then
+            echo "No generated dataset changes."
+          else
+            git commit -m "Add Cygnet-verified $TARGET_LANGUAGE verb meanings"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
