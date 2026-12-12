@@ -72,6 +72,21 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     assert_equal 'nl', @fetcher.validate_language!('NL')
   end
 
+  def test_accepts_any_language_code_known_to_wiktionary
+    requested_codes = []
+
+    @fetcher.define_singleton_method(:api_request) do |parameters|
+      requested_codes << parameters[:text].split('|').last
+      { 'expandtemplates' => { 'wikitext' => '1' } }
+    end
+
+    %w[pl zh ar eo].each do |code|
+      assert_equal code, @fetcher.validate_language!(code)
+    end
+
+    assert_equal %w[pl zh ar eo], requested_codes
+  end
+
   def test_rejects_language_codes_not_available_on_wiktionary
     @fetcher.define_singleton_method(:api_request) do |_parameters|
       { 'expandtemplates' => { 'wikitext' => '' } }
