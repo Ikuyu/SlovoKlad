@@ -517,6 +517,12 @@ module TableInputHandler
 
   def dispatch_table_input_key(key, focus_on_enter, context)
     case key
+    when 'f9', :f9
+      selected_table = @library&.selected_verb_table
+      return false unless selected_table&.custom
+
+      show_custom_verb_table_popup(table: selected_table)
+      true
     when 'A'
       handle_table_select_all_visible(context)
     when '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'
