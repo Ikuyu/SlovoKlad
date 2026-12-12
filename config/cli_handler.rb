@@ -475,16 +475,17 @@ module CliHandler
     db.verb_tables = []
     db.selected_verb_table_id = nil
 
-    if defined?(AppConfig) && AppConfig.respond_to?(:settings)
-      settings = AppConfig.settings
-      settings.last_selected_verb_table_id = nil if settings.respond_to?(:last_selected_verb_table_id=)
-      settings.save if settings.respond_to?(:save)
-    end
-
     save_result = db.save(target_file)
     if save_result.is_a?(StandardError)
       warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
       exit(1)
+    end
+
+    # Clear the remembered table only after the updated library has been saved.
+    if defined?(AppConfig) && AppConfig.respond_to?(:settings)
+      settings = AppConfig.settings
+      settings.last_selected_verb_table_id = nil if settings.respond_to?(:last_selected_verb_table_id=)
+      settings.save if settings.respond_to?(:save)
     end
 
     puts "\e[32mSuccess:\e[0m Removed #{table_count} verb table(s)."
