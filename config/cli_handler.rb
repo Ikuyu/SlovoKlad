@@ -19,6 +19,10 @@ module CliHandler
 
     parser = build_option_parser(options)
     parse_cli_arguments!(parser)
+    if options[:meaning_language] && !options[:import_verb_tables]
+      warn "\e[31mError:\e[0m --meaning-language can only be used with --import-verb-tables."
+      exit(1)
+    end
 
     # A persistent worker receives each utterance as a JSON line on stdin.
     cmd = options[:speech_command].to_s
