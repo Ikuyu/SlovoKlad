@@ -29,8 +29,8 @@ bundle exec ruby app.rb --import-verb-tables path/to/library.json
 
 The import uses the meanings already bundled with each dataset. Meanings are
 stored by learner language (for example `meanings.nl` or `meanings.de`).
-There is no online translation or automatic meaning-filling option; add or
-edit translations in the library for the required learner language.
+Online lookup can fill missing meanings for existing infinitives; see
+“Fill missing meanings online” below. Meanings can also be added or edited manually.
 
 To remove all verb tables and their contents while preserving the library's other vocabulary, run:
 
