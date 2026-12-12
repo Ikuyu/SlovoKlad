@@ -76,7 +76,7 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     requested_codes = []
 
     @fetcher.define_singleton_method(:api_request) do |parameters|
-      requested_codes << parameters[:text].split('|').last
+      requested_codes << parameters[:text].match(/\|([a-z0-9-]+)\}\}/)[1]
       { 'expandtemplates' => { 'wikitext' => '1' } }
     end
 
