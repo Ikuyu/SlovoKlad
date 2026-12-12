@@ -232,6 +232,43 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
   end
 
 
+  def test_reuses_one_wiktapi_request_for_direct_translation_and_gloss_fallback
+    entry_response = Net::HTTPOK.new('1.1', '200', 'OK')
+    entry_response.instance_variable_set(:@read, true)
+    entry_response.instance_variable_set(:@body, {
+      entries: [{
+        pos: 'verb', lang_code: 'fr', translations: [],
+        senses: [{ glosses: ['to be'] }]
+      }]
+    }.to_json)
+    memory_response = Net::HTTPOK.new('1.1', '200', 'OK')
+    memory_response.instance_variable_set(:@read, true)
+    memory_response.instance_variable_set(:@body, {
+      responseStatus: 200, responseData: { translatedText: 'zijn' }
+    }.to_json)
+
+    wiktapi_requests = 0
+    http = Object.new
+    http.define_singleton_method(:request) do |request|
+      if request.path.include?('/definitions') || request.path.include?('/translations')
+        raise "Unexpected second WiktAPI endpoint: #{request.path}"
+      end
+      if request['Accept'] == 'application/json' && request.path.include?('/word/')
+        wiktapi_requests += 1
+        entry_response
+      else
+        memory_response
+      end
+    end
+
+    Net::HTTP.stub(:start, ->(*_args, **_kwargs, &block) { block.call(http) }) do
+      assert_nil @fetcher.send(:fetch_wiktapi_translation, 'être', 'fr', 'nl')
+      assert_equal 'zijn', @fetcher.send(:fetch_english_gloss_translation, 'être', 'fr', 'nl')
+    end
+
+    assert_equal 1, wiktapi_requests
+  end
+
   def test_stops_calling_wiktapi_after_a_connection_failure
     request_count = 0
     Net::HTTP.stub(:start, lambda { |*_args, **_kwargs, &_block|
