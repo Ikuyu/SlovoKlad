@@ -49,6 +49,14 @@ jobs:
         with:
           ruby-version: '3.3'
 
+      - name: Set up Python for Argos bridge check
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check Argos translation bridge syntax
+        run: python -m py_compile scripts/argos_translate.py
+
       - name: Check application and build syntax
         run: |
           ruby -c app.rb
