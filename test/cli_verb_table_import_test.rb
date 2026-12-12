@@ -67,7 +67,7 @@ class CliVerbTableImportTest < Minitest::Test
       end
     end.new([table], 'selected-table', [:ordinary_vocabulary], false)
 
-    with_confirmation_input("\n") do
+    with_confirmation_input("n\n") do
       CliHandler.send(:execute_verb_table_reset_action, db, 'library.json')
     end
 
