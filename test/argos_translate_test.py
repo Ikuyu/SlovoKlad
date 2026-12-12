@@ -1,6 +1,12 @@
 import unittest
 
-from scripts.argos_translate import normalize_english_pivot, round_trip_matches, translate_infinitive
+from scripts.argos_translate import (
+    compact_debug_value,
+    has_repeated_token_artifact,
+    normalize_english_pivot,
+    round_trip_matches,
+    translate_infinitive,
+)
 
 
 class FakeTranslator:
@@ -126,6 +132,18 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
         self.assertEqual("participate", normalize_english_pivot("Participate in participating"))
         self.assertEqual("seem to sound", normalize_english_pivot("seem to seem to sound"))
         self.assertEqual("wait", normalize_english_pivot("wait wait wait wait"))
+
+    def test_detects_repeated_target_tokens_without_language_specific_rules(self):
+        self.assertTrue(has_repeated_token_artifact("bulundu found found found found"))
+        self.assertTrue(has_repeated_token_artifact("Uçan Uçan Uçan"))
+        self.assertFalse(has_repeated_token_artifact("kaçmak için"))
+        self.assertFalse(has_repeated_token_artifact("to keep"))
+
+    def test_compacts_and_truncates_long_debug_values(self):
+        self.assertEqual("found×5", compact_debug_value("found found found found found"))
+        rendered = compact_debug_value(" ".join(["found"] * 100), limit=40)
+        self.assertLessEqual(len(rendered), 40)
+        self.assertTrue(rendered.endswith("…"))
 
     def test_round_trip_accepts_a_prepositional_verb_translation(self):
         self.assertTrue(round_trip_matches("listen", "listen to"))
