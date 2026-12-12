@@ -545,7 +545,11 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
                         end
     divider_marker = dividers_on && @sort_indicator_visible == true && @current_sort_col == previous_sort_key
     divider_text = if dividers_on
-                     divider_marker ? " #{divider_indicator} " : ' │ '
+                     if widths[:divider].to_i <= 1
+                       divider_marker ? divider_indicator : '│'
+                     else
+                       divider_marker ? " #{divider_indicator} " : ' │ '
+                     end
                    else
                      ' ' * widths[:divider]
                    end
