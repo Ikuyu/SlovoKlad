@@ -9,7 +9,7 @@ module SpeechHandler
 
     # The managed Silero worker contains a Russian-only model. Do not launch it
     # for another verb-table language: it cannot produce reliable speech there.
-    if speech_command.to_s.include?('silero_tts_worker.py') &&
+    if !lang.nil? && speech_command.to_s.include?('silero_tts_worker.py') &&
        !speech_language.to_s.downcase.start_with?('ru')
       message = format(
         settings.language_string(:statusbar_speech_language_not_supported),
