@@ -403,14 +403,17 @@ module CliHandler
       exit(0)
     end
 
-    if options[:fill_verb_meanings]
-      execute_verb_meaning_fill_action(db, target_file, options[:fill_verb_meanings])
-      exit(0)
-    end
-
-    # Display the tree separately so the main handler can manage the action choice.
+    # When both options are supplied, import the starter tables first so the
+    # meaning lookup has existing infinitives to process.
     if options[:import_verb_tables]
       execute_verb_table_import_action(db, target_file)
+      unless options[:fill_verb_meanings]
+        exit(0)
+      end
+    end
+
+    if options[:fill_verb_meanings]
+      execute_verb_meaning_fill_action(db, target_file, options[:fill_verb_meanings])
       exit(0)
     end
 
