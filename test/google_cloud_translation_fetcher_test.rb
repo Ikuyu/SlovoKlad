@@ -4,7 +4,8 @@ require 'minitest/autorun'
 require_relative '../models/google_cloud_translation_fetcher'
 
 class GoogleCloudTranslationFetcherTest < Minitest::Test
-  def response(payload, status: '200', message: 'OK')
+  def response(payload = nil, status: '200', message: 'OK', **payload_keywords)
+    payload ||= payload_keywords
     result = Net::HTTPResponse::CODE_TO_OBJ.fetch(status).new('1.1', status, message)
     result.instance_variable_set(:@read, true)
     result.instance_variable_set(:@body, JSON.generate(payload))
