@@ -100,6 +100,11 @@ module TableMouseHandler
       @normal_page_viewport_start = 0
       @active_focus = :table
       @last_focus = :table
+      @menu_dropdown_open = false if defined?(@menu_dropdown_open)
+      @menu_submenu_pinned = false if defined?(@menu_submenu_pinned)
+      @menu_origin_focus = nil if defined?(@menu_origin_focus)
+      @focus_before_help = nil if defined?(@focus_before_help)
+      @active_submenu_idx = 0 if defined?(@active_submenu_idx)
       true
     rescue ArgumentError => error
       trigger_statusbar_message(error.message, type: :warning) if respond_to?(:trigger_statusbar_message)
