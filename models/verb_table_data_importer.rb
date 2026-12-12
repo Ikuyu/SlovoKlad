@@ -118,6 +118,64 @@ module VerbTableDataImporter
     localized
   end
 
+
+  # Fill only missing meanings in the user's existing verb tables.
+  # Fetch all translations before mutating any table so API failures leave the library untouched.
+  def fill_missing_verb_meanings(target_language:, meaning_fetcher: WiktionaryMeaningFetcher.new)
+    target = meaning_fetcher.validate_language!(target_language)
+    pending = []
+
+    Array(@verb_tables).each do |table|
+      source_language = table.language.to_s.strip.downcase
+      next if Array(table.verbs).empty?
+
+      missing = table.verbs.select do |verb|
+        verb.meaning_for(target).to_s.strip.empty?
+      end
+      next if missing.empty?
+
+      translations = meaning_fetcher.fetch_meanings(
+        missing,
+        source_language: source_language,
+        target_language: target
+      )
+      pending << [table, missing, translations]
+    end
+
+    added_count = 0
+    missing_count = 0
+    pending.each do |table, verbs, translations|
+      source_id = "wiktionary-en-#{target}"
+      added_to_table = 0
+
+      verbs.each do |verb|
+        translation = translations[verb.infinitive]
+        if translation && verb.meaning_for(target).to_s.strip.empty?
+          verb.set_meaning(target, translation)
+          verb.source_ids = (Array(verb.source_ids) + [source_id]).uniq
+          added_count += 1
+          added_to_table += 1
+        else
+          missing_count += 1
+        end
+      end
+
+      if added_to_table.positive?
+        table.sources << {
+          'id' => source_id,
+          'name' => "English Wiktionary (#{target} translations)",
+          'url' => 'https://en.wiktionary.org/',
+          'edition' => 'English Wiktionary',
+          'license' => 'CC BY-SA 4.0 / GFDL',
+          'citation' => 'Translation templates from the English Wiktionary entry for each verb.'
+        } unless table.sources.any? { |source| source['id'] == source_id }
+        table.meaning_language = target
+      end
+    end
+
+    { added: added_count, missing: missing_count }
+  end
+
   # Merge packaged language data into a table without replacing user edits.
   # This is intentionally idempotent so newer bundled datasets can add entries
   # on a later launch while preserving meanings, study flags, and custom forms.
