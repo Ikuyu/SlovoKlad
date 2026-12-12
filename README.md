@@ -40,7 +40,7 @@ Meaning translations use [Argos Translate](https://github.com/argosopentech/argo
 sh scripts/setup_argos_translation.sh
 ```
 
-The setup automatically selects Python 3.11 when available (otherwise Python 3.10 or newer), creates a project-local `.venv`, installs Argos Translate, and downloads the English bridge models. To choose a specific interpreter, set `ARGOS_PYTHON` to its executable path before running the script. An existing compatible `.venv` is reused. for Dutch, Spanish, French, Italian, Russian, and Hebrew. When a different target language is requested, the needed English-to-target model is downloaded automatically if it is available. Argos can translate between language pairs through English when no direct model exists; this may reduce translation quality slightly.
+The setup automatically selects Python 3.11 when available (otherwise Python 3.10 or newer), creates a project-local `.venv`, installs Argos Translate, and downloads the English bridge models for Dutch, Spanish, French, Italian, Russian, and Hebrew. To choose a specific interpreter, set `ARGOS_PYTHON` to its executable path before running the script. An existing compatible `.venv` is reused. When a different target language is requested, the needed English-to-target model is downloaded automatically if it is available. Argos can translate between language pairs through English when no direct model exists; this may reduce translation quality slightly. When a target-to-English model is available, generated meanings are checked with a reverse translation. Results that no longer resolve to the original English verb, or contain repeated words, are left empty rather than saved as likely misleading meanings.
 
 The lists are not imported automatically. To explicitly replace the verb tables
 in an existing library, run:
@@ -57,7 +57,7 @@ language for every imported table and fills only missing translations from
 Argos Translate. Existing dataset meanings are kept in their declared
 language, and an existing translation in the requested language is never
 overwritten. The target language code is checked before the replacement prompt. Required models are downloaded when translation starts; unavailable models or translation failures abort the import before the library is saved. Individual verbs without an Argos translation are
-left empty in that language and reported after import. The library filename
+left empty in that language and reported after import. This conservative reverse check can also leave a valid synonym blank when the translation models disagree. The library filename
 can appear before or after the options.
  
 ## Screenshots
