@@ -98,6 +98,7 @@ module CliHandler
       import_apkg: false,
       import_verb_tables: false,
       reset_verb_tables: false,
+      fill_verb_meanings: nil,
       apkg_path: nil,
       skip_startup: false,
       speech_command: nil,
@@ -222,6 +223,10 @@ module CliHandler
         options[:reset_verb_tables] = true
       end
 
+      opts.on('--fill-verb-meanings LANG', 'Fill missing verb meanings using Wiktionary language code (e.g. nl, en, de)') do |lang|
+        options[:fill_verb_meanings] = lang.to_s.strip.downcase
+      end
+
       opts.on('--import-apkg FILE', 'Import an Anki package (.apkg file)') do |file|
         options[:import_apkg] = true
         options[:apkg_path] = File.expand_path(file.to_s.strip.gsub(/["']/, ''), Dir.pwd)
@@ -281,7 +286,8 @@ module CliHandler
       options[:import_to_deck] ||
       options[:import_apkg] ||
       options[:import_verb_tables] ||
-      options[:reset_verb_tables]
+      options[:reset_verb_tables] ||
+      options[:fill_verb_meanings]
   end
 
   private_class_method def self.validate_import_library_argument!(options, target_file)
@@ -394,6 +400,11 @@ module CliHandler
 
     if options[:reset_verb_tables]
       execute_verb_table_reset_action(db, target_file)
+      exit(0)
+    end
+
+    if options[:fill_verb_meanings]
+      execute_verb_meaning_fill_action(db, target_file, options[:fill_verb_meanings])
       exit(0)
     end
 
