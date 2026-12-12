@@ -602,8 +602,10 @@ module CliHandler
       table_label = table.respond_to?(:name) && !table.name.to_s.empty? ? table.name : word_language
       puts "\\nTable: #{table_label} (#{word_language} → #{meaning_language})"
 
-      table.meaning_language = meaning_language if table.meaning_language != meaning_language
-      table_settings_changed = true if table.meaning_language != meaning_language
+      if table.meaning_language != meaning_language
+        table.meaning_language = meaning_language
+        table_settings_changed = true
+      end
 
       pending = []
       Array(table.verbs).each do |verb|
