@@ -70,8 +70,10 @@ class Library
       existing_table = verb_tables_for_language(normalized_language).first
       raise ArgumentError, 'A verb table already uses this language code.' if existing_table
     else
-      existing_table = verb_tables_for_language(normalized_language).find { |table| !table.custom }
+      existing_table = verb_tables_for_language(normalized_language).first
       if existing_table
+        raise ArgumentError, 'A custom verb table already uses this language code.' if existing_table.custom
+
         select_verb_table(existing_table.id) if select
         return existing_table
       end
