@@ -259,6 +259,12 @@ class VerbTable
     value.map(&:strip).uniq
   end
 
+  # Resolve the language used for meanings, falling back for legacy tables.
+  def effective_meaning_language(fallback_language)
+    configured = @meaning_language.to_s.strip.downcase
+    configured.empty? ? fallback_language.to_s.strip.downcase : configured
+  end
+
   def add_verb(verb)
     raise ArgumentError, 'Expected a Verb instance.' unless verb.is_a?(Verb)
 
