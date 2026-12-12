@@ -19,6 +19,10 @@ def install_route(package_module, translate_module, available, source, target):
         return
     package = next((item for item in available if item.from_code == source and item.to_code == target), None)
     if package is None:
+        package_module.update_package_index()
+        available = package_module.get_available_packages()
+        package = next((item for item in available if item.from_code == source and item.to_code == target), None)
+    if package is None:
         raise RuntimeError(f"No Argos model is available for {source} -> {target}.")
     package_module.install_from_path(package.download())
 
@@ -55,7 +59,6 @@ def main():
         raise ValueError("A source language, target language, and word list are required.")
 
     # Install only the model directions needed; Argos pivots through English automatically.
-    argostranslate.package.update_package_index()
     available = argostranslate.package.get_available_packages()
     if source != "en":
         install_route(argostranslate.package, argostranslate.translate, available, source, "en")
