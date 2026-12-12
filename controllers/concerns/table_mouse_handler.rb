@@ -49,6 +49,10 @@ module TableMouseHandler
   end
 
   def show_custom_verb_table_popup(table: nil)
+    # The form may be opened from the language selector in the menu bar.
+    # Always return focus to the verb table when the form is closed.
+    @last_focus = :table
+
     language_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_language_placeholder))
     language_field.text = table&.language.to_s
     columns_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_columns_placeholder))
