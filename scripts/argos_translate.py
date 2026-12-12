@@ -47,6 +47,15 @@ def install_optional_route(package_module, translate_module, available, source, 
     return True
 
 
+def prepare_models(package_module, translate_module):
+    package_module.update_package_index()
+    available = package_module.get_available_packages()
+    for language in CORE_LANGUAGES:
+        if language != "en":
+            install_route(package_module, translate_module, available, language, "en")
+            install_route(package_module, translate_module, available, "en", language)
+
+
 def english_comparison_tokens(value):
     tokens = re.findall(r"[a-z0-9]+(?:['’][a-z0-9]+)?", value.casefold())
     return [token for token in tokens if token not in ENGLISH_FUNCTION_WORDS]
