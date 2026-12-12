@@ -8,6 +8,7 @@ require 'uri'
 class WiktionaryMeaningFetcher
   API_URL = 'https://en.wiktionary.org/w/api.php'
   WIKTAPI_URL = 'https://api.wiktapi.dev/v1/en/word'
+  MYMEMORY_URL = 'https://api.mymemory.translated.net/get'
   USER_AGENT = 'SlovoKlad/1.0 (https://github.com/Ikuyu/SlovoKlad; Wiktionary meaning import)'
   BATCH_SIZE = 40
 
@@ -85,6 +86,7 @@ class WiktionaryMeaningFetcher
     # Structured-data fallback for entries without usable Wiktionary templates.
     words.reject { |word| results[normalize_lemma(word)] }.each do |word|
       meaning = fetch_wiktapi_translation(word, source, target)
+      meaning ||= fetch_english_gloss_translation(word, source, target)
       results[normalize_lemma(word)] = meaning if meaning
     end
 
@@ -162,6 +164,59 @@ class WiktionaryMeaningFetcher
     cleaned.empty? ? nil : cleaned.join('; ')
   rescue JSON::ParserError
     raise IOError, 'WiktAPI returned invalid JSON.'
+  end
+
+  def fetch_english_gloss_translation(word, source_code, target_code)
+    escaped_word = URI::DEFAULT_PARSER.escape(word, /[^A-Za-z0-9_.~-]/)
+    uri = URI("#{WIKTAPI_URL}/#{escaped_word}/definitions")
+    uri.query = URI.encode_www_form(lang: source_code)
+    request = Net::HTTP::Get.new(uri)
+    request['User-Agent'] = USER_AGENT
+    request['Accept'] = 'application/json'
+
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 10, read_timeout: 30) do |http|
+      http.request(request)
+    end
+    return nil if response.code == '404'
+    return nil unless response.is_a?(Net::HTTPSuccess)
+
+    payload = JSON.parse(response.body)
+    definitions = payload['definitions']
+    return nil unless definitions.is_a?(Array)
+
+    glosses = definitions.select do |entry|
+      entry['pos'].to_s.casecmp?('verb') && entry['lang_code'].to_s.casecmp?(source_code)
+    end.flat_map do |entry|
+      Array(entry['senses']).flat_map { |sense| Array(sense['glosses']) }
+    end.map { |gloss| gloss.to_s.strip }.reject(&:empty?).uniq.first(2)
+
+    translated = glosses.filter_map { |gloss| translate_english_gloss(gloss, target_code) }.uniq
+    translated.empty? ? nil : translated.join('; ')
+  rescue JSON::ParserError, IOError, SystemCallError, Timeout::Error
+    nil
+  end
+
+  def translate_english_gloss(gloss, target_code)
+    uri = URI(MYMEMORY_URL)
+    uri.query = URI.encode_www_form(q: gloss, langpair: "en|#{target_code}", mt: 1)
+    request = Net::HTTP::Get.new(uri)
+    request['User-Agent'] = USER_AGENT
+    request['Accept'] = 'application/json'
+
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 10, read_timeout: 30) do |http|
+      http.request(request)
+    end
+    return nil unless response.is_a?(Net::HTTPSuccess)
+
+    payload = JSON.parse(response.body)
+    return nil unless payload['responseStatus'].to_i == 200
+
+    translated = payload.dig('responseData', 'translatedText').to_s.strip
+    return nil if translated.empty? || translated.casecmp?(gloss)
+
+    clean_wikitext(translated)
+  rescue JSON::ParserError, IOError, SystemCallError, Timeout::Error
+    nil
   end
 
   def extract_translation(wikitext, source_language_name, target_code)
