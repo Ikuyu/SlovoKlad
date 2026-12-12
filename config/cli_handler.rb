@@ -600,7 +600,7 @@ module CliHandler
     tables.each do |table|
       word_language = table.language.to_s.strip.downcase
       table_label = table.respond_to?(:name) && !table.name.to_s.empty? ? table.name : word_language
-      puts "\\nTable: #{table_label} (#{word_language} → #{meaning_language})"
+      puts "\nTable: #{table_label} (#{word_language} → #{meaning_language})"
 
       if table.meaning_language != meaning_language
         table.meaning_language = meaning_language
