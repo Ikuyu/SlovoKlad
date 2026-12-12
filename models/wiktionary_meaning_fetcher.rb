@@ -176,7 +176,7 @@ class WiktionaryMeaningFetcher
 
   def retry_delay(response, retry_number)
     retry_after = response['Retry-After'].to_s.strip
-    return [[retry_after.to_f, 1].max, 60].min if retry_after.match?(/\\A\\d+(?:\\.\\d+)?\\z/)
+    return [retry_after.to_f, 1].max if retry_after.match?(/\A\d+(?:\.\d+)?\z/)
 
     if !retry_after.empty?
       begin
