@@ -679,7 +679,7 @@ module TableInputHandler
                       table = @library&.selected_verb_table
                       template = VerbLanguageTemplates.fetch(table&.language)
                       sortable_columns = if template
-                                           [:infinitive] + template[:fields].map { |field| field[:key].to_sym } + [:meaning]
+                                           [:study, :infinitive] + template[:fields].map { |field| field[:key].to_sym } + [:meaning]
                                          else
                                            []
                                          end
