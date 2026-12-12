@@ -12,6 +12,16 @@ module VerbTableDataImporter
   # table before assigning anything so a malformed file cannot partially replace data.
   def replace_verb_tables_from_datasets(data_dir: File.expand_path('../data/verb_tables/initial', __dir__), meaning_language: nil, meaning_fetcher: WiktionaryMeaningFetcher.new)
     target_meaning_language = meaning_language.nil? ? nil : meaning_fetcher.validate_language!(meaning_language)
+    existing_meanings = {}
+    Array(@verb_tables).each do |existing_table|
+      Array(existing_table.verbs).each do |existing_verb|
+        key = [existing_table.language.to_s.downcase, normalize_verb_lemma(existing_verb.infinitive)]
+        existing_meanings[key] ||= existing_verb.meanings.dup
+        if !existing_verb.meaning.to_s.strip.empty? && existing_meanings[key]['nl'].to_s.strip.empty?
+          existing_meanings[key]['nl'] = existing_verb.meaning
+        end
+      end
+    end
     replacement_tables = []
 
     VerbLanguageTemplates.supported_languages.each do |language|
@@ -37,6 +47,9 @@ module VerbTableDataImporter
       document['verbs'].each_with_index do |record, index|
         localized_record = localized_initial_verb_record(record, source_meaning_language)
         verb = Verb.from_h(localized_record, "data/#{language}.json.verbs[#{index}]")
+        existing_meanings[[language, normalize_verb_lemma(verb.infinitive)]].to_h.each do |locale, value|
+          verb.set_meaning(locale, value) if value.is_a?(String) && !value.strip.empty?
+        end
         validate_verb_record_against_template!(verb, language, index)
         lemma = normalize_verb_lemma(verb.infinitive)
         raise ArgumentError, "Empty infinitive in #{language} dataset at index #{index}." if lemma.empty?
