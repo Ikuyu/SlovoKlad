@@ -13,7 +13,7 @@ class WiktionaryMeaningFetcher
   WIKTIONARY_SECTION_NAMES = {
     'en' => 'English', 'de' => 'German', 'ru' => 'Russian',
     'fr' => 'French', 'es' => 'Spanish', 'it' => 'Italian',
-    'he' => 'Hebrew'
+    'he' => 'Hebrew', 'pt' => 'Portuguese', 'ja' => 'Japanese'
   }.freeze
 
   def validate_language!(language_code)
