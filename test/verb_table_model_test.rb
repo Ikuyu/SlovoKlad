@@ -105,6 +105,7 @@ class VerbTableModelTest < Minitest::Test
     restored = VerbTable.from_h(serialized)
 
     assert restored.custom
+    assert_nil restored.name
     assert_equal ['Present', 'Past'], restored.form_columns
     assert_equal 'did', restored.verbs.first.forms['custom_1']
   end
