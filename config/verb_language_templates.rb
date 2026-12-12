@@ -117,7 +117,7 @@ module VerbLanguageTemplates
   module_function
 
   def supported_languages
-    TEMPLATES.keys
+    %w[en de ru fr es it he pt ja]
   end
 
   def fetch(language_code)
