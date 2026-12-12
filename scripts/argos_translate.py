@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Small JSON bridge between SlovoKlad and local Argos Translate."""
+
+import json
+import sys
+
+CORE_LANGUAGES = ("es", "fr", "it", "ru", "he", "nl")
+
+
+def installed_languages_by_code(translate):
+    return {language.code: language for language in translate.get_installed_languages()}
+
+
+def install_route(package_module, translate_module, available, source, target):
+    languages = installed_languages_by_code(translate_module)
+    source_language = languages.get(source)
+    target_language = languages.get(target)
+    if source_language and target_language and source_language.get_translation(target_language):
+        return
+    package = next((item for item in available if item.from_code == source and item.to_code == target), None)
+    if package is None:
+        raise RuntimeError(f"No Argos model is available for {source} -> {target}.")
+    package_module.install_from_path(package.download())
+
+
+def prepare_models(package_module, translate_module):
+    package_module.update_package_index()
+    available = package_module.get_available_packages()
+    for language in CORE_LANGUAGES:
+        if language != "en":
+            install_route(package_module, translate_module, available, language, "en")
+            install_route(package_module, translate_module, available, "en", language)
+
+
+def main():
+    import argostranslate.package
+    import argostranslate.translate
+
+    if len(sys.argv) > 1 and sys.argv[1] == "--prepare":
+        prepare_models(argostranslate.package, argostranslate.translate)
+        print(json.dumps({"prepared": True}))
+        return
+
+    request = json.load(sys.stdin)
+    source = str(request.get("source", "")).strip().lower()
+    target = str(request.get("target", "")).strip().lower()
+    words = request.get("words", [])
+    if not source or not target or not isinstance(words, list):
+        raise ValueError("A source language, target language, and word list are required.")
+
+    # Install only the model directions needed; Argos pivots through English automatically.
+    argostranslate.package.update_package_index()
+    available = argostranslate.package.get_available_packages()
+    if source != "en":
+        install_route(argostranslate.package, argostranslate.translate, available, source, "en")
+    if target != "en":
+        install_route(argostranslate.package, argostranslate.translate, available, "en", target)
+
+    translations = {}
+    for word in words:
+        original = str(word).strip()
+        if not original:
+            continue
+        translated = argostranslate.translate.translate(original, source, target).strip()
+        if translated and translated.casefold() != original.casefold():
+            translations[original] = translated
+    print(json.dumps({"translations": translations}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        print(str(error), file=sys.stderr)
+        sys.exit(1)
