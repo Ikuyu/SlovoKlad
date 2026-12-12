@@ -718,6 +718,9 @@ module PopupInputHandler
       elsif popup_type == :study_session_help
         @active_focus = :study_focus_mode
         @last_focus = :study_focus_mode
+      elsif @verb_table_view_active == true && !is_context_menu
+        @active_focus = :table
+        @last_focus = :table
       elsif is_context_menu
         @active_focus = context_menu_source == :form ? :popup : (context_menu_source || :tree)
         @last_focus = @active_focus
@@ -807,6 +810,10 @@ module PopupInputHandler
       # Algemene fallback voor Enter op Info/Confirm popupss
       @active_focus = @last_focus
       @popup.submit if @popup.respond_to?(:submit)
+      if !@popup.active? && @verb_table_view_active == true
+        @active_focus = :table
+        @last_focus = :table
+      end
       return true
     end
 
@@ -1314,6 +1321,10 @@ module PopupInputHandler
       true
     when 'enter', "\r", "\n"
       @popup.submit(fields.transform_values(&:get_text)) if @popup.respond_to?(:submit)
+      if !@popup.active? && @verb_table_view_active == true
+        @active_focus = :table
+        @last_focus = :table
+      end
       true
     when 'esc', "\e", 'escape'
       :continue
