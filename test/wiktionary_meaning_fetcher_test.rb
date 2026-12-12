@@ -232,4 +232,18 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
   end
 
 
+  def test_stops_calling_wiktapi_after_a_connection_failure
+    request_count = 0
+    Net::HTTP.stub(:start, lambda { |*_args, **_kwargs, &_block|
+      request_count += 1
+      raise SocketError, 'temporary DNS failure'
+    }) do
+      assert_nil @fetcher.send(:fetch_wiktapi_translation, 'être', 'fr', 'nl')
+      assert_nil @fetcher.send(:fetch_wiktapi_translation, 'avoir', 'fr', 'nl')
+      assert_nil @fetcher.send(:fetch_english_gloss_translation, 'être', 'fr', 'nl')
+    end
+
+    assert_equal 1, request_count
+  end
+
 end
