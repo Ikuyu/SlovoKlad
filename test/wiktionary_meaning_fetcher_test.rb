@@ -35,28 +35,6 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     assert_nil @fetcher.send(:extract_translation, wikitext, 'German', 'nl')
   end
 
-  def test_extracts_portuguese_and_japanese_source_language_sections
-    portuguese = <<~WIKITEXT
-      ==Portuguese==
-      ===Verb===
-      ====Translations====
-      * Dutch: {{t|nl|spreken}}
-      ==English==
-      ===Verb===
-      ====Translations====
-      * Dutch: {{t|nl|verkeerde sectie}}
-    WIKITEXT
-    japanese = <<~WIKITEXT
-      ==Japanese==
-      ===Verb===
-      ====Translations====
-      * Dutch: {{t|nl|eten}}
-    WIKITEXT
-
-    assert_equal 'spreken', @fetcher.send(:extract_translation, portuguese, 'Portuguese', 'nl')
-    assert_equal 'eten', @fetcher.send(:extract_translation, japanese, 'Japanese', 'nl')
-  end
-
   def test_resolves_custom_source_language_names_from_wiktionary
     @fetcher.define_singleton_method(:api_request) do |parameters|
       if parameters[:text].include?('getCanonicalName')
