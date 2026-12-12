@@ -67,8 +67,8 @@ class Library
     raise ArgumentError, 'Verb-table language must not be empty.' if normalized_language.empty?
 
     if custom
-      existing_custom_table = verb_tables_for_language(normalized_language).find(&:custom)
-      raise ArgumentError, 'A custom verb table already uses this language code.' if existing_custom_table
+      existing_table = verb_tables_for_language(normalized_language).first
+      raise ArgumentError, 'A verb table already uses this language code.' if existing_table
     else
       existing_table = verb_tables_for_language(normalized_language).find { |table| !table.custom }
       if existing_table
