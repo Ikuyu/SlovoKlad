@@ -40,7 +40,7 @@ class ArgosTranslationFetcher
     raise IOError, 'Argos Translate returned an unexpected response.' unless translations.is_a?(Hash)
 
     translations.each_with_object({}) do |(word, translation), result|
-      value = translation.to_s.strip
+      value = normalize_translation(translation)
       result[word] = value unless value.empty?
     end
   rescue JSON::ParserError
@@ -60,5 +60,11 @@ class ArgosTranslationFetcher
 
   def normalize_code(value)
     value.to_s.strip.downcase
+  end
+
+  # Keep generated meanings consistent with the lowercase vocabulary columns.
+  # Remove sentence-final full stops, but retain punctuation inside a phrase.
+  def normalize_translation(value)
+    value.to_s.strip.downcase.sub(/[.。．]+\\z/, '').strip
   end
 end
