@@ -37,7 +37,7 @@ def prepare_models(package_module, translate_module):
 
 
 def translate_infinitive(translate, word, source, target):
-    """Translate with an English infinitive cue to favour verb meanings."""
+    """Translate via English, rejecting an unchanged English pivot as a leak."""
     if source == "en":
         english_verb = word.strip()
     else:
@@ -46,14 +46,25 @@ def translate_infinitive(translate, word, source, target):
     if not english_verb:
         return ""
 
-    # Some source-to-English models already include the infinitive marker.
+    # Remove an infinitive marker supplied by the source-to-English model.
     english_verb = english_verb[3:].strip() if english_verb.lower().startswith("to ") else english_verb
+    if not english_verb:
+        return ""
+
     if target == "en":
         return english_verb
 
-    # Keep the English pivot as a bare verb: adding "to" can produce target
-    # infinitive particles such as Dutch "te" or "om te" in the meaning.
-    return translate.translate(english_verb, "en", target).strip()
+    translated = translate.translate(english_verb, "en", target).strip()
+    if not translated:
+        return ""
+
+    # If the target model returns the English pivot unchanged, do not store
+    # that English word as though it were a translation. This is language
+    # neutral; it deliberately prefers a missing meaning over a known leak.
+    if translated.casefold() == english_verb.casefold():
+        return ""
+
+    return translated
 
 
 def main():
