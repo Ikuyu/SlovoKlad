@@ -200,9 +200,11 @@ class LibraryVerbDatasetImportTest < Minitest::Test
   end
 
   def test_replacement_preserves_source_meanings_and_fills_only_missing_target_meanings
+    existing_table = VerbTable.new(language: 'en')
+    existing_table.add_verb(Verb.new(infinitive: 'go', meanings: { 'nl' => 'handmatig' }))
+    @library.instance_variable_set(:@verb_tables, [existing_table])
     write_dataset([
-      { 'infinitive' => 'go', 'forms' => { 'past_simple' => 'went' },
-        'meaning' => 'to move', 'meanings' => { 'nl' => 'handmatig' } },
+      { 'infinitive' => 'go', 'forms' => { 'past_simple' => 'went' }, 'meaning' => 'to move' },
       { 'infinitive' => 'run', 'forms' => { 'past_simple' => 'ran' }, 'meaning' => 'to move quickly' }
     ], meaning_language: 'en')
     fetcher = FakeWiktionaryMeaningFetcher.new
