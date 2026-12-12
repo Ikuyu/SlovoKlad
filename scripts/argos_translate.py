@@ -9,7 +9,6 @@ import sys
 CORE_LANGUAGES = ("es", "fr", "it", "ru", "he", "nl")
 ENGLISH_FUNCTION_WORDS = {
     "a", "an", "the", "to", "of", "for", "at", "on", "in", "with", "by",
-    "be", "am", "is", "are", "was", "were", "been", "being",
 }
 
 
@@ -168,7 +167,9 @@ def round_trip_matches(pivot, back_translation):
     # Every meaningful word in the back-translation must be supported by the
     # pivot, either lexically, morphologically, or by a conservative synonym.
     return all(
-        any(english_equivalent(word, cue) for cue in expected)
+        word in {"be", "am", "is", "are", "was", "were", "been", "being"}
+        and len(actual) > 1
+        or any(english_equivalent(word, cue) for cue in expected)
         for word in actual
     )
 
