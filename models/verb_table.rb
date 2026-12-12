@@ -151,11 +151,15 @@ end
 
 # A language-specific collection of verbs stored inside a Library.
 class VerbTable
-  attr_accessor :id, :language, :name, :verbs, :deleted_dataset_ids, :sources, :meaning_language
+  attr_accessor :id, :language, :name, :verbs, :deleted_dataset_ids, :sources, :meaning_language,
+                :custom, :form_columns
 
-  def initialize(language:, name: nil, verbs: [], id: nil, deleted_dataset_ids: [], sources: [], meaning_language: nil)
+  def initialize(language:, name: nil, verbs: [], id: nil, deleted_dataset_ids: [], sources: [],
+                 meaning_language: nil, custom: false, form_columns: [])
     @id = id || SecureRandom.uuid
     @language = language
+    @custom = custom == true
+    @form_columns = self.class.normalize_form_columns(form_columns)
     @meaning_language = meaning_language.nil? ? nil : meaning_language.to_s.strip.downcase
     raise ArgumentError, 'Verb-table meaning_language must not be empty.' if !meaning_language.nil? && @meaning_language.empty?
     @name = name
@@ -175,7 +179,15 @@ class VerbTable
     deleted_dataset_ids = data.fetch('deleted_dataset_ids', [])
     sources = data.fetch('sources', [])
     meaning_language = data['meaning_language']
+    custom = data.fetch('custom', false)
+    form_columns = data.fetch('form_columns', [])
 
+    unless custom == true || custom == false
+      raise ArgumentError, "Invalid SlovoKlad library: #{path}.custom must be true or false."
+    end
+    unless form_columns.is_a?(Array) && form_columns.all? { |column| column.is_a?(String) }
+      raise ArgumentError, "Invalid SlovoKlad library: #{path}.form_columns must be an array of strings."
+    end
     unless meaning_language.nil? || (meaning_language.is_a?(String) && !meaning_language.strip.empty?)
       raise ArgumentError, "Invalid SlovoKlad library: #{path}.meaning_language must be a non-empty language code when provided."
     end
@@ -194,7 +206,22 @@ class VerbTable
     end
 
     new(id: data['id'], language: language, name: name, verbs: verbs,
-        deleted_dataset_ids: deleted_dataset_ids, sources: sources, meaning_language: meaning_language)
+        deleted_dataset_ids: deleted_dataset_ids, sources: sources, meaning_language: meaning_language,
+        custom: custom, form_columns: form_columns)
+  end
+
+  def self.normalize_form_columns(value)
+    raise ArgumentError, 'Verb-table form_columns must be an array.' unless value.is_a?(Array)
+
+    columns = value.map do |column|
+      raise ArgumentError, 'Verb-table column names must be strings.' unless column.is_a?(String)
+
+      column.strip
+    end.reject(&:empty?)
+    unless columns.map(&:downcase).uniq.length == columns.length
+      raise ArgumentError, 'Verb-table column names must be unique.'
+    end
+    columns
   end
 
   def self.normalize_sources(value)
@@ -254,6 +281,8 @@ class VerbTable
       id: @id,
       language: @language,
       meaning_language: @meaning_language,
+      custom: @custom,
+      form_columns: @form_columns,
       name: @name,
       deleted_dataset_ids: @deleted_dataset_ids,
       sources: @sources,
