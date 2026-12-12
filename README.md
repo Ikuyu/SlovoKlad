@@ -31,8 +31,10 @@ The curated initial verb lists are staged in `data/verb_tables/initial/`:
 - **Russian:** 110 common verbs, with aspect, first-person singular present or future, and four past-tense forms.
 - **Hebrew:** 85 common Modern Hebrew verbs, with present and past masculine/feminine singular forms and first-person singular future.
 
-The lists are compact learner references, not exhaustive dictionaries. Each dataset declares the language of its bundled meanings: English and German currently contain Dutch meanings; French, Spanish, Italian, Russian, and Hebrew contain English meanings. Japanese (`ja`) and Portuguese (`pt`) are also available as verb-table languages for user-created tables, with language-specific form fields; they do not yet have bundled starter datasets. Their missing meanings can be filled from English Wiktionary with `--meaning-language LANG`, just like the other supported table languages. Each dataset records its sources and per-verb provenance. See
+The lists are compact learner references, not exhaustive dictionaries. Each dataset declares the language of its bundled meanings: English and German currently contain Dutch meanings; French, Spanish, Italian, Russian, and Hebrew contain English meanings. Japanese (`ja`) and Portuguese (`pt`) are also available as verb-table languages for user-created tables, with language-specific form fields; they do not yet have bundled starter datasets. Their missing meanings can be filled with Google Cloud Translation with `--meaning-language LANG`, just like the other supported table languages. Each dataset records its sources and per-verb provenance. See
 [the verb-table dataset notes](data/verb_tables/initial/README.md) for attribution and licensing details.
+
+Meaning translations use Google Cloud Translation Basic (v2). Enable the Cloud Translation API in a Google Cloud project, create an API key, and set `GOOGLE_CLOUD_TRANSLATE_API_KEY` in your shell before importing. The importer translates each infinitive directly from its table language to the requested meaning language; if the result is missing or unchanged, it retries via English. Google Cloud Translation pricing includes the first 500,000 characters per month at no charge, with usage beyond that billed per character; see [Google Cloud Translation pricing](https://cloud.google.com/translate/pricing).
 
 The lists are not imported automatically. To explicitly replace the verb tables
 in an existing library, run:
@@ -40,13 +42,13 @@ in an existing library, run:
 ```bash
 bundle exec ruby app.rb --import-verb-tables path/to/library.json
 
-# Optionally fill missing meanings in Dutch from Wiktionary:
+# Optionally fill missing meanings in Dutch with Google Cloud Translation:
 bundle exec ruby app.rb --import-verb-tables --meaning-language nl path/to/library.json
 ```
 
-The command asks for confirmation before rebuilding every verb table. Verbs you added yourself and manual changes to conjugated forms are lost, but existing meanings for verbs with matching infinitives are retained. Other vocabulary subjects are preserved. The `--meaning-language LANG` option fills missing meanings from Wiktionary during import. Used on its own, `--meaning-language LANG` fills missing meanings in the existing verb tables without replacing or otherwise changing their verbs or forms. To remove all verb tables while preserving the rest of the library, use `--reset-verb-tables`; this requires explicit confirmation. The option sets the Meaning column's
+The command asks for confirmation before rebuilding every verb table. Verbs you added yourself and manual changes to conjugated forms are lost, but existing meanings for verbs with matching infinitives are retained. Other vocabulary subjects are preserved. The `--meaning-language LANG` option fills missing meanings with Google Cloud Translation during import. Used on its own, `--meaning-language LANG` fills missing meanings in the existing verb tables without replacing or otherwise changing their verbs or forms. To remove all verb tables while preserving the rest of the library, use `--reset-verb-tables`; this requires explicit confirmation. The option sets the Meaning column's
 language for every imported table and fills only missing translations from
-English Wiktionary. Existing dataset meanings are kept in their declared
+Google Cloud Translation. Existing dataset meanings are kept in their declared
 language, and an existing translation in the requested language is never
 overwritten. Wiktionary language support is checked before the replacement
 prompt; unavailable languages or lookup failures abort the import without
