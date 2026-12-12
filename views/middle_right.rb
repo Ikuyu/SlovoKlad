@@ -256,7 +256,9 @@ def table_column_widths(data_region)
     # its own ellipsis logic could run.
     minimum_with_wide_dividers = checkbox + (count * (div_w + 1)) + 3
     div_w = 1 if data_region.width < minimum_with_wide_dividers
-    last_padding = [3, [data_region.width - checkbox - (count * (div_w + 1)), 0].max].min
+    # Keep at least one blank cell between the final header and the
+    # table's right border, even when the terminal is very narrow.
+    last_padding = [3, [data_region.width - checkbox - (count * (div_w + 1)), 1].max].min
     checkbox = [checkbox, [data_region.width - (count * (div_w + 1)) - last_padding, 1].max].min
 
     available = [data_region.width - checkbox - (div_w * count) - last_padding, count].max
