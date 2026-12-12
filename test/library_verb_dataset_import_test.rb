@@ -35,9 +35,9 @@ class VerbTableDataImportHarness
     assert_equal true, existing.study
     assert_equal 'eigen betekenis', custom.meaning
     assert_equal 'custom form', custom.forms['past_simple']
-    assert_includes existing.source_ids, 'google-cloud-translation-nl'
+    assert_includes existing.source_ids, 'argos-translate-nl'
     assert_equal 'nl', table.meaning_language
-    assert_equal 'Google Cloud Translation Basic', table.sources.last['edition']
+    assert_equal 'Argos Translate local models', table.sources.last['edition']
   end
 
   def test_fill_missing_meanings_does_not_overwrite_existing_translation
@@ -199,7 +199,7 @@ class LibraryVerbDatasetImportTest < Minitest::Test
         'language' => 'en',
         'source' => {
           'name' => 'Wiktionary via Kaikki.org / Wiktextract',
-          'edition' => 'Google Cloud Translation Basic',
+          'edition' => 'Argos Translate local models',
           'snapshot' => '2026-10-01'
         },
         'verbs' => [
@@ -215,7 +215,7 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     verb = @table.verbs.first
     assert_equal 'en:be', verb.dataset_id
     assert_equal ['wiktionary-kaikki-en'], verb.source_ids
-    assert_equal 'Google Cloud Translation Basic', @table.sources.first['edition']
+    assert_equal 'Argos Translate local models', @table.sources.first['edition']
   end
 
   def test_explicit_replacement_imports_meanings_and_replaces_all_tables
@@ -265,8 +265,8 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     assert_equal 'to move quickly', run.meaning_for('en')
     assert_equal 'rennen', run.meaning_for('nl')
     assert_equal ['run'], fetcher.requested_words
-    assert_includes run.source_ids, 'google-cloud-translation-nl'
-    assert table.sources.any? { |source| source['id'] == 'google-cloud-translation-nl' && source['edition'] == 'Google Cloud Translation Basic' }
+    assert_includes run.source_ids, 'argos-translate-nl'
+    assert table.sources.any? { |source| source['id'] == 'argos-translate-nl' && source['edition'] == 'Argos Translate local models' }
   end
 
   def test_replacement_is_atomic_when_a_dataset_is_invalid
