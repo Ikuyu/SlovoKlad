@@ -78,6 +78,12 @@ jobs:
       - name: Run verb import CLI tests
         run: ruby -Itest test/cli_verb_table_import_test.rb
 
+      - name: Check online verb meaning lookup syntax
+        run: ruby -c models/wiktionary_meaning_fetcher.rb
+
+      - name: Run online verb meaning lookup tests
+        run: ruby -Itest test/wiktionary_meaning_fetcher_test.rb
+
       - name: Run verb language template tests
         run: ruby -Itest test/verb_language_templates_test.rb
 
