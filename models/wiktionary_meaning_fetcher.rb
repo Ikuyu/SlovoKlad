@@ -7,6 +7,7 @@ require 'uri'
 # Reads translations from the English Wiktionary edition.
 class WiktionaryMeaningFetcher
   API_URL = 'https://en.wiktionary.org/w/api.php'
+  WIKTAPI_URL = 'https://api.wiktapi.dev/v1/en/word'
   USER_AGENT = 'SlovoKlad/1.0 (https://github.com/Ikuyu/SlovoKlad; Wiktionary meaning import)'
   BATCH_SIZE = 40
 
@@ -81,6 +82,12 @@ class WiktionaryMeaningFetcher
       end
     end
 
+    # Structured-data fallback for entries without usable Wiktionary templates.
+    words.reject { |word| results[normalize_lemma(word)] }.each do |word|
+      meaning = fetch_wiktapi_translation(word, source, target)
+      results[normalize_lemma(word)] = meaning if meaning
+    end
+
     words.each_with_object({}) do |word, hash|
       meaning = results[normalize_lemma(word)]
       hash[word] = meaning if meaning
@@ -122,6 +129,39 @@ class WiktionaryMeaningFetcher
     parsed
   rescue JSON::ParserError
     raise IOError, 'Wiktionary returned invalid JSON.'
+  end
+
+  def fetch_wiktapi_translation(word, source_code, target_code)
+    escaped_word = URI::DEFAULT_PARSER.escape(word, /[^A-Za-z0-9\\-._~]/)
+    uri = URI("#{WIKTAPI_URL}/#{escaped_word}/translations")
+    uri.query = URI.encode_www_form(lang: source_code)
+    request = Net::HTTP::Get.new(uri)
+    request['User-Agent'] = USER_AGENT
+    request['Accept'] = 'application/json'
+
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 15, read_timeout: 45) do |http|
+      http.request(request)
+    end
+    return nil if response.code == '404'
+    raise IOError, "WiktAPI request failed (HTTP #{response.code})." unless response.is_a?(Net::HTTPSuccess)
+
+    payload = JSON.parse(response.body)
+    entries = payload['translations']
+    return nil unless entries.is_a?(Array)
+
+    values = entries.select do |entry|
+      entry['pos'].to_s.casecmp?('verb') && entry['lang_code'].to_s.casecmp?(source_code)
+    end.flat_map do |entry|
+      Array(entry['translations']).filter_map do |translation|
+        next unless translation.is_a?(Hash) && translation['lang_code'].to_s.casecmp?(target_code)
+
+        translation['word'] || translation['word_form'] || translation['term']
+      end
+    end
+    cleaned = values.map { |value| clean_wikitext(value) }.reject(&:empty?).uniq
+    cleaned.empty? ? nil : cleaned.join('; ')
+  rescue JSON::ParserError
+    raise IOError, 'WiktAPI returned invalid JSON.'
   end
 
   def extract_translation(wikitext, source_language_name, target_code)
