@@ -490,7 +490,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   template = table && VerbLanguageTemplates.fetch(table.language)
   headers = [settings.language_string(:table_header_field1).to_s,
              (template ? template[:infinitive_label] : 'Infinitive')] +
-            (table&.custom ? table.form_columns : (table&.custom ? table.form_columns : (template ? template[:fields].map { |field| field[:label] } : ['Form']))) +
+            (table&.custom ? table.form_columns : (template ? template[:fields].map { |field| field[:label] } : ['Form'])) +
             [settings.language_string(:table_header_field4).to_s]
   # De taal blijft nodig voor taalspecifieke RTL-kopweergave.
   active_header_language = table&.language || settings.language
