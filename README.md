@@ -44,7 +44,7 @@ bundle exec ruby app.rb --import-verb-tables path/to/library.json
 bundle exec ruby app.rb --import-verb-tables --meaning-language nl path/to/library.json
 ```
 
-The command asks for confirmation before rebuilding every verb table. Custom verbs and form edits are removed, but existing meanings for verbs with matching infinitives are retained. Other vocabulary subjects are preserved. `--meaning-language LANG` is optional: it sets the Meaning column's
+The command asks for confirmation before rebuilding every verb table. Verbs you added yourself and manual changes to conjugated forms are lost, but existing meanings for verbs with matching infinitives are retained. Other vocabulary subjects are preserved. The `--meaning-language LANG` option fills missing meanings from Wiktionary during import. Used on its own, `--meaning-language LANG` fills missing meanings in the existing verb tables without replacing or otherwise changing their verbs or forms. To remove all verb tables while preserving the rest of the library, use `--reset-verb-tables`; this requires explicit confirmation. The option sets the Meaning column's
 language for every imported table and fills only missing translations from
 English Wiktionary. Existing dataset meanings are kept in their declared
 language, and an existing translation in the requested language is never
