@@ -1662,8 +1662,9 @@ class RatatuiRubyApp
 
           if x >= x0 && x < x0 + width - 1 && index >= 0 && index < items.length
             language = popup[:verb_table_languages]&.[](index)
+            table_id = popup[:verb_table_table_ids]&.[](index)
             @popup.close
-            apply_selected_verb_table_language(language)
+            table_id ? select_verb_table_by_id(table_id) : apply_selected_verb_table_language(language)
             @cockpit_panel_anchor = nil
             @menu_origin_focus = nil
             @menu_dropdown_open = false
