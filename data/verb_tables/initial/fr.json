@@ -58,15 +58,19 @@
         "present_first_person_singular": "suis",
         "past_participle": "été"
       },
-      "meaning": "",
+      "meaning": "bestaan; zijn",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:être",
       "meanings": {
         "en": "to be",
-        "nl": ""
+        "nl": "bestaan; zijn"
       }
     },
     {
@@ -96,15 +100,19 @@
         "present_first_person_singular": "fais",
         "past_participle": "fait"
       },
-      "meaning": "",
+      "meaning": "doen; maken",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:faire",
       "meanings": {
         "en": "to do; to make",
-        "nl": ""
+        "nl": "doen; maken"
       }
     },
     {
@@ -134,15 +142,18 @@
         "present_first_person_singular": "peux",
         "past_participle": "pu"
       },
-      "meaning": "",
+      "meaning": "kunnen; ontslaan; steriliseren; vermogen; wecken; weten; wippen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:pouvoir",
       "meanings": {
         "en": "can; to be able to",
-        "nl": ""
+        "nl": "kunnen; ontslaan; steriliseren; vermogen; wecken; weten; wippen"
       }
     },
     {
@@ -172,15 +183,19 @@
         "present_first_person_singular": "vois",
         "past_participle": "vu"
       },
-      "meaning": "",
+      "meaning": "aanschouwen; zien",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:voir",
       "meanings": {
         "en": "to see",
-        "nl": ""
+        "nl": "aanschouwen; zien"
       }
     },
     {
@@ -210,15 +225,19 @@
         "present_first_person_singular": "viens",
         "past_participle": "venu"
       },
-      "meaning": "",
+      "meaning": "aanbieden; afstammen; houden van; komen; redden; spelen; spruiten",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:venir",
       "meanings": {
         "en": "to come",
-        "nl": ""
+        "nl": "aanbieden; afstammen; houden van; komen; redden; spelen; spruiten"
       }
     },
     {
@@ -227,15 +246,18 @@
         "present_first_person_singular": "dois",
         "past_participle": "dû"
       },
-      "meaning": "",
+      "meaning": "aankomen; doen; hebben; houden; krijgen; kwakkelen; maken; overhebben; overhouden; schuldig zijn; sukkelen; tobben; verkrijgen; voeren",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:devoir",
       "meanings": {
         "en": "to have to; must",
-        "nl": ""
+        "nl": "aankomen; doen; hebben; houden; krijgen; kwakkelen; maken; overhebben; overhouden; schuldig zijn; sukkelen; tobben; verkrijgen; voeren"
       }
     },
     {
@@ -285,15 +307,18 @@
         "present_first_person_singular": "donne",
         "past_participle": "donné"
       },
-      "meaning": "",
+      "meaning": "aftreden; opgeven; toegeven",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:donner",
       "meanings": {
         "en": "to give",
-        "nl": ""
+        "nl": "aftreden; opgeven; toegeven"
       }
     },
     {
@@ -344,15 +369,19 @@
         "present_first_person_singular": "sais",
         "past_participle": "su"
       },
-      "meaning": "",
+      "meaning": "kennen; weten",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:savoir",
       "meanings": {
         "en": "to know (a fact; how to)",
-        "nl": ""
+        "nl": "kennen; weten"
       }
     },
     {
@@ -361,15 +390,19 @@
         "present_first_person_singular": "passe",
         "past_participle": "passé"
       },
-      "meaning": "",
+      "meaning": "doorgeven; overbrengen; vragen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:passer",
       "meanings": {
         "en": "to spend (time); to pass",
-        "nl": ""
+        "nl": "doorgeven; overbrengen; vragen"
       }
     },
     {
@@ -420,15 +453,18 @@
         "present_first_person_singular": "crois",
         "past_participle": "cru"
       },
-      "meaning": "",
+      "meaning": "erkennen; geloven; menen; vinden",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:croire",
       "meanings": {
         "en": "to believe",
-        "nl": ""
+        "nl": "erkennen; geloven; menen; vinden"
       }
     },
     {
@@ -478,15 +514,19 @@
         "present_first_person_singular": "réponds",
         "past_participle": "répondu"
       },
-      "meaning": "",
+      "meaning": "antwoorden; beantwoorden; reageren",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:répondre",
       "meanings": {
         "en": "to answer; to reply",
-        "nl": ""
+        "nl": "antwoorden; beantwoorden; reageren"
       }
     },
     {
@@ -495,15 +535,19 @@
         "present_first_person_singular": "entends",
         "past_participle": "entendu"
       },
-      "meaning": "",
+      "meaning": "snappen; verstaan",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:entendre",
       "meanings": {
         "en": "to hear",
-        "nl": ""
+        "nl": "snappen; verstaan"
       }
     },
     {
@@ -512,15 +556,18 @@
         "present_first_person_singular": "pense",
         "past_participle": "pensé"
       },
-      "meaning": "",
+      "meaning": "denken; menen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:penser",
       "meanings": {
         "en": "to think",
-        "nl": ""
+        "nl": "denken; menen"
       }
     },
     {
@@ -529,15 +576,19 @@
         "present_first_person_singular": "arrive",
         "past_participle": "arrivé"
       },
-      "meaning": "",
+      "meaning": "gebeuren; plaatsvinden",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:arriver",
       "meanings": {
         "en": "to arrive; to happen",
-        "nl": ""
+        "nl": "gebeuren; plaatsvinden"
       }
     },
     {
@@ -567,15 +618,19 @@
         "present_first_person_singular": "deviens",
         "past_participle": "devenu"
       },
-      "meaning": "",
+      "meaning": "gaan; opstaan; vallen; worden",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:devenir",
       "meanings": {
         "en": "to become",
-        "nl": ""
+        "nl": "gaan; opstaan; vallen; worden"
       }
     },
     {
@@ -708,15 +763,18 @@
         "present_first_person_singular": "vis",
         "past_participle": "vécu"
       },
-      "meaning": "",
+      "meaning": "leven; overleven; voortbestaan",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:vivre",
       "meanings": {
         "en": "to live",
-        "nl": ""
+        "nl": "leven; overleven; voortbestaan"
       }
     },
     {
@@ -787,15 +845,19 @@
         "present_first_person_singular": "commence",
         "past_participle": "commencé"
       },
-      "meaning": "",
+      "meaning": "beginnen; inzetten",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:commencer",
       "meanings": {
         "en": "to begin; to start",
-        "nl": ""
+        "nl": "beginnen; inzetten"
       }
     },
     {
@@ -825,15 +887,18 @@
         "present_first_person_singular": "arrête",
         "past_participle": "arrêté"
       },
-      "meaning": "",
+      "meaning": "afbreken; ophouden; stoppen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:arrêter",
       "meanings": {
         "en": "to stop",
-        "nl": ""
+        "nl": "afbreken; ophouden; stoppen"
       }
     },
     {
@@ -862,15 +927,19 @@
         "present_first_person_singular": "monte",
         "past_participle": "monté"
       },
-      "meaning": "",
+      "meaning": "klimmen; ondergaan; opdragen; oplopen; stijgen; zetten",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:monter",
       "meanings": {
         "en": "to go up; to climb",
-        "nl": ""
+        "nl": "klimmen; ondergaan; opdragen; oplopen; stijgen; zetten"
       }
     },
     {
@@ -879,15 +948,19 @@
         "present_first_person_singular": "ouvre",
         "past_participle": "ouvert"
       },
-      "meaning": "",
+      "meaning": "ontsluiten; openen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:ouvrir",
       "meanings": {
         "en": "to open",
-        "nl": ""
+        "nl": "ontsluiten; openen"
       }
     },
     {
@@ -978,15 +1051,19 @@
         "present_first_person_singular": "pars",
         "past_participle": "parti"
       },
-      "meaning": "",
+      "meaning": "aanzetten; afwijken; gaan; ontladen; verlaten",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:partir",
       "meanings": {
         "en": "to leave; to depart",
-        "nl": ""
+        "nl": "aanzetten; afwijken; gaan; ontladen; verlaten"
       }
     },
     {
@@ -1035,15 +1112,19 @@
         "present_first_person_singular": "descends",
         "past_participle": "descendu"
       },
-      "meaning": "",
+      "meaning": "dalen; zakken",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:descendre",
       "meanings": {
         "en": "to go down; to descend",
-        "nl": ""
+        "nl": "dalen; zakken"
       }
     },
     {
@@ -1072,15 +1153,18 @@
         "present_first_person_singular": "compte",
         "past_participle": "compté"
       },
-      "meaning": "",
+      "meaning": "rekenen; tellen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:compter",
       "meanings": {
         "en": "to count; to matter",
-        "nl": ""
+        "nl": "rekenen; tellen"
       }
     },
     {
@@ -1089,15 +1173,18 @@
         "present_first_person_singular": "occupe",
         "past_participle": "occupé"
       },
-      "meaning": "",
+      "meaning": "achten; behartigen; beoefenen; beslaan; bespelen; besteden; bevolken; bezetten; bezighouden; doen; doorkomen; innemen; letten; manipuleren; naar omkijken; najagen; occuperen; slijten; spelen; verzorgen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:occuper",
       "meanings": {
         "en": "to occupy; to keep busy",
-        "nl": ""
+        "nl": "achten; behartigen; beoefenen; beslaan; bespelen; besteden; bevolken; bezetten; bezighouden; doen; doorkomen; innemen; letten; manipuleren; naar omkijken; najagen; occuperen; slijten; spelen; verzorgen"
       }
     },
     {
@@ -1147,15 +1234,18 @@
         "present_first_person_singular": "frappe",
         "past_participle": "frappé"
       },
-      "meaning": "",
+      "meaning": "aantreffen; tegenkomen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:frapper",
       "meanings": {
         "en": "to hit; to knock",
-        "nl": ""
+        "nl": "aantreffen; tegenkomen"
       }
     },
     {
@@ -1184,15 +1274,19 @@
         "present_first_person_singular": "finis",
         "past_participle": "fini"
       },
-      "meaning": "",
+      "meaning": "eindigen; stoppen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:finir",
       "meanings": {
         "en": "to finish",
-        "nl": ""
+        "nl": "eindigen; stoppen"
       }
     },
     {
@@ -1201,15 +1295,18 @@
         "present_first_person_singular": "ris",
         "past_participle": "ri"
       },
-      "meaning": "",
+      "meaning": "lachen; uitlachen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:rire",
       "meanings": {
         "en": "to laugh",
-        "nl": ""
+        "nl": "lachen; uitlachen"
       }
     },
     {
@@ -1260,15 +1357,19 @@
         "present_first_person_singular": "tourne",
         "past_participle": "tourné"
       },
-      "meaning": "",
+      "meaning": "aanzetten; afzwenken; beploegen; doorploegen; evolueren; inschakelen; omleggen; omploegen; omslaan; oprollen; pletwalsen; rollen; uitzwenken; verrekken; verstuiken; verzwikken; zwaaien; zwenken; zwikken",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:tourner",
       "meanings": {
         "en": "to turn; to rotate",
-        "nl": ""
+        "nl": "aanzetten; afzwenken; beploegen; doorploegen; evolueren; inschakelen; omleggen; omploegen; omslaan; oprollen; pletwalsen; rollen; uitzwenken; verrekken; verstuiken; verzwikken; zwaaien; zwenken; zwikken"
       }
     },
     {
@@ -1357,15 +1458,18 @@
         "present_first_person_singular": "dors",
         "past_participle": "dormi"
       },
-      "meaning": "",
+      "meaning": "bronzen; keveren; knorren; maffen; meuren; pitten; rusten; slapen; snurken",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:dormir",
       "meanings": {
         "en": "to sleep",
-        "nl": ""
+        "nl": "bronzen; keveren; knorren; maffen; meuren; pitten; rusten; slapen; snurken"
       }
     },
     {
@@ -1374,15 +1478,19 @@
         "present_first_person_singular": "pousse",
         "past_participle": "poussé"
       },
-      "meaning": "",
+      "meaning": "aanzetten; groeien; wassen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:pousser",
       "meanings": {
         "en": "to push; to grow",
-        "nl": ""
+        "nl": "aanzetten; groeien; wassen"
       }
     },
     {
@@ -1412,15 +1520,18 @@
         "present_first_person_singular": "tue",
         "past_participle": "tué"
       },
-      "meaning": "",
+      "meaning": "doden; ombrengen; vermoorden",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:tuer",
       "meanings": {
         "en": "to kill",
-        "nl": ""
+        "nl": "doden; ombrengen; vermoorden"
       }
     },
     {
@@ -1429,15 +1540,18 @@
         "present_first_person_singular": "retourne",
         "past_participle": "retourné"
       },
-      "meaning": "",
+      "meaning": "omslaan; retourneren; terugdraaien; terugkomen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:retourner",
       "meanings": {
         "en": "to return; to go back",
-        "nl": ""
+        "nl": "omslaan; retourneren; terugdraaien; terugkomen"
       }
     },
     {
@@ -1446,15 +1560,19 @@
         "present_first_person_singular": "rencontre",
         "past_participle": "rencontré"
       },
-      "meaning": "",
+      "meaning": "ontmoeten; treffen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:rencontrer",
       "meanings": {
         "en": "to meet",
-        "nl": ""
+        "nl": "ontmoeten; treffen"
       }
     },
     {
@@ -1484,15 +1602,18 @@
         "present_first_person_singular": "change",
         "past_participle": "changé"
       },
-      "meaning": "",
+      "meaning": "omwisselen; variëren; veranderen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:changer",
       "meanings": {
         "en": "to change",
-        "nl": ""
+        "nl": "omwisselen; variëren; veranderen"
       }
     },
     {
@@ -1542,15 +1663,19 @@
         "present_first_person_singular": "lève",
         "past_participle": "levé"
       },
-      "meaning": "",
+      "meaning": "bevriezen; goochelen; heffen; opheffen; oproepen; optillen; plagiëren; tillen; toveren; zwarte magie beoefenen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:lever",
       "meanings": {
         "en": "to raise; to get up",
-        "nl": ""
+        "nl": "bevriezen; goochelen; heffen; opheffen; oproepen; optillen; plagiëren; tillen; toveren; zwarte magie beoefenen"
       }
     },
     {
@@ -1559,15 +1684,19 @@
         "present_first_person_singular": "appelle",
         "past_participle": "appelé"
       },
-      "meaning": "",
+      "meaning": "aanstellen; vragen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:appeler",
       "meanings": {
         "en": "to call",
-        "nl": ""
+        "nl": "aanstellen; vragen"
       }
     },
     {
@@ -1617,15 +1746,19 @@
         "present_first_person_singular": "ajoute",
         "past_participle": "ajouté"
       },
-      "meaning": "",
+      "meaning": "optellen; toevoegen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:ajouter",
       "meanings": {
         "en": "to add",
-        "nl": ""
+        "nl": "optellen; toevoegen"
       }
     },
     {
@@ -1654,15 +1787,18 @@
         "present_first_person_singular": "retrouve",
         "past_participle": "retrouvé"
       },
-      "meaning": "",
+      "meaning": "aantreffen; beteren; herstellen; vinden; vondst",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:retrouver",
       "meanings": {
         "en": "to find again; to meet up with",
-        "nl": ""
+        "nl": "aantreffen; beteren; herstellen; vinden; vondst"
       }
     },
     {
@@ -1671,15 +1807,18 @@
         "present_first_person_singular": "offre",
         "past_participle": "offert"
       },
-      "meaning": "",
+      "meaning": "aanbieden; bieden",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:offrir",
       "meanings": {
         "en": "to offer; to give",
-        "nl": ""
+        "nl": "aanbieden; bieden"
       }
     },
     {
@@ -1769,15 +1908,19 @@
         "present_first_person_singular": "bois",
         "past_participle": "bu"
       },
-      "meaning": "",
+      "meaning": "aanstoten; drinken; klinken; proosten; toasten; toosten",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:boire",
       "meanings": {
         "en": "to drink",
-        "nl": ""
+        "nl": "aanstoten; drinken; klinken; proosten; toasten; toosten"
       }
     },
     {
@@ -1803,15 +1946,18 @@
         "present_first_person_singular": "couche",
         "past_participle": "couché"
       },
-      "meaning": "",
+      "meaning": "aanleggen; afleggen; platleggen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:coucher",
       "meanings": {
         "en": "to put to bed; to lie down",
-        "nl": ""
+        "nl": "aanleggen; afleggen; platleggen"
       }
     },
     {
@@ -1820,15 +1966,19 @@
         "present_first_person_singular": "raconte",
         "past_participle": "raconté"
       },
-      "meaning": "",
+      "meaning": "converseren; hebben; navertellen; oververtellen; praten; spreken; verhalen; vertellen; zeggen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:raconter",
       "meanings": {
         "en": "to tell; to narrate",
-        "nl": ""
+        "nl": "converseren; hebben; navertellen; oververtellen; praten; spreken; verhalen; vertellen; zeggen"
       }
     },
     {
@@ -1837,15 +1987,18 @@
         "present_first_person_singular": "avance",
         "past_participle": "avancé"
       },
-      "meaning": "",
+      "meaning": "de vorm aannemen; doorgaan; voorgaan; voorlopen; voortschrijden; vooruitgaan; vooruitkomen; vorderen; winnen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
       "dataset_id": "fr:avancer",
       "meanings": {
         "en": "to move forward; to advance",
-        "nl": ""
+        "nl": "de vorm aannemen; doorgaan; voorgaan; voorlopen; voortschrijden; vooruitgaan; vooruitkomen; vorderen; winnen"
       }
     },
     {
@@ -1854,15 +2007,19 @@
         "present_first_person_singular": "traverse",
         "past_participle": "traversé"
       },
-      "meaning": "",
+      "meaning": "beleven; doorleven; handhaven; leven; meemaken; overblijven; overleven; trotseren; voortbestaan; voortduren; voortleven",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:traverser",
       "meanings": {
         "en": "to cross",
-        "nl": ""
+        "nl": "beleven; doorleven; handhaven; leven; meemaken; overblijven; overleven; trotseren; voortbestaan; voortduren; voortleven"
       }
     },
     {
@@ -1871,15 +2028,19 @@
         "present_first_person_singular": "achète",
         "past_participle": "acheté"
       },
-      "meaning": "",
+      "meaning": "aankopen; aanschaffen; kopen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:acheter",
       "meanings": {
         "en": "to buy",
-        "nl": ""
+        "nl": "aankopen; aanschaffen; kopen"
       }
     },
     {
@@ -1888,15 +2049,19 @@
         "present_first_person_singular": "mange",
         "past_participle": "mangé"
       },
-      "meaning": "",
+      "meaning": "eten; maaltijden; tafelen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
       "dataset_id": "fr:manger",
       "meanings": {
         "en": "to eat",
-        "nl": ""
+        "nl": "eten; maaltijden; tafelen"
       }
     },
     {

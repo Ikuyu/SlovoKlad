@@ -61,15 +61,18 @@
         "past_neuter": "было",
         "past_plural": "были"
       },
-      "meaning": "",
+      "meaning": "bestaan; doorgaan; existeren; gebeuren; overstag gaan; plaatshebben; plaatsvinden; tot stand komen; wezen; zijn",
       "dataset_id": "ru:быть",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to be; to exist",
-        "nl": ""
+        "nl": "bestaan; doorgaan; existeren; gebeuren; overstag gaan; plaatshebben; plaatsvinden; tot stand komen; wezen; zijn"
       }
     },
     {
@@ -124,15 +127,19 @@
         "past_neuter": "говорило",
         "past_plural": "говорили"
       },
-      "meaning": "",
+      "meaning": "converseren; luiden; onderhouden; opgeven; opzeggen; spreken; staan; zeggen",
       "dataset_id": "ru:говорить",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru",
+        "cygnet-tufs-ru"
       ],
       "meanings": {
         "en": "to speak; to talk",
-        "nl": ""
+        "nl": "converseren; luiden; onderhouden; opgeven; opzeggen; spreken; staan; zeggen"
       }
     },
     {
@@ -187,15 +194,18 @@
         "past_neuter": "имело",
         "past_plural": "имели"
       },
-      "meaning": "",
+      "meaning": "hebben; voeren",
       "dataset_id": "ru:иметь",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to have",
-        "nl": ""
+        "nl": "hebben; voeren"
       }
     },
     {
@@ -208,15 +218,18 @@
         "past_neuter": "сделало",
         "past_plural": "сделали"
       },
-      "meaning": "",
+      "meaning": "actualiseren; realiseren",
       "dataset_id": "ru:сделать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to do; to make",
-        "nl": ""
+        "nl": "actualiseren; realiseren"
       }
     },
     {
@@ -229,15 +242,18 @@
         "past_neuter": "шло",
         "past_plural": "шли"
       },
-      "meaning": "",
+      "meaning": "aanwezig zijn; bijwonen; doorgaan; gebeuren; overstag gaan; plaatshebben; plaatsvinden; tot stand komen; wandelen",
       "dataset_id": "ru:идти",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to go on foot (one direction)",
-        "nl": ""
+        "nl": "aanwezig zijn; bijwonen; doorgaan; gebeuren; overstag gaan; plaatshebben; plaatsvinden; tot stand komen; wandelen"
       }
     },
     {
@@ -250,15 +266,19 @@
         "past_neuter": "делало",
         "past_plural": "делали"
       },
-      "meaning": "",
+      "meaning": "actualiseren; doen; realiseren; uitvoeren",
       "dataset_id": "ru:делать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru",
+        "cygnet-tufs-ru"
       ],
       "meanings": {
         "en": "to do; to make",
-        "nl": ""
+        "nl": "actualiseren; doen; realiseren; uitvoeren"
       }
     },
     {
@@ -271,15 +291,18 @@
         "past_neuter": "видело",
         "past_plural": "видели"
       },
-      "meaning": "",
+      "meaning": "aanschouwen; aantreffen; ontmoeten; tegenkomen; treffen; zien",
       "dataset_id": "ru:видеть",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to see",
-        "nl": ""
+        "nl": "aanschouwen; aantreffen; ontmoeten; tegenkomen; treffen; zien"
       }
     },
     {
@@ -292,15 +315,18 @@
         "past_neuter": "думало",
         "past_plural": "думали"
       },
-      "meaning": "",
+      "meaning": "bedoelen; beogen; de hersens inspannen; de hersens laten werken; denken; dunken; het hoofd gebruiken; intenderen; menen; nadenken; peinzen; reflecteren",
       "dataset_id": "ru:думать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to think",
-        "nl": ""
+        "nl": "bedoelen; beogen; de hersens inspannen; de hersens laten werken; denken; dunken; het hoofd gebruiken; intenderen; menen; nadenken; peinzen; reflecteren"
       }
     },
     {
@@ -313,15 +339,19 @@
         "past_neuter": "работало",
         "past_plural": "работали"
       },
-      "meaning": "",
+      "meaning": "arbeiden; beulen; inspannen; ploegen; ploeteren; sappelen; sloven; werken",
       "dataset_id": "ru:работать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru",
+        "cygnet-tufs-ru"
       ],
       "meanings": {
         "en": "to work",
-        "nl": ""
+        "nl": "arbeiden; beulen; inspannen; ploegen; ploeteren; sappelen; sloven; werken"
       }
     },
     {
@@ -401,15 +431,18 @@
         "past_neuter": "пошло",
         "past_plural": "пошли"
       },
-      "meaning": "",
+      "meaning": "aanwezig zijn; bijwonen; gaan; uiteenzetten; uitzetten; verlaten; wandelen",
       "dataset_id": "ru:пойти",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to set off on foot",
-        "nl": ""
+        "nl": "aanwezig zijn; bijwonen; gaan; uiteenzetten; uitzetten; verlaten; wandelen"
       }
     },
     {
@@ -472,15 +505,18 @@
         "past_neuter": "сидело",
         "past_plural": "сидели"
       },
-      "meaning": "",
+      "meaning": "neerzitten; zetelen; zitten",
       "dataset_id": "ru:сидеть",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to sit",
-        "nl": ""
+        "nl": "neerzitten; zetelen; zitten"
       }
     },
     {
@@ -493,15 +529,18 @@
         "past_neuter": "стояло",
         "past_plural": "стояли"
       },
-      "meaning": "",
+      "meaning": "de kat sturen; staan; stellen",
       "dataset_id": "ru:стоять",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to stand",
-        "nl": ""
+        "nl": "de kat sturen; staan; stellen"
       }
     },
     {
@@ -535,15 +574,18 @@
         "past_neuter": "начинало",
         "past_plural": "начинали"
       },
-      "meaning": "",
+      "meaning": "aangaan; aanvangen; aanzetten; beginnen; inzetten; starten",
       "dataset_id": "ru:начинать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to begin; to start",
-        "nl": ""
+        "nl": "aangaan; aanvangen; aanzetten; beginnen; inzetten; starten"
       }
     },
     {
@@ -696,15 +738,18 @@
         "past_neuter": "лежало",
         "past_plural": "лежали"
       },
-      "meaning": "",
+      "meaning": "liggen; rusten",
       "dataset_id": "ru:лежать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to lie; to be lying",
-        "nl": ""
+        "nl": "liggen; rusten"
       }
     },
     {
@@ -717,15 +762,19 @@
         "past_neuter": "ходило",
         "past_plural": "ходили"
       },
-      "meaning": "",
+      "meaning": "aanwezig zijn; achten; behartigen; bijwonen; letten; naar omkijken; verzorgen; wandelen",
       "dataset_id": "ru:ходить",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru",
+        "cygnet-tufs-ru"
       ],
       "meanings": {
         "en": "to go; to walk (repeatedly)",
-        "nl": ""
+        "nl": "aanwezig zijn; achten; behartigen; bijwonen; letten; naar omkijken; verzorgen; wandelen"
       }
     },
     {
@@ -906,15 +955,18 @@
         "past_neuter": "купило",
         "past_plural": "купили"
       },
-      "meaning": "",
+      "meaning": "aankopen; kopen",
       "dataset_id": "ru:купить",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to buy",
-        "nl": ""
+        "nl": "aankopen; kopen"
       }
     },
     {
@@ -927,15 +979,18 @@
         "past_neuter": "слушало",
         "past_plural": "слушали"
       },
-      "meaning": "",
+      "meaning": "ausculteren; luisteren; toehoren",
       "dataset_id": "ru:слушать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to listen",
-        "nl": ""
+        "nl": "ausculteren; luisteren; toehoren"
       }
     },
     {
@@ -948,15 +1003,19 @@
         "past_neuter": "рассказывало",
         "past_plural": "рассказывали"
       },
-      "meaning": "",
+      "meaning": "converseren; hebben; navertellen; oververtellen; praten; spreken; verhalen; vertellen; zeggen",
       "dataset_id": "ru:рассказывать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru",
+        "cygnet-tufs-ru"
       ],
       "meanings": {
         "en": "to tell; to narrate",
-        "nl": ""
+        "nl": "converseren; hebben; navertellen; oververtellen; praten; spreken; verhalen; vertellen; zeggen"
       }
     },
     {
@@ -969,15 +1028,18 @@
         "past_neuter": "уходило",
         "past_plural": "уходили"
       },
-      "meaning": "",
+      "meaning": "afrekenen; afzweren; omwisselen; ontslaan; opgeven; switchen; wippen",
       "dataset_id": "ru:уходить",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to leave; to go away",
-        "nl": ""
+        "nl": "afrekenen; afzweren; omwisselen; ontslaan; opgeven; switchen; wippen"
       }
     },
     {
@@ -990,15 +1052,19 @@
         "past_neuter": "спрашивало",
         "past_plural": "спрашивали"
       },
-      "meaning": "",
+      "meaning": "betwijfelen; bevragen; in vraag stellen; informeren; luisteren; queryen; toehoren",
       "dataset_id": "ru:спрашивать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru",
+        "cygnet-tufs-ru"
       ],
       "meanings": {
         "en": "to ask; to inquire",
-        "nl": ""
+        "nl": "betwijfelen; bevragen; in vraag stellen; informeren; luisteren; queryen; toehoren"
       }
     },
     {
@@ -1082,15 +1148,18 @@
         "past_neuter": "входило",
         "past_plural": "входили"
       },
-      "meaning": "",
+      "meaning": "binnendringen; binnengaan; ingaan; invoegen; opstappen; passen; sluiten; zitten",
       "dataset_id": "ru:входить",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to enter; to go in",
-        "nl": ""
+        "nl": "binnendringen; binnengaan; ingaan; invoegen; opstappen; passen; sluiten; zitten"
       }
     },
     {
@@ -1124,15 +1193,18 @@
         "past_neuter": "помогало",
         "past_plural": "помогали"
       },
-      "meaning": "",
+      "meaning": "assisteren; bijstaan; gerieven; helpen",
       "dataset_id": "ru:помогать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to help",
-        "nl": ""
+        "nl": "assisteren; bijstaan; gerieven; helpen"
       }
     },
     {
@@ -1145,15 +1217,18 @@
         "past_neuter": "училось",
         "past_plural": "учились"
       },
-      "meaning": "",
+      "meaning": "leren; meenemen; ondervinden; opsteken; verkrijgen",
       "dataset_id": "ru:учиться",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to study; to learn",
-        "nl": ""
+        "nl": "leren; meenemen; ondervinden; opsteken; verkrijgen"
       }
     },
     {
@@ -1166,15 +1241,18 @@
         "past_neuter": "село",
         "past_plural": "сели"
       },
-      "meaning": "",
+      "meaning": "haperen; horten; inkrimpen; krimpen; stokken; vastliggen; verschrompelen",
       "dataset_id": "ru:сесть",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to sit down",
-        "nl": ""
+        "nl": "haperen; horten; inkrimpen; krimpen; stokken; vastliggen; verschrompelen"
       }
     },
     {
@@ -1187,15 +1265,18 @@
         "past_neuter": "ставило",
         "past_plural": "ставили"
       },
-      "meaning": "",
+      "meaning": "er op kunnen rekenen; installeren; opzetten; wedden",
       "dataset_id": "ru:ставить",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to put; to place",
-        "nl": ""
+        "nl": "er op kunnen rekenen; installeren; opzetten; wedden"
       }
     },
     {
@@ -1208,15 +1289,18 @@
         "past_neuter": "бежало",
         "past_plural": "бежали"
       },
-      "meaning": "",
+      "meaning": "draven; galopperen; hardlopen; hollen; omvliegen; ontvlieden; ontvluchten; rennen; vlieden; vliegen; voorbijvliegen",
       "dataset_id": "ru:бежать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to run (one direction)",
-        "nl": ""
+        "nl": "draven; galopperen; hardlopen; hollen; omvliegen; ontvlieden; ontvluchten; rennen; vlieden; vliegen; voorbijvliegen"
       }
     },
     {
@@ -1229,15 +1313,18 @@
         "past_neuter": "положило",
         "past_plural": "положили"
       },
-      "meaning": "",
+      "meaning": "aanleggen; afleggen; platleggen",
       "dataset_id": "ru:положить",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to put; to lay down",
-        "nl": ""
+        "nl": "aanleggen; afleggen; platleggen"
       }
     },
     {
@@ -1250,15 +1337,19 @@
         "past_neuter": "ело",
         "past_plural": "ели"
       },
-      "meaning": "",
+      "meaning": "eten; maaltijden; tafelen",
       "dataset_id": "ru:есть",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru",
+        "cygnet-tufs-ru"
       ],
       "meanings": {
         "en": "to eat",
-        "nl": ""
+        "nl": "eten; maaltijden; tafelen"
       }
     },
     {
@@ -1271,15 +1362,18 @@
         "past_neuter": "позвонило",
         "past_plural": "позвонили"
       },
-      "meaning": "",
+      "meaning": "aanbellen; aanschellen; bellen",
       "dataset_id": "ru:позвонить",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to call; to phone",
-        "nl": ""
+        "nl": "aanbellen; aanschellen; bellen"
       }
     },
     {
@@ -1317,15 +1411,18 @@
         "past_neuter": "падало",
         "past_plural": "падали"
       },
-      "meaning": "",
+      "meaning": "donderen; duikelen; duvelen; kelderen; kukelen; lazeren; mieteren; vallen",
       "dataset_id": "ru:падать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to fall",
-        "nl": ""
+        "nl": "donderen; duikelen; duvelen; kelderen; kukelen; lazeren; mieteren; vallen"
       }
     },
     {
@@ -1338,15 +1435,19 @@
         "past_neuter": "покупало",
         "past_plural": "покупали"
       },
-      "meaning": "",
+      "meaning": "aankopen; kopen",
       "dataset_id": "ru:покупать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru",
+        "cygnet-tufs-ru"
       ],
       "meanings": {
         "en": "to buy",
-        "nl": ""
+        "nl": "aankopen; kopen"
       }
     },
     {
@@ -1359,15 +1460,19 @@
         "past_neuter": "открывало",
         "past_plural": "открывали"
       },
-      "meaning": "",
+      "meaning": "openstellen; uitklappen",
       "dataset_id": "ru:открывать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru",
+        "cygnet-tufs-ru"
       ],
       "meanings": {
         "en": "to open",
-        "nl": ""
+        "nl": "openstellen; uitklappen"
       }
     },
     {
@@ -1426,15 +1531,18 @@
         "past_neuter": "объясняло",
         "past_plural": "объясняли"
       },
-      "meaning": "",
+      "meaning": "begrijpelijk; duidelijk; helder; onderrichten; verduidelijken; verklaren; verstaanbaar",
       "dataset_id": "ru:объяснять",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to explain",
-        "nl": ""
+        "nl": "begrijpelijk; duidelijk; helder; onderrichten; verduidelijken; verklaren; verstaanbaar"
       }
     },
     {
@@ -1471,15 +1579,18 @@
         "past_neuter": "включало",
         "past_plural": "включали"
       },
-      "meaning": "",
+      "meaning": "aanzetten; admitteren; inschakelen; toegeven; toelaten; toestaan",
       "dataset_id": "ru:включать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to switch on; to include",
-        "nl": ""
+        "nl": "aanzetten; admitteren; inschakelen; toegeven; toelaten; toestaan"
       }
     },
     {
@@ -1492,15 +1603,18 @@
         "past_neuter": "забывало",
         "past_plural": "забывали"
       },
-      "meaning": "",
+      "meaning": "nalaten; vergeten",
       "dataset_id": "ru:забывать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to forget",
-        "nl": ""
+        "nl": "nalaten; vergeten"
       }
     },
     {
@@ -1537,15 +1651,18 @@
         "past_neuter": "готовило",
         "past_plural": "готовили"
       },
-      "meaning": "",
+      "meaning": "bereiden; brouwen; klaarmaken; koken; toebereiden",
       "dataset_id": "ru:готовить",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to prepare; to cook",
-        "nl": ""
+        "nl": "bereiden; brouwen; klaarmaken; koken; toebereiden"
       }
     },
     {
@@ -1579,15 +1696,18 @@
         "past_neuter": "повторяло",
         "past_plural": "повторяли"
       },
-      "meaning": "",
+      "meaning": "een webpagina herladen; herhalen; itereren; ophalen; overdoen; wederhalen",
       "dataset_id": "ru:повторять",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to repeat",
-        "nl": ""
+        "nl": "een webpagina herladen; herhalen; itereren; ophalen; overdoen; wederhalen"
       }
     },
     {
@@ -1642,15 +1762,18 @@
         "past_neuter": "задавало",
         "past_plural": "задавали"
       },
-      "meaning": "",
+      "meaning": "bepalen; stellen; vaststellen",
       "dataset_id": "ru:задавать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to ask; to set (a question/task)",
-        "nl": ""
+        "nl": "bepalen; stellen; vaststellen"
       }
     },
     {
@@ -1663,15 +1786,18 @@
         "past_neuter": "заплатило",
         "past_plural": "заплатили"
       },
-      "meaning": "",
+      "meaning": "betalen; dokken; lappen; neerleggen; neertellen; schokken",
       "dataset_id": "ru:заплатить",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to pay",
-        "nl": ""
+        "nl": "betalen; dokken; lappen; neerleggen; neertellen; schokken"
       }
     },
     {
@@ -1684,15 +1810,18 @@
         "past_neuter": "гуляло",
         "past_plural": "гуляли"
       },
-      "meaning": "",
+      "meaning": "drentelen; slenteren; wandelen",
       "dataset_id": "ru:гулять",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to walk; to go for a stroll",
-        "nl": ""
+        "nl": "drentelen; slenteren; wandelen"
       }
     },
     {
@@ -1705,15 +1834,19 @@
         "past_neuter": "бегало",
         "past_plural": "бегали"
       },
-      "meaning": "",
+      "meaning": "draven; galopperen; hardlopen; hollen; ontvlieden; ontvluchten; rennen; vlieden",
       "dataset_id": "ru:бегать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru",
+        "cygnet-tufs-ru"
       ],
       "meanings": {
         "en": "to run (repeatedly)",
-        "nl": ""
+        "nl": "draven; galopperen; hardlopen; hollen; ontvlieden; ontvluchten; rennen; vlieden"
       }
     },
     {
@@ -1726,15 +1859,18 @@
         "past_neuter": "закрывало",
         "past_plural": "закрывали"
       },
-      "meaning": "",
+      "meaning": "afgrendelen; afsluiten; dichtdoen; dichten; dichtmaken; lamleggen; omheinen; platgooien; platleggen; platliggen; sluiten; stilleggen; stilliggen; toedoen; uitzetten; vergrendelen",
       "dataset_id": "ru:закрывать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to close; to shut",
-        "nl": ""
+        "nl": "afgrendelen; afsluiten; dichtdoen; dichten; dichtmaken; lamleggen; omheinen; platgooien; platleggen; platliggen; sluiten; stilleggen; stilliggen; toedoen; uitzetten; vergrendelen"
       }
     },
     {
@@ -1747,15 +1883,18 @@
         "past_neuter": "приглашало",
         "past_plural": "приглашали"
       },
-      "meaning": "",
+      "meaning": "inviteren; noden; nodigen; uitnodigen",
       "dataset_id": "ru:приглашать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to invite",
-        "nl": ""
+        "nl": "inviteren; noden; nodigen; uitnodigen"
       }
     },
     {
@@ -1813,15 +1952,19 @@
         "past_neuter": "плавало",
         "past_plural": "плавали"
       },
-      "meaning": "",
+      "meaning": "afzwemmen; navigeren; varen",
       "dataset_id": "ru:плавать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru",
+        "cygnet-tufs-ru"
       ],
       "meanings": {
         "en": "to swim",
-        "nl": ""
+        "nl": "afzwemmen; navigeren; varen"
       }
     },
     {
@@ -1901,15 +2044,19 @@
         "past_neuter": "одевалось",
         "past_plural": "одевались"
       },
-      "meaning": "",
+      "meaning": "aandoen; dragen; opzetten; uitdossen",
       "dataset_id": "ru:одеваться",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru",
+        "cygnet-tufs-ru"
       ],
       "meanings": {
         "en": "to get dressed",
-        "nl": ""
+        "nl": "aandoen; dragen; opzetten; uitdossen"
       }
     },
     {
@@ -1988,15 +2135,18 @@
         "past_neuter": "выключало",
         "past_plural": "выключали"
       },
-      "meaning": "",
+      "meaning": "uitdoen; uitzetten",
       "dataset_id": "ru:выключать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to switch off",
-        "nl": ""
+        "nl": "uitdoen; uitzetten"
       }
     },
     {
@@ -2009,15 +2159,18 @@
         "past_neuter": "умывалось",
         "past_plural": "умывались"
       },
-      "meaning": "",
+      "meaning": "zich opfrissen; zich wassen",
       "dataset_id": "ru:умываться",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to wash oneself",
-        "nl": ""
+        "nl": "zich opfrissen; zich wassen"
       }
     },
     {
@@ -2054,15 +2207,18 @@
         "past_neuter": "переводило",
         "past_plural": "переводили"
       },
-      "meaning": "",
+      "meaning": "omschakelen; overbrengen; overzetten",
       "dataset_id": "ru:переводить",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to translate; to transfer",
-        "nl": ""
+        "nl": "omschakelen; overbrengen; overzetten"
       }
     },
     {
@@ -2075,15 +2231,18 @@
         "past_neuter": "считало",
         "past_plural": "считали"
       },
-      "meaning": "",
+      "meaning": "opsommen; rekenen; rekening houden; tellen; verdisconteren; verwerken",
       "dataset_id": "ru:считать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to count; to consider",
-        "nl": ""
+        "nl": "opsommen; rekenen; rekening houden; tellen; verdisconteren; verwerken"
       }
     },
     {
@@ -2117,15 +2276,18 @@
         "past_neuter": "решало",
         "past_plural": "решали"
       },
-      "meaning": "",
+      "meaning": "beschikken; beslissen; besluiten; decideren; resolveren; uitmaken; verklaren; vonnissen",
       "dataset_id": "ru:решать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to decide; to solve",
-        "nl": ""
+        "nl": "beschikken; beslissen; besluiten; decideren; resolveren; uitmaken; verklaren; vonnissen"
       }
     },
     {
@@ -2138,15 +2300,18 @@
         "past_neuter": "решило",
         "past_plural": "решили"
       },
-      "meaning": "",
+      "meaning": "beschikken; beslissen; besluiten; decideren; resolveren; uitmaken; verklaren; vonnissen",
       "dataset_id": "ru:решить",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to decide; to solve",
-        "nl": ""
+        "nl": "beschikken; beslissen; besluiten; decideren; resolveren; uitmaken; verklaren; vonnissen"
       }
     },
     {
@@ -2159,15 +2324,18 @@
         "past_neuter": "встречало",
         "past_plural": "встречали"
       },
-      "meaning": "",
+      "meaning": "aantreffen; ontmoeten; tegenkomen; treffen",
       "dataset_id": "ru:встречать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to meet; to welcome",
-        "nl": ""
+        "nl": "aantreffen; ontmoeten; tegenkomen; treffen"
       }
     },
     {
@@ -2180,15 +2348,19 @@
         "past_neuter": "встретило",
         "past_plural": "встретили"
       },
-      "meaning": "",
+      "meaning": "aantreffen; bijeenkomen; ontmoeten; samenkomen; tegenkomen; treffen; verenigen; verzamelen",
       "dataset_id": "ru:встретить",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru",
+        "cygnet-tufs-ru"
       ],
       "meanings": {
         "en": "to meet",
-        "nl": ""
+        "nl": "aantreffen; bijeenkomen; ontmoeten; samenkomen; tegenkomen; treffen; verenigen; verzamelen"
       }
     },
     {
@@ -2201,15 +2373,18 @@
         "past_neuter": "искало",
         "past_plural": "искали"
       },
-      "meaning": "",
+      "meaning": "rondzien; zoeken",
       "dataset_id": "ru:искать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to search; to look for",
-        "nl": ""
+        "nl": "rondzien; zoeken"
       }
     },
     {
@@ -2243,15 +2418,19 @@
         "past_neuter": "учило",
         "past_plural": "учили"
       },
-      "meaning": "",
+      "meaning": "aanleren; bijbrengen; doceren; leren; lesgeven; onderrichten; onderwijzen",
       "dataset_id": "ru:учить",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru",
+        "cygnet-tufs-ru"
       ],
       "meanings": {
         "en": "to teach; to learn",
-        "nl": ""
+        "nl": "aanleren; bijbrengen; doceren; leren; lesgeven; onderrichten; onderwijzen"
       }
     },
     {
@@ -2285,15 +2464,18 @@
         "past_neuter": "помогло",
         "past_plural": "помогли"
       },
-      "meaning": "",
+      "meaning": "assisteren; bijstaan; gerieven; helpen",
       "dataset_id": "ru:помочь",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to help",
-        "nl": ""
+        "nl": "assisteren; bijstaan; gerieven; helpen"
       }
     },
     {
@@ -2375,15 +2557,18 @@
         "past_neuter": "начало",
         "past_plural": "начали"
       },
-      "meaning": "",
+      "meaning": "aangaan; aanvangen; aanzetten; beginnen; inzetten; starten",
       "dataset_id": "ru:начать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to begin; to start",
-        "nl": ""
+        "nl": "aangaan; aanvangen; aanzetten; beginnen; inzetten; starten"
       }
     },
     {
@@ -2396,15 +2581,18 @@
         "past_neuter": "дало",
         "past_plural": "дали"
       },
-      "meaning": "",
+      "meaning": "een opduvel geven; kletsen; kloppen; raken; slaan; treffen; uithalen",
       "dataset_id": "ru:дать",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to give",
-        "nl": ""
+        "nl": "een opduvel geven; kletsen; kloppen; raken; slaan; treffen; uithalen"
       }
     },
     {
@@ -2417,15 +2605,18 @@
         "past_neuter": "взяло",
         "past_plural": "взяли"
       },
-      "meaning": "",
+      "meaning": "aannemen; beetpakken; graaien; grijpen; grissen; lenen; nemen; ontlenen; overnemen; pakken; toegrijpen; vastgrijpen; vastnemen; vatten",
       "dataset_id": "ru:взять",
       "source_ids": [
         "storkst-core-russian-verbs-frequency-reference",
-        "masterrussian-common-verbs-reference"
+        "masterrussian-common-verbs-reference",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-russian-ru"
       ],
       "meanings": {
         "en": "to take",
-        "nl": ""
+        "nl": "aannemen; beetpakken; graaien; grijpen; grissen; lenen; nemen; ontlenen; overnemen; pakken; toegrijpen; vastgrijpen; vastnemen; vatten"
       }
     },
     {

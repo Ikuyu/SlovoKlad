@@ -130,16 +130,20 @@
         "present_first_person_singular": "vado",
         "past_participle": "andato"
       },
-      "meaning": "",
+      "meaning": "[[zichtbaar]] [[maken]]; aantonen; aanwezig zijn; behoren; beslaan; bezetten; bijwonen; creperen; de pijp aan Maarten geven; demonstreren; doen; doodgaan; eindigen; etaleren; exhiberen; expireren; functioneren; gaan; gebeuren; heengaan; horen; inslapen; insluimeren; kapotgaan; nokken; occuperen; omkomen; ontslapen; ophouden; optreden; overkomen; overlijden; passen; peigeren; plaatsvinden; redden; sluiten; sterven; stilleggen; stoppen; thuishoren; uitscheiden; uitstallen; vergaan; verplaatsen; verrekken; verscheiden; versmachten; voordoen; voorkomen; voorvallen; werken; zin hebben; zitten",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:andare",
       "meanings": {
         "en": "to go",
-        "nl": ""
+        "nl": "[[zichtbaar]] [[maken]]; aantonen; aanwezig zijn; behoren; beslaan; bezetten; bijwonen; creperen; de pijp aan Maarten geven; demonstreren; doen; doodgaan; eindigen; etaleren; exhiberen; expireren; functioneren; gaan; gebeuren; heengaan; horen; inslapen; insluimeren; kapotgaan; nokken; occuperen; omkomen; ontslapen; ophouden; optreden; overkomen; overlijden; passen; peigeren; plaatsvinden; redden; sluiten; sterven; stilleggen; stoppen; thuishoren; uitscheiden; uitstallen; vergaan; verplaatsen; verrekken; verscheiden; versmachten; voordoen; voorkomen; voorvallen; werken; zin hebben; zitten"
       }
     },
     {
@@ -170,16 +174,20 @@
         "present_first_person_singular": "sto",
         "past_participle": "stato"
       },
-      "meaning": "",
+      "meaning": "blijven; zijn",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:stare",
       "meanings": {
         "en": "to stay; to be",
-        "nl": ""
+        "nl": "blijven; zijn"
       }
     },
     {
@@ -188,16 +196,20 @@
         "present_first_person_singular": "posso",
         "past_participle": "potuto"
       },
-      "meaning": "",
+      "meaning": "kunnen; steriliseren; vermogen; wecken; weten",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:potere",
       "meanings": {
         "en": "can; to be able to",
-        "nl": ""
+        "nl": "kunnen; steriliseren; vermogen; wecken; weten"
       }
     },
     {
@@ -228,16 +240,19 @@
         "present_first_person_singular": "voglio",
         "past_participle": "voluto"
       },
-      "meaning": "",
+      "meaning": "aanmerken; achten; beschouwen; bevinden; houden; oordelen; schatten; toelaten; verlangen; wens; wensen; willen; zien",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:volere",
       "meanings": {
         "en": "to want",
-        "nl": ""
+        "nl": "aanmerken; achten; beschouwen; bevinden; houden; oordelen; schatten; toelaten; verlangen; wens; wensen; willen; zien"
       }
     },
     {
@@ -246,16 +261,19 @@
         "present_first_person_singular": "devo",
         "past_participle": "dovuto"
       },
-      "meaning": "",
+      "meaning": "dienen; hebben; moeten; schuldig zijn; willen; zullen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:dovere",
       "meanings": {
         "en": "must; to have to",
-        "nl": ""
+        "nl": "dienen; hebben; moeten; schuldig zijn; willen; zullen"
       }
     },
     {
@@ -352,16 +370,20 @@
         "present_first_person_singular": "prendo",
         "past_participle": "preso"
       },
-      "meaning": "",
+      "meaning": "grijpen; nemen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:prendere",
       "meanings": {
         "en": "to take; to catch",
-        "nl": ""
+        "nl": "grijpen; nemen"
       }
     },
     {
@@ -370,16 +392,20 @@
         "present_first_person_singular": "sento",
         "past_participle": "sentito"
       },
-      "meaning": "",
+      "meaning": "horen; proeven; voelen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:sentire",
       "meanings": {
         "en": "to hear; to feel",
-        "nl": ""
+        "nl": "horen; proeven; voelen"
       }
     },
     {
@@ -475,16 +501,19 @@
         "present_first_person_singular": "chiamo",
         "past_participle": "chiamato"
       },
-      "meaning": "",
+      "meaning": "aanbellen; aanschellen; bellen; roepen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:chiamare",
       "meanings": {
         "en": "to call",
-        "nl": ""
+        "nl": "aanbellen; aanschellen; bellen; roepen"
       }
     },
     {
@@ -493,16 +522,20 @@
         "present_first_person_singular": "do",
         "past_participle": "dato"
       },
-      "meaning": "",
+      "meaning": "aftreden; communiceren; delen; geven; houden; mededelen; opgeven; overbrengen; toebrengen; toedienen; uitdelen; verdelen; voeren",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:dare",
       "meanings": {
         "en": "to give",
-        "nl": ""
+        "nl": "aftreden; communiceren; delen; geven; houden; mededelen; opgeven; overbrengen; toebrengen; toedienen; uitdelen; verdelen; voeren"
       }
     },
     {
@@ -532,16 +565,20 @@
         "present_first_person_singular": "guardo",
         "past_participle": "guardato"
       },
-      "meaning": "",
+      "meaning": "aandacht besteden aan; aftasten; analyseren; behandelen; bekommeren om; bewaren; blikken; examineren; in de gaten houden; keuren; kijken; loeken; naspeuren; onderzoeken; speuren; toekijken; toezien; verzekeren; vorsen; zorgen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:guardare",
       "meanings": {
         "en": "to look at; to watch",
-        "nl": ""
+        "nl": "aandacht besteden aan; aftasten; analyseren; behandelen; bekommeren om; bewaren; blikken; examineren; in de gaten houden; keuren; kijken; loeken; naspeuren; onderzoeken; speuren; toekijken; toezien; verzekeren; vorsen; zorgen"
       }
     },
     {
@@ -550,16 +587,20 @@
         "present_first_person_singular": "metto",
         "past_participle": "messo"
       },
-      "meaning": "",
+      "meaning": "doen; opzetten; plaatsen; zetten",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:mettere",
       "meanings": {
         "en": "to put; to place",
-        "nl": ""
+        "nl": "doen; opzetten; plaatsen; zetten"
       }
     },
     {
@@ -590,16 +631,19 @@
         "present_first_person_singular": "sembro",
         "past_participle": "sembrato"
       },
-      "meaning": "",
+      "meaning": "lijken; schijnen; voorkomen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:sembrare",
       "meanings": {
         "en": "to seem; to look",
-        "nl": ""
+        "nl": "lijken; schijnen; voorkomen"
       }
     },
     {
@@ -630,16 +674,20 @@
         "present_first_person_singular": "muoio",
         "past_participle": "morto"
       },
-      "meaning": "",
+      "meaning": "creperen; de pijp aan Maarten geven; doezelen; doodgaan; eindigen; expireren; heengaan; inslapen; insluimeren; kapotgaan; nokken; omkomen; ontslapen; ophouden; overlijden; peigeren; sterven; stilleggen; stoppen; uitscheiden; uitsterven; vergaan; verrekken; verscheiden; versmachten; vervagen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:morire",
       "meanings": {
         "en": "to die",
-        "nl": ""
+        "nl": "creperen; de pijp aan Maarten geven; doezelen; doodgaan; eindigen; expireren; heengaan; inslapen; insluimeren; kapotgaan; nokken; omkomen; ontslapen; ophouden; overlijden; peigeren; sterven; stilleggen; stoppen; uitscheiden; uitsterven; vergaan; verrekken; verscheiden; versmachten; vervagen"
       }
     },
     {
@@ -648,16 +696,20 @@
         "present_first_person_singular": "chiedo",
         "past_participle": "chiesto"
       },
-      "meaning": "",
+      "meaning": "aannemen; afvragen; navragen; vooropstellen; vragen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:chiedere",
       "meanings": {
         "en": "to ask; to ask for",
-        "nl": ""
+        "nl": "aannemen; afvragen; navragen; vooropstellen; vragen"
       }
     },
     {
@@ -706,16 +758,20 @@
         "present_first_person_singular": "conosco",
         "past_participle": "conosciuto"
       },
-      "meaning": "",
+      "meaning": "kennen; weten",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:conoscere",
       "meanings": {
         "en": "to know; to meet",
-        "nl": ""
+        "nl": "kennen; weten"
       }
     },
     {
@@ -724,16 +780,19 @@
         "present_first_person_singular": "riesco",
         "past_participle": "riuscito"
       },
-      "meaning": "",
+      "meaning": "bestaan; gaan; gelukken; lukken; plaatsvinden; slagen; wezen; worden; zijn",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:riuscire",
       "meanings": {
         "en": "to manage; to succeed",
-        "nl": ""
+        "nl": "bestaan; gaan; gelukken; lukken; plaatsvinden; slagen; wezen; worden; zijn"
       }
     },
     {
@@ -742,16 +801,20 @@
         "present_first_person_singular": "finisco",
         "past_participle": "finito"
       },
-      "meaning": "",
+      "meaning": "eindigen; stoppen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:finire",
       "meanings": {
         "en": "to finish; to end",
-        "nl": ""
+        "nl": "eindigen; stoppen"
       }
     },
     {
@@ -782,16 +845,20 @@
         "present_first_person_singular": "ricordo",
         "past_participle": "ricordato"
       },
-      "meaning": "",
+      "meaning": "aangeven; bijblijven; doen denken; eraan denken; erkennen; gedenken; herinneren; noemen; onthouden; refereren; reproduceren; te binnen schieten; terughalen; terugverwijzen; terugwijzen; verwijzen; zich herinneren",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:ricordare",
       "meanings": {
         "en": "to remember; to remind",
-        "nl": ""
+        "nl": "aangeven; bijblijven; doen denken; eraan denken; erkennen; gedenken; herinneren; noemen; onthouden; refereren; reproduceren; te binnen schieten; terughalen; terugverwijzen; terugwijzen; verwijzen; zich herinneren"
       }
     },
     {
@@ -863,16 +930,20 @@
         "present_first_person_singular": "esco",
         "past_participle": "uscito"
       },
-      "meaning": "",
+      "meaning": "bekomen; flirten; goed groeien; leiden; resulteren; uitdraaien; uitgaan; uitkomen; uitlopen; uitmonden; uitpakken; uitvallen; vallen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:uscire",
       "meanings": {
         "en": "to go out; to leave",
-        "nl": ""
+        "nl": "bekomen; flirten; goed groeien; leiden; resulteren; uitdraaien; uitgaan; uitkomen; uitlopen; uitmonden; uitpakken; uitvallen; vallen"
       }
     },
     {
@@ -881,16 +952,20 @@
         "present_first_person_singular": "entro",
         "past_participle": "entrato"
       },
-      "meaning": "",
+      "meaning": "aansluiten; binnendringen; binnengaan; harmoniëren; ingaan; opstappen; toetreden; verenigen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:entrare",
       "meanings": {
         "en": "to enter; to go in",
-        "nl": ""
+        "nl": "aansluiten; binnendringen; binnengaan; harmoniëren; ingaan; opstappen; toetreden; verenigen"
       }
     },
     {
@@ -899,16 +974,19 @@
         "present_first_person_singular": "ascolto",
         "past_participle": "ascoltato"
       },
-      "meaning": "",
+      "meaning": "horen; luisteren; toehoren",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:ascoltare",
       "meanings": {
         "en": "to listen",
-        "nl": ""
+        "nl": "horen; luisteren; toehoren"
       }
     },
     {
@@ -961,16 +1039,20 @@
         "present_first_person_singular": "uso",
         "past_participle": "usato"
       },
-      "meaning": "",
+      "meaning": "aanwenden; benutten; bezigen; gebruiken; hanteren; nemen; pakken; toepassen; utiliseren; verwerken",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:usare",
       "meanings": {
         "en": "to use",
-        "nl": ""
+        "nl": "aanwenden; benutten; bezigen; gebruiken; hanteren; nemen; pakken; toepassen; utiliseren; verwerken"
       }
     },
     {
@@ -979,16 +1061,20 @@
         "present_first_person_singular": "amo",
         "past_participle": "amato"
       },
-      "meaning": "",
+      "meaning": "aanbidden; adoreren; believen; blieven; gek zijn op; geven; hechten; houden; houden van; moeten; mogen; vereren; vrijen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:amare",
       "meanings": {
         "en": "to love",
-        "nl": ""
+        "nl": "aanbidden; adoreren; believen; blieven; gek zijn op; geven; hechten; houden; houden van; moeten; mogen; vereren; vrijen"
       }
     },
     {
@@ -997,16 +1083,19 @@
         "present_first_person_singular": "divento",
         "past_participle": "diventato"
       },
-      "meaning": "",
+      "meaning": "gaan; geraken; komen; raken; treden; vallen; worden",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:diventare",
       "meanings": {
         "en": "to become",
-        "nl": ""
+        "nl": "gaan; geraken; komen; raken; treden; vallen; worden"
       }
     },
     {
@@ -1059,16 +1148,20 @@
         "present_first_person_singular": "mangio",
         "past_participle": "mangiato"
       },
-      "meaning": "",
+      "meaning": "eten; maaltijden; tafelen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:mangiare",
       "meanings": {
         "en": "to eat",
-        "nl": ""
+        "nl": "eten; maaltijden; tafelen"
       }
     },
     {
@@ -1098,16 +1191,20 @@
         "present_first_person_singular": "apro",
         "past_participle": "aperto"
       },
-      "meaning": "",
+      "meaning": "aanvoeren; aanzetten; beginnen; een aanvang nemen; inhuldigen; initiëren; inschakelen; intreden; inwijden; inzetten; leiden; ontgrendelen; ontsluiten; ontvouwen; opendoen; openen; openmaken; openstellen; openvouwen; openzetten; uitklappen; uitvouwen; vooroplopen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:aprire",
       "meanings": {
         "en": "to open",
-        "nl": ""
+        "nl": "aanvoeren; aanzetten; beginnen; een aanvang nemen; inhuldigen; initiëren; inschakelen; intreden; inwijden; inzetten; leiden; ontgrendelen; ontsluiten; ontvouwen; opendoen; openen; openmaken; openstellen; openvouwen; openzetten; uitklappen; uitvouwen; vooroplopen"
       }
     },
     {
@@ -1116,16 +1213,20 @@
         "present_first_person_singular": "smetto",
         "past_participle": "smesso"
       },
-      "meaning": "",
+      "meaning": "eindigen; stoppen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:smettere",
       "meanings": {
         "en": "to stop; to quit",
-        "nl": ""
+        "nl": "eindigen; stoppen"
       }
     },
     {
@@ -1156,16 +1257,20 @@
         "present_first_person_singular": "cambio",
         "past_participle": "cambiato"
       },
-      "meaning": "",
+      "meaning": "omzetten; variëren; veranderen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:cambiare",
       "meanings": {
         "en": "to change",
-        "nl": ""
+        "nl": "omzetten; variëren; veranderen"
       }
     },
     {
@@ -1174,16 +1279,20 @@
         "present_first_person_singular": "spero",
         "past_participle": "sperato"
       },
-      "meaning": "",
+      "meaning": "hopen; wens; wensen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:sperare",
       "meanings": {
         "en": "to hope",
-        "nl": ""
+        "nl": "hopen; wens; wensen"
       }
     },
     {
@@ -1192,16 +1301,20 @@
         "present_first_person_singular": "continuo",
         "past_participle": "continuato"
       },
-      "meaning": "",
+      "meaning": "bestendigen; blijven; consolideren; houden; stabiliseren",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:continuare",
       "meanings": {
         "en": "to continue",
-        "nl": ""
+        "nl": "bestendigen; blijven; consolideren; houden; stabiliseren"
       }
     },
     {
@@ -1231,16 +1344,20 @@
         "present_first_person_singular": "vivo",
         "past_participle": "vissuto"
       },
-      "meaning": "",
+      "meaning": "leven; overleven; voortbestaan",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:vivere",
       "meanings": {
         "en": "to live",
-        "nl": ""
+        "nl": "leven; overleven; voortbestaan"
       }
     },
     {
@@ -1249,16 +1366,19 @@
         "present_first_person_singular": "inizio",
         "past_participle": "iniziato"
       },
-      "meaning": "",
+      "meaning": "beginnen; inzetten",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:iniziare",
       "meanings": {
         "en": "to begin; to start",
-        "nl": ""
+        "nl": "beginnen; inzetten"
       }
     },
     {
@@ -1289,16 +1409,20 @@
         "present_first_person_singular": "bevo",
         "past_participle": "bevuto"
       },
-      "meaning": "",
+      "meaning": "drinken; inslikken; slikken",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:bere",
       "meanings": {
         "en": "to drink",
-        "nl": ""
+        "nl": "drinken; inslikken; slikken"
       }
     },
     {
@@ -1307,16 +1431,20 @@
         "present_first_person_singular": "fermo",
         "past_participle": "fermato"
       },
-      "meaning": "",
+      "meaning": "aanhankelijk; houden; keren; stilzetten; stoppen; tegenhouden",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:fermare",
       "meanings": {
         "en": "to stop",
-        "nl": ""
+        "nl": "aanhankelijk; houden; keren; stilzetten; stoppen; tegenhouden"
       }
     },
     {
@@ -1325,16 +1453,20 @@
         "present_first_person_singular": "chiudo",
         "past_participle": "chiuso"
       },
-      "meaning": "",
+      "meaning": "afsluiten; sluiten; uitzetten",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:chiudere",
       "meanings": {
         "en": "to close; to shut",
-        "nl": ""
+        "nl": "afsluiten; sluiten; uitzetten"
       }
     },
     {
@@ -1343,16 +1475,20 @@
         "present_first_person_singular": "pago",
         "past_participle": "pagato"
       },
-      "meaning": "",
+      "meaning": "aflossen; belonen; betalen; bloeden; boeten; boeten voor; dokken; inlossen; lappen; lonen; neerleggen; neertellen; renderen; schokken; terugbetalen; vergelden",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:pagare",
       "meanings": {
         "en": "to pay",
-        "nl": ""
+        "nl": "aflossen; belonen; betalen; bloeden; boeten; boeten voor; dokken; inlossen; lappen; lonen; neerleggen; neertellen; renderen; schokken; terugbetalen; vergelden"
       }
     },
     {
@@ -1361,16 +1497,20 @@
         "present_first_person_singular": "dormo",
         "past_participle": "dormito"
       },
-      "meaning": "",
+      "meaning": "bronzen; keveren; knorren; maffen; meuren; pitten; rusten; slapen; snurken",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:dormire",
       "meanings": {
         "en": "to sleep",
-        "nl": ""
+        "nl": "bronzen; keveren; knorren; maffen; meuren; pitten; rusten; slapen; snurken"
       }
     },
     {
@@ -1379,16 +1519,20 @@
         "present_first_person_singular": "salvo",
         "past_participle": "salvato"
       },
-      "meaning": "",
+      "meaning": "behouden; bevrijden; redden; verlossen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:salvare",
       "meanings": {
         "en": "to save; to rescue",
-        "nl": ""
+        "nl": "behouden; bevrijden; redden; verlossen"
       }
     },
     {
@@ -1397,16 +1541,19 @@
         "present_first_person_singular": "controllo",
         "past_participle": "controllato"
       },
-      "meaning": "",
+      "meaning": "overzien; toezien",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:controllare",
       "meanings": {
         "en": "to check; to control",
-        "nl": ""
+        "nl": "overzien; toezien"
       }
     },
     {
@@ -1415,16 +1562,19 @@
         "present_first_person_singular": "sbaglio",
         "past_participle": "sbagliato"
       },
-      "meaning": "",
+      "meaning": "missen; struikelen; uitglijden",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:sbagliare",
       "meanings": {
         "en": "to make a mistake",
-        "nl": ""
+        "nl": "missen; struikelen; uitglijden"
       }
     },
     {
@@ -1477,16 +1627,20 @@
         "present_first_person_singular": "rispondo",
         "past_participle": "risposto"
       },
-      "meaning": "",
+      "meaning": "antwoorden; reageren",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:rispondere",
       "meanings": {
         "en": "to answer; to reply",
-        "nl": ""
+        "nl": "antwoorden; reageren"
       }
     },
     {
@@ -1495,16 +1649,20 @@
         "present_first_person_singular": "incontro",
         "past_participle": "incontrato"
       },
-      "meaning": "",
+      "meaning": "ontmoeten; tegenkomen; treffen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:incontrare",
       "meanings": {
         "en": "to meet",
-        "nl": ""
+        "nl": "ontmoeten; tegenkomen; treffen"
       }
     },
     {
@@ -1535,16 +1693,20 @@
         "present_first_person_singular": "compro",
         "past_participle": "comprato"
       },
-      "meaning": "",
+      "meaning": "aankopen; kopen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:comprare",
       "meanings": {
         "en": "to buy",
-        "nl": ""
+        "nl": "aankopen; kopen"
       }
     },
     {
@@ -1553,16 +1715,19 @@
         "present_first_person_singular": "comincio",
         "past_participle": "cominciato"
       },
-      "meaning": "",
+      "meaning": "beginnen; inzetten",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:cominciare",
       "meanings": {
         "en": "to begin; to start",
-        "nl": ""
+        "nl": "beginnen; inzetten"
       }
     },
     {
@@ -1571,16 +1736,19 @@
         "present_first_person_singular": "nascondo",
         "past_participle": "nascosto"
       },
-      "meaning": "",
+      "meaning": "schuilen; verbergen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:nascondere",
       "meanings": {
         "en": "to hide",
-        "nl": ""
+        "nl": "schuilen; verbergen"
       }
     },
     {
@@ -1699,16 +1867,19 @@
         "present_first_person_singular": "studio",
         "past_participle": "studiato"
       },
-      "meaning": "",
+      "meaning": "analyseren; bestuderen; nadenken; onderzoeken; overdenken; overpeinzen; overwegen; uitspitten",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:studiare",
       "meanings": {
         "en": "to study",
-        "nl": ""
+        "nl": "analyseren; bestuderen; nadenken; onderzoeken; overdenken; overpeinzen; overwegen; uitspitten"
       }
     },
     {
@@ -1717,16 +1888,20 @@
         "present_first_person_singular": "vendo",
         "past_participle": "venduto"
       },
-      "meaning": "",
+      "meaning": "slijten; verhandelen; verkopen; verlinken; verraden",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:vendere",
       "meanings": {
         "en": "to sell",
-        "nl": ""
+        "nl": "slijten; verhandelen; verkopen; verlinken; verraden"
       }
     },
     {
@@ -1735,16 +1910,20 @@
         "present_first_person_singular": "corro",
         "past_participle": "corso"
       },
-      "meaning": "",
+      "meaning": "afjakkeren; afraffelen; afraggen; aframmelen; afroffelen; bespoedigen; draven; galopperen; haasten; hardlopen; hollen; jachten; jagen; opschieten; rennen; verhaasten; vlotten; voortjagen; voortmaken; zich haasten",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:correre",
       "meanings": {
         "en": "to run",
-        "nl": ""
+        "nl": "afjakkeren; afraffelen; afraggen; aframmelen; afroffelen; bespoedigen; draven; galopperen; haasten; hardlopen; hollen; jachten; jagen; opschieten; rennen; verhaasten; vlotten; voortjagen; voortmaken; zich haasten"
       }
     },
     {
@@ -1753,16 +1932,19 @@
         "present_first_person_singular": "viaggio",
         "past_participle": "viaggiato"
       },
-      "meaning": "",
+      "meaning": "reis; reizen; trekken",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:viaggiare",
       "meanings": {
         "en": "to travel",
-        "nl": ""
+        "nl": "reis; reizen; trekken"
       }
     },
     {
@@ -1792,16 +1974,19 @@
         "present_first_person_singular": "mi sveglio",
         "past_participle": "svegliato"
       },
-      "meaning": "",
+      "meaning": "oproepen; wakker maken; wekken",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:svegliarsi",
       "meanings": {
         "en": "to wake up",
-        "nl": ""
+        "nl": "oproepen; wakker maken; wekken"
       }
     },
     {
@@ -1810,16 +1995,20 @@
         "present_first_person_singular": "mi alzo",
         "past_participle": "alzato"
       },
-      "meaning": "",
+      "meaning": "klimmen; omhoogkomen; opkomen; oplopen; opstaan; optrekken; stijgen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:alzarsi",
       "meanings": {
         "en": "to get up",
-        "nl": ""
+        "nl": "klimmen; omhoogkomen; opkomen; oplopen; opstaan; optrekken; stijgen"
       }
     },
     {
@@ -1871,16 +2060,19 @@
         "present_first_person_singular": "preparo",
         "past_participle": "preparato"
       },
-      "meaning": "",
+      "meaning": "bereiden; klaarmaken",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:preparare",
       "meanings": {
         "en": "to prepare",
-        "nl": ""
+        "nl": "bereiden; klaarmaken"
       }
     },
     {
@@ -1889,16 +2081,19 @@
         "present_first_person_singular": "cucino",
         "past_participle": "cucinato"
       },
-      "meaning": "",
+      "meaning": "bereiden; brouwen; klaarmaken; koken; toebereiden",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:cucinare",
       "meanings": {
         "en": "to cook",
-        "nl": ""
+        "nl": "bereiden; brouwen; klaarmaken; koken; toebereiden"
       }
     },
     {
@@ -1928,16 +2123,19 @@
         "present_first_person_singular": "telefono",
         "past_participle": "telefonato"
       },
-      "meaning": "",
+      "meaning": "aanbellen; aanschellen; bellen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:telefonare",
       "meanings": {
         "en": "to telephone; to call",
-        "nl": ""
+        "nl": "aanbellen; aanschellen; bellen"
       }
     },
     {
@@ -1968,16 +2166,20 @@
         "present_first_person_singular": "nuoto",
         "past_participle": "nuotato"
       },
-      "meaning": "",
+      "meaning": "afzwemmen; drijven; vlotten",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-omw-iwn",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:nuotare",
       "meanings": {
         "en": "to swim",
-        "nl": ""
+        "nl": "afzwemmen; drijven; vlotten"
       }
     },
     {
@@ -1986,16 +2188,19 @@
         "present_first_person_singular": "insegno",
         "past_participle": "insegnato"
       },
-      "meaning": "",
+      "meaning": "aanleren; bijbrengen; doceren; leren; lesgeven; onderrichten; onderwijzen; opleiden; scholen",
       "source_ids": [
         "ian-hamlin-italian-wiktionary-cc-by-sa-3",
         "wordhoard-it-cc-by-sa-4",
-        "verbavia-it-frequency-2026-11-11"
+        "verbavia-it-frequency-2026-11-11",
+        "cygnet-odwn-nl",
+        "cygnet-omw-it",
+        "cygnet-pwn"
       ],
       "dataset_id": "it:insegnare",
       "meanings": {
         "en": "to teach",
-        "nl": ""
+        "nl": "aanleren; bijbrengen; doceren; leren; lesgeven; onderrichten; onderwijzen; opleiden; scholen"
       }
     },
     {

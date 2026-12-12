@@ -96,14 +96,18 @@
         "praeteritum": "begann",
         "partizip_ii": "begonnen"
       },
-      "meaning": "",
+      "meaning": "beginnen; een aanvang nemen; intreden; inzetten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-tufs-de"
       ],
       "dataset_id": "de:beginnen",
       "meanings": {
-        "nl": ""
+        "nl": "beginnen; een aanvang nemen; intreden; inzetten"
       }
     },
     {
@@ -128,14 +132,17 @@
         "praeteritum": "betrog",
         "partizip_ii": "betrogen"
       },
-      "meaning": "",
+      "meaning": "foefelen; foezelen; knoeien; oplichten; sjoemelen; zwendelen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:betrügen",
       "meanings": {
-        "nl": ""
+        "nl": "foefelen; foezelen; knoeien; oplichten; sjoemelen; zwendelen"
       }
     },
     {
@@ -144,13 +151,16 @@
         "praeteritum": "bewog",
         "partizip_ii": "bewogen"
       },
-      "meaning": "",
+      "meaning": "draaien; frapperen; inboezemen; treffen",
       "source_ids": [
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:bewegen",
       "meanings": {
-        "nl": ""
+        "nl": "draaien; frapperen; inboezemen; treffen"
       }
     },
     {
@@ -159,14 +169,18 @@
         "praeteritum": "bog",
         "partizip_ii": "gebogen"
       },
-      "meaning": "",
+      "meaning": "kronkelen; samentrekken",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-tufs-de"
       ],
       "dataset_id": "de:biegen",
       "meanings": {
-        "nl": ""
+        "nl": "kronkelen; samentrekken"
       }
     },
     {
@@ -194,14 +208,17 @@
         "praeteritum": "band",
         "partizip_ii": "gebunden"
       },
-      "meaning": "",
+      "meaning": "aaneensluiten; aansluiten; knopen; lassen; liëren; omwinden; passen; schakelen; stoppen; verbinden; voegen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:binden",
       "meanings": {
-        "nl": ""
+        "nl": "aaneensluiten; aansluiten; knopen; lassen; liëren; omwinden; passen; schakelen; stoppen; verbinden; voegen"
       }
     },
     {
@@ -296,14 +313,17 @@
         "praeteritum": "brannte",
         "partizip_ii": "gebrannt"
       },
-      "meaning": "",
+      "meaning": "branden; condenseren; fikken; neerslaan; oplaaien; opvlammen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:brennen",
       "meanings": {
-        "nl": ""
+        "nl": "branden; condenseren; fikken; neerslaan; oplaaien; opvlammen"
       }
     },
     {
@@ -312,14 +332,17 @@
         "praeteritum": "brachte",
         "partizip_ii": "gebracht"
       },
-      "meaning": "",
+      "meaning": "halen; printen; uitdraaien; uitprinten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:bringen",
       "meanings": {
-        "nl": ""
+        "nl": "halen; printen; uitdraaien; uitprinten"
       }
     },
     {
@@ -328,14 +351,17 @@
         "praeteritum": "dachte",
         "partizip_ii": "gedacht"
       },
-      "meaning": "",
+      "meaning": "denken; inzien; menen; vinden; zien",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:denken",
       "meanings": {
-        "nl": ""
+        "nl": "denken; inzien; menen; vinden; zien"
       }
     },
     {
@@ -376,14 +402,17 @@
         "praeteritum": "empfahl",
         "partizip_ii": "empfohlen"
       },
-      "meaning": "",
+      "meaning": "aanbevelen; aanprijzen; aanraden; beoefenen; najagen; recommanderen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:empfehlen",
       "meanings": {
-        "nl": ""
+        "nl": "aanbevelen; aanprijzen; aanraden; beoefenen; najagen; recommanderen"
       }
     },
     {
@@ -392,13 +421,16 @@
         "praeteritum": "empfand",
         "partizip_ii": "empfunden"
       },
-      "meaning": "",
+      "meaning": "percipiëren; registreren; waarnemen",
       "source_ids": [
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:empfinden",
       "meanings": {
-        "nl": ""
+        "nl": "percipiëren; registreren; waarnemen"
       }
     },
     {
@@ -407,14 +439,17 @@
         "praeteritum": "erschrak",
         "partizip_ii": "erschrocken"
       },
-      "meaning": "",
+      "meaning": "terroriseren; verschrikken",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:erschrecken",
       "meanings": {
-        "nl": ""
+        "nl": "terroriseren; verschrikken"
       }
     },
     {
@@ -423,14 +458,18 @@
         "praeteritum": "aß",
         "partizip_ii": "gegessen"
       },
-      "meaning": "",
+      "meaning": "eten; maaltijden; tafelen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-tufs-de"
       ],
       "dataset_id": "de:essen",
       "meanings": {
-        "nl": ""
+        "nl": "eten; maaltijden; tafelen"
       }
     },
     {
@@ -458,14 +497,17 @@
         "praeteritum": "fiel",
         "partizip_ii": "gefallen"
       },
-      "meaning": "",
+      "meaning": "degenereren; inklinken; maken; verarmen; verslechteren",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:fallen",
       "meanings": {
-        "nl": ""
+        "nl": "degenereren; inklinken; maken; verarmen; verslechteren"
       }
     },
     {
@@ -490,14 +532,17 @@
         "praeteritum": "fand",
         "partizip_ii": "gefunden"
       },
-      "meaning": "",
+      "meaning": "aanlopen; aantreffen; opdiepen; opduikelen; opduiken; stoten; stuiten; tegenkomen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:finden",
       "meanings": {
-        "nl": ""
+        "nl": "aanlopen; aantreffen; opdiepen; opduikelen; opduiken; stoten; stuiten; tegenkomen"
       }
     },
     {
@@ -522,14 +567,17 @@
         "praeteritum": "floh",
         "partizip_ii": "geflohen"
       },
-      "meaning": "",
+      "meaning": "ontkomen; ontlopen; ontsnappen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:fliehen",
       "meanings": {
-        "nl": ""
+        "nl": "ontkomen; ontlopen; ontsnappen"
       }
     },
     {
@@ -554,14 +602,17 @@
         "praeteritum": "fraß",
         "partizip_ii": "gefressen"
       },
-      "meaning": "",
+      "meaning": "bikken; consumeren; eten; maaltijden; nassen; nuttigen; tafelen; verbruiken",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:fressen",
       "meanings": {
-        "nl": ""
+        "nl": "bikken; consumeren; eten; maaltijden; nassen; nuttigen; tafelen; verbruiken"
       }
     },
     {
@@ -570,14 +621,17 @@
         "praeteritum": "fror",
         "partizip_ii": "gefroren"
       },
-      "meaning": "",
+      "meaning": "blauwbekken; kleumen; koukleumen; verkleumen; vernikkelen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:frieren",
       "meanings": {
-        "nl": ""
+        "nl": "blauwbekken; kleumen; koukleumen; verkleumen; vernikkelen"
       }
     },
     {
@@ -586,14 +640,18 @@
         "praeteritum": "gab",
         "partizip_ii": "gegeben"
       },
-      "meaning": "",
+      "meaning": "bestaan; communiceren; delen; existeren; mededelen; toedelen; toestaan; verdelen; verlenen; wezen; zijn",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-tufs-de"
       ],
       "dataset_id": "de:geben",
       "meanings": {
-        "nl": ""
+        "nl": "bestaan; communiceren; delen; existeren; mededelen; toedelen; toestaan; verdelen; verlenen; wezen; zijn"
       }
     },
     {
@@ -642,14 +700,17 @@
         "praeteritum": "gelang",
         "partizip_ii": "gelungen"
       },
-      "meaning": "",
+      "meaning": "functioneren; werken",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:gelingen",
       "meanings": {
-        "nl": ""
+        "nl": "functioneren; werken"
       }
     },
     {
@@ -658,14 +719,17 @@
         "praeteritum": "galt",
         "partizip_ii": "gegolten"
       },
-      "meaning": "",
+      "meaning": "gelden; kloppen; opgaan; strekken; uitkomen; uitstrekken; valideren; vigeren",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:gelten",
       "meanings": {
-        "nl": ""
+        "nl": "gelden; kloppen; opgaan; strekken; uitkomen; uitstrekken; valideren; vigeren"
       }
     },
     {
@@ -706,14 +770,17 @@
         "praeteritum": "gewann",
         "partizip_ii": "gewonnen"
       },
-      "meaning": "",
+      "meaning": "triomferen; zegepralen; zegevieren",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:gewinnen",
       "meanings": {
-        "nl": ""
+        "nl": "triomferen; zegepralen; zegevieren"
       }
     },
     {
@@ -738,13 +805,16 @@
         "praeteritum": "glich",
         "partizip_ii": "geglichen"
       },
-      "meaning": "",
+      "meaning": "aarden; coïncideren; gelijken; lijken; lijken op; neigen; samenvallen; trekken",
       "source_ids": [
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:gleichen",
       "meanings": {
-        "nl": ""
+        "nl": "aarden; coïncideren; gelijken; lijken; lijken op; neigen; samenvallen; trekken"
       }
     },
     {
@@ -769,14 +839,17 @@
         "praeteritum": "griff",
         "partizip_ii": "gegriffen"
       },
-      "meaning": "",
+      "meaning": "grijpen; instellen; institueren; oprichten; stichten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:greifen",
       "meanings": {
-        "nl": ""
+        "nl": "grijpen; instellen; institueren; oprichten; stichten"
       }
     },
     {
@@ -801,14 +874,17 @@
         "praeteritum": "hielt",
         "partizip_ii": "gehalten"
       },
-      "meaning": "",
+      "meaning": "houden; voeren",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:halten",
       "meanings": {
-        "nl": ""
+        "nl": "houden; voeren"
       }
     },
     {
@@ -837,14 +913,17 @@
         "praeteritum": "hob",
         "partizip_ii": "gehoben"
       },
-      "meaning": "",
+      "meaning": "hijsen; ophijsen; opsjorren",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:heben",
       "meanings": {
-        "nl": ""
+        "nl": "hijsen; ophijsen; opsjorren"
       }
     },
     {
@@ -869,14 +948,17 @@
         "praeteritum": "half",
         "partizip_ii": "geholfen"
       },
-      "meaning": "",
+      "meaning": "helpen; uithalen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:helfen",
       "meanings": {
-        "nl": ""
+        "nl": "helpen; uithalen"
       }
     },
     {
@@ -954,14 +1036,17 @@
         "praeteritum": "lud",
         "partizip_ii": "geladen"
       },
-      "meaning": "",
+      "meaning": "dagen; dagvaarden; indagen; laden",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:laden",
       "meanings": {
-        "nl": ""
+        "nl": "dagen; dagvaarden; indagen; laden"
       }
     },
     {
@@ -989,14 +1074,18 @@
         "praeteritum": "lief",
         "partizip_ii": "gelaufen"
       },
-      "meaning": "",
+      "meaning": "dartelen; dollen; raggen; ravotten; robbedoezen; rollebollen; rondhuppelen; rondspringen; steigeren; stoeien; stromen; wandelen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-tufs-de"
       ],
       "dataset_id": "de:laufen",
       "meanings": {
-        "nl": ""
+        "nl": "dartelen; dollen; raggen; ravotten; robbedoezen; rollebollen; rondhuppelen; rondspringen; steigeren; stoeien; stromen; wandelen"
       }
     },
     {
@@ -1005,14 +1094,17 @@
         "praeteritum": "litt",
         "partizip_ii": "gelitten"
       },
-      "meaning": "",
+      "meaning": "krijgen; lijden; mankeren; rouwen; sukkelen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:leiden",
       "meanings": {
-        "nl": ""
+        "nl": "krijgen; lijden; mankeren; rouwen; sukkelen"
       }
     },
     {
@@ -1061,14 +1153,17 @@
         "praeteritum": "lag",
         "partizip_ii": "gelegen"
       },
-      "meaning": "",
+      "meaning": "liggen; rusten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:liegen",
       "meanings": {
-        "nl": ""
+        "nl": "liggen; rusten"
       }
     },
     {
@@ -1093,14 +1188,17 @@
         "praeteritum": "mied",
         "partizip_ii": "gemieden"
       },
-      "meaning": "",
+      "meaning": "mijden; ontwijken; vermijden",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:meiden",
       "meanings": {
-        "nl": ""
+        "nl": "mijden; ontwijken; vermijden"
       }
     },
     {
@@ -1224,14 +1322,17 @@
         "praeteritum": "riet",
         "partizip_ii": "geraten"
       },
-      "meaning": "",
+      "meaning": "aanbevelen; aanprijzen; aanraden; recommanderen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:raten",
       "meanings": {
-        "nl": ""
+        "nl": "aanbevelen; aanprijzen; aanraden; recommanderen"
       }
     },
     {
@@ -1272,14 +1373,18 @@
         "praeteritum": "rannte",
         "partizip_ii": "gerannt"
       },
-      "meaning": "",
+      "meaning": "draven; galopperen; hardlopen; hollen; rennen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-tufs-de"
       ],
       "dataset_id": "de:rennen",
       "meanings": {
-        "nl": ""
+        "nl": "draven; galopperen; hardlopen; hollen; rennen"
       }
     },
     {
@@ -1304,14 +1409,17 @@
         "praeteritum": "rief",
         "partizip_ii": "gerufen"
       },
-      "meaning": "",
+      "meaning": "janken; roepen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:rufen",
       "meanings": {
-        "nl": ""
+        "nl": "janken; roepen"
       }
     },
     {
@@ -1320,14 +1428,17 @@
         "praeteritum": "schuf",
         "partizip_ii": "geschaffen"
       },
-      "meaning": "",
+      "meaning": "afmaken; bevestigen; doden; doen; killen; koud maken; liquideren; mollen; om het leven brengen; om zeep helpen; ombrengen; omleggen; omstuwen; oprichten; paaien; vermoorden; verrichten; werken; zaaien",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:schaffen",
       "meanings": {
-        "nl": ""
+        "nl": "afmaken; bevestigen; doden; doen; killen; koud maken; liquideren; mollen; om het leven brengen; om zeep helpen; ombrengen; omleggen; omstuwen; oprichten; paaien; vermoorden; verrichten; werken; zaaien"
       }
     },
     {
@@ -1351,14 +1462,17 @@
         "praeteritum": "schien",
         "partizip_ii": "geschienen"
       },
-      "meaning": "",
+      "meaning": "oppoetsen; poetsen; schijnen; slijpen; stralen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:scheinen",
       "meanings": {
-        "nl": ""
+        "nl": "oppoetsen; poetsen; schijnen; slijpen; stralen"
       }
     },
     {
@@ -1367,14 +1481,17 @@
         "praeteritum": "schob",
         "partizip_ii": "geschoben"
       },
-      "meaning": "",
+      "meaning": "aanhouden; induwen; inschuiven; opschuiven; temporiseren; uitstellen; verschuiven; vertragen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:schieben",
       "meanings": {
-        "nl": ""
+        "nl": "aanhouden; induwen; inschuiven; opschuiven; temporiseren; uitstellen; verschuiven; vertragen"
       }
     },
     {
@@ -1472,13 +1589,16 @@
         "praeteritum": "schmolz",
         "partizip_ii": "geschmolzen"
       },
-      "meaning": "",
+      "meaning": "kneder; vormer",
       "source_ids": [
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:schmelzen",
       "meanings": {
-        "nl": ""
+        "nl": "kneder; vormer"
       }
     },
     {
@@ -1523,14 +1643,17 @@
         "praeteritum": "schrie",
         "partizip_ii": "geschrien"
       },
-      "meaning": "",
+      "meaning": "brullen; dreinen; flauw doen; janken; kreunen; roepen; schreeuwen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:schreien",
       "meanings": {
-        "nl": ""
+        "nl": "brullen; dreinen; flauw doen; janken; kreunen; roepen; schreeuwen"
       }
     },
     {
@@ -1570,14 +1693,18 @@
         "praeteritum": "schwamm",
         "partizip_ii": "geschwommen"
       },
-      "meaning": "",
+      "meaning": "afzwemmen; roeien",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-tufs-de"
       ],
       "dataset_id": "de:schwimmen",
       "meanings": {
-        "nl": ""
+        "nl": "afzwemmen; roeien"
       }
     },
     {
@@ -1586,13 +1713,16 @@
         "praeteritum": "schwang",
         "partizip_ii": "geschwungen"
       },
-      "meaning": "",
+      "meaning": "bengelen; bungelen; heupwiegen; zwieren",
       "source_ids": [
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:schwingen",
       "meanings": {
-        "nl": ""
+        "nl": "bengelen; bungelen; heupwiegen; zwieren"
       }
     },
     {
@@ -1601,13 +1731,16 @@
         "praeteritum": "schwor",
         "partizip_ii": "geschworen"
       },
-      "meaning": "",
+      "meaning": "affirmeren; beamen; bekrachtigen; bevestigen; erkennen",
       "source_ids": [
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:schwören",
       "meanings": {
-        "nl": ""
+        "nl": "affirmeren; beamen; bekrachtigen; bevestigen; erkennen"
       }
     },
     {
@@ -1651,14 +1784,17 @@
         "praeteritum": "sandte / sendete",
         "partizip_ii": "gesandt / gesendet"
       },
-      "meaning": "",
+      "meaning": "afsturen; insturen; inzenden; opsturen; overbrengen; sturen; verzenden; zenden",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:senden",
       "meanings": {
-        "nl": ""
+        "nl": "afsturen; insturen; inzenden; opsturen; overbrengen; sturen; verzenden; zenden"
       }
     },
     {
@@ -1667,14 +1803,18 @@
         "praeteritum": "sang",
         "partizip_ii": "gesungen"
       },
-      "meaning": "",
+      "meaning": "croonen; neurien; ontboezemen; zingen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-tufs-de"
       ],
       "dataset_id": "de:singen",
       "meanings": {
-        "nl": ""
+        "nl": "croonen; neurien; ontboezemen; zingen"
       }
     },
     {
@@ -1683,14 +1823,17 @@
         "praeteritum": "sank",
         "partizip_ii": "gesunken"
       },
-      "meaning": "",
+      "meaning": "achteruitgaan; achteruithobbelen; achteruitmarcheren; afglijden; onderdompelen; ondergaan; opdragen; zetten; zinken",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:sinken",
       "meanings": {
-        "nl": ""
+        "nl": "achteruitgaan; achteruithobbelen; achteruitmarcheren; afglijden; onderdompelen; ondergaan; opdragen; zetten; zinken"
       }
     },
     {
@@ -1699,14 +1842,17 @@
         "praeteritum": "saß",
         "partizip_ii": "gesessen"
       },
-      "meaning": "",
+      "meaning": "babysitten; haalde door; haalden door; treffen; uitwissen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:sitzen",
       "meanings": {
-        "nl": ""
+        "nl": "babysitten; haalde door; haalden door; treffen; uitwissen"
       }
     },
     {
@@ -1767,13 +1913,16 @@
         "praeteritum": "stach",
         "partizip_ii": "gestochen"
       },
-      "meaning": "",
+      "meaning": "priemen; prikken; steken",
       "source_ids": [
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:stechen",
       "meanings": {
-        "nl": ""
+        "nl": "priemen; prikken; steken"
       }
     },
     {
@@ -1800,14 +1949,17 @@
         "praeteritum": "stand",
         "partizip_ii": "gestanden"
       },
-      "meaning": "",
+      "meaning": "de kat sturen; spelen; staan; stellen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:stehen",
       "meanings": {
-        "nl": ""
+        "nl": "de kat sturen; spelen; staan; stellen"
       }
     },
     {
@@ -1816,14 +1968,17 @@
         "praeteritum": "stahl",
         "partizip_ii": "gestohlen"
       },
-      "meaning": "",
+      "meaning": "ontvreemden; ontwenden; stelen; verdonkeremanen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:stehlen",
       "meanings": {
-        "nl": ""
+        "nl": "ontvreemden; ontwenden; stelen; verdonkeremanen"
       }
     },
     {
@@ -1848,14 +2003,18 @@
         "praeteritum": "starb",
         "partizip_ii": "gestorben"
       },
-      "meaning": "",
+      "meaning": "afslaan; afspringen; het laten afweten; overlijden",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-tufs-de"
       ],
       "dataset_id": "de:sterben",
       "meanings": {
-        "nl": ""
+        "nl": "afslaan; afspringen; het laten afweten; overlijden"
       }
     },
     {
@@ -1864,13 +2023,16 @@
         "praeteritum": "strich",
         "partizip_ii": "gestrichen"
       },
-      "meaning": "",
+      "meaning": "aaien; dartelen; dollen; kozen; liefkozen; minnekozen; raggen; ravotten; robbedoezen; rollebollen; rondhuppelen; rondspringen; schrappen; steigeren; stoeien; strelen; uitsluiten; vrijen",
       "source_ids": [
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:streichen",
       "meanings": {
-        "nl": ""
+        "nl": "aaien; dartelen; dollen; kozen; liefkozen; minnekozen; raggen; ravotten; robbedoezen; rollebollen; rondhuppelen; rondspringen; schrappen; steigeren; stoeien; strelen; uitsluiten; vrijen"
       }
     },
     {
@@ -1879,14 +2041,17 @@
         "praeteritum": "stritt",
         "partizip_ii": "gestritten"
       },
-      "meaning": "",
+      "meaning": "kampen; knokken; matten; strijden; vechten; worstelen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:streiten",
       "meanings": {
-        "nl": ""
+        "nl": "kampen; knokken; matten; strijden; vechten; worstelen"
       }
     },
     {
@@ -1935,14 +2100,17 @@
         "praeteritum": "trieb",
         "partizip_ii": "getrieben"
       },
-      "meaning": "",
+      "meaning": "botten; kiemen; ontkiemen; punten; schieten; uitbotten; uitlopen; uitschieten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:treiben",
       "meanings": {
-        "nl": ""
+        "nl": "botten; kiemen; ontkiemen; punten; schieten; uitbotten; uitlopen; uitschieten"
       }
     },
     {
@@ -1986,14 +2154,18 @@
         "praeteritum": "tat",
         "partizip_ii": "getan"
       },
-      "meaning": "",
+      "meaning": "brengen; doen; neerzetten; plaatsen; stellen; uitvoeren; zetten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-tufs-de"
       ],
       "dataset_id": "de:tun",
       "meanings": {
-        "nl": ""
+        "nl": "brengen; doen; neerzetten; plaatsen; stellen; uitvoeren; zetten"
       }
     },
     {
@@ -2002,13 +2174,16 @@
         "praeteritum": "verdarb",
         "partizip_ii": "verdorben"
       },
-      "meaning": "",
+      "meaning": "bederven; defloreren; ontluisteren; ontmaagden; ontsieren; pest",
       "source_ids": [
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:verderben",
       "meanings": {
-        "nl": ""
+        "nl": "bederven; defloreren; ontluisteren; ontmaagden; ontsieren; pest"
       }
     },
     {
@@ -2036,14 +2211,17 @@
         "praeteritum": "verlor",
         "partizip_ii": "verloren"
       },
-      "meaning": "",
+      "meaning": "vervlakken; vervliegen; wegmaken; zoekmaken",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:verlieren",
       "meanings": {
-        "nl": ""
+        "nl": "vervlakken; vervliegen; wegmaken; zoekmaken"
       }
     },
     {
@@ -2101,14 +2279,18 @@
         "praeteritum": "wusch",
         "partizip_ii": "gewaschen"
       },
-      "meaning": "",
+      "meaning": "schoonwassen; wassen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn",
+        "cygnet-tufs-de"
       ],
       "dataset_id": "de:waschen",
       "meanings": {
-        "nl": ""
+        "nl": "schoonwassen; wassen"
       }
     },
     {
@@ -2150,13 +2332,16 @@
         "praeteritum": "warb",
         "partizip_ii": "geworben"
       },
-      "meaning": "",
+      "meaning": "aankondigen; adverteren; afficheren; annonceren; promoten; promoveren; pushen; tippelen",
       "source_ids": [
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:werben",
       "meanings": {
-        "nl": ""
+        "nl": "aankondigen; adverteren; afficheren; annonceren; promoten; promoveren; pushen; tippelen"
       }
     },
     {
@@ -2185,14 +2370,17 @@
         "praeteritum": "warf",
         "partizip_ii": "geworfen"
       },
-      "meaning": "",
+      "meaning": "casten; gooien; neergooien",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:werfen",
       "meanings": {
-        "nl": ""
+        "nl": "casten; gooien; neergooien"
       }
     },
     {
@@ -2201,14 +2389,17 @@
         "praeteritum": "wusste",
         "partizip_ii": "gewusst"
       },
-      "meaning": "",
+      "meaning": "begrijpen; bevatten; doorhebben; doorzien; erkennen; snappen; vatten; verstaan; volgen; weten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:wissen",
       "meanings": {
-        "nl": ""
+        "nl": "begrijpen; bevatten; doorhebben; doorzien; erkennen; snappen; vatten; verstaan; volgen; weten"
       }
     },
     {
@@ -2232,14 +2423,17 @@
         "praeteritum": "zog",
         "partizip_ii": "gezogen"
       },
-      "meaning": "",
+      "meaning": "dartelen; dollen; krioelen; raggen; ravotten; robbedoezen; rollebollen; rondhuppelen; rondspringen; steigeren; sterven; stikken; stoeien; wemelen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference"
+        "d-seite-strong-verbs-reference",
+        "cygnet-odenet",
+        "cygnet-odwn-nl",
+        "cygnet-pwn"
       ],
       "dataset_id": "de:ziehen",
       "meanings": {
-        "nl": ""
+        "nl": "dartelen; dollen; krioelen; raggen; ravotten; robbedoezen; rollebollen; rondhuppelen; rondspringen; steigeren; sterven; stikken; stoeien; wemelen"
       }
     },
     {
