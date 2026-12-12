@@ -4,6 +4,25 @@ module SpeechHandler
 
     settings = AppConfig.settings
     opts = CliHandler.options
+    speech_command = opts[:speech_command]
+    speech_language = lang || opts[:speech_lang]
+
+    # The managed Silero worker contains a Russian-only model. Do not launch it
+    # for another verb-table language: it cannot produce reliable speech there.
+    if speech_command.to_s.include?('silero_tts_worker.py') &&
+       !speech_language.to_s.downcase.start_with?('ru')
+      message = format(
+        settings.language_string(:statusbar_speech_language_not_supported),
+        language: speech_language.to_s
+      )
+      context_receiver.trigger_statusbar_message(
+        "#{message}!",
+        type: :warn,
+        beep: true,
+        expires: true
+      )
+      return
+    end
 
     begin
       loading_text = "#{settings.language_string(:statusbar_speech_engine_loading)}!"
@@ -11,9 +30,9 @@ module SpeechHandler
 
       SoundManager.say(
         term.to_s,
-        command: opts[:speech_command],
+        command: speech_command,
         voice: opts[:speech_voice],
-        lang: lang || opts[:speech_lang],
+        lang: speech_language,
         on_loading: lambda {
           context_receiver.trigger_statusbar_message(
             loading_text,
