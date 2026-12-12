@@ -90,11 +90,14 @@ module VerbTableDataImporter
   end
 
   def localized_initial_verb_record(record, source_language)
-    return record if source_language == 'nl'
+    return record if source_language == 'nl' || !record.is_a?(Hash)
 
     localized = record.transform_keys(&:to_s)
+    meanings = localized['meanings'] || {}
+    return localized unless meanings.is_a?(Hash)
+
     legacy_meaning = localized['meaning'].to_s
-    meanings = (localized['meanings'] || {}).dup
+    meanings = meanings.dup
     meanings[source_language] = legacy_meaning if !legacy_meaning.strip.empty? && !meanings.key?(source_language)
     localized['meaning'] = ''
     localized['meanings'] = meanings
