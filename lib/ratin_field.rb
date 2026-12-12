@@ -2315,13 +2315,20 @@ class RatinField
 
     if @text.empty?
       placeholder = @placeholder.to_s
-      placeholder_clusters = placeholder.scan(/\X/)
+      placeholder_field = self.class.new(direction: detect_direction(placeholder))
+      placeholder_field.text = placeholder
+      placeholder_layout = placeholder_field.editor_visual_layout
+      placeholder_layout = [{ char: ' ', logical_index: 0, logical_end: 1 }] if placeholder_layout.empty?
 
-      placeholder_clusters = [' '] if placeholder_clusters.empty?
-      # Place the cursor on the first strong letter, not blindly on the
-      # first logical character. For Hebrew that letter is displayed at right.
-      cursor_cluster_index = placeholder_clusters.index do |cluster|
-        cluster.match?(/[\p{L}]/u)
+      # FriBidi returns visual left-to-right order. Find the visual cell that
+      # contains the first strong letter in the logical placeholder; for Hebrew
+      # this is the rightmost visual cell.
+      first_letter_offset = placeholder.each_char.with_index.find do |char, _index|
+        char.match?(/[\p{L}]/u)
+      end&.last
+      cursor_cluster_index = placeholder_layout.index do |item|
+        first_letter_offset && item[:logical_index] <= first_letter_offset &&
+          item[:logical_end] > first_letter_offset
       end || 0
 
       cursor_style =
@@ -2344,9 +2351,9 @@ class RatinField
         bg: settings.theme_item(:background),
         modifiers: [:dim]
       }
-      spans = placeholder_clusters.each_with_index.map do |cluster, index|
+      spans = placeholder_layout.each_with_index.map do |item, index|
         RatatuiRuby::Text::Span.new(
-          content: cluster,
+          content: item[:char].to_s,
           style: index == cursor_cluster_index ? cursor_style : placeholder_style
         )
       end
