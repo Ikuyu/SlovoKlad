@@ -47,3 +47,20 @@ verb-table data is left untouched.
 The older Kaikki.org/Wiktextract extraction scripts and notices in this
 directory are retained as research/build tooling; they are not the source of
 the current English and German initial lists.
+
+
+## Fill missing meanings online
+
+To fill empty meaning fields for infinitives already present in all verb tables,
+use Wiktionary through the structured WiktAPI service:
+
+```bash
+bundle exec ruby app.rb --fill-verb-meanings nl path/to/library.json
+```
+
+The language code selects the language of the definition (for example `nl`,
+`en`, or `de`). The language of each verb table selects the language of the
+infinitive being looked up. Existing meanings in the requested language are
+never overwritten. Only entries identified as verbs are used; missing entries
+and lookup errors are reported. Definitions are attributed to Wiktionary
+(WiktAPI) under the CC BY-SA 4.0 license.
