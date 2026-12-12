@@ -11,6 +11,8 @@ class CygnetVerbMeaningLookupTest < Minitest::Test
     @directory = Dir.mktmpdir('cygnet-meaning-lookup')
     document = {
       'language' => 'ru',
+      'meaning_language' => 'nl',
+      'meaning_lookup' => { 'provider' => 'Cygnet' },
       'sources' => [
         { 'id' => 'cygnet-odwn-nl', 'name' => 'Open Dutch WordNet' },
         { 'id' => 'curated-russian', 'name' => 'Curated Russian verbs' }
@@ -18,7 +20,7 @@ class CygnetVerbMeaningLookupTest < Minitest::Test
       'verbs' => [
         {
           'infinitive' => 'быть',
-          'meanings' => { 'nl' => 'zijn; wezen' },
+          'meanings' => { 'en' => 'to be', 'nl' => 'zijn; wezen' },
           'source_ids' => %w[curated-russian cygnet-odwn-nl]
         },
         {
@@ -53,6 +55,10 @@ class CygnetVerbMeaningLookupTest < Minitest::Test
     assert_nil @lookup.lookup(language: 'ru', lemma: 'говорить', target_language: 'nl')
   end
 
+  def test_ignores_curated_glosses_in_other_target_languages
+    assert_nil @lookup.lookup(language: 'ru', lemma: 'быть', target_language: 'en')
+  end
+
   def test_exposes_source_metadata_for_a_verified_match
     result = @lookup.lookup(language: 'ru', lemma: 'быть', target_language: 'nl')
 
@@ -63,6 +69,8 @@ class CygnetVerbMeaningLookupTest < Minitest::Test
   def test_normalizes_combining_diacritics_for_lemma_matching
     document = {
       'language' => 'fr',
+      'meaning_language' => 'nl',
+      'meaning_lookup' => { 'provider' => 'Cygnet' },
       'sources' => [{ 'id' => 'cygnet-fr', 'name' => 'French WordNet' }],
       'verbs' => [{
         'infinitive' => 'écrire',
