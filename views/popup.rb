@@ -738,14 +738,24 @@ class PopupView
                 }
               end
 
+      item_field = RatinField.new
+      item_field.text = item.to_s
+      item_is_rtl = popup_data[:submenu_rtl] == true && item_field.direction == :rtl
+
+      item_content = if item_is_rtl
+                       visual_text = item_field.visual_layout.map { |part| part[:char] }.join
+                       padding = [
+                         submenu_inner.width - Unicode::DisplayWidth.of(visual_text), 0
+                       ].max
+                       "#{' ' * padding}\\u2066#{visual_text}\\u2069"
+                     else
+                       " #{item.to_s.ljust(submenu_inner.width - 1)}"
+                     end
+
       RatatuiRuby::Text::Line.new(
         spans: [
           RatatuiRuby::Text::Span.new(
-            content: if popup_data[:submenu_rtl] == true
-                       "#{item.to_s.rjust([submenu_inner.width - 1, 0].max)} "
-                     else
-                       " #{item.to_s.ljust(submenu_inner.width - 1)}"
-                     end,
+            content: item_content,
             style: style
           )
         ]
