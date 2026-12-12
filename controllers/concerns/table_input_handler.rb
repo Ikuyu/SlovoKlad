@@ -234,7 +234,7 @@ module TableInputHandler
       d_idx = @current_deck_idx || 0
       active_deck = @library.subjects[s_idx]&.sources&.[](src_idx)&.decks&.[](d_idx)
       cards_list = if @verb_table_view_active
-                     Array(@library&.selected_verb_table&.verbs)
+                     active_cards_for_table
                    else
                      active_deck ? (active_deck.cards || []) : []
                    end
@@ -447,7 +447,7 @@ module TableInputHandler
 
   def enrich_table_input_context(context)
     if @verb_table_view_active
-      verbs = Array(@library&.selected_verb_table&.verbs)
+      verbs = active_cards_for_table
       terminal_height = RatatuiRuby.terminal_size&.height || 24
       visible_height = [terminal_height - 10, 1].max
       selected_row = @table_state.selected || 0
@@ -637,7 +637,7 @@ module TableInputHandler
     return false unless key == :space || key_str == ''
 
     if @verb_table_view_active
-      card = @library&.selected_verb_table&.verbs&.[](selected_row)
+      card = active_cards_for_table&.[](selected_row)
     else
       s_idx   = @current_subject_idx || 0
       src_idx = @current_source_idx || 0
@@ -709,22 +709,9 @@ module TableInputHandler
 
       if @verb_table_view_active
         verb_table = @library&.selected_verb_table
-        verbs = Array(verb_table&.verbs)
-        sort_method = case @current_sort_col
-                      when :study then ->(verb) { verb.study ? 0 : 1 }
-                      when :term then ->(verb) { verb.term.to_s.downcase }
-                      when :infinitive then ->(verb) { verb.infinitive.to_s.downcase }
-                      when :context then ->(verb) { verb.context.to_s.downcase }
-                      when :meaning then ->(verb) { (verb.respond_to?(:meaning_for) ? verb.meaning_for(AppConfig.settings.language) : verb.meaning).to_s.downcase }
-                      else ->(verb) { verb.forms[target_column.to_s].to_s.downcase }
-                      end
-        if sort_method
-          verbs.sort_by!(&sort_method)
-          verbs.reverse! if @current_sort_dir == :desc
-        end
+        verbs = active_cards_for_table
         @table_state.select(0)
         @table_state.scroll_up_by(verbs.length) if @table_state.respond_to?(:scroll_up_by)
-        @library_dirty = true if verb_table
         return true
       end
 
@@ -1081,7 +1068,7 @@ module TableInputHandler
   def handle_table_edit_verb(context)
     table = context[:verb_table]
     index = context[:selected_row]
-    verb = table.verbs&.[](index) if index.is_a?(Integer)
+    verb = active_cards_for_table&.[](index) if index.is_a?(Integer)
     return true unless verb
 
     @last_focus = :table
@@ -1142,7 +1129,7 @@ module TableInputHandler
         is_add_action: is_add_action,
         is_edit_action: is_edit_action,
         selected_row: selected_row,
-        verbs_list: table.verbs || [],
+        verbs_list: active_cards_for_table,
         verb_table: table
       }
     end
