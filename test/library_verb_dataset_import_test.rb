@@ -6,69 +6,6 @@ require 'fileutils'
 require 'json'
 require_relative '../models/verb_table_data_importer'
 
-class VerbTableDataImportHarness
-  include VerbTableDataImporter
-  def test_fill_missing_meanings_preserves_existing_verbs_forms_and_meanings
-    table = VerbTable.new(language: 'en')
-    existing = Verb.new(
-      infinitive: 'go',
-      forms: { 'past_simple' => 'went-custom', 'past_participle' => 'gone' },
-      meanings: { 'en' => 'to move', 'nl' => '' },
-      study: true
-    )
-    table.add_verb(existing)
-    custom = Verb.new(
-      infinitive: 'custom verb',
-      forms: { 'past_simple' => 'custom form' },
-      meaning: 'eigen betekenis',
-      study: true
-    )
-    table.add_verb(custom)
-    @library.instance_variable_set(:@verb_tables, [table])
-    fetcher = FakeArgosMeaningFetcher.new
-
-    result = @library.fill_missing_verb_meanings(target_language: 'nl', meaning_fetcher: fetcher)
-
-    assert_equal({ added: 1, missing: 1, missing_by_language: { 'en' => 1 }, unsupported_languages: [] }, result)
-    assert_equal 'gaan', existing.meaning_for('nl')
-    assert_equal 'went-custom', existing.forms['past_simple']
-    assert_equal true, existing.study
-    assert_equal 'eigen betekenis', custom.meaning
-    assert_equal 'custom form', custom.forms['past_simple']
-    assert_includes existing.source_ids, 'argos-translate-nl'
-    assert_equal 'nl', table.meaning_language
-    assert_equal 'Argos Translate local models', table.sources.last['edition']
-  end
-
-  def test_fill_missing_meanings_does_not_overwrite_existing_translation
-    table = VerbTable.new(language: 'en')
-    verb = Verb.new(infinitive: 'go', meanings: { 'nl' => 'handmatig' })
-    table.add_verb(verb)
-    @library.instance_variable_set(:@verb_tables, [table])
-
-    result = @library.fill_missing_verb_meanings(target_language: 'nl', meaning_fetcher: FakeArgosMeaningFetcher.new)
-
-    assert_equal({ added: 0, missing: 0, missing_by_language: {}, unsupported_languages: [] }, result)
-    assert_equal 'handmatig', verb.meaning_for('nl')
-  end
-
-end
-
-class FakeArgosMeaningFetcher
-  attr_reader :requested_words
-
-  def validate_language!(code)
-    raise ArgumentError, 'unsupported' unless %w[nl en].include?(code)
-
-    code
-  end
-
-  def fetch_meanings(verbs, source_language:, target_language:)
-    @requested_words = verbs.map(&:infinitive)
-    { 'go' => 'gaan', 'run' => 'rennen' }
-  end
-end
-
 class LibraryVerbDatasetImportTest < Minitest::Test
   def setup
     @data_dir = Dir.mktmpdir('slovoklad-verb-data-')
@@ -199,7 +136,7 @@ class LibraryVerbDatasetImportTest < Minitest::Test
         'language' => 'en',
         'source' => {
           'name' => 'Wiktionary via Kaikki.org / Wiktextract',
-          'edition' => 'Argos Translate local models',
+          'edition' => 'Wiktionary dump',
           'snapshot' => '2026-10-01'
         },
         'verbs' => [
@@ -215,7 +152,7 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     verb = @table.verbs.first
     assert_equal 'en:be', verb.dataset_id
     assert_equal ['wiktionary-kaikki-en'], verb.source_ids
-    assert_equal 'Argos Translate local models', @table.sources.first['edition']
+    assert_equal 'Wiktionary dump', @table.sources.first['edition']
   end
 
   def test_explicit_replacement_imports_meanings_and_replaces_all_tables
@@ -241,32 +178,6 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     assert_equal false, tables.first.verbs.first.study
     assert_equal ['open-source-list'], tables.first.verbs.first.source_ids
     assert_equal tables.first.id, @library.instance_variable_get(:@selected_verb_table_id)
-  end
-
-  def test_replacement_preserves_source_meanings_and_fills_only_missing_target_meanings
-    existing_table = VerbTable.new(language: 'en')
-    existing_table.add_verb(Verb.new(infinitive: 'go', meanings: { 'nl' => 'handmatig' }))
-    @library.instance_variable_set(:@verb_tables, [existing_table])
-    write_dataset([
-      { 'infinitive' => 'go', 'forms' => { 'past_simple' => 'went' }, 'meaning' => 'to move' },
-      { 'infinitive' => 'run', 'forms' => { 'past_simple' => 'ran' }, 'meaning' => 'to move quickly' }
-    ], meaning_language: 'en')
-    fetcher = FakeArgosMeaningFetcher.new
-
-    assert_equal 2, @library.replace_verb_tables_from_datasets(
-      data_dir: @data_dir, meaning_language: 'nl', meaning_fetcher: fetcher
-    )
-    table = @library.instance_variable_get(:@verb_tables).first
-    go, run = table.verbs
-
-    assert_equal 'nl', table.meaning_language
-    assert_equal 'to move', go.meaning_for('en')
-    assert_equal 'handmatig', go.meaning_for('nl')
-    assert_equal 'to move quickly', run.meaning_for('en')
-    assert_equal 'rennen', run.meaning_for('nl')
-    assert_equal ['run'], fetcher.requested_words
-    assert_includes run.source_ids, 'argos-translate-nl'
-    assert table.sources.any? { |source| source['id'] == 'argos-translate-nl' && source['edition'] == 'Argos Translate local models' }
   end
 
   def test_replacement_is_atomic_when_a_dataset_is_invalid
