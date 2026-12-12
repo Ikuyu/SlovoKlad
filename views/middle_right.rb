@@ -749,7 +749,7 @@ def active_cards_for_table
                   when :infinitive then ->(verb) { verb.infinitive.to_s.downcase }
                   when :context then ->(verb) { verb.context.to_s.downcase }
                   when :meaning
-                    ->(verb) { (verb.respond_to?(:meaning_for) ? verb.meaning_for(AppConfig.settings.language) : verb.meaning).to_s.downcase }
+                    ->(verb) { (verb.respond_to?(:meaning_for) ? verb.meaning_for(@library&.selected_verb_table&.meaning_language || AppConfig.settings.language) : verb.meaning).to_s.downcase }
                   when :none, nil then nil
                   else ->(verb) { verb.forms[sort_key.to_s].to_s.downcase }
                   end
@@ -1068,7 +1068,7 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
       cells << highlighted_table_cell(value, widths[:forms][index].to_i, row_style, highlight_style, search_regex, selected_row, context_hw, rtl_table)
     end
     cells << divider_cell.call
-    meaning_text = card.respond_to?(:meaning_for) ? card.meaning_for(settings.language) : card.meaning
+    meaning_text = card.respond_to?(:meaning_for) ? card.meaning_for(table&.meaning_language || settings.language) : card.meaning
     # Keep every Meaning value at least one terminal position inside the
     # column's right edge, independently of the cell's allocated padding.
     meaning_width = [widths[:meaning].to_i - 1, 1].max
