@@ -23,7 +23,7 @@ class GoogleCloudTranslationFetcher
 
   def validate_language!(language_code)
     code = normalize_code(language_code)
-    raise ArgumentError, 'Meaning language code must be a valid ISO language code.' unless code.match?(/\\A[a-z]{2,3}(?:-[a-z0-9]{2,8})*\\z/)
+    raise ArgumentError, 'Meaning language code must be a valid ISO language code.' unless code.match?(/\A[a-z]{2,3}(?:-[a-z0-9]{2,8})*\z/)
     raise ArgumentError, 'Google Cloud Translation API key is missing. Set GOOGLE_CLOUD_TRANSLATE_API_KEY.' if @api_key.empty?
     return code if @validated_languages[code]
 
