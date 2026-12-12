@@ -38,7 +38,7 @@ The bundled datasets are imported locally. Target-language meanings can be
 generated with the Cygnet multilingual WordNet snapshot. The lookup only accepts
 shared verb synsets where both entries are tagged `VERB` and the target form is
 the rank-0 dictionary lemma. It checks row-level source provenance and rejects
-Wiktionary/Kaikki-derived entries. Ambiguous or unverified results stay empty.
+Wiktionary/Kaikki-derived entries. If several target lemmas are tied for the strongest support, all equally supported dictionary lemmas are listed as alternatives separated by semicolons; if there is no verified match, the meaning stays empty.
 Generation uses no machine translation, Argos, paid API, or translation service.
 The generated meanings and source attributions are saved in local JSON; ordinary
 app imports then work offline.
