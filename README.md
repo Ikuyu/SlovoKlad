@@ -31,7 +31,7 @@ The curated initial verb lists are staged in `data/verb_tables/initial/`:
 - **Russian:** 110 common verbs, with aspect, first-person singular present or future, and four past-tense forms.
 - **Hebrew:** 85 common Modern Hebrew verbs, with present and past masculine/feminine singular forms and first-person singular future.
 
-The lists are compact learner references, not exhaustive dictionaries. Each dataset declares the language of its bundled meanings: English and German currently contain Dutch meanings; French, Spanish, Italian, Russian, and Hebrew contain English meanings. Japanese (`ja`) and Portuguese (`pt`) are also available as verb-table languages for user-created tables, with language-specific form fields; they do not yet have bundled starter datasets. Their meanings must currently be added manually. Each dataset records its sources and per-verb provenance. Each dataset records its sources and per-verb provenance. See
+The lists are compact learner references, not exhaustive dictionaries. Each dataset declares the language of its bundled meanings: English and German currently contain Dutch meanings; French, Spanish, Italian, Russian, and Hebrew contain English meanings. Japanese (`ja`) and Portuguese (`pt`) are also available as verb-table languages for user-created tables, with language-specific form fields; they do not yet have bundled starter datasets. Their meanings must currently be added manually. Each dataset records its sources and per-verb provenance. See
 [the verb-table dataset notes](data/verb_tables/initial/README.md) for attribution and licensing details.
 
 The bundled datasets are imported locally; SlovoKlad does not perform
