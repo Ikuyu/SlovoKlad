@@ -97,6 +97,17 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     assert_equal ['denken', 'nadenken'], result
   end
 
+  def test_extracts_nested_translations_from_russian_translation_block
+    wikitext = <<~WIKI
+      {{перев-блок|
+      nl={{t|nl|[[denken]]}}, {{t|nl|[[размышлять|nadenken]]}}
+      }}
+    WIKI
+
+    result = @fetcher.send(:extract_wiktionary_translation_templates, wikitext, 'nl')
+    assert_equal ['denken', 'nadenken'], result
+  end
+
   def test_extracts_simple_translation_template_and_plain_link
     wikitext = '{{перев|nl|denken}} {{t|nl|nadenken}}'
 
