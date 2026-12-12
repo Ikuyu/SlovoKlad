@@ -1383,7 +1383,7 @@ class PopupView
       [field_keys.length + 4, 7].max
     else
       # Reserve one row per field, one spacer row, one hint row, and borders.
-      [field_keys.length + 4, 7].max
+      [field_keys.length + 4, 6].max
     end
   end
 
