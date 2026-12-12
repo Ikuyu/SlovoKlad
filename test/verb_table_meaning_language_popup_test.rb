@@ -2,22 +2,22 @@
 
 require 'minitest/autorun'
 require_relative '../models/verb_table'
-require_relative '../controllers/concerns/table_input_handler'
 
 class VerbTableMeaningLanguagePopupTest < Minitest::Test
-  def setup
-    @handler = Object.new.extend(TableInputHandler)
-  end
-
-  def test_popup_uses_the_table_meaning_language_instead_of_ui_language
+  def test_popup_language_resolution_uses_table_meaning_language
     table = VerbTable.new(language: 'it', meaning_language: 'nl')
     verb = Verb.new(
       infinitive: 'aspettare',
       meanings: { 'nl' => 'wachten', 'en' => 'to wait' }
     )
 
-    locale = @handler.send(:verb_meaning_language, table)
+    locale = table.effective_meaning_language('en')
     assert_equal 'nl', locale
     assert_equal 'wachten', verb.meaning_for(locale)
+  end
+
+  def test_legacy_table_uses_ui_language_as_fallback
+    table = VerbTable.new(language: 'it')
+    assert_equal 'de', table.effective_meaning_language('de')
   end
 end
