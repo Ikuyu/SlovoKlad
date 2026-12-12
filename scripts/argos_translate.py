@@ -58,7 +58,9 @@ def prepare_models(package_module, translate_module):
 
 
 def english_comparison_tokens(value):
-    tokens = re.findall(r"[a-z0-9]+(?:['’][a-z0-9]+)?", value.casefold())
+    value = re.sub(r"\bget up\b", "stand up", value.casefold())
+    value = re.sub(r"\bwake up\b", "awaken", value)
+    tokens = re.findall(r"[a-z0-9]+(?:['’][a-z0-9]+)?", value)
     return [token for token in tokens if token not in ENGLISH_FUNCTION_WORDS]
 
 
@@ -83,7 +85,6 @@ ENGLISH_EQUIVALENCE_GROUPS = (
     {"lose", "loss"},
     {"win", "gain"},
     {"awaken", "wake"},
-    {"stand", "get", "rise"},
     {"sicken", "sick"},
     {"serve", "administer"},
     {"ask", "question", "inquire"},
