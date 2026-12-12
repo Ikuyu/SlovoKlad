@@ -476,8 +476,7 @@ module CliHandler
       exit(1)
     end
 
-    languages = db.verb_tables.map(&:language).join(', ')
-    puts "\e[32mSuccess:\e[0m Loaded #{imported_count} verbs from the bundled datasets across: #{languages}."
+    puts "\e[32mSuccess:\e[0m Loaded #{imported_count} verbs from the bundled datasets."
     if options[:meaning_language]
       missing_count = db.verb_tables.sum { |table| table.verbs.count { |verb| verb.meaning_for(options[:meaning_language]).to_s.strip.empty? } }
       puts "\e[33mWarning:\e[0m Wiktionary had no #{options[:meaning_language]} translation for #{missing_count} verb(s)." if missing_count.positive?
