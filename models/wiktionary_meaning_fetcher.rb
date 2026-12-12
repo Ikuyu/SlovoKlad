@@ -24,8 +24,6 @@ class WiktionaryMeaningFetcher
     @read_timeout = read_timeout
   end
 
-  # Translation availability is checked per word on the source-language
-  # Wiktionary page; the target language need not have its own Wiktionary edition.
   def validate_meaning_language!(meaning_language)
     code = meaning_language.to_s.strip
     return true if code.match?(/\A[a-z]{2,3}\z/i)
@@ -33,8 +31,6 @@ class WiktionaryMeaningFetcher
     raise ArgumentError, "Invalid meaning language code: #{meaning_language.inspect}."
   end
 
-  # Fetch one or more source-language Wiktionary pages in a single API request.
-  # MediaWiki supports up to 50 titles per query for anonymous clients.
   def fetch(infinitive, word_language:, meaning_language:)
     fetch_many([infinitive], word_language: word_language, meaning_language: meaning_language)
       .fetch(normalize_title(infinitive), nil)
@@ -56,10 +52,7 @@ class WiktionaryMeaningFetcher
     uri.query = URI.encode_www_form(lang: word_language)
     response = request(uri)
     return nil if response.code.to_i == 404
-
-    unless response.is_a?(Net::HTTPSuccess)
-      raise IOError, "WiktAPI returned HTTP #{response.code} for #{word}."
-    end
+    raise IOError, "WiktAPI returned HTTP #{response.code} for #{word}." unless response.is_a?(Net::HTTPSuccess)
 
     extract_verb_glosses(JSON.parse(response.body), word_language).first
   end
@@ -69,7 +62,6 @@ class WiktionaryMeaningFetcher
     uri.query = URI.encode_www_form(lang: word_language)
     response = request(uri)
     return nil if response.code.to_i == 404
-
     unless response.is_a?(Net::HTTPSuccess)
       raise IOError, "WiktAPI returned HTTP #{response.code} while looking up translations for #{word}."
     end
@@ -77,9 +69,6 @@ class WiktionaryMeaningFetcher
     extract_verb_translations(JSON.parse(response.body), word_language, meaning_language).first
   end
 
-  # WiktAPI only indexes a limited set of Wiktionary editions. As a final
-  # fallback, read the source-language Wiktionary page itself and extract
-  # translation templates for the requested target language.
   def fetch_source_wiktionary_translations(words, word_language, meaning_language)
     return {} unless word_language.to_s.match?(/\A[a-z][a-z0-9-]*\z/i)
 
@@ -90,13 +79,11 @@ class WiktionaryMeaningFetcher
     )
     response = request(uri)
     return {} if response.code.to_i == 404
-
     unless response.is_a?(Net::HTTPSuccess)
       raise IOError, "Wiktionary returned HTTP #{response.code} for #{word_language}:#{words.first} (batch of #{words.length})."
     end
 
-    document = JSON.parse(response.body)
-    pages = document.dig('query', 'pages')
+    pages = JSON.parse(response.body).dig('query', 'pages')
     return {} unless pages.is_a?(Array)
 
     pages.each_with_object({}) do |page, translations|
@@ -113,49 +100,95 @@ class WiktionaryMeaningFetcher
     value.to_s.unicode_normalize(:nfc).strip.downcase
   end
 
+  # Return balanced template bodies, including outer templates containing
+  # nested templates. A flat regular expression silently missed those entries.
+  def template_bodies(wikitext)
+    bodies = []
+    stack = []
+    position = 0
+
+    while (opening = wikitext.index('{{', position))
+      closing = wikitext.index('}}', position)
+      if closing && closing < opening
+        body_start = stack.pop
+        bodies << wikitext[body_start...closing] if body_start
+        position = closing + 2
+      else
+        stack << opening + 2
+        position = opening + 2
+      end
+    end
+
+    while (closing = wikitext.index('}}', position))
+      body_start = stack.pop
+      bodies << wikitext[body_start...closing] if body_start
+      position = closing + 2
+    end
+
+    bodies
+  end
+
+  def split_template_parameters(body)
+    parts = []
+    start = 0
+    depth = 0
+    index = 0
+
+    while index < body.length
+      if body[index, 2] == '{{'
+        depth += 1
+        index += 2
+      elsif body[index, 2] == '}}'
+        depth -= 1 if depth.positive?
+        index += 2
+      elsif body[index] == '|' && depth.zero?
+        parts << body[start...index].strip
+        start = index + 1
+        index += 1
+      else
+        index += 1
+      end
+    end
+
+    parts << body[start..].to_s.strip
+    parts
+  end
+
   def extract_wiktionary_translation_templates(wikitext, meaning_language)
     return [] unless wikitext.is_a?(String)
 
-    # French Wiktionary uses trad, trad+ and trad- (including checked variants).
-    # English-style t templates are also used by several source editions.
     accepted_templates = %w[
       перев перевод t t+ t-check t+check trad trad+ trad- trad-check trad+check ü
     ]
-    direct_translations = wikitext.scan(/\{\{([^{}]+)\}\}/).filter_map do |match|
-      parameters = match.first.split('|', 3).map(&:strip)
-      template = parameters.shift.to_s.downcase.sub(/:.*/, '')
-      next unless accepted_templates.include?(template)
-      next unless parameters.first.to_s.casecmp?(meaning_language.to_s)
-
-      clean_wiktionary_translation(parameters[1])
-    end
-
-    # Russian Wiktionary stores translations in named-language parameters
-    # inside {{перев-блок}}, e.g. |nl=[[denken]].
-    block_translations = wikitext.scan(/\{\{перев-блок(?=[|\s])(.*?)\n\s*\}\}/m).flat_map do |match|
-      block = match.first
-      language_parameter = /(?:\A|\n|\|)\s*#{Regexp.escape(meaning_language.to_s)}\s*=\s*(.*?)(?=\n\s*\|?[a-z][a-z0-9-]*\s*=|\z)/im
-      value = block[language_parameter, 1]
-      next [] unless value
-
-      extract_linked_terms(value)
-    end
-
-    # Hebrew Wiktionary uses a language-name keyed template, e.g.
-    # {{תרגומי שפות|הולנדית=[[spreken]]}} rather than ISO-code parameters.
+    direct_translations = []
     hebrew_translations = []
     target_names = HEBREW_TARGET_LANGUAGE_NAMES[meaning_language.to_s.downcase]
-    if target_names
-      wikitext.scan(/\{\{תרגומי שפות\|([\s\S]*?)\}\}/).each do |match|
-        parameters = match.first
-        target_names.each do |language_name|
-          value = parameters[/\|\s*#{Regexp.escape(language_name)}\s*=\s*([^|]*)/m, 1]
-          hebrew_translations.concat(extract_linked_terms(value)) if value
+
+    template_bodies(wikitext).each do |body|
+      parameters = split_template_parameters(body)
+      template = parameters.shift.to_s.downcase.sub(/:.*/, '')
+
+      if accepted_templates.include?(template) &&
+         parameters.first.to_s.casecmp?(meaning_language.to_s)
+        direct_translations.concat(extract_linked_terms(parameters[1]))
+      elsif template == 'תרגומי שפות' && target_names
+        parameters.each do |parameter|
+          key, value = parameter.split('=', 2).map { |part| part&.strip }
+          next unless value && target_names.any? { |name| key == name }
+
+          hebrew_translations.concat(extract_linked_terms(value))
+        end
+      elsif template == 'перев-блок'
+        parameters.each do |parameter|
+          key, value = parameter.split('=', 2).map { |part| part&.strip }
+          next unless value && key == meaning_language.to_s
+
+          hebrew_translations.concat(extract_linked_terms(value))
         end
       end
     end
 
-    (direct_translations + block_translations + hebrew_translations).reject(&:empty?).uniq
+    (direct_translations + hebrew_translations).reject(&:empty?).uniq
   end
 
   def extract_linked_terms(value)
@@ -185,9 +218,6 @@ class WiktionaryMeaningFetcher
     http_request = Net::HTTP::Get.new(uri)
     http_request['Accept'] = 'application/json'
     http_request['User-Agent'] = USER_AGENT
-
-    # Do not sleep/retry on HTTP 429: bulk imports must keep moving.
-    # The caller records the failed lookup and continues with the next verb.
     Net::HTTP.start(
       uri.host, uri.port, use_ssl: uri.scheme == 'https',
       open_timeout: @open_timeout, read_timeout: @read_timeout
@@ -209,11 +239,7 @@ class WiktionaryMeaningFetcher
     end.flat_map do |entry|
       Array(entry['senses']).filter_map do |sense|
         next unless sense.is_a?(Hash)
-
-        Array(sense['glosses']).filter_map do |gloss|
-          text = gloss.to_s.strip
-          text unless text.empty?
-        end.first
+        Array(sense['glosses']).filter_map { |gloss| gloss.to_s.strip.presence rescue nil }.first
       end
     end.uniq
   end
@@ -229,10 +255,8 @@ class WiktionaryMeaningFetcher
     end.flat_map do |entry|
       Array(entry['translations']).filter_map do |translation|
         next unless translation.is_a?(Hash)
-
         language_code = translation['lang_code'] || translation['code']
         next unless language_code.to_s.casecmp?(meaning_language.to_s)
-
         translated_word = translation['word'].to_s.strip
         translated_word unless translated_word.empty?
       end
