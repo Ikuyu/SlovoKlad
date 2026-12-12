@@ -1417,13 +1417,26 @@ module PopupInputHandler
 
       case action
       when :sort_submenu
-        popup[:submenu_items] = [
-          settings.language_string(:table_header_field1),
-          settings.language_string(:table_header_field2),
-          settings.language_string(:table_header_field3),
-          settings.language_string(:table_header_field4)
-        ]
-        popup[:submenu_actions] = %w[1 2 3 4]
+        if popup[:verb_table_context]
+          table = @library&.selected_verb_table
+          template = VerbLanguageTemplates.fetch(table&.language)
+          return false unless table && template
+          columns = [[template[:infinitive_label], 'form:infinitive']]
+          template[:fields].each do |field|
+            columns << [field[:label], "form:#{field[:key]}"]
+          end
+          columns << [template[:meaning_label], 'form:meaning']
+          popup[:submenu_items] = columns.map(&:first)
+          popup[:submenu_actions] = columns.map(&:last)
+        else
+          popup[:submenu_items] = [
+            settings.language_string(:table_header_field1),
+            settings.language_string(:table_header_field2),
+            settings.language_string(:table_header_field3),
+            settings.language_string(:table_header_field4)
+          ]
+          popup[:submenu_actions] = %w[1 2 3 4]
+        end
 
       when :study_submenu
         popup[:submenu_items] = [
