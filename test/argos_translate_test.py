@@ -124,6 +124,10 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
 
     def test_round_trip_accepts_inflections_and_common_english_paraphrases(self):
         self.assertTrue(round_trip_matches("working", "work"))
+        self.assertTrue(round_trip_matches("preparing", "prepare"))
+        self.assertTrue(round_trip_matches("calling", "call"))
+        self.assertTrue(round_trip_matches("stand up", "get up"))
+        self.assertTrue(round_trip_matches("sicken", "sick"))
         self.assertTrue(round_trip_matches("begin", "start"))
         self.assertTrue(round_trip_matches("perform", "execute"))
         self.assertTrue(round_trip_matches("ask", "questions"))
