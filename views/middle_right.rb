@@ -72,21 +72,31 @@ def draw_middle_right_region(tui, frame, region)
   frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: formatted_title, alignment: :left), title_area)
 
   if @verb_table_view_active
-    @verb_table_close_mouse_region = {
-      x: region.x + region.width - 3,
-      y: region.y,
-      width: 1,
-      height: 1
-    }
-    controls = RatatuiRuby::Text::Line.new(spans: [
-      tui.span(' '),
-      tui.span('×', tui.style(fg: settings.theme_item(:window_border))),
-      tui.span(' ')
-    ])
-    controls_area = RatatuiRuby::Layout::Rect.new(region.x + region.width - 4, region.y, 3, 1)
+    active_verb_table = @library&.selected_verb_table
+    @verb_table_close_mouse_region = { x: region.x + region.width - 3, y: region.y, width: 1, height: 1 }
+    if active_verb_table&.custom
+      @verb_table_settings_mouse_region = { x: region.x + region.width - 7, y: region.y, width: 1, height: 1 }
+      controls = RatatuiRuby::Text::Line.new(spans: [
+        tui.span(' '),
+        tui.span('⚙︎', tui.style(fg: settings.theme_item(:window_title))),
+        tui.span(' | ', tui.style(fg: settings.theme_item(:window_title))),
+        tui.span('×', tui.style(fg: settings.theme_item(:window_title))),
+        tui.span(' ')
+      ])
+      controls_area = RatatuiRuby::Layout::Rect.new(region.x + region.width - 8, region.y, 7, 1)
+    else
+      @verb_table_settings_mouse_region = nil
+      controls = RatatuiRuby::Text::Line.new(spans: [
+        tui.span(' '),
+        tui.span('×', tui.style(fg: settings.theme_item(:window_title))),
+        tui.span(' ')
+      ])
+      controls_area = RatatuiRuby::Layout::Rect.new(region.x + region.width - 4, region.y, 3, 1)
+    end
     frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: controls, alignment: :left), controls_area)
   else
     @verb_table_close_mouse_region = nil
+    @verb_table_settings_mouse_region = nil
   end
   # =========================================================================
 
