@@ -1428,11 +1428,14 @@ module PopupInputHandler
 
           # Build the submenu only from the active language's verb-table
           # definition, in the same left-to-right order as its columns.
-          columns = [[template[:infinitive_label], 'form:infinitive']]
+          columns = [
+            [settings.language_string(:table_header_field1), 'form:study'],
+            [template[:infinitive_label], 'form:infinitive']
+          ]
           template[:fields].each do |field|
             columns << [field[:label], "form:#{field[:key]}"]
           end
-          columns << [template[:meaning_label], 'form:meaning']
+          columns << [settings.language_string(:table_placeholder_meaning), 'form:meaning']
           popup[:verb_table_context] = true
           popup[:submenu_items] = columns.map(&:first)
           popup[:submenu_actions] = columns.map(&:last)
