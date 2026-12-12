@@ -247,7 +247,7 @@ def table_column_widths(data_region)
   if @verb_table_view_active
     table = @library&.selected_verb_table
     template = table && VerbLanguageTemplates.fetch(table.language)
-    field_count = template ? template[:fields].length : 1
+    field_count = table&.custom ? table.form_columns.length : (template ? template[:fields].length : 1)
     count = field_count + 2
 
     # Keep the complete column grid inside narrow terminals. The old minimum
@@ -480,7 +480,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   template = table && VerbLanguageTemplates.fetch(table.language)
   headers = [settings.language_string(:table_header_field1).to_s,
              (template ? template[:infinitive_label] : 'Infinitive')] +
-            (template ? template[:fields].map { |field| field[:label] } : ['Form']) +
+            (table&.custom ? table.form_columns : (table&.custom ? table.form_columns : (template ? template[:fields].map { |field| field[:label] } : ['Form']))) +
             [settings.language_string(:table_header_field4).to_s]
   # De taal blijft nodig voor taalspecifieke RTL-kopweergave.
   active_header_language = table&.language || settings.language
@@ -1045,7 +1045,11 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
   if @verb_table_view_active
     table = @library&.selected_verb_table
     template = table && VerbLanguageTemplates.fetch(table.language)
-    definitions = template ? template[:fields] : []
+    definitions = if table&.custom
+                    table.form_columns.each_with_index.map { |label, index| { key: "custom_#{index}", label: label } }
+                  else
+                    template ? template[:fields] : []
+                  end
     divider_cell = lambda do
       if @show_table_dividers == true
         RatatuiRuby::Widgets::Cell.new(content: RatatuiRuby::Text::Line.new(spans: [
