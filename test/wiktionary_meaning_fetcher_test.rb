@@ -183,6 +183,30 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
   end
 
 
+  def test_stops_using_mymemory_after_the_daily_quota_is_reached
+    response = Net::HTTPOK.new('1.1', '200', 'OK')
+    response.instance_variable_set(:@read, true)
+    response.instance_variable_set(:@body, {
+      responseStatus: 429,
+      responseDetails: 'Daily translation quota exceeded'
+    }.to_json)
+
+    request_count = 0
+    http = Object.new
+    http.define_singleton_method(:request) do |_request|
+      request_count += 1
+      response
+    end
+
+    Net::HTTP.stub(:start, ->(*_args, **_kwargs, &block) { block.call(http) }) do
+      assert_nil @fetcher.send(:translate_english_gloss, 'to be', 'nl')
+      assert @fetcher.mymemory_quota_exceeded
+      assert_nil @fetcher.send(:translate_english_gloss, 'to have', 'nl')
+    end
+
+    assert_equal 1, request_count
+  end
+
   def test_translates_english_verb_gloss_into_requested_target_language
     definitions = Net::HTTPOK.new('1.1', '200', 'OK')
     definitions.instance_variable_set(:@read, true)
