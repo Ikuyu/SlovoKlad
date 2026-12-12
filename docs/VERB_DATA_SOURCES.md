@@ -71,4 +71,28 @@ existing verb tables. Custom verbs, edits, and existing study state in those
 tables are therefore lost. Ordinary vocabulary subjects are preserved. If the
 user declines the confirmation, the library file is not changed.
 
-## Target-language meaning generation\n\nRun `python3 scripts/generate_verb_meanings_from_cygnet.py --target-language nl`\nto preview coverage, or add `--write` to update the local JSON datasets. The\ngenerator uses the pinned Cygnet 2026.12.05 SQLite database and its separate\nprovenance database. It downloads both snapshots once into\n`~/.cache/slovoklad/cygnet`; together they require roughly 480 MB compressed\nand 1.5 GB unpacked. The application itself does not need these databases: it\nimports the generated JSON offline.\n\nA result is accepted only when the source and target entries are both tagged\n`VERB`, both selected forms are rank-0 dictionary lemmas, and they share a\nverb synset. Provenance is checked for the source entry, source sense, target\nentry, target sense, and synset. Wiktionary/Kaikki-derived sources are rejected.\nWhen multiple target lemmas tie for the greatest number of shared senses, the\ngenerator leaves the target meaning empty rather than guessing.\n\nThe generator adds upstream source IDs, versions, URLs, licences, and citations\nto each dataset's `sources` manifest and to the relevant verb's `source_ids`.\nRetain these records when redistributing generated data; each upstream wordnet\nkeeps its own licence. Cygnet's database and provenance schemas are documented\nin the [Cygnet repository](https://github.com/omwn/cygnet).\n\nHistoric `list_mode` and `list_group` keys are ignored when old library files\nare read and are omitted the next time those files are saved. They are not\ncategories in the current data model or learner-facing verb tables.
+## Target-language meaning generation
+
+Run `python3 scripts/generate_verb_meanings_from_cygnet.py --target-language nl`
+to preview coverage, or add `--write` to update the local JSON datasets. The
+generator uses the pinned Cygnet 2026.12.05 SQLite database and its separate
+provenance database. It downloads both snapshots once into
+`~/.cache/slovoklad/cygnet`; together they require roughly 480 MB compressed
+and 1.5 GB unpacked. The application itself does not need these databases: it
+imports the generated JSON offline.
+
+A result is accepted only when the source and target entries are both tagged
+`VERB`, both selected forms are rank-0 dictionary lemmas, and they share a
+verb synset. Provenance is checked for the source entry, source sense, target
+entry, target sense, and synset. Wiktionary/Kaikki-derived sources are rejected.
+When multiple target lemmas tie for the greatest number of shared senses, the
+generator records all tied verb lemmas as semicolon-separated alternatives
+rather than choosing one arbitrarily. A missing verified match stays empty.
+
+The generator adds upstream source IDs, versions, URLs, licences, and citations
+to each dataset's `sources` manifest and to the relevant verb's `source_ids`.
+Retain these records when redistributing generated data; each upstream wordnet
+keeps its own licence. Cygnet's database and provenance schemas are documented
+in the [Cygnet repository](https://github.com/omwn/cygnet).
+
+Historic `list_mode` and `list_group` keys are ignored when old library files\nare read and are omitted the next time those files are saved. They are not\ncategories in the current data model or learner-facing verb tables.
