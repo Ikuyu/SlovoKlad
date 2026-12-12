@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'json'
+require 'cgi'
 require 'net/http'
 require 'uri'
 
@@ -112,7 +113,7 @@ class GoogleCloudTranslationFetcher
   end
 
   def clean_translation(value)
-    value.to_s.gsub(/<[^>]*>/, '').strip
+    CGI.unescapeHTML(value.to_s.gsub(/<[^>]*>/, '')).strip
   end
 
   def usable_translation?(translation, original)
