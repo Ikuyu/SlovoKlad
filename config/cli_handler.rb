@@ -552,8 +552,8 @@ module CliHandler
   end
 
   private_class_method def self.execute_verb_meaning_fill_action(db, target_file, meaning_language)
-    unless meaning_language.match?(/\\A[a-z]{2,3}\\z/)
-      warn "\\e[31mError:\\e[0m Invalid language code: #{meaning_language.inspect}. Use a 2- or 3-letter code."
+    unless meaning_language.match?(/\A[a-z]{2,3}\z/)
+      warn "\e[31mError:\e[0m Invalid language code: #{meaning_language.inspect}. Use a 2- or 3-letter code."
       exit(1)
     end
 
@@ -609,15 +609,15 @@ module CliHandler
       end
       save_result = db.save(target_file)
       if save_result.is_a?(StandardError)
-        warn "\\e[31mError writing \"#{File.basename(target_file)}\":\\e[0m #{save_result.message}"
+        warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
         exit(1)
       end
     end
 
-    puts "\\e[32mSuccess:\\e[0m Filled #{filled} meaning(s) in #{meaning_language}; skipped #{skipped} existing meaning(s)."
-    puts "\\e[33mNo definition found for #{missing.length} verb(s):\\e[0m #{missing.join(', ')}" unless missing.empty?
+    puts "\e[32mSuccess:\e[0m Filled #{filled} meaning(s) in #{meaning_language}; skipped #{skipped} existing meaning(s)."
+    puts "\e[33mNo definition found for #{missing.length} verb(s):\e[0m #{missing.join(', ')}" unless missing.empty?
     unless errors.empty?
-      warn "\\e[31mLookup errors for #{errors.length} verb(s):\\e[0m"
+      warn "\e[31mLookup errors for #{errors.length} verb(s):\e[0m"
       errors.each { |message| warn "  #{message}" }
     end
   end
