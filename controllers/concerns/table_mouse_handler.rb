@@ -56,8 +56,22 @@ module TableMouseHandler
     columns_field = RatinField.new(placeholder: 'Columns, separated by commas')
     columns_field.text = table&.form_columns.to_a.join(', ')
     fields = { language: language_field, name: name_field, columns: columns_field }
+    if table
+      delete_field = RatinField.new(placeholder: 'Type DELETE here to remove this table')
+      fields[:remove] = delete_field
+    end
     @popup.show(title: table ? 'Edit custom verb table' : 'New custom verb table',
                 type: :form, fields: fields) do |data|
+      if table && data[:remove].to_s.strip.casecmp('DELETE').zero?
+        @library.remove_verb_table(table.id)
+        @library_dirty = true
+        @table_state.select(0) if @table_state
+        @active_focus = :table
+        @last_focus = :table
+        invalidate_verb_table_presentation_caches
+        next true
+      end
+
       language = data[:language].to_s.strip.downcase
       name = data[:name].to_s.strip
       columns = VerbTable.normalize_form_columns(data[:columns].to_s.split(','))
