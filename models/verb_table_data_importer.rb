@@ -35,8 +35,8 @@ module VerbTableDataImporter
       seen_lemmas = {}
 
       document['verbs'].each_with_index do |record, index|
-        verb = Verb.from_h(record, "data/#{language}.json.verbs[#{index}]")
-        normalize_initial_dataset_meaning!(verb, source_meaning_language)
+        localized_record = localized_initial_verb_record(record, source_meaning_language)
+        verb = Verb.from_h(localized_record, "data/#{language}.json.verbs[#{index}]")
         validate_verb_record_against_template!(verb, language, index)
         lemma = normalize_verb_lemma(verb.infinitive)
         raise ArgumentError, "Empty infinitive in #{language} dataset at index #{index}." if lemma.empty?
@@ -74,6 +74,18 @@ module VerbTableDataImporter
     @verb_tables = replacement_tables
     @selected_verb_table_id = replacement_tables.first.id
     replacement_tables.sum { |table| table.verbs.length }
+  end
+
+  def localized_initial_verb_record(record, source_language)
+    return record if source_language == 'nl'
+
+    localized = record.transform_keys(&:to_s)
+    legacy_meaning = localized['meaning'].to_s
+    meanings = (localized['meanings'] || {}).dup
+    meanings[source_language] = legacy_meaning if !legacy_meaning.strip.empty? && !meanings.key?(source_language)
+    localized['meaning'] = ''
+    localized['meanings'] = meanings
+    localized
   end
 
   # Merge packaged language data into a table without replacing user edits.
