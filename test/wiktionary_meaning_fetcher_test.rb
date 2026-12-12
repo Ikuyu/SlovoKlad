@@ -17,12 +17,9 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
 
   def test_extracts_only_the_requested_language_entry
     body = [
-      { 'word' => 'servir', 'lang_code' => 'fr', 'pos' => 'verb',
-        'senses' => [{ 'glosses' => ['to serve'] }] },
-      { 'word' => 'servir', 'lang_code' => 'fr', 'pos' => 'noun',
-        'senses' => [{ 'glosses' => ['service'] }] },
-      { 'word' => 'servir', 'lang_code' => 'es', 'pos' => 'verb',
-        'senses' => [{ 'glosses' => ['to serve'] }] }
+      { 'word' => 'servir', 'lang_code' => 'fr', 'pos' => 'verb', 'senses' => [] },
+      { 'word' => 'servir', 'lang_code' => 'fr', 'pos' => 'noun', 'senses' => [] },
+      { 'word' => 'servir', 'lang_code' => 'es', 'pos' => 'verb', 'senses' => [] }
     ].map { |entry| JSON.generate(entry) }.join("\n")
 
     response = Struct.new(:code, :body).new('200', body)
@@ -51,24 +48,27 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
         []
       end
     }) do
-      @fetcher.stub(:translate, ->(*) { flunk 'Direct translation should be used' }) do
+      @fetcher.stub(:translate_many, ->(*) { flunk 'Direct translation should be used' }) do
         assert_equal({ 'servir' => 'dienen' },
                      @fetcher.fetch_many(['servir'], word_language: 'fr', meaning_language: 'nl'))
       end
     end
   end
 
-  def test_uses_english_gloss_and_checks_translated_word_as_verb
+  def test_translates_all_glosses_in_one_batch_and_checks_target_verb
     source_entries = [
-      { 'pos' => 'verb', 'senses' => [{ 'glosses' => ['to be able to, can'] }] }
+      { 'pos' => 'verb', 'senses' => [{ 'glosses' => ['to be able to', 'can'] }] }
     ]
 
-    @fetcher.stub(:dictionary_entries, ->(_word, language) { language == 'es' ? source_entries : [{ 'pos' => 'verb' }] }) do
-      @fetcher.stub(:direct_translations, []) do
-        @fetcher.stub(:translate, ->(_gloss, _target) { 'kunnen' }) do
-          assert_equal({ 'poder' => 'kunnen' },
-                       @fetcher.fetch_many(['poder'], word_language: 'es', meaning_language: 'nl'))
-        end
+    @fetcher.stub(:dictionary_entries, ->(word, language) {
+      language == 'es' ? source_entries : (word == 'kunnen' ? [{ 'pos' => 'verb' }] : [])
+    }) do
+      @fetcher.stub(:translate_many, lambda { |glosses, _target|
+        assert_equal ['be able to', 'can'], glosses
+        { 'be able to' => 'kunnen', 'can' => 'kunnen' }
+      }) do
+        assert_equal({ 'poder' => 'kunnen' },
+                     @fetcher.fetch_many(['poder'], word_language: 'es', meaning_language: 'nl'))
       end
     end
   end
@@ -78,13 +78,11 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
       { 'pos' => 'verb', 'senses' => [{ 'glosses' => ['to serve'] }] }
     ]
 
-    @fetcher.stub(:dictionary_entries, lambda { |word, language|
+    @fetcher.stub(:dictionary_entries, ->(word, language) {
       language == 'fr' ? source_entries : (word == 'bediening' ? [{ 'pos' => 'noun' }] : [])
     }) do
-      @fetcher.stub(:direct_translations, []) do
-        @fetcher.stub(:translate, ->(_gloss, _target) { 'bediening' }) do
-          assert_empty @fetcher.fetch_many(['servir'], word_language: 'fr', meaning_language: 'nl')
-        end
+      @fetcher.stub(:translate_many, ->(_glosses, _target) { { 'serve' => 'bediening' } }) do
+        assert_empty @fetcher.fetch_many(['servir'], word_language: 'fr', meaning_language: 'nl')
       end
     end
   end
