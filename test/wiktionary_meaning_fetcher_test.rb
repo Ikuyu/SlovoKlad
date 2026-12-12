@@ -96,36 +96,43 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     assert_equal 1, calls
   end
 
-  def test_fetch_many_requests_multiple_source_pages_in_one_api_call
-    pages = [
-      {
-        'title' => 'говорить',
-        'revisions' => [{ 'slots' => { 'main' => { 'content' => '{{перев|nl|spreken}}' } } }]
-      },
-      {
-        'title' => 'знать',
-        'revisions' => [{ 'slots' => { 'main' => { 'content' => '{{перев|nl|weten}}' } } }]
-      }
-    ]
-    response = Struct.new(:code, :body).new('200', JSON.generate('query' => { 'pages' => pages }))
-    http = Object.new
-    http.define_singleton_method(:request) { |_request| response }
-    requested_uri = nil
-
-    Net::HTTP.stub(:start, lambda { |host, port, **options, &block|
-      requested_uri = [host, port, options]
-      block.call(http)
+  def test_fetch_many_uses_direct_verb_translation_without_fallback
+    calls = []
+    @fetcher.stub(:fetch_verb_translation, lambda { |word, source, target|
+      calls << [word, source, target]
+      { 'hablar' => 'spreken', 'parler' => 'praten' }[word]
     }) do
-      result = @fetcher.fetch_many(
-        %w[говорить знать],
-        word_language: 'ru',
-        meaning_language: 'nl'
-      )
+      @fetcher.stub(:fetch_verb_gloss, ->(*) { flunk 'English fallback should not be used' }) do
+        result = @fetcher.fetch_many(%w[hablar parler], word_language: 'es', meaning_language: 'nl')
+        assert_equal({ 'hablar' => 'spreken', 'parler' => 'praten' }, result)
+      end
     end
+    assert_equal [['hablar', 'es', 'nl'], ['parler', 'es', 'nl']], calls
+  end
 
-    assert_equal 'spreken', result['говорить']
-    assert_equal 'weten', result['знать']
-    assert_equal 'ru.wiktionary.org', requested_uri[0]
+  def test_fetch_many_uses_single_word_english_gloss_as_fallback
+    @fetcher.stub(:fetch_verb_translation, lambda { |_word, source, target|
+      source == 'en' && target == 'nl' ? 'spreken' : nil
+    }) do
+      @fetcher.stub(:fetch_verb_gloss, ->(_word, _source, _gloss_language) { ['to speak', 'speech'] }) do
+        result = @fetcher.fetch_many(['hablar'], word_language: 'es', meaning_language: 'nl')
+        assert_equal({ 'hablar' => 'spreken' }, result)
+      end
+    end
+  end
+
+  def test_fetch_many_skips_multiword_english_glosses_in_fallback
+    attempted = []
+    @fetcher.stub(:fetch_verb_translation, lambda { |word, source, target|
+      attempted << word if source == 'en'
+      nil
+    }) do
+      @fetcher.stub(:fetch_verb_gloss, ->(*) { ['to be able to speak'] }) do
+        result = @fetcher.fetch_many(['hablar'], word_language: 'es', meaning_language: 'nl')
+        assert_empty result
+      end
+    end
+    assert_empty attempted
   end
 
   def test_returns_no_glosses_when_entry_is_missing
