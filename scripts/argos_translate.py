@@ -40,6 +40,12 @@ def main():
         prepare_models(argostranslate.package, argostranslate.translate)
         print(json.dumps({"prepared": True}))
         return
+    if len(sys.argv) > 1 and sys.argv[1] == "--smoke-test":
+        samples = {"es": "hablar", "fr": "être", "it": "essere", "ru": "быть", "he": "להיות"}
+        for source, word in samples.items():
+            translated = argostranslate.translate.translate(word, source, "nl").strip()
+            print(f"{source}: {word} -> {translated}")
+        return
 
     request = json.load(sys.stdin)
     source = str(request.get("source", "")).strip().lower()
