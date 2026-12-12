@@ -10,6 +10,21 @@ class VerbTableDataImportHarness
   include VerbTableDataImporter
 end
 
+class FakeWiktionaryMeaningFetcher
+  attr_reader :requested_words
+
+  def validate_language!(code)
+    raise ArgumentError, 'unsupported' unless %w[nl en].include?(code)
+
+    code
+  end
+
+  def fetch_meanings(verbs, source_language:, target_language:)
+    @requested_words = verbs.map(&:infinitive)
+    { 'go' => 'gaan', 'run' => 'rennen' }
+  end
+end
+
 class LibraryVerbDatasetImportTest < Minitest::Test
   def setup
     @data_dir = Dir.mktmpdir('slovoklad-verb-data-')
@@ -21,12 +36,13 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     FileUtils.remove_entry(@data_dir) if @data_dir && File.directory?(@data_dir)
   end
 
-  def write_dataset(verbs, sources: [])
+  def write_dataset(verbs, sources: [], meaning_language: 'nl')
     File.write(
       File.join(@data_dir, 'en.json'),
       JSON.generate(
         'schema_version' => 1,
         'language' => 'en',
+        'meaning_language' => meaning_language,
         'sources' => sources,
         'verbs' => verbs
       )
@@ -183,6 +199,28 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     assert_equal tables.first.id, @library.instance_variable_get(:@selected_verb_table_id)
   end
 
+  def test_replacement_preserves_source_meanings_and_fills_only_missing_target_meanings
+    write_dataset([
+      { 'infinitive' => 'go', 'forms' => { 'past_simple' => 'went' },
+        'meaning' => 'to move', 'meanings' => { 'nl' => 'handmatig' } },
+      { 'infinitive' => 'run', 'forms' => { 'past_simple' => 'ran' }, 'meaning' => 'to move quickly' }
+    ], meaning_language: 'en')
+    fetcher = FakeWiktionaryMeaningFetcher.new
+
+    assert_equal 2, @library.replace_verb_tables_from_datasets(
+      data_dir: @data_dir, meaning_language: 'nl', meaning_fetcher: fetcher
+    )
+    table = @library.instance_variable_get(:@verb_tables).first
+    go, run = table.verbs
+
+    assert_equal 'nl', table.meaning_language
+    assert_equal 'to move', go.meaning_for('en')
+    assert_equal 'handmatig', go.meaning_for('nl')
+    assert_equal 'to move quickly', run.meaning_for('en')
+    assert_equal 'rennen', run.meaning_for('nl')
+    assert_equal ['run'], fetcher.requested_words
+  end
+
   def test_replacement_is_atomic_when_a_dataset_is_invalid
     existing_table = VerbTable.new(language: 'fr')
     @library.instance_variable_set(:@verb_tables, [existing_table])
@@ -216,10 +254,10 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     tables = @library.instance_variable_get(:@verb_tables)
 
     assert_equal 291, imported_count
-    assert_equal %w[en de], tables.map(&:language)
-    assert_equal [146, 145], tables.map { |table| table.verbs.length }
+    assert_equal %w[en de es fr he it ru], tables.map(&:language)
+    assert_equal [146, 145, 109, 100, 85, 100, 110], tables.map { |table| table.verbs.length }
     assert tables.all? { |table| table.sources.any? }
-    assert tables.all? { |table| table.verbs.all? { |verb| !verb.meaning.strip.empty? } }
+    assert tables.all? { |table| table.verbs.all? { |verb| verb.meanings.values.any? { |meaning| !meaning.strip.empty? } || !verb.meaning.strip.empty? } }
     assert tables.all? { |table| table.verbs.all? { |verb| !verb.source_ids.empty? } }
   end
 
