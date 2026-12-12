@@ -7,6 +7,8 @@ module TableMouseHandler
     labels = templates.map do |language, template|
       template[:code].upcase
     end
+    custom_tables = Array(@library&.verb_tables).select(&:custom)
+    labels.concat(custom_tables.map { |table| table.name.to_s.empty? ? "CUSTOM · #{table.language.upcase}" : "CUSTOM · #{table.name}" })
     labels << '+  Custom table'
 
     current_table = @library&.selected_verb_table
@@ -15,17 +17,34 @@ module TableMouseHandler
     popup = @popup.active_popup
     popup[:items] = labels
     popup[:actions] = Array.new(templates.length, :verb_table_template_select)
-    popup[:verb_table_languages] = templates.map(&:first) + [nil]
+    popup[:verb_table_languages] = templates.map(&:first) + Array.new(custom_tables.length) + [nil]
+    popup[:verb_table_table_ids] = Array.new(templates.length) + custom_tables.map(&:id) + [nil]
     popup[:context_menu_source] = :verb_table_selector
     popup[:disabled_actions] = []
     popup[:submenu_items] = []
     popup[:submenu_options] = []
     popup[:submenu_actions] = []
-    popup[:selected_index] = templates.index { |language, _template| language.to_s == current_table&.language.to_s } || 0
+    popup[:selected_index] = if current_table&.custom
+                               templates.length + custom_tables.index { |table| table.id == current_table.id }.to_i
+                             else
+                               templates.index { |language, _template| language.to_s == current_table&.language.to_s } || 0
+                             end
     popup[:x] = x
     # Open below the title bar so the menu border does not cover the panel title.
     popup[:y] = y + 1
     @active_focus = :popup
+    true
+  end
+
+  def select_verb_table_by_id(table_id)
+    return false unless @library&.select_verb_table(table_id)
+
+    @table_state.select(0) if @table_state
+    @table_viewport_offset = 0
+    @normal_page_viewport_start = 0
+    @active_focus = :table
+    @last_focus = :table
+    invalidate_verb_table_presentation_caches
     true
   end
 
