@@ -42,6 +42,11 @@ class CygnetVerbMeaningLookup
         @sources[source['id']] = source.transform_keys(&:to_s)
       end
 
+      target_language = normalize_language(document['meaning_language'])
+      lookup_metadata = document['meaning_lookup']
+      next unless !target_language.empty? && lookup_metadata.is_a?(Hash) &&
+                  lookup_metadata['provider'].to_s.casecmp('Cygnet').zero?
+
       document['verbs'].each do |verb|
         next unless verb.is_a?(Hash)
 
@@ -52,20 +57,11 @@ class CygnetVerbMeaningLookup
         next if lemma.empty?
 
         meanings = verb['meanings']
-        next unless meanings.is_a?(Hash)
+        meaning = meanings.is_a?(Hash) ? meanings[target_language] : nil
+        meaning = verb['meaning'] if meaning.to_s.strip.empty? && target_language == normalize_language(document['meaning_language'])
+        next unless meaning.is_a?(String) && !meaning.strip.empty?
 
-        meanings.each do |target_language, meaning|
-          target_code = normalize_language(target_language)
-          next if target_code.empty? || !meaning.is_a?(String) || meaning.strip.empty?
-
-          add_entry(language, lemma, target_code, meaning, source_ids)
-        end
-
-        legacy_language = normalize_language(document['meaning_language'])
-        legacy_meaning = verb['meaning']
-        if !legacy_language.empty? && legacy_meaning.is_a?(String) && !legacy_meaning.strip.empty?
-          add_entry(language, lemma, legacy_language, legacy_meaning, source_ids)
-        end
+        add_entry(language, lemma, target_language, meaning, source_ids)
       end
     end
   end
