@@ -3,13 +3,15 @@
 require 'json'
 require_relative 'verb_table'
 require_relative '../config/verb_language_templates'
+require_relative 'wiktionary_meaning_fetcher'
 
 # Offline merge of packaged verb datasets into a user's language table.
 module VerbTableDataImporter
   # Replace all verb tables from the explicitly selected initial datasets.
   # The library's vocabulary subjects are not touched. Build and validate every
   # table before assigning anything so a malformed file cannot partially replace data.
-  def replace_verb_tables_from_datasets(data_dir: File.expand_path('../data/verb_tables/initial', __dir__))
+  def replace_verb_tables_from_datasets(data_dir: File.expand_path('../data/verb_tables/initial', __dir__), meaning_language: nil, meaning_fetcher: WiktionaryMeaningFetcher.new)
+    target_meaning_language = meaning_language.nil? ? nil : meaning_fetcher.validate_language!(meaning_language)
     replacement_tables = []
 
     VerbLanguageTemplates.supported_languages.each do |language|
@@ -24,12 +26,17 @@ module VerbTableDataImporter
       end
 
       sources = document.fetch('sources', [])
-      table = VerbTable.new(language: language, sources: sources)
+      source_meaning_language = document.fetch('meaning_language', 'nl').to_s.strip.downcase
+      unless source_meaning_language.match?(/\A[a-z]{2,3}\z/)
+        raise ArgumentError, "Invalid meaning_language in #{language} initial dataset."
+      end
+      table = VerbTable.new(language: language, sources: sources, meaning_language: target_meaning_language)
       seen_dataset_ids = {}
       seen_lemmas = {}
 
       document['verbs'].each_with_index do |record, index|
         verb = Verb.from_h(record, "data/#{language}.json.verbs[#{index}]")
+        normalize_initial_dataset_meaning!(verb, source_meaning_language)
         validate_verb_record_against_template!(verb, language, index)
         lemma = normalize_verb_lemma(verb.infinitive)
         raise ArgumentError, "Empty infinitive in #{language} dataset at index #{index}." if lemma.empty?
@@ -44,6 +51,19 @@ module VerbTableDataImporter
         verb.source_ids = (Array(verb.source_ids) + [default_source_id]).compact.uniq
         verb.study = false
         table.add_verb(verb)
+      end
+
+      if target_meaning_language
+        missing_verbs = table.verbs.select { |verb| verb.meaning_for(target_meaning_language).to_s.strip.empty? }
+        translations = meaning_fetcher.fetch_meanings(
+          missing_verbs,
+          source_language: language,
+          target_language: target_meaning_language
+        )
+        missing_verbs.each do |verb|
+          translation = translations[verb.infinitive]
+          verb.set_meaning(target_meaning_language, translation) if translation && verb.meaning_for(target_meaning_language).to_s.strip.empty?
+        end
       end
 
       replacement_tables << table
