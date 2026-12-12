@@ -20,7 +20,7 @@ module CliHandler
     parser = build_option_parser(options)
     parse_cli_arguments!(parser)
     if options[:reset_verb_tables] && (options[:import_verb_tables] || options[:meaning_language])
-      warn "\\e[31mError:\\e[0m --reset-verb-tables cannot be combined with --import-verb-tables or --meaning-language."
+      warn "\e[31mError:\e[0m --reset-verb-tables cannot be combined with --import-verb-tables or --meaning-language."
       exit(1)
     end
     # A persistent worker receives each utterance as a JSON line on stdin.
@@ -98,7 +98,7 @@ module CliHandler
       import_apkg: false,
       import_verb_tables: false,
       meaning_language: nil,
-      reset_verb_tables: false, 
+      reset_verb_tables: false,
       apkg_path: nil,
       skip_startup: false,
       speech_command: nil,
@@ -449,7 +449,7 @@ module CliHandler
 
   private_class_method def self.confirm_verb_table_reset
     loop do
-      print "\\e[33mWarning:\\e[0m This permanently deletes all verb tables and their contents. Other library vocabulary is not affected. Continue? [y/N] "
+      print "\e[33mWarning:\e[0m This permanently deletes all verb tables and their contents. Other library vocabulary is not affected. Continue? [y/N] "
       $stdout.flush
       answer = $stdin.gets
       return false if answer.nil?
@@ -463,12 +463,12 @@ module CliHandler
   private_class_method def self.execute_verb_table_reset_action(db, target_file)
     table_count = Array(db.verb_tables).length
     if table_count.zero?
-      puts "\\e[33mNote:\\e[0m No verb tables were found."
+      puts "\e[33mNote:\e[0m No verb tables were found."
       return
     end
 
     unless confirm_verb_table_reset
-      puts "\\e[33mCancelled:\\e[0m The library was left unchanged."
+      puts "\e[33mCancelled:\e[0m The library was left unchanged."
       return
     end
 
@@ -483,11 +483,11 @@ module CliHandler
 
     save_result = db.save(target_file)
     if save_result.is_a?(StandardError)
-      warn "\\e[31mError writing \\"#{File.basename(target_file)}\\":\\e[0m #{save_result.message}"
+      warn "\e[31mError writing \\"#{File.basename(target_file)}\\":\e[0m #{save_result.message}"
       exit(1)
     end
 
-    puts "\\e[32mSuccess:\\e[0m Removed #{table_count} verb table(s)."
+    puts "\e[32mSuccess:\e[0m Removed #{table_count} verb table(s)."
   end
 
   private_class_method def self.confirm_verb_table_replacement
