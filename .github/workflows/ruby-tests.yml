@@ -57,9 +57,6 @@ jobs:
       - name: Check verb data generator syntax
         run: ruby -c scripts/generate_verb_table_data.rb
 
-      - name: Check verb meaning coverage diagnostic syntax
-        run: ruby -c scripts/check_verb_meaning_coverage.rb
-
       - name: Run verb data extraction tests
         run: ruby -Itest test/verb_table_data_generator_test.rb
 
@@ -77,12 +74,6 @@ jobs:
 
       - name: Run verb import CLI tests
         run: ruby -Itest test/cli_verb_table_import_test.rb
-
-      - name: Check online verb meaning lookup syntax
-        run: ruby -c models/wiktionary_meaning_fetcher.rb
-
-      - name: Run online verb meaning lookup tests
-        run: ruby -Itest test/wiktionary_meaning_fetcher_test.rb
 
       - name: Run verb language template tests
         run: ruby -Itest test/verb_language_templates_test.rb
@@ -174,5 +165,7 @@ jobs:
 
       - name: Run verb data classifier tests
         run: python -m unittest discover -s test -p 'verb_table_data_classifier_test.py'
+      - name: Check Cygnet generator syntax
+        run: python -m py_compile scripts/generate_verb_meanings_from_cygnet.py
       - name: Run Cygnet verb meaning generator tests
         run: python -m unittest discover -s test -p 'cygnet_verb_meaning_generator_test.py'
