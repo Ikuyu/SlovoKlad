@@ -11,6 +11,9 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
   def test_extracts_only_the_requested_language_from_the_source_entry
     wikitext = <<~WIKITEXT
       ==English==
+      ===Noun===
+      ====Translations====
+      * Dutch: {{t|nl|verkeerde betekenis}}
       ===Verb===
       English definition.
       ====Translations====
