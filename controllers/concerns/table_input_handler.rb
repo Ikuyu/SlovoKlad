@@ -1052,10 +1052,11 @@ module TableInputHandler
       table.verbs ||= []
       locale = AppConfig.settings.language.to_s.strip.downcase
       localized_meanings = locale.empty? ? {} : { locale => meaning }
-      table.verbs << Verb.new(infinitive: infinitive, forms: forms,
-                              meaning: (locale == 'nl' ? meaning : ''), meanings: localized_meanings)
+      new_verb = Verb.new(infinitive: infinitive, forms: forms,
+                           meaning: (locale == 'nl' ? meaning : ''), meanings: localized_meanings)
+      table.verbs << new_verb
       @library_dirty = true
-      @table_state.select(table.verbs.length - 1)
+      @table_state.select(active_cards_for_table.index(new_verb) || table.verbs.length - 1)
       @active_focus = :table
       @last_focus = :table
       true
