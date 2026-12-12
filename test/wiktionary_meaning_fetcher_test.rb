@@ -82,7 +82,7 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
   def test_uses_retry_after_header_for_rate_limit_backoff
     response = Struct.new(:headers) do
       def [](name) = headers[name]
-    end.new('Retry-After' => '7')
+    end.new({'Retry-After' => '7'})
 
     assert_equal 7.0, @fetcher.send(:retry_delay, response, 0)
   end
