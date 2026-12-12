@@ -466,9 +466,9 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
              (template ? template[:infinitive_label] : 'Infinitive')] +
             (template ? template[:fields].map { |field| field[:label] } : ['Form']) +
             [settings.language_string(:table_header_field4).to_s]
-  # Headerlabels volgen dezelfde taalgebonden handwritten-instelling als de rijen.
-  active_header_language = table&.language || settings.language
-  handwritten_headers = settings.handwritten?(active_header_language)
+  # Kolomkoppen blijven altijd in het normale lettertype; de handwritten-optie
+  # geldt alleen voor de inhoud van tabelrijen.
+  handwritten_headers = false
   header_line = lambda do |text, cell_width, force_rtl_visual: false|
     # Apply FriBidi before rendering; the table itself is laid out LTR.
     # Column six's Hebrew label contains Hebrew text followed by a parenthetical
