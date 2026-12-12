@@ -6,6 +6,7 @@ source and target lemmas only through shared VERB synsets. Both forms must be
 rank-0 citation lemmas and every contributing source is checked for provenance.
 No machine translation or Wiktionary data is used.
 """
+# Tied best-supported target lemmas are retained as explicit alternatives.
 from __future__ import annotations
 
 import argparse
