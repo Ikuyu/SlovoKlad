@@ -24,15 +24,20 @@ class WiktionaryMeaningFetcher
     raise ArgumentError, "Invalid meaning language code: #{meaning_language.inspect}."
   end
 
-  # One lookup against the source-language Wiktionary page per verb.
-  # Extract only the requested target-language translation.
+  # Fetch one or more source-language Wiktionary pages in a single API request.
+  # MediaWiki supports up to 50 titles per query for anonymous clients.
   def fetch(infinitive, word_language:, meaning_language:)
-    word = infinitive.to_s.strip
-    return nil if word.empty?
+    fetch_many([infinitive], word_language: word_language, meaning_language: meaning_language)
+      .fetch(normalize_title(infinitive), nil)
+  end
 
-    fetch_source_wiktionary_translation(word, word_language, meaning_language)
+  def fetch_many(infinitives, word_language:, meaning_language:)
+    words = Array(infinitives).map { |word| word.to_s.strip }.reject(&:empty?).uniq
+    return {} if words.empty?
+
+    fetch_source_wiktionary_translations(words, word_language, meaning_language)
   rescue JSON::ParserError
-    raise IOError, "Wiktionary returned invalid JSON for #{word}."
+    raise IOError, "Wiktionary returned invalid JSON for #{words.join(', ')}."
   end
 
   private
@@ -66,30 +71,37 @@ class WiktionaryMeaningFetcher
   # WiktAPI only indexes a limited set of Wiktionary editions. As a final
   # fallback, read the source-language Wiktionary page itself and extract
   # translation templates for the requested target language.
-  def fetch_source_wiktionary_translation(word, word_language, meaning_language)
-    return nil unless word_language.match?(/\A[a-z][a-z0-9-]*\z/i)
+  def fetch_source_wiktionary_translations(words, word_language, meaning_language)
+    return {} unless word_language.to_s.match?(/\\A[a-z][a-z0-9-]*\\z/i)
 
     uri = URI("https://#{word_language}.wiktionary.org/w/api.php")
     uri.query = URI.encode_www_form(
       action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main',
-      titles: word, format: 'json', formatversion: 2
+      titles: words.join('|'), format: 'json', formatversion: 2
     )
     response = request(uri)
-    return nil if response.code.to_i == 404
+    return {} if response.code.to_i == 404
 
     unless response.is_a?(Net::HTTPSuccess)
-      raise IOError, "Wiktionary returned HTTP #{response.code} for #{word_language}:#{word}."
+      raise IOError, "Wiktionary returned HTTP #{response.code} for #{word_language}:#{words.first} (batch of #{words.length})."
     end
 
     document = JSON.parse(response.body)
     pages = document.dig('query', 'pages')
-    return nil unless pages.is_a?(Array)
+    return {} unless pages.is_a?(Array)
 
-    page = pages.first
-    return nil unless page.is_a?(Hash) && !page.key?('missing')
+    pages.each_with_object({}) do |page, translations|
+      next unless page.is_a?(Hash) && !page.key?('missing')
 
-    wikitext = page.dig('revisions', 0, 'slots', 'main', 'content')
-    extract_wiktionary_translation_templates(wikitext, meaning_language).first
+      title = page['title'].to_s
+      wikitext = page.dig('revisions', 0, 'slots', 'main', 'content')
+      translation = extract_wiktionary_translation_templates(wikitext, meaning_language).first
+      translations[normalize_title(title)] = translation unless translation.to_s.empty?
+    end
+  end
+
+  def normalize_title(value)
+    value.to_s.unicode_normalize(:nfc).strip.downcase
   end
 
   def extract_wiktionary_translation_templates(wikitext, meaning_language)
