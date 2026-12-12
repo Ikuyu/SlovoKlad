@@ -692,7 +692,23 @@ end
 def active_cards_for_table
   if @verb_table_view_active
     table = @library&.selected_verb_table
-    return Array(table&.verbs)
+    verbs = Array(table&.verbs).dup
+    sort_key = @current_sort_col
+    sort_method = case sort_key
+                  when :study then ->(verb) { verb.study ? 0 : 1 }
+                  when :term then ->(verb) { verb.term.to_s.downcase }
+                  when :infinitive then ->(verb) { verb.infinitive.to_s.downcase }
+                  when :context then ->(verb) { verb.context.to_s.downcase }
+                  when :meaning
+                    ->(verb) { (verb.respond_to?(:meaning_for) ? verb.meaning_for(AppConfig.settings.language) : verb.meaning).to_s.downcase }
+                  when :none, nil then nil
+                  else ->(verb) { verb.forms[sort_key.to_s].to_s.downcase }
+                  end
+    if sort_method
+      verbs = verbs.sort_by(&sort_method)
+      verbs.reverse! if @current_sort_dir == :desc
+    end
+    return verbs
   end
 
   return active_cards if respond_to?(:active_cards, true)
