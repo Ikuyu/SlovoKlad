@@ -8,7 +8,7 @@ import sys
 
 CORE_LANGUAGES = ("es", "fr", "it", "ru", "he", "nl")
 ENGLISH_FUNCTION_WORDS = {
-    "a", "an", "the", "to", "of", "for", "at", "on", "in", "with", "by",
+    "a", "an", "the", "to", "of", "for", "at", "on", "in", "with", "by", "that", "up",
 }
 
 
@@ -76,7 +76,9 @@ ENGLISH_EQUIVALENCE_GROUPS = (
     {"eat", "food"},
     {"become", "be"},
     {"remain", "stay"},
-    {"hold", "keep"},
+    {"hold", "keep", "store", "preserve"},
+    {"stand", "get"},
+    {"lend", "borrow"},
     {"put", "set"},
     {"move", "progress"},
     {"sell", "sale"},
@@ -126,7 +128,7 @@ def english_lemma(token):
     irregular = {
         "taken": "take", "given": "give", "eaten": "eat", "written": "write",
         "spoken": "speak", "seen": "see", "gone": "go", "done": "do", "worn": "wear",
-        "made": "make", "known": "know", "sales": "sale",
+        "made": "make", "known": "know", "sales": "sale", "kept": "keep", "preparing": "prepare",
     }
     if token in irregular:
         return irregular[token]
