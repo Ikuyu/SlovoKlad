@@ -129,7 +129,7 @@ class WiktionaryMeaningFetcher
     # inside {{перев-блок}}, e.g. |nl=[[denken]].
     block_translations = wikitext.scan(/\{\{перев-блок\b(.*?)\n\s*\}\}/m).flat_map do |match|
       block = match.first
-      language_parameter = /(?:\A|\n)\s*#{Regexp.escape(meaning_language.to_s)}\s*=\s*(.*?)(?=\n\s*[a-z][a-z0-9-]*\s*=|\z)/im
+      language_parameter = /(?:\A|\n|\|)\s*#{Regexp.escape(meaning_language.to_s)}\s*=\s*(.*?)(?=\n\s*\|?[a-z][a-z0-9-]*\s*=|\z)/im
       value = block[language_parameter, 1]
       next [] unless value
 
