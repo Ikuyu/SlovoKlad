@@ -40,7 +40,7 @@ Meaning translations use [Argos Translate](https://github.com/argosopentech/argo
 sh scripts/setup_argos_translation.sh
 ```
 
-The setup creates a project-local `.venv`, installs Argos Translate, and downloads the English bridge models for Dutch, Spanish, French, Italian, Russian, and Hebrew. When a different target language is requested, the needed English-to-target model is downloaded automatically if it is available. Argos can translate between language pairs through English when no direct model exists; this may reduce translation quality slightly.
+The setup automatically selects Python 3.11 when available (otherwise Python 3.10 or newer), creates a project-local `.venv`, installs Argos Translate, and downloads the English bridge models. To choose a specific interpreter, set `ARGOS_PYTHON` to its executable path before running the script. An existing compatible `.venv` is reused. for Dutch, Spanish, French, Italian, Russian, and Hebrew. When a different target language is requested, the needed English-to-target model is downloaded automatically if it is available. Argos can translate between language pairs through English when no direct model exists; this may reduce translation quality slightly.
 
 The lists are not imported automatically. To explicitly replace the verb tables
 in an existing library, run:
