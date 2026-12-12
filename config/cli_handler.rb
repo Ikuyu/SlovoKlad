@@ -5,7 +5,7 @@ require 'shellwords'
 require 'yaml'
 require 'ffi'
 require_relative '../lib/ratin_field'
-require_relative '../models/wiktionary_meaning_fetcher'
+require_relative '../models/google_cloud_translation_fetcher'
 
 module CliHandler
   def self.options
@@ -123,10 +123,10 @@ module CliHandler
             Import an Anki package (.apkg) directly into FILE, rebuilding hierarchies.
 
         #{@app_name} --import-verb-tables [--meaning-language LANG] FILE
-            Replace verb tables with bundled datasets; optionally fill meanings from Wiktionary.
+            Replace verb tables with bundled datasets; optionally fill meanings with Google Cloud Translation.
 
         #{@app_name} --meaning-language LANG FILE
-            Fill missing meanings in existing verb tables from Wiktionary, using any supported Wiktionary language code.
+            Fill missing meanings in existing verb tables with Google Cloud Translation, using any supported Wiktionary language code.
 
         #{@app_name} --reset-verb-tables FILE
             Delete all verb tables from FILE.
@@ -226,7 +226,7 @@ module CliHandler
         options[:import_verb_tables] = true
       end
 
-      opts.on('--meaning-language LANG', 'Fill missing meanings using any language code supported by Wiktionary') do |lang|
+      opts.on('--meaning-language LANG', 'Fill missing meanings using any language code supported by Google Cloud Translation') do |lang|
         options[:meaning_language] = lang.to_s.strip.downcase
       end
 
@@ -558,17 +558,11 @@ module CliHandler
     end
   end
 
-  private_class_method def self.report_mymemory_quota_warning(meaning_fetcher)
-    return unless meaning_fetcher.mymemory_quota_exceeded
-
-    puts "\e[33mNote:\e[0m MyMemory's free daily translation limit has been reached. Remaining meanings were skipped; try again tomorrow."
-  end
-
   private_class_method def self.execute_fill_verb_meanings_action(db, target_file)
-    meaning_fetcher = WiktionaryMeaningFetcher.new
+    meaning_fetcher = GoogleCloudTranslationFetcher.new
     begin
       meaning_fetcher.validate_language!(options[:meaning_language])
-      result = with_cli_spinner("Fetching meanings from Wiktionary") do
+      result = with_cli_spinner("Translating verb meanings with Google") do
         db.fill_missing_verb_meanings(
           target_language: options[:meaning_language],
           meaning_fetcher: meaning_fetcher
@@ -578,8 +572,6 @@ module CliHandler
       warn "\e[31mError filling verb meanings:\e[0m #{e.message} No changes were saved."
       exit(1)
     end
-
-    report_mymemory_quota_warning(meaning_fetcher)
 
     unless Array(result[:unsupported_languages]).empty?
       languages = result[:unsupported_languages].join(', ')
@@ -603,7 +595,7 @@ module CliHandler
 
     puts "\e[32mSuccess:\e[0m Added #{result[:added]} missing #{options[:meaning_language]} verb meaning(s)."
     if result[:missing].positive?
-      puts "\e[33mWarning:\e[0m No Wiktionary translation was found for #{result[:missing]} verb(s):"
+      puts "\e[33mWarning:\e[0m No Google translation was found for #{result[:missing]} verb(s):"
       result.fetch(:missing_by_language, {}).each do |language, count|
         puts "  #{language}: #{count}"
       end
@@ -611,12 +603,12 @@ module CliHandler
   end
 
   private_class_method def self.execute_verb_table_import_action(db, target_file)
-    meaning_fetcher = WiktionaryMeaningFetcher.new
+    meaning_fetcher = GoogleCloudTranslationFetcher.new
     if options[:meaning_language]
       begin
         meaning_fetcher.validate_language!(options[:meaning_language])
       rescue StandardError => e
-        warn "\e[31mError:\e[0m Cannot use Wiktionary meaning language '#{options[:meaning_language]}': #{e.message} No verb tables were changed."
+        warn "\e[31mError:\e[0m Cannot use Google Translation meaning language '#{options[:meaning_language]}': #{e.message} No verb tables were changed."
         exit(1)
       end
     end
@@ -638,7 +630,7 @@ module CliHandler
         )
       end
       imported_count = if options[:meaning_language]
-                         with_cli_spinner("Fetching meanings from Wiktionary", &import_operation)
+                         with_cli_spinner("Translating verb meanings with Google", &import_operation)
                        else
                          with_cli_spinner("Importing verb tables", &import_operation)
                        end
@@ -646,8 +638,6 @@ module CliHandler
       warn "\e[31mError importing verb tables:\e[0m #{e.message}"
       exit(1)
     end
-
-    report_mymemory_quota_warning(meaning_fetcher)
 
     save_result = db.save(target_file)
     if save_result.is_a?(StandardError)
@@ -665,7 +655,7 @@ module CliHandler
       end
       missing_count = missing_by_language.values.sum
       if missing_count.positive?
-        puts "\e[33mWarning:\e[0m Wiktionary had no #{options[:meaning_language]} translation for #{missing_count} verb(s):"
+        puts "\e[33mWarning:\e[0m Google Translation returned no #{options[:meaning_language]} translation for #{missing_count} verb(s):"
         missing_by_language.each do |language, count|
           puts "  #{language}: #{count}"
         end
