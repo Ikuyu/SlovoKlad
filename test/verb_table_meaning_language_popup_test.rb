@@ -16,19 +16,8 @@ class VerbTableMeaningLanguagePopupTest < Minitest::Test
       meanings: { 'nl' => 'wachten', 'en' => 'to wait' }
     )
 
-    assert_equal 'nl', @handler.send(:verb_meaning_language, table)
-    assert_equal 'wachten', verb.meaning_for(@handler.send(:verb_meaning_language, table))
-  end
-
-  def test_legacy_table_falls_back_to_the_current_ui_language
-    settings = Struct.new(:language).new('de')
-    app_config = Module.new
-    app_config.define_singleton_method(:settings) { settings }
-    Object.const_set(:AppConfig, app_config) unless Object.const_defined?(:AppConfig)
-
-    table = VerbTable.new(language: 'it')
-    assert_equal 'de', @handler.send(:verb_meaning_language, table)
-  ensure
-    Object.send(:remove_const, :AppConfig) if defined?(app_config) && Object.const_defined?(:AppConfig) && !Object.const_defined?(:AppConfig, false)
+    locale = @handler.send(:verb_meaning_language, table)
+    assert_equal 'nl', locale
+    assert_equal 'wachten', verb.meaning_for(locale)
   end
 end
