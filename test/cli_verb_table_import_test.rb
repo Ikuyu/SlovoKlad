@@ -76,13 +76,13 @@ class CliVerbTableImportTest < Minitest::Test
     assert_equal false, db.saved
   end
 
-  def test_reset_confirmation_requires_explicit_yes
+  def test_reset_confirmation_defaults_to_yes
     result, output = with_confirmation_input("\n") do
       CliHandler.send(:confirm_verb_table_reset)
     end
 
-    assert_equal false, result
-    assert_includes output, '[y/N]'
+    assert_equal true, result
+    assert_includes output, '[Y/n]'
   end
 
   def test_reset_confirmation_accepts_explicit_yes
