@@ -47,7 +47,7 @@ class QualityCheckTranslator(FakeTranslator):
         if (source, target) == ("en", "nl"):
             return {
                 "wait": "wacht wacht wacht …",
-                "listen": "luisteren naar",
+                "listen": "luisteren naar luisteren",
                 "love": "liefde tot liefde",
                 "remain": "blijf hier",
                 "pay": "loon",
@@ -56,7 +56,7 @@ class QualityCheckTranslator(FakeTranslator):
         if (source, target) == ("nl", "en"):
             return {
                 "wacht wacht wacht …": "wait wait wait",
-                "luisteren naar": "listen to",
+                "luisteren naar luisteren": "listen to listen",
                 "liefde tot liefde": "love to love",
                 "blijf hier": "stay here",
                 "loon": "wage",
