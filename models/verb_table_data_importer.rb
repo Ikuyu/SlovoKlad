@@ -3,14 +3,14 @@
 require 'json'
 require_relative 'verb_table'
 require_relative '../config/verb_language_templates'
-require_relative 'google_cloud_translation_fetcher'
+require_relative 'argos_translation_fetcher'
 
 # Offline merge of packaged verb datasets into a user's language table.
 module VerbTableDataImporter
   # Replace all verb tables from the explicitly selected initial datasets.
   # The library's vocabulary subjects are not touched. Build and validate every
   # table before assigning anything so a malformed file cannot partially replace data.
-  def replace_verb_tables_from_datasets(data_dir: File.expand_path('../data/verb_tables/initial', __dir__), meaning_language: nil, meaning_fetcher: GoogleCloudTranslationFetcher.new)
+  def replace_verb_tables_from_datasets(data_dir: File.expand_path('../data/verb_tables/initial', __dir__), meaning_language: nil, meaning_fetcher: ArgosTranslationFetcher.new)
     target_meaning_language = meaning_language.nil? ? nil : meaning_fetcher.validate_language!(meaning_language)
     existing_meanings = {}
     Array(@verb_tables).each do |existing_table|
@@ -73,15 +73,15 @@ module VerbTableDataImporter
           source_language: language,
           target_language: target_meaning_language
         )
-        translation_source_id = "google-cloud-translation-#{target_meaning_language}"
+        translation_source_id = "argos-translate-#{target_meaning_language}"
         unless translations.empty? || table.sources.any? { |source| source['id'] == translation_source_id }
           table.sources << {
             'id' => translation_source_id,
-            'name' => "Google Cloud Translation (#{target_meaning_language})",
-            'url' => 'https://cloud.google.com/translate',
-            'edition' => 'Google Cloud Translation Basic',
+            'name' => "Argos Translate (#{target_meaning_language})",
+            'url' => 'https://github.com/argosopentech/argos-translate',
+            'edition' => 'Argos Translate local models',
             'license' => 'Google Cloud terms of service',
-            'citation' => 'Machine translation via Google Cloud Translation; direct translation with English as an intermediate fallback.'
+            'citation' => 'Local machine translation via Argos Translate; English is used as an intermediate language when needed.'
           }
         end
         missing_verbs.each do |verb|
@@ -121,7 +121,7 @@ module VerbTableDataImporter
 
   # Fill only missing meanings in the user's existing verb tables.
   # Fetch all translations before mutating any table so API failures leave the library untouched.
-  def fill_missing_verb_meanings(target_language:, meaning_fetcher: WiktionaryMeaningFetcher.new)
+  def fill_missing_verb_meanings(target_language:, meaning_fetcher: ArgosTranslationFetcher.new)
     target = meaning_fetcher.validate_language!(target_language)
     pending = []
     unsupported_languages = []
@@ -138,14 +138,6 @@ module VerbTableDataImporter
       end
       next if missing.empty?
 
-      if meaning_fetcher.respond_to?(:wiktionary_language_name) &&
-         meaning_fetcher.wiktionary_language_name(source_language).nil?
-        unsupported_languages << source_language
-        missing_count += missing.length
-        missing_by_language[source_language] += missing.length
-        next
-      end
-
       translations = meaning_fetcher.fetch_meanings(
         missing,
         source_language: source_language,
@@ -154,7 +146,7 @@ module VerbTableDataImporter
       pending << [table, missing, translations]
     end
     pending.each do |table, verbs, translations|
-      source_id = "google-cloud-translation-#{target}"
+      source_id = "argos-translate-#{target}"
       added_to_table = 0
 
       verbs.each do |verb|
@@ -173,11 +165,11 @@ module VerbTableDataImporter
       if added_to_table.positive?
         table.sources << {
           'id' => source_id,
-          'name' => "Google Cloud Translation (#{target})",
-          'url' => 'https://cloud.google.com/translate',
-          'edition' => 'Google Cloud Translation Basic',
+          'name' => "Argos Translate (#{target})",
+          'url' => 'https://github.com/argosopentech/argos-translate',
+          'edition' => 'Argos Translate local models',
           'license' => 'Google Cloud terms of service',
-          'citation' => 'Machine translation via Google Cloud Translation; direct translation with English as an intermediate fallback.'
+          'citation' => 'Local machine translation via Argos Translate; English is used as an intermediate language when needed.'
         } unless table.sources.any? { |source| source['id'] == source_id }
         table.meaning_language = target
       end
