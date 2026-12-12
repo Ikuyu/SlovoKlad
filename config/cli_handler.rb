@@ -567,42 +567,70 @@ module CliHandler
     missing = []
     errors = []
 
+    tables = Array(db.verb_tables)
+    lookup_items = tables.flat_map do |table|
+      Array(table.verbs).map { |verb| [table, verb] }
+    end
+    total = lookup_items.length
+
+    if total.zero?
+      puts "\e[33mNo verbs to process: no verb tables or infinitives were found.\e[0m"
+      return
+    end
+
+    puts "Looking up missing meanings in #{meaning_language} for #{total} verb(s)..."
+    puts "Existing meanings will be kept. Requests are sent to Wiktionary via WiktAPI."
+    $stdout.flush
+
     source_tables = []
     table_settings_changed = false
-    Array(db.verb_tables).each do |table|
+    current_table = nil
+
+    lookup_items.each_with_index do |(table, verb), index|
       if table.meaning_language != meaning_language
         table.meaning_language = meaning_language
         table_settings_changed = true
       end
-      table_filled = false
+
+      if !table.equal?(current_table)
+        current_table = table
+        word_language = table.language.to_s.strip.downcase
+        table_label = table.respond_to?(:name) && !table.name.to_s.empty? ? table.name : word_language
+        puts "\nTable: #{table_label} (#{word_language} → #{meaning_language})"
+      end
+
       word_language = table.language.to_s.strip.downcase
-      Array(table.verbs).each do |verb|
-        current = verb.meaning_for(meaning_language)
-        unless current.to_s.strip.empty?
-          skipped += 1
+      current = verb.meaning_for(meaning_language)
+      if !current.to_s.strip.empty?
+        skipped += 1
+        puts format("[%d/%d] %s — %s: existing meaning kept", index + 1, total, word_language, verb.infinitive)
+        next
+      end
+
+      print format("[%d/%d] %s — %s: querying WiktAPI... ", index + 1, total, word_language, verb.infinitive)
+      $stdout.flush
+
+      begin
+        definition = fetcher.fetch(
+          verb.infinitive,
+          word_language: word_language,
+          meaning_language: meaning_language
+        )
+        if definition.to_s.strip.empty?
+          missing << "#{word_language}: #{verb.infinitive}"
+          puts "no matching verb definition"
           next
         end
 
-        begin
-          definition = fetcher.fetch(
-            verb.infinitive,
-            word_language: word_language,
-            meaning_language: meaning_language
-          )
-          if definition.to_s.strip.empty?
-            missing << "#{word_language}: #{verb.infinitive}"
-            next
-          end
-
-          verb.set_meaning(meaning_language, definition)
-          verb.source_ids = (Array(verb.source_ids) + ['wiktionary-wiktapi']).uniq
-          table_filled = true
-          filled += 1
-        rescue StandardError => e
-          errors << "#{word_language}: #{verb.infinitive} (#{e.message})"
-        end
+        verb.set_meaning(meaning_language, definition)
+        verb.source_ids = (Array(verb.source_ids) + ['wiktionary-wiktapi']).uniq
+        source_tables << table unless source_tables.include?(table)
+        filled += 1
+        puts "filled: #{definition}"
+      rescue StandardError => e
+        errors << "#{word_language}: #{verb.infinitive} (#{e.message})"
+        puts "ERROR: #{e.message}"
       end
-      source_tables << table if table_filled
     end
 
     unless filled.zero?
@@ -618,14 +646,17 @@ module CliHandler
     end
 
     if filled.positive? || table_settings_changed
+      puts "\nSaving updated library..."
+      $stdout.flush
       save_result = db.save(target_file)
       if save_result.is_a?(StandardError)
         warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
         exit(1)
       end
+      puts "Library saved."
     end
 
-    puts "\e[32mSuccess:\e[0m Filled #{filled} meaning(s) in #{meaning_language}; skipped #{skipped} existing meaning(s)."
+    puts "\nFinished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not found #{missing.length}; errors #{errors.length}."
     puts "\e[33mNo definition found for #{missing.length} verb(s):\e[0m #{missing.join(', ')}" unless missing.empty?
     unless errors.empty?
       warn "\e[31mLookup errors for #{errors.length} verb(s):\e[0m"
