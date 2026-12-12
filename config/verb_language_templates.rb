@@ -76,28 +76,6 @@ module VerbLanguageTemplates
         { key: 'past_participle', label: 'Participio passato', kind: 'form', required: false }
       ]
     },
-    'pt' => {
-      code: 'pt',
-      language_name: 'Português',
-      infinitive_label: 'Infinitivo',
-      meaning_label: 'Betekenis',
-      fields: [
-        { key: 'present_first_person_singular', label: 'Presente (eu)', kind: 'form', required: false },
-        { key: 'preterite_first_person_singular', label: 'Pretérito perfeito (eu)', kind: 'form', required: false },
-        { key: 'past_participle', label: 'Particípio passado', kind: 'form', required: false }
-      ]
-    },
-    'ja' => {
-      code: 'ja',
-      language_name: '日本語',
-      infinitive_label: '辞書形',
-      meaning_label: 'Betekenis',
-      fields: [
-        { key: 'polite_non_past', label: 'ます形', kind: 'form', required: false },
-        { key: 'past_plain', label: 'た形', kind: 'form', required: false },
-        { key: 'te_form', label: 'て形', kind: 'form', required: false }
-      ]
-    },
     'he' => {
       code: 'he',
       language_name: 'עברית',
@@ -117,7 +95,7 @@ module VerbLanguageTemplates
   module_function
 
   def supported_languages
-    %w[en de ru fr es it he pt ja]
+    %w[en de ru fr es it he]
   end
 
   def fetch(language_code)
