@@ -2,9 +2,13 @@
 """Small JSON bridge between SlovoKlad and local Argos Translate."""
 
 import json
+import re
 import sys
 
 CORE_LANGUAGES = ("es", "fr", "it", "ru", "he", "nl")
+ENGLISH_FUNCTION_WORDS = {
+    "a", "an", "the", "to", "of", "for", "at", "on", "in", "with", "by",
+}
 
 
 def installed_languages_by_code(translate):
@@ -43,17 +47,25 @@ def install_optional_route(package_module, translate_module, available, source, 
     return True
 
 
-def prepare_models(package_module, translate_module):
-    package_module.update_package_index()
-    available = package_module.get_available_packages()
-    for language in CORE_LANGUAGES:
-        if language != "en":
-            install_route(package_module, translate_module, available, language, "en")
-            install_route(package_module, translate_module, available, "en", language)
+def english_comparison_tokens(value):
+    tokens = re.findall(r"[a-z0-9]+(?:['’][a-z0-9]+)?", value.casefold())
+    return [token for token in tokens if token not in ENGLISH_FUNCTION_WORDS]
 
 
-def translate_infinitive(translate, word, source, target, direct_route=False):
-    """Prefer a direct source-target model, then fall back to the English pivot."""
+def round_trip_matches(pivot, back_translation):
+    """Accept only a clean English round-trip to the original verb pivot."""
+    expected = english_comparison_tokens(pivot)
+    actual = english_comparison_tokens(back_translation)
+    if not expected or not actual:
+        return False
+    # Repeated words and extra content words often signal phrase/noise output.
+    if len(actual) != len(set(actual)):
+        return False
+    return actual == expected
+
+
+def translate_infinitive(translate, word, source, target, direct_route=False, round_trip_route=False):
+    """Translate via English and reject results that fail an available round-trip check."""
     if source == "en":
         english_verb = word.strip()
     else:
@@ -70,19 +82,26 @@ def translate_infinitive(translate, word, source, target, direct_route=False):
     if target == "en":
         return english_verb
 
-    # Direct models can avoid English pivot errors for language pairs that
-    # Argos actually publishes. Do not mistake the English pivot for success.
+    candidates = []
     if direct_route:
         direct = translate.translate(word, source, target).strip()
         if direct and direct.casefold() not in {word.casefold(), english_verb.casefold()}:
-            return direct
+            candidates.append(direct)
 
     translated = translate.translate(english_verb, "en", target).strip()
-    if not translated or translated.casefold() == english_verb.casefold():
-        # Prefer an empty meaning over storing an English pivot as target text.
-        return ""
+    if translated and translated.casefold() != english_verb.casefold():
+        candidates.append(translated)
 
-    return translated
+    for candidate in candidates:
+        if not round_trip_route:
+            return candidate
+        back_translation = translate.translate(candidate, target, "en").strip()
+        if round_trip_matches(english_verb, back_translation):
+            return candidate
+
+    # An empty meaning is safer than a misleading noun, inflected phrase, or
+    # an English pivot accidentally stored as the target-language translation.
+    return ""
 
 
 def main():
@@ -107,7 +126,7 @@ def main():
     if not source or not target or not isinstance(words, list):
         raise ValueError("A source language, target language, and word list are required.")
 
-    # Ensure pivot models exist. A direct model is an optional quality fallback.
+    # Ensure pivot models exist. Direct and reverse models are optional safeguards.
     available = argostranslate.package.get_available_packages()
     if source != "en":
         install_route(argostranslate.package, argostranslate.translate, available, source, "en")
@@ -118,6 +137,9 @@ def main():
         direct_route = install_optional_route(
             argostranslate.package, argostranslate.translate, available, source, target
         )
+    round_trip_route = target != "en" and install_optional_route(
+        argostranslate.package, argostranslate.translate, available, target, "en"
+    )
 
     translations = {}
     for word in words:
@@ -125,7 +147,8 @@ def main():
         if not original:
             continue
         translated = translate_infinitive(
-            argostranslate.translate, original, source, target, direct_route=direct_route
+            argostranslate.translate, original, source, target,
+            direct_route=direct_route, round_trip_route=round_trip_route
         )
         if translated and translated.casefold() != original.casefold():
             translations[original] = translated
