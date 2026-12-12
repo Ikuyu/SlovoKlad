@@ -57,6 +57,13 @@ class WiktionaryMeaningFetcher
       pages = response.dig('query', 'pages')
       raise IOError, 'Wiktionary returned an invalid page response.' unless pages.is_a?(Array)
 
+      aliases = {}
+      %w[normalized converted redirects].each do |key|
+        Array(response.dig('query', key)).each do |entry|
+          aliases[normalize_lemma(entry['from'])] = normalize_lemma(entry['to'])
+        end
+      end
+
       pages.each do |page|
         next if page['missing']
 
@@ -65,6 +72,12 @@ class WiktionaryMeaningFetcher
 
         meaning = extract_translation(content, source_name, target)
         results[normalize_lemma(page['title'])] = meaning unless meaning.to_s.empty?
+      end
+
+      words.each do |word|
+        key = normalize_lemma(word)
+        key = aliases[key] while aliases.key?(key) && aliases[key] != key
+        results[normalize_lemma(word)] = results[key] if results[key]
       end
     end
 
@@ -119,20 +132,23 @@ class WiktionaryMeaningFetcher
     return nil unless heading_index
 
     body = sections[heading_index + 1].to_s
-    part_of_speech_sections = body.split(/^(===[^=].*?===)\s*$/)
-    verb_heading_index = part_of_speech_sections.each_index.find do |index|
-      index.odd? && part_of_speech_sections[index].delete('=').strip.casecmp?('Verb')
+    part_of_speech_sections = body.split(/^(===[^=].*?===)\\s*$/)
+    verb_bodies = part_of_speech_sections.each_index.filter_map do |index|
+      next unless index.odd? && part_of_speech_sections[index].delete('=').strip.match?(/\\AVerb(?:\\s+\\d+)?\\z/i)
+
+      part_of_speech_sections[index + 1].to_s
     end
-    return nil unless verb_heading_index
+    return nil if verb_bodies.empty?
 
-    verb_body = part_of_speech_sections[verb_heading_index + 1].to_s
-    translation_section = verb_body.split(/^={4,}\s*Translations\s*={4,}\s*$/i, 2)[1]
-    return nil unless translation_section
-
-    translation_section = translation_section.split(/^={4,}[^=].*?={4,}\s*$/, 2).first.to_s
-    template_pattern = /\{\{(?:t\+?|t-check|t-simple|tt|l)\s*\|\s*#{Regexp.escape(target_code)}\s*\|\s*([^|}\n]+)/i
-    values = translation_section.scan(template_pattern).flatten.map { |value| clean_wikitext(value) }.reject(&:empty?)
-    values.uniq.join('; ')
+    template_pattern = /\\{\\{(?:t(?:\\+check|\\+|-check)?|tt(?:\\+check|\\+|-check)?|t-simple|l)\\s*\\|\\s*#{Regexp.escape(target_code)}\\s*\\|\\s*([^|}\\n]+)/i
+    values = verb_bodies.flat_map do |verb_body|
+      translation_sections = verb_body.split(/^={4,}\\s*Translations\\s*={4,}\\s*$/i).drop(1)
+      translation_sections.flat_map do |section|
+        translation_section = section.split(/^={4,}[^=].*?={4,}\\s*$/, 2).first.to_s
+        translation_section.scan(template_pattern).flatten
+      end
+    end
+    values.map { |value| clean_wikitext(value) }.reject(&:empty?).uniq.join('; ')
   end
 
   def clean_wikitext(value)
