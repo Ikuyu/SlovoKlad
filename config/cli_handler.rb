@@ -573,11 +573,6 @@ module CliHandler
       exit(1)
     end
 
-    unless Array(result[:unsupported_languages]).empty?
-      languages = result[:unsupported_languages].join(', ')
-      puts "\e[33mNote:\e[0m Skipped source language(s) not supported by Argos Translate: #{languages}."
-    end
-
     if result[:added].zero?
       if result[:missing].positive?
         puts "\e[33mNote:\e[0m No #{options[:meaning_language]} translations could be added for #{result[:missing]} verb(s)."
