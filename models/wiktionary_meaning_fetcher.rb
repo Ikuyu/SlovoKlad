@@ -50,6 +50,7 @@ class WiktionaryMeaningFetcher
         prop: 'revisions',
         rvprop: 'content',
         rvslots: 'main',
+        redirects: true,
         titles: batch.join('|'),
         format: 'json',
         formatversion: '2'
