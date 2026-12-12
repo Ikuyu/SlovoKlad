@@ -1573,7 +1573,10 @@ class PopupView
     display_text = if has_text
                      field_obj.visual_layout.map { |item| item[:char] }.join
                    else
-                     (field_obj.placeholder || '').to_s
+                     placeholder = (field_obj.placeholder || '').to_s
+                     placeholder_field = RatinField.new(direction: field_obj.detect_direction(placeholder))
+                     placeholder_field.text = placeholder
+                     placeholder_field.visual_text
                    end
 
     text_modifiers = has_text ? [] : [:dim]
