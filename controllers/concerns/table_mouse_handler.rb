@@ -60,7 +60,7 @@ module TableMouseHandler
       delete_field = RatinField.new(placeholder: 'Type DELETE here to remove this table')
       fields[:remove] = delete_field
     end
-    @popup.show(title: table ? 'Edit custom verb table' : 'New custom verb table',
+    @popup.show(title: table ? 'Edit verb table' : 'New verb table',
                 type: :form, fields: fields) do |data|
       if table && data[:remove].to_s.strip.casecmp('DELETE').zero?
         @library.remove_verb_table(table.id)
