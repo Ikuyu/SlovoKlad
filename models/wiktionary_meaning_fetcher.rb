@@ -1,16 +1,15 @@
 # frozen_string_literal: true
 
-require 'cgi'
 require 'json'
 require 'net/http'
 require 'uri'
 
-# Looks up verb meanings in Kaikki's per-word JSONL data and translates
-# English glosses through MyMemory when a direct target-language translation
-# is not present. Target candidates are checked against the target dictionary.
+# Reads structured verb senses from Kaikki and, when needed, translates
+# English glosses in one LibreTranslate batch. Translation is optional:
+# without a configured service, direct dictionary translations still work.
 class WiktionaryMeaningFetcher
   KAIKKI_BASE_URL = 'https://kaikki.org/dictionary'.freeze
-  TRANSLATION_BASE_URL = 'https://api.mymemory.translated.net/get'.freeze
+  DEFAULT_TRANSLATION_URL = 'https://libretranslate.com/translate'.freeze
   USER_AGENT = 'SlovoKlad/1.0 (https://github.com/Ikuyu/SlovoKlad; verb meaning lookup)'.freeze
   LANGUAGE_NAMES = {
     'en' => 'English', 'de' => 'German', 'ru' => 'Russian',
@@ -19,11 +18,10 @@ class WiktionaryMeaningFetcher
     'nl' => 'Dutch'
   }.freeze
 
-  def initialize(open_timeout: 8, read_timeout: 20)
+  def initialize(open_timeout: 8, read_timeout: 30)
     @open_timeout = open_timeout
     @read_timeout = read_timeout
     @entry_cache = {}
-    @translation_cache = {}
   end
 
   def validate_meaning_language!(meaning_language)
@@ -44,16 +42,44 @@ class WiktionaryMeaningFetcher
     validate_meaning_language!(source)
     validate_meaning_language!(target)
 
-    Array(infinitives).map { |word| word.to_s.strip }.reject(&:empty?).uniq.each_with_object({}) do |word, result|
+    records = Array(infinitives).map { |word| word.to_s.strip }.reject(&:empty?).uniq.filter_map do |word|
       entries = dictionary_entries(word, source)
-      verb_entries = entries.select { |entry| entry['pos'].to_s.casecmp?('verb') }
-      next if verb_entries.empty?
+      verbs = entries.select { |entry| entry['pos'].to_s.casecmp?('verb') }
+      next if verbs.empty?
 
-      direct = direct_translations(verb_entries, target)
-      meaning = direct.find { |candidate| target_verb?(candidate, target) }
-      meaning ||= translated_verb_gloss(verb_entries, target) unless target == 'en'
-      result[normalize_title(word)] = meaning if meaning
+      [normalize_title(word), verbs]
     end
+
+    results = {}
+    pending_glosses = []
+    records.each do |word, entries|
+      direct = direct_translations(entries, target)
+      accepted = direct.find { |candidate| target_verb?(candidate, target) }
+      results[word] = accepted if accepted
+      next if accepted || target == 'en'
+
+      glosses = english_glosses(entries)
+      pending_glosses.concat(glosses)
+    end
+
+    translations = translate_many(pending_glosses.uniq, target)
+    records.each do |word, entries|
+      next if results.key?(word) || target == 'en'
+
+      english_glosses(entries).each do |gloss|
+        translated = translations[gloss]
+        next if translated.to_s.empty?
+
+        translated.split(/[,;\n]/).map(&:strip).reject(&:empty?).each do |candidate|
+          if target_verb?(candidate, target)
+            results[word] = candidate
+            break
+          end
+        end
+        break if results.key?(word)
+      end
+    end
+    results
   end
 
   private
@@ -86,18 +112,18 @@ class WiktionaryMeaningFetcher
 
   def dictionary_uri(word, language)
     language_name = LANGUAGE_NAMES.fetch(language)
-    characters = word.to_s.unicode_normalize(:nfc).chars
+    normalized = word.to_s.unicode_normalize(:nfc)
+    characters = normalized.chars
     raise ArgumentError, 'Cannot look up an empty dictionary entry.' if characters.empty?
 
-    segments = [characters.first, characters.first(2).join, word.to_s.unicode_normalize(:nfc)]
+    segments = [characters.first, characters.first(2).join, normalized]
     encoded = segments.map { |segment| URI::DEFAULT_PARSER.escape(segment, /[^A-Za-z0-9_.~-]/) }
     URI("#{KAIKKI_BASE_URL}/#{language_name}/meaning/#{encoded.join('/')}.jsonl")
   end
 
   def direct_translations(entries, target)
     entries.flat_map do |entry|
-      senses = Array(entry['senses'])
-      senses.flat_map do |sense|
+      Array(entry['senses']).flat_map do |sense|
         Array(sense['translations']).filter_map do |translation|
           next unless translation.is_a?(Hash)
           next unless (translation['lang_code'] || translation['code']).to_s.casecmp?(target)
@@ -109,37 +135,48 @@ class WiktionaryMeaningFetcher
     end.uniq
   end
 
-  def translated_verb_gloss(entries, target)
-    glosses = entries.flat_map do |entry|
+  def english_glosses(entries)
+    entries.flat_map do |entry|
       Array(entry['senses']).flat_map { |sense| Array(sense['glosses']) }
-    end.map { |gloss| gloss.to_s.strip }.reject(&:empty?).uniq
-
-    glosses.each do |gloss|
-      translated = translate(gloss, target)
-      next if translated.to_s.empty?
-
-      candidates = translated.split(/[,;\n]/).map(&:strip).reject(&:empty?)
-      candidates.each do |candidate|
-        return candidate if target_verb?(candidate, target)
-      end
-    end
-    nil
+    end.map { |gloss| gloss.to_s.strip.sub(/\Ato\s+/i, '') }.reject(&:empty?).uniq
   end
 
-  def translate(text, target)
-    key = [text, target]
-    return @translation_cache[key] if @translation_cache.key?(key)
+  def translate_many(glosses, target)
+    return {} if glosses.empty?
 
-    uri = URI(TRANSLATION_BASE_URL)
-    uri.query = URI.encode_www_form(q: text, langpair: "en|#{target}", mt: 1)
-    response = request(uri)
-    raise IOError, "MyMemory returned HTTP #{response.code} while translating a verb gloss." unless response.is_a?(Net::HTTPSuccess)
+    endpoint = ENV.fetch('LIBRETRANSLATE_URL', DEFAULT_TRANSLATION_URL)
+    api_key = ENV['LIBRETRANSLATE_API_KEY'].to_s.strip
+    uri = URI(endpoint)
+    payload = { q: glosses, source: 'en', target: target }
+    payload[:api_key] = api_key unless api_key.empty?
 
-    payload = JSON.parse(response.body)
-    translated = if payload['responseStatus'].to_i == 200
-                   payload.dig('responseData', 'translatedText')
-                 end
-    @translation_cache[key] = translated.to_s.empty? ? nil : CGI.unescapeHTML(translated.to_s).strip
+    request = Net::HTTP::Post.new(uri)
+    request['Accept'] = 'application/json'
+    request['Content-Type'] = 'application/json'
+    request['User-Agent'] = USER_AGENT
+    request.body = JSON.generate(payload)
+
+    response = Net::HTTP.start(
+      uri.host, uri.port, use_ssl: uri.scheme == 'https',
+      open_timeout: @open_timeout, read_timeout: @read_timeout
+    ) { |http| http.request(request) }
+
+    unless response.is_a?(Net::HTTPSuccess)
+      warn "Translation skipped: LibreTranslate returned HTTP #{response.code}. Configure LIBRETRANSLATE_URL and, if required, LIBRETRANSLATE_API_KEY."
+      return {}
+    end
+
+    data = JSON.parse(response.body)
+    translated = data['translatedText']
+    unless translated.is_a?(Array) && translated.length == glosses.length
+      warn 'Translation skipped: LibreTranslate returned an unexpected batch response.'
+      return {}
+    end
+
+    glosses.zip(translated).to_h
+  rescue JSON::ParserError, SocketError, SystemCallError, Timeout::Error => error
+    warn "Translation skipped: #{error.class}: #{error.message}"
+    {}
   end
 
   def target_verb?(candidate, target)
