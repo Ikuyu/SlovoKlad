@@ -190,4 +190,18 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     result = @fetcher.send(:extract_wiktionary_translation_templates, wikitext, 'nl')
     assert_equal ['spreken', 'praten'], result
   end
+
+  def test_extracts_nested_french_translation_template
+    wikitext = '{{trad|nl|{{lien|parler|nl}}}}'
+
+    result = @fetcher.send(:extract_wiktionary_translation_templates, wikitext, 'nl')
+    assert_equal ['parler'], result
+  end
+
+  def test_extracts_nested_template_inside_hebrew_translation_table
+    wikitext = '{{תרגומי שפות|עמודות=3|הולנדית={{מונח|spreken}}, [[praten]]|אנגלית=[[speak]]}}'
+
+    result = @fetcher.send(:extract_wiktionary_translation_templates, wikitext, 'nl')
+    assert_equal ['praten'], result
+  end
 end
