@@ -1442,9 +1442,11 @@ module PopupInputHandler
           end
           columns << [settings.language_string(:table_placeholder_meaning), 'form:meaning']
           popup[:verb_table_context] = true
+          popup[:submenu_rtl] = table.language.to_s == 'he'
           popup[:submenu_items] = columns.map(&:first)
           popup[:submenu_actions] = columns.map(&:last)
         else
+          popup[:submenu_rtl] = false
           popup[:submenu_items] = [
             settings.language_string(:table_header_field1),
             settings.language_string(:table_header_field2),
