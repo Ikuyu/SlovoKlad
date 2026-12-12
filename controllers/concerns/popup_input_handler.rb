@@ -539,7 +539,13 @@ module PopupInputHandler
 
     raw_key_str = key.to_s
     is_space_key = raw_key_str == ' ' || raw_key_str.downcase == 'space' || key == :space
-    key_str = is_space_key ? 'space' : raw_key_str.strip.downcase
+    key_str = if raw_key_str == "\t"
+                'tab'
+              elsif ["\e[Z", "\e[z"].include?(raw_key_str)
+                'backtab'
+              else
+                is_space_key ? 'space' : raw_key_str.strip.downcase
+              end
     is_escape = %w[esc escape \e].include?(key_str) || key == :escape
     is_enter  = %w[enter \r \n].include?(key_str) || key == :enter
 
