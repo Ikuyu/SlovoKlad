@@ -34,7 +34,7 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
       { 'pos' => 'verb', 'senses' => [{ 'translations' => [
         { 'lang_code' => 'nl', 'word' => 'bediening' },
         { 'lang_code' => 'nl', 'word' => 'dienen' }
-      ], 'glosses' => ['to serve'] }] }
+      ], 'glosses' => [{ 'gloss' => 'to serve' }] }] }
     ]
 
     @fetcher.stub(:dictionary_entries, lambda { |word, language|
@@ -48,42 +48,55 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
         []
       end
     }) do
-      @fetcher.stub(:translate_many, ->(*) { flunk 'Direct translation should be used' }) do
+      @fetcher.stub(:english_bridge_meaning, ->(*) { flunk 'Direct translation should be used' }) do
         assert_equal({ 'servir' => 'dienen' },
                      @fetcher.fetch_many(['servir'], word_language: 'fr', meaning_language: 'nl'))
       end
     end
   end
 
-  def test_translates_all_glosses_in_one_batch_and_checks_target_verb
-    source_entries = [
-      { 'pos' => 'verb', 'senses' => [{ 'glosses' => ['to be able to', 'can'] }] }
-    ]
-
-    @fetcher.stub(:dictionary_entries, ->(word, language) {
-      language == 'es' ? source_entries : (word == 'kunnen' ? [{ 'pos' => 'verb' }] : [])
-    }) do
-      @fetcher.stub(:translate_many, lambda { |glosses, _target|
-        assert_equal ['be able to', 'can'], glosses
-        { 'be able to' => 'kunnen', 'can' => 'kunnen' }
-      }) do
-        assert_equal({ 'poder' => 'kunnen' },
-                     @fetcher.fetch_many(['poder'], word_language: 'es', meaning_language: 'nl'))
-      end
-    end
-  end
-
-  def test_rejects_translations_that_are_not_verbs
+  def test_uses_english_wiktionary_as_bridge_to_dutch
     source_entries = [
       { 'pos' => 'verb', 'senses' => [{ 'glosses' => ['to serve'] }] }
     ]
+    english_entries = [
+      { 'pos' => 'verb', 'senses' => [{ 'translations' => [
+        { 'lang_code' => 'nl', 'word' => 'bedienen' }
+      ] }] }
+    ]
 
-    @fetcher.stub(:dictionary_entries, ->(word, language) {
-      language == 'fr' ? source_entries : (word == 'bediening' ? [{ 'pos' => 'noun' }] : [])
-    }) do
-      @fetcher.stub(:translate_many, ->(_glosses, _target) { { 'serve' => 'bediening' } }) do
-        assert_empty @fetcher.fetch_many(['servir'], word_language: 'fr', meaning_language: 'nl')
+    @fetcher.stub(:dictionary_entries, lambda { |word, language|
+      case [word, language]
+      when ['servir', 'fr'] then source_entries
+      when ['serve', 'en'] then english_entries
+      when ['bedienen', 'nl'] then [{ 'pos' => 'verb' }]
+      else []
       end
+    }) do
+      assert_equal({ 'servir' => 'bedienen' },
+                   @fetcher.fetch_many(['servir'], word_language: 'fr', meaning_language: 'nl'))
+    end
+  end
+
+  def test_rejects_english_bridge_candidates_that_are_not_verbs
+    source_entries = [
+      { 'pos' => 'verb', 'senses' => [{ 'glosses' => ['to serve'] }] }
+    ]
+    english_entries = [
+      { 'pos' => 'verb', 'senses' => [{ 'translations' => [
+        { 'lang_code' => 'nl', 'word' => 'bediening' }
+      ] }] }
+    ]
+
+    @fetcher.stub(:dictionary_entries, lambda { |word, language|
+      case [word, language]
+      when ['servir', 'fr'] then source_entries
+      when ['serve', 'en'] then english_entries
+      when ['bediening', 'nl'] then [{ 'pos' => 'noun' }]
+      else []
+      end
+    }) do
+      assert_empty @fetcher.fetch_many(['servir'], word_language: 'fr', meaning_language: 'nl')
     end
   end
 
