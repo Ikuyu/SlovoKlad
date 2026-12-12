@@ -79,6 +79,24 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     assert_equal ['zijn'], result
   end
 
+  def test_uses_retry_after_header_for_rate_limit_backoff
+    response = Struct.new(:headers) do
+      def [](name) = headers[name]
+    end.new('Retry-After' => '7')
+
+    assert_equal 7.0, @fetcher.send(:retry_delay, response, 0)
+  end
+
+  def test_uses_exponential_backoff_when_retry_after_is_missing
+    response = Struct.new(:headers) do
+      def [](name) = headers[name]
+    end.new({})
+
+    assert_equal 1, @fetcher.send(:retry_delay, response, 0)
+    assert_equal 2, @fetcher.send(:retry_delay, response, 1)
+    assert_equal 4, @fetcher.send(:retry_delay, response, 2)
+  end
+
   def test_returns_no_glosses_when_entry_is_missing
     assert_empty @fetcher.send(:extract_verb_glosses, {}, 'de')
   end
