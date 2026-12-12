@@ -200,7 +200,11 @@ module TableMouseHandler
         else
           table = @library&.selected_verb_table
           template = table && VerbLanguageTemplates.fetch(table.language)
-          definitions = template ? template[:fields] : []
+          definitions = if table&.custom
+                          table.form_columns.each_index.map { |index| { key: "custom_#{index}" } }
+                        else
+                          template ? template[:fields] : []
+                        end
           cursor = study_width
           sort_key = '4'
           widths[:content_columns].each_with_index do |column_width, column_index|
