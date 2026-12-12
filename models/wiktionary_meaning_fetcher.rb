@@ -54,7 +54,7 @@ class WiktionaryMeaningFetcher
     return nil if response.code.to_i == 404
     raise IOError, "WiktAPI returned HTTP #{response.code} for #{word}." unless response.is_a?(Net::HTTPSuccess)
 
-    extract_verb_glosses(JSON.parse(response.body), word_language).first
+    extract_verb_glosses(JSON.parse(response.body), word_language)
   end
 
   def fetch_verb_translation(word, word_language, meaning_language)
@@ -79,8 +79,8 @@ class WiktionaryMeaningFetcher
       # If no direct target-language entry exists, use the English verb gloss
       # as a bridge and look that verb up in the target language.
       if translation.to_s.empty? && meaning_language.to_s.downcase != 'en'
-        english_gloss = fetch_verb_gloss(word, word_language, 'en')
-        [english_gloss].compact.each do |gloss|
+        english_glosses = fetch_verb_gloss(word, word_language, 'en')
+        Array(english_glosses).each do |gloss|
           english_verb = gloss.to_s.strip.sub(/\Ato\s+/i, '')
           next if english_verb.empty? || english_verb.match?(/\s/)
 
