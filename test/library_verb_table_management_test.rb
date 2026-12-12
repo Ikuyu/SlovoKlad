@@ -38,6 +38,17 @@ class LibraryVerbTableManagementTest < Minitest::Test
     assert_empty @library.verb_tables
   end
 
+  def test_custom_tables_can_share_a_language_and_are_selected_immediately
+    first = @library.create_verb_table(language: 'xx', custom: true, form_columns: ['Now'])
+    second = @library.create_verb_table(language: 'xx', custom: true, form_columns: ['Past'])
+
+    assert first.custom
+    assert second.custom
+    refute_same first, second
+    assert_same second, @library.selected_verb_table
+    assert_equal [first, second], @library.verb_tables_for_language('xx')
+  end
+
   def test_language_lookup_is_empty_for_unknown_language
     @library.create_verb_table(language: 'en', name: 'English')
 
