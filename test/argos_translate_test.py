@@ -12,19 +12,19 @@ class FakeTranslator:
         if (source, target) == ("es", "en"):
             return "speak"
         if (source, target) == ("en", "nl"):
-            return {"to speak": "spreken", "to be": "zijn"}.get(text, text)
+            return {"speak": "spreken", "be": "zijn"}.get(text, text)
         if (source, target) == ("fr", "en"):
             return "to be"
         return text
 
 
 class ArgosInfinitiveTranslationTest(unittest.TestCase):
-    def test_adds_english_infinitive_cue_before_target_translation(self):
+    def test_removes_english_infinitive_marker_before_target_translation(self):
         translator = FakeTranslator()
         result = translate_infinitive(translator, "hablar", "es", "nl")
         self.assertEqual("spreken", result)
         self.assertEqual(
-            [("hablar", "es", "en"), ("to speak", "en", "nl")],
+            [("hablar", "es", "en"), ("speak", "en", "nl")],
             translator.calls,
         )
 
@@ -32,7 +32,7 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
         translator = FakeTranslator()
         result = translate_infinitive(translator, "être", "fr", "nl")
         self.assertEqual("zijn", result)
-        self.assertEqual([("être", "fr", "en"), ("to be", "en", "nl")], translator.calls)
+        self.assertEqual([("être", "fr", "en"), ("be", "en", "nl")], translator.calls)
 
     def test_removes_existing_english_to_prefix(self):
         translator = FakeTranslator()
