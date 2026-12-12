@@ -5,20 +5,6 @@
   "description": "Curated learner list of 100 common contemporary Italian verbs for mainstream courses and textbooks; selected around high-frequency A1-B2 vocabulary, not an exhaustive dictionary. Present forms for reflexive infinitives include the first-person reflexive pronoun. Past participles are stored in the masculine singular citation form; verbs taking essere agree with the subject in gender and number in compound tenses.",
   "sources": [
     {
-      "id": "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-      "name": "ian-hamlin/verb-data — Italian conjugations from Wiktionary",
-      "url": "https://github.com/ian-hamlin/verb-data",
-      "license": "CC BY-SA 3.0; used as an independent verification reference, not as a bulk source import.",
-      "citation": "Ian Hamlin, verb-data, Italian JSON conjugations sourced from Wiktionary; consulted for independent form checks. Creative Commons Attribution-ShareAlike 3.0."
-    },
-    {
-      "id": "wordhoard-it-cc-by-sa-4",
-      "name": "wordhoard — Italian lexical and inflection dataset",
-      "url": "https://github.com/natema/wordhoard",
-      "license": "CC BY-SA 4.0.",
-      "citation": "wordhoard, Italian sample dataset; inflection data derived from Wiktionary via kaikki.org/wiktextract; frequency data derived from OpenSubtitles/FrequencyWords. CC BY-SA 4.0. Preserve upstream NOTICE.md attribution."
-    },
-    {
       "id": "verbavia-it-frequency-2026-11-11",
       "name": "Verbavia — The 100 most common Italian verbs, in order",
       "url": "https://verbavia.com/blog/most-common-italian-verbs/",
@@ -67,8 +53,6 @@
       },
       "meaning": "zijn",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -89,8 +73,6 @@
       },
       "meaning": "hebben",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -111,8 +93,6 @@
       },
       "meaning": "doen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -132,8 +112,6 @@
       },
       "meaning": "[[zichtbaar]] [[maken]]; aantonen; aanwezig zijn; behoren; beslaan; bezetten; bijwonen; creperen; de pijp aan Maarten geven; demonstreren; doen; doodgaan; eindigen; etaleren; exhiberen; expireren; functioneren; gaan; gebeuren; heengaan; horen; inslapen; insluimeren; kapotgaan; nokken; occuperen; omkomen; ontslapen; ophouden; optreden; overkomen; overlijden; passen; peigeren; plaatsvinden; redden; sluiten; sterven; stilleggen; stoppen; thuishoren; uitscheiden; uitstallen; vergaan; verplaatsen; verrekken; verscheiden; versmachten; voordoen; voorkomen; voorvallen; werken; zin hebben; zitten",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -154,8 +132,6 @@
       },
       "meaning": "zeggen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -176,8 +152,6 @@
       },
       "meaning": "blijven; zijn",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -198,8 +172,6 @@
       },
       "meaning": "kunnen; steriliseren; vermogen; wecken; weten",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -220,8 +192,6 @@
       },
       "meaning": "weten",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -242,8 +212,6 @@
       },
       "meaning": "aanmerken; achten; beschouwen; bevinden; houden; oordelen; schatten; toelaten; verlangen; wens; wensen; willen; zien",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -263,8 +231,6 @@
       },
       "meaning": "dienen; hebben; moeten; schuldig zijn; willen; zullen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -284,8 +250,6 @@
       },
       "meaning": "zien",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -306,8 +270,6 @@
       },
       "meaning": "denken",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -328,8 +290,6 @@
       },
       "meaning": "komen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -350,8 +310,6 @@
       },
       "meaning": "spreken",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -372,8 +330,6 @@
       },
       "meaning": "grijpen; nemen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -394,8 +350,6 @@
       },
       "meaning": "horen; proeven; voelen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -416,8 +370,6 @@
       },
       "meaning": "geloven",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -437,8 +389,6 @@
       },
       "meaning": "vinden",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -459,8 +409,6 @@
       },
       "meaning": "nalaten",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -481,8 +429,6 @@
       },
       "meaning": "weten",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -503,8 +449,6 @@
       },
       "meaning": "aanbellen; aanschellen; bellen; roepen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -524,8 +468,6 @@
       },
       "meaning": "aftreden; communiceren; delen; geven; houden; mededelen; opgeven; overbrengen; toebrengen; toedienen; uitdelen; verdelen; voeren",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -546,8 +488,6 @@
       },
       "meaning": "wachten",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -567,8 +507,6 @@
       },
       "meaning": "aandacht besteden aan; aftasten; analyseren; behandelen; bekommeren om; bewaren; blikken; examineren; in de gaten houden; keuren; kijken; loeken; naspeuren; onderzoeken; speuren; toekijken; toezien; verzekeren; vorsen; zorgen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -589,8 +527,6 @@
       },
       "meaning": "doen; opzetten; plaatsen; zetten",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -611,8 +547,6 @@
       },
       "meaning": "zoeken",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -633,8 +567,6 @@
       },
       "meaning": "lijken; schijnen; voorkomen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -654,8 +586,6 @@
       },
       "meaning": "terugkomen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -676,8 +606,6 @@
       },
       "meaning": "creperen; de pijp aan Maarten geven; doezelen; doodgaan; eindigen; expireren; heengaan; inslapen; insluimeren; kapotgaan; nokken; omkomen; ontslapen; ophouden; overlijden; peigeren; sterven; stilleggen; stoppen; uitscheiden; uitsterven; vergaan; verrekken; verscheiden; versmachten; vervagen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -698,8 +626,6 @@
       },
       "meaning": "aannemen; afvragen; navragen; vooropstellen; vragen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -720,8 +646,6 @@
       },
       "meaning": "brengen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -742,8 +666,6 @@
       },
       "meaning": "",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:arrivare",
@@ -760,8 +682,6 @@
       },
       "meaning": "kennen; weten",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -782,8 +702,6 @@
       },
       "meaning": "bestaan; gaan; gelukken; lukken; plaatsvinden; slagen; wezen; worden; zijn",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -803,8 +721,6 @@
       },
       "meaning": "eindigen; stoppen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -825,8 +741,6 @@
       },
       "meaning": "houden",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -847,8 +761,6 @@
       },
       "meaning": "aangeven; bijblijven; doen denken; eraan denken; erkennen; gedenken; herinneren; noemen; onthouden; refereren; reproduceren; te binnen schieten; terughalen; terugverwijzen; terugwijzen; verwijzen; zich herinneren",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -869,8 +781,6 @@
       },
       "meaning": "helpen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -890,8 +800,6 @@
       },
       "meaning": "dienen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -911,8 +819,6 @@
       },
       "meaning": "verliezen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -932,8 +838,6 @@
       },
       "meaning": "bekomen; flirten; goed groeien; leiden; resulteren; uitdraaien; uitgaan; uitkomen; uitlopen; uitmonden; uitpakken; uitvallen; vallen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -954,8 +858,6 @@
       },
       "meaning": "aansluiten; binnendringen; binnengaan; harmoniëren; ingaan; opstappen; toetreden; verenigen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -976,8 +878,6 @@
       },
       "meaning": "horen; luisteren; toehoren",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -997,8 +897,6 @@
       },
       "meaning": "proberen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1019,8 +917,6 @@
       },
       "meaning": "werken",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1041,8 +937,6 @@
       },
       "meaning": "aanwenden; benutten; bezigen; gebruiken; hanteren; nemen; pakken; toepassen; utiliseren; verwerken",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1063,8 +957,6 @@
       },
       "meaning": "aanbidden; adoreren; believen; blieven; gek zijn op; geven; hechten; houden; houden van; moeten; mogen; vereren; vrijen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1085,8 +977,6 @@
       },
       "meaning": "gaan; geraken; komen; raken; treden; vallen; worden",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1106,8 +996,6 @@
       },
       "meaning": "voorbijgaan",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1128,8 +1016,6 @@
       },
       "meaning": "blijven",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1150,8 +1036,6 @@
       },
       "meaning": "eten; maaltijden; tafelen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1172,8 +1056,6 @@
       },
       "meaning": "opsturen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1193,8 +1075,6 @@
       },
       "meaning": "aanvoeren; aanzetten; beginnen; een aanvang nemen; inhuldigen; initiëren; inschakelen; intreden; inwijden; inzetten; leiden; ontgrendelen; ontsluiten; ontvouwen; opendoen; openen; openmaken; openstellen; openvouwen; openzetten; uitklappen; uitvouwen; vooroplopen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1215,8 +1095,6 @@
       },
       "meaning": "eindigen; stoppen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1237,8 +1115,6 @@
       },
       "meaning": "blijven",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1259,8 +1135,6 @@
       },
       "meaning": "omzetten; variëren; veranderen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1281,8 +1155,6 @@
       },
       "meaning": "hopen; wens; wensen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1303,8 +1175,6 @@
       },
       "meaning": "bestendigen; blijven; consolideren; houden; stabiliseren",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1325,8 +1195,6 @@
       },
       "meaning": "ontdekken",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1346,8 +1214,6 @@
       },
       "meaning": "leven; overleven; voortbestaan",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1368,8 +1234,6 @@
       },
       "meaning": "beginnen; inzetten",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1389,8 +1253,6 @@
       },
       "meaning": "schrijven",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1411,8 +1273,6 @@
       },
       "meaning": "drinken; inslikken; slikken",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1433,8 +1293,6 @@
       },
       "meaning": "aanhankelijk; houden; keren; stilzetten; stoppen; tegenhouden",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1455,8 +1313,6 @@
       },
       "meaning": "afsluiten; sluiten; uitzetten",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1477,8 +1333,6 @@
       },
       "meaning": "aflossen; belonen; betalen; bloeden; boeten; boeten voor; dokken; inlossen; lappen; lonen; neerleggen; neertellen; renderen; schokken; terugbetalen; vergelden",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1499,8 +1353,6 @@
       },
       "meaning": "bronzen; keveren; knorren; maffen; meuren; pitten; rusten; slapen; snurken",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1521,8 +1373,6 @@
       },
       "meaning": "behouden; bevrijden; redden; verlossen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1543,8 +1393,6 @@
       },
       "meaning": "overzien; toezien",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1564,8 +1412,6 @@
       },
       "meaning": "missen; struikelen; uitglijden",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1585,8 +1431,6 @@
       },
       "meaning": "vergeten",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1607,8 +1451,6 @@
       },
       "meaning": "veronderstellen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1629,8 +1471,6 @@
       },
       "meaning": "antwoorden; reageren",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1651,8 +1491,6 @@
       },
       "meaning": "ontmoeten; tegenkomen; treffen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1673,8 +1511,6 @@
       },
       "meaning": "beslissen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1695,8 +1531,6 @@
       },
       "meaning": "aankopen; kopen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1717,8 +1551,6 @@
       },
       "meaning": "beginnen; inzetten",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1738,8 +1570,6 @@
       },
       "meaning": "schuilen; verbergen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1759,8 +1589,6 @@
       },
       "meaning": "volgen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1781,8 +1609,6 @@
       },
       "meaning": "spelen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1803,8 +1629,6 @@
       },
       "meaning": "overwinnen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1825,8 +1649,6 @@
       },
       "meaning": "ontvangen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1847,8 +1669,6 @@
       },
       "meaning": "lezen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1869,8 +1689,6 @@
       },
       "meaning": "analyseren; bestuderen; nadenken; onderzoeken; overdenken; overpeinzen; overwegen; uitspitten",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1890,8 +1708,6 @@
       },
       "meaning": "slijten; verhandelen; verkopen; verlinken; verraden",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1912,8 +1728,6 @@
       },
       "meaning": "afjakkeren; afraffelen; afraggen; aframmelen; afroffelen; bespoedigen; draven; galopperen; haasten; hardlopen; hollen; jachten; jagen; opschieten; rennen; verhaasten; vlotten; voortjagen; voortmaken; zich haasten",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1934,8 +1748,6 @@
       },
       "meaning": "reis; reizen; trekken",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1955,8 +1767,6 @@
       },
       "meaning": "bevolken",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1976,8 +1786,6 @@
       },
       "meaning": "oproepen; wakker maken; wekken",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -1997,8 +1805,6 @@
       },
       "meaning": "klimmen; omhoogkomen; opkomen; oplopen; opstaan; optrekken; stijgen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -2019,8 +1825,6 @@
       },
       "meaning": "reinigen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-iwn",
@@ -2040,8 +1844,6 @@
       },
       "meaning": "zuiveren",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -2062,8 +1864,6 @@
       },
       "meaning": "bereiden; klaarmaken",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -2083,8 +1883,6 @@
       },
       "meaning": "bereiden; brouwen; klaarmaken; koken; toebereiden",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -2104,8 +1902,6 @@
       },
       "meaning": "leren",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -2125,8 +1921,6 @@
       },
       "meaning": "aanbellen; aanschellen; bellen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -2146,8 +1940,6 @@
       },
       "meaning": "ontvouwen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -2168,8 +1960,6 @@
       },
       "meaning": "afzwemmen; drijven; vlotten",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -2190,8 +1980,6 @@
       },
       "meaning": "aanleren; bijbrengen; doceren; leren; lesgeven; onderrichten; onderwijzen; opleiden; scholen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
@@ -2211,8 +1999,6 @@
       },
       "meaning": "verkiezen",
       "source_ids": [
-        "ian-hamlin-italian-wiktionary-cc-by-sa-3",
-        "wordhoard-it-cc-by-sa-4",
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
