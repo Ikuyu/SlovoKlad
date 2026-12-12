@@ -68,7 +68,7 @@ def english_comparison_tokens(value):
 # grammar and vocabulary are never assumed here.
 ENGLISH_EQUIVALENCE_GROUPS = (
     {"begin", "start", "commence"},
-    {"perform", "execute", "do"},
+    {"perform", "execute", "do", "play"},
     {"ask", "question", "inquire"},
     {"reply", "answer", "respond"},
     {"quit", "stop", "cease"},
@@ -93,7 +93,6 @@ ENGLISH_EQUIVALENCE_GROUPS = (
     {"forget", "neglect"},
     {"wash", "clean"},
     {"shave", "groom"},
-    {"play", "perform"},
     {"run", "sprint"},
 )
 
