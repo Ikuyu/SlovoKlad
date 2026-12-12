@@ -245,8 +245,6 @@ module TableMouseHandler
       if x < study_column_end
         verb = cards[index]
         if verb
-          allow_snapshot! if respond_to?(:allow_snapshot!)
-          save_history_snapshot if respond_to?(:save_history_snapshot)
           verb.study = !verb.study
           @library_dirty = true
           @table_state.select(index)
