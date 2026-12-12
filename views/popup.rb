@@ -1755,11 +1755,18 @@ class PopupView
 
     # Empty field: show the placeholder with the cursor on the first cluster.
     if field_obj.text.to_s.empty?
-      placeholder_clusters = field_obj.placeholder.to_s.grapheme_clusters
-      placeholder_clusters = [' '] if placeholder_clusters.empty?
+      placeholder_text = field_obj.placeholder.to_s
+      placeholder_field = RatinField.new(direction: field_obj.detect_direction(placeholder_text))
+      placeholder_field.text = placeholder_text
+      placeholder_layout = placeholder_field.editor_visual_layout
+      placeholder_layout = [{ char: ' ', logical_index: 0, logical_end: 1 }] if placeholder_layout.empty?
 
-      first_letter_index = placeholder_clusters.index do |cluster|
-        cluster.match?(/[\p{L}]/)
+      first_letter_offset = placeholder_text.each_char.with_index.find do |char, _index|
+        char.match?(/[\p{L}]/u)
+      end&.last
+      first_letter_index = placeholder_layout.index do |item|
+        first_letter_offset && item[:logical_index] <= first_letter_offset &&
+          item[:logical_end] > first_letter_offset
       end || 0
 
       cursor_style =
@@ -1783,7 +1790,8 @@ class PopupView
         modifiers: [:dim]
       }
 
-      cells = placeholder_clusters.each_with_index.map do |cluster, index|
+      cells = placeholder_layout.each_with_index.map do |item, index|
+        cluster = item[:char].to_s
         {
           char: cluster,
           style: index == first_letter_index ? cursor_style : placeholder_style,
@@ -1792,9 +1800,8 @@ class PopupView
         }
       end
 
-      # In an RTL placeholder, the first logical letter is displayed at the
-      # right edge. Keep its cursor attached to that letter, not to punctuation
-      # or to the leftmost visual cell.
+      # The cells are already in FriBidi visual order; the cursor style stays
+      # attached to the first logical letter (the rightmost Hebrew letter).
       cursor_index = first_letter_index
     end
 
@@ -1854,26 +1861,44 @@ class PopupView
     # Cursorindex begrenzen.
     cursor_index = [[cursor_index, 0].max, cells.length - 1].min
 
-    # Calculate the viewport in terminal cells to keep the cursor visible.
-    start_index = cursor_index
-    used_width = cells[cursor_index][:width]
+    # Calculate the viewport in terminal cells. An empty RTL placeholder has
+    # its cursor on the rightmost visual cell, so retain the visual tail.
+    if field_obj.text.to_s.empty?
+      start_index = [cells.length - width, 0].max
+      visible_cells = cells[start_index..].to_a
+      if start_index.positive?
+        ellipsis_cell = {
+          char: '…',
+          style: {
+            fg: settings.theme_item(:foreground).to_s,
+            bg: settings.theme_item(:background).to_s,
+            modifiers: [:dim]
+          },
+          width: 1
+        }
+        visible_cells = [ellipsis_cell] + visible_cells.last([width - 1, 0].max)
+      end
+    else
+      start_index = cursor_index
+      used_width = cells[cursor_index][:width]
 
-    while start_index.positive?
-      previous_width = cells[start_index - 1][:width]
-      break if used_width + previous_width > width
+      while start_index.positive?
+        previous_width = cells[start_index - 1][:width]
+        break if used_width + previous_width > width
 
-      start_index -= 1
-      used_width += previous_width
-    end
+        start_index -= 1
+        used_width += previous_width
+      end
 
-    visible_cells = []
-    visible_width = 0
+      visible_cells = []
+      visible_width = 0
 
-    cells[start_index..].to_a.each do |cell|
-      break if visible_width + cell[:width] > width
+      cells[start_index..].to_a.each do |cell|
+        break if visible_width + cell[:width] > width
 
-      visible_cells << cell
-      visible_width += cell[:width]
+        visible_cells << cell
+        visible_width += cell[:width]
+      end
     end
 
     if visible_cells.empty?
