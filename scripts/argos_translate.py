@@ -112,6 +112,8 @@ def english_lemma(token):
         stem = token[:-3] if token.endswith("ing") else token[:-2]
         if len(stem) > 2 and stem[-1:] == stem[-2:-1]:
             stem = stem[:-1]
+        if stem.endswith("v"):
+            stem += "e"
         return stem
     if len(token) > 4 and token.endswith("es"):
         return token[:-2]
