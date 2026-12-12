@@ -187,7 +187,7 @@ def english_equivalent(left, right):
 
 def has_repeated_token_artifact(value):
     """Catch obvious model loops without assuming anything about the target language."""
-    tokens = re.findall(r"[^\\W_]+", value.casefold(), flags=re.UNICODE)
+    tokens = re.findall(r"[^\W_]+", value.casefold(), flags=re.UNICODE)
     if not tokens:
         return False
     counts = {}
@@ -200,7 +200,7 @@ def has_repeated_token_artifact(value):
 
 def compact_debug_value(value, limit=180):
     """Keep debug logs readable even when a model emits a very long repetition."""
-    tokens = re.findall(r"[^\\W_]+|[^\\w\\s]", value, flags=re.UNICODE)
+    tokens = re.findall(r"[^\W_]+|[^\w\s]", value, flags=re.UNICODE)
     compact = []
     index = 0
     while index < len(tokens):
