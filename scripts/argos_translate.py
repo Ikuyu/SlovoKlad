@@ -83,6 +83,8 @@ ENGLISH_EQUIVALENCE_GROUPS = (
     {"lose", "loss"},
     {"win", "gain"},
     {"awaken", "wake"},
+    {"stand", "get", "rise"},
+    {"sicken", "sick"},
     {"serve", "administer"},
     {"ask", "question", "inquire"},
     {"reply", "answer", "respond"},
@@ -131,9 +133,9 @@ def english_lemma(token):
         return token[:-3] + "y"
     if len(token) > 5 and token.endswith(("ing", "ed")):
         stem = token[:-3] if token.endswith("ing") else token[:-2]
-        if len(stem) > 2 and stem[-1:] == stem[-2:-1]:
+        if len(stem) > 2 and stem[-1:] == stem[-2:-1] and not stem.endswith("ll"):
             stem = stem[:-1]
-        if stem.endswith("v"):
+        if stem.endswith(("v", "ar", "at", "iz")):
             stem += "e"
         return stem
     if len(token) > 4 and token.endswith("es"):
