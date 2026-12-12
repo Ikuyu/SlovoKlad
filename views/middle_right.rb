@@ -558,6 +558,14 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
 
   frame.render_widget(tui.table(rows: [tui.row(cells: cells, style: title_style)], widths: constraints,
                                 column_spacing: 0, highlight_symbol: ' ', highlight_spacing: :always), region)
+
+  return unless dividers_on && @sort_indicator_visible == true && @current_sort_col == :meaning
+
+  # Match the deck table: the final column's sort marker sits on the
+  # table's outer right border because there is no internal divider after it.
+  right_border_x = region.x + region.width
+  indicator_area = RatatuiRuby::Layout::Rect.new(right_border_x, region.y, 1, 1)
+  frame.render_widget(tui.paragraph(text: triangle, style: divider_style), indicator_area)
 end
 
 def render_table_divider(tui, frame, region, color)
