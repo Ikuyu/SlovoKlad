@@ -14,7 +14,7 @@ class FakeTranslator:
         if (source, target) == ("fr", "en"):
             return "to be"
         if (source, target) == ("en", "nl"):
-            return {"speak": "spreken", "be": "zijn"}.get(text, text)
+            return {"to speak": "spreken", "to be": "zijn"}.get(text, text)
         if (source, target) == ("nl", "en"):
             return {"spreken": "speak", "zijn": "be"}.get(text, text)
         return text
@@ -46,12 +46,12 @@ class QualityCheckTranslator(FakeTranslator):
             }[text]
         if (source, target) == ("en", "nl"):
             return {
-                "wait": "wacht wacht wacht …",
-                "listen": "luisteren naar luisteren",
-                "love": "liefde tot liefde",
-                "remain": "blijf hier",
-                "pay": "loon",
-                "win": "win overwinning",
+                "to wait": "wacht wacht wacht …",
+                "to listen": "luisteren naar luisteren",
+                "to love": "liefde tot liefde",
+                "to remain": "blijf hier",
+                "to pay": "loon",
+                "to win": "win overwinning",
             }[text]
         if (source, target) == ("nl", "en"):
             return {
@@ -71,7 +71,7 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
         result = translate_infinitive(translator, "hablar", "es", "nl", round_trip_route=True)
         self.assertEqual("spreken", result)
         self.assertEqual(
-            [("hablar", "es", "en"), ("speak", "en", "nl"), ("spreken", "nl", "en")],
+            [("hablar", "es", "en"), ("to speak", "en", "nl"), ("spreken", "nl", "en")],
             translator.calls,
         )
 
@@ -80,7 +80,7 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
         result = translate_infinitive(translator, "être", "fr", "nl", round_trip_route=True)
         self.assertEqual("zijn", result)
         self.assertEqual(
-            [("être", "fr", "en"), ("be", "en", "nl"), ("zijn", "nl", "en")],
+            [("être", "fr", "en"), ("to be", "en", "nl"), ("zijn", "nl", "en")],
             translator.calls,
         )
 
@@ -95,7 +95,7 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
         result = translate_infinitive(translator, "hacer", "es", "nl", direct_route=True)
         self.assertEqual("", result)
         self.assertEqual(
-            [("hacer", "es", "en"), ("hacer", "es", "nl"), ("do", "en", "nl")],
+            [("hacer", "es", "en"), ("hacer", "es", "nl"), ("to do", "en", "nl")],
             translator.calls,
         )
 
