@@ -558,6 +558,10 @@ module CliHandler
 
     puts "\e[32mSuccess:\e[0m Added #{result[:added]} missing #{options[:meaning_language]} verb meaning(s)."
     puts "\e[33mWarning:\e[0m Wiktionary had no #{options[:meaning_language]} translation for #{result[:missing]} verb(s)." if result[:missing].positive?
+    unless Array(result[:unsupported_languages]).empty?
+      languages = result[:unsupported_languages].join(', ')
+      puts "\e[33mNote:\e[0m Skipped source language(s) not supported by Wiktionary: #{languages}."
+    end
   end
 
   private_class_method def self.execute_verb_table_import_action(db, target_file)
