@@ -519,7 +519,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
     ]))
 
     sort_key = if index == 1
-                 :term
+                 :infinitive
                elsif index == headers.length - 1
                  :meaning
                else
