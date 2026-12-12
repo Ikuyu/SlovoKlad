@@ -558,6 +558,12 @@ module CliHandler
     end
   end
 
+  private_class_method def self.report_mymemory_quota_warning(meaning_fetcher)
+    return unless meaning_fetcher.mymemory_quota_exceeded
+
+    puts "\e[33mNote:\e[0m MyMemory's free daily translation limit has been reached. Remaining meanings were skipped; try again tomorrow."
+  end
+
   private_class_method def self.execute_fill_verb_meanings_action(db, target_file)
     meaning_fetcher = WiktionaryMeaningFetcher.new
     begin
@@ -572,6 +578,8 @@ module CliHandler
       warn "\e[31mError filling verb meanings:\e[0m #{e.message} No changes were saved."
       exit(1)
     end
+
+    report_mymemory_quota_warning(meaning_fetcher)
 
     unless Array(result[:unsupported_languages]).empty?
       languages = result[:unsupported_languages].join(', ')
@@ -638,6 +646,8 @@ module CliHandler
       warn "\e[31mError importing verb tables:\e[0m #{e.message}"
       exit(1)
     end
+
+    report_mymemory_quota_warning(meaning_fetcher)
 
     save_result = db.save(target_file)
     if save_result.is_a?(StandardError)
