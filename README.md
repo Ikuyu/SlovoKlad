@@ -37,7 +37,7 @@ The lists are compact learner references, not exhaustive dictionaries. Each data
 Meaning translations use [Argos Translate](https://github.com/argosopentech/argos-translate), an open-source translation engine that runs locally. No Google Cloud account, API key, or paid translation service is required. Install its Python environment and the core language models once on macOS with:
 
 ```bash
-./scripts/setup_argos_translation.sh
+sh scripts/setup_argos_translation.sh
 ```
 
 The setup creates a project-local `.venv`, installs Argos Translate, and downloads the English bridge models for Dutch, Spanish, French, Italian, Russian, and Hebrew. When a different target language is requested, the needed English-to-target model is downloaded automatically if it is available. Argos can translate between language pairs through English when no direct model exists; this may reduce translation quality slightly.
@@ -56,9 +56,7 @@ The command asks for confirmation before rebuilding every verb table. Verbs you 
 language for every imported table and fills only missing translations from
 Argos Translate. Existing dataset meanings are kept in their declared
 language, and an existing translation in the requested language is never
-overwritten. Argos model availability is checked before the replacement
-prompt; unavailable languages or lookup failures abort the import without
-changing the library. Individual verbs without an Argos translation are
+overwritten. The target language code is checked before the replacement prompt. Required models are downloaded when translation starts; unavailable models or translation failures abort the import before the library is saved. Individual verbs without an Argos translation are
 left empty in that language and reported after import. The library filename
 can appear before or after the options.
  
