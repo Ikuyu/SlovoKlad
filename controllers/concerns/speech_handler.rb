@@ -11,10 +11,7 @@ module SpeechHandler
     # for another verb-table language: it cannot produce reliable speech there.
     if !lang.nil? && speech_command.to_s.include?('silero_tts_worker.py') &&
        !speech_language.to_s.downcase.start_with?('ru')
-      message = format(
-        settings.language_string(:statusbar_speech_language_not_supported),
-        language: speech_language.to_s
-      )
+      message = settings.language_string(:statusbar_speech_language_not_supported)
       context_receiver.trigger_statusbar_message(
         "#{message}!",
         type: :warn,
