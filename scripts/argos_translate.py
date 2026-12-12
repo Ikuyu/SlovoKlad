@@ -185,6 +185,37 @@ def english_equivalent(left, right):
     return right in ENGLISH_EQUIVALENTS.get(left, {left})
 
 
+def has_repeated_token_artifact(value):
+    """Catch obvious model loops without assuming anything about the target language."""
+    tokens = re.findall(r"[^\\W_]+", value.casefold(), flags=re.UNICODE)
+    if not tokens:
+        return False
+    counts = {}
+    for token in tokens:
+        counts[token] = counts.get(token, 0) + 1
+        if counts[token] >= 3:
+            return True
+    return False
+
+
+def compact_debug_value(value, limit=180):
+    """Keep debug logs readable even when a model emits a very long repetition."""
+    tokens = re.findall(r"[^\\W_]+|[^\\w\\s]", value, flags=re.UNICODE)
+    compact = []
+    index = 0
+    while index < len(tokens):
+        end = index + 1
+        while end < len(tokens) and tokens[end].casefold() == tokens[index].casefold():
+            end += 1
+        count = end - index
+        compact.append(tokens[index] + (f"×{count}" if count > 1 else ""))
+        index = end
+    rendered = " ".join(compact)
+    if len(rendered) > limit:
+        rendered = rendered[:limit - 1].rstrip() + "…"
+    return rendered
+
+
 def round_trip_matches(pivot, back_translation):
     """Compare English meanings flexibly while rejecting noisy round-trips."""
     expected = english_comparison_tokens(pivot)
@@ -242,12 +273,25 @@ def translate_infinitive(translate, word, source, target, direct_route=False, ro
         candidates.append(translated)
 
     for candidate in candidates:
+        if has_repeated_token_artifact(candidate):
+            if debug:
+                print(
+                    f"REJECT {source}:{word} | repeated-token artifact | "
+                    f"candidate={compact_debug_value(candidate)!r}",
+                    file=sys.stderr,
+                )
+            continue
         if not round_trip_route:
             return candidate
         back_translation = translate.translate(candidate, target, "en").strip()
         matches = round_trip_matches(english_verb, back_translation)
         if debug and not matches:
-            print(f"REJECT {source}:{word} | pivot={english_verb!r} | candidate={candidate!r} | back={back_translation!r}", file=sys.stderr)
+            print(
+                f"REJECT {source}:{word} | pivot={compact_debug_value(english_verb)!r} "
+                f"| candidate={compact_debug_value(candidate)!r} "
+                f"| back={compact_debug_value(back_translation)!r}",
+                file=sys.stderr,
+            )
         if matches:
             return candidate
 
