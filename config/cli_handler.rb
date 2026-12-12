@@ -462,7 +462,7 @@ module CliHandler
     end
   end
 
-  # Read one y/n key in an interactive terminal; Enter accepts the default.
+  # Read one y/n key in an interactive terminal; Enter always accepts the default (yes).
   # Fall back to line input when stdin is redirected or piped.
   private_class_method def self.prompt_yes_no(question, default:)
     choices = default ? '[Y/n]' : '[y/N]'
@@ -491,7 +491,7 @@ module CliHandler
   private_class_method def self.confirm_verb_table_reset
     prompt_yes_no(
       "\e[33mWarning:\e[0m This permanently deletes all verb tables and their contents. Other library vocabulary is not affected. Continue?",
-      default: false
+      default: true
     )
   end
 
