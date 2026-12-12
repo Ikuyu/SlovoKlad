@@ -101,4 +101,50 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
 
     assert_raises(ArgumentError) { @fetcher.validate_language!('xx') }
   end
+  def test_extracts_all_verb_sections_and_additional_translation_template_variants
+    wikitext = <<~WIKITEXT
+      ==English==
+      ===Verb===
+      ====Translations====
+      * Dutch: {{tt+|nl|werken}}
+      ===Verb 2===
+      ====Translations====
+      * Dutch: {{t+check|nl|arbeiden}}
+    WIKITEXT
+
+    assert_equal 'werken; arbeiden', @fetcher.send(:extract_translation, wikitext, 'English', 'nl')
+  end
+
+  def test_maps_redirected_lemma_to_the_returned_page
+    @fetcher.define_singleton_method(:api_request) do |parameters|
+      case parameters[:action]
+      when 'expandtemplates'
+        if parameters[:text].include?('getCanonicalName')
+          { 'expandtemplates' => { 'wikitext' => 'English' } }
+        else
+          { 'expandtemplates' => { 'wikitext' => '1' } }
+        end
+      else
+        {
+          'query' => {
+            'redirects' => [{ 'from' => 'am', 'to' => 'be' }],
+            'pages' => [{
+              'title' => 'be',
+              'revisions' => [{
+                'slots' => {
+                  'main' => {
+                    'content' => "==English==\\n===Verb===\\n====Translations====\\n* Dutch: {{t|nl|zijn}}"
+                  }
+                }
+              }]
+            }]
+          }
+        }
+      end
+    end
+
+    verb = Struct.new(:infinitive).new('am')
+    assert_equal({ 'am' => 'zijn' }, @fetcher.fetch_meanings([verb], source_language: 'en', target_language: 'nl'))
+  end
+
 end
