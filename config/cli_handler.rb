@@ -5,7 +5,7 @@ require 'shellwords'
 require 'yaml'
 require 'ffi'
 require_relative '../lib/ratin_field'
-require_relative '../models/google_cloud_translation_fetcher'
+require_relative '../models/argos_translation_fetcher'
 
 module CliHandler
   def self.options
@@ -123,10 +123,10 @@ module CliHandler
             Import an Anki package (.apkg) directly into FILE, rebuilding hierarchies.
 
         #{@app_name} --import-verb-tables [--meaning-language LANG] FILE
-            Replace verb tables with bundled datasets; optionally fill meanings with Google Cloud Translation.
+            Replace verb tables with bundled datasets; optionally fill meanings with Argos Translate.
 
         #{@app_name} --meaning-language LANG FILE
-            Fill missing meanings in existing verb tables with Google Cloud Translation, using any Google-supported language code.
+            Fill missing meanings in existing verb tables with Argos Translate, using any language code with an Argos model.
 
         #{@app_name} --reset-verb-tables FILE
             Delete all verb tables from FILE.
@@ -226,7 +226,7 @@ module CliHandler
         options[:import_verb_tables] = true
       end
 
-      opts.on('--meaning-language LANG', 'Fill missing meanings using any language code supported by Google Cloud Translation') do |lang|
+      opts.on('--meaning-language LANG', 'Fill missing meanings using any language code supported by Argos Translate') do |lang|
         options[:meaning_language] = lang.to_s.strip.downcase
       end
 
@@ -559,7 +559,7 @@ module CliHandler
   end
 
   private_class_method def self.execute_fill_verb_meanings_action(db, target_file)
-    meaning_fetcher = GoogleCloudTranslationFetcher.new
+    meaning_fetcher = ArgosTranslationFetcher.new
     begin
       meaning_fetcher.validate_language!(options[:meaning_language])
       result = with_cli_spinner("Translating verb meanings with Google") do
@@ -575,7 +575,7 @@ module CliHandler
 
     unless Array(result[:unsupported_languages]).empty?
       languages = result[:unsupported_languages].join(', ')
-      puts "\e[33mNote:\e[0m Skipped source language(s) not supported by Google Cloud Translation: #{languages}."
+      puts "\e[33mNote:\e[0m Skipped source language(s) not supported by Argos Translate: #{languages}."
     end
 
     if result[:added].zero?
@@ -603,12 +603,12 @@ module CliHandler
   end
 
   private_class_method def self.execute_verb_table_import_action(db, target_file)
-    meaning_fetcher = GoogleCloudTranslationFetcher.new
+    meaning_fetcher = ArgosTranslationFetcher.new
     if options[:meaning_language]
       begin
         meaning_fetcher.validate_language!(options[:meaning_language])
       rescue StandardError => e
-        warn "\e[31mError:\e[0m Cannot use Google Translation meaning language '#{options[:meaning_language]}': #{e.message} No verb tables were changed."
+        warn "\e[31mError:\e[0m Cannot use Argos Translate meaning language '#{options[:meaning_language]}': #{e.message} No verb tables were changed."
         exit(1)
       end
     end
@@ -655,7 +655,7 @@ module CliHandler
       end
       missing_count = missing_by_language.values.sum
       if missing_count.positive?
-        puts "\e[33mWarning:\e[0m Google Translation returned no #{options[:meaning_language]} translation for #{missing_count} verb(s):"
+        puts "\e[33mWarning:\e[0m Argos Translate returned no #{options[:meaning_language]} translation for #{missing_count} verb(s):"
         missing_by_language.each do |language, count|
           puts "  #{language}: #{count}"
         end
