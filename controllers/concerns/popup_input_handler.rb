@@ -1420,7 +1420,12 @@ module PopupInputHandler
         # Determine the menu type from the live view as well as the popup
         # marker. The marker can be absent on a context-menu instance created
         # before the verb-table-specific menu items are assigned.
-        verb_table_context = popup[:verb_table_context] == true || @verb_table_view_active == true
+        # The verb-table menu has a direct :study action (the deck menu uses
+        # :study_submenu). Use that menu signature as a reliable fallback:
+        # mouse events can arrive after the live view flag has changed.
+        verb_table_context = popup[:verb_table_context] == true ||
+                             @verb_table_view_active == true ||
+                             Array(popup[:actions]).include?(:study)
         if verb_table_context
           table = @library&.selected_verb_table
           template = VerbLanguageTemplates.fetch(table&.language)
@@ -1467,7 +1472,9 @@ module PopupInputHandler
     end
 
     popup[:submenu_selected_index] = 0
-    popup[:submenu_hovered] = false
+    # Keep keyboard focus in the newly opened submenu. Without this flag,
+    # Up/Down treat the submenu as inactive and move the parent-menu cursor.
+    popup[:submenu_hovered] = true
     true
   end
 
