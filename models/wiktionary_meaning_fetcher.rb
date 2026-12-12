@@ -104,7 +104,7 @@ class WiktionaryMeaningFetcher
     return nil unless heading_index
 
     body = sections[heading_index + 1].to_s
-    part_of_speech_sections = body.split(/^(===.*?===)\s*$/)
+    part_of_speech_sections = body.split(/^(===[^=].*?===)\s*$/)
     verb_heading_index = part_of_speech_sections.each_index.find do |index|
       index.odd? && part_of_speech_sections[index].delete('=').strip.casecmp?('Verb')
     end
