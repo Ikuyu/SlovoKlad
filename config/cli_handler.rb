@@ -578,6 +578,18 @@ module CliHandler
       return
     end
 
+    has_missing_meanings = lookup_items.any? do |_table, verb|
+      verb.meaning_for(meaning_language).to_s.strip.empty?
+    end
+    if has_missing_meanings
+      begin
+        fetcher.validate_meaning_language!(meaning_language)
+      rescue StandardError => e
+        warn "\\e[31mError:\\e[0m #{e.message}"
+        exit(1)
+      end
+    end
+
     puts "Looking up missing meanings in #{meaning_language} for #{total} verb(s)..."
     puts "Existing meanings will be kept. Requests are sent to Wiktionary via WiktAPI."
     $stdout.flush
