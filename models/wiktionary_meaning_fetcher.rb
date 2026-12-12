@@ -48,7 +48,7 @@ class WiktionaryMeaningFetcher
   private
 
   def fetch_verb_gloss(word, word_language, meaning_language)
-    uri = word_uri(meaning_language, word)
+    uri = word_uri(TRANSLATION_FALLBACK_EDITION, word)
     uri.query = URI.encode_www_form(lang: word_language)
     response = request(uri)
     return nil if response.code.to_i == 404
@@ -72,27 +72,24 @@ class WiktionaryMeaningFetcher
   def fetch_source_wiktionary_translations(words, word_language, meaning_language)
     return {} unless word_language.to_s.match?(/\A[a-z][a-z0-9-]*\z/i)
 
-    uri = URI("https://#{word_language}.wiktionary.org/w/api.php")
-    uri.query = URI.encode_www_form(
-      action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main',
-      titles: words.join('|'), format: 'json', formatversion: 2
-    )
-    response = request(uri)
-    return {} if response.code.to_i == 404
-    unless response.is_a?(Net::HTTPSuccess)
-      raise IOError, "Wiktionary returned HTTP #{response.code} for #{word_language}:#{words.first} (batch of #{words.length})."
-    end
+    words.each_with_object({}) do |word, translations|
+      # Prefer an explicit target-language translation attached to a verb entry.
+      translation = fetch_verb_translation(word, word_language, meaning_language)
 
-    pages = JSON.parse(response.body).dig('query', 'pages')
-    return {} unless pages.is_a?(Array)
+      # If no direct target-language entry exists, use the English verb gloss
+      # as a bridge and look that verb up in the target language.
+      if translation.to_s.empty? && meaning_language.to_s.downcase != 'en'
+        english_glosses = fetch_verb_gloss(word, word_language, 'en')
+        english_glosses.each do |gloss|
+          english_verb = gloss.to_s.strip.sub(/\Ato\s+/i, '')
+          next if english_verb.empty? || english_verb.match?(/\s/)
 
-    pages.each_with_object({}) do |page, translations|
-      next unless page.is_a?(Hash) && !page.key?('missing')
+          translation = fetch_verb_translation(english_verb, 'en', meaning_language)
+          break unless translation.to_s.empty?
+        end
+      end
 
-      title = page['title'].to_s
-      wikitext = page.dig('revisions', 0, 'slots', 'main', 'content')
-      translation = extract_wiktionary_translation_templates(wikitext, meaning_language).first
-      translations[normalize_title(title)] = translation unless translation.to_s.empty?
+      translations[normalize_title(word)] = translation unless translation.to_s.empty?
     end
   end
 
