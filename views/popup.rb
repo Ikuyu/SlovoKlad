@@ -1378,7 +1378,9 @@ class PopupView
     if is_search_or_replace
       has_replace ? 8 : 7
     elsif has_name_field
-      [field_keys.length + 3, 5].max
+      # Name-based forms can contain extra fields (for example the custom-table
+      # delete field). Reserve a row for every field, the spacer, and the hint.
+      [field_keys.length + 4, 7].max
     else
       # Reserve one row per field, one spacer row, one hint row, and borders.
       [field_keys.length + 4, 7].max
