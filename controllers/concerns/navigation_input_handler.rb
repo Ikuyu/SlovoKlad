@@ -178,33 +178,8 @@ module NavigationInputHandler
     return if defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
 
     settings = AppConfig.settings
-    active_card_lang = nil
-
-    # 🔍 DYNAMIC LIFECYCLE DETECTION
-    # In de werkwoordentabel hoort F3 bij de taal van die tabel,
-    # niet bij de algemene interface-taal.
-    if @verb_table_view_active && defined?(@library) && @library&.selected_verb_table
-      active_card_lang = @library.selected_verb_table.language
-    elsif defined?(@current_study_mode) && @current_study_mode && defined?(@cards_to_test) && @cards_to_test
-      current_card = @cards_to_test[@test_current_idx]
-      active_card_lang = current_card.respond_to?(:language) ? current_card.language : nil
-    elsif @active_focus == :table && defined?(@library)
-      s_idx = @current_subject_idx || 0
-      src_idx = @current_source_idx || 0
-      d_idx = @current_deck_idx || 0
-      active_deck = @library.subjects[s_idx]&.sources&.[](src_idx)&.decks&.[](d_idx)
-      active_card_lang = active_deck.respond_to?(:language) ? active_deck.language : nil
-    end
-
-    # DE GLOBALISERING: Fallback instantly onto your main interface language code
-    # (:en, :nl, :fr, :de) instead of hardcoding any specific language block!
-    active_card_lang ||= settings.language || :en
-    active_lang_sym = active_card_lang.to_s.gsub(/\A:/, '').to_sym
-
-    # Toggle the active state register inside your volatile Hash.new(false) memory bank
     SoundManager.play(:toggle)
-    settings.toggle_handwritten(active_lang_sym)
-
+    settings.toggle_handwritten
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
   end
 
