@@ -32,6 +32,20 @@ bundle exec ruby app.rb --import-verb-tables --meaning-language nl path/to/libra
 
 The optional `--meaning-language LANG` option validates the language against English Wiktionary, then fills only missing translations in that language. Existing bundled meanings and existing translations are preserved. A language or network error aborts before the verb tables are replaced; individual verbs without a translation are reported and left blank for that language. The library filename can appear before or after the options.
 
+To fill missing meanings in verb tables already in a library without replacing its data, run:
+
+```bash
+bundle exec ruby app.rb --meaning-language nl path/to/library.json
+```
+
+To remove all verb tables and their contents while preserving the library's other vocabulary, run:
+
+```bash
+bundle exec ruby app.rb --reset-verb-tables path/to/library.json
+```
+
+This reset requires an explicit `y` confirmation; pressing Enter cancels it.
+
 The command displays a destructive-change warning and asks for confirmation.
 It rebuilds existing verb tables. Custom verbs and form edits are removed, while meanings for matching infinitives are retained. The library's ordinary vocabulary subjects are preserved. Without the switch,
 verb-table data is left untouched.
