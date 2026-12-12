@@ -76,11 +76,11 @@ ENGLISH_EQUIVALENCE_GROUPS = (
     {"remain", "stay"},
     {"hold", "keep"},
     {"put", "set"},
-    {"count", "number"},
     {"move", "progress"},
     {"sell", "sale"},
     {"carry", "wear"},
     {"pay", "payable"},
+    {"lose", "loss"},
     {"win", "gain"},
     {"awaken", "wake"},
     {"serve", "administer"},
@@ -122,7 +122,7 @@ def english_lemma(token):
     """Normalize common English inflections without depending on target language."""
     irregular = {
         "taken": "take", "given": "give", "eaten": "eat", "written": "write",
-        "spoken": "speak", "seen": "see", "gone": "go", "done": "do",
+        "spoken": "speak", "seen": "see", "gone": "go", "done": "do", "worn": "wear",
         "made": "make", "known": "know", "sales": "sale",
     }
     if token in irregular:
