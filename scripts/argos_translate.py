@@ -62,16 +62,91 @@ def english_comparison_tokens(value):
     return [token for token in tokens if token not in ENGLISH_FUNCTION_WORDS]
 
 
+# Small, language-neutral English equivalence groups help compare Argos' often
+# paraphrased English pivot and back-translation. These are deliberately applied
+# only after both translations have been routed through English; target-language
+# grammar and vocabulary are never assumed here.
+ENGLISH_EQUIVALENCE_GROUPS = (
+    {"begin", "start", "commence"},
+    {"perform", "execute", "do"},
+    {"ask", "question", "inquire"},
+    {"reply", "answer", "respond"},
+    {"quit", "stop", "cease"},
+    {"seek", "search", "look"},
+    {"teach", "instruct"},
+    {"travel", "journey"},
+    {"receive", "get"},
+    {"work", "labor"},
+    {"live", "reside"},
+    {"carry", "transport"},
+    {"prepare", "ready"},
+    {"die", "perish"},
+    {"help", "assist"},
+    {"buy", "purchase"},
+    {"sell", "vend"},
+    {"choose", "select"},
+    {"find", "discover"},
+    {"explain", "clarify"},
+    {"send", "dispatch"},
+    {"continue", "proceed"},
+    {"remember", "recall"},
+    {"forget", "neglect"},
+    {"wash", "clean"},
+    {"shave", "groom"},
+    {"play", "perform"},
+    {"run", "sprint"},
+)
+
+ENGLISH_EQUIVALENTS = {
+    word: group
+    for group in ENGLISH_EQUIVALENCE_GROUPS
+    for word in group
+}
+
+
+def english_lemma(token):
+    """Normalize common English inflections without depending on target language."""
+    if len(token) > 5 and token.endswith("ies"):
+        return token[:-3] + "y"
+    if len(token) > 5 and token.endswith(("ing", "ed")):
+        stem = token[:-3] if token.endswith("ing") else token[:-2]
+        if len(stem) > 2 and stem[-1:] == stem[-2:-1]:
+            stem = stem[:-1]
+        return stem
+    if len(token) > 4 and token.endswith("es"):
+        return token[:-2]
+    if len(token) > 3 and token.endswith("s"):
+        return token[:-1]
+    return token
+
+
+def english_equivalent(left, right):
+    left = english_lemma(left)
+    right = english_lemma(right)
+    if left == right:
+        return True
+    return right in ENGLISH_EQUIVALENTS.get(left, {left})
+
+
 def round_trip_matches(pivot, back_translation):
-    """Accept only a clean English round-trip to the original verb pivot."""
+    """Compare English meanings flexibly while rejecting noisy round-trips."""
     expected = english_comparison_tokens(pivot)
     actual = english_comparison_tokens(back_translation)
     if not expected or not actual:
         return False
-    # Repeated words and extra content words often signal phrase/noise output.
+
+    # Repeated content words are a strong sign of a malformed phrase.
     if len(actual) != len(set(actual)):
         return False
-    return actual == expected
+
+    # The pivot itself is frequently noisy (e.g. "start start" or
+    # "seem to seem to sound"). Treat it as a set of possible meaning cues.
+    # Every meaningful word in the back-translation must be supported by the
+    # pivot, either lexically, morphologically, or by a conservative synonym.
+    return all(
+        any(english_equivalent(word, cue) for cue in expected)
+        for word in actual
+    )
 
 
 def translate_infinitive(translate, word, source, target, direct_route=False, round_trip_route=False, debug=False):
