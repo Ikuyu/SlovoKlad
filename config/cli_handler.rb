@@ -219,7 +219,7 @@ module CliHandler
         options[:import_verb_tables] = true
       end
 
-      opts.on('--meaning-language LANG', 'Fill missing verb meanings using this Wiktionary language code') do |lang|
+      opts.on('--meaning-language LANG', 'Fill missing verb meanings using the specified Wiktionary language code') do |lang|
         options[:meaning_language] = lang.to_s.strip.downcase
       end
 
