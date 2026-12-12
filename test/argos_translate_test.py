@@ -31,7 +31,7 @@ class DirectModelTranslator(FakeTranslator):
 class ArgosInfinitiveTranslationTest(unittest.TestCase):
     def test_removes_english_infinitive_marker_before_target_translation(self):
         translator = FakeTranslator()
-        result = translate_infinitive(translator, "hablar", "es", "nl")
+        result = translate_infinitive(translator, "hablar", "es", "nl", direct_route=True)
         self.assertEqual("spreken", result)
         self.assertEqual(
             [("hablar", "es", "en"), ("hablar", "es", "nl"), ("speak", "en", "nl")],
@@ -40,7 +40,7 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
 
     def test_preserves_verb_form_when_translating_french_to_dutch(self):
         translator = FakeTranslator()
-        result = translate_infinitive(translator, "être", "fr", "nl")
+        result = translate_infinitive(translator, "être", "fr", "nl", direct_route=True)
         self.assertEqual("zijn", result)
         self.assertEqual(
             [("être", "fr", "en"), ("être", "fr", "nl"), ("be", "en", "nl")],
@@ -55,7 +55,7 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
 
     def test_does_not_return_english_pivot_unchanged_for_non_english_target(self):
         translator = FakeTranslator()
-        result = translate_infinitive(translator, "hacer", "es", "nl")
+        result = translate_infinitive(translator, "hacer", "es", "nl", direct_route=True)
         self.assertEqual("", result)
         self.assertEqual(
             [("hacer", "es", "en"), ("hacer", "es", "nl"), ("do", "en", "nl")],
@@ -64,7 +64,7 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
 
     def test_english_pivot_leak_check_is_not_hardcoded_to_dutch(self):
         translator = FakeTranslator()
-        result = translate_infinitive(translator, "hablar", "es", "fr")
+        result = translate_infinitive(translator, "hablar", "es", "fr", direct_route=True)
         self.assertEqual("", result)
         self.assertEqual(
             [("hablar", "es", "en"), ("hablar", "es", "fr"), ("speak", "en", "fr")],
