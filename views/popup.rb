@@ -686,7 +686,7 @@ class PopupView
 
     submenu_x = x + width - 1
     submenu_y = y + 1 + popup_data[:selected_index].to_i
-    submenu_width = submenu_items.map { |item| item.to_s.length }.max + 4
+    submenu_width = submenu_items.map { |item| Unicode::DisplayWidth.of(item.to_s) }.max + 4
     submenu_height = submenu_items.length + 2
 
     submenu_x = x - submenu_width + 1 if submenu_x + submenu_width > frame.area.width
@@ -741,7 +741,11 @@ class PopupView
       RatatuiRuby::Text::Line.new(
         spans: [
           RatatuiRuby::Text::Span.new(
-            content: " #{item.to_s.ljust(submenu_inner.width - 1)}",
+            content: if popup_data[:submenu_rtl] == true
+                       "#{item.to_s.rjust([submenu_inner.width - 1, 0].max)} "
+                     else
+                       " #{item.to_s.ljust(submenu_inner.width - 1)}"
+                     end,
             style: style
           )
         ]
