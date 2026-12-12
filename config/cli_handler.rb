@@ -513,7 +513,7 @@ module CliHandler
     spinner = Thread.new do
       index = 0
       while running
-        $stderr.write("\\r#{frames[index % frames.length]} #{message}")
+        $stderr.write("\r#{frames[index % frames.length]} #{message}")
         $stderr.flush
         index += 1
         sleep 0.1
@@ -525,7 +525,7 @@ module CliHandler
     if spinner
       running = false
       spinner.join
-      $stderr.write("\\r\\e[2K")
+      $stderr.write("\r\e[2K")
       $stderr.flush
     end
   end
