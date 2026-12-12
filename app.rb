@@ -1727,7 +1727,7 @@ class RatatuiRubyApp
               when :play
                 if popup[:verb_table_context]
                   table = @library&.selected_verb_table
-                  handle_table_speech(cards_list: Array(table&.verbs), selected_row: selected_row)
+                  handle_table_speech({ cards_list: Array(table&.verbs), selected_row: selected_row })
                 else
                   cards = active_cards_for_table
                   card = cards && cards[selected_row]
