@@ -24,12 +24,14 @@ class CygnetVerbMeaningGeneratorTest(unittest.TestCase):
         self.assertEqual(result["supporting_synsets"], 2)
         self.assertEqual(result["source_codes"], ["odwn-nl", "oewn"])
 
-    def test_dominant_lemma_rejects_ties(self):
+    def test_dominant_lemma_keeps_all_equally_supported_verified_lemmas(self):
         candidates = [
             {"target_lemma": "zijn", "synset_rowid": 1, "source_codes": {"odwn-nl"}},
             {"target_lemma": "wezen", "synset_rowid": 2, "source_codes": {"odwn-nl"}},
         ]
-        self.assertIsNone(cygnet.choose_dominant_lemma(candidates))
+        result = cygnet.choose_dominant_lemma(candidates)
+        self.assertEqual(result["meaning"], "wezen; zijn")
+        self.assertTrue(result["ambiguous"])
 
     def test_rejects_wiktionary_and_kaikki_provenance(self):
         self.assertTrue(cygnet._is_wiktionary_source("wiktionary-en", {}))
