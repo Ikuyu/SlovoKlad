@@ -1451,6 +1451,62 @@ class RatatuiRubyApp
       @tree_long_press_triggered = false
       false
 
+    in { type: :mouse, kind:, x:, y: } if
+      %w[move moved].include?(kind) &&
+      @popup&.active? &&
+      @popup.active_popup[:type] == :context_menu &&
+      @popup.active_popup[:context_menu_source] == :table
+
+      popup = @popup.active_popup
+      items = popup[:items] || []
+      actions = popup[:actions] || []
+      x0 = popup[:x].to_i
+      y0 = popup[:y].to_i
+      longest_item_width = items.reject { |item| item == :separator }
+                                .map { |item| Unicode::DisplayWidth.of(item.to_s) }
+                                .max || 0
+      title_width = Unicode::DisplayWidth.of(popup[:title].to_s)
+      menu_width = [longest_item_width + 4, title_width + 4].max
+
+      submenu_items = popup[:submenu_items] || []
+      submenu_x = popup[:submenu_x] || (x0 + menu_width - 1)
+      submenu_y = popup[:submenu_y] || (y0 + 1 + popup[:selected_index].to_i)
+      submenu_width = popup[:submenu_width] ||
+                      ((submenu_items.map { |item| Unicode::DisplayWidth.of(item.to_s) }.max || 0) + 4)
+
+      pointer_in_submenu =
+        !submenu_items.empty? &&
+        x >= submenu_x && x < submenu_x + submenu_width &&
+        y >= submenu_y && y < submenu_y + submenu_items.length + 2
+
+      unless pointer_in_submenu
+        index = y - y0 - 1
+        pointer_in_menu =
+          x >= x0 && x < x0 + menu_width &&
+          index >= 0 && index < items.length
+
+        if pointer_in_menu && items[index] != :separator
+          popup[:selected_index] = index
+          selected_action = actions[index]
+
+          if %i[sort_submenu study_submenu].include?(selected_action)
+            # Rebuild on hover, rather than retaining submenu contents from a
+            # previously opened deck/table context menu.
+            configure_context_menu_submenu(popup, selected_action)
+          else
+            popup[:submenu_items] = []
+            popup[:submenu_actions] = []
+            popup[:submenu_hovered] = false
+          end
+        elsif !pointer_in_menu
+          popup[:submenu_items] = []
+          popup[:submenu_actions] = []
+          popup[:submenu_hovered] = false
+        end
+      end
+
+      false
+
     in { type: :mouse, kind: 'drag', button: 'left', x:, y: } if
       @popup&.active? && @popup.active_popup[:type] == :form
       handle_form_popup_input_mouse_drag(x, y)
