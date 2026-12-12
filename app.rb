@@ -1476,7 +1476,10 @@ class RatatuiRubyApp
       if @popup.active_popup[:type] == :context_menu
         source = @popup.active_popup[:context_menu_source]
 
-        if mouse_inside_region?(@table_panel_mouse_region, x, y) && source != :table
+        if mouse_inside_region?(@table_panel_mouse_region, x, y)
+          # Let the table handler decide whether the existing table menu still
+          # matches the active view (deck or verb table). It can reuse a
+          # matching menu or rebuild a stale one for the newly active view.
           handle_mouse_table_context_menu(x, y)
         elsif mouse_inside_region?(@tree_mouse_region, x, y) && source != :tree
           handle_mouse_tree_context_menu(x, y)
