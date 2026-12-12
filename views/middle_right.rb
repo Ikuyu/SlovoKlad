@@ -1066,7 +1066,10 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
     end
     cells << divider_cell.call
     meaning_text = card.respond_to?(:meaning_for) ? card.meaning_for(settings.language) : card.meaning
-    cells << highlighted_table_cell(meaning_text, widths[:meaning], row_style, highlight_style, search_regex, selected_row, meaning_hw, rtl_table)
+    # Keep every Meaning value at least one terminal position inside the
+    # column's right edge, independently of the cell's allocated padding.
+    meaning_width = [widths[:meaning].to_i - 1, 1].max
+    cells << highlighted_table_cell(meaning_text, meaning_width, row_style, highlight_style, search_regex, selected_row, meaning_hw, rtl_table)
     return cells
   end
 
