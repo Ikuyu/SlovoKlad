@@ -133,7 +133,7 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
               'revisions' => [{
                 'slots' => {
                   'main' => {
-                    'content' => "==English==\\n===Verb===\\n====Translations====\\n* Dutch: {{t|nl|zijn}}"
+                    'content' => "==English==\n===Verb===\n====Translations====\n* Dutch: {{t|nl|zijn}}"
                   }
                 }
               }]
