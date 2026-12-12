@@ -594,7 +594,12 @@ module CliHandler
     end
 
     puts "\e[32mSuccess:\e[0m Added #{result[:added]} missing #{options[:meaning_language]} verb meaning(s)."
-    puts "\e[33mWarning:\e[0m No Wiktionary translation was found for #{result[:missing]} verb(s)." if result[:missing].positive?
+    if result[:missing].positive?
+      puts "\e[33mWarning:\e[0m No Wiktionary translation was found for #{result[:missing]} verb(s):"
+      result.fetch(:missing_by_language, {}).each do |language, count|
+        puts "  #{language}: #{count}"
+      end
+    end
   end
 
   private_class_method def self.execute_verb_table_import_action(db, target_file)
@@ -642,8 +647,19 @@ module CliHandler
 
     puts "\e[32mSuccess:\e[0m Loaded #{imported_count} verbs from the bundled datasets."
     if options[:meaning_language]
-      missing_count = db.verb_tables.sum { |table| table.verbs.count { |verb| verb.meaning_for(options[:meaning_language]).to_s.strip.empty? } }
-      puts "\e[33mWarning:\e[0m Wiktionary had no #{options[:meaning_language]} translation for #{missing_count} verb(s)." if missing_count.positive?
+      missing_by_language = db.verb_tables.each_with_object({}) do |table, counts|
+        missing = table.verbs.count do |verb|
+          verb.meaning_for(options[:meaning_language]).to_s.strip.empty?
+        end
+        counts[table.language] = missing if missing.positive?
+      end
+      missing_count = missing_by_language.values.sum
+      if missing_count.positive?
+        puts "\e[33mWarning:\e[0m Wiktionary had no #{options[:meaning_language]} translation for #{missing_count} verb(s):"
+        missing_by_language.each do |language, count|
+          puts "  #{language}: #{count}"
+        end
+      end
     end
   end
 
