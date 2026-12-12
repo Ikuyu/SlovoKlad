@@ -34,13 +34,17 @@
         "past_feminine_singular": "הייתה",
         "future_first_person_singular": "אהיה"
       },
-      "meaning": "to be",
+      "meaning": "",
       "dataset_id": "he:להיות",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to be",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לדבר",
@@ -51,13 +55,17 @@
         "past_feminine_singular": "דיברה",
         "future_first_person_singular": "אדבר"
       },
-      "meaning": "to speak; to talk",
+      "meaning": "",
       "dataset_id": "he:לדבר",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to speak; to talk",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לדעת",
@@ -68,13 +76,17 @@
         "past_feminine_singular": "ידעה",
         "future_first_person_singular": "אדע"
       },
-      "meaning": "to know",
+      "meaning": "",
       "dataset_id": "he:לדעת",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to know",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לרצות",
@@ -85,13 +97,17 @@
         "past_feminine_singular": "רצתה",
         "future_first_person_singular": "ארצה"
       },
-      "meaning": "to want",
+      "meaning": "",
       "dataset_id": "he:לרצות",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to want",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לראות",
@@ -102,13 +118,17 @@
         "past_feminine_singular": "ראתה",
         "future_first_person_singular": "אראה"
       },
-      "meaning": "to see; to watch",
+      "meaning": "",
       "dataset_id": "he:לראות",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to see; to watch",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לעשות",
@@ -119,13 +139,17 @@
         "past_feminine_singular": "עשתה",
         "future_first_person_singular": "אעשה"
       },
-      "meaning": "to do; to make",
+      "meaning": "",
       "dataset_id": "he:לעשות",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to do; to make",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לחשוב",
@@ -136,13 +160,17 @@
         "past_feminine_singular": "חשבה",
         "future_first_person_singular": "אחשוב"
       },
-      "meaning": "to think",
+      "meaning": "",
       "dataset_id": "he:לחשוב",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to think",
+        "nl": ""
+      }
     },
     {
       "infinitive": "ללכת",
@@ -153,13 +181,17 @@
         "past_feminine_singular": "הלכה",
         "future_first_person_singular": "אלך"
       },
-      "meaning": "to go; to walk",
+      "meaning": "",
       "dataset_id": "he:ללכת",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to go; to walk",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לנסוע",
@@ -170,13 +202,17 @@
         "past_feminine_singular": "נסעה",
         "future_first_person_singular": "אסע"
       },
-      "meaning": "to travel; to go by vehicle",
+      "meaning": "",
       "dataset_id": "he:לנסוע",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to travel; to go by vehicle",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לגור",
@@ -187,13 +223,17 @@
         "past_feminine_singular": "גרה",
         "future_first_person_singular": "אגור"
       },
-      "meaning": "to live; to reside",
+      "meaning": "",
       "dataset_id": "he:לגור",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to live; to reside",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לעבוד",
@@ -204,13 +244,17 @@
         "past_feminine_singular": "עבדה",
         "future_first_person_singular": "אעבוד"
       },
-      "meaning": "to work",
+      "meaning": "",
       "dataset_id": "he:לעבוד",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to work",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לתת",
@@ -221,13 +265,17 @@
         "past_feminine_singular": "נתנה",
         "future_first_person_singular": "אתן"
       },
-      "meaning": "to give",
+      "meaning": "",
       "dataset_id": "he:לתת",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to give",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לקחת",
@@ -238,13 +286,17 @@
         "past_feminine_singular": "לקחה",
         "future_first_person_singular": "אקח"
       },
-      "meaning": "to take",
+      "meaning": "",
       "dataset_id": "he:לקחת",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to take",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להבין",
@@ -255,13 +307,17 @@
         "past_feminine_singular": "הבינה",
         "future_first_person_singular": "אבין"
       },
-      "meaning": "to understand",
+      "meaning": "",
       "dataset_id": "he:להבין",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to understand",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לשאול",
@@ -272,13 +328,17 @@
         "past_feminine_singular": "שאלה",
         "future_first_person_singular": "אשאל"
       },
-      "meaning": "to ask",
+      "meaning": "",
       "dataset_id": "he:לשאול",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to ask",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לבקש",
@@ -289,13 +349,17 @@
         "past_feminine_singular": "ביקשה",
         "future_first_person_singular": "אבקש"
       },
-      "meaning": "to ask for; to request",
+      "meaning": "",
       "dataset_id": "he:לבקש",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to ask for; to request",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לענות",
@@ -306,13 +370,17 @@
         "past_feminine_singular": "ענתה",
         "future_first_person_singular": "אענה"
       },
-      "meaning": "to answer",
+      "meaning": "",
       "dataset_id": "he:לענות",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to answer",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להחליט",
@@ -323,13 +391,17 @@
         "past_feminine_singular": "החליטה",
         "future_first_person_singular": "אחליט"
       },
-      "meaning": "to decide",
+      "meaning": "",
       "dataset_id": "he:להחליט",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to decide",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להתחיל",
@@ -340,13 +412,17 @@
         "past_feminine_singular": "התחילה",
         "future_first_person_singular": "אתחיל"
       },
-      "meaning": "to begin; to start",
+      "meaning": "",
       "dataset_id": "he:להתחיל",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to begin; to start",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להמשיך",
@@ -357,13 +433,17 @@
         "past_feminine_singular": "המשיכה",
         "future_first_person_singular": "אמשיך"
       },
-      "meaning": "to continue",
+      "meaning": "",
       "dataset_id": "he:להמשיך",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to continue",
+        "nl": ""
+      }
     },
     {
       "infinitive": "למצוא",
@@ -374,13 +454,17 @@
         "past_feminine_singular": "מצאה",
         "future_first_person_singular": "אמצא"
       },
-      "meaning": "to find",
+      "meaning": "",
       "dataset_id": "he:למצוא",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to find",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לבוא",
@@ -391,13 +475,17 @@
         "past_feminine_singular": "באה",
         "future_first_person_singular": "אבוא"
       },
-      "meaning": "to come",
+      "meaning": "",
       "dataset_id": "he:לבוא",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to come",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לעזוב",
@@ -408,13 +496,17 @@
         "past_feminine_singular": "עזבה",
         "future_first_person_singular": "אעזוב"
       },
-      "meaning": "to leave",
+      "meaning": "",
       "dataset_id": "he:לעזוב",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to leave",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להיכנס",
@@ -425,13 +517,17 @@
         "past_feminine_singular": "נכנסה",
         "future_first_person_singular": "אכנס"
       },
-      "meaning": "to enter",
+      "meaning": "",
       "dataset_id": "he:להיכנס",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to enter",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לצאת",
@@ -442,13 +538,17 @@
         "past_feminine_singular": "יצאה",
         "future_first_person_singular": "אצא"
       },
-      "meaning": "to go out; to leave",
+      "meaning": "",
       "dataset_id": "he:לצאת",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to go out; to leave",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להגיע",
@@ -459,13 +559,17 @@
         "past_feminine_singular": "הגיעה",
         "future_first_person_singular": "אגיע"
       },
-      "meaning": "to arrive",
+      "meaning": "",
       "dataset_id": "he:להגיע",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to arrive",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לחזור",
@@ -476,13 +580,17 @@
         "past_feminine_singular": "חזרה",
         "future_first_person_singular": "אחזור"
       },
-      "meaning": "to return",
+      "meaning": "",
       "dataset_id": "he:לחזור",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to return",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לכתוב",
@@ -493,13 +601,17 @@
         "past_feminine_singular": "כתבה",
         "future_first_person_singular": "אכתוב"
       },
-      "meaning": "to write",
+      "meaning": "",
       "dataset_id": "he:לכתוב",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to write",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לקרוא",
@@ -510,13 +622,17 @@
         "past_feminine_singular": "קראה",
         "future_first_person_singular": "אקרא"
       },
-      "meaning": "to read",
+      "meaning": "",
       "dataset_id": "he:לקרוא",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to read",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לשמוע",
@@ -527,13 +643,17 @@
         "past_feminine_singular": "שמעה",
         "future_first_person_singular": "אשמע"
       },
-      "meaning": "to hear; to listen",
+      "meaning": "",
       "dataset_id": "he:לשמוע",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to hear; to listen",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להראות",
@@ -544,13 +664,17 @@
         "past_feminine_singular": "הראתה",
         "future_first_person_singular": "אראה"
       },
-      "meaning": "to show",
+      "meaning": "",
       "dataset_id": "he:להראות",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to show",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לספר",
@@ -561,13 +685,17 @@
         "past_feminine_singular": "סיפרה",
         "future_first_person_singular": "אספר"
       },
-      "meaning": "to tell; to recount",
+      "meaning": "",
       "dataset_id": "he:לספר",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to tell; to recount",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להסביר",
@@ -578,13 +706,17 @@
         "past_feminine_singular": "הסבירה",
         "future_first_person_singular": "אסביר"
       },
-      "meaning": "to explain",
+      "meaning": "",
       "dataset_id": "he:להסביר",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to explain",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לחכות",
@@ -595,13 +727,17 @@
         "past_feminine_singular": "חיכתה",
         "future_first_person_singular": "אחכה"
       },
-      "meaning": "to wait",
+      "meaning": "",
       "dataset_id": "he:לחכות",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to wait",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לעזור",
@@ -612,13 +748,17 @@
         "past_feminine_singular": "עזרה",
         "future_first_person_singular": "אעזור"
       },
-      "meaning": "to help",
+      "meaning": "",
       "dataset_id": "he:לעזור",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to help",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לחפש",
@@ -629,13 +769,17 @@
         "past_feminine_singular": "חיפשה",
         "future_first_person_singular": "אחפש"
       },
-      "meaning": "to look for; to search",
+      "meaning": "",
       "dataset_id": "he:לחפש",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to look for; to search",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להשתמש",
@@ -646,13 +790,17 @@
         "past_feminine_singular": "השתמשה",
         "future_first_person_singular": "אשתמש"
       },
-      "meaning": "to use",
+      "meaning": "",
       "dataset_id": "he:להשתמש",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to use",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לפתוח",
@@ -663,13 +811,17 @@
         "past_feminine_singular": "פתחה",
         "future_first_person_singular": "אפתח"
       },
-      "meaning": "to open",
+      "meaning": "",
       "dataset_id": "he:לפתוח",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to open",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לסגור",
@@ -680,13 +832,17 @@
         "past_feminine_singular": "סגרה",
         "future_first_person_singular": "אסגור"
       },
-      "meaning": "to close",
+      "meaning": "",
       "dataset_id": "he:לסגור",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to close",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לקבל",
@@ -697,13 +853,17 @@
         "past_feminine_singular": "קיבלה",
         "future_first_person_singular": "אקבל"
       },
-      "meaning": "to receive; to accept",
+      "meaning": "",
       "dataset_id": "he:לקבל",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to receive; to accept",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לשים",
@@ -714,13 +874,17 @@
         "past_feminine_singular": "שמה",
         "future_first_person_singular": "אשים"
       },
-      "meaning": "to put; to place",
+      "meaning": "",
       "dataset_id": "he:לשים",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to put; to place",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להפוך",
@@ -731,13 +895,17 @@
         "past_feminine_singular": "הפכה",
         "future_first_person_singular": "אהפוך"
       },
-      "meaning": "to become; to turn",
+      "meaning": "",
       "dataset_id": "he:להפוך",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to become; to turn",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להרגיש",
@@ -748,13 +916,17 @@
         "past_feminine_singular": "הרגישה",
         "future_first_person_singular": "ארגיש"
       },
-      "meaning": "to feel",
+      "meaning": "",
       "dataset_id": "he:להרגיש",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to feel",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לאהוב",
@@ -765,13 +937,17 @@
         "past_feminine_singular": "אהבה",
         "future_first_person_singular": "אהב"
       },
-      "meaning": "to love",
+      "meaning": "",
       "dataset_id": "he:לאהוב",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to love",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לפחד",
@@ -782,13 +958,17 @@
         "past_feminine_singular": "פחדה",
         "future_first_person_singular": "אפחד"
       },
-      "meaning": "to be afraid",
+      "meaning": "",
       "dataset_id": "he:לפחד",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to be afraid",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להאמין",
@@ -799,13 +979,17 @@
         "past_feminine_singular": "האמינה",
         "future_first_person_singular": "אאמין"
       },
-      "meaning": "to believe",
+      "meaning": "",
       "dataset_id": "he:להאמין",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to believe",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לזכור",
@@ -816,13 +1000,17 @@
         "past_feminine_singular": "זכרה",
         "future_first_person_singular": "אזכור"
       },
-      "meaning": "to remember",
+      "meaning": "",
       "dataset_id": "he:לזכור",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to remember",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לשכוח",
@@ -833,13 +1021,17 @@
         "past_feminine_singular": "שכחה",
         "future_first_person_singular": "אשכח"
       },
-      "meaning": "to forget",
+      "meaning": "",
       "dataset_id": "he:לשכוח",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to forget",
+        "nl": ""
+      }
     },
     {
       "infinitive": "ללמוד",
@@ -850,13 +1042,17 @@
         "past_feminine_singular": "למדה",
         "future_first_person_singular": "אלמד"
       },
-      "meaning": "to study; to learn",
+      "meaning": "",
       "dataset_id": "he:ללמוד",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to study; to learn",
+        "nl": ""
+      }
     },
     {
       "infinitive": "ללמד",
@@ -867,13 +1063,17 @@
         "past_feminine_singular": "לימדה",
         "future_first_person_singular": "אלמד"
       },
-      "meaning": "to teach",
+      "meaning": "",
       "dataset_id": "he:ללמד",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to teach",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לשחק",
@@ -884,13 +1084,17 @@
         "past_feminine_singular": "שיחקה",
         "future_first_person_singular": "אשחק"
       },
-      "meaning": "to play",
+      "meaning": "",
       "dataset_id": "he:לשחק",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to play",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לשלם",
@@ -901,13 +1105,17 @@
         "past_feminine_singular": "שילמה",
         "future_first_person_singular": "אשלם"
       },
-      "meaning": "to pay",
+      "meaning": "",
       "dataset_id": "he:לשלם",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to pay",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לקנות",
@@ -918,13 +1126,17 @@
         "past_feminine_singular": "קנתה",
         "future_first_person_singular": "אקנה"
       },
-      "meaning": "to buy",
+      "meaning": "",
       "dataset_id": "he:לקנות",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to buy",
+        "nl": ""
+      }
     },
     {
       "infinitive": "למכור",
@@ -935,13 +1147,17 @@
         "past_feminine_singular": "מכרה",
         "future_first_person_singular": "אמכור"
       },
-      "meaning": "to sell",
+      "meaning": "",
       "dataset_id": "he:למכור",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to sell",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לקום",
@@ -952,13 +1168,17 @@
         "past_feminine_singular": "קמה",
         "future_first_person_singular": "אקום"
       },
-      "meaning": "to get up; to rise",
+      "meaning": "",
       "dataset_id": "he:לקום",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to get up; to rise",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לשבת",
@@ -969,13 +1189,17 @@
         "past_feminine_singular": "ישבה",
         "future_first_person_singular": "אשב"
       },
-      "meaning": "to sit",
+      "meaning": "",
       "dataset_id": "he:לשבת",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to sit",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לישון",
@@ -986,13 +1210,17 @@
         "past_feminine_singular": "ישנה",
         "future_first_person_singular": "אישן"
       },
-      "meaning": "to sleep",
+      "meaning": "",
       "dataset_id": "he:לישון",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to sleep",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לאכול",
@@ -1003,13 +1231,17 @@
         "past_feminine_singular": "אכלה",
         "future_first_person_singular": "אוכל"
       },
-      "meaning": "to eat",
+      "meaning": "",
       "dataset_id": "he:לאכול",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to eat",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לשתות",
@@ -1020,13 +1252,17 @@
         "past_feminine_singular": "שתתה",
         "future_first_person_singular": "אשתה"
       },
-      "meaning": "to drink",
+      "meaning": "",
       "dataset_id": "he:לשתות",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to drink",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לבשל",
@@ -1037,13 +1273,17 @@
         "past_feminine_singular": "בישלה",
         "future_first_person_singular": "אבשל"
       },
-      "meaning": "to cook",
+      "meaning": "",
       "dataset_id": "he:לבשל",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to cook",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להתקשר",
@@ -1054,13 +1294,17 @@
         "past_feminine_singular": "התקשרה",
         "future_first_person_singular": "אתקשר"
       },
-      "meaning": "to call; to phone",
+      "meaning": "",
       "dataset_id": "he:להתקשר",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to call; to phone",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לפגוש",
@@ -1071,13 +1315,17 @@
         "past_feminine_singular": "פגשה",
         "future_first_person_singular": "אפגוש"
       },
-      "meaning": "to meet",
+      "meaning": "",
       "dataset_id": "he:לפגוש",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to meet",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לתמוך",
@@ -1088,13 +1336,17 @@
         "past_feminine_singular": "תמכה",
         "future_first_person_singular": "אתמוך"
       },
-      "meaning": "to support",
+      "meaning": "",
       "dataset_id": "he:לתמוך",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to support",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להציע",
@@ -1105,13 +1357,17 @@
         "past_feminine_singular": "הציעה",
         "future_first_person_singular": "אציע"
       },
-      "meaning": "to offer; to suggest",
+      "meaning": "",
       "dataset_id": "he:להציע",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to offer; to suggest",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להבטיח",
@@ -1122,13 +1378,17 @@
         "past_feminine_singular": "הבטיחה",
         "future_first_person_singular": "אבטיח"
       },
-      "meaning": "to promise",
+      "meaning": "",
       "dataset_id": "he:להבטיח",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to promise",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להשתתף",
@@ -1139,13 +1399,17 @@
         "past_feminine_singular": "השתתפה",
         "future_first_person_singular": "אשתתף"
       },
-      "meaning": "to participate",
+      "meaning": "",
       "dataset_id": "he:להשתתף",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to participate",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לבנות",
@@ -1156,13 +1420,17 @@
         "past_feminine_singular": "בנתה",
         "future_first_person_singular": "אבנה"
       },
-      "meaning": "to build",
+      "meaning": "",
       "dataset_id": "he:לבנות",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to build",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לגדול",
@@ -1173,13 +1441,17 @@
         "past_feminine_singular": "גדלה",
         "future_first_person_singular": "אגדל"
       },
-      "meaning": "to grow",
+      "meaning": "",
       "dataset_id": "he:לגדול",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to grow",
+        "nl": ""
+      }
     },
     {
       "infinitive": "ליפול",
@@ -1190,13 +1462,17 @@
         "past_feminine_singular": "נפלה",
         "future_first_person_singular": "אפול"
       },
-      "meaning": "to fall",
+      "meaning": "",
       "dataset_id": "he:ליפול",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to fall",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לשנות",
@@ -1207,13 +1483,17 @@
         "past_feminine_singular": "שינתה",
         "future_first_person_singular": "אשנה"
       },
-      "meaning": "to change",
+      "meaning": "",
       "dataset_id": "he:לשנות",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to change",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לאבד",
@@ -1224,13 +1504,17 @@
         "past_feminine_singular": "איבדה",
         "future_first_person_singular": "אאבד"
       },
-      "meaning": "to lose",
+      "meaning": "",
       "dataset_id": "he:לאבד",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to lose",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לנצח",
@@ -1241,13 +1525,17 @@
         "past_feminine_singular": "ניצחה",
         "future_first_person_singular": "אנצח"
       },
-      "meaning": "to win",
+      "meaning": "",
       "dataset_id": "he:לנצח",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to win",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להילחם",
@@ -1258,13 +1546,17 @@
         "past_feminine_singular": "נלחמה",
         "future_first_person_singular": "אלחם"
       },
-      "meaning": "to fight",
+      "meaning": "",
       "dataset_id": "he:להילחם",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to fight",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לנהל",
@@ -1275,13 +1567,17 @@
         "past_feminine_singular": "ניהלה",
         "future_first_person_singular": "אנהל"
       },
-      "meaning": "to manage",
+      "meaning": "",
       "dataset_id": "he:לנהל",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to manage",
+        "nl": ""
+      }
     },
     {
       "infinitive": "להוביל",
@@ -1292,13 +1588,17 @@
         "past_feminine_singular": "הובילה",
         "future_first_person_singular": "אוביל"
       },
-      "meaning": "to lead",
+      "meaning": "",
       "dataset_id": "he:להוביל",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to lead",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לבדוק",
@@ -1309,13 +1609,17 @@
         "past_feminine_singular": "בדקה",
         "future_first_person_singular": "אבדוק"
       },
-      "meaning": "to check",
+      "meaning": "",
       "dataset_id": "he:לבדוק",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to check",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לשמור",
@@ -1326,13 +1630,17 @@
         "past_feminine_singular": "שמרה",
         "future_first_person_singular": "אשמור"
       },
-      "meaning": "to keep; to guard",
+      "meaning": "",
       "dataset_id": "he:לשמור",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to keep; to guard",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לשיר",
@@ -1343,13 +1651,17 @@
         "past_feminine_singular": "שרה",
         "future_first_person_singular": "אשיר"
       },
-      "meaning": "to sing",
+      "meaning": "",
       "dataset_id": "he:לשיר",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to sing",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לרקוד",
@@ -1360,13 +1672,17 @@
         "past_feminine_singular": "רקדה",
         "future_first_person_singular": "ארקוד"
       },
-      "meaning": "to dance",
+      "meaning": "",
       "dataset_id": "he:לרקוד",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to dance",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לצחוק",
@@ -1377,13 +1693,17 @@
         "past_feminine_singular": "צחקה",
         "future_first_person_singular": "אצחק"
       },
-      "meaning": "to laugh",
+      "meaning": "",
       "dataset_id": "he:לצחוק",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to laugh",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לבכות",
@@ -1394,13 +1714,17 @@
         "past_feminine_singular": "בכתה",
         "future_first_person_singular": "אבכה"
       },
-      "meaning": "to cry",
+      "meaning": "",
       "dataset_id": "he:לבכות",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to cry",
+        "nl": ""
+      }
     },
     {
       "infinitive": "למות",
@@ -1411,13 +1735,17 @@
         "past_feminine_singular": "מתה",
         "future_first_person_singular": "אמות"
       },
-      "meaning": "to die",
+      "meaning": "",
       "dataset_id": "he:למות",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to die",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לרוץ",
@@ -1428,13 +1756,17 @@
         "past_feminine_singular": "רצה",
         "future_first_person_singular": "ארוץ"
       },
-      "meaning": "to run",
+      "meaning": "",
       "dataset_id": "he:לרוץ",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to run",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לנסות",
@@ -1445,13 +1777,17 @@
         "past_feminine_singular": "ניסתה",
         "future_first_person_singular": "אנסה"
       },
-      "meaning": "to try",
+      "meaning": "",
       "dataset_id": "he:לנסות",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to try",
+        "nl": ""
+      }
     },
     {
       "infinitive": "לשלוח",
@@ -1462,14 +1798,24 @@
         "past_feminine_singular": "שלחה",
         "future_first_person_singular": "אשלח"
       },
-      "meaning": "to send",
+      "meaning": "",
       "dataset_id": "he:לשלוח",
       "source_ids": [
         "zosha-hebrew-100-common-verbs",
         "openhebrew-modern-frequency-verbs",
         "shoresh-modern-hebrew-ulpan-verbs"
-      ]
+      ],
+      "meanings": {
+        "en": "to send",
+        "nl": ""
+      }
     }
   ],
-  "meaning_language": "en"
+  "meaning_language": "nl",
+  "meaning_lookup": {
+    "provider": "Cygnet",
+    "release": "2026.12.05",
+    "url": "https://github.com/omwn/cygnet/releases/tag/2026.12.05",
+    "method": "shared VERB synset; both entries VERB; rank-0 lemma forms; Wiktionary/Kaikki provenance rejected; unique most-supported target lemma"
+  }
 }

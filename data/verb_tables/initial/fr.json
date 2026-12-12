@@ -17,6 +17,38 @@
       "url": "https://www.pedagogie.ac-nice.fr/dsden06/mdll/wp-content/uploads/sites/11/2021/12/Le-verbe-avec-ses-marques-de-temps-et-ses-marques-de-personne.pdf",
       "license": "Used as a frequency-selection reference; no conjugation forms reproduced from this source.",
       "citation": "Nathalie Leblanc, Le verbe avec ses marques de temps et ses marques de personne (DSDEN 06, septembre 2021), p. 50."
+    },
+    {
+      "id": "cygnet-odwn-nl",
+      "name": "Open Dutch WordNet",
+      "version": "1.3.🦢",
+      "url": "http://wordpress.let.vupr.nl/odwn/",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "citation": "Open Dutch WordNet. Marten Postma and Emiel van Miltenburg and Roxane Segers and Anneleen Schoen and Piek Vossen, Proceedings of the Global WordNet Conference 2016, (2016)."
+    },
+    {
+      "id": "cygnet-omw-fr",
+      "name": "WOLF (Wordnet Libre du Français)",
+      "version": "2.0.🦢",
+      "url": "http://pauillac.inria.fr/~sagot/index.html#wolf",
+      "license": "http://www.cecill.info/licenses/Licence_CeCILL-C_V1-en.html",
+      "citation": "Benoit Sagot and Darla Fišer. 2008. Building a free French wordnet from multilingual resources, *E.L.R.A. (ELRA) (ed.), Proceedings of the Sixth International Language Resources and Evaluation (LREC 2008)*. Marrakech, Morocco."
+    },
+    {
+      "id": "cygnet-pwn",
+      "name": "Princeton WordNet",
+      "version": "3.0",
+      "url": "https://wordnet.princeton.edu/",
+      "license": "wordnet",
+      "citation": "Christiane Fellbaum (Ed.) 1998 WordNet: An electronic lexical database. MIT Press."
+    },
+    {
+      "id": "cygnet-tufs-fr",
+      "name": "TUFS Basic French Wordnet",
+      "version": "2026.04.06.🦢",
+      "url": "https://github.com/omwn/tufs/",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "citation": "Francis Bond, Hiroki Nomoto, Luís Morgado da Costa, and Arthur Bond. 2020. Linking the TUFS Basic Vocabulary to the Open Multilingual Wordnet. In Proceedings of the Twelfth Language Resources and Evaluation Conference, pages 3181–3188, Marseille, France. European Language Resources Association. https://aclanthology.org/2020.lrec-1.389/"
     }
   ],
   "verbs": [
@@ -26,12 +58,16 @@
         "present_first_person_singular": "suis",
         "past_participle": "été"
       },
-      "meaning": "to be",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:être"
+      "dataset_id": "fr:être",
+      "meanings": {
+        "en": "to be",
+        "nl": ""
+      }
     },
     {
       "infinitive": "avoir",
@@ -39,12 +75,20 @@
         "present_first_person_singular": "ai",
         "past_participle": "eu"
       },
-      "meaning": "to have",
+      "meaning": "hebben",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:avoir"
+      "dataset_id": "fr:avoir",
+      "meanings": {
+        "en": "to have",
+        "nl": "hebben"
+      }
     },
     {
       "infinitive": "faire",
@@ -52,12 +96,16 @@
         "present_first_person_singular": "fais",
         "past_participle": "fait"
       },
-      "meaning": "to do; to make",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:faire"
+      "dataset_id": "fr:faire",
+      "meanings": {
+        "en": "to do; to make",
+        "nl": ""
+      }
     },
     {
       "infinitive": "dire",
@@ -65,12 +113,20 @@
         "present_first_person_singular": "dis",
         "past_participle": "dit"
       },
-      "meaning": "to say; to tell",
+      "meaning": "zeggen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:dire"
+      "dataset_id": "fr:dire",
+      "meanings": {
+        "en": "to say; to tell",
+        "nl": "zeggen"
+      }
     },
     {
       "infinitive": "pouvoir",
@@ -78,12 +134,16 @@
         "present_first_person_singular": "peux",
         "past_participle": "pu"
       },
-      "meaning": "can; to be able to",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:pouvoir"
+      "dataset_id": "fr:pouvoir",
+      "meanings": {
+        "en": "can; to be able to",
+        "nl": ""
+      }
     },
     {
       "infinitive": "aller",
@@ -91,12 +151,20 @@
         "present_first_person_singular": "vais",
         "past_participle": "allé"
       },
-      "meaning": "to go",
+      "meaning": "gaan",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:aller"
+      "dataset_id": "fr:aller",
+      "meanings": {
+        "en": "to go",
+        "nl": "gaan"
+      }
     },
     {
       "infinitive": "voir",
@@ -104,12 +172,16 @@
         "present_first_person_singular": "vois",
         "past_participle": "vu"
       },
-      "meaning": "to see",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:voir"
+      "dataset_id": "fr:voir",
+      "meanings": {
+        "en": "to see",
+        "nl": ""
+      }
     },
     {
       "infinitive": "vouloir",
@@ -117,12 +189,20 @@
         "present_first_person_singular": "veux",
         "past_participle": "voulu"
       },
-      "meaning": "to want",
+      "meaning": "willen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:vouloir"
+      "dataset_id": "fr:vouloir",
+      "meanings": {
+        "en": "to want",
+        "nl": "willen"
+      }
     },
     {
       "infinitive": "venir",
@@ -130,12 +210,16 @@
         "present_first_person_singular": "viens",
         "past_participle": "venu"
       },
-      "meaning": "to come",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:venir"
+      "dataset_id": "fr:venir",
+      "meanings": {
+        "en": "to come",
+        "nl": ""
+      }
     },
     {
       "infinitive": "devoir",
@@ -143,12 +227,16 @@
         "present_first_person_singular": "dois",
         "past_participle": "dû"
       },
-      "meaning": "to have to; must",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:devoir"
+      "dataset_id": "fr:devoir",
+      "meanings": {
+        "en": "to have to; must",
+        "nl": ""
+      }
     },
     {
       "infinitive": "prendre",
@@ -156,12 +244,20 @@
         "present_first_person_singular": "prends",
         "past_participle": "pris"
       },
-      "meaning": "to take",
+      "meaning": "vatten",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:prendre"
+      "dataset_id": "fr:prendre",
+      "meanings": {
+        "en": "to take",
+        "nl": "vatten"
+      }
     },
     {
       "infinitive": "trouver",
@@ -169,12 +265,19 @@
         "present_first_person_singular": "trouve",
         "past_participle": "trouvé"
       },
-      "meaning": "to find",
+      "meaning": "vinden",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:trouver"
+      "dataset_id": "fr:trouver",
+      "meanings": {
+        "en": "to find",
+        "nl": "vinden"
+      }
     },
     {
       "infinitive": "donner",
@@ -182,12 +285,16 @@
         "present_first_person_singular": "donne",
         "past_participle": "donné"
       },
-      "meaning": "to give",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:donner"
+      "dataset_id": "fr:donner",
+      "meanings": {
+        "en": "to give",
+        "nl": ""
+      }
     },
     {
       "infinitive": "parler",
@@ -195,12 +302,20 @@
         "present_first_person_singular": "parle",
         "past_participle": "parlé"
       },
-      "meaning": "to speak; to talk",
+      "meaning": "spreken",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:parler"
+      "dataset_id": "fr:parler",
+      "meanings": {
+        "en": "to speak; to talk",
+        "nl": "spreken"
+      }
     },
     {
       "infinitive": "mettre",
@@ -208,12 +323,20 @@
         "present_first_person_singular": "mets",
         "past_participle": "mis"
       },
-      "meaning": "to put; to place",
+      "meaning": "zetten",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:mettre"
+      "dataset_id": "fr:mettre",
+      "meanings": {
+        "en": "to put; to place",
+        "nl": "zetten"
+      }
     },
     {
       "infinitive": "savoir",
@@ -221,12 +344,16 @@
         "present_first_person_singular": "sais",
         "past_participle": "su"
       },
-      "meaning": "to know (a fact; how to)",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:savoir"
+      "dataset_id": "fr:savoir",
+      "meanings": {
+        "en": "to know (a fact; how to)",
+        "nl": ""
+      }
     },
     {
       "infinitive": "passer",
@@ -234,12 +361,16 @@
         "present_first_person_singular": "passe",
         "past_participle": "passé"
       },
-      "meaning": "to spend (time); to pass",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:passer"
+      "dataset_id": "fr:passer",
+      "meanings": {
+        "en": "to spend (time); to pass",
+        "nl": ""
+      }
     },
     {
       "infinitive": "regarder",
@@ -247,12 +378,20 @@
         "present_first_person_singular": "regarde",
         "past_participle": "regardé"
       },
-      "meaning": "to look at; to watch",
+      "meaning": "beschouwen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:regarder"
+      "dataset_id": "fr:regarder",
+      "meanings": {
+        "en": "to look at; to watch",
+        "nl": "beschouwen"
+      }
     },
     {
       "infinitive": "aimer",
@@ -260,12 +399,20 @@
         "present_first_person_singular": "aime",
         "past_participle": "aimé"
       },
-      "meaning": "to like; to love",
+      "meaning": "houden van",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:aimer"
+      "dataset_id": "fr:aimer",
+      "meanings": {
+        "en": "to like; to love",
+        "nl": "houden van"
+      }
     },
     {
       "infinitive": "croire",
@@ -273,12 +420,16 @@
         "present_first_person_singular": "crois",
         "past_participle": "cru"
       },
-      "meaning": "to believe",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:croire"
+      "dataset_id": "fr:croire",
+      "meanings": {
+        "en": "to believe",
+        "nl": ""
+      }
     },
     {
       "infinitive": "demander",
@@ -286,12 +437,20 @@
         "present_first_person_singular": "demande",
         "past_participle": "demandé"
       },
-      "meaning": "to ask; to request",
+      "meaning": "vragen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:demander"
+      "dataset_id": "fr:demander",
+      "meanings": {
+        "en": "to ask; to request",
+        "nl": "vragen"
+      }
     },
     {
       "infinitive": "rester",
@@ -299,12 +458,19 @@
         "present_first_person_singular": "reste",
         "past_participle": "resté"
       },
-      "meaning": "to stay; to remain",
+      "meaning": "blijven",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:rester"
+      "dataset_id": "fr:rester",
+      "meanings": {
+        "en": "to stay; to remain",
+        "nl": "blijven"
+      }
     },
     {
       "infinitive": "répondre",
@@ -312,12 +478,16 @@
         "present_first_person_singular": "réponds",
         "past_participle": "répondu"
       },
-      "meaning": "to answer; to reply",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:répondre"
+      "dataset_id": "fr:répondre",
+      "meanings": {
+        "en": "to answer; to reply",
+        "nl": ""
+      }
     },
     {
       "infinitive": "entendre",
@@ -325,12 +495,16 @@
         "present_first_person_singular": "entends",
         "past_participle": "entendu"
       },
-      "meaning": "to hear",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:entendre"
+      "dataset_id": "fr:entendre",
+      "meanings": {
+        "en": "to hear",
+        "nl": ""
+      }
     },
     {
       "infinitive": "penser",
@@ -338,12 +512,16 @@
         "present_first_person_singular": "pense",
         "past_participle": "pensé"
       },
-      "meaning": "to think",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:penser"
+      "dataset_id": "fr:penser",
+      "meanings": {
+        "en": "to think",
+        "nl": ""
+      }
     },
     {
       "infinitive": "arriver",
@@ -351,12 +529,16 @@
         "present_first_person_singular": "arrive",
         "past_participle": "arrivé"
       },
-      "meaning": "to arrive; to happen",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:arriver"
+      "dataset_id": "fr:arriver",
+      "meanings": {
+        "en": "to arrive; to happen",
+        "nl": ""
+      }
     },
     {
       "infinitive": "connaître",
@@ -364,12 +546,20 @@
         "present_first_person_singular": "connais",
         "past_participle": "connu"
       },
-      "meaning": "to know; to be familiar with",
+      "meaning": "kennen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:connaître"
+      "dataset_id": "fr:connaître",
+      "meanings": {
+        "en": "to know; to be familiar with",
+        "nl": "kennen"
+      }
     },
     {
       "infinitive": "devenir",
@@ -377,12 +567,16 @@
         "present_first_person_singular": "deviens",
         "past_participle": "devenu"
       },
-      "meaning": "to become",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:devenir"
+      "dataset_id": "fr:devenir",
+      "meanings": {
+        "en": "to become",
+        "nl": ""
+      }
     },
     {
       "infinitive": "sentir",
@@ -390,12 +584,19 @@
         "present_first_person_singular": "sens",
         "past_participle": "senti"
       },
-      "meaning": "to feel; to smell",
+      "meaning": "voelen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:sentir"
+      "dataset_id": "fr:sentir",
+      "meanings": {
+        "en": "to feel; to smell",
+        "nl": "voelen"
+      }
     },
     {
       "infinitive": "tenir",
@@ -403,12 +604,19 @@
         "present_first_person_singular": "tiens",
         "past_participle": "tenu"
       },
-      "meaning": "to hold; to keep",
+      "meaning": "houden",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:tenir"
+      "dataset_id": "fr:tenir",
+      "meanings": {
+        "en": "to hold; to keep",
+        "nl": "houden"
+      }
     },
     {
       "infinitive": "comprendre",
@@ -416,12 +624,20 @@
         "present_first_person_singular": "comprends",
         "past_participle": "compris"
       },
-      "meaning": "to understand",
+      "meaning": "begrijpen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:comprendre"
+      "dataset_id": "fr:comprendre",
+      "meanings": {
+        "en": "to understand",
+        "nl": "begrijpen"
+      }
     },
     {
       "infinitive": "rendre",
@@ -429,12 +645,20 @@
         "present_first_person_singular": "rends",
         "past_participle": "rendu"
       },
-      "meaning": "to give back; to make",
+      "meaning": "terugkomen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:rendre"
+      "dataset_id": "fr:rendre",
+      "meanings": {
+        "en": "to give back; to make",
+        "nl": "terugkomen"
+      }
     },
     {
       "infinitive": "attendre",
@@ -442,12 +666,20 @@
         "present_first_person_singular": "attends",
         "past_participle": "attendu"
       },
-      "meaning": "to wait for",
+      "meaning": "wachten",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:attendre"
+      "dataset_id": "fr:attendre",
+      "meanings": {
+        "en": "to wait for",
+        "nl": "wachten"
+      }
     },
     {
       "infinitive": "sortir",
@@ -455,12 +687,20 @@
         "present_first_person_singular": "sors",
         "past_participle": "sorti"
       },
-      "meaning": "to go out; to take out",
+      "meaning": "uitgaan",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:sortir"
+      "dataset_id": "fr:sortir",
+      "meanings": {
+        "en": "to go out; to take out",
+        "nl": "uitgaan"
+      }
     },
     {
       "infinitive": "vivre",
@@ -468,12 +708,16 @@
         "present_first_person_singular": "vis",
         "past_participle": "vécu"
       },
-      "meaning": "to live",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:vivre"
+      "dataset_id": "fr:vivre",
+      "meanings": {
+        "en": "to live",
+        "nl": ""
+      }
     },
     {
       "infinitive": "entrer",
@@ -481,12 +725,20 @@
         "present_first_person_singular": "entre",
         "past_participle": "entré"
       },
-      "meaning": "to enter",
+      "meaning": "doordringen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:entrer"
+      "dataset_id": "fr:entrer",
+      "meanings": {
+        "en": "to enter",
+        "nl": "doordringen"
+      }
     },
     {
       "infinitive": "chercher",
@@ -494,12 +746,19 @@
         "present_first_person_singular": "cherche",
         "past_participle": "cherché"
       },
-      "meaning": "to look for; to search",
+      "meaning": "zoeken",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:chercher"
+      "dataset_id": "fr:chercher",
+      "meanings": {
+        "en": "to look for; to search",
+        "nl": "zoeken"
+      }
     },
     {
       "infinitive": "marcher",
@@ -507,12 +766,20 @@
         "present_first_person_singular": "marche",
         "past_participle": "marché"
       },
-      "meaning": "to walk; to work",
+      "meaning": "wandelen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:marcher"
+      "dataset_id": "fr:marcher",
+      "meanings": {
+        "en": "to walk; to work",
+        "nl": "wandelen"
+      }
     },
     {
       "infinitive": "commencer",
@@ -520,12 +787,16 @@
         "present_first_person_singular": "commence",
         "past_participle": "commencé"
       },
-      "meaning": "to begin; to start",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:commencer"
+      "dataset_id": "fr:commencer",
+      "meanings": {
+        "en": "to begin; to start",
+        "nl": ""
+      }
     },
     {
       "infinitive": "perdre",
@@ -533,12 +804,20 @@
         "present_first_person_singular": "perds",
         "past_participle": "perdu"
       },
-      "meaning": "to lose",
+      "meaning": "verliezen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:perdre"
+      "dataset_id": "fr:perdre",
+      "meanings": {
+        "en": "to lose",
+        "nl": "verliezen"
+      }
     },
     {
       "infinitive": "arrêter",
@@ -546,12 +825,16 @@
         "present_first_person_singular": "arrête",
         "past_participle": "arrêté"
       },
-      "meaning": "to stop",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:arrêter"
+      "dataset_id": "fr:arrêter",
+      "meanings": {
+        "en": "to stop",
+        "nl": ""
+      }
     },
     {
       "infinitive": "paraître",
@@ -559,12 +842,19 @@
         "present_first_person_singular": "parais",
         "past_participle": "paru"
       },
-      "meaning": "to seem; to appear",
+      "meaning": "voorkomen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:paraître"
+      "dataset_id": "fr:paraître",
+      "meanings": {
+        "en": "to seem; to appear",
+        "nl": "voorkomen"
+      }
     },
     {
       "infinitive": "monter",
@@ -572,12 +862,16 @@
         "present_first_person_singular": "monte",
         "past_participle": "monté"
       },
-      "meaning": "to go up; to climb",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:monter"
+      "dataset_id": "fr:monter",
+      "meanings": {
+        "en": "to go up; to climb",
+        "nl": ""
+      }
     },
     {
       "infinitive": "ouvrir",
@@ -585,12 +879,16 @@
         "present_first_person_singular": "ouvre",
         "past_participle": "ouvert"
       },
-      "meaning": "to open",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:ouvrir"
+      "dataset_id": "fr:ouvrir",
+      "meanings": {
+        "en": "to open",
+        "nl": ""
+      }
     },
     {
       "infinitive": "tomber",
@@ -598,12 +896,19 @@
         "present_first_person_singular": "tombe",
         "past_participle": "tombé"
       },
-      "meaning": "to fall",
+      "meaning": "vallen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:tomber"
+      "dataset_id": "fr:tomber",
+      "meanings": {
+        "en": "to fall",
+        "nl": "vallen"
+      }
     },
     {
       "infinitive": "montrer",
@@ -611,12 +916,20 @@
         "present_first_person_singular": "montre",
         "past_participle": "montré"
       },
-      "meaning": "to show",
+      "meaning": "aantonen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:montrer"
+      "dataset_id": "fr:montrer",
+      "meanings": {
+        "en": "to show",
+        "nl": "aantonen"
+      }
     },
     {
       "infinitive": "suivre",
@@ -624,12 +937,19 @@
         "present_first_person_singular": "suis",
         "past_participle": "suivi"
       },
-      "meaning": "to follow",
+      "meaning": "volgen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:suivre"
+      "dataset_id": "fr:suivre",
+      "meanings": {
+        "en": "to follow",
+        "nl": "volgen"
+      }
     },
     {
       "infinitive": "écrire",
@@ -637,12 +957,20 @@
         "present_first_person_singular": "écris",
         "past_participle": "écrit"
       },
-      "meaning": "to write",
+      "meaning": "schrijven",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:écrire"
+      "dataset_id": "fr:écrire",
+      "meanings": {
+        "en": "to write",
+        "nl": "schrijven"
+      }
     },
     {
       "infinitive": "partir",
@@ -650,12 +978,16 @@
         "present_first_person_singular": "pars",
         "past_participle": "parti"
       },
-      "meaning": "to leave; to depart",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:partir"
+      "dataset_id": "fr:partir",
+      "meanings": {
+        "en": "to leave; to depart",
+        "nl": ""
+      }
     },
     {
       "infinitive": "reprendre",
@@ -663,12 +995,19 @@
         "present_first_person_singular": "reprends",
         "past_participle": "repris"
       },
-      "meaning": "to take back; to resume",
+      "meaning": "verwijten",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:reprendre"
+      "dataset_id": "fr:reprendre",
+      "meanings": {
+        "en": "to take back; to resume",
+        "nl": "verwijten"
+      }
     },
     {
       "infinitive": "permettre",
@@ -676,12 +1015,19 @@
         "present_first_person_singular": "permets",
         "past_participle": "permis"
       },
-      "meaning": "to allow; to permit",
+      "meaning": "toelaten",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:permettre"
+      "dataset_id": "fr:permettre",
+      "meanings": {
+        "en": "to allow; to permit",
+        "nl": "toelaten"
+      }
     },
     {
       "infinitive": "descendre",
@@ -689,12 +1035,16 @@
         "present_first_person_singular": "descends",
         "past_participle": "descendu"
       },
-      "meaning": "to go down; to descend",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:descendre"
+      "dataset_id": "fr:descendre",
+      "meanings": {
+        "en": "to go down; to descend",
+        "nl": ""
+      }
     },
     {
       "infinitive": "essayer",
@@ -702,12 +1052,19 @@
         "present_first_person_singular": "essaie",
         "past_participle": "essayé"
       },
-      "meaning": "to try",
+      "meaning": "proberen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:essayer"
+      "dataset_id": "fr:essayer",
+      "meanings": {
+        "en": "to try",
+        "nl": "proberen"
+      }
     },
     {
       "infinitive": "compter",
@@ -715,12 +1072,16 @@
         "present_first_person_singular": "compte",
         "past_participle": "compté"
       },
-      "meaning": "to count; to matter",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:compter"
+      "dataset_id": "fr:compter",
+      "meanings": {
+        "en": "to count; to matter",
+        "nl": ""
+      }
     },
     {
       "infinitive": "occuper",
@@ -728,12 +1089,16 @@
         "present_first_person_singular": "occupe",
         "past_participle": "occupé"
       },
-      "meaning": "to occupy; to keep busy",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:occuper"
+      "dataset_id": "fr:occuper",
+      "meanings": {
+        "en": "to occupy; to keep busy",
+        "nl": ""
+      }
     },
     {
       "infinitive": "expliquer",
@@ -741,12 +1106,19 @@
         "present_first_person_singular": "explique",
         "past_participle": "expliqué"
       },
-      "meaning": "to explain",
+      "meaning": "verklaren",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:expliquer"
+      "dataset_id": "fr:expliquer",
+      "meanings": {
+        "en": "to explain",
+        "nl": "verklaren"
+      }
     },
     {
       "infinitive": "travailler",
@@ -754,12 +1126,20 @@
         "present_first_person_singular": "travaille",
         "past_participle": "travaillé"
       },
-      "meaning": "to work",
+      "meaning": "werken",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:travailler"
+      "dataset_id": "fr:travailler",
+      "meanings": {
+        "en": "to work",
+        "nl": "werken"
+      }
     },
     {
       "infinitive": "frapper",
@@ -767,12 +1147,16 @@
         "present_first_person_singular": "frappe",
         "past_participle": "frappé"
       },
-      "meaning": "to hit; to knock",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:frapper"
+      "dataset_id": "fr:frapper",
+      "meanings": {
+        "en": "to hit; to knock",
+        "nl": ""
+      }
     },
     {
       "infinitive": "servir",
@@ -780,12 +1164,19 @@
         "present_first_person_singular": "sers",
         "past_participle": "servi"
       },
-      "meaning": "to serve; to be useful",
+      "meaning": "dienen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:servir"
+      "dataset_id": "fr:servir",
+      "meanings": {
+        "en": "to serve; to be useful",
+        "nl": "dienen"
+      }
     },
     {
       "infinitive": "finir",
@@ -793,12 +1184,16 @@
         "present_first_person_singular": "finis",
         "past_participle": "fini"
       },
-      "meaning": "to finish",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:finir"
+      "dataset_id": "fr:finir",
+      "meanings": {
+        "en": "to finish",
+        "nl": ""
+      }
     },
     {
       "infinitive": "rire",
@@ -806,12 +1201,16 @@
         "present_first_person_singular": "ris",
         "past_participle": "ri"
       },
-      "meaning": "to laugh",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:rire"
+      "dataset_id": "fr:rire",
+      "meanings": {
+        "en": "to laugh",
+        "nl": ""
+      }
     },
     {
       "infinitive": "crier",
@@ -819,12 +1218,20 @@
         "present_first_person_singular": "crie",
         "past_participle": "crié"
       },
-      "meaning": "to shout; to scream",
+      "meaning": "schreeuwen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:crier"
+      "dataset_id": "fr:crier",
+      "meanings": {
+        "en": "to shout; to scream",
+        "nl": "schreeuwen"
+      }
     },
     {
       "infinitive": "jouer",
@@ -832,12 +1239,20 @@
         "present_first_person_singular": "joue",
         "past_participle": "joué"
       },
-      "meaning": "to play",
+      "meaning": "spelen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:jouer"
+      "dataset_id": "fr:jouer",
+      "meanings": {
+        "en": "to play",
+        "nl": "spelen"
+      }
     },
     {
       "infinitive": "tourner",
@@ -845,12 +1260,16 @@
         "present_first_person_singular": "tourne",
         "past_participle": "tourné"
       },
-      "meaning": "to turn; to rotate",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:tourner"
+      "dataset_id": "fr:tourner",
+      "meanings": {
+        "en": "to turn; to rotate",
+        "nl": ""
+      }
     },
     {
       "infinitive": "garder",
@@ -858,12 +1277,19 @@
         "present_first_person_singular": "garde",
         "past_participle": "gardé"
       },
-      "meaning": "to keep; to look after",
+      "meaning": "bewaren",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:garder"
+      "dataset_id": "fr:garder",
+      "meanings": {
+        "en": "to keep; to look after",
+        "nl": "bewaren"
+      }
     },
     {
       "infinitive": "reconnaître",
@@ -871,12 +1297,19 @@
         "present_first_person_singular": "reconnais",
         "past_participle": "reconnu"
       },
-      "meaning": "to recognize",
+      "meaning": "erkennen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:reconnaître"
+      "dataset_id": "fr:reconnaître",
+      "meanings": {
+        "en": "to recognize",
+        "nl": "erkennen"
+      }
     },
     {
       "infinitive": "quitter",
@@ -884,12 +1317,19 @@
         "present_first_person_singular": "quitte",
         "past_participle": "quitté"
       },
-      "meaning": "to leave",
+      "meaning": "verlaten",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:quitter"
+      "dataset_id": "fr:quitter",
+      "meanings": {
+        "en": "to leave",
+        "nl": "verlaten"
+      }
     },
     {
       "infinitive": "envoyer",
@@ -897,12 +1337,19 @@
         "present_first_person_singular": "envoie",
         "past_participle": "envoyé"
       },
-      "meaning": "to send",
+      "meaning": "opsturen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:envoyer"
+      "dataset_id": "fr:envoyer",
+      "meanings": {
+        "en": "to send",
+        "nl": "opsturen"
+      }
     },
     {
       "infinitive": "dormir",
@@ -910,12 +1357,16 @@
         "present_first_person_singular": "dors",
         "past_participle": "dormi"
       },
-      "meaning": "to sleep",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:dormir"
+      "dataset_id": "fr:dormir",
+      "meanings": {
+        "en": "to sleep",
+        "nl": ""
+      }
     },
     {
       "infinitive": "pousser",
@@ -923,12 +1374,16 @@
         "present_first_person_singular": "pousse",
         "past_participle": "poussé"
       },
-      "meaning": "to push; to grow",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:pousser"
+      "dataset_id": "fr:pousser",
+      "meanings": {
+        "en": "to push; to grow",
+        "nl": ""
+      }
     },
     {
       "infinitive": "apprendre",
@@ -936,12 +1391,20 @@
         "present_first_person_singular": "apprends",
         "past_participle": "appris"
       },
-      "meaning": "to learn",
+      "meaning": "leren",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:apprendre"
+      "dataset_id": "fr:apprendre",
+      "meanings": {
+        "en": "to learn",
+        "nl": "leren"
+      }
     },
     {
       "infinitive": "tuer",
@@ -949,12 +1412,16 @@
         "present_first_person_singular": "tue",
         "past_participle": "tué"
       },
-      "meaning": "to kill",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:tuer"
+      "dataset_id": "fr:tuer",
+      "meanings": {
+        "en": "to kill",
+        "nl": ""
+      }
     },
     {
       "infinitive": "retourner",
@@ -962,12 +1429,16 @@
         "present_first_person_singular": "retourne",
         "past_participle": "retourné"
       },
-      "meaning": "to return; to go back",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:retourner"
+      "dataset_id": "fr:retourner",
+      "meanings": {
+        "en": "to return; to go back",
+        "nl": ""
+      }
     },
     {
       "infinitive": "rencontrer",
@@ -975,12 +1446,16 @@
         "present_first_person_singular": "rencontre",
         "past_participle": "rencontré"
       },
-      "meaning": "to meet",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:rencontrer"
+      "dataset_id": "fr:rencontrer",
+      "meanings": {
+        "en": "to meet",
+        "nl": ""
+      }
     },
     {
       "infinitive": "lire",
@@ -988,12 +1463,20 @@
         "present_first_person_singular": "lis",
         "past_participle": "lu"
       },
-      "meaning": "to read",
+      "meaning": "lezen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:lire"
+      "dataset_id": "fr:lire",
+      "meanings": {
+        "en": "to read",
+        "nl": "lezen"
+      }
     },
     {
       "infinitive": "changer",
@@ -1001,12 +1484,16 @@
         "present_first_person_singular": "change",
         "past_participle": "changé"
       },
-      "meaning": "to change",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:changer"
+      "dataset_id": "fr:changer",
+      "meanings": {
+        "en": "to change",
+        "nl": ""
+      }
     },
     {
       "infinitive": "continuer",
@@ -1014,12 +1501,19 @@
         "present_first_person_singular": "continue",
         "past_participle": "continué"
       },
-      "meaning": "to continue",
+      "meaning": "doorgaan",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:continuer"
+      "dataset_id": "fr:continuer",
+      "meanings": {
+        "en": "to continue",
+        "nl": "doorgaan"
+      }
     },
     {
       "infinitive": "oublier",
@@ -1027,12 +1521,20 @@
         "present_first_person_singular": "oublie",
         "past_participle": "oublié"
       },
-      "meaning": "to forget",
+      "meaning": "vergeten",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:oublier"
+      "dataset_id": "fr:oublier",
+      "meanings": {
+        "en": "to forget",
+        "nl": "vergeten"
+      }
     },
     {
       "infinitive": "lever",
@@ -1040,12 +1542,16 @@
         "present_first_person_singular": "lève",
         "past_participle": "levé"
       },
-      "meaning": "to raise; to get up",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:lever"
+      "dataset_id": "fr:lever",
+      "meanings": {
+        "en": "to raise; to get up",
+        "nl": ""
+      }
     },
     {
       "infinitive": "appeler",
@@ -1053,12 +1559,16 @@
         "present_first_person_singular": "appelle",
         "past_participle": "appelé"
       },
-      "meaning": "to call",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:appeler"
+      "dataset_id": "fr:appeler",
+      "meanings": {
+        "en": "to call",
+        "nl": ""
+      }
     },
     {
       "infinitive": "mourir",
@@ -1066,12 +1576,20 @@
         "present_first_person_singular": "meurs",
         "past_participle": "mort"
       },
-      "meaning": "to die",
+      "meaning": "smachten",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:mourir"
+      "dataset_id": "fr:mourir",
+      "meanings": {
+        "en": "to die",
+        "nl": "smachten"
+      }
     },
     {
       "infinitive": "recevoir",
@@ -1079,12 +1597,19 @@
         "present_first_person_singular": "reçois",
         "past_participle": "reçu"
       },
-      "meaning": "to receive",
+      "meaning": "ontvangen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:recevoir"
+      "dataset_id": "fr:recevoir",
+      "meanings": {
+        "en": "to receive",
+        "nl": "ontvangen"
+      }
     },
     {
       "infinitive": "ajouter",
@@ -1092,12 +1617,16 @@
         "present_first_person_singular": "ajoute",
         "past_participle": "ajouté"
       },
-      "meaning": "to add",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:ajouter"
+      "dataset_id": "fr:ajouter",
+      "meanings": {
+        "en": "to add",
+        "nl": ""
+      }
     },
     {
       "infinitive": "agir",
@@ -1105,12 +1634,19 @@
         "present_first_person_singular": "agis",
         "past_participle": "agi"
       },
-      "meaning": "to act; to take action",
+      "meaning": "spelen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:agir"
+      "dataset_id": "fr:agir",
+      "meanings": {
+        "en": "to act; to take action",
+        "nl": "spelen"
+      }
     },
     {
       "infinitive": "retrouver",
@@ -1118,12 +1654,16 @@
         "present_first_person_singular": "retrouve",
         "past_participle": "retrouvé"
       },
-      "meaning": "to find again; to meet up with",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:retrouver"
+      "dataset_id": "fr:retrouver",
+      "meanings": {
+        "en": "to find again; to meet up with",
+        "nl": ""
+      }
     },
     {
       "infinitive": "offrir",
@@ -1131,12 +1671,16 @@
         "present_first_person_singular": "offre",
         "past_participle": "offert"
       },
-      "meaning": "to offer; to give",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:offrir"
+      "dataset_id": "fr:offrir",
+      "meanings": {
+        "en": "to offer; to give",
+        "nl": ""
+      }
     },
     {
       "infinitive": "rentrer",
@@ -1144,12 +1688,20 @@
         "present_first_person_singular": "rentre",
         "past_participle": "rentré"
       },
-      "meaning": "to return; to go home",
+      "meaning": "retourneren",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:rentrer"
+      "dataset_id": "fr:rentrer",
+      "meanings": {
+        "en": "to return; to go home",
+        "nl": "retourneren"
+      }
     },
     {
       "infinitive": "répéter",
@@ -1157,12 +1709,19 @@
         "present_first_person_singular": "répète",
         "past_participle": "répété"
       },
-      "meaning": "to repeat",
+      "meaning": "herhalen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:répéter"
+      "dataset_id": "fr:répéter",
+      "meanings": {
+        "en": "to repeat",
+        "nl": "herhalen"
+      }
     },
     {
       "infinitive": "payer",
@@ -1170,12 +1729,19 @@
         "present_first_person_singular": "paie",
         "past_participle": "payé"
       },
-      "meaning": "to pay",
+      "meaning": "betalen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:payer"
+      "dataset_id": "fr:payer",
+      "meanings": {
+        "en": "to pay",
+        "nl": "betalen"
+      }
     },
     {
       "infinitive": "apporter",
@@ -1183,12 +1749,19 @@
         "present_first_person_singular": "apporte",
         "past_participle": "apporté"
       },
-      "meaning": "to bring",
+      "meaning": "brengen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:apporter"
+      "dataset_id": "fr:apporter",
+      "meanings": {
+        "en": "to bring",
+        "nl": "brengen"
+      }
     },
     {
       "infinitive": "boire",
@@ -1196,12 +1769,16 @@
         "present_first_person_singular": "bois",
         "past_participle": "bu"
       },
-      "meaning": "to drink",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:boire"
+      "dataset_id": "fr:boire",
+      "meanings": {
+        "en": "to drink",
+        "nl": ""
+      }
     },
     {
       "infinitive": "sourire",
@@ -1209,12 +1786,16 @@
         "present_first_person_singular": "souris",
         "past_participle": "souri"
       },
-      "meaning": "to smile",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:sourire"
+      "dataset_id": "fr:sourire",
+      "meanings": {
+        "en": "to smile",
+        "nl": ""
+      }
     },
     {
       "infinitive": "coucher",
@@ -1222,12 +1803,16 @@
         "present_first_person_singular": "couche",
         "past_participle": "couché"
       },
-      "meaning": "to put to bed; to lie down",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:coucher"
+      "dataset_id": "fr:coucher",
+      "meanings": {
+        "en": "to put to bed; to lie down",
+        "nl": ""
+      }
     },
     {
       "infinitive": "raconter",
@@ -1235,12 +1820,16 @@
         "present_first_person_singular": "raconte",
         "past_participle": "raconté"
       },
-      "meaning": "to tell; to narrate",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:raconter"
+      "dataset_id": "fr:raconter",
+      "meanings": {
+        "en": "to tell; to narrate",
+        "nl": ""
+      }
     },
     {
       "infinitive": "avancer",
@@ -1248,12 +1837,16 @@
         "present_first_person_singular": "avance",
         "past_participle": "avancé"
       },
-      "meaning": "to move forward; to advance",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:avancer"
+      "dataset_id": "fr:avancer",
+      "meanings": {
+        "en": "to move forward; to advance",
+        "nl": ""
+      }
     },
     {
       "infinitive": "traverser",
@@ -1261,12 +1854,16 @@
         "present_first_person_singular": "traverse",
         "past_participle": "traversé"
       },
-      "meaning": "to cross",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:traverser"
+      "dataset_id": "fr:traverser",
+      "meanings": {
+        "en": "to cross",
+        "nl": ""
+      }
     },
     {
       "infinitive": "acheter",
@@ -1274,12 +1871,16 @@
         "present_first_person_singular": "achète",
         "past_participle": "acheté"
       },
-      "meaning": "to buy",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:acheter"
+      "dataset_id": "fr:acheter",
+      "meanings": {
+        "en": "to buy",
+        "nl": ""
+      }
     },
     {
       "infinitive": "manger",
@@ -1287,12 +1888,16 @@
         "present_first_person_singular": "mange",
         "past_participle": "mangé"
       },
-      "meaning": "to eat",
+      "meaning": "",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
         "eduscol-french-frequency-150-2021"
       ],
-      "dataset_id": "fr:manger"
+      "dataset_id": "fr:manger",
+      "meanings": {
+        "en": "to eat",
+        "nl": ""
+      }
     },
     {
       "infinitive": "choisir",
@@ -1300,12 +1905,19 @@
         "present_first_person_singular": "choisis",
         "past_participle": "choisi"
       },
-      "meaning": "to choose",
+      "meaning": "kiezen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn"
       ],
-      "dataset_id": "fr:choisir"
+      "dataset_id": "fr:choisir",
+      "meanings": {
+        "en": "to choose",
+        "nl": "kiezen"
+      }
     },
     {
       "infinitive": "vendre",
@@ -1313,13 +1925,27 @@
         "present_first_person_singular": "vends",
         "past_participle": "vendu"
       },
-      "meaning": "to sell",
+      "meaning": "verkopen",
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021"
+        "eduscol-french-frequency-150-2021",
+        "cygnet-odwn-nl",
+        "cygnet-omw-fr",
+        "cygnet-pwn",
+        "cygnet-tufs-fr"
       ],
-      "dataset_id": "fr:vendre"
+      "dataset_id": "fr:vendre",
+      "meanings": {
+        "en": "to sell",
+        "nl": "verkopen"
+      }
     }
   ],
-  "meaning_language": "en"
+  "meaning_language": "nl",
+  "meaning_lookup": {
+    "provider": "Cygnet",
+    "release": "2026.12.05",
+    "url": "https://github.com/omwn/cygnet/releases/tag/2026.12.05",
+    "method": "shared VERB synset; both entries VERB; rank-0 lemma forms; Wiktionary/Kaikki provenance rejected; unique most-supported target lemma"
+  }
 }
