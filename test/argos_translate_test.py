@@ -137,6 +137,12 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
         self.assertTrue(round_trip_matches("become", "be"))
         self.assertTrue(round_trip_matches("eat", "food"))
         self.assertTrue(round_trip_matches("hold", "keep"))
+        self.assertTrue(round_trip_matches("keep", "store"))
+        self.assertTrue(round_trip_matches("keep", "preserve"))
+        self.assertTrue(round_trip_matches("stand up", "get up"))
+        self.assertTrue(round_trip_matches("lend", "borrow"))
+        self.assertTrue(round_trip_matches("prepare", "preparing"))
+        self.assertTrue(round_trip_matches("keep", "kept"))
         self.assertTrue(round_trip_matches("sell", "sales"))
 
     def test_round_trip_is_independent_of_target_language(self):
@@ -150,6 +156,8 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
         self.assertFalse(round_trip_matches("love", "love to love"))
         self.assertFalse(round_trip_matches("remain", "stay here"))
         self.assertFalse(round_trip_matches("pay", "wage"))
+        self.assertFalse(round_trip_matches("prepare", "preparation"))
+        self.assertFalse(round_trip_matches("serve", "should"))
         self.assertFalse(round_trip_matches("win", "win victory"))
 
     def test_rejects_unreliable_italian_to_dutch_outputs(self):
