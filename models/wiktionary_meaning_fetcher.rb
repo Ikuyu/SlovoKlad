@@ -116,19 +116,36 @@ class WiktionaryMeaningFetcher
     return [] unless wikitext.is_a?(String)
 
     accepted_templates = %w[перев перевод t t+ trad trad+ ü]
-    wikitext.scan(/\{\{([^{}]+)\}\}/).filter_map do |match|
+    direct_translations = wikitext.scan(/\{\{([^{}]+)\}\}/).filter_map do |match|
       parameters = match.first.split('|', 3).map(&:strip)
       template = parameters.shift.to_s.downcase.sub(/:.*/, '')
       next unless accepted_templates.include?(template)
       next unless parameters.first.to_s.casecmp?(meaning_language.to_s)
 
-      translated_word = parameters[1].to_s
-      translated_word = translated_word.gsub(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/) do
-        Regexp.last_match(2).to_s.empty? ? Regexp.last_match(1) : Regexp.last_match(2)
+      clean_wiktionary_translation(parameters[1])
+    end
+
+    # Russian Wiktionary stores translations in named-language parameters
+    # inside {{перев-блок}}, e.g. |nl=[[denken]].
+    block_translations = wikitext.scan(/\{\{перев-блок\b(.*?)\n\s*\}\}/m).flat_map do |match|
+      block = match.first
+      language_parameter = /(?:\A|\n)\s*#{Regexp.escape(meaning_language.to_s)}\s*=\s*(.*?)(?=\n\s*[a-z][a-z0-9-]*\s*=|\z)/im
+      value = block[language_parameter, 1]
+      next [] unless value
+
+      value.scan(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/).map do |link|
+        (link[1].to_s.empty? ? link[0] : link[1]).strip
       end
-      translated_word = translated_word.gsub(/<[^>]*>/, '').strip
-      translated_word unless translated_word.empty?
-    end.uniq
+    end
+
+    (direct_translations + block_translations).reject(&:empty?).uniq
+  end
+
+  def clean_wiktionary_translation(value)
+    translated_word = value.to_s.gsub(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/) do
+      Regexp.last_match(2).to_s.empty? ? Regexp.last_match(1) : Regexp.last_match(2)
+    end
+    translated_word.gsub(/<[^>]*>/, '').strip
   end
 
   def word_uri(edition, word, resource = nil)
