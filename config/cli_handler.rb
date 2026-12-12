@@ -94,6 +94,7 @@ module CliHandler
       import_to_deck: nil,
       import_apkg: false,
       import_verb_tables: false,
+      meaning_language: nil,
       apkg_path: nil,
       skip_startup: false,
       speech_command: nil,
@@ -116,8 +117,8 @@ module CliHandler
         #{@app_name} --import-apkg APKG_FILE FILE
             Import an Anki package (.apkg) directly into FILE, rebuilding hierarchies.
 
-        #{@app_name} --import-verb-tables FILE
-            Replace all verb tables with the bundled initial language datasets.
+        #{@app_name} --import-verb-tables [--meaning-language LANG] FILE
+            Replace verb tables with bundled datasets; optionally fill meanings from Wiktionary.
 
         #{@app_name} --import CSV... FILE
             Import CSV files into a new Source in FILE.
@@ -212,6 +213,10 @@ module CliHandler
 
       opts.on('--import-verb-tables', 'Load bundled initial datasets as verb tables') do
         options[:import_verb_tables] = true
+      end
+
+      opts.on('--meaning-language LANG', 'Fill missing verb meanings using this Wiktionary language code') do |lang|
+        options[:meaning_language] = lang.to_s.strip.downcase
       end
 
       opts.on('--import-apkg FILE', 'Import an Anki package (.apkg file)') do |file|
@@ -381,6 +386,11 @@ module CliHandler
   end
 
   private_class_method def self.execute_data_action(options, target_file)
+    if options[:meaning_language] && !options[:import_verb_tables]
+      warn "\e[31mError:\e[0m --meaning-language can only be used with --import-verb-tables."
+      exit(1)
+    end
+
     db = prepare_data_action_library(options, target_file)
 
     # Display the tree separately so the main handler can manage the action choice.
@@ -430,6 +440,16 @@ module CliHandler
   end
 
   private_class_method def self.execute_verb_table_import_action(db, target_file)
+    meaning_fetcher = WiktionaryMeaningFetcher.new
+    if options[:meaning_language]
+      begin
+        meaning_fetcher.validate_language!(options[:meaning_language])
+      rescue StandardError => e
+        warn "\e[31mError:\e[0m Cannot use Wiktionary meaning language '#{options[:meaning_language]}': #{e.message} No verb tables were changed."
+        exit(1)
+      end
+    end
+
     has_existing_verb_data = db.verb_tables.any? do |table|
       !Array(table.verbs).empty?
     end
@@ -440,7 +460,7 @@ module CliHandler
     end
 
     begin
-      imported_count = db.replace_verb_tables_from_datasets
+      imported_count = db.replace_verb_tables_from_datasets(meaning_language: options[:meaning_language], meaning_fetcher: meaning_fetcher)
     rescue StandardError => e
       warn "\e[31mError importing verb tables:\e[0m #{e.message}"
       exit(1)
@@ -454,6 +474,10 @@ module CliHandler
 
     languages = db.verb_tables.map(&:language).join(', ')
     puts "\e[32mSuccess:\e[0m Loaded #{imported_count} verbs from the bundled datasets across: #{languages}."
+    if options[:meaning_language]
+      missing_count = db.verb_tables.sum { |table| table.verbs.count { |verb| verb.meaning_for(options[:meaning_language]).to_s.strip.empty? } }
+      puts "\e[33mWarning:\e[0m Wiktionary had no #{options[:meaning_language]} translation for #{missing_count} verb(s)." if missing_count.positive?
+    end
   end
 
   private_class_method def self.execute_apkg_import_action(options, db, target_file)
