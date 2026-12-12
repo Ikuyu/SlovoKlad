@@ -131,6 +131,7 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
   def test_returns_no_glosses_when_entry_is_missing
     assert_empty @fetcher.send(:extract_verb_glosses, {}, 'de')
   end
+
   def test_extracts_requested_language_from_source_wiktionary_translation_templates
     wikitext = <<~WIKI
       == Русский ==
@@ -176,4 +177,17 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     assert_equal ['denken', 'nadenken'], result
   end
 
+  def test_extracts_french_trad_dash_translation_template
+    wikitext = '{{trad-|nl|[[spreken]]}} {{trad+|nl|praten}} {{trad|de|sprechen}}'
+
+    result = @fetcher.send(:extract_wiktionary_translation_templates, wikitext, 'nl')
+    assert_equal ['spreken', 'praten'], result
+  end
+
+  def test_extracts_hebrew_named_language_translation
+    wikitext = '{{תרגומי שפות|עמודות=3|הולנדית=[[spreken]], [[praten]]|אנגלית=[[speak]]}}'
+
+    result = @fetcher.send(:extract_wiktionary_translation_templates, wikitext, 'nl')
+    assert_equal ['spreken', 'praten'], result
+  end
 end
