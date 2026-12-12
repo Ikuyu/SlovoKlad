@@ -66,7 +66,7 @@ class QualityCheckTranslator(FakeTranslator):
 
 
 class ArgosInfinitiveTranslationTest(unittest.TestCase):
-    def test_removes_english_infinitive_marker_before_target_translation(self):
+    def test_adds_english_infinitive_context_before_target_translation(self):
         translator = FakeTranslator()
         result = translate_infinitive(translator, "hablar", "es", "nl", round_trip_route=True)
         self.assertEqual("spreken", result)
@@ -104,7 +104,7 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
         result = translate_infinitive(translator, "hablar", "es", "fr", direct_route=True)
         self.assertEqual("", result)
         self.assertEqual(
-            [("hablar", "es", "en"), ("hablar", "es", "fr"), ("speak", "en", "fr")],
+            [("hablar", "es", "en"), ("hablar", "es", "fr"), ("to speak", "en", "fr")],
             translator.calls,
         )
 
