@@ -89,6 +89,23 @@ When multiple target lemmas tie for the greatest number of shared senses, the
 generator records all tied verb lemmas as semicolon-separated alternatives
 rather than choosing one arbitrarily. A missing verified match stays empty.
 
+For the current starter lists with Dutch as target language, the pinned snapshot
+produced this dry-run coverage:
+
+| Source | Total | Verified | Multiple alternatives | No match |
+|---|---:|---:|---:|---:|
+| English | 109 | 108 | 52 | 1 |
+| German | 133 | 90 | 61 | 43 |
+| Spanish | 109 | 109 | 51 | 0 |
+| French | 100 | 99 | 46 | 1 |
+| Hebrew | 85 | 0 | 0 | 85 |
+| Italian | 100 | 99 | 56 | 1 |
+| Russian | 110 | 84 | 59 | 26 |
+
+“Verified” includes entries with either one lemma or several equally supported
+verb-lemma alternatives. “Multiple alternatives” is a subset of “Verified”;
+those values are joined with semicolons in the local JSON.
+
 The generator adds upstream source IDs, versions, URLs, licences, and citations
 to each dataset's `sources` manifest and to the relevant verb's `source_ids`.
 Retain these records when redistributing generated data; each upstream wordnet
