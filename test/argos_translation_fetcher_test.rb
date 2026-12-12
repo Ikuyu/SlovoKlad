@@ -19,7 +19,7 @@ class ArgosTranslationFetcherTest < Minitest::Test
 
     Open3.stub(:capture3, lambda { |python, script, stdin_data:|
       captured = [python, script, JSON.parse(stdin_data)]
-      [JSON.generate(translations: { 'hablar' => 'spreken', 'comer' => 'eten' }), '', status]
+      [JSON.generate(translations: { 'hablar' => 'Spreken.', 'comer' => 'ETEN' }), '', status]
     }) do
       assert_equal({ 'hablar' => 'spreken', 'comer' => 'eten' },
                    fetcher.fetch_meanings(verbs, source_language: 'es', target_language: 'nl'))
