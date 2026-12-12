@@ -474,7 +474,7 @@ module CliHandler
                else
                  $stdin.gets
                end
-      return default unless answer
+      return false unless answer
 
       answer = answer.to_s.strip.downcase
       puts if $stdin.tty?
