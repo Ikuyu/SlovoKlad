@@ -151,11 +151,13 @@ end
 
 # A language-specific collection of verbs stored inside a Library.
 class VerbTable
-  attr_accessor :id, :language, :name, :verbs, :deleted_dataset_ids, :sources
+  attr_accessor :id, :language, :name, :verbs, :deleted_dataset_ids, :sources, :meaning_language
 
-  def initialize(language:, name: nil, verbs: [], id: nil, deleted_dataset_ids: [], sources: [])
+  def initialize(language:, name: nil, verbs: [], id: nil, deleted_dataset_ids: [], sources: [], meaning_language: nil)
     @id = id || SecureRandom.uuid
     @language = language
+    @meaning_language = meaning_language.nil? ? nil : meaning_language.to_s.strip.downcase
+    raise ArgumentError, 'Verb-table meaning_language must not be empty.' if !meaning_language.nil? && @meaning_language.empty?
     @name = name
     @verbs = verbs
     @deleted_dataset_ids = self.class.normalize_deleted_dataset_ids(deleted_dataset_ids)
@@ -172,7 +174,11 @@ class VerbTable
     verbs_data = data.fetch('verbs', [])
     deleted_dataset_ids = data.fetch('deleted_dataset_ids', [])
     sources = data.fetch('sources', [])
+    meaning_language = data['meaning_language']
 
+    unless meaning_language.nil? || (meaning_language.is_a?(String) && !meaning_language.strip.empty?)
+      raise ArgumentError, "Invalid SlovoKlad library: #{path}.meaning_language must be a non-empty language code when provided."
+    end
     unless language.is_a?(String) && !language.strip.empty?
       raise ArgumentError, "Invalid SlovoKlad library: #{path}.language must be a non-empty string."
     end
@@ -188,7 +194,7 @@ class VerbTable
     end
 
     new(id: data['id'], language: language, name: name, verbs: verbs,
-        deleted_dataset_ids: deleted_dataset_ids, sources: sources)
+        deleted_dataset_ids: deleted_dataset_ids, sources: sources, meaning_language: meaning_language)
   end
 
   def self.normalize_sources(value)
@@ -247,6 +253,7 @@ class VerbTable
     {
       id: @id,
       language: @language,
+      meaning_language: @meaning_language,
       name: @name,
       deleted_dataset_ids: @deleted_dataset_ids,
       sources: @sources,
