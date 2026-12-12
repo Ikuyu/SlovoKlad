@@ -8,7 +8,7 @@ target-language verb lemmas.
 
 ### English
 
-`initial/en.json` contains 146 common irregular English verbs with
+`initial/en.json` contains 109 common irregular English verbs with
 `past_simple`, `past_participle`, and independently added Dutch meanings.
 
 The principal forms and selection are based on EnglishCue's published
@@ -28,7 +28,7 @@ claimed to be EnglishCue translations.
 
 ### German
 
-`initial/de.json` contains 145 commonly taught strong, mixed, modal, and
+`initial/de.json` contains 133 commonly taught strong, mixed, modal, and
 irregular German verbs with `praeteritum`, `partizip_ii`, and Dutch meanings.
 
 Forms and coverage were checked against German learner references including
