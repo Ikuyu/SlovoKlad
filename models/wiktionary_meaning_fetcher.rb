@@ -20,6 +20,7 @@ class WiktionaryMeaningFetcher
   def initialize
     @mymemory_quota_exceeded = false
     @wiktapi_unavailable = false
+    @wiktapi_cache = {}
     @validated_languages = {}
     @language_names = {}
   end
@@ -141,26 +142,10 @@ class WiktionaryMeaningFetcher
   end
 
   def fetch_wiktapi_translation(word, source_code, target_code)
-    escaped_word = URI::DEFAULT_PARSER.escape(word, /[^A-Za-z0-9_.~-]/)
-    uri = URI("#{WIKTAPI_URL}/#{escaped_word}/translations")
-    uri.query = URI.encode_www_form(lang: source_code)
-    request = Net::HTTP::Get.new(uri)
-    request['User-Agent'] = USER_AGENT
-    request['Accept'] = 'application/json'
+    payload = fetch_wiktapi_entry(word, source_code)
+    return nil unless payload
 
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: FALLBACK_OPEN_TIMEOUT, read_timeout: FALLBACK_READ_TIMEOUT) do |http|
-      http.request(request)
-    end
-    return nil if response.code == '404'
-    unless response.is_a?(Net::HTTPSuccess)
-      @wiktapi_unavailable = true if response.code.to_i >= 500 || response.code.to_i == 429
-      return nil
-    end
-
-    payload = JSON.parse(response.body)
-    entries = payload['translations']
-    return nil unless entries.is_a?(Array)
-
+    entries = Array(payload['entries'])
     values = entries.select do |entry|
       entry['pos'].to_s.casecmp?('verb') && entry['lang_code'].to_s.casecmp?(source_code)
     end.flat_map do |entry|
@@ -172,18 +157,17 @@ class WiktionaryMeaningFetcher
     end
     cleaned = values.map { |value| clean_wikitext(value) }.reject(&:empty?).uniq
     cleaned.empty? ? nil : cleaned.join('; ')
-  rescue JSON::ParserError
-    nil
-  rescue IOError, SystemCallError, Timeout::Error
-    @wiktapi_unavailable = true
-    nil
   end
 
-  def fetch_english_gloss_translation(word, source_code, target_code)
+  # One WiktAPI word request includes both translations and senses. Cache the
+  # response so the English-gloss fallback never makes a second request.
+  def fetch_wiktapi_entry(word, source_code)
+    key = [normalize_lemma(word), source_code]
+    return @wiktapi_cache[key] if @wiktapi_cache.key?(key)
     return nil if @wiktapi_unavailable
 
     escaped_word = URI::DEFAULT_PARSER.escape(word, /[^A-Za-z0-9_.~-]/)
-    uri = URI("#{WIKTAPI_URL}/#{escaped_word}/definitions")
+    uri = URI("#{WIKTAPI_URL}/#{escaped_word}")
     uri.query = URI.encode_www_form(lang: source_code)
     request = Net::HTTP::Get.new(uri)
     request['User-Agent'] = USER_AGENT
@@ -192,17 +176,31 @@ class WiktionaryMeaningFetcher
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: FALLBACK_OPEN_TIMEOUT, read_timeout: FALLBACK_READ_TIMEOUT) do |http|
       http.request(request)
     end
-    return nil if response.code == '404'
+    if response.code == '404'
+      @wiktapi_cache[key] = nil
+      return nil
+    end
     unless response.is_a?(Net::HTTPSuccess)
       @wiktapi_unavailable = true if response.code.to_i >= 500 || response.code.to_i == 429
+      @wiktapi_cache[key] = nil
       return nil
     end
 
     payload = JSON.parse(response.body)
-    definitions = payload['definitions']
-    return nil unless definitions.is_a?(Array)
+    @wiktapi_cache[key] = payload['entries'].is_a?(Array) ? payload : nil
+  rescue JSON::ParserError
+    @wiktapi_cache[key] = nil
+  rescue IOError, SystemCallError, SocketError, Timeout::Error
+    @wiktapi_unavailable = true
+    @wiktapi_cache[key] = nil
+  end
 
-    glosses = definitions.select do |entry|
+  def fetch_english_gloss_translation(word, source_code, target_code)
+    payload = fetch_wiktapi_entry(word, source_code)
+    return nil unless payload
+
+    entries = Array(payload['entries'])
+    glosses = entries.select do |entry|
       entry['pos'].to_s.casecmp?('verb') && entry['lang_code'].to_s.casecmp?(source_code)
     end.flat_map do |entry|
       Array(entry['senses']).flat_map { |sense| Array(sense['glosses']) }
@@ -217,11 +215,6 @@ class WiktionaryMeaningFetcher
     end
     translated.uniq!
     translated.empty? ? nil : translated.join('; ')
-  rescue JSON::ParserError
-    nil
-  rescue IOError, SystemCallError, Timeout::Error
-    @wiktapi_unavailable = true
-    nil
   end
 
   def translate_english_gloss(gloss, target_code)
@@ -254,7 +247,7 @@ class WiktionaryMeaningFetcher
     return nil if translated.empty? || translated.casecmp?(gloss)
 
     clean_wikitext(translated)
-  rescue JSON::ParserError, IOError, SystemCallError, Timeout::Error
+  rescue JSON::ParserError, IOError, SystemCallError, SocketError, Timeout::Error
     nil
   end
 
