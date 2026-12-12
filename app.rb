@@ -1361,6 +1361,11 @@ class RatatuiRubyApp
           # The menu origin has been restored; do not let the next popup
           # inherit the previous Help/About focus context.
           @focus_before_help = nil
+        elsif @verb_table_view_active == true
+          # Closing a popup with its mouse close control must return keyboard
+          # focus to the verb table, just like closing it with Escape.
+          @active_focus = :table
+          @last_focus = :table
         end
         return false
       end
