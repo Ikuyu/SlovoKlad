@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.argos_translate import translate_infinitive
+from scripts.argos_translate import round_trip_matches, translate_infinitive
 
 
 class FakeTranslator:
@@ -11,10 +11,12 @@ class FakeTranslator:
         self.calls.append((text, source, target))
         if (source, target) == ("es", "en"):
             return {"hacer": "do", "hablar": "speak"}.get(text, "speak")
-        if (source, target) == ("en", "nl"):
-            return {"speak": "spreken", "be": "zijn"}.get(text, text)
         if (source, target) == ("fr", "en"):
             return "to be"
+        if (source, target) == ("en", "nl"):
+            return {"speak": "spreken", "be": "zijn"}.get(text, text)
+        if (source, target) == ("nl", "en"):
+            return {"spreken": "speak", "zijn": "be"}.get(text, text)
         return text
 
 
@@ -25,25 +27,60 @@ class DirectModelTranslator(FakeTranslator):
             return "parler"
         if (source, target) == ("es", "en"):
             return "speak"
+        if (source, target) == ("fr", "en"):
+            return "speak"
+        return text
+
+
+class QualityCheckTranslator(FakeTranslator):
+    def translate(self, text, source, target):
+        self.calls.append((text, source, target))
+        if (source, target) == ("it", "en"):
+            return {
+                "aspettare": "wait",
+                "ascoltare": "listen",
+                "amare": "love",
+                "rimanere": "remain",
+                "pagare": "pay",
+                "vincere": "win",
+            }[text]
+        if (source, target) == ("en", "nl"):
+            return {
+                "wait": "wacht wacht wacht …",
+                "listen": "luisteren naar",
+                "love": "liefde tot liefde",
+                "remain": "blijf hier",
+                "pay": "loon",
+                "win": "win overwinning",
+            }[text]
+        if (source, target) == ("nl", "en"):
+            return {
+                "wacht wacht wacht …": "wait wait wait",
+                "luisteren naar": "listen to",
+                "liefde tot liefde": "love to love",
+                "blijf hier": "stay here",
+                "loon": "wage",
+                "win overwinning": "win victory",
+            }[text]
         return text
 
 
 class ArgosInfinitiveTranslationTest(unittest.TestCase):
     def test_removes_english_infinitive_marker_before_target_translation(self):
         translator = FakeTranslator()
-        result = translate_infinitive(translator, "hablar", "es", "nl", direct_route=True)
+        result = translate_infinitive(translator, "hablar", "es", "nl", round_trip_route=True)
         self.assertEqual("spreken", result)
         self.assertEqual(
-            [("hablar", "es", "en"), ("hablar", "es", "nl"), ("speak", "en", "nl")],
+            [("hablar", "es", "en"), ("speak", "en", "nl"), ("spreken", "nl", "en")],
             translator.calls,
         )
 
     def test_preserves_verb_form_when_translating_french_to_dutch(self):
         translator = FakeTranslator()
-        result = translate_infinitive(translator, "être", "fr", "nl", direct_route=True)
+        result = translate_infinitive(translator, "être", "fr", "nl", round_trip_route=True)
         self.assertEqual("zijn", result)
         self.assertEqual(
-            [("être", "fr", "en"), ("être", "fr", "nl"), ("be", "en", "nl")],
+            [("être", "fr", "en"), ("be", "en", "nl"), ("zijn", "nl", "en")],
             translator.calls,
         )
 
@@ -73,9 +110,35 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
 
     def test_uses_direct_language_model_when_it_produces_a_translation(self):
         translator = DirectModelTranslator()
-        result = translate_infinitive(translator, "hablar", "es", "fr", direct_route=True)
+        result = translate_infinitive(
+            translator, "hablar", "es", "fr", direct_route=True, round_trip_route=True
+        )
         self.assertEqual("parler", result)
-        self.assertEqual([("hablar", "es", "en"), ("hablar", "es", "fr")], translator.calls)
+        self.assertEqual(
+            [("hablar", "es", "en"), ("hablar", "es", "fr"), ("parler", "fr", "en")],
+            translator.calls,
+        )
+
+    def test_round_trip_accepts_a_prepositional_verb_translation(self):
+        self.assertTrue(round_trip_matches("listen", "listen to"))
+
+    def test_round_trip_rejects_repeated_words_and_wrong_lexical_meanings(self):
+        self.assertFalse(round_trip_matches("wait", "wait wait wait"))
+        self.assertFalse(round_trip_matches("love", "love to love"))
+        self.assertFalse(round_trip_matches("remain", "stay here"))
+        self.assertFalse(round_trip_matches("pay", "wage"))
+        self.assertFalse(round_trip_matches("win", "win victory"))
+
+    def test_rejects_unreliable_italian_to_dutch_outputs(self):
+        translator = QualityCheckTranslator()
+        for infinitive in ("aspettare", "ascoltare", "amare", "rimanere", "pagare", "vincere"):
+            with self.subTest(infinitive=infinitive):
+                self.assertEqual(
+                    "",
+                    translate_infinitive(
+                        translator, infinitive, "it", "nl", round_trip_route=True
+                    ),
+                )
 
 
 if __name__ == "__main__":
