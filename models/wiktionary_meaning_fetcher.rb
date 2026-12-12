@@ -47,7 +47,10 @@ class WiktionaryMeaningFetcher
     return definition unless definition.to_s.strip.empty?
     return nil if meaning_language.to_s.casecmp?(TRANSLATION_FALLBACK_EDITION)
 
-    fetch_verb_translation(word, word_language, meaning_language)
+    translation = fetch_verb_translation(word, word_language, meaning_language)
+    return translation unless translation.to_s.strip.empty?
+
+    fetch_source_wiktionary_translation(word, word_language, meaning_language)
   rescue JSON::ParserError
     raise IOError, "WiktAPI returned invalid JSON for #{word}."
   end
@@ -78,6 +81,52 @@ class WiktionaryMeaningFetcher
     end
 
     extract_verb_translations(JSON.parse(response.body), word_language, meaning_language).first
+  end
+
+  # WiktAPI only indexes a limited set of Wiktionary editions. As a final
+  # fallback, read the source-language Wiktionary page itself and extract
+  # translation templates for the requested target language.
+  def fetch_source_wiktionary_translation(word, word_language, meaning_language)
+    return nil unless word_language.match?(/\\A[a-z][a-z0-9-]*\\z/i)
+
+    uri = URI("https://#{word_language}.wiktionary.org/w/api.php")
+    uri.query = URI.encode_www_form(
+      action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main',
+      titles: word, format: 'json', formatversion: 2
+    )
+    response = request(uri)
+    return nil if response.code.to_i == 404
+
+    unless response.is_a?(Net::HTTPSuccess)
+      raise IOError, "Wiktionary returned HTTP #{response.code} for #{word_language}:#{word}."
+    end
+
+    document = JSON.parse(response.body)
+    pages = document.dig('query', 'pages')
+    return nil unless pages.is_a?(Array)
+
+    page = pages.first
+    return nil unless page.is_a?(Hash) && !page.key?('missing')
+
+    wikitext = page.dig('revisions', 0, 'slots', 'main', 'content')
+    extract_wiktionary_translation_templates(wikitext, meaning_language).first
+  end
+
+  def extract_wiktionary_translation_templates(wikitext, meaning_language)
+    return [] unless wikitext.is_a?(String)
+
+    accepted_templates = %w[перев перевод t t+ trad trad+ ü]
+    wikitext.scan(/\\{\\{([^{}]+)\\}\\}/).filter_map do |match|
+      parameters = match.first.split('|').map(&:strip)
+      template = parameters.shift.to_s.downcase.sub(/:.*/, '')
+      next unless accepted_templates.include?(template)
+      next unless parameters.first.to_s.casecmp?(meaning_language.to_s)
+
+      translated_word = parameters[1].to_s
+      translated_word = translated_word.gsub(/\\[\\[([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]/, '\\2'.empty? ? '\\1' : '\\2')
+      translated_word = translated_word.gsub(/<[^>]*>/, '').strip
+      translated_word unless translated_word.empty?
+    end.uniq
   end
 
   def word_uri(edition, word, resource = nil)
