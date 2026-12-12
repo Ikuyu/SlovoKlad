@@ -15,44 +15,24 @@ class WiktionaryMeaningFetcher
     @read_timeout = read_timeout
   end
 
-  # Check the requested Wiktionary edition once before starting a bulk lookup.
+  # Translation availability is checked per word on the source-language
+  # Wiktionary page; the target language need not have its own Wiktionary edition.
   def validate_meaning_language!(meaning_language)
-    uri = URI("#{BASE_URL}/editions")
-    response = request(uri)
-    unless response.is_a?(Net::HTTPSuccess)
-      raise IOError, "WiktAPI could not list available editions (HTTP #{response.code})."
-    end
+    code = meaning_language.to_s.strip
+    return true if code.match?(/\A[a-z]{2,3}\z/i)
 
-    document = JSON.parse(response.body)
-    editions = document.is_a?(Hash) ? document['editions'] : nil
-    unless editions.is_a?(Array) && editions.all? { |edition| edition.is_a?(String) }
-      raise IOError, 'WiktAPI returned an unexpected editions response.'
-    end
-
-    return true if editions.include?(meaning_language.to_s.downcase)
-
-    raise IOError, "WiktAPI does not provide the '#{meaning_language}' Wiktionary edition. Available editions: #{editions.join(', ')}."
-  rescue JSON::ParserError
-    raise IOError, 'WiktAPI returned invalid JSON while checking available editions.'
+    raise ArgumentError, "Invalid meaning language code: #{meaning_language.inspect}."
   end
 
-  # The edition selects the gloss language; lang filters the infinitive language.
-  # If that edition has no gloss, use English Wiktionary's translation table as
-  # a language-neutral fallback and select the requested target language.
+  # One lookup against the source-language Wiktionary page per verb.
+  # Extract only the requested target-language translation.
   def fetch(infinitive, word_language:, meaning_language:)
     word = infinitive.to_s.strip
     return nil if word.empty?
 
-    definition = fetch_verb_gloss(word, word_language, meaning_language)
-    return definition unless definition.to_s.strip.empty?
-    return nil if meaning_language.to_s.casecmp?(TRANSLATION_FALLBACK_EDITION)
-
-    translation = fetch_verb_translation(word, word_language, meaning_language)
-    return translation unless translation.to_s.strip.empty?
-
     fetch_source_wiktionary_translation(word, word_language, meaning_language)
   rescue JSON::ParserError
-    raise IOError, "WiktAPI returned invalid JSON for #{word}."
+    raise IOError, "Wiktionary returned invalid JSON for #{word}."
   end
 
   private
