@@ -19,6 +19,8 @@ class WiktionaryMeaningFetcher
   def validate_language!(language_code)
     code = normalize_code(language_code)
     raise ArgumentError, 'Meaning language code is not a valid Wiktionary language code.' unless code.match?(/\A[a-z][a-z0-9-]{1,19}\z/)
+    @validated_languages ||= {}
+    return code if @validated_languages[code]
 
     result = api_request(
       action: 'expandtemplates',
@@ -29,6 +31,7 @@ class WiktionaryMeaningFetcher
     supported = result.dig('expandtemplates', 'wikitext').to_s.strip
     raise ArgumentError, "Wiktionary does not support meaning language '#{code}'." unless supported == '1'
 
+    @validated_languages[code] = true
     code
   end
 
