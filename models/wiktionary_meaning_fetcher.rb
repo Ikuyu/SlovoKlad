@@ -3,6 +3,7 @@
 require 'json'
 require 'net/http'
 require 'uri'
+require 'time'
 
 # Looks up Wiktionary definitions through the structured WiktAPI service.
 class WiktionaryMeaningFetcher
@@ -158,10 +159,34 @@ class WiktionaryMeaningFetcher
     http_request['Accept'] = 'application/json'
     http_request['User-Agent'] = USER_AGENT
 
-    Net::HTTP.start(
-      uri.host, uri.port, use_ssl: true,
-      open_timeout: @open_timeout, read_timeout: @read_timeout
-    ) { |http| http.request(http_request) }
+    retries = 0
+    response = nil
+    loop do
+      response = Net::HTTP.start(
+        uri.host, uri.port, use_ssl: uri.scheme == 'https',
+        open_timeout: @open_timeout, read_timeout: @read_timeout
+      ) { |http| http.request(http_request) }
+      break unless response.code.to_i == 429 && retries < 3
+
+      sleep(retry_delay(response, retries))
+      retries += 1
+    end
+    response
+  end
+
+  def retry_delay(response, retry_number)
+    retry_after = response['Retry-After'].to_s.strip
+    return [[retry_after.to_f, 1].max, 60].min if retry_after.match?(/\\A\\d+(?:\\.\\d+)?\\z/)
+
+    if !retry_after.empty?
+      begin
+        return [[Time.httpdate(retry_after) - Time.now, 1].max, 60].min
+      rescue ArgumentError
+        # Ignore malformed Retry-After headers and use exponential backoff.
+      end
+    end
+
+    2**retry_number
   end
 
   def escape_segment(value)
