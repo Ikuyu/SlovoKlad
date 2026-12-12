@@ -182,4 +182,30 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     end
   end
 
+
+  def test_translates_english_verb_gloss_into_requested_target_language
+    definitions = Net::HTTPOK.new('1.1', '200', 'OK')
+    definitions.instance_variable_set(:@read, true)
+    definitions.instance_variable_set(:@body, {
+      definitions: [
+        { pos: 'noun', lang_code: 'fr', senses: [{ glosses: ['wrong'] }] },
+        { pos: 'verb', lang_code: 'fr', senses: [{ glosses: ['to be'] }] }
+      ]
+    }.to_json)
+    translation = Net::HTTPOK.new('1.1', '200', 'OK')
+    translation.instance_variable_set(:@read, true)
+    translation.instance_variable_set(:@body, {
+      responseStatus: 200,
+      responseData: { translatedText: 'zijn' }
+    }.to_json)
+
+    responses = [definitions, translation]
+    http = Object.new
+    http.define_singleton_method(:request) { |_request| responses.shift }
+    Net::HTTP.stub(:start, ->(*_args, **_kwargs, &block) { block.call(http) }) do
+      assert_equal 'zijn', @fetcher.send(:fetch_english_gloss_translation, 'être', 'fr', 'nl')
+    end
+  end
+
+
 end
