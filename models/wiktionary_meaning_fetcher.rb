@@ -100,7 +100,7 @@ class WiktionaryMeaningFetcher
     return nil unless heading_index
 
     body = sections[heading_index + 1].to_s
-    translation_section = body.split(/^===\s*Translations\s*===\s*$/i, 2)[1]
+    translation_section = body.split(/^={3,}\s*Translations\s*={3,}\s*$/i, 2)[1]
     return nil unless translation_section
 
     translation_section = translation_section.split(/^===+[^=].*?===+\s*$/, 2).first.to_s
