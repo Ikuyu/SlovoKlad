@@ -79,8 +79,8 @@ class WiktionaryMeaningFetcher
       # If no direct target-language entry exists, use the English verb gloss
       # as a bridge and look that verb up in the target language.
       if translation.to_s.empty? && meaning_language.to_s.downcase != 'en'
-        english_glosses = fetch_verb_gloss(word, word_language, 'en')
-        english_glosses.each do |gloss|
+        english_gloss = fetch_verb_gloss(word, word_language, 'en')
+        [english_gloss].compact.each do |gloss|
           english_verb = gloss.to_s.strip.sub(/\Ato\s+/i, '')
           next if english_verb.empty? || english_verb.match?(/\s/)
 
