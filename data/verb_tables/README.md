@@ -10,7 +10,7 @@ The curated starter datasets are stored in `initial/`:
 - `initial/ru.json`: 110 common Russian verbs selected for learner courses and textbooks.
 - `initial/he.json`: 85 common Modern Hebrew verbs selected for learner courses and ulpan study.
 
-They contain language-specific principal forms, English meanings, stable dataset IDs, and per-language source manifests. The existing English and German meaning values have not been normalized in this change. In a saved library, meanings are stored by
+They contain language-specific principal forms, stable dataset IDs, and per-language source manifests. Each file declares the language of its bundled meanings in `meaning_language` (Dutch for English and German; English for the other five datasets). In a saved library, meanings are stored by
 learner language (for example `meanings.nl` or `meanings.de`), so one verb can have
 a different translation for each learner's native language. Older `meaning` strings
 remain readable as Dutch (`nl`) meanings. See [the initial dataset notes](initial/README.md)
@@ -25,7 +25,12 @@ all verb tables in an existing library, run:
 
 ```bash
 bundle exec ruby app.rb --import-verb-tables path/to/library.json
+
+# Set the Meaning column to Dutch and fill missing translations:
+bundle exec ruby app.rb --import-verb-tables --meaning-language nl path/to/library.json
 ```
+
+The optional `--meaning-language LANG` option validates the language against English Wiktionary, then fills only missing translations in that language. Existing bundled meanings and existing translations are preserved. A language or network error aborts before the verb tables are replaced; individual verbs without a translation are reported and left blank for that language. The library filename can appear before or after the options.
 
 The command displays a destructive-change warning and asks for confirmation.
 It replaces existing verb tables, including custom verbs and edits, while
