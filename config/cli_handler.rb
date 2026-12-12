@@ -591,7 +591,7 @@ module CliHandler
     end
 
     puts "Looking up missing meanings in #{meaning_language} for #{total} verb(s)..."
-    puts "Existing meanings will be kept. Wiktionary pages are fetched in batches of up to 50."
+    puts "Existing meanings will be kept. Verb translations are looked up from structured dictionary data, with English as a fallback bridge."
     $stdout.flush
 
     source_tables = []
