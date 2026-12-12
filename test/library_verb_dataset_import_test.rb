@@ -29,7 +29,7 @@ class VerbTableDataImportHarness
 
     result = @library.fill_missing_verb_meanings(target_language: 'nl', meaning_fetcher: fetcher)
 
-    assert_equal({ added: 1, missing: 1 }, result)
+    assert_equal({ added: 1, missing: 1, missing_by_language: { 'en' => 1 }, unsupported_languages: [] }, result)
     assert_equal 'gaan', existing.meaning_for('nl')
     assert_equal 'went-custom', existing.forms['past_simple']
     assert_equal true, existing.study
@@ -48,7 +48,7 @@ class VerbTableDataImportHarness
 
     result = @library.fill_missing_verb_meanings(target_language: 'nl', meaning_fetcher: FakeWiktionaryMeaningFetcher.new)
 
-    assert_equal({ added: 0, missing: 0 }, result)
+    assert_equal({ added: 0, missing: 0, missing_by_language: {}, unsupported_languages: [] }, result)
     assert_equal 'handmatig', verb.meaning_for('nl')
   end
 
