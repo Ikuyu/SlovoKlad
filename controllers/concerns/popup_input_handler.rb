@@ -1417,15 +1417,23 @@ module PopupInputHandler
 
       case action
       when :sort_submenu
-        if popup[:verb_table_context]
+        # Determine the menu type from the live view as well as the popup
+        # marker. The marker can be absent on a context-menu instance created
+        # before the verb-table-specific menu items are assigned.
+        verb_table_context = popup[:verb_table_context] == true || @verb_table_view_active == true
+        if verb_table_context
           table = @library&.selected_verb_table
           template = VerbLanguageTemplates.fetch(table&.language)
           return false unless table && template
+
+          # Build the submenu only from the active language's verb-table
+          # definition, in the same left-to-right order as its columns.
           columns = [[template[:infinitive_label], 'form:infinitive']]
           template[:fields].each do |field|
             columns << [field[:label], "form:#{field[:key]}"]
           end
           columns << [template[:meaning_label], 'form:meaning']
+          popup[:verb_table_context] = true
           popup[:submenu_items] = columns.map(&:first)
           popup[:submenu_actions] = columns.map(&:last)
         else
