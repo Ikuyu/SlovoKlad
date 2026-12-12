@@ -147,5 +147,40 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     assert_equal({ 'am' => 'zijn' }, @fetcher.fetch_meanings([verb], source_language: 'en', target_language: 'nl'))
   end
 
+
+  def test_uses_wiktapi_verb_translation_for_the_requested_target_language
+    response = Net::HTTPOK.new('1.1', '200', 'OK')
+    response.instance_variable_set(:@read, true)
+    response.instance_variable_set(:@body, {
+      translations: [
+        { pos: 'noun', lang_code: 'fr', translations: [{ lang_code: 'nl', word: 'wrong' }] },
+        { pos: 'verb', lang_code: 'fr', translations: [
+          { lang_code: 'nl', word: 'zijn' },
+          { lang_code: 'de', word: 'sein' }
+        ] }
+      ]
+    }.to_json)
+
+    http = Object.new
+    http.define_singleton_method(:request) { |_request| response }
+    Net::HTTP.stub(:start, ->(*_args, **_kwargs, &block) { block.call(http) }) do
+      assert_equal 'zijn', @fetcher.send(:fetch_wiktapi_translation, 'être', 'fr', 'nl')
+    end
+  end
+
+  def test_returns_nil_when_wiktapi_has_no_translation_for_the_requested_language
+    response = Net::HTTPOK.new('1.1', '200', 'OK')
+    response.instance_variable_set(:@read, true)
+    response.instance_variable_set(:@body, {
+      translations: [{ pos: 'verb', lang_code: 'fr', translations: [{ lang_code: 'de', word: 'sein' }] }]
+    }.to_json)
+
+    http = Object.new
+    http.define_singleton_method(:request) { |_request| response }
+    Net::HTTP.stub(:start, ->(*_args, **_kwargs, &block) { block.call(http) }) do
+      assert_nil @fetcher.send(:fetch_wiktapi_translation, 'être', 'fr', 'nl')
+    end
+  end
+
 end
 </sub>
