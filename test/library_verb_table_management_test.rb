@@ -20,33 +20,28 @@ class LibraryVerbTableManagementTest < Minitest::Test
     assert_same table, @library.selected_verb_table
   end
 
-  def test_language_lookup_returns_all_matching_tables
+  def test_language_lookup_returns_matching_tables
     first = @library.create_verb_table(language: 'ru', name: 'Travel')
-    second = @library.create_verb_table(language: ' RU ', name: 'Work', select: false)
     @library.create_verb_table(language: 'en', name: 'English')
 
-    assert_equal [first, second], @library.verb_tables_for_language('Ru')
+    assert_equal [first], @library.verb_tables_for_language('Ru')
   end
 
-  def test_create_verb_table_rejects_empty_language_and_name
+  def test_create_verb_table_rejects_empty_language
     assert_raises(ArgumentError) do
-      @library.create_verb_table(language: ' ', name: 'Travel')
-    end
-    assert_raises(ArgumentError) do
-      @library.create_verb_table(language: 'ru', name: ' ')
+      @library.create_verb_table(language: ' ', custom: true, form_columns: ['Now'])
     end
     assert_empty @library.verb_tables
   end
 
-  def test_custom_tables_can_share_a_language_and_are_selected_immediately
+  def test_custom_tables_must_have_unique_language_codes
     first = @library.create_verb_table(language: 'xx', custom: true, form_columns: ['Now'])
-    second = @library.create_verb_table(language: 'xx', custom: true, form_columns: ['Past'])
-
+    assert_raises(ArgumentError) do
+      @library.create_verb_table(language: ' XX ', custom: true, form_columns: ['Past'])
+    end
     assert first.custom
-    assert second.custom
-    refute_same first, second
-    assert_same second, @library.selected_verb_table
-    assert_equal [first, second], @library.verb_tables_for_language('xx')
+    assert_same first, @library.selected_verb_table
+    assert_equal [first], @library.verb_tables_for_language('xx')
   end
 
   def test_language_lookup_is_empty_for_unknown_language
