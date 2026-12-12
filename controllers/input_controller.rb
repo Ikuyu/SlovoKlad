@@ -1132,6 +1132,8 @@ def handle_table_divider_shortcut(key_raw_check, popup_is_active)
 
   SoundManager.play(:toggle)
   @show_table_dividers = !@show_table_dividers
+  AppConfig.settings.table_dividers_enabled = @show_table_dividers
+  AppConfig.settings.save
   true
 end
 
