@@ -126,7 +126,7 @@ module CliHandler
             Replace verb tables with bundled datasets; optionally fill meanings with Google Cloud Translation.
 
         #{@app_name} --meaning-language LANG FILE
-            Fill missing meanings in existing verb tables with Google Cloud Translation, using any supported Wiktionary language code.
+            Fill missing meanings in existing verb tables with Google Cloud Translation, using any Google-supported language code.
 
         #{@app_name} --reset-verb-tables FILE
             Delete all verb tables from FILE.
@@ -575,7 +575,7 @@ module CliHandler
 
     unless Array(result[:unsupported_languages]).empty?
       languages = result[:unsupported_languages].join(', ')
-      puts "\e[33mNote:\e[0m Skipped source language(s) not supported by Wiktionary: #{languages}."
+      puts "\e[33mNote:\e[0m Skipped source language(s) not supported by Google Cloud Translation: #{languages}."
     end
 
     if result[:added].zero?
