@@ -3,15 +3,13 @@
 require 'json'
 require_relative 'verb_table'
 require_relative '../config/verb_language_templates'
-require_relative 'argos_translation_fetcher'
 
 # Offline merge of packaged verb datasets into a user's language table.
 module VerbTableDataImporter
   # Replace all verb tables from the explicitly selected initial datasets.
   # The library's vocabulary subjects are not touched. Build and validate every
   # table before assigning anything so a malformed file cannot partially replace data.
-  def replace_verb_tables_from_datasets(data_dir: File.expand_path('../data/verb_tables/initial', __dir__), meaning_language: nil, meaning_fetcher: ArgosTranslationFetcher.new)
-    target_meaning_language = meaning_language.nil? ? nil : meaning_fetcher.validate_language!(meaning_language)
+  def replace_verb_tables_from_datasets(data_dir: File.expand_path('../data/verb_tables/initial', __dir__))
     existing_meanings = {}
     Array(@verb_tables).each do |existing_table|
       Array(existing_table.verbs).each do |existing_verb|
@@ -40,7 +38,7 @@ module VerbTableDataImporter
       unless source_meaning_language.match?(/\A[a-z]{2,3}\z/)
         raise ArgumentError, "Invalid meaning_language in #{language} initial dataset."
       end
-      table = VerbTable.new(language: language, sources: sources, meaning_language: target_meaning_language)
+      table = VerbTable.new(language: language, sources: sources, meaning_language: source_meaning_language)
       seen_dataset_ids = {}
       seen_lemmas = {}
 
@@ -64,33 +62,6 @@ module VerbTableDataImporter
         verb.source_ids = (Array(verb.source_ids) + [default_source_id]).compact.uniq
         verb.study = false
         table.add_verb(verb)
-      end
-
-      if target_meaning_language
-        missing_verbs = table.verbs.select { |verb| verb.meaning_for(target_meaning_language).to_s.strip.empty? }
-        translations = meaning_fetcher.fetch_meanings(
-          missing_verbs,
-          source_language: language,
-          target_language: target_meaning_language
-        )
-        translation_source_id = "argos-translate-#{target_meaning_language}"
-        unless translations.empty? || table.sources.any? { |source| source['id'] == translation_source_id }
-          table.sources << {
-            'id' => translation_source_id,
-            'name' => "Argos Translate (#{target_meaning_language})",
-            'url' => 'https://github.com/argosopentech/argos-translate',
-            'edition' => 'Argos Translate local models',
-            'license' => 'See individual Argos model package licences',
-            'citation' => 'Local machine translation via Argos Translate; English is used as an intermediate language when needed.'
-          }
-        end
-        missing_verbs.each do |verb|
-          translation = translations[verb.infinitive]
-          next unless translation && verb.meaning_for(target_meaning_language).to_s.strip.empty?
-
-          verb.set_meaning(target_meaning_language, translation)
-          verb.source_ids = (Array(verb.source_ids) + [translation_source_id]).uniq
-        end
       end
 
       replacement_tables << table
@@ -118,65 +89,6 @@ module VerbTableDataImporter
     localized
   end
 
-
-  # Fill only missing meanings in the user's existing verb tables.
-  # Fetch translations before mutating tables so local model errors leave the library untouched.
-  def fill_missing_verb_meanings(target_language:, meaning_fetcher: ArgosTranslationFetcher.new)
-    target = meaning_fetcher.validate_language!(target_language)
-    pending = []
-    unsupported_languages = []
-    added_count = 0
-    missing_count = 0
-    missing_by_language = Hash.new(0)
-
-    Array(@verb_tables).each do |table|
-      source_language = table.language.to_s.strip.downcase
-      next if Array(table.verbs).empty?
-
-      missing = table.verbs.select do |verb|
-        verb.meaning_for(target).to_s.strip.empty?
-      end
-      next if missing.empty?
-
-      translations = meaning_fetcher.fetch_meanings(
-        missing,
-        source_language: source_language,
-        target_language: target
-      )
-      pending << [table, missing, translations]
-    end
-    pending.each do |table, verbs, translations|
-      source_id = "argos-translate-#{target}"
-      added_to_table = 0
-
-      verbs.each do |verb|
-        translation = translations[verb.infinitive]
-        if translation && verb.meaning_for(target).to_s.strip.empty?
-          verb.set_meaning(target, translation)
-          verb.source_ids = (Array(verb.source_ids) + [source_id]).uniq
-          added_count += 1
-          added_to_table += 1
-        else
-          missing_count += 1
-          missing_by_language[table.language.to_s.strip.downcase] += 1
-        end
-      end
-
-      if added_to_table.positive?
-        table.sources << {
-          'id' => source_id,
-          'name' => "Argos Translate (#{target})",
-          'url' => 'https://github.com/argosopentech/argos-translate',
-          'edition' => 'Argos Translate local models',
-          'license' => 'See individual Argos model package licences',
-          'citation' => 'Local machine translation via Argos Translate; English is used as an intermediate language when needed.'
-        } unless table.sources.any? { |source| source['id'] == source_id }
-        table.meaning_language = target
-      end
-    end
-
-    { added: added_count, missing: missing_count, missing_by_language: missing_by_language, unsupported_languages: unsupported_languages.uniq }
-  end
 
   # Merge packaged language data into a table without replacing user edits.
   # This is intentionally idempotent so newer bundled datasets can add entries
