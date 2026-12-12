@@ -125,14 +125,14 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     attempted = []
     @fetcher.stub(:fetch_verb_translation, lambda { |word, source, target|
       attempted << word if source == 'en'
-      word == 'can' ? 'kunnen' : nil
+      word == 'speak' ? 'spreken' : nil
     }) do
-      @fetcher.stub(:fetch_verb_gloss, ->(*) { ['to be able to speak', 'to can', 'to be capable', 'to can'] }) do
+      @fetcher.stub(:fetch_verb_gloss, ->(*) { ['to be able to speak', 'to speak', 'to talk'] }) do
         result = @fetcher.fetch_many(['hablar'], word_language: 'es', meaning_language: 'nl')
-        assert_equal({ 'hablar' => 'kunnen' }, result)
+        assert_equal({ 'hablar' => 'spreken' }, result)
       end
     end
-    assert_equal ['can'], attempted
+    assert_equal ['speak'], attempted
   end
 
   def test_returns_no_glosses_when_entry_is_missing
