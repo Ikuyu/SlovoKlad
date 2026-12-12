@@ -184,7 +184,7 @@ def render_permanent_table_dividers(tui, frame, data_region, widths)
   style = { fg: AppConfig.settings.theme_item(focused ? :window_border : :foreground), modifiers: focused ? [] : [:dim] }
   x = data_region.x + 1 + widths[:checkbox] + 1
   if @verb_table_view_active
-    widths[:content_columns][0...-1].each do |column_width|
+    widths[:content_columns].each do |column_width|
       data_region.height.to_i.times do |offset|
         frame.render_widget(tui.paragraph(text: '│', style: style), RatatuiRuby::Layout::Rect.new(x, data_region.y + offset, 1, 1))
       end
