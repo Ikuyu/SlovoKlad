@@ -555,131 +555,78 @@ module CliHandler
   end
 
   private_class_method def self.execute_verb_meaning_fill_action(db, target_file, meaning_language)
-    unless meaning_language.match?(/\A[a-z]{2,3}\z/)
-      warn "\e[31mError:\e[0m Invalid language code: #{meaning_language.inspect}. Use a 2- or 3-letter code."
+    unless meaning_language.match?(/\\A[a-z]{2,3}\\z/)
+      warn "\\e[31mError:\\e[0m Invalid language code: #{meaning_language.inspect}. Use a 2- or 3-letter code."
       exit(1)
     end
 
-    require_relative '../models/wiktionary_meaning_fetcher'
-    fetcher = WiktionaryMeaningFetcher.new
+    require_relative '../models/cygnet_verb_meaning_lookup'
+    lookup = CygnetVerbMeaningLookup.new
     filled = 0
     skipped = 0
     missing = []
-    errors = []
-
     tables = Array(db.verb_tables)
-    lookup_items = tables.flat_map do |table|
-      Array(table.verbs).map { |verb| [table, verb] }
-    end
-    total = lookup_items.length
+    total = tables.sum { |table| Array(table.verbs).length }
 
     if total.zero?
-      puts "\e[33mNo verbs to process: no verb tables or infinitives were found.\e[0m"
+      puts "\\e[33mNo verbs to process: no verb tables or infinitives were found.\\e[0m"
       return
     end
 
-    has_missing_meanings = lookup_items.any? do |_table, verb|
-      verb.meaning_for(meaning_language).to_s.strip.empty?
-    end
-    if has_missing_meanings
-      begin
-        fetcher.validate_meaning_language!(meaning_language)
-      rescue StandardError => e
-        warn "\\e[31mError:\\e[0m #{e.message}"
-        exit(1)
-      end
-    end
-
     puts "Looking up missing meanings in #{meaning_language} for #{total} verb(s)..."
-    puts "Existing meanings will be kept. Verb translations are looked up from structured dictionary data, with English as a fallback bridge."
+    puts 'Using the bundled offline Cygnet verb dictionary. Existing meanings will be kept.'
     $stdout.flush
-
-    source_tables = []
-    table_settings_changed = false
 
     tables.each do |table|
       word_language = table.language.to_s.strip.downcase
       table_label = table.respond_to?(:name) && !table.name.to_s.empty? ? table.name : word_language
-      puts "\nTable: #{table_label} (#{word_language} → #{meaning_language})"
+      puts "\\nTable: #{table_label} (#{word_language} → #{meaning_language})"
 
-      if table.meaning_language != meaning_language
-        table.meaning_language = meaning_language
-        table_settings_changed = true
-      end
+      settings_changed = table.meaning_language != meaning_language
+      table.meaning_language = meaning_language if settings_changed
 
-      pending = []
       Array(table.verbs).each do |verb|
         current = verb.meaning_for(meaning_language)
         if !current.to_s.strip.empty?
           skipped += 1
           puts "#{word_language} — #{verb.infinitive}: existing meaning kept"
-        else
-          pending << verb
+          next
         end
-      end
 
-      pending.each_slice(50) do |batch|
-        print "Fetching #{batch.length} Wiktionary page(s) in one request... "
-        $stdout.flush
-        begin
-          translations = fetcher.fetch_many(
-            batch.map(&:infinitive),
-            word_language: word_language,
-            meaning_language: meaning_language
-          )
-          puts "done"
-          batch.each do |verb|
-            definition = translations[verb.infinitive.to_s.unicode_normalize(:nfc).strip.downcase]
-            if definition.to_s.strip.empty?
-              missing << "#{word_language}: #{verb.infinitive}"
-              puts "#{word_language} — #{verb.infinitive}: no matching verb translation"
-              next
-            end
-
-            verb.set_meaning(meaning_language, definition)
-            verb.source_ids = (Array(verb.source_ids) + ['wiktionary-source-pages']).uniq
-            source_tables << table unless source_tables.include?(table)
-            filled += 1
-            puts "#{word_language} — #{verb.infinitive}: filled: #{definition}"
-          end
-        rescue StandardError => e
-          batch.each do |verb|
-            errors << "#{word_language}: #{verb.infinitive} (#{e.message})"
-            puts "#{word_language} — #{verb.infinitive}: ERROR: #{e.message}"
-          end
+        result = lookup.lookup(
+          language: word_language,
+          lemma: verb.infinitive,
+          target_language: meaning_language
+        )
+        if result.nil? || result[:meaning].to_s.strip.empty?
+          missing << "#{word_language}: #{verb.infinitive}"
+          puts "#{word_language} — #{verb.infinitive}: no verified verb lemma found"
+          next
         end
+
+        verb.set_meaning(meaning_language, result[:meaning])
+        verb.source_ids = (Array(verb.source_ids) + result[:source_ids]).uniq
+        lookup.sources_for(result[:source_ids]).each do |source|
+          table.sources << source unless Array(table.sources).any? { |item| item['id'] == source['id'] }
+        end
+        filled += 1
+        puts "#{word_language} — #{verb.infinitive}: filled: #{result[:meaning]}"
       end
     end
 
-    unless filled.zero?
-      source = {
-        'id' => 'wiktionary-source-pages',
-        'name' => 'Wiktionary source-language entries',
-        'url' => 'https://www.wiktionary.org/',
-        'license' => 'CC BY-SA 4.0'
-      }
-      source_tables.each do |table|
-        table.sources << source.dup unless Array(table.sources).any? { |item| item['id'] == source['id'] }
-      end
-    end
-
-    if filled.positive? || table_settings_changed
-      puts "\nSaving updated library..."
+    if filled.positive? || tables.any? { |table| table.meaning_language == meaning_language }
+      puts "\\nSaving updated library..."
       $stdout.flush
       save_result = db.save(target_file)
       if save_result.is_a?(StandardError)
-        warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
+        warn "\\e[31mError writing \\"#{File.basename(target_file)}\\":\\e[0m #{save_result.message}"
         exit(1)
       end
-      puts "Library saved."
+      puts 'Library saved.'
     end
 
-    puts "\nFinished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not found #{missing.length}; errors #{errors.length}."
-    puts "\e[33mNo definition found for #{missing.length} verb(s):\e[0m #{missing.join(', ')}" unless missing.empty?
-    unless errors.empty?
-      warn "\e[31mLookup errors for #{errors.length} verb(s):\e[0m"
-      errors.each { |message| warn "  #{message}" }
-    end
+    puts "\\nFinished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not found #{missing.length}."
+    puts "\\e[33mNo verified match for #{missing.length} verb(s):\\e[0m #{missing.join(', ')}" unless missing.empty?
   end
 
   private_class_method def self.execute_verb_table_import_action(db, target_file)
