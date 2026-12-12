@@ -10,7 +10,7 @@ class FakeTranslator:
     def translate(self, text, source, target):
         self.calls.append((text, source, target))
         if (source, target) == ("es", "en"):
-            return "speak"
+            return {"hacer": "do", "hablar": "speak"}.get(text, "speak")
         if (source, target) == ("en", "nl"):
             return {"speak": "spreken", "be": "zijn"}.get(text, text)
         if (source, target) == ("fr", "en"):
@@ -25,7 +25,7 @@ class DirectModelTranslator(FakeTranslator):
             return "parler"
         if (source, target) == ("es", "en"):
             return "speak"
-        return super().translate(text, source, target)
+        return text
 
 
 class ArgosInfinitiveTranslationTest(unittest.TestCase):
