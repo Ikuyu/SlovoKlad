@@ -1776,12 +1776,15 @@ class RatatuiRubyApp
                 if popup[:verb_table_context]
                   table = @library&.selected_verb_table
                   verbs = table&.verbs
-                  if table && selected_row.is_a?(Integer) && verbs && selected_row.between?(0, verbs.length - 1)
+                  displayed_verbs = active_cards_for_table
+                  selected_verb = displayed_verbs&.[](selected_row) if selected_row.is_a?(Integer)
+                  if table && selected_verb && verbs&.include?(selected_verb)
                     allow_snapshot! if respond_to?(:allow_snapshot!)
                     save_history_snapshot if respond_to?(:save_history_snapshot)
-                    verbs.delete_at(selected_row)
+                    verbs.delete(selected_verb)
                     @library_dirty = true
-                    @table_state.select(verbs.empty? ? nil : [selected_row - 1, verbs.length - 1].min)
+                    remaining_count = active_cards_for_table.length
+                    @table_state.select(remaining_count.zero? ? nil : [selected_row - 1, remaining_count - 1].min)
                   end
                 else
                   handle_card_deletion(:backspace, false)
