@@ -59,6 +59,18 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     assert_nil @fetcher.send(:wiktionary_language_name, 'custom-code')
   end
 
+  def test_skips_custom_source_language_codes_not_known_to_wiktionary
+    @fetcher.define_singleton_method(:api_request) do |parameters|
+      if parameters[:text].include?('getCanonicalName')
+        { 'expandtemplates' => { 'wikitext' => '' } }
+      else
+        { 'expandtemplates' => { 'wikitext' => '1' } }
+      end
+    end
+
+    assert_equal({}, @fetcher.fetch_meanings([], source_language: 'custom-code', target_language: 'nl'))
+  end
+
   def test_validates_language_codes_against_wiktionary
     @fetcher.define_singleton_method(:api_request) do |_parameters|
       { 'expandtemplates' => { 'wikitext' => '1' } }
