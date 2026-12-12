@@ -27,6 +27,22 @@ def install_route(package_module, translate_module, available, source, target):
     package_module.install_from_path(package.download())
 
 
+def install_optional_route(package_module, translate_module, available, source, target):
+    """Install a direct model when Argos publishes one; absence is not an error."""
+    languages = installed_languages_by_code(translate_module)
+    source_language = languages.get(source)
+    target_language = languages.get(target)
+    if source_language and target_language and source_language.get_translation(target_language):
+        return True
+
+    package = next((item for item in available if item.from_code == source and item.to_code == target), None)
+    if package is None:
+        return False
+
+    package_module.install_from_path(package.download())
+    return True
+
+
 def prepare_models(package_module, translate_module):
     package_module.update_package_index()
     available = package_module.get_available_packages()
@@ -36,8 +52,8 @@ def prepare_models(package_module, translate_module):
             install_route(package_module, translate_module, available, "en", language)
 
 
-def translate_infinitive(translate, word, source, target):
-    """Translate via English, rejecting an unchanged English pivot as a leak."""
+def translate_infinitive(translate, word, source, target, direct_route=False):
+    """Prefer a direct source-target model, then fall back to the English pivot."""
     if source == "en":
         english_verb = word.strip()
     else:
@@ -54,14 +70,16 @@ def translate_infinitive(translate, word, source, target):
     if target == "en":
         return english_verb
 
-    translated = translate.translate(english_verb, "en", target).strip()
-    if not translated:
-        return ""
+    # Direct models can avoid English pivot errors for language pairs that
+    # Argos actually publishes. Do not mistake the English pivot for success.
+    if direct_route:
+        direct = translate.translate(word, source, target).strip()
+        if direct and direct.casefold() not in {word.casefold(), english_verb.casefold()}:
+            return direct
 
-    # If the target model returns the English pivot unchanged, do not store
-    # that English word as though it were a translation. This is language
-    # neutral; it deliberately prefers a missing meaning over a known leak.
-    if translated.casefold() == english_verb.casefold():
+    translated = translate.translate(english_verb, "en", target).strip()
+    if not translated or translated.casefold() == english_verb.casefold():
+        # Prefer an empty meaning over storing an English pivot as target text.
         return ""
 
     return translated
@@ -89,19 +107,26 @@ def main():
     if not source or not target or not isinstance(words, list):
         raise ValueError("A source language, target language, and word list are required.")
 
-    # Install only the model directions needed; Argos pivots through English automatically.
+    # Ensure pivot models exist. A direct model is an optional quality fallback.
     available = argostranslate.package.get_available_packages()
     if source != "en":
         install_route(argostranslate.package, argostranslate.translate, available, source, "en")
     if target != "en":
         install_route(argostranslate.package, argostranslate.translate, available, "en", target)
+    direct_route = source != target and source != "en" and target != "en"
+    if direct_route:
+        direct_route = install_optional_route(
+            argostranslate.package, argostranslate.translate, available, source, target
+        )
 
     translations = {}
     for word in words:
         original = str(word).strip()
         if not original:
             continue
-        translated = translate_infinitive(argostranslate.translate, original, source, target)
+        translated = translate_infinitive(
+            argostranslate.translate, original, source, target, direct_route=direct_route
+        )
         if translated and translated.casefold() != original.casefold():
             translations[original] = translated
     print(json.dumps({"translations": translations}, ensure_ascii=False))
