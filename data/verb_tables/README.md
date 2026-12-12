@@ -25,18 +25,12 @@ all verb tables in an existing library, run:
 
 ```bash
 bundle exec ruby app.rb --import-verb-tables path/to/library.json
-
-# Set the Meaning column to Dutch and fill missing translations:
-bundle exec ruby app.rb --import-verb-tables --meaning-language nl path/to/library.json
 ```
 
-The optional `--meaning-language LANG` option validates the language against English Wiktionary, then fills only missing translations in that language. Existing bundled meanings and existing translations are preserved. A language or network error aborts before the verb tables are replaced; individual verbs without a translation are reported and left blank for that language. The library filename can appear before or after the options.
-
-To fill missing meanings in verb tables already in a library without replacing its data, run:
-
-```bash
-bundle exec ruby app.rb --meaning-language nl path/to/library.json
-```
+The import uses the meanings already bundled with each dataset. Meanings are
+stored by learner language (for example `meanings.nl` or `meanings.de`).
+There is no online translation or automatic meaning-filling option; add or
+edit translations in the library for the required learner language.
 
 To remove all verb tables and their contents while preserving the library's other vocabulary, run:
 
