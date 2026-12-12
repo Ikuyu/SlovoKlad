@@ -153,9 +153,12 @@ def draw_middle_right_region(tui, frame, region)
     all_divider_positions = [sep1_x, sep2_x, sep3_x]
   end
 
-  top_divider_positions.each do |div_x|
-    frame.render_widget(tui.paragraph(text: '┬', style: style_junction),
-                        RatatuiRuby::Layout::Rect.new(div_x, region.y, 1, 1))
+  # The verb-table title occupies the top border; don't paint divider junctions over it.
+  unless @verb_table_view_active
+    top_divider_positions.each do |div_x|
+      frame.render_widget(tui.paragraph(text: '┬', style: style_junction),
+                          RatatuiRuby::Layout::Rect.new(div_x, region.y, 1, 1))
+    end
   end
 
   all_divider_positions.each do |div_x|
