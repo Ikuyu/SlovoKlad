@@ -18,7 +18,7 @@ class WiktionaryMeaningFetcher
 
   def validate_language!(language_code)
     code = normalize_code(language_code)
-    raise ArgumentError, 'Meaning language code must be a valid two- or three-letter code.' unless code.match?(/\A[a-z]{2,3}\z/)
+    raise ArgumentError, 'Meaning language code is not a valid Wiktionary language code.' unless code.match?(/\A[a-z][a-z0-9-]{1,19}\z/)
 
     result = api_request(
       action: 'expandtemplates',
