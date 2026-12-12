@@ -1,5 +1,6 @@
 require_relative '../../lib/ratin_checkbox'
 require_relative '../../audio/sound_manager'
+require_relative '../../config/verb_language_templates'
 
 require_relative 'regex_safety'
 
@@ -546,10 +547,30 @@ module TableInputHandler
     row = context[:selected_row]
     return false if cards_list.nil? || cards_list.empty? || row.nil?
 
-    card = cards_list[row]
-    return false unless card
+    selected_item = cards_list[row]
+    return false unless selected_item
 
-    speak_term(card.term)
+    if @verb_table_view_active && selected_item.respond_to?(:infinitive) && selected_item.respond_to?(:forms)
+      table = @library&.selected_verb_table
+      template = VerbLanguageTemplates.fetch(table&.language)
+      return false unless template
+
+      spoken_forms = [selected_item.infinitive]
+      template[:fields].each do |field|
+        next unless field[:kind].to_s == 'form'
+
+        value = selected_item.forms[field[:key].to_s]
+        spoken_forms.concat(Array(value).flatten)
+      end
+
+      speech_text = spoken_forms.filter_map do |value|
+        text = value.to_s.strip
+        text unless text.empty?
+      end.join('. ')
+      speak_term(speech_text, self, lang: table.language)
+    else
+      speak_term(selected_item.term)
+    end
     true
   end
 
