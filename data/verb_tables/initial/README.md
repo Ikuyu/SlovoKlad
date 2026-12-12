@@ -42,8 +42,8 @@ The first command reports coverage without changing files. The second writes
 verified meanings into each starter dataset, preserves any existing meaning in
 its original locale, and records the upstream source metadata and per-verb
 provenance. The generator only accepts shared verb synsets with `VERB` on both
-sides and a rank-0 target lemma. It rejects Wiktionary/Kaikki provenance and
-leaves ambiguous or missing matches blank.
+sides and a rank-0 target lemma. It rejects Wiktionary/Kaikki provenance. Equally supported target lemmas are
+stored as semicolon-separated alternatives; missing matches stay blank.
 
 Generation downloads Cygnet's pinned SQLite and provenance snapshots once
 (about 480 MB compressed, about 1.5 GB unpacked) into
