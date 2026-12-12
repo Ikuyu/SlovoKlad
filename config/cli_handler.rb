@@ -223,7 +223,7 @@ module CliHandler
         options[:reset_verb_tables] = true
       end
 
-      opts.on('--fill-verb-meanings LANG', 'Fill missing verb meanings using Wiktionary language code (e.g. nl, en, de)') do |lang|
+      opts.on('--fill-verb-meanings LANG', 'Fill missing verb meanings from the bundled offline dictionary (e.g. nl)') do |lang|
         options[:fill_verb_meanings] = lang.to_s.strip.downcase
       end
 
@@ -577,13 +577,16 @@ module CliHandler
     puts 'Using the bundled offline Cygnet verb dictionary. Existing meanings will be kept.'
     $stdout.flush
 
+    table_settings_changed = false
     tables.each do |table|
       word_language = table.language.to_s.strip.downcase
       table_label = table.respond_to?(:name) && !table.name.to_s.empty? ? table.name : word_language
       puts "\\nTable: #{table_label} (#{word_language} → #{meaning_language})"
 
-      settings_changed = table.meaning_language != meaning_language
-      table.meaning_language = meaning_language if settings_changed
+      if table.meaning_language != meaning_language
+        table.meaning_language = meaning_language
+        table_settings_changed = true
+      end
 
       Array(table.verbs).each do |verb|
         current = verb.meaning_for(meaning_language)
@@ -614,7 +617,7 @@ module CliHandler
       end
     end
 
-    if filled.positive? || tables.any? { |table| table.meaning_language == meaning_language }
+    if filled.positive? || table_settings_changed
       puts "\\nSaving updated library..."
       $stdout.flush
       save_result = db.save(target_file)
