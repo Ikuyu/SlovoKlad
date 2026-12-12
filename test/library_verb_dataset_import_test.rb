@@ -6,6 +6,10 @@ require 'fileutils'
 require 'json'
 require_relative '../models/verb_table_data_importer'
 
+class VerbTableDataImportHarness
+  include VerbTableDataImporter
+end
+
 class LibraryVerbDatasetImportTest < Minitest::Test
   def setup
     @data_dir = Dir.mktmpdir('slovoklad-verb-data-')
