@@ -121,7 +121,7 @@ class WiktionaryMeaningFetcher
         Array(sense['glosses']).filter_map do |gloss|
           text = gloss.to_s.strip
           text unless text.empty?
-        end.first
+        end
       end
     end.uniq
   end
