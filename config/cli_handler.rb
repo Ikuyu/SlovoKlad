@@ -432,7 +432,7 @@ module CliHandler
 
   private_class_method def self.confirm_verb_table_replacement
     loop do
-      print "\e[33mWarning:\e[0m This replaces every existing verb table, including custom verbs and edits. Other library vocabulary is preserved. Continue? [Y/n] "
+      print "\e[33mWarning:\e[0m This rebuilds every verb table. Custom verbs and form edits are removed; meanings for matching infinitives are retained. Other library vocabulary is preserved. Continue? [Y/n] "
       $stdout.flush
       answer = $stdin.gets
       return false if answer.nil?
