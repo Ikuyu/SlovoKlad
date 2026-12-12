@@ -656,12 +656,7 @@ module PopupInputHandler
             selected_index = popup[:selected_index].to_i
             language = popup[:verb_table_languages]&.[](selected_index)
             @popup.close
-            if language
-              apply_selected_verb_table_language(language)
-            else
-              @active_focus = :table
-              @last_focus = :table
-            end
+            apply_selected_verb_table_language(language)
           else
             @popup.close
             @active_focus = popup[:context_menu_source] == :table ? :table : :tree
