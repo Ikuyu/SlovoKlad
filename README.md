@@ -31,7 +31,7 @@ The curated initial verb lists are staged in `data/verb_tables/initial/`:
 - **Russian:** 110 common verbs, with aspect, first-person singular present or future, and four past-tense forms.
 - **Hebrew:** 85 common Modern Hebrew verbs, with present and past masculine/feminine singular forms and first-person singular future.
 
-The lists are compact learner references, not exhaustive dictionaries. The newer French, Spanish, Italian, and Russian datasets use English meanings; the older English and German meaning values are retained and still need a separate language-consistency pass. Each dataset records its sources and per-verb provenance. See
+The lists are compact learner references, not exhaustive dictionaries. Each dataset declares the language of its bundled meanings: English and German currently contain Dutch meanings; French, Spanish, Italian, Russian, and Hebrew contain English meanings. Each dataset records its sources and per-verb provenance. See
 [the verb-table dataset notes](data/verb_tables/initial/README.md) for attribution and licensing details.
 
 The lists are not imported automatically. To explicitly replace the verb tables
@@ -39,11 +39,22 @@ in an existing library, run:
 
 ```bash
 bundle exec ruby app.rb --import-verb-tables path/to/library.json
+
+# Optionally fill missing meanings in Dutch from Wiktionary:
+bundle exec ruby app.rb --import-verb-tables --meaning-language nl path/to/library.json
 ```
 
 The command warns that all existing verb tables, custom verbs, and edits will
 be replaced, then asks for confirmation. Other vocabulary subjects are
-preserved. Without this option, no verb-table import takes place.
+preserved. `--meaning-language LANG` is optional: it sets the Meaning column's
+language for every imported table and fills only missing translations from
+English Wiktionary. Existing dataset meanings are kept in their declared
+language, and an existing translation in the requested language is never
+overwritten. Wiktionary language support is checked before the replacement
+prompt; unavailable languages or lookup failures abort the import without
+changing the library. Individual verbs without a Wiktionary translation are
+left empty in that language and reported after import. The library filename
+can appear before or after the options.
  
 ## Screenshots
 
