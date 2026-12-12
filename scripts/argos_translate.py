@@ -8,7 +8,7 @@ import sys
 
 CORE_LANGUAGES = ("es", "fr", "it", "ru", "he", "nl")
 ENGLISH_FUNCTION_WORDS = {
-    "a", "an", "the", "to", "of", "for", "at", "on", "in", "with", "by", "that", "up",
+    "a", "an", "the", "to", "of", "for", "at", "on", "in", "with", "by", "that", "up", "like",
 }
 
 
@@ -118,11 +118,10 @@ ENGLISH_EQUIVALENCE_GROUPS = (
     {"run", "sprint"},
 )
 
-ENGLISH_EQUIVALENTS = {
-    word: group
-    for group in ENGLISH_EQUIVALENCE_GROUPS
-    for word in group
-}
+ENGLISH_EQUIVALENTS = {}
+for group in ENGLISH_EQUIVALENCE_GROUPS:
+    for word in group:
+        ENGLISH_EQUIVALENTS.setdefault(word, set()).update(group)
 
 
 def english_lemma(token):
