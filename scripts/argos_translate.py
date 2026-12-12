@@ -51,7 +51,9 @@ def translate_infinitive(translate, word, source, target):
     if target == "en":
         return english_verb
 
-    return translate.translate(f"to {english_verb}", "en", target).strip()
+    # Keep the English pivot as a bare verb: adding "to" can produce target
+    # infinitive particles such as Dutch "te" or "om te" in the meaning.
+    return translate.translate(english_verb, "en", target).strip()
 
 
 def main():
