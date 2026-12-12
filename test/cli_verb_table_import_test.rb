@@ -32,6 +32,16 @@ class CliVerbTableImportTest < Minitest::Test
   end
 
 
+
+  def test_fill_verb_meanings_option_selects_online_lookup_action
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--fill-verb-meanings', 'nl'])
+
+    assert_equal 'nl', options[:fill_verb_meanings]
+    assert CliHandler.send(:data_action_requested?, options)
+  end
+
   def test_reset_verb_tables_option_selects_reset_action
     options = CliHandler.send(:default_options)
     parser = CliHandler.send(:build_option_parser, options)

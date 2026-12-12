@@ -564,7 +564,9 @@ module CliHandler
     missing = []
     errors = []
 
+    source_tables = []
     Array(db.verb_tables).each do |table|
+      table_filled = false
       word_language = table.language.to_s.strip.downcase
       Array(table.verbs).each do |verb|
         current = verb.meaning_for(meaning_language)
@@ -586,11 +588,13 @@ module CliHandler
 
           verb.set_meaning(meaning_language, definition)
           verb.source_ids = (Array(verb.source_ids) + ['wiktionary-wiktapi']).uniq
+          table_filled = true
           filled += 1
         rescue StandardError => e
           errors << "#{word_language}: #{verb.infinitive} (#{e.message})"
         end
       end
+      source_tables << table if table_filled
     end
 
     unless filled.zero?
@@ -600,7 +604,7 @@ module CliHandler
         'url' => 'https://wiktapi.dev/',
         'license' => 'CC BY-SA 4.0'
       }
-      Array(db.verb_tables).each do |table|
+      source_tables.each do |table|
         table.sources << source.dup unless Array(table.sources).any? { |item| item['id'] == source['id'] }
       end
       save_result = db.save(target_file)
