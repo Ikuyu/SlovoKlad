@@ -65,6 +65,6 @@ class ArgosTranslationFetcher
   # Keep generated meanings consistent with the lowercase vocabulary columns.
   # Remove sentence-final full stops, but retain punctuation inside a phrase.
   def normalize_translation(value)
-    value.to_s.strip.downcase.sub(/[.。．]+\\z/, '').strip
+    value.to_s.strip.downcase.sub(/[.。．…]+\z/, '').strip
   end
 end
