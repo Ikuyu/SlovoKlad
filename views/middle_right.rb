@@ -471,36 +471,43 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   # Kolomkoppen blijven altijd in het normale lettertype; de handwritten-optie
   # geldt alleen voor de inhoud van tabelrijen.
   handwritten_headers = false
-  header_line = lambda do |text, cell_width, force_rtl_visual: false|
+  header_line = lambda do |text, cell_width, force_rtl_visual: false, suffix: ''|
+    # Reserve room for the sort marker before truncating the header. This keeps
+    # the marker visible even when the heading itself needs an ellipsis.
+    suffix_width = suffix.empty? ? 0 : Unicode::DisplayWidth.of(suffix) + 1
+    header_width = [cell_width.to_i - suffix_width, 0].max
+
     # Apply FriBidi before rendering; the table itself is laid out LTR.
     # Column six's Hebrew label contains Hebrew text followed by a parenthetical
     # qualifier. Force FriBidi's base direction for that one header only.
-    logical_text = truncate_table_header(text, cell_width)
+    logical_text = truncate_table_header(text, header_width)
     header_field = force_rtl_visual ? RatinField.new(direction: :rtl) : RatinField.new
     header_field.text = logical_text
     visual_text = header_field.visual_layout.map { |item| item[:char] }.join
     line = build_study_handwritten_line(tui, visual_text, {}, handwritten_headers)
 
-    if force_rtl_visual
-      # Keep the visual-order text isolated, but do not add alignment padding.
-      RatatuiRuby::Text::Line.new(spans: [
-        RatatuiRuby::Text::Span.new(content: "\u2066"),
-        *line.spans,
-        RatatuiRuby::Text::Span.new(content: "\u2069")
-      ])
-    elsif header_field.direction == :rtl
-      # The visual-order RTL string is an LTR run. Pad it on the left so its
-      # right edge lines up with the right edge of the table cell.
-      padding = [cell_width.to_i - Unicode::DisplayWidth.of(visual_text), 0].max
-      RatatuiRuby::Text::Line.new(spans: [
-        RatatuiRuby::Text::Span.new(content: ' ' * padding),
-        RatatuiRuby::Text::Span.new(content: "\u2066"),
-        *line.spans,
-        RatatuiRuby::Text::Span.new(content: "\u2069")
-      ])
-    else
-      line
+    header_spans = if force_rtl_visual
+                     # Keep the visual-order text isolated, but do not add alignment padding.
+                     [RatatuiRuby::Text::Span.new(content: "\u2066"),
+                      *line.spans,
+                      RatatuiRuby::Text::Span.new(content: "\u2069")]
+                   elsif header_field.direction == :rtl
+                     # Align the visual-order RTL run within the space left by the marker.
+                     padding = [header_width - Unicode::DisplayWidth.of(visual_text), 0].max
+                     [RatatuiRuby::Text::Span.new(content: ' ' * padding),
+                      RatatuiRuby::Text::Span.new(content: "\u2066"),
+                      *line.spans,
+                      RatatuiRuby::Text::Span.new(content: "\u2069")]
+                   else
+                     line.spans.dup
+                   end
+
+    unless suffix.empty?
+      header_spans << RatatuiRuby::Text::Span.new(content: ' ')
+      header_spans << RatatuiRuby::Text::Span.new(content: suffix)
     end
+
+    RatatuiRuby::Text::Line.new(spans: header_spans)
   end
   dividers_on = @show_table_dividers == true
   popup = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
@@ -512,8 +519,8 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
 
   # In the verb table, place the sort marker on the divider immediately
   # to the right of the sorted column, matching the deck table convention.
-  study_suffix = !dividers_on && @sort_indicator_visible == true && @current_sort_col == :study ? " #{triangle}" : ''
-  cells = [tui.table_cell(content: header_line.call("#{headers.first}#{study_suffix}", widths[:checkbox]))]
+  study_suffix = !dividers_on && @sort_indicator_visible == true && @current_sort_col == :study ? triangle : ''
+  cells = [tui.table_cell(content: header_line.call(headers.first, widths[:checkbox], suffix: study_suffix))]
 
   headers.drop(1).each_with_index do |header, offset|
     index = offset + 1
@@ -547,7 +554,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
              (!dividers_on || index == headers.length - 1) ? " #{triangle}" : ''
     cell_width = widths[:content_columns][offset] + (offset == widths[:content_columns].length - 1 ? 3 : 0)
     force_rtl_visual = active_header_language.to_s == 'he' && index == 5
-    cells << tui.table_cell(content: header_line.call("#{header}#{suffix}", cell_width, force_rtl_visual: force_rtl_visual))
+    cells << tui.table_cell(content: header_line.call(header, cell_width, force_rtl_visual: force_rtl_visual, suffix: suffix.empty? ? '' : triangle))
   end
 
   title_style = { fg: settings.theme_item(:table_header_text), modifiers: colors[:active_table] ? [] : [:dim] }
