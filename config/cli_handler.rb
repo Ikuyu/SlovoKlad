@@ -19,11 +19,6 @@ module CliHandler
 
     parser = build_option_parser(options)
     parse_cli_arguments!(parser)
-    if options[:meaning_language] && !options[:import_verb_tables]
-      warn "\e[31mError:\e[0m --meaning-language can only be used with --import-verb-tables."
-      exit(1)
-    end
-
     # A persistent worker receives each utterance as a JSON line on stdin.
     cmd = options[:speech_command].to_s
     unless cmd.empty?
@@ -123,6 +118,9 @@ module CliHandler
 
         #{@app_name} --import-verb-tables [--meaning-language LANG] FILE
             Replace verb tables with bundled datasets; optionally fill meanings from Wiktionary.
+
+        #{@app_name} --meaning-language LANG FILE
+            Fill missing meanings in existing verb tables from Wiktionary.
 
         #{@app_name} --import CSV... FILE
             Import CSV files into a new Source in FILE.
@@ -281,7 +279,8 @@ module CliHandler
       options[:import_to] ||
       options[:import_to_deck] ||
       options[:import_apkg] ||
-      options[:import_verb_tables]
+      options[:import_verb_tables] ||
+      options[:meaning_language]
   end
 
   private_class_method def self.validate_import_library_argument!(options, target_file)
@@ -390,16 +389,16 @@ module CliHandler
   end
 
   private_class_method def self.execute_data_action(options, target_file)
-    if options[:meaning_language] && !options[:import_verb_tables]
-      warn "\e[31mError:\e[0m --meaning-language can only be used with --import-verb-tables."
-      exit(1)
-    end
-
     db = prepare_data_action_library(options, target_file)
 
     # Display the tree separately so the main handler can manage the action choice.
     if options[:import_verb_tables]
       execute_verb_table_import_action(db, target_file)
+      exit(0)
+    end
+
+    if options[:meaning_language]
+      execute_fill_verb_meanings_action(db, target_file)
       exit(0)
     end
 
@@ -441,6 +440,34 @@ module CliHandler
       return true if normalized.empty? || normalized.casecmp('y').zero?
       return false if normalized.casecmp('n').zero?
     end
+  end
+
+  private_class_method def self.execute_fill_verb_meanings_action(db, target_file)
+    meaning_fetcher = WiktionaryMeaningFetcher.new
+    begin
+      meaning_fetcher.validate_language!(options[:meaning_language])
+      result = db.fill_missing_verb_meanings(
+        target_language: options[:meaning_language],
+        meaning_fetcher: meaning_fetcher
+      )
+    rescue StandardError => e
+      warn "\e[31mError filling verb meanings:\e[0m #{e.message} No changes were saved."
+      exit(1)
+    end
+
+    if result[:added].zero?
+      puts "\e[33mNote:\e[0m No missing #{options[:meaning_language]} verb meanings were found."
+      return
+    end
+
+    save_result = db.save(target_file)
+    if save_result.is_a?(StandardError)
+      warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
+      exit(1)
+    end
+
+    puts "\e[32mSuccess:\e[0m Added #{result[:added]} missing #{options[:meaning_language]} verb meaning(s)."
+    puts "\e[33mWarning:\e[0m Wiktionary had no #{options[:meaning_language]} translation for #{result[:missing]} verb(s)." if result[:missing].positive?
   end
 
   private_class_method def self.execute_verb_table_import_action(db, target_file)
