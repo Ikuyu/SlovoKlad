@@ -89,7 +89,8 @@ module TableMouseHandler
         table.name = nil
         table.form_columns = columns
       else
-        created = @library.create_verb_table(language: language, custom: true, form_columns: columns)
+        created = @library.create_verb_table(language: language, custom: true, form_columns: columns,
+                                              select: true)
         @library.select_verb_table(created.id)
       end
       @library_dirty = true
