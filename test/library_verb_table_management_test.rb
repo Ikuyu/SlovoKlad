@@ -39,6 +39,9 @@ class LibraryVerbTableManagementTest < Minitest::Test
     assert_raises(ArgumentError) do
       @library.create_verb_table(language: ' XX ', custom: true, form_columns: ['Past'])
     end
+    assert_raises(ArgumentError) do
+      @library.create_verb_table(language: 'xx')
+    end
     assert first.custom
     assert_same first, @library.selected_verb_table
     assert_equal [first], @library.verb_tables_for_language('xx')
