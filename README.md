@@ -44,9 +44,7 @@ bundle exec ruby app.rb --import-verb-tables path/to/library.json
 bundle exec ruby app.rb --import-verb-tables --meaning-language nl path/to/library.json
 ```
 
-The command warns that all existing verb tables, custom verbs, and edits will
-be replaced, then asks for confirmation. Other vocabulary subjects are
-preserved. `--meaning-language LANG` is optional: it sets the Meaning column's
+The command asks for confirmation before rebuilding every verb table. Custom verbs and form edits are removed, but existing meanings for verbs with matching infinitives are retained. Other vocabulary subjects are preserved. `--meaning-language LANG` is optional: it sets the Meaning column's
 language for every imported table and fills only missing translations from
 English Wiktionary. Existing dataset meanings are kept in their declared
 language, and an existing translation in the requested language is never
