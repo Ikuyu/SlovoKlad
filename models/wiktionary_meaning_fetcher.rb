@@ -132,19 +132,19 @@ class WiktionaryMeaningFetcher
     return nil unless heading_index
 
     body = sections[heading_index + 1].to_s
-    part_of_speech_sections = body.split(/^(===[^=].*?===)\\s*$/)
+    part_of_speech_sections = body.split(/^(===[^=].*?===)\s*$/)
     verb_bodies = part_of_speech_sections.each_index.filter_map do |index|
-      next unless index.odd? && part_of_speech_sections[index].delete('=').strip.match?(/\\AVerb(?:\\s+\\d+)?\\z/i)
+      next unless index.odd? && part_of_speech_sections[index].delete('=').strip.match?(/\AVerb(?:\s+\d+)?\z/i)
 
       part_of_speech_sections[index + 1].to_s
     end
     return nil if verb_bodies.empty?
 
-    template_pattern = /\\{\\{(?:t(?:\\+check|\\+|-check)?|tt(?:\\+check|\\+|-check)?|t-simple|l)\\s*\\|\\s*#{Regexp.escape(target_code)}\\s*\\|\\s*([^|}\\n]+)/i
+    template_pattern = /\{\{(?:t(?:\+check|\+|-check)?|tt(?:\+check|\+|-check)?|t-simple|l)\s*\|\s*#{Regexp.escape(target_code)}\s*\|\s*([^|}\n]+)/i
     values = verb_bodies.flat_map do |verb_body|
-      translation_sections = verb_body.split(/^={4,}\\s*Translations\\s*={4,}\\s*$/i).drop(1)
+      translation_sections = verb_body.split(/^={4,}\s*Translations\s*={4,}\s*$/i).drop(1)
       translation_sections.flat_map do |section|
-        translation_section = section.split(/^={4,}[^=].*?={4,}\\s*$/, 2).first.to_s
+        translation_section = section.split(/^={4,}[^=].*?={4,}\s*$/, 2).first.to_s
         translation_section.scan(template_pattern).flatten
       end
     end
@@ -152,7 +152,7 @@ class WiktionaryMeaningFetcher
   end
 
   def clean_wikitext(value)
-    value.to_s.gsub(/\[\[([^\]|]+\|)?([^\]]+)\]\]/, '\\2')
+    value.to_s.gsub(/\[\[([^\]|]+\|)?([^\]]+)\]\]/, '\2')
          .gsub(/<[^>]*>/, '')
          .gsub(/'''?/, '')
          .gsub(/\{\{[^{}]*\}\}/, '')
