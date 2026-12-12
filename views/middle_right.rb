@@ -307,7 +307,7 @@ def render_table_header(tui, frame, region, widths, colors, settings)
                 settings.language_string(:table_header_field4).to_s
               ]
             end
-  triangle = @current_sort_dir == :asc ? '╿' : '╽'
+  triangle = @current_sort_dir == :asc ? '▲' : '▼'
   dividers_on = (@show_table_dividers == true)
 
   is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
@@ -508,7 +508,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   error = defined?(@status_message) && !@status_message.nil?
   focused = ((@active_focus.to_s == 'table') || (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) && !popup && !command && !error
   divider_style = tui.style(fg: focused ? settings.theme_item(:window_border) : settings.theme_item(:foreground), modifiers: [])
-  triangle = @current_sort_dir == :asc ? '╿' : '╽'
+  triangle = @current_sort_dir == :asc ? '▲' : '▼'
 
   # In the verb table, place the sort marker on the divider immediately
   # to the right of the sorted column, matching the deck table convention.
