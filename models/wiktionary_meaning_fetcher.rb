@@ -72,7 +72,7 @@ class WiktionaryMeaningFetcher
   # fallback, read the source-language Wiktionary page itself and extract
   # translation templates for the requested target language.
   def fetch_source_wiktionary_translations(words, word_language, meaning_language)
-    return {} unless word_language.to_s.match?(/\\A[a-z][a-z0-9-]*\\z/i)
+    return {} unless word_language.to_s.match?(/\A[a-z][a-z0-9-]*\z/i)
 
     uri = URI("https://#{word_language}.wiktionary.org/w/api.php")
     uri.query = URI.encode_www_form(
