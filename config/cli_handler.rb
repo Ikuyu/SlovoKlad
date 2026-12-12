@@ -562,7 +562,7 @@ module CliHandler
     meaning_fetcher = ArgosTranslationFetcher.new
     begin
       meaning_fetcher.validate_language!(options[:meaning_language])
-      result = with_cli_spinner("Translating verb meanings with Google") do
+      result = with_cli_spinner("Translating verb meanings with Argos") do
         db.fill_missing_verb_meanings(
           target_language: options[:meaning_language],
           meaning_fetcher: meaning_fetcher
@@ -595,7 +595,7 @@ module CliHandler
 
     puts "\e[32mSuccess:\e[0m Added #{result[:added]} missing #{options[:meaning_language]} verb meaning(s)."
     if result[:missing].positive?
-      puts "\e[33mWarning:\e[0m No Google translation was found for #{result[:missing]} verb(s):"
+      puts "\e[33mWarning:\e[0m No Argos translation was found for #{result[:missing]} verb(s):"
       result.fetch(:missing_by_language, {}).each do |language, count|
         puts "  #{language}: #{count}"
       end
@@ -630,7 +630,7 @@ module CliHandler
         )
       end
       imported_count = if options[:meaning_language]
-                         with_cli_spinner("Translating verb meanings with Google", &import_operation)
+                         with_cli_spinner("Translating verb meanings with Argos", &import_operation)
                        else
                          with_cli_spinner("Importing verb tables", &import_operation)
                        end
