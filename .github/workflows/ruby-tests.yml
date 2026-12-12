@@ -57,6 +57,9 @@ jobs:
       - name: Check Argos translation bridge syntax
         run: python -m py_compile scripts/argos_translate.py
 
+      - name: Test infinitive-aware Argos translation
+        run: python -m unittest test/argos_translate_test.py
+
       - name: Check application and build syntax
         run: |
           ruby -c app.rb
