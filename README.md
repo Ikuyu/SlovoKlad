@@ -34,13 +34,13 @@ The curated initial verb lists are staged in `data/verb_tables/initial/`:
 The lists are compact learner references, not exhaustive dictionaries. Each dataset declares the language of its bundled meanings: English and German currently contain Dutch meanings; French, Spanish, Italian, Russian, and Hebrew contain English meanings. Japanese (`ja`) and Portuguese (`pt`) are also available as verb-table languages for user-created tables, with language-specific form fields; they do not yet have bundled starter datasets. Their meanings must currently be added manually. Each dataset records its sources and per-verb provenance. See
 [the verb-table dataset notes](data/verb_tables/initial/README.md) for attribution and licensing details.
 
-The bundled datasets are imported locally; SlovoKlad does not perform
-automatic machine translation or require a translation engine. Each dataset
-declares the language of its bundled meanings and records its sources and
-per-verb provenance. Languages without a bundled starter dataset can still be
-used for user-created verb tables, but their meanings must currently be added
-manually. The project is moving toward multilingual dictionary data as its
-translation source; no separate Python translation runtime is required.
+The bundled datasets are imported locally. SlovoKlad's Wiktionary meaning lookup
+uses structured Kaikki/Wiktionary dictionary entries, including an English
+dictionary bridge when a source entry has no direct translation into the
+requested language. It does not call a machine-translation provider and does
+not require a paid API key or a separate Python translation runtime. Results
+depend on the translations actually present in Wiktionary; missing or
+unverified meanings are left empty rather than guessed.
 
 The lists are not imported automatically. To explicitly replace the verb tables
 in an existing library, run:
