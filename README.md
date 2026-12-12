@@ -34,32 +34,28 @@ The curated initial verb lists are staged in `data/verb_tables/initial/`:
 The lists are compact learner references, not exhaustive dictionaries. Each dataset declares the language of its bundled meanings: English and German currently contain Dutch meanings; French, Spanish, Italian, Russian, and Hebrew contain English meanings. Japanese (`ja`) and Portuguese (`pt`) are also available as verb-table languages for user-created tables, with language-specific form fields; they do not yet have bundled starter datasets. Their missing meanings can be filled with Argos Translate with `--meaning-language LANG`, just like the other supported table languages. Each dataset records its sources and per-verb provenance. See
 [the verb-table dataset notes](data/verb_tables/initial/README.md) for attribution and licensing details.
 
-Meaning translations use [Argos Translate](https://github.com/argosopentech/argos-translate), an open-source translation engine that runs locally. No Google Cloud account, API key, or paid translation service is required. Install its Python environment and the core language models once on macOS with:
-
-```bash
-sh scripts/setup_argos_translation.sh
-```
-
-The setup automatically selects Python 3.11 when available (otherwise Python 3.10 or newer), creates a project-local `.venv`, installs Argos Translate, and downloads the English bridge models for Dutch, Spanish, French, Italian, Russian, and Hebrew. To choose a specific interpreter, set `ARGOS_PYTHON` to its executable path before running the script. An existing compatible `.venv` is reused. When a different target language is requested, the needed English-to-target model is downloaded automatically if it is available. Argos can translate between language pairs through English when no direct model exists; this may reduce translation quality slightly. The English pivot is passed to the target model as an explicit infinitive (for example, `to wait`) to reduce noun/verb ambiguity. When a target-to-English model is available, generated meanings are checked with a reverse translation. Results that no longer resolve to the original English verb, or contain repeated words, are left empty rather than saved as likely misleading meanings. Set `ARGOS_TRANSLATE_DEBUG=1` before the fill-missing command to print rejected candidates and their English round-trip on stderr for diagnosis.
+The bundled datasets are imported locally; SlovoKlad does not perform
+automatic machine translation or require a translation engine. Each dataset
+declares the language of its bundled meanings and records its sources and
+per-verb provenance. Languages without a bundled starter dataset can still be
+used for user-created verb tables, but their meanings must currently be added
+manually. The project is moving toward multilingual dictionary data as its
+translation source; no separate Python translation runtime is required.
 
 The lists are not imported automatically. To explicitly replace the verb tables
 in an existing library, run:
 
 ```bash
 bundle exec ruby app.rb --import-verb-tables path/to/library.json
-
-# Optionally fill missing meanings in Dutch with Argos Translate:
-bundle exec ruby app.rb --import-verb-tables --meaning-language nl path/to/library.json
 ```
 
-The command asks for confirmation before rebuilding every verb table. Verbs you added yourself and manual changes to conjugated forms are lost, but existing meanings for verbs with matching infinitives are retained. Other vocabulary subjects are preserved. The `--meaning-language LANG` option fills missing meanings with Argos Translate during import. Used on its own, `--meaning-language LANG` fills missing meanings in the existing verb tables without replacing or otherwise changing their verbs or forms. To remove all verb tables while preserving the rest of the library, use `--reset-verb-tables`; this requires explicit confirmation. The option sets the Meaning column's
-language for every imported table and fills only missing translations from
-Argos Translate. Existing dataset meanings are kept in their declared
-language, and an existing translation in the requested language is never
-overwritten. The target language code is checked before the replacement prompt. Required models are downloaded when translation starts; unavailable models or translation failures abort the import before the library is saved. Individual verbs without an Argos translation are
-left empty in that language and reported after import. This conservative reverse check can also leave a valid synonym blank when the translation models disagree. The library filename
-can appear before or after the options.
- 
+The command asks for confirmation before rebuilding every verb table. Verbs you
+added yourself and manual changes to conjugated forms are lost, but existing
+meanings for verbs with matching infinitives are retained. Other library
+vocabulary is preserved. To remove all verb tables while preserving the rest
+of the library, use `--reset-verb-tables`; this requires explicit confirmation.
+The library filename can appear before or after the options.
+
 ## Screenshots
 
 <p align="center">
