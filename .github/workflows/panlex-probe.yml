@@ -1,0 +1,24 @@
+name: PanLex translation probe
+
+on:
+  push:
+    branches:
+      - feature/verb-table
+    paths:
+      - 'scripts/probe_panlex_verb_translations.rb'
+      - '.github/workflows/panlex-probe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Query direct PanLex candidates
+        run: ruby scripts/probe_panlex_verb_translations.rb
