@@ -239,7 +239,10 @@ class WiktionaryMeaningFetcher
     end.flat_map do |entry|
       Array(entry['senses']).filter_map do |sense|
         next unless sense.is_a?(Hash)
-        Array(sense['glosses']).filter_map { |gloss| gloss.to_s.strip.presence rescue nil }.first
+        Array(sense['glosses']).filter_map do |gloss|
+          text = gloss.to_s.strip
+          text unless text.empty?
+        end.first
       end
     end.uniq
   end
