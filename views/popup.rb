@@ -1869,7 +1869,7 @@ class PopupView
     if field_obj.text.to_s.empty?
       start_index = [cells.length - width, 0].max
       visible_cells = cells[start_index..].to_a
-      if start_index.positive?
+      if start_index.positive? && width > 1
         ellipsis_cell = {
           char: '…',
           style: {
@@ -1879,7 +1879,9 @@ class PopupView
           },
           width: 1
         }
-        visible_cells = [ellipsis_cell] + visible_cells.last([width - 1, 0].max)
+        visible_cells = [ellipsis_cell] + visible_cells.last(width - 1)
+      elsif start_index.positive?
+        visible_cells = [cells.last]
       end
     else
       start_index = cursor_index
