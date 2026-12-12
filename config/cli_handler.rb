@@ -548,7 +548,7 @@ module CliHandler
     meaning_fetcher = WiktionaryMeaningFetcher.new
     begin
       meaning_fetcher.validate_language!(options[:meaning_language])
-      result = with_cli_spinner("Wiktionary-betekenissen ophalen") do
+      result = with_cli_spinner("Fetching meanings from Wiktionary") do
         db.fill_missing_verb_meanings(
           target_language: options[:meaning_language],
           meaning_fetcher: meaning_fetcher
@@ -611,7 +611,7 @@ module CliHandler
         )
       end
       imported_count = if options[:meaning_language]
-                         with_cli_spinner("Wiktionary-betekenissen ophalen", &import_operation)
+                         with_cli_spinner("Fetching meanings from Wiktionary", &import_operation)
                        else
                          import_operation.call
                        end
