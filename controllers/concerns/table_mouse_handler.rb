@@ -150,6 +150,15 @@ module TableMouseHandler
 
     close_tree_context_menu_for_panel_click(:table)
 
+    settings_region = @verb_table_settings_mouse_region
+    if @verb_table_view_active && settings_region &&
+       x >= settings_region[:x] && x < settings_region[:x] + settings_region[:width] &&
+       y >= settings_region[:y] && y < settings_region[:y] + settings_region[:height]
+      close_command_mode_for_mouse(:table)
+      show_custom_verb_table_popup(table: @library&.selected_verb_table)
+      return true
+    end
+
     close_region = @verb_table_close_mouse_region
     if @verb_table_view_active && close_region &&
        x >= close_region[:x] && x < close_region[:x] + close_region[:width] &&
