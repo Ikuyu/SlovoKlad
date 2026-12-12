@@ -548,14 +548,12 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
                else
                  (template ? template[:fields][index - 2][:key].to_sym : :context)
                end
-    # The final column has no following internal divider, so retain its
-    # indicator in the header when dividers are enabled.
-    # The final Meaning column has no divider after it. Always put its
-    # marker inside that column's header rather than beyond the table edge.
-    is_final_column = index == headers.length - 1
-    show_header_marker = @sort_indicator_visible == true &&
-                         @current_sort_col == sort_key &&
-                         (!dividers_on || is_final_column)
+    # Header markers are only used without column dividers. With dividers
+    # enabled, the marker belongs on the divider to the right of the sorted
+    # column (or on the outer right edge for the final column).
+    show_header_marker = !dividers_on &&
+                         @sort_indicator_visible == true &&
+                         @current_sort_col == sort_key
     cell_width = widths[:content_columns][offset] + (offset == widths[:content_columns].length - 1 ? 3 : 0)
     force_rtl_visual = active_header_language.to_s == 'he' && index == 5
     cells << tui.table_cell(content: header_line.call(
@@ -576,6 +574,13 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   frame.render_widget(tui.table(rows: [tui.row(cells: cells, style: title_style)], widths: constraints,
                                 column_spacing: 0, highlight_symbol: ' ', highlight_spacing: :always), region)
 
+  return unless dividers_on && @sort_indicator_visible == true && @current_sort_col == :meaning
+
+  # The final column has no internal divider after it; use the outer edge as
+  # its divider marker, never the column header.
+  right_border_x = region.x + region.width
+  indicator_area = RatatuiRuby::Layout::Rect.new(right_border_x, region.y, 1, 1)
+  frame.render_widget(tui.paragraph(text: triangle, style: divider_style), indicator_area)
 end
 
 def render_table_divider(tui, frame, region, color)
