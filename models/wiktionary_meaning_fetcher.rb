@@ -3,23 +3,20 @@
 require 'json'
 require 'net/http'
 require 'uri'
-require_relative '../config/verb_language_templates'
 
 # Reads translations from the English Wiktionary edition.
 class WiktionaryMeaningFetcher
   API_URL = 'https://en.wiktionary.org/w/api.php'
   USER_AGENT = 'SlovoKlad/1.0 (https://github.com/Ikuyu/SlovoKlad; Wiktionary meaning import)'
   BATCH_SIZE = 40
-  WIKTIONARY_SECTION_NAMES = {
-    'en' => 'English', 'de' => 'German', 'ru' => 'Russian',
-    'fr' => 'French', 'es' => 'Spanish', 'it' => 'Italian',
-    'he' => 'Hebrew', 'pt' => 'Portuguese', 'ja' => 'Japanese'
-  }.freeze
+  def initialize
+    @validated_languages = {}
+    @language_names = {}
+  end
 
   def validate_language!(language_code)
     code = normalize_code(language_code)
     raise ArgumentError, 'Meaning language code is not a valid Wiktionary language code.' unless code.match?(/\A[a-z][a-z0-9-]{1,19}\z/)
-    @validated_languages ||= {}
     return code if @validated_languages[code]
 
     result = api_request(
@@ -39,8 +36,8 @@ class WiktionaryMeaningFetcher
   def fetch_meanings(verbs, source_language:, target_language:)
     target = validate_language!(target_language)
     source = source_language.to_s.strip.downcase
-    VerbLanguageTemplates.fetch!(source)
-    source_name = WIKTIONARY_SECTION_NAMES.fetch(source)
+    source_name = wiktionary_language_name(source)
+    return {} unless source_name
     words = Array(verbs).map { |verb| verb.infinitive.to_s.strip }.reject(&:empty?).uniq
     results = {}
 
@@ -73,6 +70,22 @@ class WiktionaryMeaningFetcher
       meaning = results[normalize_lemma(word)]
       hash[word] = meaning if meaning
     end
+  end
+
+  # Resolve the canonical section heading from Wiktionary itself. This also
+  # supports custom verb-table language codes without maintaining a local list.
+  def wiktionary_language_name(language_code)
+    code = normalize_code(language_code)
+    return @language_names[code] if @language_names.key?(code)
+
+    result = api_request(
+      action: 'expandtemplates',
+      text: "{{#invoke:languages/templates|getCanonicalName|#{code}}}",
+      prop: 'wikitext',
+      format: 'json'
+    )
+    name = result.dig('expandtemplates', 'wikitext').to_s.strip
+    @language_names[code] = name.empty? ? nil : name
   end
 
   private
