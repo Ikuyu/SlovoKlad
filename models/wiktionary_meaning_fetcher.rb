@@ -12,11 +12,14 @@ class WiktionaryMeaningFetcher
   MYMEMORY_URL = 'https://api.mymemory.translated.net/get'
   USER_AGENT = 'SlovoKlad/1.0 (https://github.com/Ikuyu/SlovoKlad; Wiktionary meaning import)'
   BATCH_SIZE = 40
+  FALLBACK_OPEN_TIMEOUT = 3
+  FALLBACK_READ_TIMEOUT = 5
 
   attr_reader :mymemory_quota_exceeded
 
   def initialize
     @mymemory_quota_exceeded = false
+    @wiktapi_unavailable = false
     @validated_languages = {}
     @language_names = {}
   end
@@ -90,7 +93,7 @@ class WiktionaryMeaningFetcher
     # Structured-data fallback for entries without usable Wiktionary templates.
     words.reject { |word| results[normalize_lemma(word)] }.each do |word|
       meaning = fetch_wiktapi_translation(word, source, target)
-      meaning ||= fetch_english_gloss_translation(word, source, target)
+      meaning ||= fetch_english_gloss_translation(word, source, target) unless @wiktapi_unavailable
       results[normalize_lemma(word)] = meaning if meaning
     end
 
@@ -145,11 +148,14 @@ class WiktionaryMeaningFetcher
     request['User-Agent'] = USER_AGENT
     request['Accept'] = 'application/json'
 
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 15, read_timeout: 45) do |http|
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: FALLBACK_OPEN_TIMEOUT, read_timeout: FALLBACK_READ_TIMEOUT) do |http|
       http.request(request)
     end
     return nil if response.code == '404'
-    raise IOError, "WiktAPI request failed (HTTP #{response.code})." unless response.is_a?(Net::HTTPSuccess)
+    unless response.is_a?(Net::HTTPSuccess)
+      @wiktapi_unavailable = true if response.code.to_i >= 500 || response.code.to_i == 429
+      return nil
+    end
 
     payload = JSON.parse(response.body)
     entries = payload['translations']
@@ -169,10 +175,13 @@ class WiktionaryMeaningFetcher
   rescue JSON::ParserError
     nil
   rescue IOError, SystemCallError, Timeout::Error
+    @wiktapi_unavailable = true
     nil
   end
 
   def fetch_english_gloss_translation(word, source_code, target_code)
+    return nil if @wiktapi_unavailable
+
     escaped_word = URI::DEFAULT_PARSER.escape(word, /[^A-Za-z0-9_.~-]/)
     uri = URI("#{WIKTAPI_URL}/#{escaped_word}/definitions")
     uri.query = URI.encode_www_form(lang: source_code)
@@ -180,11 +189,14 @@ class WiktionaryMeaningFetcher
     request['User-Agent'] = USER_AGENT
     request['Accept'] = 'application/json'
 
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 10, read_timeout: 30) do |http|
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: FALLBACK_OPEN_TIMEOUT, read_timeout: FALLBACK_READ_TIMEOUT) do |http|
       http.request(request)
     end
     return nil if response.code == '404'
-    return nil unless response.is_a?(Net::HTTPSuccess)
+    unless response.is_a?(Net::HTTPSuccess)
+      @wiktapi_unavailable = true if response.code.to_i >= 500 || response.code.to_i == 429
+      return nil
+    end
 
     payload = JSON.parse(response.body)
     definitions = payload['definitions']
@@ -205,7 +217,10 @@ class WiktionaryMeaningFetcher
     end
     translated.uniq!
     translated.empty? ? nil : translated.join('; ')
-  rescue JSON::ParserError, IOError, SystemCallError, Timeout::Error
+  rescue JSON::ParserError
+    nil
+  rescue IOError, SystemCallError, Timeout::Error
+    @wiktapi_unavailable = true
     nil
   end
 
@@ -218,7 +233,7 @@ class WiktionaryMeaningFetcher
     request['User-Agent'] = USER_AGENT
     request['Accept'] = 'application/json'
 
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 10, read_timeout: 30) do |http|
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: FALLBACK_OPEN_TIMEOUT, read_timeout: FALLBACK_READ_TIMEOUT) do |http|
       http.request(request)
     end
     unless response.is_a?(Net::HTTPSuccess)
