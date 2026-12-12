@@ -123,7 +123,9 @@ class WiktionaryMeaningFetcher
       next unless parameters.first.to_s.casecmp?(meaning_language.to_s)
 
       translated_word = parameters[1].to_s
-      translated_word = translated_word.gsub(/\\[\\[([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]/) do\n        Regexp.last_match(2).to_s.empty? ? Regexp.last_match(1) : Regexp.last_match(2)\n      end
+      translated_word = translated_word.gsub(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/) do
+        Regexp.last_match(2).to_s.empty? ? Regexp.last_match(1) : Regexp.last_match(2)
+      end
       translated_word = translated_word.gsub(/<[^>]*>/, '').strip
       translated_word unless translated_word.empty?
     end.uniq
