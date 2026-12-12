@@ -15,6 +15,3 @@ slovoklad
 
 # Editor- en besturingssysteembestanden
 .DS_Store
-
-# Local Argos Translate environment
-.venv/
