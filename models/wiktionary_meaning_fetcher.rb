@@ -117,7 +117,7 @@ class WiktionaryMeaningFetcher
 
     accepted_templates = %w[перев перевод t t+ trad trad+ ü]
     wikitext.scan(/\{\{([^{}]+)\}\}/).filter_map do |match|
-      parameters = match.first.split('|').map(&:strip)
+      parameters = match.first.split('|', 3).map(&:strip)
       template = parameters.shift.to_s.downcase.sub(/:.*/, '')
       next unless accepted_templates.include?(template)
       next unless parameters.first.to_s.casecmp?(meaning_language.to_s)
