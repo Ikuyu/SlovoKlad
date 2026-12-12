@@ -553,10 +553,14 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
     # Header markers are only used without column dividers. With dividers
     # enabled, the marker belongs on the divider to the right of the sorted
     # column (or on the outer right edge for the final column).
-    is_last_column = offset == widths[:content_columns].length - 1
+    # Determine the final header from the actual header list, not the
+    # calculated content-width array. The Russian template has ten sortable
+    # columns; its tenth (Meaning) header must receive the same suffix as the
+    # deck table when dividers are disabled.
+    is_last_column = index == headers.length - 1
     show_header_marker = !dividers_on &&
                          @sort_indicator_visible == true &&
-                         (is_last_column ? @current_sort_col == :meaning : @current_sort_col == sort_key)
+                         @current_sort_col == sort_key
     cell_width = widths[:content_columns][offset] + (is_last_column ? 3 : 0)
     force_rtl_visual = active_header_language.to_s == 'he' && index == 5
     cells << tui.table_cell(content: header_line.call(
