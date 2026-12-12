@@ -96,6 +96,38 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     assert_equal 1, calls
   end
 
+  def test_fetch_many_requests_multiple_source_pages_in_one_api_call
+    pages = [
+      {
+        'title' => 'говорить',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => '{{перев|nl|spreken}}' } } }]
+      },
+      {
+        'title' => 'знать',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => '{{перев|nl|weten}}' } } }]
+      }
+    ]
+    response = Struct.new(:code, :body).new('200', JSON.generate('query' => { 'pages' => pages }))
+    http = Object.new
+    http.define_singleton_method(:request) { |_request| response }
+    requested_uri = nil
+
+    Net::HTTP.stub(:start, lambda { |host, port, **options, &block|
+      requested_uri = [host, port, options]
+      block.call(http)
+    }) do
+      result = @fetcher.fetch_many(
+        %w[говорить знать],
+        word_language: 'ru',
+        meaning_language: 'nl'
+      )
+    end
+
+    assert_equal 'spreken', result['говорить']
+    assert_equal 'weten', result['знать']
+    assert_equal 'ru.wiktionary.org', requested_uri[0]
+  end
+
   def test_returns_no_glosses_when_entry_is_missing
     assert_empty @fetcher.send(:extract_verb_glosses, {}, 'de')
   end
