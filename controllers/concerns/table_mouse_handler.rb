@@ -9,7 +9,7 @@ module TableMouseHandler
     end
     custom_tables = Array(@library&.verb_tables).select(&:custom)
     labels.concat(custom_tables.map { |table| table.name.to_s.empty? ? "CUSTOM · #{table.language.upcase}" : "CUSTOM · #{table.name}" })
-    labels << '+  Custom table'
+    labels << '+'
 
     current_table = @library&.selected_verb_table
 
