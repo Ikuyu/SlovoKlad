@@ -4,6 +4,7 @@ require 'shellwords'
 require 'yaml'
 require 'ffi'
 require_relative '../lib/ratin_field'
+require_relative '../models/wiktionary_meaning_fetcher'
 
 module CliHandler
   def self.options
