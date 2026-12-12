@@ -29,6 +29,7 @@ class ArgosTranslationFetcher
 
     input = JSON.generate(source: source, target: target, words: words)
     stdout, stderr, status = Open3.capture3(@python, SCRIPT_PATH, stdin_data: input)
+    warn(stderr) if ENV['ARGOS_TRANSLATE_DEBUG'] == '1' && !stderr.to_s.empty?
     unless status.success?
       detail = stderr.to_s.strip
       detail = 'Unknown local translation error.' if detail.empty?
