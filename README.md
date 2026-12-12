@@ -34,13 +34,14 @@ The curated initial verb lists are staged in `data/verb_tables/initial/`:
 The lists are compact learner references, not exhaustive dictionaries. Each dataset declares the language of its bundled meanings: English and German currently contain Dutch meanings; French, Spanish, Italian, Russian, and Hebrew contain English meanings. Japanese (`ja`) and Portuguese (`pt`) are also available as verb-table languages for user-created tables, with language-specific form fields; they do not yet have bundled starter datasets. Their meanings must currently be added manually. Each dataset records its sources and per-verb provenance. See
 [the verb-table dataset notes](data/verb_tables/initial/README.md) for attribution and licensing details.
 
-The bundled datasets are imported locally. SlovoKlad's Wiktionary meaning lookup
-uses structured Kaikki/Wiktionary dictionary entries, including an English
-dictionary bridge when a source entry has no direct translation into the
-requested language. It does not call a machine-translation provider and does
-not require a paid API key or a separate Python translation runtime. Results
-depend on the translations actually present in Wiktionary; missing or
-unverified meanings are left empty rather than guessed.
+The bundled datasets are imported locally. Target-language meanings can be
+generated with the Cygnet multilingual WordNet snapshot. The lookup only accepts
+shared verb synsets where both entries are tagged `VERB` and the target form is
+the rank-0 dictionary lemma. It checks row-level source provenance and rejects
+Wiktionary/Kaikki-derived entries. Ambiguous or unverified results stay empty.
+Generation uses no machine translation, Argos, paid API, or translation service.
+The generated meanings and source attributions are saved in local JSON; ordinary
+app imports then work offline.
 
 The lists are not imported automatically. To explicitly replace the verb tables
 in an existing library, run:
@@ -380,11 +381,23 @@ ruby app.rb --help
 
 ## Verb table data
 
-The built-in language-specific verb-table datasets will be generated from structured Wiktionary data published by [Kaikki.org](https://kaikki.org/) using [Wiktextract](https://github.com/tatuylonen/wiktextract). The data-generation process uses the matching English, German, or Russian Wiktionary edition for each table. See [verb-table data sources and attribution](docs/VERB_DATA_SOURCES.md) for the extraction steps and licence notices.
+Target-language meanings can be generated from Cygnet's multilingual WordNet database:
 
-Wiktionary-derived data are made available under the **Creative Commons Attribution-ShareAlike (CC BY-SA)** and **GNU Free Documentation License (GFDL)**. The source data and derived datasets must retain the applicable attribution and share-alike notices. See the [Wiktionary copyright and licensing terms](https://en.wiktionary.org/wiki/Wiktionary:Copyrights) and the [Kaikki.org data documentation](https://kaikki.org/dictionary/).
+```bash
+# Preview coverage; this does not change the JSON files.
+python3 scripts/generate_verb_meanings_from_cygnet.py --target-language nl
 
-The extraction format and tooling are documented in [Wiktextract](https://github.com/tatuylonen/wiktextract). For academic background, see Tatu Ylonen, “Wiktextract: Wiktionary as Machine-Readable Structured Data” (LREC 2022).
+# Save verified Dutch meanings and their source attributions into the local datasets.
+python3 scripts/generate_verb_meanings_from_cygnet.py --target-language nl --write
+```
+
+The generator downloads the pinned Cygnet 2026.12.05 SQLite and provenance snapshots
+(about 480 MB compressed, about 1.5 GB unpacked) into the user's cache. It uses
+shared verb synsets, requires both language entries to be verbs and the target
+form to be a dictionary lemma, and rejects Wiktionary/Kaikki provenance. If
+several target lemmas are equally supported, it leaves the meaning blank. The
+resulting JSON files include source IDs, citations, and licences, so normal
+SlovoKlad imports remain offline. See [verb-table data sources and attribution](docs/VERB_DATA_SOURCES.md).
 
 ## License
 
