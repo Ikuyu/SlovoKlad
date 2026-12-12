@@ -557,8 +557,8 @@ module TableInputHandler
 
       spoken_forms = [selected_item.infinitive]
       template[:fields].each do |field|
-        next unless field[:kind].to_s == 'form'
-
+        # Speak every data column in its displayed order, including attributes
+        # such as Russian verb aspect. The meaning column is not part of fields.
         value = selected_item.forms[field[:key].to_s]
         spoken_forms.concat(Array(value).flatten)
       end
