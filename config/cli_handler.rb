@@ -504,14 +504,42 @@ module CliHandler
     end
   end
 
+  # Animate only on an interactive stderr; redirected CLI output stays clean.
+  private_class_method def self.with_cli_spinner(message)
+    return yield unless $stderr.tty? && ENV['TERM'] != 'dumb'
+
+    frames = %w[⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏]
+    running = true
+    spinner = Thread.new do
+      index = 0
+      while running
+        $stderr.write("\\r#{frames[index % frames.length]} #{message}")
+        $stderr.flush
+        index += 1
+        sleep 0.1
+      end
+    end
+
+    yield
+  ensure
+    if spinner
+      running = false
+      spinner.join
+      $stderr.write("\\r\\e[2K")
+      $stderr.flush
+    end
+  end
+
   private_class_method def self.execute_fill_verb_meanings_action(db, target_file)
     meaning_fetcher = WiktionaryMeaningFetcher.new
     begin
       meaning_fetcher.validate_language!(options[:meaning_language])
-      result = db.fill_missing_verb_meanings(
-        target_language: options[:meaning_language],
-        meaning_fetcher: meaning_fetcher
-      )
+      result = with_cli_spinner("Wiktionary-betekenissen ophalen") do
+        db.fill_missing_verb_meanings(
+          target_language: options[:meaning_language],
+          meaning_fetcher: meaning_fetcher
+        )
+      end
     rescue StandardError => e
       warn "\e[31mError filling verb meanings:\e[0m #{e.message} No changes were saved."
       exit(1)
@@ -553,7 +581,17 @@ module CliHandler
     end
 
     begin
-      imported_count = db.replace_verb_tables_from_datasets(meaning_language: options[:meaning_language], meaning_fetcher: meaning_fetcher)
+      import_operation = lambda do
+        db.replace_verb_tables_from_datasets(
+          meaning_language: options[:meaning_language],
+          meaning_fetcher: meaning_fetcher
+        )
+      end
+      imported_count = if options[:meaning_language]
+                         with_cli_spinner("Wiktionary-betekenissen ophalen", &import_operation)
+                       else
+                         import_operation.call
+                       end
     rescue StandardError => e
       warn "\e[31mError importing verb tables:\e[0m #{e.message}"
       exit(1)
