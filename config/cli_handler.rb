@@ -591,65 +591,69 @@ module CliHandler
     end
 
     puts "Looking up missing meanings in #{meaning_language} for #{total} verb(s)..."
-    puts "Existing meanings will be kept. Requests are sent to Wiktionary via WiktAPI."
+    puts "Existing meanings will be kept. Wiktionary pages are fetched in batches of up to 50."
     $stdout.flush
 
     source_tables = []
     table_settings_changed = false
-    current_table = nil
 
-    lookup_items.each_with_index do |(table, verb), index|
-      if table.meaning_language != meaning_language
-        table.meaning_language = meaning_language
-        table_settings_changed = true
-      end
-
-      if !table.equal?(current_table)
-        current_table = table
-        word_language = table.language.to_s.strip.downcase
-        table_label = table.respond_to?(:name) && !table.name.to_s.empty? ? table.name : word_language
-        puts "\nTable: #{table_label} (#{word_language} → #{meaning_language})"
-      end
-
+    tables.each do |table|
       word_language = table.language.to_s.strip.downcase
-      current = verb.meaning_for(meaning_language)
-      if !current.to_s.strip.empty?
-        skipped += 1
-        puts format("[%d/%d] %s — %s: existing meaning kept", index + 1, total, word_language, verb.infinitive)
-        next
+      table_label = table.respond_to?(:name) && !table.name.to_s.empty? ? table.name : word_language
+      puts "\\nTable: #{table_label} (#{word_language} → #{meaning_language})"
+
+      table.meaning_language = meaning_language if table.meaning_language != meaning_language
+      table_settings_changed = true if table.meaning_language != meaning_language
+
+      pending = []
+      Array(table.verbs).each do |verb|
+        current = verb.meaning_for(meaning_language)
+        if !current.to_s.strip.empty?
+          skipped += 1
+          puts "#{word_language} — #{verb.infinitive}: existing meaning kept"
+        else
+          pending << verb
+        end
       end
 
-      print format("[%d/%d] %s — %s: querying WiktAPI... ", index + 1, total, word_language, verb.infinitive)
-      $stdout.flush
+      pending.each_slice(50) do |batch|
+        print "Fetching #{batch.length} Wiktionary page(s) in one request... "
+        $stdout.flush
+        begin
+          translations = fetcher.fetch_many(
+            batch.map(&:infinitive),
+            word_language: word_language,
+            meaning_language: meaning_language
+          )
+          puts "done"
+          batch.each do |verb|
+            definition = translations[verb.infinitive.to_s.unicode_normalize(:nfc).strip.downcase]
+            if definition.to_s.strip.empty?
+              missing << "#{word_language}: #{verb.infinitive}"
+              puts "#{word_language} — #{verb.infinitive}: no matching verb translation"
+              next
+            end
 
-      begin
-        definition = fetcher.fetch(
-          verb.infinitive,
-          word_language: word_language,
-          meaning_language: meaning_language
-        )
-        if definition.to_s.strip.empty?
-          missing << "#{word_language}: #{verb.infinitive}"
-          puts "no matching verb definition"
-          next
+            verb.set_meaning(meaning_language, definition)
+            verb.source_ids = (Array(verb.source_ids) + ['wiktionary-source-pages']).uniq
+            source_tables << table unless source_tables.include?(table)
+            filled += 1
+            puts "#{word_language} — #{verb.infinitive}: filled: #{definition}"
+          end
+        rescue StandardError => e
+          batch.each do |verb|
+            errors << "#{word_language}: #{verb.infinitive} (#{e.message})"
+            puts "#{word_language} — #{verb.infinitive}: ERROR: #{e.message}"
+          end
         end
-
-        verb.set_meaning(meaning_language, definition)
-        verb.source_ids = (Array(verb.source_ids) + ['wiktionary-wiktapi']).uniq
-        source_tables << table unless source_tables.include?(table)
-        filled += 1
-        puts "filled: #{definition}"
-      rescue StandardError => e
-        errors << "#{word_language}: #{verb.infinitive} (#{e.message})"
-        puts "ERROR: #{e.message}"
       end
     end
 
     unless filled.zero?
       source = {
-        'id' => 'wiktionary-wiktapi',
-        'name' => 'Wiktionary via WiktAPI',
-        'url' => 'https://wiktapi.dev/',
+        'id' => 'wiktionary-source-pages',
+        'name' => 'Wiktionary source-language entries',
+        'url' => 'https://www.wiktionary.org/',
         'license' => 'CC BY-SA 4.0'
       }
       source_tables.each do |table|
