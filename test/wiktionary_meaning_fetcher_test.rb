@@ -33,7 +33,7 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     }
 
     result = @fetcher.send(:extract_verb_glosses, document, 'de')
-    assert_equal ['gaan', 'bewegen'], result
+    assert_equal ['gaan', 'zich verplaatsen', 'bewegen'], result
   end
 
   def test_extracts_target_language_translations_only_for_verb_entries
@@ -121,18 +121,18 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     end
   end
 
-  def test_fetch_many_skips_multiword_english_glosses_in_fallback
+  def test_fetch_many_skips_multiword_glosses_and_tries_later_single_word_glosses
     attempted = []
     @fetcher.stub(:fetch_verb_translation, lambda { |word, source, target|
       attempted << word if source == 'en'
-      nil
+      word == 'can' ? 'kunnen' : nil
     }) do
-      @fetcher.stub(:fetch_verb_gloss, ->(*) { ['to be able to speak'] }) do
+      @fetcher.stub(:fetch_verb_gloss, ->(*) { ['to be able to speak', 'to can', 'to be capable', 'to can'] }) do
         result = @fetcher.fetch_many(['hablar'], word_language: 'es', meaning_language: 'nl')
-        assert_empty result
+        assert_equal({ 'hablar' => 'kunnen' }, result)
       end
     end
-    assert_empty attempted
+    assert_equal ['can'], attempted
   end
 
   def test_returns_no_glosses_when_entry_is_missing
