@@ -1,4 +1,4 @@
-<sub># frozen_string_literal: true
+# frozen_string_literal: true
 
 require 'minitest/autorun'
 require_relative '../models/wiktionary_meaning_fetcher'
@@ -183,4 +183,3 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
   end
 
 end
-</sub>
