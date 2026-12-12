@@ -8,7 +8,7 @@ module TableMouseHandler
       template[:code].upcase
     end
     custom_tables = Array(@library&.verb_tables).select(&:custom)
-    labels.concat(custom_tables.map { |table| "CUSTOM · #{table.language.upcase}" })
+    labels.concat(custom_tables.map { |table| table.language })
     labels << '+'
 
     current_table = @library&.selected_verb_table
