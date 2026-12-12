@@ -8,7 +8,7 @@ require_relative '../config/verb_language_templates'
 # Reads translations from the English Wiktionary edition.
 class WiktionaryMeaningFetcher
   API_URL = 'https://en.wiktionary.org/w/api.php'
-  USER_AGENT = 'SlovoKlad/1.0 (verb-table meaning import)'
+  USER_AGENT = 'SlovoKlad/1.0 (https://github.com/Ikuyu/SlovoKlad; Wiktionary meaning import)'
   BATCH_SIZE = 40
   WIKTIONARY_SECTION_NAMES = {
     'en' => 'English', 'de' => 'German', 'ru' => 'Russian',
