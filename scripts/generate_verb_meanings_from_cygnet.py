@@ -187,6 +187,9 @@ def find_verified_candidates(
     target_language: str,
 ) -> dict[tuple[str, str], list[dict]]:
     """Return only direct shared-VERB-synset candidates with clean provenance."""
+    if not main.execute("SELECT 1 FROM languages WHERE code = ? LIMIT 1", (target_language,)).fetchone():
+        raise ValueError(f"Target language {target_language!r} is not present in the Cygnet snapshot.")
+
     main.execute(
         "CREATE TEMP TABLE IF NOT EXISTS lookup_terms "
         "(language TEXT NOT NULL, term TEXT NOT NULL, PRIMARY KEY(language, term))"
