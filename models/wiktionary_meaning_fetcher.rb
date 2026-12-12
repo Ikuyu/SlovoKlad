@@ -9,6 +9,15 @@ class WiktionaryMeaningFetcher
   BASE_URL = 'https://api.wiktapi.dev/v1'.freeze
   USER_AGENT = 'SlovoKlad/1.0 (https://github.com/Ikuyu/SlovoKlad; verb meaning lookup)'.freeze
   TRANSLATION_FALLBACK_EDITION = 'en'.freeze
+  HEBREW_TARGET_LANGUAGE_NAMES = {
+    'nl' => ['הולנדית'],
+    'en' => ['אנגלית'],
+    'fr' => ['צרפתית'],
+    'de' => ['גרמנית'],
+    'es' => ['ספרדית'],
+    'it' => ['איטלקית'],
+    'ru' => ['רוסית']
+  }.freeze
 
   def initialize(open_timeout: 5, read_timeout: 15)
     @open_timeout = open_timeout
@@ -107,7 +116,11 @@ class WiktionaryMeaningFetcher
   def extract_wiktionary_translation_templates(wikitext, meaning_language)
     return [] unless wikitext.is_a?(String)
 
-    accepted_templates = %w[перев перевод t t+ trad trad+ ü]
+    # French Wiktionary uses trad, trad+ and trad- (including checked variants).
+    # English-style t templates are also used by several source editions.
+    accepted_templates = %w[
+      перев перевод t t+ t-check t+check trad trad+ trad- trad-check trad+check ü
+    ]
     direct_translations = wikitext.scan(/\{\{([^{}]+)\}\}/).filter_map do |match|
       parameters = match.first.split('|', 3).map(&:strip)
       template = parameters.shift.to_s.downcase.sub(/:.*/, '')
@@ -125,12 +138,35 @@ class WiktionaryMeaningFetcher
       value = block[language_parameter, 1]
       next [] unless value
 
-      value.scan(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/).map do |link|
-        (link[1].to_s.empty? ? link[0] : link[1]).strip
+      extract_linked_terms(value)
+    end
+
+    # Hebrew Wiktionary uses a language-name keyed template, e.g.
+    # {{תרגומי שפות|הולנדית=[[spreken]]}} rather than ISO-code parameters.
+    hebrew_translations = []
+    target_names = HEBREW_TARGET_LANGUAGE_NAMES[meaning_language.to_s.downcase]
+    if target_names
+      wikitext.scan(/\{\{תרגומי שפות\|([\s\S]*?)\}\}/).each do |match|
+        parameters = match.first
+        target_names.each do |language_name|
+          value = parameters[/\|\s*#{Regexp.escape(language_name)}\s*=\s*([^|]*)/m, 1]
+          hebrew_translations.concat(extract_linked_terms(value)) if value
+        end
       end
     end
 
-    (direct_translations + block_translations).reject(&:empty?).uniq
+    (direct_translations + block_translations + hebrew_translations).reject(&:empty?).uniq
+  end
+
+  def extract_linked_terms(value)
+    text = value.to_s
+    links = text.scan(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/).map do |link|
+      (link[1].to_s.empty? ? link[0] : link[1]).strip
+    end
+    return links unless links.empty?
+
+    clean = clean_wiktionary_translation(text)
+    clean.split(/\s*,\s*/).reject(&:empty?)
   end
 
   def clean_wiktionary_translation(value)
