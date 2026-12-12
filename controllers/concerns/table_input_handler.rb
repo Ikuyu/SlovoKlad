@@ -519,7 +519,7 @@ module TableInputHandler
     case key
     when 'A'
       handle_table_select_all_visible(context)
-    when '1', '2', '3', '4', '5', '6', '7', '8', '9'
+    when '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'
       handle_table_sorting(key)
     when 'up', 'down', 'j', 'k', 'J', 'K', 'g', 'G', 'd', 'u', 'home', 'end', 'page_up', 'page_down'
       handle_table_navigation(key, context[:selected_row], context[:number_of_rows], context[:visible_height],
@@ -670,7 +670,7 @@ module TableInputHandler
   def handle_table_sorting(key)
     key_str = key.to_s.strip
     dynamic_form_sort = key_str.start_with?('form:')
-    return false unless %w[1 2 3 4 5 6 7 8 9].include?(key_str) || dynamic_form_sort
+    return false unless %w[0 1 2 3 4 5 6 7 8 9].include?(key_str) || dynamic_form_sort
     return false unless @active_focus == :table
 
     target_column = if dynamic_form_sort
