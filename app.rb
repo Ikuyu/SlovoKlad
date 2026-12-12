@@ -1679,7 +1679,10 @@ class RatatuiRubyApp
             selected_action = popup[:actions][index]
             popup[:selected_index] = index
 
-            return false if %i[sort_submenu study_submenu].include?(selected_action)
+            if %i[sort_submenu study_submenu].include?(selected_action)
+              configure_context_menu_submenu(popup, selected_action)
+              return false
+            end
 
             disabled_actions = popup[:disabled_actions] || []
 
