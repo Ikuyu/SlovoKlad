@@ -40,6 +40,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No generated dataset changes."
           else
-            git commit -m "Add Cygnet-verified $TARGET_LANGUAGE verb meanings"
+            git commit -m "Add Cygnet-verified verb meanings"
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
