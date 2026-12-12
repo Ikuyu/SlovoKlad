@@ -148,7 +148,8 @@ class WiktionaryMeaningFetcher
         translation_section.scan(template_pattern).flatten
       end
     end
-    values.map { |value| clean_wikitext(value) }.reject(&:empty?).uniq.join('; ')
+    result = values.map { |value| clean_wikitext(value) }.reject(&:empty?).uniq.join('; ')
+    result.empty? ? nil : result
   end
 
   def clean_wikitext(value)
