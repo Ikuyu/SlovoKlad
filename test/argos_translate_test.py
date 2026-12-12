@@ -122,6 +122,19 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
     def test_round_trip_accepts_a_prepositional_verb_translation(self):
         self.assertTrue(round_trip_matches("listen", "listen to"))
 
+    def test_round_trip_accepts_inflections_and_common_english_paraphrases(self):
+        self.assertTrue(round_trip_matches("working", "work"))
+        self.assertTrue(round_trip_matches("begin", "start"))
+        self.assertTrue(round_trip_matches("perform", "execute"))
+        self.assertTrue(round_trip_matches("ask", "questions"))
+        self.assertTrue(round_trip_matches("continue to continue", "continue"))
+
+    def test_round_trip_is_independent_of_target_language(self):
+        # The quality gate compares the English pivot and English back-translation;
+        # it must not rely on Dutch vocabulary or morphology.
+        self.assertTrue(round_trip_matches("receive", "received"))
+        self.assertTrue(round_trip_matches("teach", "teaching"))
+
     def test_round_trip_rejects_repeated_words_and_wrong_lexical_meanings(self):
         self.assertFalse(round_trip_matches("wait", "wait wait wait"))
         self.assertFalse(round_trip_matches("love", "love to love"))
