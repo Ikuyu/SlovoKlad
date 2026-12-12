@@ -2455,11 +2455,10 @@ class RatinField
     end
 
     # When focused, keep the caret inside the viewport.
-    # When unfocused, show the aligned edge and reserve space for an ellipsis.
+    # A placeholder gets an ellipsis only when it is actually clipped.
     if @text.empty?
-      # Always reserve an ellipsis cell for an empty-field placeholder.
-      add_ellipsis = true
-      visible_width = [width - 1, 0].max
+      add_ellipsis = line_length > width
+      visible_width = add_ellipsis ? [width - 1, 0].max : width
 
       first =
         if alignment == :right
