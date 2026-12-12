@@ -128,6 +128,12 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
         self.assertTrue(round_trip_matches("perform", "execute"))
         self.assertTrue(round_trip_matches("ask", "questions"))
         self.assertTrue(round_trip_matches("continue to continue", "continue"))
+        self.assertTrue(round_trip_matches("take", "to be taken"))
+        self.assertTrue(round_trip_matches("remain", "stay"))
+        self.assertTrue(round_trip_matches("become", "be"))
+        self.assertTrue(round_trip_matches("eat", "food"))
+        self.assertTrue(round_trip_matches("hold", "keep"))
+        self.assertTrue(round_trip_matches("sell", "sales"))
 
     def test_round_trip_is_independent_of_target_language(self):
         # The quality gate compares the English pivot and English back-translation;
