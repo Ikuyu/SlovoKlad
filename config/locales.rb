@@ -454,7 +454,7 @@ module AppTranslations
            Shift+Home, Shift+End,
            Shift+PageUp, Shift+PageDown : Mark verbs for bulk deletion
         Esc                             : Return to library/deck
-        F9                              : Edit custom table
+        F9                              : Edit table
         F10                             : Open language menu
         Shift+F10                       : Open contextmenu
         Space                           : (De)select verb(s)
@@ -996,7 +996,7 @@ module AppTranslations
            Shift+Home, Shift+End,
            Shift+PageUp, Shift+PageDown : Markeer werkwoorden voor bulk verwijdering
         Esc                             : Terug naar bibliotheek/kaartenbak
-        F9                              : Aangepaste tabel bewerken
+        F9                              : Tabel bewerken
         F10                             : Open taalmenu
         Shift+F10                       : Open contextmenu
         Space                           : werkwoord(en) (de)selecteren
