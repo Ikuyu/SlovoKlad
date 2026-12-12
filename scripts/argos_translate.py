@@ -2,6 +2,7 @@
 """Small JSON bridge between SlovoKlad and local Argos Translate."""
 
 import json
+import os
 import re
 import sys
 
@@ -73,7 +74,7 @@ def round_trip_matches(pivot, back_translation):
     return actual == expected
 
 
-def translate_infinitive(translate, word, source, target, direct_route=False, round_trip_route=False):
+def translate_infinitive(translate, word, source, target, direct_route=False, round_trip_route=False, debug=False):
     """Translate via English and reject results that fail an available round-trip check."""
     if source == "en":
         english_verb = word.strip()
@@ -81,11 +82,15 @@ def translate_infinitive(translate, word, source, target, direct_route=False, ro
         english_verb = translate.translate(word, source, "en").strip()
 
     if not english_verb:
+        if debug:
+            print(f"REJECT {source}:{word} | no English pivot", file=sys.stderr)
         return ""
 
     # Remove an infinitive marker supplied by the source-to-English model.
     english_verb = english_verb[3:].strip() if english_verb.lower().startswith("to ") else english_verb
     if not english_verb:
+        if debug:
+            print(f"REJECT {source}:{word} | empty English pivot after normalization", file=sys.stderr)
         return ""
 
     if target == "en":
@@ -105,8 +110,14 @@ def translate_infinitive(translate, word, source, target, direct_route=False, ro
         if not round_trip_route:
             return candidate
         back_translation = translate.translate(candidate, target, "en").strip()
-        if round_trip_matches(english_verb, back_translation):
+        matches = round_trip_matches(english_verb, back_translation)
+        if debug and not matches:
+            print(f"REJECT {source}:{word} | pivot={english_verb!r} | candidate={candidate!r} | back={back_translation!r}", file=sys.stderr)
+        if matches:
             return candidate
+
+    if debug and not candidates:
+        print(f"REJECT {source}:{word} | pivot={english_verb!r} | no target candidate", file=sys.stderr)
 
     # An empty meaning is safer than a misleading noun, inflected phrase, or
     # an English pivot accidentally stored as the target-language translation.
@@ -151,13 +162,14 @@ def main():
     )
 
     translations = {}
+    debug = os.environ.get("ARGOS_TRANSLATE_DEBUG", "").strip() == "1"
     for word in words:
         original = str(word).strip()
         if not original:
             continue
         translated = translate_infinitive(
             argostranslate.translate, original, source, target,
-            direct_route=direct_route, round_trip_route=round_trip_route
+            direct_route=direct_route, round_trip_route=round_trip_route, debug=debug
         )
         if translated and translated.casefold() != original.casefold():
             translations[original] = translated
