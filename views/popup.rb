@@ -1417,7 +1417,7 @@ class PopupView
         style: title_style
       )
     end
-    spans << RatatuiRuby::Text::Span.new(content: '× ', style: border_style)
+    spans << RatatuiRuby::Text::Span.new(content: ' × ', style: border_style)
 
     frame.render_widget(
       RatatuiRuby::Widgets::Paragraph.new(
