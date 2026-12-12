@@ -125,7 +125,7 @@ module CliHandler
             Replace verb tables with bundled datasets; optionally fill meanings from Wiktionary.
 
         #{@app_name} --meaning-language LANG FILE
-            Fill missing meanings in existing verb tables from Wiktionary.
+            Fill missing meanings in existing verb tables from Wiktionary, using any supported Wiktionary language code.
 
         #{@app_name} --reset-verb-tables FILE
             Delete all verb tables from FILE.
@@ -225,7 +225,7 @@ module CliHandler
         options[:import_verb_tables] = true
       end
 
-      opts.on('--meaning-language LANG', 'Fill missing verb meanings using the specified Wiktionary language code') do |lang|
+      opts.on('--meaning-language LANG', 'Fill missing meanings using any language code supported by Wiktionary') do |lang|
         options[:meaning_language] = lang.to_s.strip.downcase
       end
 
