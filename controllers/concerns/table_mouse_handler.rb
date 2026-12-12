@@ -7,6 +7,7 @@ module TableMouseHandler
     labels = templates.map do |language, template|
       template[:code].upcase
     end
+    labels << '+  Custom table'
 
     current_table = @library&.selected_verb_table
 
@@ -14,7 +15,7 @@ module TableMouseHandler
     popup = @popup.active_popup
     popup[:items] = labels
     popup[:actions] = Array.new(templates.length, :verb_table_template_select)
-    popup[:verb_table_languages] = templates.map(&:first)
+    popup[:verb_table_languages] = templates.map(&:first) + [nil]
     popup[:context_menu_source] = :verb_table_selector
     popup[:disabled_actions] = []
     popup[:submenu_items] = []
@@ -28,7 +29,50 @@ module TableMouseHandler
     true
   end
 
+  def show_custom_verb_table_popup(table: nil)
+    fields = {
+      language: RatinField.new(text: table&.language.to_s, placeholder: 'Language code (e.g. en)'),
+      name: RatinField.new(text: table&.name.to_s, placeholder: 'Table name'),
+      columns: RatinField.new(text: table&.form_columns.to_a.join(', '), placeholder: 'Columns, separated by commas')
+    }
+    @popup.show(title: table ? 'Edit custom verb table' : 'New custom verb table',
+                type: :form, fields: fields) do |data|
+      language = data[:language].to_s.strip.downcase
+      name = data[:name].to_s.strip
+      columns = VerbTable.normalize_form_columns(data[:columns].to_s.split(','))
+      raise ArgumentError, 'Enter a language code and at least one column.' if language.empty? || columns.empty?
+
+      if table
+        raise ArgumentError, 'Only custom verb tables can be edited.' unless table.custom
+
+        table.language = language
+        table.name = name.empty? ? nil : name
+        table.form_columns = columns
+      else
+        created = @library.create_verb_table(language: language, name: name.empty? ? nil : name,
+                                             custom: true, form_columns: columns)
+        @library.select_verb_table(created.id)
+      end
+      @library_dirty = true
+      invalidate_verb_table_presentation_caches
+      @table_state.select(0) if @table_state
+      @table_viewport_offset = 0
+      @normal_page_viewport_start = 0
+      @active_focus = :table
+      @last_focus = :table
+      true
+    rescue ArgumentError => error
+      trigger_statusbar_message(error.message, type: :warning) if respond_to?(:trigger_statusbar_message)
+      false
+    end
+    @active_focus = :popup
+    true
+  end
+
   def apply_selected_verb_table_language(language)
+    if language.nil?
+      return show_custom_verb_table_popup
+    end
     normalized_language = language.to_s.strip.downcase
 
     unless VerbLanguageTemplates.supported?(normalized_language)
