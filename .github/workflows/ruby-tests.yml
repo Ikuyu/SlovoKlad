@@ -66,8 +66,8 @@ jobs:
       - name: Run packaged verb dataset import tests
         run: ruby -Itest test/library_verb_dataset_import_test.rb
 
-      - name: Run Wiktionary meaning lookup tests
-        run: ruby -Itest test/wiktionary_meaning_fetcher_test.rb
+      - name: Run Google Cloud Translation meaning lookup tests
+        run: ruby -Itest test/google_cloud_translation_fetcher_test.rb
 
       - name: Run verb table model tests
         run: ruby -Itest test/verb_table_model_test.rb
@@ -88,7 +88,7 @@ jobs:
           ruby -c models/library.rb
           ruby -c models/verb_table.rb
           ruby -c models/verb_table_data_importer.rb
-          ruby -c models/wiktionary_meaning_fetcher.rb
+          ruby -c models/google_cloud_translation_fetcher.rb
           ruby -c controllers/concerns/view_switch_handler.rb
           ruby -c models/csv_codec.rb
           ruby -c controllers/concerns/regex_safety.rb
