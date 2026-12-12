@@ -62,7 +62,9 @@ class VerbTableModelTest < Minitest::Test
     assert_same verb, table.remove_verb(verb.id)
     assert_equal ['de-gehen'], table.deleted_dataset_ids
 
-    restored = VerbTable.from_h(table.to_h.transform_keys(&:to_s))
+    serialized = table.to_h.transform_keys(&:to_s)
+    serialized['verbs'] = serialized['verbs'].map { |verb_data| verb_data.transform_keys(&:to_s) }
+    restored = VerbTable.from_h(serialized)
     assert_equal ['de-gehen'], restored.deleted_dataset_ids
   end
 
