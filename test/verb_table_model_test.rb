@@ -62,9 +62,7 @@ class VerbTableModelTest < Minitest::Test
     assert_same verb, table.remove_verb(verb.id)
     assert_equal ['de-gehen'], table.deleted_dataset_ids
 
-    serialized = table.to_h.transform_keys(&:to_s)
-    serialized['verbs'] = serialized['verbs'].map { |verb_data| verb_data.transform_keys(&:to_s) }
-    restored = VerbTable.from_h(serialized)
+    restored = VerbTable.from_h(table.to_h.transform_keys(&:to_s))
     assert_equal ['de-gehen'], restored.deleted_dataset_ids
   end
 
@@ -102,7 +100,9 @@ class VerbTableModelTest < Minitest::Test
     table = VerbTable.new(language: 'xx', name: 'My verbs', custom: true,
                           form_columns: ['Present', 'Past'])
     table.add_verb(Verb.new(infinitive: 'do', forms: { 'custom_0' => 'does', 'custom_1' => 'did' }))
-    restored = VerbTable.from_h(table.to_h.transform_keys(&:to_s))
+    serialized = table.to_h.transform_keys(&:to_s)
+    serialized['verbs'] = serialized['verbs'].map { |verb_data| verb_data.transform_keys(&:to_s) }
+    restored = VerbTable.from_h(serialized)
 
     assert restored.custom
     assert_equal ['Present', 'Past'], restored.form_columns
