@@ -5,7 +5,7 @@ require 'ostruct'
 require_relative '../models/argos_translation_fetcher'
 
 class ArgosTranslationFetcherTest < Minitest::Test
-  def test_validates_language_codes_without_a_cloud_api_key
+  def test_validates_language_codes_without_a_cloud_service
     fetcher = ArgosTranslationFetcher.new(python: 'python3')
     assert_equal 'nl', fetcher.validate_language!('NL')
     assert_raises(ArgumentError) { fetcher.validate_language!('../nl') }
