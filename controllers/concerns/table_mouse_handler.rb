@@ -8,7 +8,7 @@ module TableMouseHandler
       template[:code].upcase
     end
     custom_tables = Array(@library&.verb_tables).select(&:custom)
-    labels.concat(custom_tables.map { |table| table.name.to_s.empty? ? "CUSTOM · #{table.language.upcase}" : "CUSTOM · #{table.name}" })
+    labels.concat(custom_tables.map { |table| "CUSTOM · #{table.language.upcase}" })
     labels << '+'
 
     current_table = @library&.selected_verb_table
@@ -51,11 +51,9 @@ module TableMouseHandler
   def show_custom_verb_table_popup(table: nil)
     language_field = RatinField.new(placeholder: 'Language code (e.g. en)')
     language_field.text = table&.language.to_s
-    name_field = RatinField.new(placeholder: 'Table name')
-    name_field.text = table&.name.to_s
     columns_field = RatinField.new(placeholder: 'Columns, separated by commas')
     columns_field.text = table&.form_columns.to_a.join(', ')
-    fields = { language: language_field, name: name_field, columns: columns_field }
+    fields = { language: language_field, columns: columns_field }
     if table
       delete_field = RatinField.new(placeholder: 'Type DELETE here to remove this table')
       fields[:remove] = delete_field
@@ -73,19 +71,25 @@ module TableMouseHandler
       end
 
       language = data[:language].to_s.strip.downcase
-      name = data[:name].to_s.strip
       columns = VerbTable.normalize_form_columns(data[:columns].to_s.split(','))
       raise ArgumentError, 'Enter a language code and at least one column.' if language.empty? || columns.empty?
+      if VerbLanguageTemplates.supported?(language)
+        raise ArgumentError, 'This language code is already used by a standard verb table.'
+      end
 
       if table
         raise ArgumentError, 'Only custom verb tables can be edited.' unless table.custom
 
+        @library.verb_tables_for_language(language).each do |existing|
+          next if existing.id == table.id
+
+          raise ArgumentError, 'This language code is already used by another verb table.'
+        end
         table.language = language
-        table.name = name.empty? ? nil : name
+        table.name = nil
         table.form_columns = columns
       else
-        created = @library.create_verb_table(language: language, name: name.empty? ? nil : name,
-                                             custom: true, form_columns: columns)
+        created = @library.create_verb_table(language: language, custom: true, form_columns: columns)
         @library.select_verb_table(created.id)
       end
       @library_dirty = true
