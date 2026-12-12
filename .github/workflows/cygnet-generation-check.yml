@@ -1,0 +1,21 @@
+name: Cygnet meaning generation check
+
+on:
+  push:
+    branches:
+      - feature/verb-table
+    paths:
+      - 'scripts/generate_verb_meanings_from_cygnet.py'
+      - '.github/workflows/cygnet-generation-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Dutch meaning coverage report (dry run)
+        run: python3 scripts/generate_verb_meanings_from_cygnet.py --target-language nl --cache-dir /tmp/cygnet-cache
