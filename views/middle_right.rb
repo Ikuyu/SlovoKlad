@@ -308,6 +308,7 @@ def render_table_header(tui, frame, region, widths, colors, settings)
               ]
             end
   triangle = @current_sort_dir == :asc ? '▲' : '▼'
+  divider_indicator = @current_sort_dir == :asc ? '╿' : '╽'
   dividers_on = (@show_table_dividers == true)
 
   is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
@@ -384,9 +385,9 @@ def render_table_header(tui, frame, region, widths, colors, settings)
 
       prefix =
         if index.positive?
-          if index == 1 && sort_visible && @current_sort_col == :study then triangle
-          elsif index == 2 && sort_visible && @current_sort_col == :term then triangle
-          elsif index == 3 && sort_visible && @current_sort_col == :context then triangle
+          if index == 1 && sort_visible && @current_sort_col == :study then divider_indicator
+          elsif index == 2 && sort_visible && @current_sort_col == :term then divider_indicator
+          elsif index == 3 && sort_visible && @current_sort_col == :context then divider_indicator
           else '│'
           end
         else
@@ -453,7 +454,7 @@ def render_table_header(tui, frame, region, widths, colors, settings)
   indicator_area = RatatuiRuby::Layout::Rect.new(rechter_border_x, region.y, 1, 1)
 
   # Gebruik de actieve divider_style (fg van de actieve/gedimde border)
-  indicator_widget = tui.paragraph(text: triangle, style: divider_style)
+  indicator_widget = tui.paragraph(text: divider_indicator, style: divider_style)
 
   # Draw the character over the border with the highest priority.
   frame.render_widget(indicator_widget, indicator_area)
@@ -516,6 +517,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   focused = ((@active_focus.to_s == 'table') || (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) && !popup && !command && !error
   divider_style = tui.style(fg: focused ? settings.theme_item(:window_border) : settings.theme_item(:foreground), modifiers: [])
   triangle = @current_sort_dir == :asc ? '▲' : '▼'
+  divider_indicator = @current_sort_dir == :asc ? '╿' : '╽'
 
   # In the verb table, place the sort marker on the divider immediately
   # to the right of the sorted column, matching the deck table convention.
@@ -533,7 +535,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
                         end
     divider_marker = dividers_on && @sort_indicator_visible == true && @current_sort_col == previous_sort_key
     divider_text = if dividers_on
-                     divider_marker ? " #{triangle} " : ' │ '
+                     divider_marker ? " #{divider_indicator} " : ' │ '
                    else
                      ' ' * widths[:divider]
                    end
@@ -580,7 +582,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   # its divider marker, never the column header.
   right_border_x = region.x + region.width
   indicator_area = RatatuiRuby::Layout::Rect.new(right_border_x, region.y, 1, 1)
-  frame.render_widget(tui.paragraph(text: triangle, style: divider_style), indicator_area)
+  frame.render_widget(tui.paragraph(text: divider_indicator, style: divider_style), indicator_area)
 end
 
 def render_table_divider(tui, frame, region, color)
