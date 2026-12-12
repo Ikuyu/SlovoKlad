@@ -83,6 +83,9 @@ jobs:
       - name: Run verb table model tests
         run: ruby -Itest test/verb_table_model_test.rb
 
+      - name: Run verb meaning-language popup tests
+        run: ruby -Itest test/verb_table_meaning_language_popup_test.rb
+
       - name: Run localized verb meaning tests
         run: ruby -Itest test/verb_localized_meaning_test.rb
 
