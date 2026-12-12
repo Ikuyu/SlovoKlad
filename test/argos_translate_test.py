@@ -18,13 +18,23 @@ class FakeTranslator:
         return text
 
 
+class DirectModelTranslator(FakeTranslator):
+    def translate(self, text, source, target):
+        self.calls.append((text, source, target))
+        if (source, target) == ("es", "fr"):
+            return "parler"
+        if (source, target) == ("es", "en"):
+            return "speak"
+        return super().translate(text, source, target)
+
+
 class ArgosInfinitiveTranslationTest(unittest.TestCase):
     def test_removes_english_infinitive_marker_before_target_translation(self):
         translator = FakeTranslator()
         result = translate_infinitive(translator, "hablar", "es", "nl")
         self.assertEqual("spreken", result)
         self.assertEqual(
-            [("hablar", "es", "en"), ("speak", "en", "nl")],
+            [("hablar", "es", "en"), ("hablar", "es", "nl"), ("speak", "en", "nl")],
             translator.calls,
         )
 
@@ -32,7 +42,10 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
         translator = FakeTranslator()
         result = translate_infinitive(translator, "être", "fr", "nl")
         self.assertEqual("zijn", result)
-        self.assertEqual([("être", "fr", "en"), ("be", "en", "nl")], translator.calls)
+        self.assertEqual(
+            [("être", "fr", "en"), ("être", "fr", "nl"), ("be", "en", "nl")],
+            translator.calls,
+        )
 
     def test_removes_existing_english_to_prefix(self):
         translator = FakeTranslator()
@@ -45,7 +58,7 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
         result = translate_infinitive(translator, "hacer", "es", "nl")
         self.assertEqual("", result)
         self.assertEqual(
-            [("hacer", "es", "en"), ("do", "en", "nl")],
+            [("hacer", "es", "en"), ("hacer", "es", "nl"), ("do", "en", "nl")],
             translator.calls,
         )
 
@@ -54,9 +67,15 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
         result = translate_infinitive(translator, "hablar", "es", "fr")
         self.assertEqual("", result)
         self.assertEqual(
-            [("hablar", "es", "en"), ("speak", "en", "fr")],
+            [("hablar", "es", "en"), ("hablar", "es", "fr"), ("speak", "en", "fr")],
             translator.calls,
         )
+
+    def test_uses_direct_language_model_when_it_produces_a_translation(self):
+        translator = DirectModelTranslator()
+        result = translate_infinitive(translator, "hablar", "es", "fr", direct_route=True)
+        self.assertEqual("parler", result)
+        self.assertEqual([("hablar", "es", "en"), ("hablar", "es", "fr")], translator.calls)
 
 
 if __name__ == "__main__":
