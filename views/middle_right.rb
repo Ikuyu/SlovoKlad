@@ -484,11 +484,14 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   # Kolomkoppen blijven altijd in het normale lettertype; de handwritten-optie
   # geldt alleen voor de inhoud van tabelrijen.
   handwritten_headers = false
-  header_line = lambda do |text, cell_width, force_rtl_visual: false, suffix: ''|
-    # Reserve room for the sort marker before truncating the header. This keeps
-    # the marker visible even when the heading itself needs an ellipsis.
+  header_line = lambda do |text, cell_width, force_rtl_visual: false, suffix: '', trailing_padding: false|
+    # Reserve room for the sort marker and an explicit blank at the end of the
+    # final header cell before truncating. The blank must be part of the content:
+    # relying only on the table cell's unused width can still let text touch
+    # the outer border when the widget clips the cell.
     suffix_width = suffix.empty? ? 0 : Unicode::DisplayWidth.of(suffix) + 1
-    header_width = [cell_width.to_i - suffix_width, 0].max
+    trailing_width = trailing_padding ? 1 : 0
+    header_width = [cell_width.to_i - suffix_width - trailing_width, 0].max
 
     # Apply FriBidi before rendering; the table itself is laid out LTR.
     # Column six's Hebrew label contains Hebrew text followed by a parenthetical
@@ -519,6 +522,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
       header_spans << RatatuiRuby::Text::Span.new(content: ' ')
       header_spans << RatatuiRuby::Text::Span.new(content: suffix)
     end
+    header_spans << RatatuiRuby::Text::Span.new(content: ' ') if trailing_padding
 
     RatatuiRuby::Text::Line.new(spans: header_spans)
   end
@@ -581,12 +585,12 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
     # The final cell includes the reserved right-side padding in its widget
     # width. Do not let the header text consume that padding: keep one blank
     # terminal cell between the text (and optional sort marker) and the border.
-    header_cell_width = is_last_column ? [cell_width - 1, 0].max : cell_width
     force_rtl_visual = active_header_language.to_s == 'he' && index == 5
     cells << tui.table_cell(content: header_line.call(
-      header, header_cell_width,
+      header, cell_width,
       force_rtl_visual: force_rtl_visual,
-      suffix: show_header_marker ? triangle : ''
+      suffix: show_header_marker ? triangle : '',
+      trailing_padding: is_last_column
     ))
   end
 
