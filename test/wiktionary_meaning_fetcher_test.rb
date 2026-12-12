@@ -10,7 +10,7 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
 
   def test_extracts_only_verb_senses_for_requested_word_language
     document = {
-      'entries' => [
+      'definitions' => [
         {
           'lang_code' => 'de',
           'pos' => 'verb',
