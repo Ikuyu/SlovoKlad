@@ -57,11 +57,28 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
     assert_equal 'eten', @fetcher.send(:extract_translation, japanese, 'Japanese', 'nl')
   end
 
-  def test_japanese_and_portuguese_are_supported_verb_table_languages
-    assert VerbLanguageTemplates.supported?('ja')
-    assert VerbLanguageTemplates.supported?('pt')
-    assert_equal '日本語', VerbLanguageTemplates.fetch!('ja')[:language_name]
-    assert_equal 'Português', VerbLanguageTemplates.fetch!('pt')[:language_name]
+  def test_resolves_custom_source_language_names_from_wiktionary
+    @fetcher.define_singleton_method(:api_request) do |parameters|
+      if parameters[:text].include?('getCanonicalName')
+        { 'expandtemplates' => { 'wikitext' => 'Polish' } }
+      else
+        { 'expandtemplates' => { 'wikitext' => '1' } }
+      end
+    end
+
+    assert_equal 'Polish', @fetcher.send(:wiktionary_language_name, 'pl')
+  end
+
+  def test_returns_no_source_language_name_for_unknown_custom_code
+    @fetcher.define_singleton_method(:api_request) do |parameters|
+      if parameters[:text].include?('getCanonicalName')
+        { 'expandtemplates' => { 'wikitext' => '' } }
+      else
+        { 'expandtemplates' => { 'wikitext' => '1' } }
+      end
+    end
+
+    assert_nil @fetcher.send(:wiktionary_language_name, 'custom-code')
   end
 
   def test_validates_language_codes_against_wiktionary
