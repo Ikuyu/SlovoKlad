@@ -3,14 +3,14 @@
 require 'json'
 require_relative 'verb_table'
 require_relative '../config/verb_language_templates'
-require_relative 'wiktionary_meaning_fetcher'
+require_relative 'google_cloud_translation_fetcher'
 
 # Offline merge of packaged verb datasets into a user's language table.
 module VerbTableDataImporter
   # Replace all verb tables from the explicitly selected initial datasets.
   # The library's vocabulary subjects are not touched. Build and validate every
   # table before assigning anything so a malformed file cannot partially replace data.
-  def replace_verb_tables_from_datasets(data_dir: File.expand_path('../data/verb_tables/initial', __dir__), meaning_language: nil, meaning_fetcher: WiktionaryMeaningFetcher.new)
+  def replace_verb_tables_from_datasets(data_dir: File.expand_path('../data/verb_tables/initial', __dir__), meaning_language: nil, meaning_fetcher: GoogleCloudTranslationFetcher.new)
     target_meaning_language = meaning_language.nil? ? nil : meaning_fetcher.validate_language!(meaning_language)
     existing_meanings = {}
     Array(@verb_tables).each do |existing_table|
@@ -73,15 +73,15 @@ module VerbTableDataImporter
           source_language: language,
           target_language: target_meaning_language
         )
-        wiktionary_source_id = "wiktionary-en-#{target_meaning_language}"
-        unless translations.empty? || table.sources.any? { |source| source['id'] == wiktionary_source_id }
+        translation_source_id = "google-cloud-translation-#{target_meaning_language}"
+        unless translations.empty? || table.sources.any? { |source| source['id'] == translation_source_id }
           table.sources << {
-            'id' => wiktionary_source_id,
-            'name' => "English Wiktionary (#{target_meaning_language} translations)",
-            'url' => 'https://en.wiktionary.org/',
-            'edition' => 'English Wiktionary',
-            'license' => 'CC BY-SA 4.0 / GFDL',
-            'citation' => 'Translation templates from the English Wiktionary entry for each verb.'
+            'id' => translation_source_id,
+            'name' => "Google Cloud Translation (#{target_meaning_language})",
+            'url' => 'https://cloud.google.com/translate',
+            'edition' => 'Google Cloud Translation Basic',
+            'license' => 'Google Cloud terms of service',
+            'citation' => 'Machine translation via Google Cloud Translation; direct translation with English as an intermediate fallback.'
           }
         end
         missing_verbs.each do |verb|
@@ -89,7 +89,7 @@ module VerbTableDataImporter
           next unless translation && verb.meaning_for(target_meaning_language).to_s.strip.empty?
 
           verb.set_meaning(target_meaning_language, translation)
-          verb.source_ids = (Array(verb.source_ids) + [wiktionary_source_id]).uniq
+          verb.source_ids = (Array(verb.source_ids) + [translation_source_id]).uniq
         end
       end
 
@@ -154,7 +154,7 @@ module VerbTableDataImporter
       pending << [table, missing, translations]
     end
     pending.each do |table, verbs, translations|
-      source_id = "wiktionary-en-#{target}"
+      source_id = "google-cloud-translation-#{target}"
       added_to_table = 0
 
       verbs.each do |verb|
@@ -173,11 +173,11 @@ module VerbTableDataImporter
       if added_to_table.positive?
         table.sources << {
           'id' => source_id,
-          'name' => "English Wiktionary (#{target} translations)",
-          'url' => 'https://en.wiktionary.org/',
-          'edition' => 'English Wiktionary',
-          'license' => 'CC BY-SA 4.0 / GFDL',
-          'citation' => 'Translation templates from the English Wiktionary entry for each verb.'
+          'name' => "Google Cloud Translation (#{target})",
+          'url' => 'https://cloud.google.com/translate',
+          'edition' => 'Google Cloud Translation Basic',
+          'license' => 'Google Cloud terms of service',
+          'citation' => 'Machine translation via Google Cloud Translation; direct translation with English as an intermediate fallback.'
         } unless table.sources.any? { |source| source['id'] == source_id }
         table.meaning_language = target
       end
