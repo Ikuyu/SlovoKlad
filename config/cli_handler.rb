@@ -209,7 +209,7 @@ module CliHandler
         options[:import_to_deck] = index.to_s.strip
       end
 
-      opts.on('--import-verb-tables', 'Replace all verb tables with the bundled initial datasets') do
+      opts.on('--import-verb-tables', 'Load bundled initial datasets as verb tables') do
         options[:import_verb_tables] = true
       end
 
@@ -452,7 +452,7 @@ module CliHandler
     end
 
     languages = db.verb_tables.map(&:language).join(', ')
-    puts "\e[32mSuccess:\e[0m Replaced verb tables with #{imported_count} verbs across: #{languages}."
+    puts "\e[32mSuccess:\e[0m Loaded #{imported_count} verbs from the bundled datasets across: #{languages}."
   end
 
   private_class_method def self.execute_apkg_import_action(options, db, target_file)
