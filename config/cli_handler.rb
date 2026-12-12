@@ -427,25 +427,39 @@ module CliHandler
     end
 
     if options[:import] || options[:import_to] || options[:import_to_deck]
-      execute_import_action(options, db, target_file)
+      with_cli_spinner("Importing CSV files") do
+        execute_import_action(options, db, target_file)
+      end
       exit(0)
     end
 
     if options[:import_apkg]
-      execute_apkg_import_action(options, db, target_file)
+      with_cli_spinner("Importing Anki package") do
+        execute_apkg_import_action(options, db, target_file)
+      end
       exit(0)
     end
 
     # Run the export only when the user supplied the export argument.
-    execute_export_action(options, db, target_file) if options[:export]
+    if options[:export]
+      with_cli_spinner("Exporting library") do
+        execute_export_action(options, db, target_file)
+      end
+    end
 
     # Keep the reset logic outside the central dispatcher.
-    execute_reset_action(db, target_file) if options[:reset]
+    if options[:reset]
+      with_cli_spinner("Resetting study progress") do
+        execute_reset_action(db, target_file)
+      end
+    end
 
     # Deduplication is the final data task; stop if this option was not selected.
     return unless options[:dedup]
 
-    execute_dedup_action(db, target_file)
+    with_cli_spinner("Removing duplicate cards") do
+      execute_dedup_action(db, target_file)
+    end
   end
 
   # Read one y/n key in an interactive terminal; Enter accepts the default.
@@ -613,7 +627,7 @@ module CliHandler
       imported_count = if options[:meaning_language]
                          with_cli_spinner("Fetching meanings from Wiktionary", &import_operation)
                        else
-                         import_operation.call
+                         with_cli_spinner("Importing verb tables", &import_operation)
                        end
     rescue StandardError => e
       warn "\e[31mError importing verb tables:\e[0m #{e.message}"
