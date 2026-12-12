@@ -9,6 +9,7 @@ class WiktionaryMeaningFetcher
   API_URL = 'https://en.wiktionary.org/w/api.php'
   USER_AGENT = 'SlovoKlad/1.0 (https://github.com/Ikuyu/SlovoKlad; Wiktionary meaning import)'
   BATCH_SIZE = 40
+
   def initialize
     @validated_languages = {}
     @language_names = {}
@@ -38,6 +39,7 @@ class WiktionaryMeaningFetcher
     source = source_language.to_s.strip.downcase
     source_name = wiktionary_language_name(source)
     return {} unless source_name
+
     words = Array(verbs).map { |verb| verb.infinitive.to_s.strip }.reject(&:empty?).uniq
     results = {}
 
