@@ -971,6 +971,11 @@ module TableInputHandler
     false
   end
 
+  def verb_meaning_language(table)
+    configured = table.meaning_language.to_s.strip.downcase
+    configured.empty? ? AppConfig.settings.language.to_s.strip.downcase : configured
+  end
+
   def verb_popup_fields(table, verb = nil)
     template = VerbLanguageTemplates.fetch(table.language)
     # Keep the popup's top-to-bottom order identical to the table's
@@ -1001,7 +1006,7 @@ module TableInputHandler
     fields[:meaning] = RatinField.new(
       placeholder: AppConfig.settings.language_string(:table_header_field4).to_s
     )
-    fields[:meaning].text = verb.meaning_for(AppConfig.settings.language).to_s if verb
+    fields[:meaning].text = verb.meaning_for(verb_meaning_language(table)).to_s if verb
     fields
   end
 
@@ -1069,7 +1074,7 @@ module TableInputHandler
       allow_snapshot! if respond_to?(:allow_snapshot!)
       save_history_snapshot if respond_to?(:save_history_snapshot)
       table.verbs ||= []
-      locale = AppConfig.settings.language.to_s.strip.downcase
+      locale = verb_meaning_language(table)
       localized_meanings = locale.empty? ? {} : { locale => meaning }
       new_verb = Verb.new(infinitive: infinitive, forms: forms,
                            meaning: (locale == 'nl' ? meaning : ''), meanings: localized_meanings)
@@ -1115,7 +1120,7 @@ module TableInputHandler
       allow_snapshot! if respond_to?(:allow_snapshot!)
       save_history_snapshot if respond_to?(:save_history_snapshot)
       verb.infinitive = infinitive
-      verb.set_meaning(AppConfig.settings.language, meaning)
+      verb.set_meaning(verb_meaning_language(table), meaning)
       current_template_keys = VerbLanguageTemplates.fetch!(table.language)[:fields].map { |definition| definition[:key] }
       preserved_forms = verb.forms.reject { |key, _value| current_template_keys.include?(key) }
       verb.forms = preserved_forms.merge(forms)
