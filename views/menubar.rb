@@ -90,8 +90,8 @@ class MenuBarView
 
       if mode_switch_visible && verb_table_mode
         verb_table = app.instance_variable_get(:@library)&.selected_verb_table
-        template = verb_table && VerbLanguageTemplates.fetch(verb_table.language)
-        language_label = template ? template[:code].upcase : 'EN'
+        language_label = verb_table&.language.to_s.strip.upcase
+        language_label = 'EN' if language_label.empty?
         language_item_width = Unicode::DisplayWidth.of(" #{language_label} ")
         language_item_x = shared_indicator_x - language_item_width - 1
         app.instance_variable_set(
