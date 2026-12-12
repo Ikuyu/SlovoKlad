@@ -508,14 +508,28 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   divider_style = tui.style(fg: focused ? settings.theme_item(:window_border) : settings.theme_item(:foreground), modifiers: [])
   triangle = @current_sort_dir == :asc ? '╿' : '╽'
 
-  # Study belongs in the first (checkbox/study) column, just like in the deck.
-  study_suffix = @sort_indicator_visible == true && @current_sort_col == :study ? " #{triangle}" : ''
+  # In the verb table, place the sort marker on the divider immediately
+  # to the right of the sorted column, matching the deck table convention.
+  study_suffix = !dividers_on && @sort_indicator_visible == true && @current_sort_col == :study ? " #{triangle}" : ''
   cells = [tui.table_cell(content: header_line.call("#{headers.first}#{study_suffix}", widths[:checkbox]))]
 
   headers.drop(1).each_with_index do |header, offset|
     index = offset + 1
+    previous_sort_key = if index == 1
+                          :study
+                        elsif index == 2
+                          :infinitive
+                        else
+                          template ? template[:fields][index - 3][:key].to_sym : :context
+                        end
+    divider_marker = dividers_on && @sort_indicator_visible == true && @current_sort_col == previous_sort_key
+    divider_text = if dividers_on
+                     divider_marker ? " #{triangle} " : ' │ '
+                   else
+                     ' ' * widths[:divider]
+                   end
     cells << tui.table_cell(content: tui.text_line(spans: [
-      tui.text_span(content: dividers_on ? ' │ ' : ' ' * widths[:divider], style: divider_style)
+      tui.text_span(content: divider_text, style: divider_style)
     ]))
 
     sort_key = if index == 1
@@ -525,7 +539,10 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
                else
                  (template ? template[:fields][index - 2][:key].to_sym : :context)
                end
-    suffix = @sort_indicator_visible == true && @current_sort_col == sort_key ? " #{triangle}" : ''
+    # The final column has no following internal divider, so retain its
+    # indicator in the header when dividers are enabled.
+    suffix = @sort_indicator_visible == true && @current_sort_col == sort_key &&
+             (!dividers_on || index == headers.length - 1) ? " #{triangle}" : ''
     cell_width = widths[:content_columns][offset] + (offset == widths[:content_columns].length - 1 ? 3 : 0)
     force_rtl_visual = active_header_language.to_s == 'he' && index == 5
     cells << tui.table_cell(content: header_line.call("#{header}#{suffix}", cell_width, force_rtl_visual: force_rtl_visual))
