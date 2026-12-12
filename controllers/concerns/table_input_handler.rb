@@ -939,10 +939,13 @@ module TableInputHandler
 
   def verb_popup_fields(table, verb = nil)
     template = VerbLanguageTemplates.fetch!(table.language)
+    # Keep the popup's top-to-bottom order identical to the table's
+    # left-to-right data columns: infinitive, language-specific forms, meaning.
     fields = {
-      infinitive: RatinField.new(placeholder: template[:infinitive_label]),
-      meaning: RatinField.new(placeholder: AppConfig.settings.language_string(:table_header_field4).to_s)
+      infinitive: RatinField.new(placeholder: template[:infinitive_label])
     }
+    fields[:infinitive].text = verb.infinitive.to_s if verb
+
     template[:fields].each do |definition|
       key = definition[:key].to_sym
       options = Array(definition[:options])
@@ -955,7 +958,10 @@ module TableInputHandler
       field.text = verb.forms.fetch(definition[:key], '').to_s if verb
       fields[key] = field
     end
-    fields[:infinitive].text = verb.infinitive.to_s if verb
+
+    fields[:meaning] = RatinField.new(
+      placeholder: AppConfig.settings.language_string(:table_header_field4).to_s
+    )
     fields[:meaning].text = verb.meaning_for(AppConfig.settings.language).to_s if verb
     fields
   end
