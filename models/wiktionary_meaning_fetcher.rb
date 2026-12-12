@@ -104,10 +104,17 @@ class WiktionaryMeaningFetcher
     return nil unless heading_index
 
     body = sections[heading_index + 1].to_s
-    translation_section = body.split(/^={3,}\s*Translations\s*={3,}\s*$/i, 2)[1]
+    part_of_speech_sections = body.split(/^(===.*?===)\s*$/)
+    verb_heading_index = part_of_speech_sections.each_index.find do |index|
+      index.odd? && part_of_speech_sections[index].delete('=').strip.casecmp?('Verb')
+    end
+    return nil unless verb_heading_index
+
+    verb_body = part_of_speech_sections[verb_heading_index + 1].to_s
+    translation_section = verb_body.split(/^={4,}\s*Translations\s*={4,}\s*$/i, 2)[1]
     return nil unless translation_section
 
-    translation_section = translation_section.split(/^===+[^=].*?===+\s*$/, 2).first.to_s
+    translation_section = translation_section.split(/^={4,}[^=].*?={4,}\s*$/, 2).first.to_s
     template_pattern = /\{\{(?:t\+?|t-check|t-simple|tt|l)\s*\|\s*#{Regexp.escape(target_code)}\s*\|\s*([^|}\n]+)/i
     values = translation_section.scan(template_pattern).flatten.map { |value| clean_wikitext(value) }.reject(&:empty?)
     values.uniq.join('; ')
