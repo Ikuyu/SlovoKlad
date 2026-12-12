@@ -69,6 +69,9 @@ jobs:
       - name: Run verb table model tests
         run: ruby -Itest test/verb_table_model_test.rb
 
+      - name: Run localized verb meaning tests
+        run: ruby -Itest test/verb_localized_meaning_test.rb
+
       - name: Run verb import CLI tests
         run: ruby -Itest test/cli_verb_table_import_test.rb
 
