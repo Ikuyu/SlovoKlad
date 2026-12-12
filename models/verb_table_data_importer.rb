@@ -120,7 +120,7 @@ module VerbTableDataImporter
 
 
   # Fill only missing meanings in the user's existing verb tables.
-  # Fetch all translations before mutating any table so API failures leave the library untouched.
+  # Fetch translations before mutating tables so local model errors leave the library untouched.
   def fill_missing_verb_meanings(target_language:, meaning_fetcher: ArgosTranslationFetcher.new)
     target = meaning_fetcher.validate_language!(target_language)
     pending = []
