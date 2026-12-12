@@ -20,17 +20,17 @@ else
   # Honour an explicit interpreter choice first.
   if [ -n "$REQUESTED_PYTHON" ]; then
     if ! supports_argos "$REQUESTED_PYTHON"; then
-      printf 'Requested Python must be version 3.10 or newer: %s\\n' "$REQUESTED_PYTHON" >&2
+      printf 'Requested Python must be version 3.10 or newer: %s\n' "$REQUESTED_PYTHON" >&2
       exit 1
     fi
     PYTHON="$REQUESTED_PYTHON"
   else
     # Homebrew's versioned Python keeps its unversioned executable here.
-    for candidate in \\
-      python3.11 \\
-      /opt/homebrew/opt/python@3.11/libexec/bin/python3 \\
-      /usr/local/opt/python@3.11/libexec/bin/python3 \\
-      python3 \\
+    for candidate in \
+      python3.11 \
+      /opt/homebrew/opt/python@3.11/libexec/bin/python3 \
+      /usr/local/opt/python@3.11/libexec/bin/python3 \
+      python3 \
       python
     do
       if supports_argos "$candidate"; then
