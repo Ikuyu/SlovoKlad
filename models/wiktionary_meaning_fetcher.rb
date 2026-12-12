@@ -8,6 +8,7 @@ require 'uri'
 class WiktionaryMeaningFetcher
   BASE_URL = 'https://api.wiktapi.dev/v1'.freeze
   USER_AGENT = 'SlovoKlad/1.0 (verb meaning lookup)'.freeze
+  TRANSLATION_FALLBACK_EDITION = 'en'.freeze
 
   def initialize(open_timeout: 5, read_timeout: 15)
     @open_timeout = open_timeout
@@ -36,25 +37,53 @@ class WiktionaryMeaningFetcher
   end
 
   # The edition selects the gloss language; lang filters the infinitive language.
+  # If that edition has no gloss, use English Wiktionary's translation table as
+  # a language-neutral fallback and select the requested target language.
   def fetch(infinitive, word_language:, meaning_language:)
     word = infinitive.to_s.strip
     return nil if word.empty?
 
-    uri = URI("#{BASE_URL}/#{escape_segment(meaning_language)}/word/#{escape_segment(word)}")
-    uri.query = URI.encode_www_form(lang: word_language)
-    response = request(uri)
+    definition = fetch_verb_gloss(word, word_language, meaning_language)
+    return definition unless definition.to_s.strip.empty?
+    return nil if meaning_language.to_s.casecmp?(TRANSLATION_FALLBACK_EDITION)
 
-    return nil if response.code.to_i == 404
-    unless response.is_a?(Net::HTTPSuccess)
-      raise IOError, "WiktAPI returned HTTP #{response.code} for #{word}."
-    end
-
-    extract_verb_glosses(JSON.parse(response.body), word_language).first
+    fetch_verb_translation(word, word_language, meaning_language)
   rescue JSON::ParserError
     raise IOError, "WiktAPI returned invalid JSON for #{word}."
   end
 
   private
+
+  def fetch_verb_gloss(word, word_language, meaning_language)
+    uri = word_uri(meaning_language, word)
+    uri.query = URI.encode_www_form(lang: word_language)
+    response = request(uri)
+    return nil if response.code.to_i == 404
+
+    unless response.is_a?(Net::HTTPSuccess)
+      raise IOError, "WiktAPI returned HTTP #{response.code} for #{word}."
+    end
+
+    extract_verb_glosses(JSON.parse(response.body), word_language).first
+  end
+
+  def fetch_verb_translation(word, word_language, meaning_language)
+    uri = word_uri(TRANSLATION_FALLBACK_EDITION, word, 'translations')
+    uri.query = URI.encode_www_form(lang: word_language)
+    response = request(uri)
+    return nil if response.code.to_i == 404
+
+    unless response.is_a?(Net::HTTPSuccess)
+      raise IOError, "WiktAPI returned HTTP #{response.code} while looking up translations for #{word}."
+    end
+
+    extract_verb_translations(JSON.parse(response.body), word_language, meaning_language).first
+  end
+
+  def word_uri(edition, word, resource = nil)
+    suffix = resource ? "/#{resource}" : ''
+    URI("#{BASE_URL}/#{escape_segment(edition)}/word/#{escape_segment(word)}#{suffix}")
+  end
 
   def request(uri)
     http_request = Net::HTTP::Get.new(uri)
@@ -87,6 +116,27 @@ class WiktionaryMeaningFetcher
           text = gloss.to_s.strip
           text unless text.empty?
         end.first
+      end
+    end.uniq
+  end
+
+  def extract_verb_translations(document, word_language, meaning_language)
+    entries = document.is_a?(Hash) ? document['translations'] : nil
+    return [] unless entries.is_a?(Array)
+
+    entries.select do |entry|
+      entry.is_a?(Hash) &&
+        entry['lang_code'].to_s.casecmp?(word_language.to_s) &&
+        entry['pos'].to_s.casecmp?('verb')
+    end.flat_map do |entry|
+      Array(entry['translations']).filter_map do |translation|
+        next unless translation.is_a?(Hash)
+
+        language_code = translation['lang_code'] || translation['code']
+        next unless language_code.to_s.casecmp?(meaning_language.to_s)
+
+        translated_word = translation['word'].to_s.strip
+        translated_word unless translated_word.empty?
       end
     end.uniq
   end
