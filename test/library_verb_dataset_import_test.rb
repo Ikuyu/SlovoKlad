@@ -221,6 +221,8 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     assert_equal 'to move quickly', run.meaning_for('en')
     assert_equal 'rennen', run.meaning_for('nl')
     assert_equal ['run'], fetcher.requested_words
+    assert_includes run.source_ids, 'wiktionary-en-nl'
+    assert table.sources.any? { |source| source['id'] == 'wiktionary-en-nl' && source['edition'] == 'English Wiktionary' }
   end
 
   def test_replacement_is_atomic_when_a_dataset_is_invalid
