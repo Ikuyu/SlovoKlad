@@ -3,8 +3,9 @@
 require 'json'
 require 'net/http'
 require 'uri'
+require 'timeout'
 
-# Reads translations from the English Wiktionary edition.
+# Resolves verb meanings from English Wiktionary and structured dictionary fallbacks.
 class WiktionaryMeaningFetcher
   API_URL = 'https://en.wiktionary.org/w/api.php'
   WIKTAPI_URL = 'https://api.wiktapi.dev/v1/en/word'
@@ -163,7 +164,9 @@ class WiktionaryMeaningFetcher
     cleaned = values.map { |value| clean_wikitext(value) }.reject(&:empty?).uniq
     cleaned.empty? ? nil : cleaned.join('; ')
   rescue JSON::ParserError
-    raise IOError, 'WiktAPI returned invalid JSON.'
+    nil
+  rescue IOError, SystemCallError, Timeout::Error
+    nil
   end
 
   def fetch_english_gloss_translation(word, source_code, target_code)
