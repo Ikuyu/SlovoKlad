@@ -683,7 +683,8 @@ module TableInputHandler
                                          else
                                            []
                                          end
-                      sortable_columns[key_str.to_i - 1]
+                      column_index = key_str == '0' ? 9 : key_str.to_i - 1
+                      sortable_columns[column_index]
                     else
                       case key_str
                       when '1' then :study
