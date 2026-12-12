@@ -10,7 +10,7 @@ These files are curated starter lists for the language-specific verb tables:
 - `ru.json`: 110 common Russian verbs selected for learner courses and textbooks.
 - `he.json`: 85 common Modern Hebrew verbs selected for learner courses and ulpan study.
 
-Each entry has a stable `dataset_id`, source references, English meanings, and language-specific principal forms. The existing English and German meaning values are retained from earlier dataset versions and still need a separate language-consistency pass. The lists are deliberately compact learner references, not exhaustive dictionaries.
+Each entry has a stable `dataset_id`, source references, a meaning in the language declared by the dataset's `meaning_language` field, and language-specific principal forms. English and German datasets currently provide Dutch meanings; French, Spanish, Italian, Russian, and Hebrew datasets provide English meanings. The lists are deliberately compact learner references, not exhaustive dictionaries.
 
 ## Sources and reuse
 
