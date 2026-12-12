@@ -965,15 +965,20 @@ module TableInputHandler
   end
 
   def verb_popup_fields(table, verb = nil)
-    template = VerbLanguageTemplates.fetch!(table.language)
+    template = VerbLanguageTemplates.fetch(table.language)
     # Keep the popup's top-to-bottom order identical to the table's
-    # left-to-right data columns: infinitive, language-specific forms, meaning.
+    # left-to-right data columns: infinitive, custom/template forms, meaning.
     fields = {
-      infinitive: RatinField.new(placeholder: template[:infinitive_label])
+      infinitive: RatinField.new(placeholder: template ? template[:infinitive_label] : 'Infinitive')
     }
     fields[:infinitive].text = verb.infinitive.to_s if verb
 
-    template[:fields].each do |definition|
+    definitions = if table.custom
+                    table.form_columns.each_with_index.map { |label, index| { key: "custom_#{index}", label: label, options: [] } }
+                  else
+                    template ? template[:fields] : []
+                  end
+    definitions.each do |definition|
       key = definition[:key].to_sym
       options = Array(definition[:options])
       placeholder = if options.empty?
@@ -999,10 +1004,16 @@ module TableInputHandler
   end
 
   def collect_verb_form_values(table, form_data)
-    template = VerbLanguageTemplates.fetch!(table.language)
-    submitted_values = template[:fields].each_with_object({}) do |definition, result|
+    template = VerbLanguageTemplates.fetch(table.language)
+    definitions = if table.custom
+                    table.form_columns.each_index.map { |index| { key: "custom_#{index}" } }
+                  else
+                    template ? template[:fields] : []
+                  end
+    submitted_values = definitions.each_with_object({}) do |definition, result|
       result[definition[:key]] = verb_form_data_value(form_data, definition[:key].to_sym)
     end
+    return [submitted_values, []] if table.custom
 
     applicable_fields = template[:fields].select do |definition|
       conditions = definition[:applies_when]
