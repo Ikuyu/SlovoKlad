@@ -25,10 +25,27 @@ class CliVerbTableImportTest < Minitest::Test
   def test_cli_option_selects_the_replacement_import_action
     options = CliHandler.send(:default_options)
     parser = CliHandler.send(:build_option_parser, options)
-    parser.parse!(['--import-verb-tables'])
+    parser.parse!(['--import-verb-tables', '--meaning-language', 'nl'])
 
+    assert_equal 'nl', options[:meaning_language]
     assert_equal true, options[:import_verb_tables]
     assert CliHandler.send(:data_action_requested?, options)
+  end
+
+  def test_file_argument_can_precede_or_follow_options
+    [
+      ['library.json', '--import-verb-tables', '--meaning-language', 'nl'],
+      ['--import-verb-tables', '--meaning-language', 'nl', 'library.json']
+    ].each do |arguments|
+      options = CliHandler.send(:default_options)
+      parser = CliHandler.send(:build_option_parser, options)
+      remaining = arguments.dup
+      parser.parse!(remaining)
+
+      assert_equal true, options[:import_verb_tables]
+      assert_equal 'nl', options[:meaning_language]
+      assert_equal ['library.json'], remaining
+    end
   end
 
   def test_confirmation_defaults_to_yes
