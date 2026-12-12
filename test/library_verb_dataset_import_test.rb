@@ -25,7 +25,7 @@ class VerbTableDataImportHarness
     )
     table.add_verb(custom)
     @library.instance_variable_set(:@verb_tables, [table])
-    fetcher = FakeWiktionaryMeaningFetcher.new
+    fetcher = FakeArgosMeaningFetcher.new
 
     result = @library.fill_missing_verb_meanings(target_language: 'nl', meaning_fetcher: fetcher)
 
@@ -46,7 +46,7 @@ class VerbTableDataImportHarness
     table.add_verb(verb)
     @library.instance_variable_set(:@verb_tables, [table])
 
-    result = @library.fill_missing_verb_meanings(target_language: 'nl', meaning_fetcher: FakeWiktionaryMeaningFetcher.new)
+    result = @library.fill_missing_verb_meanings(target_language: 'nl', meaning_fetcher: FakeArgosMeaningFetcher.new)
 
     assert_equal({ added: 0, missing: 0, missing_by_language: {}, unsupported_languages: [] }, result)
     assert_equal 'handmatig', verb.meaning_for('nl')
@@ -54,7 +54,7 @@ class VerbTableDataImportHarness
 
 end
 
-class FakeWiktionaryMeaningFetcher
+class FakeArgosMeaningFetcher
   attr_reader :requested_words
 
   def validate_language!(code)
@@ -251,7 +251,7 @@ class LibraryVerbDatasetImportTest < Minitest::Test
       { 'infinitive' => 'go', 'forms' => { 'past_simple' => 'went' }, 'meaning' => 'to move' },
       { 'infinitive' => 'run', 'forms' => { 'past_simple' => 'ran' }, 'meaning' => 'to move quickly' }
     ], meaning_language: 'en')
-    fetcher = FakeWiktionaryMeaningFetcher.new
+    fetcher = FakeArgosMeaningFetcher.new
 
     assert_equal 2, @library.replace_verb_tables_from_datasets(
       data_dir: @data_dir, meaning_language: 'nl', meaning_fetcher: fetcher
