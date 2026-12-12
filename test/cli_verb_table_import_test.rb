@@ -33,6 +33,32 @@ class CliVerbTableImportTest < Minitest::Test
   end
 
 
+  def test_reset_verb_tables_option_selects_reset_action
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--reset-verb-tables'])
+
+    assert_equal true, options[:reset_verb_tables]
+    assert CliHandler.send(:data_action_requested?, options)
+  end
+
+  def test_reset_confirmation_requires_explicit_yes
+    result, output = with_confirmation_input("\\n") do
+      CliHandler.send(:confirm_verb_table_reset)
+    end
+
+    assert_equal false, result
+    assert_includes output, '[y/N]'
+  end
+
+  def test_reset_confirmation_accepts_explicit_yes
+    result, = with_confirmation_input("y\\n") do
+      CliHandler.send(:confirm_verb_table_reset)
+    end
+
+    assert_equal true, result
+  end
+
   def test_meaning_language_alone_selects_non_destructive_fill_action
     options = CliHandler.send(:default_options)
     parser = CliHandler.send(:build_option_parser, options)
