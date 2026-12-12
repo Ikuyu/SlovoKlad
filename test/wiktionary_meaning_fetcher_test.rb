@@ -88,7 +88,7 @@ class WiktionaryMeaningFetcherTest < Minitest::Test
       response
     end
 
-    Net::HTTP.stub(:start, ->(*_args, **_kwargs, &_block) { http }) do
+    Net::HTTP.stub(:start, ->(*_args, **_kwargs, &block) { block.call(http) }) do
       result = @fetcher.send(:request, URI('https://example.test/'))
       assert_same response, result
     end
