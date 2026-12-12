@@ -13,7 +13,10 @@ class WiktionaryMeaningFetcher
   USER_AGENT = 'SlovoKlad/1.0 (https://github.com/Ikuyu/SlovoKlad; Wiktionary meaning import)'
   BATCH_SIZE = 40
 
+  attr_reader :mymemory_quota_exceeded
+
   def initialize
+    @mymemory_quota_exceeded = false
     @validated_languages = {}
     @language_names = {}
   end
@@ -193,13 +196,22 @@ class WiktionaryMeaningFetcher
       Array(entry['senses']).flat_map { |sense| Array(sense['glosses']) }
     end.map { |gloss| gloss.to_s.strip }.reject(&:empty?).uniq.first(2)
 
-    translated = glosses.filter_map { |gloss| translate_english_gloss(gloss, target_code) }.uniq
+    translated = []
+    glosses.each do |gloss|
+      break if mymemory_quota_exceeded
+
+      value = translate_english_gloss(gloss, target_code)
+      translated << value if value
+    end
+    translated.uniq!
     translated.empty? ? nil : translated.join('; ')
   rescue JSON::ParserError, IOError, SystemCallError, Timeout::Error
     nil
   end
 
   def translate_english_gloss(gloss, target_code)
+    return nil if mymemory_quota_exceeded
+
     uri = URI(MYMEMORY_URL)
     uri.query = URI.encode_www_form(q: gloss, langpair: "en|#{target_code}", mt: 1)
     request = Net::HTTP::Get.new(uri)
@@ -209,10 +221,19 @@ class WiktionaryMeaningFetcher
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 10, read_timeout: 30) do |http|
       http.request(request)
     end
-    return nil unless response.is_a?(Net::HTTPSuccess)
+    unless response.is_a?(Net::HTTPSuccess)
+      @mymemory_quota_exceeded = true if response.code.to_i == 429
+      return nil
+    end
 
     payload = JSON.parse(response.body)
-    return nil unless payload['responseStatus'].to_i == 200
+    details = payload['responseDetails'].to_s
+    status = payload['responseStatus'].to_i
+    if status == 429 || details.match?(/quota|daily|limit|available free translations|too many requests/i)
+      @mymemory_quota_exceeded = true
+      return nil
+    end
+    return nil unless status == 200
 
     translated = payload.dig('responseData', 'translatedText').to_s.strip
     return nil if translated.empty? || translated.casecmp?(gloss)
