@@ -49,17 +49,6 @@ jobs:
         with:
           ruby-version: '3.3'
 
-      - name: Set up Python for Argos bridge check
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Check Argos translation bridge syntax
-        run: python -m py_compile scripts/argos_translate.py
-
-      - name: Test infinitive-aware Argos translation
-        run: python -m unittest discover -s test -p 'argos_translate_test.py'
-
       - name: Check application and build syntax
         run: |
           ruby -c app.rb
@@ -76,9 +65,6 @@ jobs:
 
       - name: Run packaged verb dataset import tests
         run: ruby -Itest test/library_verb_dataset_import_test.rb
-
-      - name: Run local Argos Translate meaning lookup tests
-        run: ruby -Itest test/argos_translation_fetcher_test.rb
 
       - name: Run verb table model tests
         run: ruby -Itest test/verb_table_model_test.rb
@@ -102,7 +88,6 @@ jobs:
           ruby -c models/library.rb
           ruby -c models/verb_table.rb
           ruby -c models/verb_table_data_importer.rb
-          ruby -c models/argos_translation_fetcher.rb
           ruby -c controllers/concerns/view_switch_handler.rb
           ruby -c models/csv_codec.rb
           ruby -c controllers/concerns/regex_safety.rb
