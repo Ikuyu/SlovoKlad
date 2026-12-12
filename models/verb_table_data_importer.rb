@@ -124,6 +124,9 @@ module VerbTableDataImporter
   def fill_missing_verb_meanings(target_language:, meaning_fetcher: WiktionaryMeaningFetcher.new)
     target = meaning_fetcher.validate_language!(target_language)
     pending = []
+    unsupported_languages = []
+    added_count = 0
+    missing_count = 0
 
     Array(@verb_tables).each do |table|
       source_language = table.language.to_s.strip.downcase
@@ -134,6 +137,13 @@ module VerbTableDataImporter
       end
       next if missing.empty?
 
+      if meaning_fetcher.respond_to?(:wiktionary_language_name) &&
+         meaning_fetcher.wiktionary_language_name(source_language).nil?
+        unsupported_languages << source_language
+        missing_count += missing.length
+        next
+      end
+
       translations = meaning_fetcher.fetch_meanings(
         missing,
         source_language: source_language,
@@ -141,9 +151,6 @@ module VerbTableDataImporter
       )
       pending << [table, missing, translations]
     end
-
-    added_count = 0
-    missing_count = 0
     pending.each do |table, verbs, translations|
       source_id = "wiktionary-en-#{target}"
       added_to_table = 0
@@ -173,7 +180,7 @@ module VerbTableDataImporter
       end
     end
 
-    { added: added_count, missing: missing_count }
+    { added: added_count, missing: missing_count, unsupported_languages: unsupported_languages.uniq }
   end
 
   # Merge packaged language data into a table without replacing user edits.
