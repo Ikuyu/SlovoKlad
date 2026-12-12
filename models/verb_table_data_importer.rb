@@ -127,6 +127,7 @@ module VerbTableDataImporter
     unsupported_languages = []
     added_count = 0
     missing_count = 0
+    missing_by_language = Hash.new(0)
 
     Array(@verb_tables).each do |table|
       source_language = table.language.to_s.strip.downcase
@@ -141,6 +142,7 @@ module VerbTableDataImporter
          meaning_fetcher.wiktionary_language_name(source_language).nil?
         unsupported_languages << source_language
         missing_count += missing.length
+        missing_by_language[source_language] += missing.length
         next
       end
 
@@ -164,6 +166,7 @@ module VerbTableDataImporter
           added_to_table += 1
         else
           missing_count += 1
+          missing_by_language[table.language.to_s.strip.downcase] += 1
         end
       end
 
@@ -180,7 +183,7 @@ module VerbTableDataImporter
       end
     end
 
-    { added: added_count, missing: missing_count, unsupported_languages: unsupported_languages.uniq }
+    { added: added_count, missing: missing_count, missing_by_language: missing_by_language, unsupported_languages: unsupported_languages.uniq }
   end
 
   # Merge packaged language data into a table without replacing user edits.
