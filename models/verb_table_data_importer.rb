@@ -73,9 +73,23 @@ module VerbTableDataImporter
           source_language: language,
           target_language: target_meaning_language
         )
+        wiktionary_source_id = "wiktionary-en-#{target_meaning_language}"
+        unless translations.empty?
+          table.sources << {
+            'id' => wiktionary_source_id,
+            'name' => "English Wiktionary (#{target_meaning_language} translations)",
+            'url' => 'https://en.wiktionary.org/',
+            'edition' => 'English Wiktionary',
+            'license' => 'CC BY-SA 4.0 / GFDL',
+            'citation' => 'Translation templates from the English Wiktionary entry for each verb.'
+          }
+        end
         missing_verbs.each do |verb|
           translation = translations[verb.infinitive]
-          verb.set_meaning(target_meaning_language, translation) if translation && verb.meaning_for(target_meaning_language).to_s.strip.empty?
+          next unless translation && verb.meaning_for(target_meaning_language).to_s.strip.empty?
+
+          verb.set_meaning(target_meaning_language, translation)
+          verb.source_ids = (Array(verb.source_ids) + [wiktionary_source_id]).uniq
         end
       end
 
