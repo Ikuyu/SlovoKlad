@@ -695,29 +695,53 @@ module TableMouseHandler
       true
     end
 
-    @popup.active_popup[:items] = [
-      settings.language_string(:table_context_undo),
-      settings.language_string(:table_context_redo),
-      :separator,
-      settings.language_string(:table_context_add),
-      settings.language_string(:table_context_rename),
-      settings.language_string(:table_context_delete),
-      settings.language_string(:table_context_sort),
-      :separator,
-      settings.language_string(:table_context_search),
-      settings.language_string(:table_context_replace),
-      :separator,
-      settings.language_string(:table_context_speak),
-      :separator,
-      settings.language_string(:table_context_study)
-    ]
+    verb_table_menu = @verb_table_view_active == true
+    if verb_table_menu
+      @popup.active_popup[:items] = [
+        settings.language_string(:table_context_undo),
+        settings.language_string(:table_context_redo),
+        :separator,
+        settings.language_string(:table_context_add),
+        settings.language_string(:table_context_rename),
+        settings.language_string(:table_context_delete),
+        settings.language_string(:table_context_sort),
+        :separator,
+        settings.language_string(:table_context_search),
+        settings.language_string(:table_context_replace),
+        :separator,
+        settings.language_string(:table_context_speak),
+        :separator,
+        settings.language_string(:table_context_study)
+      ]
+      @popup.active_popup[:actions] = [
+        :undo, :redo, nil, :add, :edit, :delete,
+        :sort_submenu, nil, :search, :replace, nil, :play, nil, :study
+      ]
+      @popup.active_popup[:verb_table_context] = true
+    else
+      @popup.active_popup[:items] = [
+        settings.language_string(:table_context_undo),
+        settings.language_string(:table_context_redo),
+        :separator,
+        settings.language_string(:table_context_add),
+        settings.language_string(:table_context_rename),
+        settings.language_string(:table_context_delete),
+        settings.language_string(:table_context_sort),
+        :separator,
+        settings.language_string(:table_context_search),
+        settings.language_string(:table_context_replace),
+        :separator,
+        settings.language_string(:table_context_speak),
+        :separator,
+        settings.language_string(:table_context_study)
+      ]
+      @popup.active_popup[:actions] = [
+        :undo, :redo, nil, :add, :edit, :delete,
+        :sort_submenu, nil, :search, :replace, nil, :play, nil, :study_submenu
+      ]
+    end
 
     @popup.active_popup[:context_menu_source] = :table
-
-    @popup.active_popup[:actions] = [
-      :undo, :redo, nil, :add, :edit, :delete,
-      :sort_submenu, nil, :search, :replace, nil, :play, nil, :study_submenu
-    ]
 
     @popup.active_popup[:disabled_actions] = []
     @popup.active_popup[:submenu_items] = []
