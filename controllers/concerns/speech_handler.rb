@@ -1,5 +1,5 @@
 module SpeechHandler
-  def speak_term(term, context_receiver = self)
+  def speak_term(term, context_receiver = self, lang: nil)
     return if term.to_s.strip.empty?
 
     settings = AppConfig.settings
@@ -13,7 +13,7 @@ module SpeechHandler
         term.to_s,
         command: opts[:speech_command],
         voice: opts[:speech_voice],
-        lang: opts[:speech_lang],
+        lang: lang || opts[:speech_lang],
         on_loading: lambda {
           context_receiver.trigger_statusbar_message(
             loading_text,
