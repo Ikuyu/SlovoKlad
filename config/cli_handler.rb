@@ -19,6 +19,10 @@ module CliHandler
 
     parser = build_option_parser(options)
     parse_cli_arguments!(parser)
+    if options[:reset_verb_tables] && (options[:import_verb_tables] || options[:meaning_language])
+      warn "\\e[31mError:\\e[0m --reset-verb-tables cannot be combined with --import-verb-tables or --meaning-language."
+      exit(1)
+    end
     # A persistent worker receives each utterance as a JSON line on stdin.
     cmd = options[:speech_command].to_s
     unless cmd.empty?
