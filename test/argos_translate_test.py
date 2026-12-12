@@ -2,6 +2,7 @@ import unittest
 
 from scripts.argos_translate import (
     compact_debug_value,
+    english_equivalent,
     has_repeated_token_artifact,
     normalize_english_pivot,
     round_trip_matches,
@@ -68,6 +69,18 @@ class QualityCheckTranslator(FakeTranslator):
                 "loon": "wage",
                 "win overwinning": "win victory",
             }[text]
+        return text
+
+
+class GermanToTurkishTranslator(FakeTranslator):
+    def translate(self, text, source, target):
+        self.calls.append((text, source, target))
+        if (source, target) == ("de", "en"):
+            return "baking"
+        if (source, target) == ("en", "tr"):
+            return "fırınlamak için"
+        if (source, target) == ("tr", "en"):
+            return "to bake"
         return text
 
 
@@ -144,6 +157,26 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
         rendered = compact_debug_value(" ".join(["found"] * 100), limit=40)
         self.assertLessEqual(len(rendered), 40)
         self.assertTrue(rendered.endswith("…"))
+
+    def test_english_gerunds_match_silent_e_infinitives(self):
+        self.assertTrue(english_equivalent("baking", "bake"))
+        self.assertTrue(english_equivalent("driving", "drive"))
+        self.assertTrue(english_equivalent("running", "run"))
+
+    def test_accepts_valid_translation_when_pivot_is_a_gerund(self):
+        translator = GermanToTurkishTranslator()
+        result = translate_infinitive(
+            translator, "backen", "de", "tr", round_trip_route=True
+        )
+        self.assertEqual("fırınlamak için", result)
+        self.assertEqual(
+            [
+                ("backen", "de", "en"),
+                ("to baking", "en", "tr"),
+                ("fırınlamak için", "tr", "en"),
+            ],
+            translator.calls,
+        )
 
     def test_round_trip_accepts_a_prepositional_verb_translation(self):
         self.assertTrue(round_trip_matches("listen", "listen to"))
