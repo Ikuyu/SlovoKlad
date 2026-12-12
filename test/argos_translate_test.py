@@ -40,6 +40,24 @@ class ArgosInfinitiveTranslationTest(unittest.TestCase):
         self.assertEqual("be", result)
         self.assertEqual([("être", "fr", "en")], translator.calls)
 
+    def test_does_not_return_english_pivot_unchanged_for_non_english_target(self):
+        translator = FakeTranslator()
+        result = translate_infinitive(translator, "hacer", "es", "nl")
+        self.assertEqual("", result)
+        self.assertEqual(
+            [("hacer", "es", "en"), ("do", "en", "nl")],
+            translator.calls,
+        )
+
+    def test_english_pivot_leak_check_is_not_hardcoded_to_dutch(self):
+        translator = FakeTranslator()
+        result = translate_infinitive(translator, "hablar", "es", "fr")
+        self.assertEqual("", result)
+        self.assertEqual(
+            [("hablar", "es", "en"), ("speak", "en", "fr")],
+            translator.calls,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
