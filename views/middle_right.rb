@@ -261,7 +261,10 @@ def table_column_widths(data_region)
     last_padding = [3, [data_region.width - checkbox - (count * (div_w + 1)), 1].max].min
     checkbox = [checkbox, [data_region.width - (count * (div_w + 1)) - last_padding, 1].max].min
 
-    available = [data_region.width - checkbox - (div_w * count) - last_padding, count].max
+    # Keep the entire verb-table grid one terminal cell narrower than its
+    # viewport. This reserves a real gap before the pane's right border;
+    # padding inside the final cell alone is not sufficient.
+    available = [data_region.width - 1 - checkbox - (div_w * count) - last_padding, count].max
     base, remainder = available.divmod(count)
     content_widths = Array.new(count, base)
     remainder.times { |index| content_widths[index] += 1 }
