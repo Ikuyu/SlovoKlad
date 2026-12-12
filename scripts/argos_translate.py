@@ -97,7 +97,7 @@ def translate_infinitive(translate, word, source, target, direct_route=False, ro
         if direct and direct.casefold() not in {word.casefold(), english_verb.casefold()}:
             candidates.append(direct)
 
-    translated = translate.translate(english_verb, "en", target).strip()
+    translated = translate.translate(f"to {english_verb}", "en", target).strip()
     if translated and translated.casefold() != english_verb.casefold():
         candidates.append(translated)
 
