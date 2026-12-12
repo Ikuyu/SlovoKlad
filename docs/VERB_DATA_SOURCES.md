@@ -1,8 +1,8 @@
 # Verb-table data sources and attribution
 
-This document describes the curated starter datasets currently staged in
-`data/verb_tables/initial/`. It supersedes the earlier compact/extended
-Wiktionary extraction plan for these initial lists.
+This document describes the curated starter datasets staged in
+`data/verb_tables/initial/` and the Cygnet-based process used to add verified
+target-language verb lemmas.
 
 ## Current starter datasets
 
@@ -71,8 +71,4 @@ existing verb tables. Custom verbs, edits, and existing study state in those
 tables are therefore lost. Ordinary vocabulary subjects are preserved. If the
 user declines the confirmation, the library file is not changed.
 
-The older Kaikki.org/Wiktextract extraction and classification scripts remain
-in the repository for research and possible future use. Historic `list_mode`
-and `list_group` keys are ignored when old library files are read and are
-omitted the next time those files are saved. They are not categories in the
-current data model or learner-facing verb tables.
+## Target-language meaning generation\n\nRun `python3 scripts/generate_verb_meanings_from_cygnet.py --target-language nl`\nto preview coverage, or add `--write` to update the local JSON datasets. The\ngenerator uses the pinned Cygnet 2026.12.05 SQLite database and its separate\nprovenance database. It downloads both snapshots once into\n`~/.cache/slovoklad/cygnet`; together they require roughly 480 MB compressed\nand 1.5 GB unpacked. The application itself does not need these databases: it\nimports the generated JSON offline.\n\nA result is accepted only when the source and target entries are both tagged\n`VERB`, both selected forms are rank-0 dictionary lemmas, and they share a\nverb synset. Provenance is checked for the source entry, source sense, target\nentry, target sense, and synset. Wiktionary/Kaikki-derived sources are rejected.\nWhen multiple target lemmas tie for the greatest number of shared senses, the\ngenerator leaves the target meaning empty rather than guessing.\n\nThe generator adds upstream source IDs, versions, URLs, licences, and citations\nto each dataset's `sources` manifest and to the relevant verb's `source_ids`.\nRetain these records when redistributing generated data; each upstream wordnet\nkeeps its own licence. Cygnet's database and provenance schemas are documented\nin the [Cygnet repository](https://github.com/omwn/cygnet).\n\nHistoric `list_mode` and `list_group` keys are ignored when old library files\nare read and are omitted the next time those files are saved. They are not\ncategories in the current data model or learner-facing verb tables.
