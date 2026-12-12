@@ -555,8 +555,8 @@ module CliHandler
   end
 
   private_class_method def self.execute_verb_meaning_fill_action(db, target_file, meaning_language)
-    unless meaning_language.match?(/\\A[a-z]{2,3}\\z/)
-      warn "\\e[31mError:\\e[0m Invalid language code: #{meaning_language.inspect}. Use a 2- or 3-letter code."
+    unless meaning_language.match?(/\A[a-z]{2,3}\z/)
+      warn "\e[31mError:\e[0m Invalid language code: #{meaning_language.inspect}. Use a 2- or 3-letter code."
       exit(1)
     end
 
@@ -569,7 +569,7 @@ module CliHandler
     total = tables.sum { |table| Array(table.verbs).length }
 
     if total.zero?
-      puts "\\e[33mNo verbs to process: no verb tables or infinitives were found.\\e[0m"
+      puts "\e[33mNo verbs to process: no verb tables or infinitives were found.\e[0m"
       return
     end
 
@@ -581,7 +581,7 @@ module CliHandler
     tables.each do |table|
       word_language = table.language.to_s.strip.downcase
       table_label = table.respond_to?(:name) && !table.name.to_s.empty? ? table.name : word_language
-      puts "\\nTable: #{table_label} (#{word_language} → #{meaning_language})"
+      puts "\nTable: #{table_label} (#{word_language} → #{meaning_language})"
 
       if table.meaning_language != meaning_language
         table.meaning_language = meaning_language
@@ -618,18 +618,18 @@ module CliHandler
     end
 
     if filled.positive? || table_settings_changed
-      puts "\\nSaving updated library..."
+      puts "\nSaving updated library..."
       $stdout.flush
       save_result = db.save(target_file)
       if save_result.is_a?(StandardError)
-        warn "\\e[31mError writing \\"#{File.basename(target_file)}\\":\\e[0m #{save_result.message}"
+        warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
         exit(1)
       end
       puts 'Library saved.'
     end
 
-    puts "\\nFinished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not found #{missing.length}."
-    puts "\\e[33mNo verified match for #{missing.length} verb(s):\\e[0m #{missing.join(', ')}" unless missing.empty?
+    puts "\nFinished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not found #{missing.length}."
+    puts "\e[33mNo verified match for #{missing.length} verb(s):\e[0m #{missing.join(', ')}" unless missing.empty?
   end
 
   private_class_method def self.execute_verb_table_import_action(db, target_file)
