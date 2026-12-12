@@ -50,7 +50,7 @@ class CliVerbTableImportTest < Minitest::Test
       end
     end.new([table], 'selected-table', [:ordinary_vocabulary], false)
 
-    with_confirmation_input("y\\n") do
+    with_confirmation_input("y\n") do
       CliHandler.send(:execute_verb_table_reset_action, db, 'library.json')
     end
 
@@ -68,7 +68,7 @@ class CliVerbTableImportTest < Minitest::Test
       end
     end.new([table], 'selected-table', [:ordinary_vocabulary], false)
 
-    with_confirmation_input("\\n") do
+    with_confirmation_input("\n") do
       CliHandler.send(:execute_verb_table_reset_action, db, 'library.json')
     end
 
@@ -78,7 +78,7 @@ class CliVerbTableImportTest < Minitest::Test
   end
 
   def test_reset_confirmation_requires_explicit_yes
-    result, output = with_confirmation_input("\\n") do
+    result, output = with_confirmation_input("\n") do
       CliHandler.send(:confirm_verb_table_reset)
     end
 
@@ -87,7 +87,7 @@ class CliVerbTableImportTest < Minitest::Test
   end
 
   def test_reset_confirmation_accepts_explicit_yes
-    result, = with_confirmation_input("y\\n") do
+    result, = with_confirmation_input("y\n") do
       CliHandler.send(:confirm_verb_table_reset)
     end
 
