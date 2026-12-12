@@ -63,15 +63,18 @@ def choose_dominant_lemma(candidates: list[dict]) -> dict | None:
         ((len(group["synsets"]), key, group) for key, group in by_lemma.items()),
         reverse=True,
     )
-    if len(ranked) > 1 and ranked[0][0] == ranked[1][0]:
-        return None
-
-    support, _key, group = ranked[0]
-    form = sorted(group["forms"].items(), key=lambda item: (-item[1], item[0]))[0][0]
+    support = ranked[0][0]
+    winners = [item for item in ranked if item[0] == support]
+    forms = [
+        sorted(group["forms"].items(), key=lambda item: (-item[1], item[0]))[0][0]
+        for _count, _key, group in winners
+    ]
+    source_codes = set().union(*(group["source_codes"] for _count, _key, group in winners))
     return {
-        "meaning": form,
+        "meaning": "; ".join(sorted(forms, key=str.casefold)),
         "supporting_synsets": support,
-        "source_codes": sorted(group["source_codes"]),
+        "source_codes": sorted(source_codes),
+        "ambiguous": len(winners) > 1,
     }
 
 
@@ -317,7 +320,10 @@ def enrich_dataset(
         selected = choose_dominant_lemma(options)
         if selected:
             meaning = selected["meaning"]
-            stats["matched"] += 1
+            if selected["ambiguous"]:
+                stats["ambiguous"] += 1
+            else:
+                stats["matched"] += 1
             for code in selected["source_codes"]:
                 source = _source_record(code, resources[code])
                 generated_sources[source["id"]] = source
@@ -413,7 +419,7 @@ def main() -> int:
     print("|---|---:|---:|---:|---:|")
     for language, stats in sorted(report.items()):
         print(
-            f"| {language} | {stats['total']} | {stats['matched']} | "
+            f"| {language} | {stats['total']} | {stats['matched'] + stats['ambiguous']} | "
             f"{stats['ambiguous']} | {stats['empty']} |"
         )
     return 0
