@@ -3,6 +3,7 @@ set -eu
 
 ROOT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 VENV="$ROOT_DIR/.venv"
+REQUESTED_PYTHON="${ARGOS_PYTHON:-${PYTHON:-}}"
 
 supports_argos() {
   command -v "$1" >/dev/null 2>&1 || [ -x "$1" ] || return 1
