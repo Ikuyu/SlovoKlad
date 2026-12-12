@@ -545,8 +545,17 @@ module CliHandler
       exit(1)
     end
 
+    unless Array(result[:unsupported_languages]).empty?
+      languages = result[:unsupported_languages].join(', ')
+      puts "\e[33mNote:\e[0m Skipped source language(s) not supported by Wiktionary: #{languages}."
+    end
+
     if result[:added].zero?
-      puts "\e[33mNote:\e[0m No missing #{options[:meaning_language]} verb meanings were found."
+      if result[:missing].positive?
+        puts "\e[33mNote:\e[0m No #{options[:meaning_language]} translations could be added for #{result[:missing]} verb(s)."
+      else
+        puts "\e[33mNote:\e[0m No missing #{options[:meaning_language]} verb meanings were found."
+      end
       return
     end
 
@@ -557,11 +566,7 @@ module CliHandler
     end
 
     puts "\e[32mSuccess:\e[0m Added #{result[:added]} missing #{options[:meaning_language]} verb meaning(s)."
-    puts "\e[33mWarning:\e[0m Wiktionary had no #{options[:meaning_language]} translation for #{result[:missing]} verb(s)." if result[:missing].positive?
-    unless Array(result[:unsupported_languages]).empty?
-      languages = result[:unsupported_languages].join(', ')
-      puts "\e[33mNote:\e[0m Skipped source language(s) not supported by Wiktionary: #{languages}."
-    end
+    puts "\e[33mWarning:\e[0m No Wiktionary translation was found for #{result[:missing]} verb(s)." if result[:missing].positive?
   end
 
   private_class_method def self.execute_verb_table_import_action(db, target_file)
