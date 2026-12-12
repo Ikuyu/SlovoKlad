@@ -49,16 +49,16 @@ module TableMouseHandler
   end
 
   def show_custom_verb_table_popup(table: nil)
-    language_field = RatinField.new(placeholder: 'Language code (e.g. en)')
+    language_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_language_placeholder))
     language_field.text = table&.language.to_s
-    columns_field = RatinField.new(placeholder: 'Columns, separated by commas')
+    columns_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_columns_placeholder))
     columns_field.text = table&.form_columns.to_a.join(', ')
     fields = { language: language_field, columns: columns_field }
     if table
-      delete_field = RatinField.new(placeholder: 'Type DELETE here to remove this table')
+      delete_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_delete_placeholder))
       fields[:remove] = delete_field
     end
-    @popup.show(title: table ? 'Edit verb table' : 'New verb table',
+    @popup.show(title: AppConfig.settings.language_string(table ? :custom_verb_table_edit_title : :custom_verb_table_new_title),
                 type: :form, fields: fields) do |data|
       if table && data[:remove].to_s.strip.casecmp('DELETE').zero?
         @library.remove_verb_table(table.id)
@@ -72,18 +72,18 @@ module TableMouseHandler
 
       language = data[:language].to_s.strip.downcase
       columns = VerbTable.normalize_form_columns(data[:columns].to_s.split(','))
-      raise ArgumentError, 'Enter a language code and at least one column.' if language.empty? || columns.empty?
+      raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_required_error) if language.empty? || columns.empty?
       if VerbLanguageTemplates.supported?(language)
-        raise ArgumentError, 'This language code is already used by a standard verb table.'
+        raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_standard_language_error)
       end
 
       if table
-        raise ArgumentError, 'Only custom verb tables can be edited.' unless table.custom
+        raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_edit_only_error) unless table.custom
 
         @library.verb_tables_for_language(language).each do |existing|
           next if existing.id == table.id
 
-          raise ArgumentError, 'This language code is already used by another verb table.'
+          raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_duplicate_language_error)
         end
         table.language = language
         table.name = nil
