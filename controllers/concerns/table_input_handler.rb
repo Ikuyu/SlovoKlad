@@ -678,11 +678,12 @@ module TableInputHandler
                     elsif @verb_table_view_active
                       table = @library&.selected_verb_table
                       template = VerbLanguageTemplates.fetch(table&.language)
-                      sortable_columns = if template
-                                           [:study, :infinitive] + template[:fields].map { |field| field[:key].to_sym } + [:meaning]
-                                         else
-                                           []
-                                         end
+                      sortable_fields = if table&.custom
+                                          table.form_columns.each_index.map { |index| "custom_#{index}".to_sym }
+                                        else
+                                          template ? template[:fields].map { |field| field[:key].to_sym } : []
+                                        end
+                      sortable_columns = [:study, :infinitive] + sortable_fields + [:meaning]
                       column_index = key_str == '0' ? 9 : key_str.to_i - 1
                       sortable_columns[column_index]
                     else
