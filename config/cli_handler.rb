@@ -472,7 +472,7 @@ module CliHandler
       return
     end
 
-    db.verb_tables.clear
+    db.verb_tables = []
     db.selected_verb_table_id = nil
 
     if defined?(AppConfig) && AppConfig.respond_to?(:settings)
@@ -483,7 +483,7 @@ module CliHandler
 
     save_result = db.save(target_file)
     if save_result.is_a?(StandardError)
-      warn "\e[31mError writing \\"#{File.basename(target_file)}\\":\e[0m #{save_result.message}"
+      warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
       exit(1)
     end
 
