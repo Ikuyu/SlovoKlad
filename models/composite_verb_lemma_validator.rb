@@ -135,6 +135,8 @@ class CompositeVerbLemmaValidator
     words = Array(candidates).map(&:to_s).uniq
     confirmed = {}
     wikidata_error = nil
+    wiktionary_error = nil
+    tdk_error = nil
     begin
       wikidata_results = @wikidata.usual_verb_lemmas?(language: language, candidates: words)
       words.each do |word|
@@ -153,9 +155,8 @@ class CompositeVerbLemmaValidator
         remaining.each do |word|
           confirmed[word] = [WiktionaryVerbLemmaValidator::SOURCE_ID] if wiktionary_results[word]
         end
-      rescue LexicalValidationTemporaryError
-        raise wikidata_error if wikidata_error
-        raise
+      rescue LexicalValidationTemporaryError => e
+        wiktionary_error = e
       end
     end
 
@@ -167,15 +168,18 @@ class CompositeVerbLemmaValidator
         remaining.each do |word|
           confirmed[word] = [TdkTurkishVerbLemmaValidator::SOURCE_ID] if tdk_results[word]
         end
-      rescue LexicalValidationTemporaryError
-        raise wikidata_error if wikidata_error && confirmed.length < words.length
-        raise
+      rescue LexicalValidationTemporaryError => e
+        tdk_error = e
       end
     end
 
-    # If Wikidata was unavailable and no other source confirmed a word,
-    # its absence is unknown rather than a negative lexical result.
-    raise wikidata_error if wikidata_error && confirmed.length < words.length
+    # An unavailable source means an unconfirmed candidate is unknown, not
+    # invalid. Preserve that distinction so the CLI can retry later.
+    if confirmed.length < words.length
+      raise wikidata_error if wikidata_error
+      raise wiktionary_error if wiktionary_error
+      raise tdk_error if tdk_error
+    end
 
     confirmed
   end
