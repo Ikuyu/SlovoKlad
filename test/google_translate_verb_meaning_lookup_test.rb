@@ -210,4 +210,27 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
   end
 
 
+
+  def test_google_rate_limit_is_reported_as_retryable_for_all_affected_words
+    response = Net::HTTPTooManyRequests.new('1.1', '429', 'Too Many Requests')
+    response.define_singleton_method(:body) { 'rate limited' }
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      lookup = GoogleTranslateVerbMeaningLookup.new(
+        validator: AcceptLemma.new,
+        cache_path: File.join(@directory, 'rate-limit.json')
+      )
+      results = lookup.lookup_many([
+        { language: 'en', lemma: 'go', target_language: 'sv' },
+        { language: 'en', lemma: 'come', target_language: 'sv' }
+      ], concurrency: 1)
+
+      assert results.all? { |result| result[:retryable] }
+      assert results.all? { |result| result[:error].match?(/HTTP 429/) || result[:error].match?(/no further provider requests/) }
+      assert lookup.provider_blocked?
+    end
+  end
+
 end
