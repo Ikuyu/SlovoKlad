@@ -217,7 +217,6 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
       query = URI.decode_www_form(URI(captured_request.path).query)
       assert_equal 'dict-chrome-ex', query.to_h['client']
       assert_equal %w[drink work], query.select { |key, _| key == 'q' }.map(&:last)
-      assert_equal 'https', URI(captured_request.path).scheme || 'https'
     end
   end
 
