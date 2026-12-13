@@ -27,6 +27,22 @@ class LibraryVerbTableManagementTest < Minitest::Test
     assert_equal [first], @library.verb_tables_for_language('Ru')
   end
 
+  def test_create_verb_table_rejects_invalid_iso_language_codes
+    ['x', 'eng', 'zz', 'n1', 'en-US'].each do |code|
+      assert_raises(ArgumentError) do
+        @library.create_verb_table(language: code, custom: true, form_columns: ['Now'])
+      end
+    end
+    assert_empty @library.verb_tables
+  end
+
+  def test_custom_table_accepts_valid_iso_language_without_builtin_template
+    table = @library.create_verb_table(language: ' AF ', custom: true, form_columns: ['Now'])
+
+    assert_equal 'af', table.language
+    assert table.custom
+  end
+
   def test_create_verb_table_rejects_empty_language
     assert_raises(ArgumentError) do
       @library.create_verb_table(language: ' ', custom: true, form_columns: ['Now'])
@@ -35,12 +51,12 @@ class LibraryVerbTableManagementTest < Minitest::Test
   end
 
   def test_custom_tables_must_have_unique_language_codes
-    first = @library.create_verb_table(language: 'xx', custom: true, form_columns: ['Now'])
+    first = @library.create_verb_table(language: 'af', custom: true, form_columns: ['Now'])
     assert_raises(ArgumentError) do
-      @library.create_verb_table(language: ' XX ', custom: true, form_columns: ['Past'])
+      @library.create_verb_table(language: ' AF ', custom: true, form_columns: ['Past'])
     end
     assert_raises(ArgumentError) do
-      @library.create_verb_table(language: 'xx')
+      @library.create_verb_table(language: 'af')
     end
     assert first.custom
     assert_same first, @library.selected_verb_table
