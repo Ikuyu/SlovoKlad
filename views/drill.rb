@@ -529,7 +529,23 @@ class RatatuiRubyApp
       absolute_idx = @drill_viewport_start + line_offset
       is_selected = absolute_idx == @test_current_idx
 
-      divider_bg = if is_selected
+      divider_bg = if @drill_mouse_y == base_data_y + line_offset &&
+                      !@drill_mouse_x.nil?
+                     base_bg = is_selected ? style_cursor[:bg] : (
+                       if settings.alternate_rows_enabled && absolute_idx.odd?
+                         alternate_table_row_background(
+                           settings.theme_item(:background),
+                           settings.theme_item(:foreground)
+                         ) || style_normal[:bg]
+                       else
+                         style_normal[:bg]
+                       end
+                     )
+                     tree_hover_background(
+                       base_bg,
+                       is_selected ? style_cursor[:fg] : style_normal[:fg]
+                     )
+                   elsif is_selected
                      style_cursor[:bg]
                    elsif settings.alternate_rows_enabled && absolute_idx.odd?
                      alternate_table_row_background(
