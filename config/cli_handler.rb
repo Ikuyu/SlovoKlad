@@ -610,9 +610,26 @@ module CliHandler
     unless tasks.empty?
       puts "\nTranslating #{tasks.length} missing meaning(s) with up to #{GoogleTranslateVerbMeaningLookup::DEFAULT_CONCURRENCY} concurrent requests..."
       $stdout.flush
-      results = with_cli_spinner("Translating and validating #{tasks.length} missing verb meaning(s)") do
-        lookup.lookup_many(tasks.map { |task| task[:request] })
+      progress_enabled = $stderr.tty? && ENV['TERM'] != 'dumb'
+      progress_mutex = Mutex.new
+      progress_callback = if progress_enabled
+                            lambda do |completed, count|
+                              percentage = (completed * 100.0 / count).round(1)
+                              progress_mutex.synchronize do
+                                $stderr.write("\\rTranslating: #{completed}/#{count} (#{percentage}%)")
+                                $stderr.flush
+                              end
+                            end
+                          end
+      results = lookup.lookup_many(
+        tasks.map { |task| task[:request] },
+        on_progress: progress_callback
+      )
+      if progress_enabled
+        $stderr.write("\\r\\e[2K")
+        $stderr.flush
       end
+      puts "Translation requests completed; checking target-language verb lemmas..."
       tasks.each_with_index do |task, index|
         result = results[index] || {}
         word_language = task[:language]
