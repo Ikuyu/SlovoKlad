@@ -1617,6 +1617,12 @@ class RatatuiRubyApp
       end
 
       if @active_focus == :study_focus_mode &&
+         @current_study_mode == :verb_table_drill &&
+         handle_mouse_verb_table_drill_click(x, y)
+        return false
+      end
+
+      if @active_focus == :study_focus_mode &&
          @current_study_mode == :multiple_choice &&
          handle_multiple_choice_mouse_click(x, y)
         return false
