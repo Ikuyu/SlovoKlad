@@ -71,8 +71,12 @@ class MyMemoryVerbMeaningLookupTest < Minitest::Test
         'responseDetails' => 'MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE REQUESTS FOR TODAY'
       )
     end
+    calls = 0
     fake_http = Object.new
-    fake_http.define_singleton_method(:request) { |_request| response }
+    fake_http.define_singleton_method(:request) do |_request|
+      calls += 1
+      response
+    end
 
     Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
       lookup = MyMemoryVerbMeaningLookup.new(
@@ -83,6 +87,9 @@ class MyMemoryVerbMeaningLookupTest < Minitest::Test
 
       assert_equal true, result[:retryable]
       assert_match(/anonymous translation quota/, result[:error])
+      second = lookup.translate_only(language: 'en', lemma: 'come', target_language: 'nl')
+      assert_equal true, second[:retryable]
+      assert_equal 1, calls
     end
   end
 
