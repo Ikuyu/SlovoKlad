@@ -223,7 +223,7 @@ module CliHandler
         options[:reset_verb_tables] = true
       end
 
-      opts.on('--fill-verb-meanings LANG', 'Fill missing verb meanings from the bundled offline dictionary (e.g. nl)') do |lang|
+      opts.on('--fill-verb-meanings LANG', 'Translate missing verb meanings online with Microsoft Translator (e.g. nl)') do |lang|
         options[:fill_verb_meanings] = lang.to_s.strip.downcase
       end
 
@@ -560,8 +560,15 @@ module CliHandler
       exit(1)
     end
 
-    require_relative '../models/cygnet_verb_meaning_lookup'
-    lookup = CygnetVerbMeaningLookup.new
+    require_relative '../models/microsoft_translator_verb_meaning_lookup'
+    begin
+      lookup = MicrosoftTranslatorVerbMeaningLookup.new
+    rescue MicrosoftTranslatorVerbMeaningLookup::ConfigurationError => e
+      warn "\e[31mError:\e[0m #{e.message}"
+      warn 'Create an Azure Translator resource and set MS_TRANSLATOR_KEY (and MS_TRANSLATOR_REGION for regional resources).'
+      exit(1)
+    end
+
     filled = 0
     skipped = 0
     missing = []
@@ -569,12 +576,12 @@ module CliHandler
     total = tables.sum { |table| Array(table.verbs).length }
 
     if total.zero?
-      puts "\e[33mNo verbs to process: no verb tables or infinitives were found.\e[0m"
+      puts "\e[33mNo verbs to process: no verb tables or source forms were found.\e[0m"
       return
     end
 
     puts "Looking up missing meanings in #{meaning_language} for #{total} verb(s)..."
-    puts 'Using the bundled offline Cygnet verb dictionary. Existing meanings will be kept.'
+    puts 'Using Microsoft Translator online; target forms are checked against Wikidata verb lemmas. Existing meanings are kept.'
     $stdout.flush
 
     table_settings_changed = false
@@ -603,7 +610,9 @@ module CliHandler
         )
         if result.nil? || result[:meaning].to_s.strip.empty?
           missing << "#{word_language}: #{verb.infinitive}"
-          puts "#{word_language} — #{verb.infinitive}: no verified verb lemma found"
+          reason = lookup.last_error.to_s
+          reason = 'no matching target-language verb lemma was confirmed' if reason.empty?
+          puts "#{word_language} — #{verb.infinitive}: not filled (#{reason})"
           next
         end
 
@@ -628,8 +637,8 @@ module CliHandler
       puts 'Library saved.'
     end
 
-    puts "\nFinished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not found #{missing.length}."
-    puts "\e[33mNo verified match for #{missing.length} verb(s):\e[0m #{missing.join(', ')}" unless missing.empty?
+    puts "\nFinished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not confirmed #{missing.length}."
+    puts "\e[33mNo confirmed target-language verb lemma for #{missing.length} verb(s):\e[0m #{missing.join(', ')}" unless missing.empty?
   end
 
   private_class_method def self.execute_verb_table_import_action(db, target_file)
