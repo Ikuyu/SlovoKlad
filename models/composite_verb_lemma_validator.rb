@@ -53,7 +53,8 @@ class WiktionaryVerbLemmaValidator
                    page.dig('revisions', 0, 'slots', 'main', '*') ||
                    page.dig('revisions', 0, 'content') || ''
         verb_section = has_verb_section?(wikitext, language_name)
-        found[title.downcase] = true if verb_category || verb_section
+        is_inflected_verb_form = extract_verb_form_lemmas(wikitext, code).any?
+        found[title.downcase] = true if (verb_category || verb_section) && !is_inflected_verb_form
       end
     end
 
