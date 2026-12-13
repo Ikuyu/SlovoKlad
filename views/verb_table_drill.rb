@@ -132,11 +132,23 @@ class RatatuiRubyApp
       prompt_key = verb_table_drill_prompt_key(verb, row_index, settings.study_strategy)
       x = region.x + 1
       columns.each_with_index do |column, ci|
-        visible_value = revealed.include?(column[:key]) || column[:key] == prompt_key ? values[column[:key]] : ''
+        column_key = column[:key]
+        visible = revealed.include?(column_key) || column_key == prompt_key
+        value = values[column_key].to_s
+        visible_value = visible ? value : ''
         left_pad = ci.zero? ? '' : ' '
         right_pad = ci == columns.length - 1 ? '' : ' '
         cell_width = [widths[ci] - left_pad.length - right_pad.length, 1].max
-        cell_style = { fg: row_fg, bg: row_bg }
+        hover_x = @verb_table_drill_mouse_x
+        hover_y = @verb_table_drill_mouse_y
+        hovered_hidden_cell =
+          !visible && !value.strip.empty? &&
+          hover_y == y &&
+          hover_x &&
+          hover_x >= @verb_table_drill_column_regions[ci][:x] &&
+          hover_x < @verb_table_drill_column_regions[ci][:x] + @verb_table_drill_column_regions[ci][:width]
+        cell_bg = hovered_hidden_cell ? tree_hover_background(row_bg, row_fg) : row_bg
+        cell_style = { fg: row_fg, bg: cell_bg }
         cell = highlighted_table_cell(
           visible_value, cell_width, cell_style, cell_style, nil, selected,
           settings.handwritten?(settings.language)
