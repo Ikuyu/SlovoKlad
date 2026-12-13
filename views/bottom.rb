@@ -192,7 +192,7 @@ def draw_bottom_region(tui, frame, region)
   total_width = inner_region.width
   is_test_active =
     defined?(@current_study_mode) &&
-    %i[drill quiz multiple_choice memory two_of_a_kind].include?(@current_study_mode)
+    %i[drill verb_table_drill quiz multiple_choice memory two_of_a_kind].include?(@current_study_mode)
   # 🔒 DE ROTSVASTE COCKPIT BREEDTE-ANKERS
   target_left_width = 26
   target_mid_width  = 25
@@ -413,7 +413,7 @@ def draw_bottom_region(tui, frame, region)
 
                                            total_rows = @cards_to_test.length
                                            visible_rows = [
-                                             (@test_drill_visible_rows || 1).to_i,
+                                             (@current_study_mode == :verb_table_drill ? @verb_table_drill_visible_rows : @test_drill_visible_rows || 1).to_i,
                                              1
                                            ].max
 
@@ -424,7 +424,7 @@ def draw_bottom_region(tui, frame, region)
 
                                            max_offset = [total_rows - visible_rows, 0].max
                                            current_offset = [
-                                             [(@drill_viewport_start || 0).to_i, 0].max,
+                                             [(@current_study_mode == :verb_table_drill ? @verb_table_drill_scroll : @drill_viewport_start || 0).to_i, 0].max,
                                              max_offset
                                            ].min
 
@@ -533,7 +533,7 @@ def draw_bottom_region(tui, frame, region)
                        @test_drill_timed == true
                       # Toon de aftellende timer in beide fasen.
                       @test_time_left || 0
-                    elsif %i[drill memory two_of_a_kind].include?(@current_study_mode)
+                    elsif %i[drill verb_table_drill memory two_of_a_kind].include?(@current_study_mode)
                       # Oplopende sessiestopwatch.
                       @test_drill_elapsed || 0
                     else
