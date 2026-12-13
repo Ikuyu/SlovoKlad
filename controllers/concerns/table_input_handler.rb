@@ -1104,7 +1104,8 @@ module TableInputHandler
     verb = active_cards_for_table&.[](index) if index.is_a?(Integer)
     return true unless verb
 
-    @last_focus = :table
+    return_to_drill = context[:return_to_verb_table_drill] == true
+    @last_focus = return_to_drill ? :study_focus_mode : :table
     @popup.show(title: 'Edit verb', type: :form, fields: verb_popup_fields(table, verb)) do |form_data|
       infinitive = verb_form_data_value(form_data, :infinitive)
       meaning = verb_form_data_value(form_data, :meaning)
@@ -1133,8 +1134,8 @@ module TableInputHandler
       preserved_forms = verb.forms.reject { |key, _value| current_template_keys.include?(key) }
       verb.forms = preserved_forms.merge(forms)
       @library_dirty = true
-      @active_focus = :table
-      @last_focus = :table
+      @active_focus = return_to_drill ? :study_focus_mode : :table
+      @last_focus = return_to_drill ? :study_focus_mode : :table
       true
     end
     mark_popup_for_input_indicators
