@@ -201,43 +201,4 @@ class WikidataVerbLemmaValidator
     raise WikidataTemporaryError, "Wikidata is temporarily unreachable (#{e.class}: #{e.message}). Retry these words later."
   end
 
-    code = language.to_s.strip.downcase
-    word = candidate.to_s.strip
-    return false unless code.match?(/\A[a-z]{2,3}\z/) && !word.empty?
-
-    query = <<~SPARQL
-      PREFIX wd: <http://www.wikidata.org/entity/>
-      PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-      PREFIX wikibase: <http://wikiba.se/ontology#>
-      PREFIX dct: <http://purl.org/dc/terms/>
-      SELECT ?lexeme WHERE {
-        ?lexeme dct:language ?language ;
-                wikibase:lexicalCategory wd:Q24905 ;
-                wikibase:lemma ?lemma .
-        ?language (wdt:P218|wdt:P219) #{JSON.generate(code)} .
-        FILTER(LCASE(STR(?lemma)) = LCASE(#{JSON.generate(word)}))
-      }
-      LIMIT 1
-    SPARQL
-
-    uri = URI(@endpoint)
-    uri.query = URI.encode_www_form(query: query, format: 'json')
-    request = Net::HTTP::Get.new(uri)
-    request['Accept'] = 'application/sparql-results+json'
-    request['User-Agent'] = USER_AGENT
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
-                               open_timeout: 8, read_timeout: 20) do |http|
-      http.request(request)
-    end
-    unless response.is_a?(Net::HTTPSuccess)
-      if %w[429 500 502 503 504].include?(response.code)
-        raise WikidataTemporaryError, "Wikidata is temporarily unavailable (HTTP #{response.code}). Retry this word later."
-      end
-      raise "Wikidata query HTTP #{response.code}"
-    end
-
-    JSON.parse(response.body).dig('results', 'bindings').to_a.any?
-  rescue Timeout::Error, SocketError, SystemCallError => e
-    raise WikidataTemporaryError, "Wikidata is temporarily unreachable (#{e.class}: #{e.message}). Retry this word later."
-  end
 end
