@@ -99,7 +99,7 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
 
     assert_equal [%w[arbeta dryck]], wiktionary_calls
     assert_equal [%w[arbeta dryck]], wikidata_calls
-    assert_equal ['dbnary-derived-lexeme'], result['dricka']
+    assert_equal ['dbnary-verb-lemmas'], result['dricka']
     assert_equal ['wikidata-verb-lemmas'], result['arbeta']
     refute result.key?('dryck')
   end
