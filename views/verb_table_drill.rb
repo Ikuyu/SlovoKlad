@@ -125,8 +125,12 @@ class RatatuiRubyApp
                         RatatuiRuby::Layout::Rect.new(region.x + 1, context_y, [region.width - 2, 1].max, 1))
     current = rows[idx]
     revealed = Array(@verb_table_drill_revealed && @verb_table_drill_revealed[idx])
-    form_keys = columns.map { |column| column[:key] }.reject { |key| %i[infinitive meaning].include?(key) }
-    context = form_keys.all? { |key| revealed.include?(key) } ? current&.context.to_s : ''
+    form_columns = columns.reject { |column| %i[infinitive meaning].include?(column[:key]) }
+    context = if form_columns.all? { |column| revealed.include?(column[:key]) }
+                verb_table_drill_context_text(current, table)
+              else
+                ''
+              end
     label = settings.language_string(:study_context)
     frame.render_widget(tui.paragraph(text: "#{label}#{context}", style: tui.style(fg: settings.theme_item(:studysessions_context), bg: bg)),
                         RatatuiRuby::Layout::Rect.new(region.x + 2, context_y + 1, [region.width - 4, 1].max, 1))
@@ -158,6 +162,26 @@ class RatatuiRubyApp
     meaning_language = table.effective_meaning_language(AppConfig.settings.language)
     values[:meaning] = verb.meaning_for(meaning_language).to_s
     values
+  end
+
+  def verb_table_drill_context_text(verb, table)
+    return '' unless verb && table
+    template = VerbLanguageTemplates.fetch(table.language)
+    definitions = if table.custom
+                    table.form_columns.each_with_index.map { |label, index| { key: "custom_#{index}", label: label } }
+                  else
+                    template ? template[:fields] : []
+                  end
+    definitions.filter_map do |definition|
+      conditions = definition[:applies_when]
+      applicable = conditions.nil? || conditions.all? do |field_key, expected|
+        verb.forms[field_key].to_s == expected.to_s
+      end
+      next unless applicable
+      value = verb.forms[definition[:key]].to_s.strip
+      next if value.empty?
+      "#{definition[:label]}: #{value}"
+    end.join(' · ')
   end
 
   def verb_table_drill_column_widths(total_width, count)
