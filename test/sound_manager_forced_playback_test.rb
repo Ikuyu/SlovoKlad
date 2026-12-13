@@ -73,6 +73,17 @@ class SoundManagerForcedPlaybackTest < Minitest::Test
     assert SoundManager.active_sources[:start].played
   end
 
+
+  def test_answer_and_test_outcome_sounds_play_when_both_sound_switches_are_off
+    %i[right wrong finished failed].each do |type|
+      clip = SoundManager.play(type)
+
+      assert_instance_of FakeClip, clip, "#{type} should play while sounds are disabled"
+      assert_instance_of FakeAudioSource, SoundManager.active_sources[type]
+      assert SoundManager.active_sources[type].played
+    end
+  end
+
   def test_ordinary_sound_remains_muted_when_sound_switches_are_off
     assert_nil SoundManager.play(:start)
     refute SoundManager.active_sources.key?(:start)
