@@ -1093,7 +1093,7 @@ module StatusbarInputHandler
         @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
 
         if respond_to?(:trigger_statusbar_message, true)
-          trigger_statusbar_message("#{settings.language_string(:statusbar_unexpected_extension)}.", type: :warning, beep: settings.sounds, expires: false) #
+          trigger_statusbar_message("#{settings.language_string(:statusbar_unexpected_extension)}.", type: :warning, beep: false, expires: false) #
         end
         @active_focus = :command_mode
         false
