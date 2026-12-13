@@ -235,10 +235,11 @@ class WiktionaryVerbLemmaValidator
   def has_verb_section?(wikitext, language_name)
     in_language = false
     wikitext.to_s.each_line do |line|
-      if (match = line.match(/\A==([^=].*?)==\s*\z/))
-        in_language = match[1].strip.casecmp?(language_name)
-      elsif in_language && (match = line.match(/\A===([^=].*?)===\s*\z/))
-        return true if %w[verb verb\ phrase].include?(match[1].strip.downcase)
+      if (language_heading = line.match(/\A==([^=].*?)==\s*\z/))
+        in_language = language_heading[1].strip.casecmp?(language_name)
+      elsif in_language && (part_of_speech_heading = line.match(/\A={3,}\s*(.*?)\s*=+\s*\z/))
+        heading = part_of_speech_heading[1].strip.downcase
+        return true if %w[verb verb\ phrase].include?(heading)
       end
     end
     false
