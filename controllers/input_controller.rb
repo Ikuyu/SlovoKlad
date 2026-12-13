@@ -1302,7 +1302,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
       )
 
       return true
-    elsif @cards_to_test.nil? || @cards_to_test.empty? || (@current_study_mode == :multiple_choice && @cards_to_test.length < 4)
+    elsif @cards_to_test.nil? || @cards_to_test.empty? || (%i[multiple_choice two_of_a_kind].include?(@current_study_mode) && @cards_to_test.length < 4)
       @current_study_mode = nil
       trigger_statusbar_message(
         "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_not_enough_cards_selected)}!", type: :info
@@ -1374,8 +1374,11 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
       unless respond_to?(:initialize_two_of_a_kind, true) && initialize_two_of_a_kind(@cards_to_test)
         @current_study_mode = nil
 
+        @active_focus = :table
+        @last_focus = :table
+
         trigger_statusbar_message(
-          'Two of a Kind kon niet worden gestart. Controleer of er voldoende kaarten beschikbaar zijn.',
+          "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_two_of_a_kind_start_failed)}",
           type: :info
         )
 
