@@ -60,7 +60,7 @@ module StatusbarInputHandler
       search_via_command
     when 'i', 'im', 'import'
       file_import_via_command(argument)
-    when 'drl', 'vd', 'visual-drill', 'visualdrill', 'beeldstampen', 'qz', 'mc', 'pm', 'tk', 'duo', 'drill', 'quiz', 'play-memory', 'multiple-choice', 'toak', 'two-of-two_of_a_kind'
+    when 'drl', 'qz', 'mc', 'pm', 'tk', 'duo', 'drill', 'quiz', 'play-memory', 'multiple-choice', 'toak', 'two-of-two_of_a_kind'
       return study_via_command(action)
     when 'exp', 'export'
       # Capture whatever the user typed. If left blank, it maps as an empty string.
@@ -651,10 +651,6 @@ module StatusbarInputHandler
       'dr' => :drill,
       'drl' => :drill,
       'drill' => :drill,
-      'vd' => :visual_drill,
-      'visual-drill' => :visual_drill,
-      'visualdrill' => :visual_drill,
-      'beeldstampen' => :visual_drill,
       'qz' => :quiz,
       'quiz' => :quiz,
       'mc' => :multiple_choice,
@@ -717,15 +713,6 @@ module StatusbarInputHandler
     end
 
     case @current_study_mode
-    when :visual_drill
-      @test_awaiting_difficulty = false
-      @test_progressbar_total = @cards_to_test.length
-      @test_timer_paused = false
-      @test_time_was_up_notified = false
-      @test_finished_waiting = false
-      @test_drill_elapsed = 0.0
-      @test_drill_timed = false
-      @test_time_left = 0
       @test_last_tick_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     when :drill
       @test_awaiting_difficulty = false
