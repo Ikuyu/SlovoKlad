@@ -4,6 +4,7 @@ require 'digest'
 require 'fileutils'
 require 'json'
 require 'net/http'
+require 'thread'
 require 'uri'
 require_relative 'mymemory_verb_meaning_lookup'
 
@@ -14,6 +15,7 @@ class GoogleTranslateVerbMeaningLookup
   WIKIDATA_SOURCE_ID = 'wikidata-verb-lemmas'
   ENDPOINT = 'https://translate.google.com/translate_a/single'
   GOOGLE_LANGUAGE_CODES = { 'he' => 'iw' }.freeze
+  DEFAULT_CONCURRENCY = 5
 
   def initialize(endpoint: ENDPOINT, validator: WikidataVerbLemmaValidator.new,
                  cache_path: File.join(Dir.home, '.cache', 'slovoklad', 'verb_meanings.json'))
@@ -21,54 +23,102 @@ class GoogleTranslateVerbMeaningLookup
     @validator = validator
     @cache_path = cache_path
     @cache = load_cache
-    @last_error = nil
+    @cache_mutex = Mutex.new
     @provider_blocked = false
+    @provider_mutex = Mutex.new
+    @last_error = nil
+    @last_translation = nil
   end
 
   attr_reader :last_error, :last_translation
 
   def provider_blocked?
-    @provider_blocked
+    @provider_mutex.synchronize { @provider_blocked }
+  end
+
+  # Batch API: translate independent source forms concurrently, then validate
+  # all candidates for each target language in one Wikidata query.
+  # Each result contains :meaning/:source_ids on success, or :error/:candidate.
+  def lookup_many(requests, concurrency: DEFAULT_CONCURRENCY)
+    items = Array(requests)
+    results = Array.new(items.length)
+    queue = Queue.new
+    items.each_index { |index| queue << index }
+    workers = [[concurrency.to_i, 1].max, 8].min.times.map do
+      Thread.new do
+        loop do
+          index = queue.pop(true)
+          request = items[index]
+          begin
+            source_language = request.fetch(:language).to_s.strip.downcase
+            target = request.fetch(:target_language).to_s.strip.downcase
+            source_text = request.fetch(:lemma).to_s
+            unless source_language.match?(/\A[a-z]{2,3}\z/) && target.match?(/\A[a-z]{2,3}\z/)
+              raise ArgumentError, 'Source and target language codes must be 2 or 3 letters.'
+            end
+            if source_text.strip.empty?
+              results[index] = { error: 'Empty source form.' }
+              next
+            end
+            if provider_blocked?
+              results[index] = { error: 'Google Translate is blocked or rate-limited for this run; no further provider requests will be sent.' }
+              next
+            end
+            translated = cached_translation(source_language, source_text, target)
+            translated ||= translate(source_language, source_text, target)
+            results[index] = translated.to_s.strip.empty? ? { error: 'Google Translate returned an empty translation.' } : { candidate: translated, target: target }
+          rescue StandardError => e
+            results[index] = { error: e.message, retryable: e.is_a?(WikidataTemporaryError) }
+          end
+        end
+      rescue ThreadError
+        # Queue is empty.
+      end
+    end
+    workers.each(&:join)
+
+    items.each_index.group_by { |index| results[index] && results[index][:target] }.each do |target, indexes|
+      next if target.nil?
+      candidates = indexes.map { |index| results[index][:candidate] }.uniq
+      validation = {}
+      begin
+        uncached = candidates.reject { |candidate| cache_true?(cache_key('target-verb-lemma', target, candidate)) }
+        if uncached.any?
+          if @validator.respond_to?(:usual_verb_lemmas?)
+            validation = @validator.usual_verb_lemmas?(language: target, candidates: uncached)
+          else
+            uncached.each do |candidate|
+              validation[candidate] = @validator.usual_verb_lemma?(language: target, candidate: candidate)
+            end
+          end
+          uncached.each do |candidate|
+            cache_set(cache_key('target-verb-lemma', target, candidate), true) if validation[candidate]
+          end
+        end
+        indexes.each do |index|
+          candidate = results[index][:candidate]
+          confirmed = cache_true?(cache_key('target-verb-lemma', target, candidate)) || validation[candidate]
+          results[index] = if confirmed
+                             { meaning: candidate, source_ids: [GOOGLE_SOURCE_ID, WIKIDATA_SOURCE_ID] }
+                           else
+                             { error: 'Google Translate returned a translation that is not confirmed as a usual verb lemma in the target language.', candidate: candidate }
+                           end
+        end
+      rescue WikidataTemporaryError => e
+        indexes.each { |index| results[index] = { error: e.message, candidate: results[index][:candidate], retryable: true } }
+      rescue StandardError => e
+        indexes.each { |index| results[index] = { error: e.message, candidate: results[index][:candidate] } }
+      end
+    end
+    save_cache
+    results
   end
 
   def lookup(language:, lemma:, target_language:)
-    source_language = language.to_s.strip.downcase
-    target = target_language.to_s.strip.downcase
-    source_text = lemma.to_s
-    unless source_language.match?(/\A[a-z]{2,3}\z/) && target.match?(/\A[a-z]{2,3}\z/)
-      raise ArgumentError, 'Source and target language codes must be 2 or 3 letters.'
-    end
-    return nil if source_text.strip.empty?
-
-    @last_error = nil
-    @last_translation = nil
-    if provider_blocked?
-      @last_error = 'Google Translate is blocked or rate-limited for this run; no further provider requests will be sent.'
-      return nil
-    end
-
-    translated = cached_translation(source_language, source_text, target)
-    translated ||= translate(source_language, source_text, target)
-    return nil if translated.to_s.strip.empty?
-    @last_translation = translated
-
-    validation_key = cache_key('target-verb-lemma', target, translated)
-    unless @cache[validation_key] == true
-      unless @validator.usual_verb_lemma?(language: target, candidate: translated)
-        @last_error = 'Google Translate returned a translation that is not confirmed as a usual verb lemma in the target language.'
-        return nil
-      end
-      @cache[validation_key] = true
-      save_cache
-    end
-
-    { meaning: translated, source_ids: [GOOGLE_SOURCE_ID, WIKIDATA_SOURCE_ID] }
-  rescue WikidataTemporaryError => e
-    @last_error = e.message
-    nil
-  rescue StandardError => e
-    @last_error = e.message
-    nil
+    result = lookup_many([{ language: language, lemma: lemma, target_language: target_language }]).first || {}
+    @last_error = result[:error]
+    @last_translation = result[:candidate]
+    result[:meaning] ? result.slice(:meaning, :source_ids) : nil
   end
 
   def sources_for(source_ids)
@@ -92,7 +142,15 @@ class GoogleTranslateVerbMeaningLookup
   private
 
   def cached_translation(source_language, source_text, target_language)
-    @cache[cache_key('translation', source_language, source_text, target_language)]
+    @cache_mutex.synchronize { @cache[cache_key('translation', source_language, source_text, target_language)] }
+  end
+
+  def cache_true?(key)
+    @cache_mutex.synchronize { @cache[key] == true }
+  end
+
+  def cache_set(key, value)
+    @cache_mutex.synchronize { @cache[key] = value }
   end
 
   def translate(source_language, source_text, target_language)
@@ -107,35 +165,27 @@ class GoogleTranslateVerbMeaningLookup
     request = Net::HTTP::Get.new(uri)
     request['Accept'] = 'application/json'
     request['User-Agent'] = 'Mozilla/5.0 (compatible; SlovoKlad/1.0)'
-
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
-                               open_timeout: 8, read_timeout: 20) do |http|
-      http.request(request)
-    end
-
+                               open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
     unless response.is_a?(Net::HTTPSuccess)
-      @provider_blocked = true if %w[403 429].include?(response.code)
+      @provider_mutex.synchronize { @provider_blocked = true } if %w[403 429].include?(response.code)
       raise "Google Translate HTTP #{response.code}: #{response.body.to_s[0, 200]}"
     end
-
     begin
       document = JSON.parse(response.body)
     rescue JSON::ParserError
-      @provider_blocked = true
+      @provider_mutex.synchronize { @provider_blocked = true }
       raise 'Google Translate returned a non-JSON response; provider disabled for this run.'
     end
-
     segments = document.is_a?(Array) ? document[0] : nil
     translated = Array(segments).filter_map do |segment|
       segment[0] if segment.is_a?(Array) && segment[0].is_a?(String)
     end.join.strip
     if translated.empty?
-      @provider_blocked = true
+      @provider_mutex.synchronize { @provider_blocked = true }
       raise 'Google Translate returned no translation segments; provider disabled for this run.'
     end
-
-    @cache[cache_key('translation', source_language, source_text, target_language)] = translated
-    save_cache
+    cache_set(cache_key('translation', source_language, source_text, target_language), translated)
     translated
   end
 
@@ -145,16 +195,16 @@ class GoogleTranslateVerbMeaningLookup
 
   def load_cache
     return {} unless File.file?(@cache_path)
-
     JSON.parse(File.read(@cache_path, encoding: 'UTF-8'))
   rescue JSON::ParserError, SystemCallError
     {}
   end
 
   def save_cache
+    snapshot = @cache_mutex.synchronize { @cache.dup }
     FileUtils.mkdir_p(File.dirname(@cache_path))
     temporary_path = "#{@cache_path}.tmp"
-    File.write(temporary_path, JSON.pretty_generate(@cache), encoding: 'UTF-8')
+    File.write(temporary_path, JSON.pretty_generate(snapshot), encoding: 'UTF-8')
     File.rename(temporary_path, @cache_path)
   rescue SystemCallError
     nil
