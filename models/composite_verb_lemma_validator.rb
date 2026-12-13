@@ -60,7 +60,63 @@ class WiktionaryVerbLemmaValidator
     words.to_h { |word| [word, found.fetch(word.downcase, false)] }
   end
 
+  # Resolves a non-lemma verb form through Wiktionary's form-of templates.
+  # Only explicitly verbal form templates are considered; a noun/adjective
+  # inflection is never promoted to a verb merely because it links to a lemma.
+  def resolve_verb_lemmas(language:, candidates:)
+    code = language.to_s.strip.downcase
+    words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
+    return {} unless code.match?(/\\A[a-z]{2,3}\\z/) && words.any?
+
+    pages = fetch_page_records(words)
+    proposed = {}
+    pages.each do |title, wikitext|
+      next unless words.any? { |word| word.casecmp?(title) }
+
+      extract_verb_form_lemmas(wikitext, code).each do |lemma|
+        proposed[title] ||= lemma
+      end
+    end
+
+    valid_lemmas = proposed.values.uniq
+    confirmed = usual_verb_lemmas?(language: code, candidates: valid_lemmas)
+    proposed.each_with_object({}) do |(form, lemma), resolved|
+      resolved[form] = lemma if confirmed[lemma]
+    end
+  end
+
   private
+
+  def extract_verb_form_lemmas(wikitext, language_code)
+    wikitext.to_s.scan(/\\{\\{\\s*(verb form of|inflection of)\\s*\\|([^{}]+)\\}\\}/i).filter_map do |template, arguments|
+      parts = arguments.split('|').map(&:strip)
+      positional = parts.reject { |part| part.match?(/\\A[a-z_]+\\s*=/i) }
+      template_language = positional[0].to_s.downcase
+      lemma = positional[1].to_s
+      next if template_language != language_code || lemma.empty?
+
+      if template.downcase == 'inflection of'
+        next unless parts.any? { |part| part.match?(/\\A(?:p|pos)\\s*=\\s*v(?:erb)?\\z/i) }
+      end
+      lemma = lemma.sub(/\\A\\[\\[/, '').sub(/\\|.*\\z/, '').sub(/\\]\\]\\z/, '').strip
+      lemma unless lemma.empty?
+    end.uniq
+  end
+
+  def fetch_page_records(words)
+    records = {}
+    words.reject { |word| word.include?('|') || word.match?(/[\\r\\n]/) }.each_slice(40) do |batch|
+      document = fetch_pages(batch)
+      Array(document.dig('query', 'pages')).each do |page|
+        title = page['title'].to_s
+        wikitext = page.dig('revisions', 0, 'slots', 'main', 'content') ||
+                   page.dig('revisions', 0, 'slots', 'main', '*') ||
+                   page.dig('revisions', 0, 'content') || ''
+        records[title] = wikitext
+      end
+    end
+    records
+  end
 
   # Wiktionary category membership is incomplete and inconsistent across
   # languages. Inspect the actual language/POS headings as an independent
