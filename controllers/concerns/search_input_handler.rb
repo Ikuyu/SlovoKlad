@@ -1325,7 +1325,7 @@ module SearchInputHandler
       jump_to_global_search_match(0)
     else
       trigger_statusbar_message(
-        "#{AppConfig.settings.language_string(:statusbar_search_error)}: #{AppConfig.settings.language_string(:statusbar_no_results_found)}!"
+        "#{AppConfig.settings.language_string(:statusbar_search_error)}: #{AppConfig.settings.language_string(:statusbar_no_results_found)}."
       )
       @global_search_active = false
     end
