@@ -133,12 +133,10 @@ class RatatuiRubyApp
     # header, body and outer frame, as in the deck and verb tables.
     border_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
     divider_positions.each do |divider_x|
-      (region.y - 1..region.y + region.height).each do |divider_y|
+      (region.y..region.y + region.height).each do |divider_y|
         frame.render_widget(tui.paragraph(text: '│', style: border_style),
                             RatatuiRuby::Layout::Rect.new(divider_x, divider_y, 1, 1))
       end
-      frame.render_widget(tui.paragraph(text: '┬', style: border_style),
-                          RatatuiRuby::Layout::Rect.new(divider_x, region.y - 1, 1, 1))
       frame.render_widget(tui.paragraph(text: '┼', style: border_style),
                           RatatuiRuby::Layout::Rect.new(divider_x, rule_y, 1, 1))
       frame.render_widget(tui.paragraph(text: '┴', style: border_style),
@@ -182,8 +180,6 @@ class RatatuiRubyApp
     bottom_right = settings.corner == :rounded ? '╯' : '┘'
 
     frame.render_widget(tui.paragraph(text: '─' * (region.width + 2), style: border_style),
-                        RatatuiRuby::Layout::Rect.new(left_x, top_y, region.width + 2, 1))
-    frame.render_widget(tui.paragraph(text: '─' * (region.width + 2), style: border_style),
                         RatatuiRuby::Layout::Rect.new(left_x, border_bottom_y, region.width + 2, 1))
     (header_y..bottom_y).each do |y|
       frame.render_widget(tui.paragraph(text: '│', style: border_style),
@@ -198,8 +194,7 @@ class RatatuiRubyApp
                         RatatuiRuby::Layout::Rect.new(left_x, rule_y, 1, 1))
     frame.render_widget(tui.paragraph(text: '┤', style: border_style),
                         RatatuiRuby::Layout::Rect.new(right_x, rule_y, 1, 1))
-    [[top_left, left_x, top_y], [top_right, right_x, top_y],
-     [bottom_left, left_x, border_bottom_y], [bottom_right, right_x, border_bottom_y]].each do |char, x, y|
+    [[bottom_left, left_x, border_bottom_y], [bottom_right, right_x, border_bottom_y]].each do |char, x, y|
       frame.render_widget(tui.paragraph(text: char, style: border_style),
                           RatatuiRuby::Layout::Rect.new(x, y, 1, 1))
     end
@@ -216,7 +211,7 @@ class RatatuiRubyApp
       columns.each_with_index do |_column, ci|
         divider_x += widths[ci]
         if ci < columns.length - 1
-          [[ '┬', top_y ], [ '┴', border_bottom_y ]].each do |char, y|
+          [[ '┴', border_bottom_y ]].each do |char, y|
             frame.render_widget(tui.paragraph(text: char, style: border_style),
                                 RatatuiRuby::Layout::Rect.new(divider_x, y, 1, 1))
           end
