@@ -1058,7 +1058,7 @@ class RatatuiRubyApp
   def study_mode_title
     settings = AppConfig.settings
     case @current_study_mode
-    when :drill then settings.language_string(:study_drill_title)
+    when :drill, :verb_table_drill then settings.language_string(:study_drill_title)
     when :quiz then settings.language_string(:study_quiz_title)
     when :multiple_choice then settings.language_string(:study_multiple_choice_title)
     when :memory then settings.language_string(:study_play_memory_title)
@@ -1300,7 +1300,7 @@ class RatatuiRubyApp
   end
 
   def poll_application_event(tui)
-    is_study_session_running = defined?(@current_study_mode) && %i[drill quiz multiple_choice memory two_of_a_kind].include?(@current_study_mode)
+    is_study_session_running = defined?(@current_study_mode) && %i[drill verb_table_drill quiz multiple_choice memory two_of_a_kind].include?(@current_study_mode)
 
     is_input_active = %i[command_mode popup].include?(@active_focus) || (defined?(@popup) && @popup&.active?)
 
