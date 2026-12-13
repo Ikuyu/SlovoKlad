@@ -324,4 +324,25 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
   end
 
 
+  def test_recognizes_swedish_verb_form_templates
+    validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
+
+    assert_equal ['gå'], validator.send(
+      :extract_verb_form_lemmas,
+      '{{sv-verb-form-past|gå}}',
+      'sv'
+    )
+  end
+
+  def test_recognizes_turkish_verb_form_of_template
+    validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
+
+    assert_equal ['olmak'], validator.send(
+      :extract_verb_form_lemmas,
+      '{{tr-verb form of|olmak}}',
+      'tr'
+    )
+  end
+
+
 end
