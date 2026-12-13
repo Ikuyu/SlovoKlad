@@ -103,19 +103,36 @@ class CompositeVerbLemmaValidator
   # Returns candidate => [source_id, ...] for positive matches.
   def usual_verb_lemmas?(language:, candidates:)
     words = Array(candidates).map(&:to_s).uniq
-    wikidata_results = @wikidata.usual_verb_lemmas?(language: language, candidates: words)
     confirmed = {}
-    words.each do |word|
-      confirmed[word] = [WikidataVerbLemmaValidator::SOURCE_ID] if wikidata_results[word]
+    wikidata_error = nil
+    begin
+      wikidata_results = @wikidata.usual_verb_lemmas?(language: language, candidates: words)
+      words.each do |word|
+        confirmed[word] = [WikidataVerbLemmaValidator::SOURCE_ID] if wikidata_results[word]
+      end
+    rescue LexicalValidationTemporaryError => e
+      # A temporary outage in the first source must not prevent a second,
+      # independent source from confirming a candidate.
+      wikidata_error = e
     end
 
     remaining = words.reject { |word| confirmed.key?(word) }
     unless remaining.empty?
-      wiktionary_results = @wiktionary.usual_verb_lemmas?(language: language, candidates: remaining)
-      remaining.each do |word|
-        confirmed[word] = [WiktionaryVerbLemmaValidator::SOURCE_ID] if wiktionary_results[word]
+      begin
+        wiktionary_results = @wiktionary.usual_verb_lemmas?(language: language, candidates: remaining)
+        remaining.each do |word|
+          confirmed[word] = [WiktionaryVerbLemmaValidator::SOURCE_ID] if wiktionary_results[word]
+        end
+      rescue LexicalValidationTemporaryError
+        raise wikidata_error if wikidata_error
+        raise
       end
     end
+
+    # If Wikidata was unavailable and Wiktionary could not confirm a word,
+    # its absence is unknown rather than a negative lexical result.
+    raise wikidata_error if wikidata_error && confirmed.empty?
+
     confirmed
   end
 end
