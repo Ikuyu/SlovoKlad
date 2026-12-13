@@ -565,6 +565,7 @@ module CliHandler
     skipped = 0
     missing = []
     retry_later = []
+    retry_reasons = Hash.new(0)
     tasks = []
     tables = Array(db.verb_tables)
     total = tables.sum { |table| Array(table.verbs).length }
@@ -607,6 +608,7 @@ module CliHandler
           reason = result[:error].to_s
           if result[:retryable] || reason.match?(/Wikidata is temporarily (?:unavailable|unreachable)/i)
             retry_later << "#{word_language}: #{verb.infinitive}"
+            retry_reasons[reason.empty? ? 'Tijdelijke fout zonder nadere melding' : reason] += 1
           else
             missing << "#{word_language}: #{verb.infinitive}"
           end
@@ -631,6 +633,10 @@ module CliHandler
       end
     end
     puts "Finished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not confirmed #{missing.length}; retry later #{retry_later.length}."
+    if retry_reasons.any?
+      reason, count = retry_reasons.max_by { |_message, occurrences| occurrences }
+      puts "Retry reason (#{count} word(s)): #{reason}"
+    end
   end
   private_class_method def self.execute_verb_table_import_action(db, target_file)
     has_existing_verb_data = db.verb_tables.any? do |table|
