@@ -331,10 +331,9 @@ module SoundManager
     def play(type, force: false)
       normalized_type = type.to_sym
 
-      # Answer outcomes and test completion/failure are essential feedback,
-      # just like the test-start countdown. They remain audible when optional
-      # interface sounds are disabled.
-      force ||= %i[right wrong finished failed].include?(normalized_type)
+      # Test completion and failure are essential feedback, just like the test-start
+      # countdown. Individual answer sounds respect the user's sound preference.
+      force ||= %i[finished failed].include?(normalized_type)
 
       unless force
         return if defined?(AppConfig) && AppConfig.settings.respond_to?(:sounds) && AppConfig.settings.sounds == false
