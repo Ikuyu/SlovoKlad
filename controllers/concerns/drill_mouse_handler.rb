@@ -30,6 +30,27 @@ module DrillMouseHandler
   end
 
 
+  def handle_mouse_verb_table_drill_scroll(x, y, direction)
+    return false unless @current_study_mode == :verb_table_drill
+
+    region = @verb_table_drill_mouse_region
+    return false unless region &&
+                        x >= region[:x] && x < region[:x] + region[:width] &&
+                        y >= region[:y] && y < region[:y] + region[:height]
+
+    rows = Array(@verb_table_drill_rows)
+    return false if rows.empty?
+
+    current = @verb_table_drill_current_idx.to_i
+    target = if direction == :up
+               [current - 1, 0].max
+             else
+               [current + 1, rows.length - 1].min
+             end
+    move_verb_table_drill_selection(target)
+    true
+  end
+
   def handle_mouse_verb_table_drill_click(x, y)
     return false unless @current_study_mode == :verb_table_drill
 
