@@ -28,13 +28,20 @@ module VerbTableDrillInputHandler
     @verb_table_drill_current_idx = 0
     @verb_table_drill_scroll = 0
     @verb_table_drill_revealed = {}
-    @test_show_context = true
+    # Initialize the session with the same immediate-start lifecycle as the
+    # regular Drill (no quiz countdown or difficulty-selection phase).
+    @test_awaiting_difficulty = false
+    @test_starting = false
     @test_finished_waiting = false
+    @test_time_was_up_notified = false
     @test_progressbar_total = rows.length
     @cards_to_test = rows
     @test_drill_elapsed = 0.0
-    @test_last_tick_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    @test_drill_timed = false
+    @test_drill_timer_max = 2
+    @test_time_left = 0
     @test_timer_paused = false
+    @test_last_tick_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     @current_study_mode = :verb_table_drill
     @active_focus = :study_focus_mode
     @last_focus = :study_focus_mode
