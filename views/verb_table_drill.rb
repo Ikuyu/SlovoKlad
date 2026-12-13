@@ -83,10 +83,12 @@ class RatatuiRubyApp
       y = data_y + screen_row
       selected = row_index == idx
       alternate = settings.alternate_rows_enabled && row_index.odd?
+      alternate_bg = alternate && respond_to?(:alternate_table_row_background, true) ?
+                       alternate_table_row_background(bg, settings.theme_item(:foreground)) : nil
       row_bg = if selected
                  settings.theme_item(:selected_row_background)
-               elsif alternate
-                 settings.theme_item(:alternate_row_background)
+               elsif alternate_bg
+                 alternate_bg
                else
                  bg
                end
