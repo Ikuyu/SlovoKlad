@@ -98,8 +98,12 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
         }
       )
     end
+    captured_query = nil
     fake_http = Object.new
-    fake_http.define_singleton_method(:request) { |_request| response }
+    fake_http.define_singleton_method(:request) do |request|
+      captured_query = URI.decode_www_form(URI(request.uri.to_s).query).to_h.fetch('query')
+      response
+    end
     Dir.mktmpdir do |directory|
       lookup = DBnaryDerivedVerbLookup.new(cache_path: File.join(directory, 'dbnary.json'))
       Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
@@ -107,6 +111,8 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
                      lookup.derived_verb_lemmas(language: 'sv', nouns: ['dryck']))
       end
     end
+    assert_includes captured_query, 'dbnary:derivesFrom'
+    refute_includes captured_query, 'dbnary:derivedFrom'
   end
 
   def test_dbnary_is_checked_before_wiktionary_and_confirmed_candidates_skip_wikidata
