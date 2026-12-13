@@ -119,7 +119,7 @@ class WiktionaryVerbLemmaValidator
   def resolve_derived_verb_lemmas(language:, nouns:)
     code = language.to_s.strip.downcase
     words = Array(nouns).map { |word| word.to_s.strip }.reject(&:empty?).uniq
-    return {} unless code.match?(/\\A[a-z]{2,3}\\z/) && words.any?
+    return {} unless code.match?(/\\A[a-z]{2,3}\z/) && words.any?
 
     language_name = language_name_for(code)
     return {} if language_name.to_s.empty?
@@ -140,7 +140,7 @@ class WiktionaryVerbLemmaValidator
     links = []
 
     wikitext.to_s.each_line do |line|
-      if (heading = line.match(/\A(={2,})\s*(.*?)\s*\1\s*\\z/))
+      if (heading = line.match(/\A(={2,})\s*(.*?)\s*\1\s*\z/))
         depth = heading[1].length
         title = heading[2].strip
         if depth == 2
