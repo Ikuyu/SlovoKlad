@@ -11,7 +11,7 @@ require_relative 'mymemory_verb_meaning_lookup'
 # but Google may rate-limit or change it without notice.
 class GoogleTranslateVerbMeaningLookup
   GOOGLE_SOURCE_ID = 'google-translate-web-endpoint'
-  WIKIDATA_SOURCE_ID = WikidataVerbLemmaValidator::USER_AGENT ? 'wikidata-verb-lemmas' : 'wikidata-verb-lemmas'
+  WIKIDATA_SOURCE_ID = 'wikidata-verb-lemmas'
   ENDPOINT = 'https://translate.googleapis.com/translate_a/single'
   GOOGLE_LANGUAGE_CODES = { 'he' => 'iw' }.freeze
 
