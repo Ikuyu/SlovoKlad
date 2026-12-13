@@ -168,4 +168,41 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     refute result.key?('maliyet')
   end
 
+  def test_resolves_an_inflected_verb_form_to_a_confirmed_lemma
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate(
+        'query' => {
+          'pages' => [
+            {
+              'title' => 'ging',
+              'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\\n===Verb===\\n{{verb form of|nl|gaan}}\\n" } } }]
+            },
+            {
+              'title' => 'gaan',
+              'categories' => [{ 'title' => 'Category:Dutch verbs' }],
+              'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\\n===Verb===\\n" } } }]
+            }
+          ]
+        }
+      )
+    end
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      names = Object.new
+      names.define_singleton_method(:language_name_for) { |_language| 'Dutch' }
+      wikidata = Object.new
+      wikidata.define_singleton_method(:usual_verb_lemmas?) { |language:, candidates:| candidates.to_h { |word| [word, false] } }
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
+      assert_equal({ 'ging' => 'gaan' }, validator.resolve_verb_lemmas(language: 'nl', candidates: ['ging']))
+    end
+  end
+
+  def test_does_not_resolve_a_non_verb_inflection
+    validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
+    assert_equal [], validator.send(:extract_verb_form_lemmas, '{{inflection of|tr|güzel||p=n}}', 'tr')
+  end
+
+
 end
