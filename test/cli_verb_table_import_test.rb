@@ -2,6 +2,7 @@
 
 require 'minitest/autorun'
 require 'stringio'
+require 'tmpdir'
 
 # The CLI parser and confirmation prompt do not need the native terminal layer.
 $LOADED_FEATURES << 'ffi'
@@ -20,6 +21,30 @@ class CliVerbTableImportTest < Minitest::Test
   ensure
     $stdin = original_stdin
     $stdout = original_stdout
+  end
+
+  def test_saves_unconfirmed_translation_details_without_printing_a_long_list
+    Dir.mktmpdir('slovoklad-diagnostics') do |directory|
+      path = File.join(directory, 'unconfirmed.json')
+      entries = [{
+        source_language: 'en',
+        source_form: 'went',
+        target_language: 'nl',
+        translation_candidate: 'ging',
+        reason: 'Candidate not confirmed.'
+      }]
+
+      saved_path = CliHandler.send(
+        :save_unconfirmed_verb_meaning_diagnostics,
+        entries,
+        path: path
+      )
+
+      assert_equal path, saved_path
+      report = JSON.parse(File.read(path))
+      assert_equal 'went', report.first['source_form']
+      assert_equal 'ging', report.first['translation_candidate']
+    end
   end
 
   def test_cli_option_selects_the_replacement_import_action
