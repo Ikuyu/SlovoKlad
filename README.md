@@ -39,9 +39,9 @@ meanings can be filled for an existing library with `--fill-verb-meanings LANG`.
 The command sends each exact source form to Google's unofficial public Translate
 web endpoint (no API key), runs translation requests concurrently, and validates
 the resulting candidates against Wikidata Lexemes first, then Wiktionary's
-language-specific verb entries. For Turkish target meanings, the public TDK
-dictionary is also checked; a candidate is accepted only when its exact
-headword has at least one meaning marked as a verb. Only confirmed verb lemmas
+language-neutral verb entries. If a translation is an inflected verb form,
+Wiktionary's explicit form-of templates are used to find its lemma, which is
+then independently checked as a verb. Only confirmed verb lemmas
 are saved; uncertain candidates remain unfilled. Existing meanings are never
 overwritten.
 Translations and positive lexical checks are cached under
@@ -401,8 +401,9 @@ from each verb table. Existing meanings are preserved. The command uses the
 unofficial Google Translate web endpoint without an API key, sends the exact
 stored source form, and translates up to five entries concurrently. Candidate
 translations are checked in batches against Wikidata's verb lexemes, with
-Wiktionary's language-specific verb entries as a fallback. Confirmed lemmas are
-saved with source attribution; uncertain candidates are not saved. The local cache avoids repeating completed translation and
+Wiktionary's language-neutral verb entries as a fallback. Explicitly marked
+inflected verb forms may be resolved to their canonical lemma and revalidated.
+Confirmed lemmas are saved with source attribution; uncertain candidates are not saved. The local cache avoids repeating completed translation and
 validation requests.
 
 Neither Google Translate's unofficial endpoint nor the lexical sources guarantee
