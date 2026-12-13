@@ -1076,7 +1076,7 @@ end
 def search_segmented_line(context)
   left = [
     span(
-      "▲:#{context[:total_subjects]} △:#{context[:total_sources]} #{verb_table_deck_label(context)} ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}", context[:default_style]
+      "▲:#{context[:total_subjects]} △:#{context[:total_sources]} #{verb_table_deck_label(context)}   ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}", context[:default_style]
     )
   ]
 
@@ -1148,7 +1148,7 @@ def normal_segmented_line(context)
 
   left = [
     span(
-      "▲:#{context[:total_subjects]} △:#{context[:total_sources]} #{verb_table_deck_label(context)} ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}", context[:default_style]
+      "▲:#{context[:total_subjects]} △:#{context[:total_sources]} #{verb_table_deck_label(context)}   ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}", context[:default_style]
     )
   ]
 
@@ -1244,7 +1244,7 @@ end
 
 def search_status_line(context)
   current_match, total_matches = current_match_info(context)
-  counts = " ▲:#{context[:total_subjects]} △:#{context[:total_sources]} #{verb_table_deck_label(context)} ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}"
+  counts = " ▲:#{context[:total_subjects]} △:#{context[:total_sources]} #{verb_table_deck_label(context)}   ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}"
   RatatuiRuby::Text::Line.new(spans: [
                                 span(counts, context[:default_style]),
                                 span("   ➔:#{current_match}/#{total_matches}",
