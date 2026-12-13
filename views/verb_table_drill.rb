@@ -2,6 +2,8 @@
 
 # Table-based active-recall drill for the selected rows of the verb table.
 class RatatuiRubyApp
+  require_relative '../controllers/concerns/font_style_helper'
+  include FontStyleHelper
   private
 
   def render_verb_table_drill_view(tui, frame, region)
@@ -120,7 +122,11 @@ class RatatuiRubyApp
       columns.each_with_index do |column, ci|
         visible_value = revealed.include?(column[:key]) || column[:key] == prompt_key ? values[column[:key]] : ''
         cell_text = verb_table_drill_cell_text(visible_value, [widths[ci] - 2, 1].max)
-        frame.render_widget(tui.paragraph(text: " #{cell_text} ", style: row_style),
+        cell_line = build_study_handwritten_line(
+          tui, cell_text, { fg: row_fg, bg: row_bg },
+          settings.handwritten?(settings.language)
+        )
+        frame.render_widget(tui.paragraph(text: cell_line),
                             RatatuiRuby::Layout::Rect.new(x, y, widths[ci], 1))
         x += widths[ci]
         if ci < columns.length - 1
