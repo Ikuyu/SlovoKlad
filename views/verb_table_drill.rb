@@ -161,6 +161,14 @@ class RatatuiRubyApp
       frame.render_widget(tui.paragraph(text: char, style: border_style),
                           RatatuiRuby::Layout::Rect.new(x, y, 1, 1))
     end
+    divider_positions.each do |divider_x|
+      frame.render_widget(tui.paragraph(text: '┬', style: border_style),
+                          RatatuiRuby::Layout::Rect.new(divider_x, top_y, 1, 1))
+      frame.render_widget(tui.paragraph(text: '┼', style: border_style),
+                          RatatuiRuby::Layout::Rect.new(divider_x, rule_y, 1, 1))
+      frame.render_widget(tui.paragraph(text: '┴', style: border_style),
+                          RatatuiRuby::Layout::Rect.new(divider_x, border_bottom_y, 1, 1))
+    end
     if @show_table_dividers == true
       divider_x = region.x + 1
       columns.each_with_index do |_column, ci|
