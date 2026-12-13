@@ -12,7 +12,7 @@ class RatatuiRubyApp
     if @test_finished_waiting == true || rows.empty?
       render_test_status_screen(
         tui, frame, region, '✓',
-        [settings.language_string(:study_status_screen_drill),
+        [settings.language_string(:study_status_screen_verb_drill),
          settings.language_string(:study_status_screen_exercise_completed),
          settings.language_string(:study_status_screen_finished)]
       )
