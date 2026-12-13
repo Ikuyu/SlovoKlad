@@ -31,8 +31,11 @@ class WiktionaryVerbLemmaValidator
 
     language_name = begin
       @language_name_lookup.language_name_for(code)
-    rescue LexicalValidationTemporaryError
-      FALLBACK_LANGUAGE_NAMES[code]
+    rescue LexicalValidationTemporaryError => e
+      fallback = FALLBACK_LANGUAGE_NAMES[code]
+      raise e unless fallback
+
+      fallback
     end
     language_name ||= FALLBACK_LANGUAGE_NAMES[code]
     return words.to_h { |word| [word, false] } if language_name.to_s.empty?
