@@ -281,4 +281,18 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
   end
 
 
+  def test_language_name_lookup_outage_is_retryable_for_languages_without_a_fallback_name
+    unavailable_names = Object.new
+    unavailable_names.define_singleton_method(:language_name_for) do |_language|
+      raise LexicalValidationTemporaryError, 'Language metadata unavailable.'
+    end
+    validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: unavailable_names)
+
+    error = assert_raises(LexicalValidationTemporaryError) do
+      validator.usual_verb_lemmas?(language: 'sv', candidates: ['gå'])
+    end
+    assert_match(/Language metadata unavailable/, error.message)
+  end
+
+
 end
