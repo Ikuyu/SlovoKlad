@@ -310,7 +310,7 @@ class WikidataVerbLemmaValidator
   def derived_verb_lemmas(language:, nouns:)
     code = language.to_s.strip.downcase
     words = Array(nouns).map { |word| word.to_s.strip }.reject(&:empty?).uniq
-    return {} unless code.match?(/\\A[a-z]{2,3}\\z/) && words.any?
+    return {} unless code.match?(/\A[a-z]{2,3}\\z/) && words.any?
 
     words.each_slice(BATCH_SIZE).each_with_object({}) do |batch, results|
       results.merge!(query_derived_verb_lemmas(code, batch))
