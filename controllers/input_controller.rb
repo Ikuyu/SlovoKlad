@@ -1604,7 +1604,8 @@ def handle_study_session_exit(key, modifiers, is_escape_action)
   if defined?(@test_finished_waiting) && @test_finished_waiting == true
     @status_message = nil if instance_variable_defined?(:@status_message)
     @status_message_expires_at = nil if instance_variable_defined?(:@status_message_expires_at)
-    exit_test_study_session if respond_to?(:exit_test_study_session)
+    # exit_test_study_session is private; include private methods in the guard.
+    exit_test_study_session if respond_to?(:exit_test_study_session, true)
     @test_finished_waiting     = nil
     @test_time_was_up_notified = nil
     @current_study_mode        = nil
