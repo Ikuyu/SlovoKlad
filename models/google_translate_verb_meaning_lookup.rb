@@ -18,7 +18,7 @@ class GoogleTranslateVerbMeaningLookup
   MYMEMORY_SOURCE_ID = 'mymemory-translation-api'
   ENDPOINT = 'https://translate.google.com/translate_a/single'
   BATCH_ENDPOINT = 'https://translate.googleapis.com/translate_a/t'
-  BATCH_SIZE = 25
+  BATCH_SIZE = 50
   MAX_BATCH_CHARACTERS = 3500
   GOOGLE_LANGUAGE_CODES = { 'he' => 'iw' }.freeze
   # The public consumer endpoint is rate-limited; a single paced worker is
@@ -284,11 +284,8 @@ class GoogleTranslateVerbMeaningLookup
                                open_timeout: 8, read_timeout: 30) { |http| http.request(request) }
     unless response.is_a?(Net::HTTPSuccess)
       reason = "Google Translate batch endpoint is temporarily unavailable (HTTP #{response.code}); remaining words will be retried later."
-      if %w[403 404 429 500 502 503 504].include?(response.code)
-        block_google_provider(reason)
-        raise LexicalValidationTemporaryError, reason
-      end
-      raise LexicalValidationTemporaryError, "Google Translate batch request failed (HTTP #{response.code})."
+      block_google_provider(reason)
+      raise LexicalValidationTemporaryError, reason
     end
 
     begin
