@@ -445,18 +445,19 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     limited.define_singleton_method(:code) { '429' }
     limited.define_singleton_method(:body) { '' }
 
-    fake_http = Object.new
-    fake_http.define_singleton_method(:request) do |request|
-      if request.path.include?('expandtemplates')
-        metadata
-      elsif request.uri.host == 'query.wikidata.org'
-        limited
-      else
-        page_response
+    Net::HTTP.stub(:start, lambda do |host, _port, **_options, &block|
+      fake_http = Object.new
+      fake_http.define_singleton_method(:request) do |request|
+        if host == 'query.wikidata.org'
+          limited
+        elsif request.path.include?('expandtemplates')
+          metadata
+        else
+          page_response
+        end
       end
-    end
-
-    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      block.call(fake_http)
+    end) do
       validator = WiktionaryVerbLemmaValidator.new
       result = validator.usual_verb_lemmas?(language: 'sv', candidates: ['göra'])
       assert_equal true, result['göra']
