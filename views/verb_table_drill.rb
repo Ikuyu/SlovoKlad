@@ -55,9 +55,12 @@ class RatatuiRubyApp
     x = region.x + 1
     columns.each_with_index do |column, ci|
       x_positions << x
-      label = verb_table_drill_cell_text(column[:label], [widths[ci] - 2, 1].max)
+      left_pad = ci.zero? ? '' : ' '
+      right_pad = ci == columns.length - 1 ? '' : ' '
+      label_width = [widths[ci] - left_pad.length - right_pad.length, 1].max
+      label = verb_table_drill_cell_text(column[:label], label_width)
       header_style = tui.style(fg: settings.theme_item(:table_header_text), bg: bg)
-      frame.render_widget(tui.paragraph(text: " #{label} ", style: header_style),
+      frame.render_widget(tui.paragraph(text: "#{left_pad}#{label}#{right_pad}", style: header_style),
                           RatatuiRuby::Layout::Rect.new(x, header_y, widths[ci], 1))
       x += widths[ci]
       if ci < columns.length - 1
@@ -121,9 +124,12 @@ class RatatuiRubyApp
       x = region.x + 1
       columns.each_with_index do |column, ci|
         visible_value = revealed.include?(column[:key]) || column[:key] == prompt_key ? values[column[:key]] : ''
-        cell_text = verb_table_drill_cell_text(visible_value, [widths[ci] - 2, 1].max)
+        left_pad = ci.zero? ? '' : ' '
+        right_pad = ci == columns.length - 1 ? '' : ' '
+        cell_width = [widths[ci] - left_pad.length - right_pad.length, 1].max
+        cell_text = verb_table_drill_cell_text(visible_value, cell_width)
         cell_line = build_study_handwritten_line(
-          tui, " #{cell_text} ", { fg: row_fg, bg: row_bg },
+          tui, "#{left_pad}#{cell_text}#{right_pad}", { fg: row_fg, bg: row_bg },
           settings.handwritten?(settings.language)
         )
         frame.render_widget(tui.paragraph(text: cell_line),
