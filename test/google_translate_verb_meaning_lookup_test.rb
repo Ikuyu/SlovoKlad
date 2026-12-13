@@ -164,6 +164,11 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     assert_equal [[1, 3], [2, 3], [3, 3]], progress.sort
   end
 
+  def test_default_concurrency_is_one_to_avoid_provider_request_bursts
+    assert_equal 1, GoogleTranslateVerbMeaningLookup::DEFAULT_CONCURRENCY
+    assert_operator GoogleTranslateVerbMeaningLookup::MIN_REQUEST_INTERVAL, :>, 0
+  end
+
   def test_google_hebrew_language_code_is_iw
     assert_equal 'iw', GoogleTranslateVerbMeaningLookup::GOOGLE_LANGUAGE_CODES.fetch('he')
   end
