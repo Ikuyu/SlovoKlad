@@ -92,7 +92,7 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
   end
 
   def test_exposes_translation_and_lexical_validation_sources
-    ids = %w[google-translate-web-endpoint wikidata-verb-lemmas wiktionary-verb-lemmas]
+    ids = %w[google-translate-web-endpoint wikidata-verb-lemmas wiktionary-verb-lemmas tdk-turkish-dictionary]
     assert_equal ids, @lookup.sources_for(ids).map { |source| source['id'] }
   end
 
