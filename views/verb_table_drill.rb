@@ -58,9 +58,14 @@ class RatatuiRubyApp
       left_pad = ci.zero? ? '' : ' '
       right_pad = ci == columns.length - 1 ? '' : ' '
       label_width = [widths[ci] - left_pad.length - right_pad.length, 1].max
-      label = verb_table_drill_cell_text(column[:label], label_width)
-      header_style = tui.style(fg: settings.theme_item(:table_header_text), bg: bg)
-      frame.render_widget(tui.paragraph(text: "#{left_pad}#{label}#{right_pad}", style: header_style),
+      header_style = { fg: settings.theme_item(:table_header_text), bg: bg }
+      header_cell = highlighted_table_cell(
+        column[:label], label_width, header_style, header_style, nil, false, false
+      )
+      header_spans = header_cell.content.spans.dup
+      header_spans.unshift(RatatuiRuby::Text::Span.new(content: left_pad)) unless left_pad.empty?
+      header_spans << RatatuiRuby::Text::Span.new(content: right_pad) unless right_pad.empty?
+      frame.render_widget(tui.paragraph(text: RatatuiRuby::Text::Line.new(spans: header_spans)),
                           RatatuiRuby::Layout::Rect.new(x, header_y, widths[ci], 1))
       x += widths[ci]
       if ci < columns.length - 1
@@ -127,13 +132,18 @@ class RatatuiRubyApp
         left_pad = ci.zero? ? '' : ' '
         right_pad = ci == columns.length - 1 ? '' : ' '
         cell_width = [widths[ci] - left_pad.length - right_pad.length, 1].max
-        cell_text = verb_table_drill_cell_text(visible_value, cell_width)
-        cell_line = build_study_handwritten_line(
-          tui, "#{left_pad}#{cell_text}#{right_pad}", { fg: row_fg, bg: row_bg },
+        cell_style = { fg: row_fg, bg: row_bg }
+        cell = highlighted_table_cell(
+          visible_value, cell_width, cell_style, cell_style, nil, selected,
           settings.handwritten?(settings.language)
         )
-        frame.render_widget(tui.paragraph(text: cell_line),
-                            RatatuiRuby::Layout::Rect.new(x, y, widths[ci], 1))
+        cell_spans = cell.content.spans.dup
+        cell_spans.unshift(RatatuiRuby::Text::Span.new(content: left_pad, style: cell_style)) unless left_pad.empty?
+        cell_spans << RatatuiRuby::Text::Span.new(content: right_pad, style: cell_style) unless right_pad.empty?
+        frame.render_widget(
+          tui.paragraph(text: RatatuiRuby::Text::Line.new(spans: cell_spans)),
+          RatatuiRuby::Layout::Rect.new(x, y, widths[ci], 1)
+        )
         x += widths[ci]
         if ci < columns.length - 1
           x += 1
