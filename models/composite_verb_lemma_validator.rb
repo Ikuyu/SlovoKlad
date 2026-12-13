@@ -89,18 +89,31 @@ class WiktionaryVerbLemmaValidator
   private
 
   def extract_verb_form_lemmas(wikitext, language_code)
-    wikitext.to_s.scan(/\{\{\s*(verb form of|inflection of)\s*\|([^{}]+)\}\}/i).filter_map do |template, arguments|
-      parts = arguments.split('|').map(&:strip)
-      positional = parts.reject { |part| part.match?(/\A[a-z_]+\s*=/i) }
-      template_language = positional[0].to_s.downcase
-      lemma = positional[1].to_s
-      next if template_language != language_code || lemma.empty?
+    wikitext.to_s.scan(/\\{\\{\\s*(verb form of|inflection of)\\s*\\|([^{}]+)\\}\\}/i).filter_map do |template, arguments|
+      positional = []
+      named = {}
+      arguments.split('|').each do |argument|
+        if (match = argument.match(/\\A\\s*([a-z_]+)\\s*=\\s*(.*?)\\s*\\z/i))
+          named[match[1].downcase] = match[2]
+        else
+          positional << argument.strip
+        end
+      end
+
+      # Wiktionary's documented positional form is |1=language|2=lemma.
+      # The deprecated |lang= form shifts the positional lemma to |1.
+      template_language = named['1'] || named['lang'] || positional.shift
+      lemma = named['2'] || named['lemma'] || positional.shift
+      next if template_language.to_s.downcase != language_code || lemma.to_s.empty?
 
       if template.downcase == 'inflection of'
-        next unless parts.any? { |part| part.match?(/\A(?:p|pos)\s*=\s*v(?:erb)?\z/i) }
+        pos = named['p'] || named['pos']
+        next unless %w[v vb verb].include?(pos.to_s.downcase)
       end
-      lemma = lemma.sub(/\A\[\[/, '').sub(/\|.*\z/, '').sub(/\]\]\z/, '').strip
-      lemma unless lemma.empty?
+
+      lemma = lemma.to_s.strip
+      lemma = lemma.sub(/\\A\\[\\[/, '').sub(/\\|.*\\z/, '').sub(/\\]\\]\\z/, '').strip
+      lemma unless lemma.empty? || lemma.include?(',')
     end.uniq
   end
 
