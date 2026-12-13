@@ -41,7 +41,8 @@ class RatatuiRubyApp
     image_renderer = (@terminal_image_renderer ||= TerminalImageRenderer.new)
     term_image = image_renderer.image_for(term_value)
     end_offset_y = @test_show_context ? 4 : 2
-    image_height = end_offset_y + 1
+    # Keep the illustration dimensions independent of whether context is visible.
+    image_height = 3
     image_width = (image_height * 12.0 / 8).round
     fixed_w = region.width - 8 - image_width - 2
 
