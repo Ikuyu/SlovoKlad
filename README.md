@@ -49,10 +49,8 @@ Translations and positive lexical checks are cached under
 
 Google's consumer endpoint is undocumented and may rate-limit or change without
 notice. This feature is best-effort, not a guaranteed or unlimited translation
-service. Wikidata, Wiktionary, and TDK do not have complete or uniform coverage.
-The TDK endpoint is undocumented and may change or become unavailable, so it is
-used only as an additional Turkish check. A valid word may remain unconfirmed
-when no available source contains a matching entry.
+service. Wikidata and Wiktionary do not have complete or uniform coverage. A valid word
+may remain unconfirmed when neither source contains a matching entry.
 
 The lists are not imported automatically. To explicitly replace the verb tables
 in an existing library, run:
@@ -403,9 +401,7 @@ from each verb table. Existing meanings are preserved. The command uses the
 unofficial Google Translate web endpoint without an API key, sends the exact
 stored source form, and translates up to five entries concurrently. Candidate
 translations are checked in batches against Wikidata's verb lexemes, with
-Wiktionary's language-specific verb entries as a fallback. For Turkish target
-meanings, the TDK dictionary is an additional independent check: the exact
-headword must have at least one meaning marked as a verb. Confirmed lemmas are
+Wiktionary's language-specific verb entries as a fallback. Confirmed lemmas are
 saved with source attribution; uncertain candidates are not saved. The local cache avoids repeating completed translation and
 validation requests.
 
