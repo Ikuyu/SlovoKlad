@@ -51,6 +51,18 @@ module DrillMouseHandler
     true
   end
 
+  def handle_mouse_drill_hover(x, y)
+    return false unless @current_study_mode == :drill
+
+    region = @drill_mouse_region
+    inside = region &&
+             x >= region[:x] && x < region[:x] + region[:width] &&
+             y >= region[:y] && y < region[:y] + region[:height]
+    @drill_mouse_x = inside ? x : nil
+    @drill_mouse_y = inside ? y : nil
+    true
+  end
+
   def handle_mouse_verb_table_drill_hover(x, y)
     return false unless @current_study_mode == :verb_table_drill
 
