@@ -34,14 +34,20 @@ The curated initial verb lists are staged in `data/verb_tables/initial/`:
 The lists are compact learner references, not exhaustive dictionaries. The bundled starter datasets now target Dutch; existing English meanings are retained in `meanings.en` where available. Japanese (`ja`) and Portuguese (`pt`) are also available as verb-table languages for user-created tables, with language-specific form fields; they do not yet have bundled starter datasets. Their meanings must currently be added manually. Each dataset records its sources and per-verb provenance. See
 [the verb-table dataset notes](data/verb_tables/initial/README.md) for attribution and licensing details.
 
-The bundled datasets are imported locally. Target-language meanings can be
-generated with the Cygnet multilingual WordNet snapshot. The lookup only accepts
-shared verb synsets where both entries are tagged `VERB` and the target form is
-the rank-0 dictionary lemma. It checks row-level source provenance and rejects
-Wiktionary/Kaikki-derived entries. If several target lemmas are tied for the strongest support, all equally supported dictionary lemmas are listed as alternatives separated by semicolons; if there is no verified match, the meaning stays empty.
-Generation uses no machine translation, Argos, paid API, or translation service.
-The generated meanings and source attributions are saved in local JSON; ordinary
-app imports then work offline.
+The bundled datasets are imported locally. Missing target-language verb
+meanings can be filled for an existing library with `--fill-verb-meanings LANG`.
+The command sends each exact source form to Google's unofficial public Translate
+web endpoint (no API key), runs translation requests concurrently, and validates
+the resulting candidates against Wikidata Lexemes in a single batch per target
+language. Only confirmed verb lemmas are saved; uncertain candidates remain
+unfilled and are reported for review. Existing meanings are never overwritten.
+Translations and positive lexical checks are cached under
+`~/.cache/slovoklad/verb_meanings.json`.
+
+Google's consumer endpoint is undocumented and may rate-limit or change without
+notice. This feature is best-effort, not a guaranteed or unlimited translation
+service. Wikidata's lexical coverage is incomplete, so a valid word may remain
+unconfirmed when no matching Lexeme exists.
 
 The lists are not imported automatically. To explicitly replace the verb tables
 in an existing library, run:
@@ -379,24 +385,28 @@ ruby app.rb --help
 - Hebrew niqqud are not currently rendered reliably because of a limitation in Ratatui's handling of combining marks ([Ratatui issue #2855](https://github.com/ratatui/ratatui/issues/2855)).
 - In mixed bidirectional (Bidi) text, navigation, selection, and editing may not yet work reliably in all cases.
 
-## Verb table data
+## Verb table meanings
 
-Target-language meanings can be generated from Cygnet's multilingual WordNet database:
+To fill missing meanings in an existing library, run:
 
 ```bash
-# Preview coverage; this does not change the JSON files.
-python3 scripts/generate_verb_meanings_from_cygnet.py --target-language nl
-
-# Save verified Dutch meanings and their source attributions into the local datasets.
-python3 scripts/generate_verb_meanings_from_cygnet.py --target-language nl --write
+bundle exec ruby app.rb --fill-verb-meanings nl path/to/library.json
 ```
 
-The generator downloads the pinned Cygnet 2026.12.05 SQLite and provenance snapshots
-(about 480 MB compressed, about 1.5 GB unpacked) into the user's cache. It uses
-shared verb synsets, requires both language entries to be verbs and the target
-form to be a dictionary lemma, and rejects Wiktionary/Kaikki provenance. If several target lemmas are equally supported, it records all tied verb lemmas as semicolon-separated alternatives instead of choosing one arbitrarily. The
-resulting JSON files include source IDs, citations, and licences, so normal
-SlovoKlad imports remain offline. See [verb-table data sources and attribution](docs/VERB_DATA_SOURCES.md).
+Replace `nl` with the desired target language code. Source language is read
+from each verb table. Existing meanings are preserved. The command uses the
+unofficial Google Translate web endpoint without an API key, sends the exact
+stored source form, and translates up to five entries concurrently. Candidate
+translations are checked in batches against Wikidata's verb lexemes. Confirmed
+lemmas are saved with source attribution; uncertain candidates are shown but
+not saved. The local cache avoids repeating completed translation and
+validation requests.
+
+Neither Google Translate's unofficial endpoint nor Wikidata guarantees complete
+coverage. Google may rate-limit the endpoint, and Wikidata may not contain a
+lexeme for an otherwise valid verb. In either case, the command leaves the
+meaning blank rather than guessing. Network failures are reported without
+discarding existing meanings.
 
 ## License
 
