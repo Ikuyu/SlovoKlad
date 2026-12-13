@@ -95,6 +95,13 @@ module VerbTableDrillInputHandler
     when 'down', 'j'
       move_verb_table_drill_selection((@verb_table_drill_current_idx + 1) % rows.length)
       true
+    when 'page_up', 'pageup', 'page-down', 'page_down', 'pagedown'
+      page_up = %w[page_up pageup].include?(normalized)
+      page_size = [@verb_table_drill_visible_rows.to_i, 1].max
+      target_index = @verb_table_drill_current_idx + (page_up ? -page_size : page_size)
+      target_index = [[target_index, 0].max, rows.length - 1].min
+      move_verb_table_drill_selection(target_index)
+      true
     when 'home'
       move_verb_table_drill_selection(0)
       @verb_table_drill_scroll = 0
