@@ -97,7 +97,7 @@ class VerbTableModelTest < Minitest::Test
   end
 
   def test_custom_table_structure_round_trips
-    table = VerbTable.new(language: 'xx', name: 'My verbs', custom: true,
+    table = VerbTable.new(language: 'af', name: 'My verbs', custom: true,
                           form_columns: ['Present', 'Past'])
     table.add_verb(Verb.new(infinitive: 'do', forms: { 'custom_0' => 'does', 'custom_1' => 'did' }))
     serialized = table.to_h.transform_keys(&:to_s)
@@ -119,7 +119,7 @@ class VerbTableModelTest < Minitest::Test
 
   def test_custom_table_rejects_duplicate_column_names
     assert_raises(ArgumentError) do
-      VerbTable.new(language: 'xx', custom: true, form_columns: ['Past', 'past'])
+      VerbTable.new(language: 'af', custom: true, form_columns: ['Past', 'past'])
     end
   end
 
