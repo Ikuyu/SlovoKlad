@@ -254,7 +254,8 @@ class VisualDrillImageSource
       action: 'query',
       prop: 'imageinfo',
       pageids: pages.map { |page| page['pageid'] }.join('|'),
-      iiprop: 'url',
+      iiprop: 'url|extmetadata',
+      iiextmetadatafilter: 'ImageDescription|ObjectName|Categories',
       iiurlwidth: '768',
       format: 'json'
     )
@@ -276,9 +277,14 @@ class VisualDrillImageSource
       log_event(term, "commons_candidate title=#{candidate['title'].inspect} imageinfo=#{!info.nil?} host=#{host.inspect}")
       next unless allowed_image_uri?(image_uri)
 
-      title_tokens = candidate.fetch('title').downcase.scan(/[[:alnum:]]{3,}/).uniq
-      term_overlap = (term_tokens & title_tokens).length
-      meaning_overlap = (meaning_tokens & title_tokens).length
+      metadata = info.fetch('extmetadata', {})
+      description = %w[ImageDescription ObjectName Categories].filter_map do |field|
+        metadata.dig(field, 'value')
+      end.join(' ').gsub(/<[^>]*>/, ' ').downcase
+      searchable_text = "#{candidate.fetch('title')} #{description}".downcase
+      searchable_tokens = searchable_text.scan(/[[:alnum:]]{3,}/).uniq
+      term_overlap = (term_tokens & searchable_tokens).length
+      meaning_overlap = (meaning_tokens & searchable_tokens).length
       # Search is run independently in both languages. Commons filenames
       # often contain only the headword, so one title-token match is enough
       # when combined with Commons' own relevance ranking.
