@@ -566,6 +566,7 @@ module CliHandler
     filled = 0
     skipped = 0
     missing = []
+    retry_later = []
     tables = Array(db.verb_tables)
     total = tables.sum { |table| Array(table.verbs).length }
 
@@ -603,8 +604,12 @@ module CliHandler
           target_language: meaning_language
         )
         if result.nil? || result[:meaning].to_s.strip.empty?
-          missing << "#{word_language}: #{verb.infinitive}"
           reason = lookup.last_error.to_s
+          if reason.match?(/Wikidata is temporarily (?:unavailable|unreachable)/i)
+            retry_later << "#{word_language}: #{verb.infinitive}"
+          else
+            missing << "#{word_language}: #{verb.infinitive}"
+          end
           reason = 'no matching target-language verb lemma was confirmed' if reason.empty?
           puts "#{word_language} — #{verb.infinitive}: not filled (#{reason})"
           next
@@ -631,8 +636,9 @@ module CliHandler
       puts 'Library saved.'
     end
 
-    puts "\nFinished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not confirmed #{missing.length}."
+    puts "\nFinished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not confirmed #{missing.length}; retry later #{retry_later.length}."
     puts "\e[33mNo confirmed target-language verb lemma for #{missing.length} verb(s):\e[0m #{missing.join(', ')}" unless missing.empty?
+    puts "\e[33mTemporary Wikidata failures; retry these later: #{retry_later.join(', ')}\e[0m" unless retry_later.empty?
   end
 
   private_class_method def self.execute_verb_table_import_action(db, target_file)
