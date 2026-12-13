@@ -71,13 +71,13 @@ class RatatuiRubyApp
                         RatatuiRuby::Layout::Rect.new(region.x - 1, rule_y, 1, 1))
     frame.render_widget(tui.paragraph(text: '┤', style: junction_style),
                         RatatuiRuby::Layout::Rect.new(region.x + region.width, rule_y, 1, 1))
+    divider_positions = []
     if @show_table_dividers == true
       divider_x = region.x + 1
       columns.each_with_index do |_column, ci|
         divider_x += widths[ci]
         if ci < columns.length - 1
-          frame.render_widget(tui.paragraph(text: '┼', style: junction_style),
-                              RatatuiRuby::Layout::Rect.new(divider_x, rule_y, 1, 1))
+          divider_positions << divider_x
           divider_x += 1
         end
       end
@@ -122,8 +122,21 @@ class RatatuiRubyApp
       end
     end
 
-    # The table border surrounds the complete table, matching the regular Drill.
+    # Draw each internal divider as one continuous vertical line through the
+    # header, body and outer frame, as in the deck and verb tables.
     border_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
+    divider_positions.each do |divider_x|
+      (region.y - 1..region.y + region.height).each do |divider_y|
+        frame.render_widget(tui.paragraph(text: '│', style: border_style),
+                            RatatuiRuby::Layout::Rect.new(divider_x, divider_y, 1, 1))
+      end
+      frame.render_widget(tui.paragraph(text: '┬', style: border_style),
+                          RatatuiRuby::Layout::Rect.new(divider_x, region.y - 1, 1, 1))
+      frame.render_widget(tui.paragraph(text: '┼', style: border_style),
+                          RatatuiRuby::Layout::Rect.new(divider_x, rule_y, 1, 1))
+      frame.render_widget(tui.paragraph(text: '┴', style: border_style),
+                          RatatuiRuby::Layout::Rect.new(divider_x, region.y + region.height, 1, 1))
+    end
     left_x = region.x - 1
     right_x = region.x + region.width
     top_y = region.y - 1
