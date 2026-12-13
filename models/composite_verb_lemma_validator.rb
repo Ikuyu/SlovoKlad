@@ -471,8 +471,8 @@ class CompositeVerbLemmaValidator
     derivation_evidence = Hash.new { |hash, noun| hash[noun] = Hash.new { |inner, lemma| inner[lemma] = [] } }
     if remaining_nouns.any?
       [
-        [@wikidata, 'wikidata-derived-lexeme'],
-        [@wiktionary, WiktionaryVerbLemmaValidator::DERIVATION_SOURCE_ID]
+        [@wiktionary, WiktionaryVerbLemmaValidator::DERIVATION_SOURCE_ID],
+        [@wikidata, 'wikidata-derived-lexeme']
       ].each do |source, source_id|
         next unless source.respond_to?(:derived_verb_lemmas) || source.respond_to?(:resolve_derived_verb_lemmas)
 
@@ -523,20 +523,25 @@ class CompositeVerbLemmaValidator
     wikidata_error = nil
     wiktionary_error = nil
 
+    # Wiktionary is the first independent check: it has broad dictionary
+    # coverage and can confirm candidates without making the run depend on
+    # Wikidata availability. Query Wikidata only for candidates not confirmed
+    # by Wiktionary, reducing duplicate requests and avoiding unnecessary
+    # Wikidata rate-limit pressure.
     begin
-      results = @wikidata.usual_verb_lemmas?(language: language, candidates: words)
-      words.each { |word| confirmed[word] = [WikidataVerbLemmaValidator::SOURCE_ID] if results[word] }
+      results = @wiktionary.usual_verb_lemmas?(language: language, candidates: words)
+      words.each { |word| confirmed[word] = [WiktionaryVerbLemmaValidator::SOURCE_ID] if results[word] }
     rescue LexicalValidationTemporaryError => e
-      wikidata_error = e
+      wiktionary_error = e
     end
 
     remaining = words.reject { |word| confirmed.key?(word) }
     if remaining.any?
       begin
-        results = @wiktionary.usual_verb_lemmas?(language: language, candidates: remaining)
-        remaining.each { |word| confirmed[word] = [WiktionaryVerbLemmaValidator::SOURCE_ID] if results[word] }
+        results = @wikidata.usual_verb_lemmas?(language: language, candidates: remaining)
+        remaining.each { |word| confirmed[word] = [WikidataVerbLemmaValidator::SOURCE_ID] if results[word] }
       rescue LexicalValidationTemporaryError => e
-        wiktionary_error = e
+        wikidata_error = e
       end
     end
 
