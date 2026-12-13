@@ -181,6 +181,16 @@ class WiktionaryVerbLemmaValidator
   end
 end
 
+class LexicalValidationPartialResult < Hash
+  attr_reader :retryable_error
+
+  def initialize(values = {}, retryable_error: nil)
+    super()
+    update(values)
+    @retryable_error = retryable_error
+  end
+end
+
 # Wikidata Lexemes and Wiktionary are queried through one language-neutral
 # validation interface. A candidate is accepted only when a source confirms
 # the requested language and verb part of speech.
@@ -262,6 +272,13 @@ class CompositeVerbLemmaValidator
     if confirmed.empty?
       raise wikidata_error if wikidata_error
       raise wiktionary_error if wiktionary_error
+    end
+
+    if wikidata_error || wiktionary_error
+      return LexicalValidationPartialResult.new(
+        confirmed,
+        retryable_error: [wikidata_error, wiktionary_error].compact.map(&:message).join(' ')
+      )
     end
 
     confirmed
