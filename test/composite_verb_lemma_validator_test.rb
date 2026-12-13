@@ -431,6 +431,38 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
+  def test_wiktionary_language_registry_works_when_wikidata_is_rate_limited
+    metadata = Net::HTTPOK.allocate
+    metadata.define_singleton_method(:body) do
+      JSON.generate('expandtemplates' => { 'wikitext' => JSON.generate('sv' => 'Swedish') })
+    end
+    pages = [
+      { 'title' => 'göra', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Verb===\n" } } }] }
+    ]
+    page_response = Net::HTTPOK.allocate
+    page_response.define_singleton_method(:body) { JSON.generate('query' => { 'pages' => pages }) }
+    limited = Net::HTTPTooManyRequests.allocate
+    limited.define_singleton_method(:code) { '429' }
+    limited.define_singleton_method(:body) { '' }
+
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) do |request|
+      if request.path.include?('expandtemplates')
+        metadata
+      elsif request.uri.host == 'query.wikidata.org'
+        limited
+      else
+        page_response
+      end
+    end
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      validator = WiktionaryVerbLemmaValidator.new
+      result = validator.usual_verb_lemmas?(language: 'sv', candidates: ['göra'])
+      assert_equal true, result['göra']
+    end
+  end
+
   def test_wiktionary_confirms_infinitive_marked_and_particle_verb_phrases
     pages = [
       { 'title' => 'att', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Particle===\n# Used to indicate the infinitive form of a verb.\n" } } }] },
