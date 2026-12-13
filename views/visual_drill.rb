@@ -39,16 +39,15 @@ class RatatuiRubyApp
             end
     @visual_drill_image_source ||= VisualDrillImageSource.new
     @terminal_image_renderer = @visual_drill_image_source
-    image = query.empty? ? nil : @visual_drill_image_source.image_for(query)
-    status = query.empty? ? :missing : @visual_drill_image_source.status_for(query)
+    graphics_available = @visual_drill_image_source.graphics_supported?
+    image = query.empty? || !graphics_available ? nil : @visual_drill_image_source.image_for(query)
+    status = query.empty? || !graphics_available ? :missing : @visual_drill_image_source.status_for(query)
 
-    if image && @visual_drill_image_source.graphics_supported?
+    if image && graphics_available
       @terminal_image_request = @visual_drill_image_source.terminal_request(image, image_rect)
     else
       @terminal_image_request = nil
-      placeholder = status
-      placeholder = :missing unless @visual_drill_image_source.graphics_supported?
-      @visual_drill_image_source.render_placeholder(frame, tui, image_rect, placeholder)
+      @visual_drill_image_source.render_placeholder(frame, tui, image_rect, status)
     end
 
     shown_text = @test_show_meaning ? card.meaning.to_s : card.term.to_s
