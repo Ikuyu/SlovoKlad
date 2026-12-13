@@ -436,25 +436,25 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
       {
         'title' => 'att',
         'revisions' => [{
-          'slots' => { 'main' => { 'content' => "==Swedish==\\n===Particle===\\n# to (infinitive marker)\\n" } }
+          'slots' => { 'main' => { 'content' => "==Swedish==\n===Particle===\n# to (infinitive marker)\n" } }
         }]
       },
       {
         'title' => 'göra',
         'revisions' => [{
-          'slots' => { 'main' => { 'content' => "==Swedish==\\n===Verb===\\nInfinitive: göra\\n" } }
+          'slots' => { 'main' => { 'content' => "==Swedish==\n===Verb===\nInfinitive: göra\n" } }
         }]
       },
       {
         'title' => 'hus',
         'revisions' => [{
-          'slots' => { 'main' => { 'content' => "==Swedish==\\n===Noun===\\nA noun entry.\\n" } }
+          'slots' => { 'main' => { 'content' => "==Swedish==\n===Noun===\nA noun entry.\n" } }
         }]
       },
       {
         'title' => 'falsch',
         'revisions' => [{
-          'slots' => { 'main' => { 'content' => "==German==\\n===Verb===\\nA verb entry.\\n" } }
+          'slots' => { 'main' => { 'content' => "==German==\n===Verb===\nA verb entry.\n" } }
         }]
       }
     ]
