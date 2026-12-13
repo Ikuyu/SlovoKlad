@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative 'test'
+require_relative '../lib/terminal_image_renderer'
 
 class RatatuiRubyApp
   include TestView
@@ -34,8 +35,13 @@ class RatatuiRubyApp
 
     line_x = region.x + 3
     fixed_x = region.x + 5
-    fixed_w = region.width - 8
     start_y = region.y + 4
+    image_renderer = (@terminal_image_renderer ||= TerminalImageRenderer.new)
+    term_image = image_renderer.image_for(raw_term)
+    image_width = 12
+    image_height = @test_show_context ? 10 : 8
+    fixed_w = region.width - 8 - (term_image ? image_width + 2 : 0)
+    @multiple_choice_mouse_region[:width] = [fixed_w, 0].max
     current_direction = multiple_choice_current_direction
     is_popup_active = multiple_choice_popup_active?
 
@@ -59,6 +65,16 @@ class RatatuiRubyApp
     render_multiple_choice_context(tui, frame, region, bg_color, is_popup_active,
                                    ctx_value, fixed_x, fixed_w, options_start_y)
     render_multiple_choice_margin(tui, frame, region, bg_color, line_x, start_y)
+
+    if term_image
+      image_renderer.render(
+        frame, tui, term_image,
+        RatatuiRuby::Layout::Rect.new(
+          region.x + region.width - 3 - image_width, start_y,
+          image_width, image_height
+        )
+      )
+    end
   end
 
   def multiple_choice_current_direction
