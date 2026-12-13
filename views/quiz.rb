@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative 'test'
+require_relative '../lib/terminal_image_renderer'
 
 class RatatuiRubyApp
   include TestView
@@ -36,8 +37,12 @@ class RatatuiRubyApp
     # =========================================================================
     line_x  = region.x + 3
     fixed_x = region.x + 5
-    fixed_w = region.width - 8
     start_y = region.y + 4
+    image_renderer = (@terminal_image_renderer ||= TerminalImageRenderer.new)
+    term_image = image_renderer.image_for(term_value)
+    image_width = 6
+    image_height = @test_show_context ? 5 : 3
+    fixed_w = region.width - 8 - (term_image ? image_width + 2 : 0)
 
     header_text, active_text_content, is_showing_front_tab, is_showing_back_tab =
       current_quiz_display_state(term_value, mean_value)
@@ -88,6 +93,16 @@ class RatatuiRubyApp
       tui, frame, region, ctx_value, fixed_x, fixed_w, start_y,
       is_popup_active, bg_color
     )
+
+    if term_image
+      image_renderer.render(
+        frame, tui, term_image,
+        RatatuiRuby::Layout::Rect.new(
+          region.x + region.width - 3 - image_width, start_y,
+          image_width, image_height
+        )
+      )
+    end
   end
 
   # Draw the main text of the current quiz card.
