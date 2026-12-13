@@ -131,7 +131,7 @@ class MyMemoryVerbMeaningLookup
     document = JSON.parse(response.body)
     status = document['responseStatus'].to_i
     details = [document['responseDetails'], document['quotaFinished']].compact.map(&:to_s).join(' ')
-    if status == 429 || details.match?(/quota|limit exceeded|too many requests/i)
+    if status == 429 || details.match?(/quota|limit exceeded|too many requests|used all available|free requests/i)
       raise LexicalValidationTemporaryError, 'MyMemory anonymous translation quota is currently exhausted; remaining words will be retried later.'
     end
     unless status == 200
