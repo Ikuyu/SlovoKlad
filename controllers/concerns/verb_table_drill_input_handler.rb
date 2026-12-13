@@ -24,7 +24,6 @@ module VerbTableDrillInputHandler
     end
 
     @verb_table_drill_rows = rows
-    @verb_table_drill_direction = nil
     @verb_table_drill_current_idx = 0
     @verb_table_drill_scroll = 0
     @verb_table_drill_revealed = {}
@@ -57,20 +56,6 @@ module VerbTableDrillInputHandler
     raw = key.to_s.sub(/\A:/, '')
     normalized = raw.downcase
 
-    if @verb_table_drill_direction.nil?
-      case normalized
-      when '1'
-        @verb_table_drill_direction = :infinitive
-        SoundManager.play(:select)
-      when '2'
-        @verb_table_drill_direction = :meaning
-        SoundManager.play(:select)
-      else
-        return true
-      end
-      return true
-    end
-
     rows = Array(@verb_table_drill_rows)
     return true if rows.empty?
     @verb_table_drill_current_idx ||= 0
@@ -99,9 +84,11 @@ module VerbTableDrillInputHandler
       table = @library&.selected_verb_table
       columns = verb_table_drill_columns(table)
       revealed = (@verb_table_drill_revealed[@verb_table_drill_current_idx] ||= [])
+      current_verb = rows[@verb_table_drill_current_idx]
+      prompt_key = verb_table_drill_prompt_key(current_verb, @verb_table_drill_current_idx, AppConfig.settings.study_strategy)
       next_column = columns.find do |column|
         key = column[:key]
-        key != @verb_table_drill_direction && !revealed.include?(key)
+        key != prompt_key && !revealed.include?(key)
       end
       if next_column
         revealed << next_column[:key]
