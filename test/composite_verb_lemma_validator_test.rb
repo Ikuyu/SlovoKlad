@@ -431,6 +431,53 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
+  def test_wiktionary_confirms_infinitive_marker_phrases_from_dictionary_evidence
+    pages = [
+      {
+        'title' => 'att',
+        'revisions' => [{
+          'slots' => { 'main' => { 'content' => "==Swedish==\\n===Particle===\\n# to (infinitive marker)\\n" } }
+        }]
+      },
+      {
+        'title' => 'göra',
+        'revisions' => [{
+          'slots' => { 'main' => { 'content' => "==Swedish==\\n===Verb===\\nInfinitive: göra\\n" } }
+        }]
+      },
+      {
+        'title' => 'hus',
+        'revisions' => [{
+          'slots' => { 'main' => { 'content' => "==Swedish==\\n===Noun===\\nA noun entry.\\n" } }
+        }]
+      },
+      {
+        'title' => 'falsch',
+        'revisions' => [{
+          'slots' => { 'main' => { 'content' => "==German==\\n===Verb===\\nA verb entry.\\n" } }
+        }]
+      }
+    ]
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) { JSON.generate('query' => { 'pages' => pages }) }
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+    names = Object.new
+    names.define_singleton_method(:language_name_for) { |_language| 'Swedish' }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
+      result = validator.usual_verb_lemmas?(
+        language: 'sv',
+        candidates: ['att göra', 'att hus', 'att falsch']
+      )
+
+      assert_equal true, result['att göra']
+      assert_equal false, result['att hus']
+      assert_equal false, result['att falsch']
+    end
+  end
+
   def test_wiktionary_continues_exact_lemma_checks_when_iso_alias_lookup_is_temporarily_unavailable
     names = Object.new
     names.define_singleton_method(:language_name_for) { |_language| 'Dutch' }
