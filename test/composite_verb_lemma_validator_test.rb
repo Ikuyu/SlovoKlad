@@ -132,7 +132,9 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     fake_http.define_singleton_method(:request) { |_request| response }
 
     Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
-      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
+      english_names = Object.new
+      english_names.define_singleton_method(:language_name_for) { |_language| 'English' }
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: english_names)
       result = validator.usual_verb_lemmas?(language: 'en', candidates: %w[go work falsch])
 
       assert_equal true, result['go']
