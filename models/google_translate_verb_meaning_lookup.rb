@@ -41,10 +41,12 @@ class GoogleTranslateVerbMeaningLookup
   # Batch API: translate independent source forms concurrently, then validate
   # all candidates for each target language in one batched lexical-validation pass.
   # Each result contains :meaning/:source_ids on success, or :error/:candidate.
-  def lookup_many(requests, concurrency: DEFAULT_CONCURRENCY)
+  def lookup_many(requests, concurrency: DEFAULT_CONCURRENCY, on_progress: nil)
     items = Array(requests)
     results = Array.new(items.length)
     queue = Queue.new
+    progress_mutex = Mutex.new
+    completed = 0
     items.each_index { |index| queue << index }
     workers = [[concurrency.to_i, 1].max, 8].min.times.map do
       Thread.new do
@@ -73,6 +75,11 @@ class GoogleTranslateVerbMeaningLookup
             results[index] = translated.to_s.strip.empty? ? { error: 'Google Translate returned an empty translation.' } : { candidate: translated, target: target }
           rescue StandardError => e
             results[index] = { error: e.message, retryable: e.is_a?(LexicalValidationTemporaryError) }
+          ensure
+            progress_mutex.synchronize do
+              completed += 1
+              on_progress.call(completed, items.length) if on_progress
+            end
           end
         end
       rescue ThreadError
