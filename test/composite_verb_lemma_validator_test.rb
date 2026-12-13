@@ -28,6 +28,31 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
+
+  def test_wiktionary_is_checked_first_and_confirmed_candidates_skip_wikidata
+    wiktionary_calls = []
+    wikidata_calls = []
+    wiktionary = Object.new
+    wiktionary.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      wiktionary_calls << candidates
+      candidates.to_h { |candidate| [candidate, candidate == 'dricka'] }
+    end
+    wikidata = Object.new
+    wikidata.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      wikidata_calls << candidates
+      candidates.to_h { |candidate| [candidate, candidate == 'arbeta'] }
+    end
+
+    validator = CompositeVerbLemmaValidator.new(wikidata: wikidata, wiktionary: wiktionary)
+    result = validator.usual_verb_lemmas?(language: 'sv', candidates: %w[dricka arbeta dryck])
+
+    assert_equal [%w[dricka arbeta dryck]], wiktionary_calls
+    assert_equal [%w[arbeta dryck]], wikidata_calls
+    assert_equal ['wiktionary-verb-lemmas'], result['dricka']
+    assert_equal ['wikidata-verb-lemmas'], result['arbeta']
+    refute result.key?('dryck')
+  end
+
   def test_composite_uses_wiktionary_when_wikidata_has_no_lexeme
     validator = CompositeVerbLemmaValidator.new(wikidata: Wikidata.new, wiktionary: Wiktionary.new)
 
