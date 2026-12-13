@@ -152,6 +152,12 @@ class GoogleTranslateVerbMeaningLookup
         'name' => 'Wiktionary verb categories',
         'provider' => 'Wiktionary',
         'url' => 'https://en.wiktionary.org/'
+      },
+      TdkTurkishVerbLemmaValidator::SOURCE_ID => {
+        'id' => TdkTurkishVerbLemmaValidator::SOURCE_ID,
+        'name' => 'Türk Dil Kurumu (TDK) dictionary',
+        'provider' => 'Türk Dil Kurumu',
+        'url' => 'https://sozluk.gov.tr/'
       }
     }
     Array(source_ids).filter_map { |source_id| sources[source_id] }
