@@ -25,7 +25,7 @@ class WiktionaryVerbLemmaValidator
     words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
     return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
 
-    language_codes = language_codes_for(code)
+    language_codes = [code]
     found = {}
 
     # First inspect the target language's own Wiktionary edition. These pages
@@ -163,7 +163,7 @@ class WiktionaryVerbLemmaValidator
       noun = words.find { |word| word.casecmp?(title) }
       next unless noun
 
-      links = linked_lexemes(wikitext, language_codes: language_codes_for(code))
+      links = linked_lexemes(wikitext, language_codes: [code])
       result[noun] = links if links.any?
     end
   end
@@ -280,17 +280,6 @@ class WiktionaryVerbLemmaValidator
   # ISO alias metadata improves cross-code template matching, but it is
   # supplementary: a temporary outage must not block exact Wiktionary checks
   # or matching against the table's own standardized language code.
-  def language_codes_for(code)
-    codes = if @language_name_lookup.respond_to?(:language_codes_for)
-              @language_name_lookup.language_codes_for(code)
-            else
-              [code]
-            end
-    Array(codes).map { |value| value.to_s.downcase }.push(code).uniq
-  rescue LexicalValidationTemporaryError
-    [code]
-  end
-
   def safe_words(words)
     words.reject { |word| word.include?('|') || word.match?(/[\r\n]/) }
   end
