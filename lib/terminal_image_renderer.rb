@@ -98,7 +98,7 @@ class TerminalImageRenderer
 
     frame.render_widget(
       tui.paragraph(
-        text: rows.join("\\n"),
+        text: rows.join("\n"),
         style: {
           fg: AppConfig.settings.theme_item(:window_border),
           bg: AppConfig.settings.theme_item(:background)
