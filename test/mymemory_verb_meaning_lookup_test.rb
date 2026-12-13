@@ -1,0 +1,89 @@
+# frozen_string_literal: true
+
+require 'minitest/autorun'
+require 'tmpdir'
+require 'fileutils'
+require_relative '../models/mymemory_verb_meaning_lookup'
+
+class MyMemoryVerbMeaningLookupTest < Minitest::Test
+  class AcceptLemma
+    attr_reader :checked
+
+    def initialize(accepted: true)
+      @accepted = accepted
+      @checked = []
+    end
+
+    def usual_verb_lemma?(language:, candidate:)
+      @checked << [language, candidate]
+      @accepted
+    end
+  end
+
+  def setup
+    @directory = Dir.mktmpdir('mymemory-lookup')
+    @validator = AcceptLemma.new
+    @lookup = MyMemoryVerbMeaningLookup.new(
+      validator: @validator,
+      cache_path: File.join(@directory, 'cache.json')
+    )
+    @lookup.define_singleton_method(:translate) do |_source_language, source_text, _target_language|
+      "translation of #{source_text}"
+    end
+  end
+
+  def teardown
+    FileUtils.remove_entry(@directory)
+  end
+
+  def test_uses_the_source_form_as_given_and_checks_the_target_lemma
+    result = @lookup.lookup(language: 'he', lemma: 'הוא כתב', target_language: 'nl')
+
+    assert_equal 'translation of הוא כתב', result[:meaning]
+    assert_equal [['nl', 'translation of הוא כתב']], @validator.checked
+    assert_equal %w[mymemory-translation-api wikidata-verb-lemmas], result[:source_ids]
+  end
+
+  def test_rejects_a_translation_not_confirmed_as_a_target_verb_lemma
+    validator = AcceptLemma.new(accepted: false)
+    lookup = MyMemoryVerbMeaningLookup.new(
+      validator: validator,
+      cache_path: File.join(@directory, 'other-cache.json')
+    )
+    lookup.define_singleton_method(:translate) { |_source, _text, _target| 'he goes' }
+
+    assert_nil lookup.lookup(language: 'he', lemma: 'כתב', target_language: 'nl')
+    assert_match(/not confirmed/, lookup.last_error)
+  end
+
+  def test_does_not_require_an_api_key_or_account
+    lookup = MyMemoryVerbMeaningLookup.new(
+      validator: @validator,
+      cache_path: File.join(@directory, 'no-key-cache.json')
+    )
+
+    refute_nil lookup
+  end
+
+  def test_exposes_translation_and_lexical_validation_sources
+    ids = %w[mymemory-translation-api wikidata-verb-lemmas]
+
+    assert_equal ids, @lookup.sources_for(ids).map { |source| source['id'] }
+  end
+
+  def test_rejects_source_text_over_api_byte_limit_before_request
+    lookup = MyMemoryVerbMeaningLookup.new(
+      validator: @validator,
+      cache_path: File.join(@directory, 'large-cache.json')
+    )
+    called = false
+    lookup.define_singleton_method(:translate) do |_source, _text, _target|
+      called = true
+      'should not be called'
+    end
+
+    assert_nil lookup.lookup(language: 'en', lemma: 'x' * 501, target_language: 'nl')
+    refute called
+    assert_match(/500-byte/, lookup.last_error)
+  end
+end
