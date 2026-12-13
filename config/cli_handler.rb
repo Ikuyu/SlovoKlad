@@ -605,13 +605,17 @@ module CliHandler
         )
         if result.nil? || result[:meaning].to_s.strip.empty?
           reason = lookup.last_error.to_s
+          candidate = lookup.last_translation.to_s
           if reason.match?(/Wikidata is temporarily (?:unavailable|unreachable)/i)
             retry_later << "#{word_language}: #{verb.infinitive}"
+            status = 'retry later'
           else
             missing << "#{word_language}: #{verb.infinitive}"
+            status = 'not confirmed'
           end
           reason = 'no matching target-language verb lemma was confirmed' if reason.empty?
-          puts "#{word_language} — #{verb.infinitive}: not filled (#{reason})"
+          candidate_note = candidate.empty? ? '' : "; Google candidate: #{candidate.inspect}"
+          puts "#{word_language} — #{verb.infinitive}: #{status} (#{reason}#{candidate_note})"
           next
         end
 
