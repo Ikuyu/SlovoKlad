@@ -226,4 +226,29 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
   end
 
 
+  def test_does_not_accept_a_verb_form_page_as_a_canonical_lemma
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate(
+        'query' => {
+          'pages' => [{
+            'title' => 'ging',
+            'categories' => [{ 'title' => 'Category:Dutch verbs' }],
+            'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\\n===Verb===\\n{{verb form of|nl|gaan}}\\n" } } }]
+          }]
+        }
+      )
+    end
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      names = Object.new
+      names.define_singleton_method(:language_name_for) { |_language| 'Dutch' }
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
+      result = validator.usual_verb_lemmas?(language: 'nl', candidates: ['ging'])
+      assert_equal false, result['ging']
+    end
+  end
+
+
 end
