@@ -91,10 +91,9 @@ end
 # coverage. A candidate is accepted only when one source explicitly marks the
 # exact page as a verb lemma in the requested language.
 class CompositeVerbLemmaValidator
-  def initialize(wikidata: WikidataVerbLemmaValidator.new,
-                 wiktionary: WiktionaryVerbLemmaValidator.new)
+  def initialize(wikidata: WikidataVerbLemmaValidator.new, wiktionary: nil)
     @wikidata = wikidata
-    @wiktionary = wiktionary
+    @wiktionary = wiktionary || WiktionaryVerbLemmaValidator.new(language_name_lookup: @wikidata)
   end
 
   def usual_verb_lemma?(language:, candidate:)
