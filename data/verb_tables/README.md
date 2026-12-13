@@ -77,8 +77,11 @@ stopping processing of the other verbs.
 Before saving, SlovoKlad checks whether the translated expression is recorded
 as a verb lemma in Wikidata Lexemes. This is a lexical plausibility check, not
 a guarantee of idiomatic translation: Wikidata coverage is incomplete, and
-unconfirmed candidates are left blank. Existing meanings are never overwritten.
-Successful translations and positive lexical checks are cached under
+unconfirmed candidates are left blank. Temporary Wikidata HTTP errors (429,
+500, 502, 503, or 504) and network timeouts are reported separately as
+retryable; they are not treated as lexical rejections and are not cached as
+successful validations. Existing meanings are never overwritten. Successful
+translations and positive lexical checks are cached under
 `~/.cache/slovoklad/verb_meanings.json` where supported. The cache contains
 lookup results only, not a local translation model. Google Translate and
 Wikidata are recorded as separate provenance sources.
