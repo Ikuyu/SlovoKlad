@@ -1223,7 +1223,7 @@ module TableInputHandler
       context_str = form_data[:context].respond_to?(:text) ? form_data[:context].text.to_s.strip : form_data[:context].to_s.strip
 
       if term_str.empty? || meaning_str.empty?
-        trigger_statusbar_message("#{AppConfig.settings.language_string(:statusbar_form_error)}: #{AppConfig.settings.language_string(:statusbar_term_meaning_required)}.")
+        trigger_statusbar_message("#{AppConfig.settings.language_string(:statusbar_form_error)}: #{AppConfig.settings.language_string(:statusbar_term_meaning_required)}.", type: :warning)
         mark_popup_for_input_indicators
         @active_focus = :popup
 
