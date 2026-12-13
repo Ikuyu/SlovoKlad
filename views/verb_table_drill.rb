@@ -123,6 +123,45 @@ class RatatuiRubyApp
       end
     end
 
+    # The table border surrounds the complete table, matching the regular Drill.
+    border_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
+    left_x = region.x - 1
+    right_x = region.x + region.width
+    top_y = region.y - 1
+    border_bottom_y = region.y + region.height
+    top_left = settings.corner == :rounded ? '╭' : '┌'
+    top_right = settings.corner == :rounded ? '╮' : '┐'
+    bottom_left = settings.corner == :rounded ? '╰' : '└'
+    bottom_right = settings.corner == :rounded ? '╯' : '┘'
+
+    frame.render_widget(tui.paragraph(text: '─' * (region.width + 2), style: border_style),
+                        RatatuiRuby::Layout::Rect.new(left_x, top_y, region.width + 2, 1))
+    frame.render_widget(tui.paragraph(text: '─' * (region.width + 2), style: border_style),
+                        RatatuiRuby::Layout::Rect.new(left_x, border_bottom_y, region.width + 2, 1))
+    (header_y..bottom_y).each do |y|
+      frame.render_widget(tui.paragraph(text: '│', style: border_style),
+                          RatatuiRuby::Layout::Rect.new(left_x, y, 1, 1))
+      frame.render_widget(tui.paragraph(text: '│', style: border_style),
+                          RatatuiRuby::Layout::Rect.new(right_x, y, 1, 1))
+    end
+    [[top_left, left_x, top_y], [top_right, right_x, top_y],
+     [bottom_left, left_x, border_bottom_y], [bottom_right, right_x, border_bottom_y]].each do |char, x, y|
+      frame.render_widget(tui.paragraph(text: char, style: border_style),
+                          RatatuiRuby::Layout::Rect.new(x, y, 1, 1))
+    end
+    if @show_table_dividers == true
+      divider_x = region.x + 1
+      columns.each_with_index do |_column, ci|
+        divider_x += widths[ci]
+        if ci < columns.length - 1
+          [[ '┬', top_y ], [ '┴', border_bottom_y ]].each do |char, y|
+            frame.render_widget(tui.paragraph(text: char, style: border_style),
+                                RatatuiRuby::Layout::Rect.new(divider_x, y, 1, 1))
+          end
+          divider_x += 1
+        end
+      end
+    end
   end
 
 
