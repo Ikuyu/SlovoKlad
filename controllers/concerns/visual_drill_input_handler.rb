@@ -64,6 +64,7 @@ module VisualDrillInputHandler
   def handle_visual_drill_click(x, y)
     return false unless @current_study_mode == :visual_drill
     return false if @test_timer_paused == true
+    return false if @cards_to_test.nil? || @cards_to_test.empty?
 
     if mouse_inside_region?(@visual_drill_previous_hitbox, x, y)
       @test_current_idx = [@test_current_idx.to_i - 1, 0].max
