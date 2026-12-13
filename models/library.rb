@@ -13,6 +13,7 @@ require 'cgi'
 require 'set'
 require 'shellwords' # Veiligheidsgrendel voor mappen met spaties op de Mac
 require_relative 'verb_table'
+require_relative '../config/iso_639_1'
 require_relative 'verb_table_data_importer'
 
 module Mode
@@ -62,9 +63,7 @@ class Library
   end
 
   def create_verb_table(language:, name: nil, select: true, custom: false, form_columns: [])
-    normalized_language = language.to_s.strip.downcase
-
-    raise ArgumentError, 'Verb-table language must not be empty.' if normalized_language.empty?
+    normalized_language = ISO6391.normalize(language)
 
     if custom
       existing_table = verb_tables_for_language(normalized_language).first
