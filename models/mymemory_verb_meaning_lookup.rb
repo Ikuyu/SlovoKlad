@@ -136,6 +136,10 @@ class MyMemoryVerbMeaningLookup
   end
 end
 
+# Raised when Wikidata cannot currently validate a candidate. This is not
+# evidence that the candidate is lexically invalid; callers can safely retry later.
+class WikidataTemporaryError < StandardError; end
+
 # Confirms that the translated string is used as the target language's
 # dictionary lemma for a verb. This follows each language's lexicographic
 # convention instead of assuming every language uses an infinitive form.
@@ -176,8 +180,15 @@ class WikidataVerbLemmaValidator
                                open_timeout: 8, read_timeout: 20) do |http|
       http.request(request)
     end
-    raise "Wikidata query HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
+    unless response.is_a?(Net::HTTPSuccess)
+      if %w[429 500 502 503 504].include?(response.code)
+        raise WikidataTemporaryError, "Wikidata is temporarily unavailable (HTTP #{response.code}). Retry this word later."
+      end
+      raise "Wikidata query HTTP #{response.code}"
+    end
 
     JSON.parse(response.body).dig('results', 'bindings').to_a.any?
+  rescue Timeout::Error, SocketError, SystemCallError => e
+    raise WikidataTemporaryError, "Wikidata is temporarily unreachable (#{e.class}: #{e.message}). Retry this word later."
   end
 end
