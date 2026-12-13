@@ -16,7 +16,7 @@ module TestInputHandler
     return unless respond_to?(:trigger_statusbar_message)
 
     trigger_statusbar_message(
-      "#{AppConfig.settings.language_string(:study_test_passed)}: #{AppConfig.settings.language_string(:study_test_completed_on_time)}!",
+      "#{AppConfig.settings.language_string(:study_test_passed)}: #{AppConfig.settings.language_string(:study_test_completed_on_time)}.",
       type: :info,
       beep: false,
       expires: false
@@ -180,7 +180,7 @@ module TestInputHandler
           if respond_to?(:trigger_statusbar_message)
             trigger_statusbar_message(
               "#{AppConfig.settings.language_string(:study_test_failed)}: " \
-              "#{AppConfig.settings.language_string(:study_test_time_up)}!",
+              "#{AppConfig.settings.language_string(:study_test_time_up)}.",
               type: :error,
               beep: false,
               expires: false
