@@ -32,7 +32,11 @@ class RatatuiRubyApp
     image_height = [line_y - (region.y + 1), 1].max
     image_rect = RatatuiRuby::Layout::Rect.new(region.x + 2, region.y + 1,
                                                 [region.width - 4, 1].max, image_height)
-    query = [card.term, card.meaning].map { |value| value.to_s.strip }.reject(&:empty?).join(' ')
+    query = if card.term.to_s.strip.empty? || card.meaning.to_s.strip.empty?
+              ''
+            else
+              [card.term, card.meaning].map { |value| value.to_s.strip }.join(' ')
+            end
     @visual_drill_image_source ||= VisualDrillImageSource.new
     @terminal_image_renderer = @visual_drill_image_source
     image = query.empty? ? nil : @visual_drill_image_source.image_for(query)
