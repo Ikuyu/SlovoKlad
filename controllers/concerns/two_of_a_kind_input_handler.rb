@@ -712,6 +712,7 @@ module TwoOfAKindInputHandler
     @two_of_a_kind_game_over = true
     @two_of_a_kind_computer_turn_pending = false
     @two_of_a_kind_waiting_for_answer = false
+    SoundManager.play(:finished, force: true)
     @test_finished_waiting = true
 
     update_two_of_a_kind_header_and_context
