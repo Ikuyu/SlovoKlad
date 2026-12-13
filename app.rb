@@ -1972,6 +1972,15 @@ class RatatuiRubyApp
           @popup.close
           @context_menu_node = nil
 
+          # Play-memory's completed screen must close on a click before the
+          # underlying Tree/Table hitboxes can consume the event.
+          if @active_focus == :study_focus_mode &&
+             @current_study_mode == :memory &&
+             @test_finished_waiting == true
+            handle_study_session_exit('enter', [], false)
+            return false
+          end
+
           # A running study session owns input. Clicks on the underlying Tree
           # or Table must not transfer focus and turn study keys into mutations
           # (for example, 'a' adding a deck while Play-memory is active).
