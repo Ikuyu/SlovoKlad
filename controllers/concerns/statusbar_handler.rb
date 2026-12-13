@@ -149,7 +149,7 @@ module StatusbarInputHandler
           lines_written = count_newlines_in_file(saved_filename)
           file_name = File.basename(saved_filename.to_s)
           # Display the clean confirmation.
-          trigger_statusbar_message("#{settings.language_string(:statusbar_saved)}: \"#{file_name}\" [New] #{lines_written}L, #{bytes_written}B!", type: :info) #
+          trigger_statusbar_message("#{settings.language_string(:statusbar_saved)}: \"#{file_name}\" [New] #{lines_written}L, #{bytes_written}B.", type: :info) #
         end
         return true
       else
@@ -1072,7 +1072,7 @@ module StatusbarInputHandler
         if respond_to?(:trigger_statusbar_message, true)
           message_key = @save_operation_mode == :save_as ? :statusbar_saved : :statusbar_written
 
-          trigger_statusbar_message(trigger_statusbar_message("#{message_key}: #{saved_target_file}.", type: :info), type: :info) #
+          trigger_statusbar_message("#{message_key}: #{saved_target_file}.", type: :info)
         end
 
         @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -1203,7 +1203,7 @@ module StatusbarInputHandler
         if respond_to?(
           :trigger_statusbar_message, true
         )
-          trigger_statusbar_message(settings.language_string(:statusbar_include_header), type: :warning,
+          trigger_statusbar_message(settings.language_string(:statusbar_include_header), type: :info,
                                                                                          beep: settings.sounds, expires: false)
         end
         @active_focus = :command_mode
@@ -1350,7 +1350,7 @@ module StatusbarInputHandler
       @last_focus = @active_focus
       @library_dirty = true
 
-      trigger_statusbar_message("#{settings.language_string(:statusbar_imported)}: #{import_result} #{settings.language_string(:statusbar_imported_into)} '#{target_deck.name}'!",
+      trigger_statusbar_message("#{settings.language_string(:statusbar_imported)}: #{import_result} #{settings.language_string(:statusbar_imported_into)} '#{target_deck.name}'.",
                                 type: :info)
 
       @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
