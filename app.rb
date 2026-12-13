@@ -1087,6 +1087,8 @@ class RatatuiRubyApp
     case @current_study_mode
     when :drill
       render_drill_view(tui, frame, region) if respond_to?(:render_drill_view, true)
+    when :verb_table_drill
+      render_verb_table_drill_view(tui, frame, region) if respond_to?(:render_verb_table_drill_view, true)
     when :quiz
       render_quiz_view(tui, frame, region) if respond_to?(:render_quiz_view, true)
     when :multiple_choice
