@@ -37,15 +37,14 @@ class PopupView
       return ["\u2066#{visual_text}\u2069"]
     end
 
-    colon_position = row.rindex(':')
-    colon_indent = if colon_position
-                     Unicode::DisplayWidth.of(row[0..colon_position]) + 2
-                   else
-                     0
-                   end
-    # Only align wrapped text when the colon separates a reasonably short label.
-    # Long prose ending in a colon must not leave almost no room for continuation lines.
-    indent = colon_indent <= width / 2 ? colon_indent : 0
+    # Align continuation lines beneath the first colon. Later colons are
+    # part of the text and must not change the indentation.
+    colon_position = row.index(':')
+    indent = if colon_position
+               Unicode::DisplayWidth.of(row[0..colon_position]) + 2
+             else
+               0
+             end
 
     result = []
     remaining_clusters = clusters
