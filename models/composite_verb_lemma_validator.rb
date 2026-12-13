@@ -16,7 +16,7 @@ class WiktionaryVerbLemmaValidator
     'de' => 'German', 'en' => 'English', 'es' => 'Spanish',
     'fr' => 'French', 'he' => 'Hebrew', 'it' => 'Italian',
     'ja' => 'Japanese', 'nl' => 'Dutch', 'pt' => 'Portuguese',
-    'ru' => 'Russian', 'sv' => 'Swedish', 'tr' => 'Turkish'
+    'ru' => 'Russian', 'tr' => 'Turkish'
   }.freeze
 
   def initialize(language_name_lookup: WikidataVerbLemmaValidator.new, endpoint: ENDPOINT)
