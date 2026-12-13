@@ -40,7 +40,9 @@ class RatatuiRubyApp
     term_image = image_renderer.image_for(raw_term)
     # Keep the illustration dimensions independent of whether context is visible.
     image_height = 8
-    image_width = (image_height * 12.0 / 8).round
+    # Half-blocks render two vertical pixels per terminal cell, so preserve
+    # the source image's 3:2 aspect ratio with three columns per row.
+    image_width = image_height * 3
     fixed_w = region.width - 8 - image_width - 2
     @multiple_choice_mouse_region[:width] = [fixed_w, 0].max
     current_direction = multiple_choice_current_direction
