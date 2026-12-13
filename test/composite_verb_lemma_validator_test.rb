@@ -159,9 +159,9 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
       ])
     end
     fake_http = Object.new
-    captured_request = nil
+    captured_queries = []
     fake_http.define_singleton_method(:request) do |request|
-      captured_request = request
+      captured_queries << URI.decode_www_form(URI(request.path).query).to_h['ara']
       response
     end
 
@@ -171,7 +171,7 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
 
       assert_equal true, result['göstermek']
       assert_equal false, result['gösterme']
-      assert_equal 'göstermek', URI.decode_www_form(URI(captured_request.path).query).to_h['ara']
+      assert_equal %w[göstermek gösterme].sort, captured_queries.sort
     end
   end
 
