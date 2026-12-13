@@ -95,7 +95,7 @@ class RatatuiRubyApp
     )
 
     image_rect = RatatuiRuby::Layout::Rect.new(
-      region.x + region.width - 3 - image_width, start_y,
+      region.x + region.width - 3 - image_width, start_y - 1,
       image_width, image_height
     )
     if term_image
