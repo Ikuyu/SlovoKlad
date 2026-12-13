@@ -370,14 +370,14 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
   end
 
 
-  def test_resolves_wiktionary_form_using_any_iso_code_for_the_language
+  def test_resolves_wiktionary_form_using_the_supplied_iso_code_without_wikidata
     response = Net::HTTPOK.allocate
     response.define_singleton_method(:body) do
       JSON.generate(
         'query' => {
           'pages' => [{
             'title' => 'went',
-            'revisions' => [{ 'slots' => { 'main' => { 'content' => "==English==\n===Verb===\n{{verb form of|en|go}}\n" } } }]
+            'revisions' => [{ 'slots' => { 'main' => { 'content' => "==English==\n===Verb===\n{{verb form of|eng|go}}\n" } } }]
           }]
         }
       )
@@ -386,7 +386,6 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     fake_http.define_singleton_method(:request) { |_request| response }
     names = Object.new
     names.define_singleton_method(:language_name_for) { |_language| 'English' }
-    names.define_singleton_method(:language_codes_for) { |_language| %w[en eng] }
 
     Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
       validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
