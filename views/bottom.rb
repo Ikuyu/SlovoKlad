@@ -832,9 +832,13 @@ def tree_pagination_context
 end
 
 def table_pagination_context(context = bottom_status_context)
-  return nil unless context[:deck_selected]
+  return nil unless context[:deck_selected] || @verb_table_view_active
 
-  total_nodes = context[:selected_deck_cards].to_i
+  total_nodes = if @verb_table_view_active
+                  active_cards_for_table.length
+                else
+                  context[:selected_deck_cards].to_i
+                end
   return nil if total_nodes <= 0
 
   window_height = [(@table_visible_height || 1).to_i, 1].max
@@ -1153,7 +1157,8 @@ def normal_segmented_line(context)
                 curr_p = defined?(@popup_current_page) && @popup_current_page ? @popup_current_page : 1
                 tot_p  = defined?(@popup_total_pages) && @popup_total_pages ? @popup_total_pages : 1
                 "‹#{curr_p}/#{tot_p}›"
-              elsif indicator_focus == :table && context[:deck_selected] && context[:selected_deck_cards] > 0
+              elsif indicator_focus == :table &&
+                    ((context[:deck_selected] && context[:selected_deck_cards] > 0) || @verb_table_view_active)
                 table_ctx = table_pagination_context(context)
 
                 if table_ctx
@@ -1184,7 +1189,9 @@ def normal_segmented_line(context)
   selected_row_number = if indicator_focus == :tree
                           tree_context = tree_pagination_context
                           tree_context ? tree_context[:selected_row] + 1 : '-'
-                        elsif indicator_focus == :table && context[:deck_selected] && @table_state&.respond_to?(:selected)
+                        elsif indicator_focus == :table &&
+                              ((context[:deck_selected] && @table_state&.respond_to?(:selected)) || @verb_table_view_active) &&
+                              @table_state&.respond_to?(:selected)
                           selected = @table_state.selected
                           selected.nil? ? '-' : selected.to_i + 1
                         else
