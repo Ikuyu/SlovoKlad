@@ -481,12 +481,10 @@ module AppTranslations
         MC = Multiple Choice
         PM = Play Memory
         TK = Two of a Kind
-
         A study session is completed when all cards / verbs are:
         - memorized, without time pressure (D, VD);
         - have been tested within time (Q & MC); or
         - are paired as a pair in the Memory or Two of a Kind game (PM, TK).
-
         Note: The J and K keys are used in PM to enter codes.
 
         Control+P, K, ↑    : Row up (D, VD, PM, TK)
@@ -1026,12 +1024,10 @@ module AppTranslations
         MK = Meerkeuzevragen
         SM = Speel Memory
         SD = Speel Duo
-
         Een studiesessie met kaarten is voltooid als alle kaarten / werkwoorden:
         - uit het hoofd zijn geleerd, zonder tijdsdruk (S, WS);
         - zijn getest binnen de tijd (O & MK);
         - als paar zijn gekoppeld in het Memory- of Duo-spel (SM, SD).
-
         Opmerking: De J- en K-toetsen worden in SM gebruikt om codes in te voeren.
 
         Control+P, K, ↑     : Rij omhoog (S, WS, SM, SD)
