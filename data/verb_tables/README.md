@@ -51,16 +51,28 @@ the current English and German initial lists.
 
 ## Fill missing meanings online
 
-To fill empty meaning fields for infinitives already present in all verb tables,
-use Wiktionary through the structured WiktAPI service:
+To fill empty meaning fields for verbs already present in all verb tables, use
+Microsoft Translator Text API v3:
 
 ```bash
+export MS_TRANSLATOR_KEY="your-azure-translator-key"
+# Set this for regional or multi-service Translator resources:
+export MS_TRANSLATOR_REGION="your-resource-region"
+
 bundle exec ruby app.rb --fill-verb-meanings nl path/to/library.json
 ```
 
-The language code selects the language of the definition (for example `nl`,
-`en`, or `de`). The language of each verb table selects the language of the
-infinitive being looked up. Existing meanings in the requested language are
-never overwritten. Only entries identified as verbs are used; missing entries
-and lookup errors are reported. Definitions are attributed to Wiktionary
-(WiktAPI) under the CC BY-SA 4.0 license.
+The requested language code is the target language; each verb table supplies
+its own source language. The source form is sent to Microsoft Translator as
+stored, without changing or validating its grammatical form. Translation is
+direct from source to target language; no English pivot or alternate
+translation provider is used.
+
+Before saving, SlovoKlad checks whether the translated expression is recorded
+as a verb lemma in Wikidata Lexemes. This is a lexical plausibility check, not
+a guarantee of idiomatic translation: Wikidata coverage is incomplete, and
+unconfirmed candidates are left blank. Existing meanings are never overwritten.
+Successful translations and positive lexical checks are cached under
+`~/.cache/slovoklad/verb_meanings.json` where supported. The cache contains
+lookup results only, not a local translation model. Microsoft Translator and
+Wikidata are recorded as separate provenance sources.
