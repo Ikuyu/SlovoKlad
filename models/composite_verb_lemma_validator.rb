@@ -10,6 +10,7 @@ require_relative 'mymemory_verb_meaning_lookup'
 # handled separately so inflected forms are never mistaken for lemmas.
 class WiktionaryVerbLemmaValidator
   SOURCE_ID = 'wiktionary-verb-lemmas'
+  DERIVATION_SOURCE_ID = 'wiktionary-derived-terms'
   ENDPOINT = 'https://en.wiktionary.org/w/api.php'
   USER_AGENT = 'SlovoKlad/1.0 (public dictionary lemma validation)'
   LANGUAGE_DATA_TEMPLATE = '{{#invoke:JSON data|export_languages||1}}'.freeze
@@ -110,6 +111,64 @@ class WiktionaryVerbLemmaValidator
       end
     end
     false
+  end
+
+  # Read same-language links from Wiktionary's explicit "Derived terms"
+  # section. Each linked word is later checked for verb POS by the composite
+  # validator, so related nouns/adjectives are never accepted as verbs.
+  def resolve_derived_verb_lemmas(language:, nouns:)
+    code = language.to_s.strip.downcase
+    words = Array(nouns).map { |word| word.to_s.strip }.reject(&:empty?).uniq
+    return {} unless code.match?(/\\A[a-z]{2,3}\\z/) && words.any?
+
+    language_name = language_name_for(code)
+    return {} if language_name.to_s.empty?
+
+    fetch_page_records(words).each_with_object({}) do |(title, wikitext), result|
+      noun = words.find { |word| word.casecmp?(title) }
+      next unless noun
+
+      links = derived_term_links(wikitext, language_name)
+      result[noun] = links if links.any?
+    end
+  end
+
+  def derived_term_links(wikitext, language_name)
+    in_language = false
+    in_derived_terms = false
+    derived_heading_depth = nil
+    links = []
+
+    wikitext.to_s.each_line do |line|
+      if (heading = line.match(/\\A(={2,})\\s*(.*?)\\s*\\1\\s*\\z/))
+        depth = heading[1].length
+        title = heading[2].strip
+        if depth == 2
+          in_language = title.casecmp?(language_name)
+          in_derived_terms = false
+          derived_heading_depth = nil
+        elsif in_language
+          if title.casecmp?('Derived terms')
+            in_derived_terms = true
+            derived_heading_depth = depth
+          elsif derived_heading_depth && depth <= derived_heading_depth
+            in_derived_terms = false
+            derived_heading_depth = nil
+          end
+        end
+        next
+      end
+      next unless in_language && in_derived_terms
+
+      line.scan(/\\[\\[([^\\]|#]+)(?:\\|[^\\]]*)?\\]\\]/).flatten.each do |target|
+        target = target.strip
+        next if target.empty? || target.include?(':')
+
+        links << target
+      end
+    end
+
+    links.uniq
   end
 
   # Returns only explicit form -> lemma relationships. The composite validator
