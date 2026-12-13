@@ -188,7 +188,7 @@ class TerminalImageRenderer
       title, image_url = search_commons(term)
       return nil unless image_url
 
-      download_and_convert(image_url, bmp_path)
+      download_and_convert(image_url, bmp_path, term)
       File.write(title_path, JSON.generate(title: title, term: term))
     end
 
@@ -235,13 +235,13 @@ class TerminalImageRenderer
     [page.fetch('title'), image_url]
   end
 
-  def download_and_convert(image_url, bmp_path)
+  def download_and_convert(image_url, bmp_path, term)
     uri = URI(image_url)
     raise 'Unexpected image host' unless uri.host == 'upload.wikimedia.org' && uri.scheme == 'https'
 
-    log_event(bmp_path, "image_download_started host=#{uri.host}")
+    log_event(term, "image_download_started host=#{uri.host}")
     response = http_get(uri)
-    log_event(bmp_path, "image_downloaded http=#{response.code} bytes=#{response.body.bytesize} content_type=#{response['content-type'].inspect}")
+    log_event(term, "image_downloaded http=#{response.code} bytes=#{response.body.bytesize} content_type=#{response['content-type'].inspect}")
     Dir.mktmpdir('slovoklad-image') do |directory|
       extension = File.extname(uri.path)
       extension = '.img' if extension.empty?
@@ -262,7 +262,7 @@ class TerminalImageRenderer
       raise 'Image converter produced no output file' unless File.file?(output_path) && File.size?(output_path)
 
       FileUtils.mv(output_path, bmp_path)
-      log_event(bmp_path, "image_converted bytes=#{File.size(bmp_path)}")
+      log_event(term, "image_converted bytes=#{File.size(bmp_path)}")
     end
   end
 
