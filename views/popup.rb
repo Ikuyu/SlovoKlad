@@ -37,8 +37,10 @@ class PopupView
       return ["\u2066#{visual_text}\u2069"]
     end
 
-    colon_position = row.rindex(':')
-    indent = colon_position ? colon_position + 2 : 0
+    # Only a colon surrounded by spaces acts as an indentation marker.
+    # Use the first such marker; other colons remain part of the text.
+    indentation_marker = row.index(' : ')
+    indent = indentation_marker ? indentation_marker + 3 : 0
 
     result = []
     remaining_clusters = clusters
