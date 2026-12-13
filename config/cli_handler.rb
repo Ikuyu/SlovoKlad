@@ -223,7 +223,7 @@ module CliHandler
         options[:reset_verb_tables] = true
       end
 
-      opts.on('--fill-verb-meanings LANG', 'Translate missing verb meanings online with MyMemory; no account or API key needed (e.g. nl)') do |lang|
+      opts.on('--fill-verb-meanings LANG', 'Translate missing verb meanings online with Google Translate (unofficial endpoint; e.g. nl)') do |lang|
         options[:fill_verb_meanings] = lang.to_s.strip.downcase
       end
 
@@ -560,8 +560,8 @@ module CliHandler
       exit(1)
     end
 
-    require_relative '../models/mymemory_verb_meaning_lookup'
-    lookup = MyMemoryVerbMeaningLookup.new
+    require_relative '../models/google_translate_verb_meaning_lookup'
+    lookup = GoogleTranslateVerbMeaningLookup.new
 
     filled = 0
     skipped = 0
@@ -575,7 +575,7 @@ module CliHandler
     end
 
     puts "Looking up missing meanings in #{meaning_language} for #{total} verb(s)..."
-    puts 'Using MyMemory online (anonymous, no account or API key); target forms are checked against Wikidata verb lemmas. Existing meanings are kept.'
+    puts 'Using the unofficial Google Translate web endpoint (no API key); target forms are checked against Wikidata verb lemmas. Existing meanings are kept.'
     $stdout.flush
 
     table_settings_changed = false
