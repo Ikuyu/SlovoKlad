@@ -84,6 +84,12 @@ jobs:
       - name: Run MyMemory lookup tests
         run: ruby -Itest test/mymemory_verb_meaning_lookup_test.rb
 
+      - name: Check composite verb lemma validator syntax
+        run: ruby -c models/composite_verb_lemma_validator.rb
+
+      - name: Run composite verb lemma validator tests
+        run: ruby -Itest test/composite_verb_lemma_validator_test.rb
+
       - name: Check Google Translate lookup syntax
         run: ruby -c models/google_translate_verb_meaning_lookup.rb
 
