@@ -51,10 +51,14 @@ class RatatuiRubyApp
     @verb_table_drill_scroll = [[@verb_table_drill_scroll, 0].max, [rows.length - [visible_rows, 1].max, 0].max].min
 
     widths = verb_table_drill_column_widths(region.width, columns.length)
-    x_positions = []
+    @verb_table_drill_column_regions = []
     x = region.x + 1
     columns.each_with_index do |column, ci|
-      x_positions << x
+      @verb_table_drill_column_regions << {
+        x: x,
+        width: widths[ci],
+        key: column[:key]
+      }
       left_pad = ci.zero? ? '' : ' '
       right_pad = ci == columns.length - 1 ? '' : ' '
       label_width = [widths[ci] - left_pad.length - right_pad.length, 1].max
