@@ -830,7 +830,7 @@ def handle_startup_screen_input(key, has_shift: false)
     if File.exist?(active_file) && File.zero?(active_file)
       # Activeer de waarschuwing én de hoorbare beep direct op het hoofdscherm!
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_open_error)}: #{settings.language_string(:statusbar_empty_file_error)}!",
+        "#{settings.language_string(:statusbar_open_error)}: #{settings.language_string(:statusbar_empty_file_error)}.",
         type: :error,
         beep: true,
         expires: true
@@ -1220,8 +1220,8 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
     unless valid_tree_selection || valid_table_selection
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_no_deck_selected)}!",
-          type: :info
+          "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_no_deck_selected)}.",
+          type: :warning
         )
       end
 
@@ -1241,8 +1241,8 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
     if active_deck.nil? || active_deck.cards.nil? || active_deck.cards.empty?
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_deck_empty)}!",
-          type: :info
+          "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_deck_empty)}.",
+          type: :warning
         )
       end
 
@@ -1272,7 +1272,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
 
         trigger_statusbar_message(
           "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_study_memory_limit_reached)}: #{max_memory_pairs}",
-          type: :info
+          type: :warning
         )
 
         return true
@@ -1298,8 +1298,8 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
     if %i[multiple_choice two_of_a_kind].include?(@current_study_mode) && active_deck.cards.length < 4
       @current_study_mode = nil
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_min_req_cards)}!",
-        type: :info
+        "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_min_req_cards)}.",
+        type: :warning
       )
 
       return true
@@ -1312,7 +1312,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
                     else :statusbar_not_enough_cards_selected
                     end
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(message_key)}!", type: :info
+        "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(message_key)}.", type: :warning
       )
       return true
     end
@@ -1394,7 +1394,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
 
         trigger_statusbar_message(
           "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_two_of_a_kind_start_failed)}",
-          type: :info
+          type: :warning
         )
 
         return true
@@ -1421,7 +1421,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
 
       if respond_to?(:trigger_statusbar_message)
         trigger_statusbar_message("#{settings.language_string(:statusbar_difficulty)}: #{settings.language_string(:statusbar_levels)}.",
-                                  type: :warning, beep: settings.sounds, expires: false)
+                                  type: :info, beep: false, expires: false)
       end
       return true
     end
@@ -1846,11 +1846,11 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
           trigger_statusbar_message(settings.language_string(:statusbar_include_header), type: :warning,
                                                                                          beep: settings.sounds, expires: false)
         elsif defined?(@awaiting_import_confirmation) && !@awaiting_import_confirmation.nil?
-          trigger_statusbar_message("#{settings.language_string(:statusbar_deck_not_empty)}!", type: :warning,
+          trigger_statusbar_message("#{settings.language_string(:statusbar_deck_not_empty)}.", type: :warning,
                                                                                                beep: settings.sounds, expires: false)
         else
           trigger_statusbar_message(settings.language_string(:statusbar_unexpected_extension),
-                                    type: :warning, beep: settings.sounds, expires: false)
+                                    type: :info, beep: false, expires: false)
         end
       end
       return true
@@ -2128,12 +2128,12 @@ def handle_selected_tree_multi_reset(settings)
 
   if total_reset_cards.zero?
     trigger_statusbar_message(
-      "#{settings.language_string(:statusbar_nothing_to_reset_in)} #{settings.language_string(:statusbar_selected_items)}!",
+      "#{settings.language_string(:statusbar_nothing_to_reset_in)} #{settings.language_string(:statusbar_selected_items)}.",
       type: :info
     )
   else
     trigger_statusbar_message(
-      "#{total_reset_cards} #{settings.language_string(:statusbar_reset_success)} #{settings.language_string(:statusbar_selected_items)}!",
+      "#{total_reset_cards} #{settings.language_string(:statusbar_reset_success)} #{settings.language_string(:statusbar_selected_items)}.",
       type: :info
     )
   end
@@ -2188,7 +2188,7 @@ def perform_reset(has_bang_override = false)
     if is_typing_command
       # Scenario A: User typed raw ':reset' -> Enforce standard Vim-bang error block
       trigger_statusbar_message(
-        "\"#{target_name}\" #{settings.language_string(:statusbar_contains_sub_decks)}!",
+        "\"#{target_name}\" #{settings.language_string(:statusbar_contains_sub_decks)}.",
         type: :warning
       )
       @active_focus = :command_mode
@@ -2307,7 +2307,7 @@ def handle_selected_table_dedup
       "#{duplicates_removed} #{settings.language_string(:statusbar_duplicates_removed_from)}: \"#{active_deck.name}\"!", type: :info
     )
   else
-    trigger_statusbar_message("#{settings.language_string(:statusbar_no_duplicates_found_in_selection)}!", type: :info)
+    trigger_statusbar_message("#{settings.language_string(:statusbar_no_duplicates_found_in_selection)}.", type: :info)
   end
   @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
   true
@@ -2366,11 +2366,11 @@ def handle_selected_tree_multi_dedup(settings)
   if total_duplicates_removed.zero?
     main_msg = settings.language_string(:statusbar_no_duplicates_found_in).to_s
     suffix = settings.language_string(:statusbar_selected_items).to_s
-    trigger_statusbar_message("#{main_msg} #{suffix}!", type: :info)
+    trigger_statusbar_message("#{main_msg} #{suffix}.", type: :info)
   else
     main_msg = settings.language_string(:statusbar_duplicates_removed_from).to_s
     suffix = settings.language_string(:statusbar_selected_items).to_s
-    trigger_statusbar_message("#{total_duplicates_removed} #{main_msg} #{suffix}!", type: :info)
+    trigger_statusbar_message("#{total_duplicates_removed} #{main_msg} #{suffix}.", type: :info)
   end
 
   @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -2421,7 +2421,7 @@ def perform_dedup(has_bang_override = false)
 
     if is_typing_command
       # Genereert exact dezelfde waarschuwing dat de map sub-decks bevat
-      trigger_statusbar_message("\"#{target_name}\" #{settings.language_string(:statusbar_contains_sub_decks)}!",
+      trigger_statusbar_message("\"#{target_name}\" #{settings.language_string(:statusbar_contains_sub_decks)}.",
                                 type: :warning)
       @active_focus = :command_mode
       @command_mode_visible = true
