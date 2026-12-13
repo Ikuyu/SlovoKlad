@@ -858,6 +858,18 @@ class RatatuiRubyApp
     left_column_width = (available_table_width / 2).floor
     titlebar_divider_x = if @current_study_mode == :memory
                            study_canvas_region.x + (study_canvas_region.width / 2)
+                         elsif @current_study_mode == :verb_table_drill
+                           table = @library&.selected_verb_table
+                           columns = verb_table_drill_columns(table)
+                           drill_region_width = [study_canvas_region.width - 2, 0].max
+                           first_column_width = if columns.length > 1
+                                                  verb_table_drill_column_widths(
+                                                    drill_region_width, columns.length
+                                                  ).first
+                                                end
+                           first_column_width ?
+                             study_canvas_region.x + 2 + first_column_width :
+                             study_canvas_region.x + 1 + left_column_width
                          else
                            study_canvas_region.x + 1 + left_column_width
                          end
