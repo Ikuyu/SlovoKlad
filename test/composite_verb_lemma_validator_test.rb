@@ -627,4 +627,37 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
+  def test_wiktionary_extracts_only_links_from_the_target_languages_derived_terms_section
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate(
+        'query' => {
+          'pages' => [{
+            'title' => 'dryck',
+            'revisions' => [{
+              'slots' => {
+                'main' => {
+                  'content' => "==Swedish==\n===Noun===\nA drink.\n====Derived terms====\n* [[dricka]]\n* [[dryckesglas|dryckesglas]]\n===Related terms===\n* [[anotherword]]\n==English==\n===Derived terms===\n* [[foreignword]]\n"
+                }
+              }
+            }]
+          }]
+        }
+      )
+    end
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+    names = Object.new
+    names.define_singleton_method(:language_name_for) { |_language| 'Swedish' }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
+      result = validator.resolve_derived_verb_lemmas(language: 'sv', nouns: ['dryck'])
+
+      assert_equal ['dricka', 'dryckesglas'], result['dryck']
+      refute_includes result['dryck'], 'anotherword'
+      refute_includes result['dryck'], 'foreignword'
+    end
+  end
+
 end
