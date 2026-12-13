@@ -197,14 +197,19 @@ class GoogleTranslateVerbMeaningLookup
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
                                open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
     unless response.is_a?(Net::HTTPSuccess)
-      @provider_mutex.synchronize { @provider_blocked = true } if %w[403 429].include?(response.code)
+      if %w[403 429 500 502 503 504].include?(response.code)
+        @provider_mutex.synchronize { @provider_blocked = true }
+        raise LexicalValidationTemporaryError,
+              "Google Translate endpoint is temporarily blocked or unavailable (HTTP #{response.code}); remaining words will be retried later."
+      end
       raise "Google Translate HTTP #{response.code}: #{response.body.to_s[0, 200]}"
     end
     begin
       document = JSON.parse(response.body)
     rescue JSON::ParserError
       @provider_mutex.synchronize { @provider_blocked = true }
-      raise 'Google Translate returned a non-JSON response; provider disabled for this run.'
+      raise LexicalValidationTemporaryError,
+            'Google Translate returned a non-JSON response; provider disabled for this run and words should be retried later.'
     end
     segments = document.is_a?(Array) ? document[0] : nil
     translated = Array(segments).filter_map do |segment|
@@ -212,7 +217,8 @@ class GoogleTranslateVerbMeaningLookup
     end.join.strip
     if translated.empty?
       @provider_mutex.synchronize { @provider_blocked = true }
-      raise 'Google Translate returned no translation segments; provider disabled for this run.'
+      raise LexicalValidationTemporaryError,
+            'Google Translate returned no translation segments; provider disabled for this run and words should be retried later.'
     end
     cache_set(cache_key('translation', source_language, source_text, target_language), translated)
     translated
