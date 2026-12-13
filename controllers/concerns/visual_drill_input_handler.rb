@@ -3,6 +3,10 @@
 module VisualDrillInputHandler
   def handle_visual_drill_input(key, modifiers = [])
     return false unless @current_study_mode == :visual_drill
+    if @test_finished_waiting == true
+      exit_test_study_session if respond_to?(:exit_test_study_session)
+      return true
+    end
     return true if @cards_to_test.nil? || @cards_to_test.empty?
 
     key_name = key.to_s.sub(/\\A:/, '').downcase
