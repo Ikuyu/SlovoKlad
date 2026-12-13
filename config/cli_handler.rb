@@ -623,13 +623,14 @@ module CliHandler
     end
     if filled.positive? || table_settings_changed
       $stdout.flush
+      puts "Saving updated library..."
       save_result = db.save(target_file)
       if save_result.is_a?(StandardError)
         warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
         exit(1)
       end
     end
-    puts "\nFinished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not confirmed #{missing.length}; retry later #{retry_later.length}."
+    puts "Finished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not confirmed #{missing.length}; retry later #{retry_later.length}."
   end
   private_class_method def self.execute_verb_table_import_action(db, target_file)
     has_existing_verb_data = db.verb_tables.any? do |table|
