@@ -1375,7 +1375,7 @@ module TableInputHandler
     meaning_valid = !edit_meaning_str.empty?
 
     if !term_valid || !meaning_valid
-      trigger_statusbar_message("#{settings.language_string(:statusbar_form_error)}: #{settings.language_string(:statusbar_term_meaning_required)}.")
+      trigger_statusbar_message("#{settings.language_string(:statusbar_form_error)}: #{settings.language_string(:statusbar_term_meaning_required)}.", type: :warning)
       @active_focus = :popup
       return false # 🔒 Vertelt het codeblok om open te blijven via next false
     end
