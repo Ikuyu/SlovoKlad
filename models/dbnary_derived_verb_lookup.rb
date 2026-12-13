@@ -27,6 +27,61 @@ class DBnaryDerivedVerbLookup
     @cache = load_cache
   end
 
+
+  # Confirms exact canonical verb lemmas from DBnary's structured lexical
+  # entries. Positive matches are cached; negative results are deliberately
+  # rechecked later so newly published dictionary data can become visible.
+  def usual_verb_lemmas?(language:, candidates:)
+    code = language.to_s.strip.downcase
+    words = Array(candidates).map(&:to_s).reject { |word| word.strip.empty? }.uniq
+    return {} unless code.match?(/\\A[a-z]{2,3}\\z/) && words.any?
+
+    found = {}
+    missing = words.reject { |word| @cache[cache_key("verb-pos:#{code}", word)] == true }
+    missing.each_slice(20) do |batch|
+      fetch_verb_batch(code, batch).each do |word|
+        @cache[cache_key("verb-pos:#{code}", word)] = true
+        found[word] = true
+      end
+    end
+    save_cache if missing.any? && found.any?
+    words.to_h { |word| [word, found[word] || (@cache[cache_key("verb-pos:#{code}", word)] == true)] }
+  end
+
+  def fetch_verb_batch(code, words)
+    values = words.map { |word| %("#{escape_literal(word)}"@#{code}) }.join(' ')
+    query = PREFIXES + <<~SPARQL
+      SELECT DISTINCT ?verbForm
+      WHERE {
+        VALUES ?verbForm { #{values} }
+        ?verbEntry a ontolex:LexicalEntry ;
+                   lime:language "#{code}" ;
+                   lexinfo:partOfSpeech lexinfo:verb ;
+                   ontolex:canonicalForm/ontolex:writtenRep ?verbForm .
+      }
+      LIMIT 500
+    SPARQL
+    uri = URI(@endpoint)
+    uri.query = URI.encode_www_form('query' => query, 'format' => 'application/sparql-results+json')
+    request = Net::HTTP::Get.new(uri)
+    request['Accept'] = 'application/sparql-results+json'
+    request['User-Agent'] = USER_AGENT
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
+                               open_timeout: 8, read_timeout: 25) { |http| http.request(request) }
+    unless response.is_a?(Net::HTTPSuccess)
+      raise LexicalValidationTemporaryError, "DBnary is temporarily unavailable (HTTP #{response.code})."
+    end
+    bindings = JSON.parse(response.body).dig('results', 'bindings') || []
+    bindings.filter_map do |binding|
+      word = binding.dig('verbForm', 'value').to_s
+      word if words.include?(word)
+    end.uniq
+  rescue Timeout::Error, SocketError, SystemCallError => e
+    raise LexicalValidationTemporaryError, "DBnary is temporarily unreachable (#{e.class}: #{e.message})."
+  rescue JSON::ParserError
+    raise LexicalValidationTemporaryError, 'DBnary returned unreadable lexical data.'
+  end
+
   def derived_verb_lemmas(language:, nouns:)
     code = language.to_s.strip.downcase
     words = Array(nouns).map(&:to_s).reject { |word| word.strip.empty? }.uniq
