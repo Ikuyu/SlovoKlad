@@ -204,6 +204,8 @@ class GoogleTranslateVerbMeaningLookup
 
   def save_cache
     snapshot = @cache_mutex.synchronize { @cache.dup }
+    return if snapshot.empty? && !File.exist?(@cache_path)
+
     FileUtils.mkdir_p(File.dirname(@cache_path))
     temporary_path = "#{@cache_path}.tmp"
     File.write(temporary_path, JSON.pretty_generate(snapshot), encoding: 'UTF-8')
