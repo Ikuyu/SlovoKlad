@@ -29,6 +29,32 @@ module DrillMouseHandler
     true
   end
 
+
+  def handle_mouse_verb_table_drill_click(x, y)
+    return false unless @current_study_mode == :verb_table_drill
+
+    region = @verb_table_drill_mouse_region
+    return false unless region &&
+                        x >= region[:x] && x < region[:x] + region[:width] &&
+                        y >= region[:y] && y < region[:y] + region[:height]
+
+    rows = Array(@verb_table_drill_rows)
+    index = @verb_table_drill_scroll.to_i + (y - region[:y])
+    return true unless index >= 0 && index < rows.length
+
+    move_verb_table_drill_selection(index)
+    table = @library&.selected_verb_table
+    columns = verb_table_drill_columns(table)
+    verb = rows[index]
+    prompt_key = verb_table_drill_prompt_key(verb, index, AppConfig.settings.study_strategy)
+    first_column = columns.find { |column| column[:key] != prompt_key }
+    if first_column
+      (@verb_table_drill_revealed ||= {})[index] = [first_column[:key]]
+    end
+    SoundManager.play(:select)
+    true
+  end
+
   def handle_mouse_drill_click(x, y)
     unless @current_study_mode == :drill
       @drill_last_mouse_clicked_index = nil
