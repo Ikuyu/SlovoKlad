@@ -167,4 +167,23 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
   def test_google_hebrew_language_code_is_iw
     assert_equal 'iw', GoogleTranslateVerbMeaningLookup::GOOGLE_LANGUAGE_CODES.fetch('he')
   end
+  def test_saves_canonical_lemma_when_dictionary_resolves_inflected_translation
+    validator = Object.new
+    validator.define_singleton_method(:resolve_verb_lemmas) do |language:, candidates:|
+      { 'went' => { lemma: 'go', source_ids: ['wiktionary-verb-lemmas'] } }
+    end
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      validator: validator,
+      cache_path: File.join(@directory, 'resolved.json')
+    )
+    lookup.define_singleton_method(:translate) { |_source, _text, _target| 'went' }
+
+    result = lookup.lookup(language: 'en', lemma: 'went', target_language: 'en')
+
+    assert_equal 'go', result[:meaning]
+    assert_equal %w[google-translate-web-endpoint wiktionary-verb-lemmas], result[:source_ids]
+    assert_equal 'went', lookup.last_translation
+  end
+
+
 end
