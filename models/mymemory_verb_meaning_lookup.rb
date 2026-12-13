@@ -24,6 +24,30 @@ class MyMemoryVerbMeaningLookup
 
   attr_reader :last_error
 
+  # Return a raw candidate; the caller applies the shared language-neutral
+  # lemma validator so fallback providers follow the same acceptance rules.
+  def translate_only(language:, lemma:, target_language:)
+    source_language = language.to_s.strip.downcase
+    target = target_language.to_s.strip.downcase
+    source_text = lemma.to_s
+    raise ArgumentError, 'Source and target language codes must be 2 or 3 letters.' unless
+      source_language.match?(/\\A[a-z]{2,3}\\z/) && target.match?(/\\A[a-z]{2,3}\\z/)
+    return { error: 'Empty source form.' } if source_text.strip.empty?
+
+    @last_error = nil
+    raise 'MyMemory source form exceeds the 500-byte API limit.' if source_text.bytesize > 500
+
+    translated = cached_translation(source_language, source_text, target)
+    translated ||= translate(source_language, source_text, target)
+    { candidate: translated, source_id: MYMEMORY_SOURCE_ID }
+  rescue LexicalValidationTemporaryError => e
+    @last_error = e.message
+    { error: e.message, retryable: true }
+  rescue StandardError => e
+    @last_error = e.message
+    { error: e.message }
+  end
+
   def lookup(language:, lemma:, target_language:)
     source_language = language.to_s.strip.downcase
     target = target_language.to_s.strip.downcase
@@ -97,10 +121,19 @@ class MyMemoryVerbMeaningLookup
                                open_timeout: 8, read_timeout: 20) do |http|
       http.request(request)
     end
-    raise "MyMemory HTTP #{response.code}: #{response.body.to_s[0, 300]}" unless response.is_a?(Net::HTTPSuccess)
+    unless response.is_a?(Net::HTTPSuccess)
+      if %w[429 500 502 503 504].include?(response.code)
+        raise LexicalValidationTemporaryError, "MyMemory is temporarily unavailable (HTTP #{response.code}); remaining words will be retried later."
+      end
+      raise "MyMemory HTTP #{response.code}: #{response.body.to_s[0, 300]}"
+    end
 
     document = JSON.parse(response.body)
     status = document['responseStatus'].to_i
+    details = [document['responseDetails'], document['quotaFinished']].compact.map(&:to_s).join(' ')
+    if status == 429 || details.match?(/quota|limit exceeded|too many requests/i)
+      raise LexicalValidationTemporaryError, 'MyMemory anonymous translation quota is currently exhausted; remaining words will be retried later.'
+    end
     unless status == 200
       detail = document.dig('responseDetails').to_s
       raise "MyMemory translation failed (status #{status}): #{detail[0, 200]}"
