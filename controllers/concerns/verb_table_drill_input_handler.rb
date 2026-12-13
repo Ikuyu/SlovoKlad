@@ -111,4 +111,15 @@ module VerbTableDrillInputHandler
       true
     end
   end
+
+  # Revealed cells belong only to the row currently being studied.
+  def move_verb_table_drill_selection(next_index)
+    current_index = @verb_table_drill_current_idx.to_i
+    next_index = next_index.to_i
+    if next_index != current_index
+      @verb_table_drill_revealed ||= {}
+      @verb_table_drill_revealed.delete(current_index)
+      @verb_table_drill_current_idx = next_index
+    end
+  end
 end
