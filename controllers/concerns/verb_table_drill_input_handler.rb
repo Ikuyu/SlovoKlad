@@ -11,13 +11,14 @@ module VerbTableDrillInputHandler
     end
 
     verbs = active_cards_for_table
-    selected_indices = Array(@selected_table_rows).select { |index| index.is_a?(Integer) && index >= 0 && index < verbs.length }.uniq.sort
-    if selected_indices.empty?
+    # Match the deck-table study flow: only rows explicitly marked for study
+    # (the Study checkbox / card.study flag) are eligible. Cursor or multi-row
+    # selection alone must never start a drill.
+    rows = Array(verbs).select { |verb| verb.respond_to?(:study) && verb.study == true }
+    if rows.empty?
       trigger_statusbar_message(settings.language_string(:verb_drill_select_rows), type: :info)
       return true
     end
-
-    rows = selected_indices.map { |index| verbs[index] }.compact
     if rows.empty?
       trigger_statusbar_message(settings.language_string(:verb_drill_select_rows), type: :info)
       return true
