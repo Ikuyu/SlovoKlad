@@ -120,7 +120,7 @@ class GoogleTranslateVerbMeaningLookup
                                canonical = candidate
                                validation_sources = confirmed == true ? [WIKIDATA_SOURCE_ID] : Array(confirmed)
                              end
-                             { meaning: canonical, source_ids: ([GOOGLE_SOURCE_ID] + Array(validation_sources)).uniq }
+                             { meaning: canonical, candidate: candidate, source_ids: ([GOOGLE_SOURCE_ID] + Array(validation_sources)).uniq }
                            elsif retryable_validation_error
                              { error: retryable_validation_error, candidate: candidate, retryable: true }
                            else
