@@ -126,6 +126,32 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     end
   end
 
+  def test_lookup_many_uses_one_batched_lexical_validation
+    validator = Object.new
+    checked_batches = []
+    validator.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      checked_batches << [language, candidates]
+      candidates.to_h { |candidate| [candidate, candidate != 'noun'] }
+    end
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      validator: validator,
+      cache_path: File.join(@directory, 'batch-cache.json')
+    )
+    lookup.define_singleton_method(:translate) do |_source, source_text, _target|
+      { 'one' => 'werkwoord', 'two' => 'noun' }.fetch(source_text)
+    end
+
+    results = lookup.lookup_many([
+      { language: 'en', lemma: 'one', target_language: 'nl' },
+      { language: 'en', lemma: 'two', target_language: 'nl' }
+    ])
+
+    assert_equal 'werkwoord', results[0][:meaning]
+    assert_nil results[1][:meaning]
+    assert_equal 'noun', results[1][:candidate]
+    assert_equal [['nl', %w[werkwoord noun]]], checked_batches
+  end
+
   def test_google_hebrew_language_code_is_iw
     assert_equal 'iw', GoogleTranslateVerbMeaningLookup::GOOGLE_LANGUAGE_CODES.fetch('he')
   end
