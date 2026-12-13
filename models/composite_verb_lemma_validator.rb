@@ -222,7 +222,9 @@ class WiktionaryVerbLemmaValidator
     words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
     return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
 
-    language_codes = language_codes_for(code)
+    # Wiktionary's language-tagged form-of templates use the table's ISO code.
+    # Do not make form recovery depend on Wikidata alias lookups.
+    language_codes = [code]
 
     proposed = {}
     fetch_page_records(words).each do |title, wikitext|
