@@ -5,6 +5,21 @@ require 'tmpdir'
 require_relative '../lib/terminal_image_renderer'
 
 class TerminalImageRendererTest < Minitest::Test
+  def test_allows_official_wikimedia_image_hosts_over_https
+    renderer = TerminalImageRenderer.new
+
+    assert renderer.send(:allowed_image_uri?, URI('https://thumb.wikimedia.org/example.jpg'))
+    assert renderer.send(:allowed_image_uri?, URI('https://upload.wikimedia.org/example.jpg'))
+  end
+
+  def test_rejects_non_wikimedia_image_hosts_and_non_https_urls
+    renderer = TerminalImageRenderer.new
+
+    refute renderer.send(:allowed_image_uri?, URI('https://thumb.wikimedia.org.attacker.example/example.jpg'))
+    refute renderer.send(:allowed_image_uri?, URI('https://example.org/example.jpg'))
+    refute renderer.send(:allowed_image_uri?, URI('http://thumb.wikimedia.org/example.jpg'))
+  end
+
   def test_reads_bottom_up_24_bit_bmp_into_top_down_rgb_pixels
     Dir.mktmpdir do |directory|
       path = File.join(directory, 'sample.bmp')
