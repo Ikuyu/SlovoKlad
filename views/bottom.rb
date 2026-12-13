@@ -1030,14 +1030,6 @@ def build_bottom_status_line(context)
                                normal_segmented_line(context)
                              end
 
-  # In the verb table, replace the library statistics with its row count.
-  # Keep replacement prompts intact so their confirmation text remains visible.
-  if @verb_table_view_active && !replacing_status?(context)
-    left_spans = [
-      span("≡:#{active_cards_for_table.length}", context[:default_style])
-    ]
-  end
-
   # Return two clean Lines without adding spaces.
   [
     RatatuiRuby::Text::Line.new(spans: left_spans),
@@ -1068,10 +1060,14 @@ def replacement_segmented_line(context)
   [left, middle]
 end
 
+def verb_table_deck_label(context)
+  @verb_table_view_active ? 'Verbs' : "■:#{context[:total_decks]}"
+end
+
 def search_segmented_line(context)
   left = [
     span(
-      "▲:#{context[:total_subjects]} △:#{context[:total_sources]} ■:#{context[:total_decks]} ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}", context[:default_style]
+      "▲:#{context[:total_subjects]} △:#{context[:total_sources]} #{verb_table_deck_label(context)} ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}", context[:default_style]
     )
   ]
 
@@ -1143,7 +1139,7 @@ def normal_segmented_line(context)
 
   left = [
     span(
-      "▲:#{context[:total_subjects]} △:#{context[:total_sources]} ■:#{context[:total_decks]} ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}", context[:default_style]
+      "▲:#{context[:total_subjects]} △:#{context[:total_sources]} #{verb_table_deck_label(context)} ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}", context[:default_style]
     )
   ]
 
@@ -1239,7 +1235,7 @@ end
 
 def search_status_line(context)
   current_match, total_matches = current_match_info(context)
-  counts = " ▲:#{context[:total_subjects]} △:#{context[:total_sources]} ■:#{context[:total_decks]} ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}"
+  counts = " ▲:#{context[:total_subjects]} △:#{context[:total_sources]} #{verb_table_deck_label(context)} ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}"
   RatatuiRuby::Text::Line.new(spans: [
                                 span(counts, context[:default_style]),
                                 span("   ➔:#{current_match}/#{total_matches}",
@@ -1265,7 +1261,7 @@ def normal_status_line(context)
     else
       ' ‹-/-›'
     end
-  text = " ▲:#{context[:total_subjects]} △:#{context[:total_sources]} ■:#{context[:total_decks]} ◪:#{cards}/#{context[:global_total_cards]}   #{indicator}   #{marked_text(context)}"
+  text = " ▲:#{context[:total_subjects]} △:#{context[:total_sources]} #{verb_table_deck_label(context)} ◪:#{cards}/#{context[:global_total_cards]}   #{indicator}   #{marked_text(context)}"
   RatatuiRuby::Text::Line.new(spans: [span(text, context[:default_style])])
 end
 
