@@ -874,7 +874,7 @@ class RatatuiRubyApp
                            study_canvas_region.x + 1 + left_column_width
                          end
 
-    max_title_width = [titlebar_divider_x - study_canvas_region.x - 4, 0].max
+    max_title_width = [titlebar_divider_x - study_canvas_region.x - 3, 0].max
     title_clusters = study_title.each_char.to_a
     visible_title = +''
     title_clusters.each do |character|
