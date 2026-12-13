@@ -94,30 +94,44 @@ class WiktionaryVerbLemmaValidator
   # Wiktionary documents verb form of as equivalent to inflection of with
   # p=v. For inflection of itself, require an explicit verb POS parameter.
   def extract_verb_form_lemmas(wikitext, language_code)
-    wikitext.to_s.scan(/\{\{\s*(verb form of|inflection of)\s*\|([^{}]+)\}\}/i).filter_map do |template, arguments|
+    wikitext.to_s.scan(/\\{\\{\\s*([^{}|]+?)\\s*\\|([^{}]+)\\}\\}/i).filter_map do |template, arguments|
+      template_name = template.strip.downcase
       positional = []
       named = {}
       arguments.split('|').each do |argument|
-        if (match = argument.match(/\A\s*([a-z_]+)\s*=\s*(.*?)\s*\z/i))
+        if (match = argument.match(/\\A\\s*([a-z_]+)\\s*=\\s*(.*?)\\s*\\z/i))
           named[match[1].downcase] = match[2]
         else
           positional << argument.strip
         end
       end
 
-      # Positional syntax: |1=language|2=lemma. Deprecated |lang= shifts
-      # the lemma to the first positional parameter.
-      template_language = named['1'] || named['lang'] || positional.shift
+      prefixed_language = template_name.match(/\\A([a-z]{2,3})-(?:verb form|present|past|simple past|future|present participle|past participle|third-person singular) of\\z/)
+      generic_verb_form = %w[
+        verb form of past of simple past of present of future of
+        present participle of past participle of participle of
+        third-person singular of first-person singular of second-person singular of
+      ].include?(template_name)
+      prefixed_verb_form = !prefixed_language.nil?
+      inflection_template = template_name == 'inflection of'
+      next unless generic_verb_form || prefixed_verb_form || inflection_template
+
+      if prefixed_verb_form
+        template_language = prefixed_language[1]
+        positional.shift if positional.first.to_s.downcase == template_language
+      else
+        template_language = named['1'] || named['lang'] || positional.shift
+      end
       lemma = named['2'] || named['lemma'] || positional.shift
       next if template_language.to_s.downcase != language_code || lemma.to_s.empty?
 
-      if template.downcase == 'inflection of'
+      if inflection_template
         pos = named['p'] || named['pos']
         next unless %w[v vb verb].include?(pos.to_s.downcase)
       end
 
       lemma = lemma.to_s.strip
-      lemma = lemma.sub(/\A\[\[/, '').sub(/\|.*\z/, '').sub(/\]\]\z/, '').strip
+      lemma = lemma.sub(/\\A\\[\\[/, '').sub(/\\|.*\\z/, '').sub(/\\]\\]\\z/, '').strip
       lemma unless lemma.empty? || lemma.include?(',')
     end.uniq
   end
