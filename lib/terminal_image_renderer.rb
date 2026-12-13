@@ -7,7 +7,6 @@ require 'net/http'
 require 'open3'
 require 'tmpdir'
 require 'uri'
-require 'unicode/display_width'
 
 # Finds a representative Wikimedia Commons image for a term and renders it
 # as true-colour Unicode half-blocks. Network work is performed off the TUI
@@ -91,7 +90,7 @@ class TerminalImageRenderer
     rows << "┌#{'─' * inner_width}┐"
     (height - 2).times do |index|
       content = index == (height - 2) / 2 ? glyph : ''
-      content_width = Unicode::DisplayWidth.of(content)
+      content_width = content.start_with?('⌛') ? 1 : content.length
       left = (inner_width - content_width) / 2
       right = inner_width - content_width - left
       rows << "│#{' ' * left}#{content}#{' ' * right}│"
