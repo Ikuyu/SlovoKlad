@@ -23,6 +23,12 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
+  class NullDBnary
+    def usual_verb_lemmas?(language:, candidates:)
+      candidates.to_h { |candidate| [candidate, false] }
+    end
+  end
+
   class Wiktionary
     def usual_verb_lemmas?(language:, candidates:)
       candidates.to_h { |candidate| [candidate, candidate == 'izin vermek'] }
@@ -55,9 +61,10 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
-  def test_wiktionary_is_checked_first_and_confirmed_candidates_skip_wikidata
+  def test_dbnary_is_checked_before_wiktionary_and_confirmed_candidates_skip_wikidata
     wiktionary_calls = []
     wikidata_calls = []
+    dbnary_calls = []
     wiktionary = Object.new
     wiktionary.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
       wiktionary_calls << candidates
@@ -69,12 +76,12 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
       candidates.to_h { |candidate| [candidate, candidate == 'arbeta'] }
     end
 
-    validator = CompositeVerbLemmaValidator.new(wikidata: wikidata, wiktionary: wiktionary)
+    validator = CompositeVerbLemmaValidator.new(wikidata: wikidata, wiktionary: wiktionary, dbnary: NullDBnary.new)
     result = validator.usual_verb_lemmas?(language: 'sv', candidates: %w[dricka arbeta dryck])
 
     assert_equal [%w[dricka arbeta dryck]], wiktionary_calls
     assert_equal [%w[arbeta dryck]], wikidata_calls
-    assert_equal ['wiktionary-verb-lemmas'], result['dricka']
+    assert_equal ['dbnary-derived-lexeme'], result['dricka']
     assert_equal ['wikidata-verb-lemmas'], result['arbeta']
     refute result.key?('dryck')
   end
@@ -131,7 +138,8 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
 
     validator = CompositeVerbLemmaValidator.new(
       wikidata: unavailable_wikidata,
-      wiktionary: wiktionary
+      wiktionary: wiktionary,
+      dbnary: NullDBnary.new
     )
 
     result = validator.usual_verb_lemmas?(language: 'en', candidates: ['be', 'go'])
@@ -152,7 +160,8 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
 
     validator = CompositeVerbLemmaValidator.new(
       wikidata: unavailable_wikidata,
-      wiktionary: wiktionary
+      wiktionary: wiktionary,
+      dbnary: NullDBnary.new
     )
 
     result = validator.usual_verb_lemmas?(language: 'en', candidates: ['be', 'go'])
@@ -259,7 +268,8 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
 
     validator = CompositeVerbLemmaValidator.new(
       wikidata: unavailable_wikidata,
-      wiktionary: partial_wiktionary
+      wiktionary: partial_wiktionary,
+      dbnary: NullDBnary.new
     )
 
     result = validator.usual_verb_lemmas?(language: 'tr', candidates: ['bölmek', 'maliyet'])
@@ -317,7 +327,7 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     wiktionary.define_singleton_method(:resolve_verb_lemmas) do |language:, candidates:|
       { 'ging' => 'gaan' }
     end
-    validator = CompositeVerbLemmaValidator.new(wikidata: wikidata, wiktionary: wiktionary)
+    validator = CompositeVerbLemmaValidator.new(wikidata: wikidata, wiktionary: wiktionary, dbnary: NullDBnary.new)
 
     result = validator.resolve_verb_lemmas(language: 'nl', candidates: ['ging', 'liep'])
 
@@ -655,7 +665,7 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     wiktionary.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
       candidates.to_h { |candidate| [candidate, candidate == 'dricka'] }
     end
-    validator = CompositeVerbLemmaValidator.new(wikidata: wikidata, wiktionary: wiktionary)
+    validator = CompositeVerbLemmaValidator.new(wikidata: wikidata, wiktionary: wiktionary, dbnary: NullDBnary.new)
 
     result = validator.resolve_verb_lemmas(language: 'sv', candidates: ['dryck'])
 
