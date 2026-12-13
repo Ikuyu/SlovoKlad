@@ -186,4 +186,28 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
   end
 
 
+  def test_marks_unconfirmed_translation_retryable_after_partial_dictionary_outage
+    validator = Object.new
+    partial = LexicalValidationPartialResult.new(
+      { 'bölmek' => { lemma: 'bölmek', source_ids: ['wiktionary-verb-lemmas'] } },
+      retryable_error: 'Wikidata temporarily unavailable.'
+    )
+    validator.define_singleton_method(:resolve_verb_lemmas) { |language:, candidates:| partial }
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      validator: validator,
+      cache_path: File.join(@directory, 'partial-validation.json')
+    )
+    lookup.define_singleton_method(:translate) { |_source, text, _target| text == 'one' ? 'bölmek' : 'maliyet' }
+
+    results = lookup.lookup_many([
+      { language: 'tr', lemma: 'one', target_language: 'tr' },
+      { language: 'tr', lemma: 'two', target_language: 'tr' }
+    ])
+
+    assert_equal 'bölmek', results[0][:meaning]
+    assert_equal true, results[1][:retryable]
+    assert_match(/Wikidata temporarily unavailable/, results[1][:error])
+  end
+
+
 end
