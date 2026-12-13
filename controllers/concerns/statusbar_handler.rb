@@ -60,7 +60,7 @@ module StatusbarInputHandler
       search_via_command
     when 'i', 'im', 'import'
       file_import_via_command(argument)
-    when 'drl', 'vd', 'visual-drill', 'visualdrill', 'qz', 'mc', 'pm', 'tk', 'duo', 'drill', 'quiz', 'play-memory', 'multiple-choice', 'toak', 'two-of-two_of_a_kind'
+    when 'drl', 'vd', 'visual-drill', 'visualdrill', 'beeldstampen', 'qz', 'mc', 'pm', 'tk', 'duo', 'drill', 'quiz', 'play-memory', 'multiple-choice', 'toak', 'two-of-two_of_a_kind'
       return study_via_command(action)
     when 'exp', 'export'
       # Capture whatever the user typed. If left blank, it maps as an empty string.
@@ -654,6 +654,7 @@ module StatusbarInputHandler
       'vd' => :visual_drill,
       'visual-drill' => :visual_drill,
       'visualdrill' => :visual_drill,
+      'beeldstampen' => :visual_drill,
       'qz' => :quiz,
       'quiz' => :quiz,
       'mc' => :multiple_choice,
