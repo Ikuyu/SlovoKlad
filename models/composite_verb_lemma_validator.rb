@@ -2,6 +2,7 @@
 
 require 'json'
 require 'net/http'
+require 'thread'
 require 'uri'
 require_relative 'mymemory_verb_meaning_lookup'
 
