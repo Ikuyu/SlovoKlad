@@ -713,7 +713,6 @@ module StatusbarInputHandler
     end
 
     case @current_study_mode
-      @test_last_tick_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     when :drill
       @test_awaiting_difficulty = false
       @test_progressbar_total = @cards_to_test.length
