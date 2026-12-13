@@ -178,13 +178,13 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     assert validator.send(:has_single_language_verb_section?,
       "==Svenska==\n===Substantiv===\ntext\n===Verb===\natt göra\n"
     )
-    assert validator.has_single_language_verb_section?(
+    assert validator.send(:has_single_language_verb_section?,
       "==Svenska==\n===Etymologi 1===\n====Verb====\ntext\n"
     )
-    refute validator.has_single_language_verb_section?(
+    refute validator.send(:has_single_language_verb_section?,
       "==Svenska==\n===Substantiv===\ntext\n"
     )
-    refute validator.has_single_language_verb_section?(
+    refute validator.send(:has_single_language_verb_section?,
       "==English==\n===Verb===\ntext\n==Svenska==\n===Verb===\ntext\n"
     )
   end
