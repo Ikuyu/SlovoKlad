@@ -340,7 +340,7 @@ module AppTranslations
         :sounds             : Toggle all sounds
         :rotation-indicator : Toggle rotation indicator
         :hover-focus        : Toggle focus follows mouse
-        :switch-workspace  : Switch workspace (sw)
+        :switch-workspace   : Switch workspace (sw)
         :langs              : Show available languages
         :lang [language]    : Set language
         :corners            : Show available corners
@@ -889,7 +889,7 @@ module AppTranslations
         :sounds             : Zet alle geluiden aan/uit
         :rotation-indicator : Zet rotatie-indicator aan/uit
         :hover-focus        : Zet focus volgen bij muisbeweging aan/uit
-        :switch-workspace  : Wissel werkruimte (sw)
+        :switch-workspace   : Wissel werkruimte (sw)
         :langs              : Toon beschikbare talen
         :lang [language]    : Taal instellen
         :corners            : Toon beschikbare hoekstijlen
