@@ -37,14 +37,8 @@ class PopupView
       return ["\u2066#{visual_text}\u2069"]
     end
 
-    # Align continuation lines beneath the first colon. Later colons are
-    # part of the text and must not change the indentation.
-    colon_position = row.index(':')
-    indent = if colon_position
-               Unicode::DisplayWidth.of(row[0..colon_position]) + 2
-             else
-               0
-             end
+    colon_position = row.rindex(':')
+    indent = colon_position ? colon_position + 2 : 0
 
     result = []
     remaining_clusters = clusters
