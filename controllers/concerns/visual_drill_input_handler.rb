@@ -9,7 +9,7 @@ module VisualDrillInputHandler
     end
     return true if @cards_to_test.nil? || @cards_to_test.empty?
 
-    key_name = key.to_s.sub(/\\A:/, '').downcase
+    key_name = key.to_s.sub(/\A:/, '').downcase
     case key_name
     when 'tab'
       card = @cards_to_test[@test_current_idx]
