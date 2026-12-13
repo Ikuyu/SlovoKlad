@@ -303,40 +303,6 @@ class TerminalImageRenderer
     response
   end
 
-  # Reads uncompressed 24-bit or 32-bit Windows BMP files and returns
-  # top-to-bottom RGB pixel rows.
-  def read_bmp(path)
-    bytes = File.binread(path)
-    raise 'Invalid BMP' unless bytes.start_with?('BM')
-
-    pixel_offset = bytes[10, 4].unpack1('V')
-    header_size = bytes[14, 4].unpack1('V')
-    raise 'Unsupported BMP header' if header_size < 40
-
-    width, signed_height = bytes[18, 8].unpack('V l<')
-    bits = bytes[28, 2].unpack1('v')
-    compression = bytes[30, 4].unpack1('V')
-    supported_rgb = compression.zero? && [24, 32].include?(bits)
-    standard_bitfields = bits == 32 && compression == 3 &&
-                         bytes[54, 12]&.unpack('V3') == [0x00FF0000, 0x0000FF00, 0x000000FF]
-    raise "Unsupported BMP encoding (#{bits}-bit, compression #{compression})" unless supported_rgb || standard_bitfields
-
-    height = signed_height.abs
-    bytes_per_pixel = bits / 8
-    stride = ((width * bytes_per_pixel + 3) / 4) * 4
-    top_down = signed_height.negative?
-
-    Array.new(height) do |y|
-      source_y = top_down ? y : height - y - 1
-      row_offset = pixel_offset + (source_y * stride)
-      Array.new(width) do |x|
-        offset = row_offset + (x * bytes_per_pixel)
-        blue, green, red = bytes[offset, 3].unpack('C3')
-        [red, green, blue]
-      end
-    end
-  end
-
   def log_event(term, event)
     FileUtils.mkdir_p(@cache_dir)
     File.open(File.join(@cache_dir, 'renderer-debug.log'), 'a') do |file|
