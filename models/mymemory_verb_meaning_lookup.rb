@@ -324,8 +324,8 @@ class WikidataVerbLemmaValidator
       PREFIX wdt: <http://www.wikidata.org/prop/direct/>
       PREFIX wikibase: <http://wikiba.se/ontology#>
       PREFIX dct: <http://purl.org/dc/terms/>
-      SELECT DISTINCT ?noun ?verb WHERE {
-        VALUES ?noun { #{values} }
+      SELECT DISTINCT ?nounText ?verb WHERE {
+        VALUES ?nounText { #{values} }
         ?nounLexeme dct:language ?language ;
                     wikibase:lexicalCategory wd:Q1084 ;
                     wikibase:lemma ?noun .
@@ -334,7 +334,7 @@ class WikidataVerbLemmaValidator
                     wikibase:lemma ?verb ;
                     wdt:P5191 ?nounLexeme .
         ?language (wdt:P218|wdt:P219|wdt:P220) #{JSON.generate(code)} .
-        FILTER(LCASE(STR(?noun)) IN (#{nouns.map { |word| "LCASE(#{JSON.generate(word)})" }.join(', ')}))
+        FILTER(LCASE(STR(?noun)) = LCASE(STR(?nounText)))
       }
     SPARQL
 
@@ -355,7 +355,7 @@ class WikidataVerbLemmaValidator
     bindings = JSON.parse(response.body).dig('results', 'bindings').to_a
     result = nouns.to_h { |noun| [noun, []] }
     bindings.each do |binding|
-      noun = binding.dig('noun', 'value')
+      noun = binding.dig('nounText', 'value')
       verb = binding.dig('verb', 'value')
       next unless noun && verb
 
