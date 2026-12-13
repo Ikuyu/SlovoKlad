@@ -603,7 +603,7 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
       JSON.generate(
         'results' => {
           'bindings' => [
-            { 'noun' => { 'value' => 'dryck' }, 'verb' => { 'value' => 'dricka' } }
+            { 'nounText' => { 'value' => 'dryck' }, 'verb' => { 'value' => 'dricka' } }
           ]
         }
       )
