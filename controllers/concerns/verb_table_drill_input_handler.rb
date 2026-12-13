@@ -46,7 +46,6 @@ module VerbTableDrillInputHandler
     @last_focus = :study_focus_mode
     @cockpit_panel_anchor = :table
     @selected_table_rows = []
-    SoundManager.play(:start, force: true)
     true
   end
 
