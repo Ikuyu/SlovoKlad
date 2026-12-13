@@ -201,6 +201,18 @@ class GoogleTranslateVerbMeaningLookup
         'name' => 'Wiktionary verb entries and form-of templates',
         'provider' => 'Wiktionary',
         'url' => 'https://en.wiktionary.org/'
+      },
+      'dbnary-verb-lemmas' => {
+        'id' => 'dbnary-verb-lemmas',
+        'name' => 'DBnary structured lexical entries',
+        'provider' => 'DBnary',
+        'url' => 'https://kaiko.getalp.org/about-dbnary/dataset/'
+      },
+      'dbnary-derived-lexeme' => {
+        'id' => 'dbnary-derived-lexeme',
+        'name' => 'DBnary explicit derivational relations',
+        'provider' => 'DBnary',
+        'url' => 'https://kaiko.getalp.org/about-dbnary/dataset/'
       }
     }
     Array(source_ids).filter_map { |source_id| sources[source_id] }
