@@ -575,4 +575,56 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
+  def test_composite_recovers_a_derived_verb_from_a_noun_translation
+    wikidata = Object.new
+    wikidata.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      candidates.to_h { |candidate| [candidate, false] }
+    end
+    wikidata.define_singleton_method(:derived_verb_lemmas) do |language:, nouns:|
+      { 'dryck' => ['dricka'] }
+    end
+    wiktionary = Object.new
+    wiktionary.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      candidates.to_h { |candidate| [candidate, candidate == 'dricka'] }
+    end
+    validator = CompositeVerbLemmaValidator.new(wikidata: wikidata, wiktionary: wiktionary)
+
+    result = validator.resolve_verb_lemmas(language: 'sv', candidates: ['dryck'])
+
+    assert_equal(
+      { lemma: 'dricka', source_ids: ['wikidata-derived-lexeme', 'wiktionary-verb-lemmas'] },
+      result['dryck']
+    )
+  end
+
+  def test_wikidata_queries_same_language_verb_lexemes_derived_from_nouns
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate(
+        'results' => {
+          'bindings' => [
+            { 'noun' => { 'value' => 'dryck' }, 'verb' => { 'value' => 'dricka' } }
+          ]
+        }
+      )
+    end
+    captured_path = nil
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) do |request|
+      captured_path = request.path
+      response
+    end
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      validator = WikidataVerbLemmaValidator.new
+      result = validator.derived_verb_lemmas(language: 'sv', nouns: ['dryck'])
+
+      assert_equal({ 'dryck' => ['dricka'] }, result)
+      decoded_query = URI.decode_www_form(URI.parse("https://example.test#{captured_path}").query).to_h.fetch('query')
+      assert_includes decoded_query, 'wdt:P5191'
+      assert_includes decoded_query, 'wikibase:lexicalCategory wd:Q1084'
+      assert_includes decoded_query, 'wikibase:lexicalCategory wd:Q24905'
+    end
+  end
+
 end
