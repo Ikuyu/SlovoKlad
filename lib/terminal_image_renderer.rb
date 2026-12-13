@@ -1,4 +1,4 @@
-<sub># frozen_string_literal: true
+# frozen_string_literal: true
 
 require 'digest'
 require 'fileutils'
@@ -301,4 +301,3 @@ class TerminalImageRenderer
     format('#%02X%02X%02X', *pixel)
   end
 end
-</sub>
