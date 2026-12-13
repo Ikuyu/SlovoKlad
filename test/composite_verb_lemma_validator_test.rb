@@ -94,9 +94,15 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
       candidates.to_h { |candidate| [candidate, candidate == 'arbeta'] }
     end
 
-    validator = CompositeVerbLemmaValidator.new(wikidata: wikidata, wiktionary: wiktionary, dbnary: NullDBnary.new)
+    dbnary = Object.new
+    dbnary.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      dbnary_calls << candidates
+      candidates.to_h { |candidate| [candidate, candidate == 'dricka'] }
+    end
+    validator = CompositeVerbLemmaValidator.new(wikidata: wikidata, wiktionary: wiktionary, dbnary: dbnary)
     result = validator.usual_verb_lemmas?(language: 'sv', candidates: %w[dricka arbeta dryck])
 
+    assert_equal [%w[dricka arbeta dryck]], dbnary_calls
     assert_equal [%w[arbeta dryck]], wiktionary_calls
     assert_equal [%w[arbeta dryck]], wikidata_calls
     assert_equal ['dbnary-verb-lemmas'], result['dricka']
