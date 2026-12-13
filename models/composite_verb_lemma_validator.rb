@@ -105,7 +105,7 @@ class WiktionaryVerbLemmaValidator
     wikitext.to_s.each_line do |line|
       if (language_heading = line.match(/\A==([^=].*?)==\s*\z/))
         in_language = language_heading[1].strip.casecmp?(language_name)
-      elsif in_language && line.match?(/infinitive[- ]marker|infinitive[- ]particle|infinitive.{0,80}form of a verb|(?:mark|indicate).{0,80}infinitive/i)
+      elsif in_language && line.match?(/infinitive[- ]marker|infinitive[- ]particle|infinitival[- ]marker|infinitive.{0,80}form of a verb|(?:mark|indicate|introduce|use).{0,80}infinitive|used.{0,40}before an infinitive/i)
         return true
       end
     end
