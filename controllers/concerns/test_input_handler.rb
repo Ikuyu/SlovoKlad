@@ -25,6 +25,11 @@ module TestInputHandler
 
   def exit_test_study_session
     # 1. Ruim alle sessie-arrays rigoureus op
+    @verb_table_drill_rows = nil
+    @verb_table_drill_direction = nil
+    @verb_table_drill_current_idx = nil
+    @verb_table_drill_scroll = nil
+    @verb_table_drill_revealed = nil
     @cards_to_test            = nil
     @test_current_idx         = nil
     @test_show_meaning        = nil
