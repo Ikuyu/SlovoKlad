@@ -62,22 +62,7 @@ module VerbTableDrillInputHandler
 
     case normalized
     when 'tab'
-      removed_index = @verb_table_drill_current_idx
-      @verb_table_drill_rows.delete_at(removed_index)
-      @verb_table_drill_revealed = (@verb_table_drill_revealed || {}).each_with_object({}) do |(index, revealed), shifted|
-        next if index == removed_index
-
-        shifted[index > removed_index ? index - 1 : index] = revealed
-      end
-      @cards_to_test = @verb_table_drill_rows
-      if @verb_table_drill_rows.empty?
-        @test_finished_waiting = true
-        SoundManager.play(:finished, force: true)
-      else
-        @verb_table_drill_current_idx = [@verb_table_drill_current_idx, @verb_table_drill_rows.length - 1].min
-        SoundManager.play(:exclude)
-      end
-      @table_changed = true
+      remove_current_verb_table_drill_row
       true
     when 'enter', 'return', "\r", "\n", 'space', ' '
       table = @library&.selected_verb_table
@@ -92,6 +77,10 @@ module VerbTableDrillInputHandler
       if next_column
         revealed << next_column[:key]
         SoundManager.play(:select)
+      else
+        # One more Enter/Space after every column is visible means the learner
+        # knows this verb and wants to continue to the next row.
+        remove_current_verb_table_drill_row
       end
       true
     when 'up', 'k'
@@ -110,6 +99,25 @@ module VerbTableDrillInputHandler
     else
       true
     end
+  end
+
+  # Remove only the active drill row; the source verb table remains untouched.
+  def remove_current_verb_table_drill_row
+    removed_index = @verb_table_drill_current_idx.to_i
+    @verb_table_drill_rows.delete_at(removed_index)
+    @verb_table_drill_revealed = (@verb_table_drill_revealed || {}).each_with_object({}) do |(index, revealed), shifted|
+      next if index == removed_index
+
+      shifted[index > removed_index ? index - 1 : index] = revealed
+    end
+    @cards_to_test = @verb_table_drill_rows
+    if @verb_table_drill_rows.empty?
+      @test_finished_waiting = true
+    else
+      @verb_table_drill_current_idx = [removed_index, @verb_table_drill_rows.length - 1].min
+      SoundManager.play(:exclude)
+    end
+    @table_changed = true
   end
 
   # Revealed cells belong only to the row currently being studied.
