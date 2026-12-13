@@ -117,11 +117,35 @@ class RatatuiRubyApp
                             RatatuiRuby::Layout::Rect.new(x, y, widths[ci], 1))
         x += widths[ci]
         if ci < columns.length - 1
-          if @show_table_dividers == true
-            frame.render_widget(tui.paragraph(text: '│', style: row_style),
-                                RatatuiRuby::Layout::Rect.new(x, y, 1, 1))
-          end
           x += 1
+        end
+      end
+    end
+
+    # Like the deck Drill, keep divider glyphs on the selected row on the
+    # selected-row background. This preserves one continuous selection bar
+    # while retaining the vertical column separators.
+    if @show_table_dividers == true
+      visible_rows.times do |screen_row|
+        row_index = @verb_table_drill_scroll + screen_row
+        break unless rows[row_index]
+
+        selected_row = row_index == idx
+        alternate_row = settings.alternate_rows_enabled && row_index.odd?
+        alternate_bg = alternate_row && respond_to?(:alternate_table_row_background, true) ?
+                         alternate_table_row_background(bg, settings.theme_item(:foreground)) : nil
+        divider_bg = if selected_row
+                       settings.theme_item(:selected_row_background)
+                     elsif alternate_bg
+                       alternate_bg
+                     else
+                       bg
+                     end
+        divider_style = tui.style(fg: settings.theme_item(:window_border), bg: divider_bg)
+        y = data_y + screen_row
+        divider_positions.each do |divider_x|
+          frame.render_widget(tui.paragraph(text: '│', style: divider_style),
+                              RatatuiRuby::Layout::Rect.new(divider_x, y, 1, 1))
         end
       end
     end
