@@ -399,4 +399,32 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
+  def test_wiktionary_continues_exact_lemma_checks_when_iso_alias_lookup_is_temporarily_unavailable
+    names = Object.new
+    names.define_singleton_method(:language_name_for) { |_language| 'Dutch' }
+    names.define_singleton_method(:language_codes_for) do |_language|
+      raise WikidataTemporaryError, 'Wikidata ISO aliases temporarily unavailable.'
+    end
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate(
+        'query' => {
+          'pages' => [{
+            'title' => 'gaan',
+            'revisions' => [{
+              'slots' => { 'main' => { 'content' => "==Dutch==\\n===Verb===\\nA verb entry.\\n" } }
+            }]
+          }]
+        }
+      )
+    end
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
+      assert_equal({ 'gaan' => true }, validator.usual_verb_lemmas?(language: 'nl', candidates: ['gaan']))
+    end
+  end
+
 end
