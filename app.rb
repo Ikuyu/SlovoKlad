@@ -2164,6 +2164,7 @@ class RatatuiRubyApp
       @mouse_hover_active = false
       handled = handle_mouse_tree_scroll(x, y, :up)
       handled ||= handle_mouse_table_scroll(x, y, :up)
+      handled ||= handle_mouse_verb_table_drill_scroll(x, y, :up)
       handled ||= handle_mouse_drill_scroll(x, y, :up)
       handle_mouse_two_of_a_kind_scroll(x, y, :up) unless handled
       handle_mouse_play_memory_scroll(x, y, :up) unless handled
@@ -2173,6 +2174,7 @@ class RatatuiRubyApp
       @mouse_hover_active = false
       handled = handle_mouse_tree_scroll(x, y, :down)
       handled ||= handle_mouse_table_scroll(x, y, :down)
+      handled ||= handle_mouse_verb_table_drill_scroll(x, y, :down)
       handled ||= handle_mouse_drill_scroll(x, y, :down)
       handle_mouse_two_of_a_kind_scroll(x, y, :down) unless handled
       handle_mouse_play_memory_scroll(x, y, :down) unless handled
