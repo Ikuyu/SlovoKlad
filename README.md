@@ -14,7 +14,7 @@
 
 - Organise vocabulary hierarchically in a tree and manage word lists in a table.
 - Add, edit, search, replace, and select vocabulary items.
-- Practise with several study modes: **Drill**, **Beeldstampen (Visual Drill)**, **Quiz**, **Multiple Choice**, **Play Memory**, and **Two of a Kind**.
+- Practise with several study modes: **Drill**, **Quiz**, **Multiple Choice**, **Play Memory**, and **Two of a Kind**.
 - Use text-to-speech (TTS) with system voices or a local speech engine.
 - Work with right-to-left languages, including Arabic and Hebrew (see the limitations below).
 - Use keyboard shortcuts, mouse interaction, and built-in help.
