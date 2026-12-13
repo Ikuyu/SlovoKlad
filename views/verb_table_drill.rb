@@ -62,16 +62,15 @@ class RatatuiRubyApp
 
     divider_style = tui.style(fg: settings.theme_item(:foreground), bg: bg, modifiers: [:dim])
     junction_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
-    rule_width = [region.width - 2, 1].max
+    rule_width = region.width
     frame.render_widget(tui.paragraph(text: '─' * rule_width, style: divider_style),
-                        RatatuiRuby::Layout::Rect.new(region.x + 1, rule_y, rule_width, 1))
+                        RatatuiRuby::Layout::Rect.new(region.x, rule_y, rule_width, 1))
 
-    # Close every intersection with the surrounding frame and column rules,
-    # matching the junction treatment used by the regular tables.
+    # Join the header separator to the outer sides of the table frame.
     frame.render_widget(tui.paragraph(text: '├', style: junction_style),
-                        RatatuiRuby::Layout::Rect.new(region.x, rule_y, 1, 1))
+                        RatatuiRuby::Layout::Rect.new(region.x - 1, rule_y, 1, 1))
     frame.render_widget(tui.paragraph(text: '┤', style: junction_style),
-                        RatatuiRuby::Layout::Rect.new(region.x + region.width - 1, rule_y, 1, 1))
+                        RatatuiRuby::Layout::Rect.new(region.x + region.width, rule_y, 1, 1))
     if @show_table_dividers == true
       divider_x = region.x + 1
       columns.each_with_index do |_column, ci|
