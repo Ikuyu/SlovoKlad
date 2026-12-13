@@ -369,11 +369,23 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
-  def test_swedish_language_name_has_a_fallback_when_wikidata_metadata_is_missing
+  def test_swedish_language_name_fallback_is_used_when_wikidata_metadata_is_missing
     unavailable_names = Object.new
     unavailable_names.define_singleton_method(:language_name_for) { |_language| nil }
-    validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: unavailable_names)
-    assert_equal 'Swedish', WiktionaryVerbLemmaValidator::FALLBACK_LANGUAGE_NAMES.fetch('sv')
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate('query' => { 'pages' => [{
+        'title' => 'gå',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\\n===Verb===\\n" } } }]
+      }] })
+    end
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: unavailable_names)
+      assert_equal true, validator.usual_verb_lemmas?(language: 'sv', candidates: ['gå'])['gå']
+    end
   end
 
 end
