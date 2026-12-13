@@ -69,8 +69,28 @@ class RatatuiRubyApp
     end
 
     divider_style = tui.style(fg: settings.theme_item(:foreground), bg: bg, modifiers: [:dim])
-    frame.render_widget(tui.paragraph(text: '─' * [region.width - 2, 1].max, style: divider_style),
-                        RatatuiRuby::Layout::Rect.new(region.x + 1, rule_y, [region.width - 2, 1].max, 1))
+    junction_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
+    rule_width = [region.width - 2, 1].max
+    frame.render_widget(tui.paragraph(text: '─' * rule_width, style: divider_style),
+                        RatatuiRuby::Layout::Rect.new(region.x + 1, rule_y, rule_width, 1))
+
+    # Close every intersection with the surrounding frame and column rules,
+    # matching the junction treatment used by the regular tables.
+    frame.render_widget(tui.paragraph(text: '├', style: junction_style),
+                        RatatuiRuby::Layout::Rect.new(region.x, rule_y, 1, 1))
+    frame.render_widget(tui.paragraph(text: '┤', style: junction_style),
+                        RatatuiRuby::Layout::Rect.new(region.x + region.width - 1, rule_y, 1, 1))
+    if @show_table_dividers == true
+      divider_x = region.x + 1
+      columns.each_with_index do |_column, ci|
+        divider_x += widths[ci]
+        if ci < columns.length - 1
+          frame.render_widget(tui.paragraph(text: '┼', style: junction_style),
+                              RatatuiRuby::Layout::Rect.new(divider_x, rule_y, 1, 1))
+          divider_x += 1
+        end
+      end
+    end
 
     visible_rows.times do |screen_row|
       row_index = @verb_table_drill_scroll + screen_row
