@@ -567,6 +567,7 @@ module CliHandler
     skipped = 0
     missing = []
     retry_later = []
+    tasks = []
     tables = Array(db.verb_tables)
     total = tables.sum { |table| Array(table.verbs).length }
 
@@ -576,7 +577,7 @@ module CliHandler
     end
 
     puts "Looking up missing meanings in #{meaning_language} for #{total} verb(s)..."
-    puts 'Using the unofficial Google Translate web endpoint (no API key); target forms are checked against Wikidata verb lemmas. Existing meanings are kept.'
+    puts 'Using Google Translate web endpoint (unofficial; no API key). Translations run concurrently and Wikidata validates each target-language batch. Existing meanings are kept.'
     $stdout.flush
 
     table_settings_changed = false
@@ -597,16 +598,27 @@ module CliHandler
           puts "#{word_language} — #{verb.infinitive}: existing meaning kept"
           next
         end
-
-        result = lookup.lookup(
+        tasks << {
+          table: table,
           language: word_language,
-          lemma: verb.infinitive,
-          target_language: meaning_language
-        )
-        if result.nil? || result[:meaning].to_s.strip.empty?
-          reason = lookup.last_error.to_s
-          candidate = lookup.last_translation.to_s
-          if reason.match?(/Wikidata is temporarily (?:unavailable|unreachable)/i)
+          verb: verb,
+          request: { language: word_language, lemma: verb.infinitive, target_language: meaning_language }
+        }
+      end
+    end
+
+    unless tasks.empty?
+      puts "\nTranslating #{tasks.length} missing meaning(s) with up to #{GoogleTranslateVerbMeaningLookup::DEFAULT_CONCURRENCY} concurrent requests..."
+      $stdout.flush
+      results = lookup.lookup_many(tasks.map { |task| task[:request] })
+      tasks.each_with_index do |task, index|
+        result = results[index] || {}
+        word_language = task[:language]
+        verb = task[:verb]
+        if result[:meaning].to_s.strip.empty?
+          reason = result[:error].to_s
+          candidate = result[:candidate].to_s
+          if result[:retryable] || reason.match?(/Wikidata is temporarily (?:unavailable|unreachable)/i)
             retry_later << "#{word_language}: #{verb.infinitive}"
             status = 'retry later'
           else
@@ -621,6 +633,7 @@ module CliHandler
 
         verb.set_meaning(meaning_language, result[:meaning])
         verb.source_ids = (Array(verb.source_ids) + result[:source_ids]).uniq
+        table = task[:table]
         lookup.sources_for(result[:source_ids]).each do |source|
           table.sources << source unless Array(table.sources).any? { |item| item['id'] == source['id'] }
         end
@@ -634,7 +647,7 @@ module CliHandler
       $stdout.flush
       save_result = db.save(target_file)
       if save_result.is_a?(StandardError)
-        warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
+        warn "\e[31mError writing "#{File.basename(target_file)}":\e[0m #{save_result.message}"
         exit(1)
       end
       puts 'Library saved.'
@@ -642,7 +655,7 @@ module CliHandler
 
     puts "\nFinished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not confirmed #{missing.length}; retry later #{retry_later.length}."
     puts "\e[33mNo confirmed target-language verb lemma for #{missing.length} verb(s):\e[0m #{missing.join(', ')}" unless missing.empty?
-    puts "\e[33mTemporary Wikidata failures; retry these later: #{retry_later.join(', ')}\e[0m" unless retry_later.empty?
+    puts "\e[33mTemporary validation failures; retry these later: #{retry_later.join(', ')}\e[0m" unless retry_later.empty?
   end
 
   private_class_method def self.execute_verb_table_import_action(db, target_file)
