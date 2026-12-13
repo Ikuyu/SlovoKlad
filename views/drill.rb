@@ -451,6 +451,15 @@ class RatatuiRubyApp
       right_text_max_w = [right_col_w, 1].max
       final_right_str = format_drill_right_cell(right_cell_text, right_text_max_w)
 
+      # Teken de actieve cursorbalk op de achtergrond
+      if is_active_row
+        background_bar = ' ' * region.width
+        frame.render_widget(
+          tui.paragraph(text: background_bar, style: style_cursor),
+          RatatuiRuby::Layout::Rect.new(start_x, current_row_y, region.width, 1)
+        )
+      end
+
       # Hover the complete drill row when the pointer is over its hidden,
       # non-empty answer cell. The visible prompt and empty answers do not hover.
       hover_in_row = @drill_mouse_y == current_row_y && @drill_mouse_x
@@ -470,15 +479,6 @@ class RatatuiRubyApp
         frame.render_widget(
           tui.paragraph(text: ' ' * region.width,
                         style: tui.style(fg: row_style[:fg], bg: hover_bg)),
-          RatatuiRuby::Layout::Rect.new(start_x, current_row_y, region.width, 1)
-        )
-      end
-
-      # Teken de actieve cursorbalk op de achtergrond
-      if is_active_row
-        background_bar = ' ' * region.width
-        frame.render_widget(
-          tui.paragraph(text: background_bar, style: style_cursor),
           RatatuiRuby::Layout::Rect.new(start_x, current_row_y, region.width, 1)
         )
       end
