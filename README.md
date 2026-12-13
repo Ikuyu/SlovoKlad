@@ -40,8 +40,9 @@ The command sends each exact source form to Google's unofficial public Translate
 web endpoint (no API key), runs translation requests concurrently, and validates
 the resulting candidates against Wikidata Lexemes first, then Wiktionary's
 language-neutral verb entries. If a translation is an inflected verb form,
-Wiktionary's explicit form-of templates are used to find its lemma, which is
-then independently checked as a verb. Only confirmed verb lemmas
+Wiktionary's explicit verb form-of templates are used to find its lemma, which
+is then checked by Wikidata or Wiktionary as a verb. One positive dictionary
+confirmation is sufficient. Only confirmed verb lemmas
 are saved; uncertain candidates remain unfilled. Existing meanings are never
 overwritten.
 Translations and positive lexical checks are cached under
