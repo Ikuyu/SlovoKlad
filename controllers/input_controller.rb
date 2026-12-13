@@ -891,9 +891,9 @@ def intercept_mutations_during_search(key, key_raw_check)
 
   if is_mutation
     if @active_focus == :tree
-      trigger_statusbar_message('Cannot modify library structure while search/replace is active!', type: :error)
+      trigger_statusbar_message('Cannot modify library structure while search/replace is active.', type: :error)
     else
-      trigger_statusbar_message('Cannot modify flashcards while search/replace is active!', type: :error)
+      trigger_statusbar_message('Cannot modify flashcards while search/replace is active.', type: :error)
     end
 
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -2043,7 +2043,7 @@ def handle_selected_table_reset
   @command_mode_visible = false
   @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
   trigger_statusbar_message(
-    "#{reset_count} #{settings.language_string(:statusbar_reset_success)}: \"#{active_deck.name}\"!",
+    "#{reset_count} #{settings.language_string(:statusbar_reset_success)}: \"#{active_deck.name}\".",
     type: :info
   )
   @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -2250,12 +2250,12 @@ def perform_reset(has_bang_override = false)
 
   if total_reset_cards.zero?
     trigger_statusbar_message(
-      "#{settings.language_string(:statusbar_nothing_to_reset_in)}: \"#{target_name}\"!",
+      "#{settings.language_string(:statusbar_nothing_to_reset_in)}: \"#{target_name}\".",
       type: :info
     )
   else
     trigger_statusbar_message(
-      "#{total_reset_cards} #{settings.language_string(:statusbar_reset_success)}: \"#{target_name}\"!",
+      "#{total_reset_cards} #{settings.language_string(:statusbar_reset_success)}: \"#{target_name}\".",
       type: :info
     )
   end
@@ -2304,7 +2304,7 @@ def handle_selected_table_dedup
   @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
   if duplicates_removed > 0
     trigger_statusbar_message(
-      "#{duplicates_removed} #{settings.language_string(:statusbar_duplicates_removed_from)}: \"#{active_deck.name}\"!", type: :info
+      "#{duplicates_removed} #{settings.language_string(:statusbar_duplicates_removed_from)}: \"#{active_deck.name}\".", type: :info
     )
   else
     trigger_statusbar_message("#{settings.language_string(:statusbar_no_duplicates_found_in_selection)}.", type: :info)
@@ -2491,11 +2491,11 @@ def perform_dedup(has_bang_override = false)
   @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
 
   if total_duplicates_removed.zero?
-    trigger_statusbar_message("#{settings.language_string(:statusbar_no_duplicates_found_in)}: \"#{target_name}\"!",
+    trigger_statusbar_message("#{settings.language_string(:statusbar_no_duplicates_found_in)}: \"#{target_name}\".",
                               type: :info)
   else
     trigger_statusbar_message(
-      "#{total_duplicates_removed} #{settings.language_string(:statusbar_duplicates_removed_from)}: \"#{target_name}\"!", type: :info
+      "#{total_duplicates_removed} #{settings.language_string(:statusbar_duplicates_removed_from)}: \"#{target_name}\".", type: :info
     )
   end
 
