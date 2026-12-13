@@ -96,6 +96,15 @@ jobs:
       - name: Run Google Translate lookup tests
         run: ruby -Itest test/google_translate_verb_meaning_lookup_test.rb
 
+      - name: Check terminal image renderer and quiz view syntax
+        run: |
+          ruby -c lib/terminal_image_renderer.rb
+          ruby -c views/quiz.rb
+          ruby -c views/multiple_choice.rb
+
+      - name: Run terminal image renderer tests
+        run: ruby -Itest test/terminal_image_renderer_test.rb
+
       - name: Check CLI and persistence syntax
         run: |
           ruby -c config/cli_handler.rb
