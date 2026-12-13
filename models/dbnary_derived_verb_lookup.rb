@@ -38,7 +38,7 @@ class DBnaryDerivedVerbLookup
     return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
 
     found = {}
-    missing = words.reject { |word| @cache[cache_key("verb-pos:#{code}", word)] == true }
+    missing = words.reject { |word| @cache[cache_key("verb-pos-v2:#{code}", word)] == true }
     missing.each_slice(20) do |batch|
       fetch_verb_batch(code, batch).each do |word|
         @cache[cache_key("verb-pos:#{code}", word)] = true
@@ -54,11 +54,14 @@ class DBnaryDerivedVerbLookup
     query = PREFIXES + <<~SPARQL
       SELECT DISTINCT ?verbForm
       WHERE {
-        VALUES ?verbForm { #{values} }
-        ?verbEntry a ontolex:LexicalEntry ;
-                   lime:language "#{code}" ;
-                   lexinfo:partOfSpeech lexinfo:verb ;
-                   ontolex:canonicalForm/ontolex:writtenRep ?verbForm .
+        GRAPH ?graph {
+          VALUES ?verbForm { #{values} }
+          ?verbEntry a ontolex:LexicalEntry ;
+                     lime:language "#{code}" ;
+                     lexinfo:partOfSpeech lexinfo:verb ;
+                     ontolex:canonicalForm/ontolex:writtenRep ?verbForm .
+        }
+        FILTER(STRSTARTS(STR(?graph), "http://kaiko.getalp.org/dbnary/"))
       }
       LIMIT 500
     SPARQL
@@ -89,7 +92,7 @@ class DBnaryDerivedVerbLookup
     return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
 
     results = {}
-    missing = words.reject { |word| @cache.key?(cache_key(code, word)) }
+    missing = words.reject { |word| @cache.key?(cache_key("derived-v2:#{code}", word)) }
     missing.each_slice(20) do |batch|
       fetch_batch(code, batch).each do |noun, candidates|
         @cache[cache_key(code, noun)] = candidates
@@ -109,19 +112,22 @@ class DBnaryDerivedVerbLookup
     query = PREFIXES + <<~SPARQL
       SELECT DISTINCT ?nounForm ?verbForm
       WHERE {
-        VALUES ?nounForm { #{values} }
-        ?nounPage dbnary:describes ?nounEntry .
-        ?nounEntry lime:language "#{code}" ;
-                   ontolex:canonicalForm/ontolex:writtenRep ?nounForm .
-        ?verbPage dbnary:describes ?verbEntry .
-        ?verbEntry lime:language "#{code}" ;
-                   lexinfo:partOfSpeech lexinfo:verb ;
-                   ontolex:canonicalForm/ontolex:writtenRep ?verbForm .
-        {
-          ?nounPage dbnary:derivedFrom ?verbPage .
-        } UNION {
-          ?verbPage dbnary:derivedFrom ?nounPage .
+        GRAPH ?graph {
+          VALUES ?nounForm { #{values} }
+          ?nounPage dbnary:describes ?nounEntry .
+          ?nounEntry lime:language "#{code}" ;
+                     ontolex:canonicalForm/ontolex:writtenRep ?nounForm .
+          ?verbPage dbnary:describes ?verbEntry .
+          ?verbEntry lime:language "#{code}" ;
+                     lexinfo:partOfSpeech lexinfo:verb ;
+                     ontolex:canonicalForm/ontolex:writtenRep ?verbForm .
+          {
+            ?nounPage dbnary:derivedFrom ?verbPage .
+          } UNION {
+            ?verbPage dbnary:derivedFrom ?nounPage .
+          }
         }
+        FILTER(STRSTARTS(STR(?graph), "http://kaiko.getalp.org/dbnary/"))
       }
       LIMIT 500
     SPARQL
