@@ -305,6 +305,68 @@ class WikidataVerbLemmaValidator
     end
   end
 
+  # Find target-language verbs explicitly recorded as derived from a noun lexeme.
+  # The direction is important: the verb lexeme points to its source noun via P5191.
+  def derived_verb_lemmas(language:, nouns:)
+    code = language.to_s.strip.downcase
+    words = Array(nouns).map { |word| word.to_s.strip }.reject(&:empty?).uniq
+    return {} unless code.match?(/\\A[a-z]{2,3}\\z/) && words.any?
+
+    words.each_slice(BATCH_SIZE).each_with_object({}) do |batch, results|
+      results.merge!(query_derived_verb_lemmas(code, batch))
+    end
+  end
+
+  def query_derived_verb_lemmas(code, nouns)
+    values = nouns.map { |word| JSON.generate(word) }.join(' ')
+    query = <<~SPARQL
+      PREFIX wd: <http://www.wikidata.org/entity/>
+      PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+      PREFIX wikibase: <http://wikiba.se/ontology#>
+      PREFIX dct: <http://purl.org/dc/terms/>
+      SELECT DISTINCT ?noun ?verb WHERE {
+        VALUES ?noun { #{values} }
+        ?nounLexeme dct:language ?language ;
+                    wikibase:lexicalCategory wd:Q1084 ;
+                    wikibase:lemma ?noun .
+        ?verbLexeme dct:language ?language ;
+                    wikibase:lexicalCategory wd:Q24905 ;
+                    wikibase:lemma ?verb ;
+                    wdt:P5191 ?nounLexeme .
+        ?language (wdt:P218|wdt:P219|wdt:P220) #{JSON.generate(code)} .
+        FILTER(LCASE(STR(?noun)) IN (#{nouns.map { |word| "LCASE(#{JSON.generate(word)})" }.join(', ')}))
+      }
+    SPARQL
+
+    uri = URI(@endpoint)
+    uri.query = URI.encode_www_form(query: query, format: 'json')
+    request = Net::HTTP::Get.new(uri)
+    request['Accept'] = 'application/sparql-results+json'
+    request['User-Agent'] = USER_AGENT
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
+                               open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
+    unless response.is_a?(Net::HTTPSuccess)
+      if %w[429 500 502 503 504].include?(response.code)
+        raise WikidataTemporaryError, "Wikidata derivation lookup is temporarily unavailable (HTTP #{response.code})."
+      end
+      raise "Wikidata derivation query HTTP #{response.code}"
+    end
+
+    bindings = JSON.parse(response.body).dig('results', 'bindings').to_a
+    result = nouns.to_h { |noun| [noun, []] }
+    bindings.each do |binding|
+      noun = binding.dig('noun', 'value')
+      verb = binding.dig('verb', 'value')
+      next unless noun && verb
+
+      key = nouns.find { |word| word.casecmp?(noun) }
+      result[key] << verb if key
+    end
+    result.transform_values(&:uniq)
+  rescue Timeout::Error, SocketError, SystemCallError => e
+    raise WikidataTemporaryError, "Wikidata derivation lookup is temporarily unreachable (#{e.class}: #{e.message})."
+  end
+
   def query_verb_lemmas(code, words)
     values = words.map { |word| JSON.generate(word) }.join(' ')
     query = <<~SPARQL
