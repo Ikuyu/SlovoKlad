@@ -52,8 +52,9 @@ class TerminalImageRenderer
                 @failed_at[key] = Time.now
               end
             end
-          rescue StandardError
-            # An unavailable image must never interrupt a quiz or test.
+          rescue StandardError => error
+            # Keep failures diagnosable without interrupting the quiz or test.
+            log_failure(key, error)
             @mutex.synchronize { @failed_at[key] = Time.now }
           ensure
             @mutex.synchronize { @requests.delete(key) }
@@ -209,7 +210,10 @@ class TerminalImageRenderer
       url = info && (info['thumburl'] || info['url'])
       url && URI(url).host == 'upload.wikimedia.org'
     end
-    return [nil, nil] unless page
+    unless page
+      log_failure(term, 'Wikimedia Commons returned no matching image')
+      return [nil, nil]
+    end
 
     info = page.fetch('imageinfo').first
     [page.fetch('title'), info['thumburl'] || info['url']]
@@ -290,8 +294,10 @@ class TerminalImageRenderer
 
   def log_failure(term, error)
     FileUtils.mkdir_p(@cache_dir)
+    detail = error.respond_to?(:message) ? error.message : error.to_s
+    error_type = error.class
     File.open(File.join(@cache_dir, 'renderer-errors.log'), 'a') do |file|
-      file.puts("#{Time.now.utc.iso8601} term=#{term.inspect} #{error.class}: #{error.message}")
+      file.puts("#{Time.now.utc.iso8601} term=#{term.inspect} #{error_type}: #{detail}")
     end
   rescue StandardError
     nil
