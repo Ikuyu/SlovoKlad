@@ -122,6 +122,21 @@ class RatatuiRubyApp
       end
     end
 
+    # Draw each internal divider as one continuous vertical line through the
+    # header, body and outer frame, as in the deck and verb tables.
+    border_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
+    divider_positions.each do |divider_x|
+      (region.y - 1..region.y + region.height).each do |divider_y|
+        frame.render_widget(tui.paragraph(text: '│', style: border_style),
+                            RatatuiRuby::Layout::Rect.new(divider_x, divider_y, 1, 1))
+      end
+      frame.render_widget(tui.paragraph(text: '┬', style: border_style),
+                          RatatuiRuby::Layout::Rect.new(divider_x, region.y - 1, 1, 1))
+      frame.render_widget(tui.paragraph(text: '┼', style: border_style),
+                          RatatuiRuby::Layout::Rect.new(divider_x, rule_y, 1, 1))
+      frame.render_widget(tui.paragraph(text: '┴', style: border_style),
+                          RatatuiRuby::Layout::Rect.new(divider_x, region.y + region.height, 1, 1))
+    end
     # Like the deck Drill, keep divider glyphs on the selected row on the
     # selected-row background. This preserves one continuous selection bar
     # while retaining the vertical column separators.
@@ -150,21 +165,6 @@ class RatatuiRubyApp
       end
     end
 
-    # Draw each internal divider as one continuous vertical line through the
-    # header, body and outer frame, as in the deck and verb tables.
-    border_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
-    divider_positions.each do |divider_x|
-      (region.y - 1..region.y + region.height).each do |divider_y|
-        frame.render_widget(tui.paragraph(text: '│', style: border_style),
-                            RatatuiRuby::Layout::Rect.new(divider_x, divider_y, 1, 1))
-      end
-      frame.render_widget(tui.paragraph(text: '┬', style: border_style),
-                          RatatuiRuby::Layout::Rect.new(divider_x, region.y - 1, 1, 1))
-      frame.render_widget(tui.paragraph(text: '┼', style: border_style),
-                          RatatuiRuby::Layout::Rect.new(divider_x, rule_y, 1, 1))
-      frame.render_widget(tui.paragraph(text: '┴', style: border_style),
-                          RatatuiRuby::Layout::Rect.new(divider_x, region.y + region.height, 1, 1))
-    end
     left_x = region.x - 1
     right_x = region.x + region.width
     top_y = region.y - 1
