@@ -68,4 +68,46 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
       assert_equal false, result['goes']
     end
   end
+  def test_wiktionary_can_confirm_when_wikidata_is_temporarily_unavailable
+    unavailable_wikidata = Object.new
+    unavailable_wikidata.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      raise LexicalValidationTemporaryError, 'Wikidata is temporarily unavailable.'
+    end
+    wiktionary = Object.new
+    wiktionary.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      candidates.to_h { |candidate| [candidate, true] }
+    end
+
+    validator = CompositeVerbLemmaValidator.new(
+      wikidata: unavailable_wikidata,
+      wiktionary: wiktionary
+    )
+
+    result = validator.usual_verb_lemmas?(language: 'en', candidates: ['be', 'go'])
+
+    assert_equal ['wiktionary-verb-lemmas'], result['be']
+    assert_equal ['wiktionary-verb-lemmas'], result['go']
+  end
+
+  def test_unconfirmed_candidates_remain_retryable_if_wikidata_is_unavailable
+    unavailable_wikidata = Object.new
+    unavailable_wikidata.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      raise LexicalValidationTemporaryError, 'Wikidata is temporarily unavailable.'
+    end
+    wiktionary = Object.new
+    wiktionary.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      candidates.to_h { |candidate| [candidate, candidate == 'be'] }
+    end
+
+    validator = CompositeVerbLemmaValidator.new(
+      wikidata: unavailable_wikidata,
+      wiktionary: wiktionary
+    )
+
+    error = assert_raises(LexicalValidationTemporaryError) do
+      validator.usual_verb_lemmas?(language: 'en', candidates: ['be', 'go'])
+    end
+    assert_match(/Wikidata is temporarily unavailable/, error.message)
+  end
+
 end
