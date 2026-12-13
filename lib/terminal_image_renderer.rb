@@ -1,4 +1,4 @@
-# frozen_string_literal: true
+<sub># frozen_string_literal: true
 
 require 'digest'
 require 'fileutils'
@@ -181,7 +181,9 @@ class TerminalImageRenderer
 
     { title: JSON.parse(File.read(title_path)).fetch('title', term),
       pixels: read_bmp(bmp_path) }
-  rescue JSON::ParserError, IOError, SystemCallError
+  rescue StandardError => error
+    log_failure(term, error)
+    [bmp_path, title_path].each { |path| File.delete(path) if File.file?(path) }
     nil
   end
 
@@ -264,7 +266,10 @@ class TerminalImageRenderer
     width, signed_height = bytes[18, 8].unpack('V l<')
     bits = bytes[28, 2].unpack1('v')
     compression = bytes[30, 4].unpack1('V')
-    raise 'Unsupported BMP encoding' unless [24, 32].include?(bits) && compression.zero?
+    supported_rgb = compression.zero? && [24, 32].include?(bits)
+    standard_bitfields = bits == 32 && compression == 3 &&
+                         bytes[54, 12]&.unpack('V3') == [0x00FF0000, 0x0000FF00, 0x000000FF]
+    raise "Unsupported BMP encoding (#{bits}-bit, compression #{compression})" unless supported_rgb || standard_bitfields
 
     height = signed_height.abs
     bytes_per_pixel = bits / 8
@@ -282,7 +287,17 @@ class TerminalImageRenderer
     end
   end
 
+  def log_failure(term, error)
+    FileUtils.mkdir_p(@cache_dir)
+    File.open(File.join(@cache_dir, 'renderer-errors.log'), 'a') do |file|
+      file.puts("#{Time.now.utc.iso8601} term=#{term.inspect} #{error.class}: #{error.message}")
+    end
+  rescue StandardError
+    nil
+  end
+
   def rgb(pixel)
     format('#%02X%02X%02X', *pixel)
   end
 end
+</sub>
