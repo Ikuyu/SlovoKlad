@@ -70,9 +70,10 @@ module VerbTableDrillInputHandler
       revealed = (@verb_table_drill_revealed[@verb_table_drill_current_idx] ||= [])
       current_verb = rows[@verb_table_drill_current_idx]
       prompt_key = verb_table_drill_prompt_key(current_verb, @verb_table_drill_current_idx, AppConfig.settings.study_strategy)
+      values = verb_table_drill_values(current_verb, table, columns)
       next_column = columns.find do |column|
         key = column[:key]
-        key != prompt_key && !revealed.include?(key)
+        key != prompt_key && !revealed.include?(key) && !values[key].to_s.strip.empty?
       end
       if next_column
         revealed << next_column[:key]
