@@ -73,6 +73,22 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     assert_match(/no further provider requests/, @lookup.last_error)
   end
 
+  def test_reports_temporary_wikidata_failure_as_retryable_not_as_rejection
+    validator = Object.new
+    validator.define_singleton_method(:usual_verb_lemma?) do |language:, candidate:|
+      raise WikidataTemporaryError, "Wikidata is temporarily unavailable (HTTP 502). Retry this word later."
+    end
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      validator: validator,
+      cache_path: File.join(@directory, 'temporary-failure.json')
+    )
+    lookup.define_singleton_method(:translate) { |_source, _text, _target| 'zien' }
+
+    assert_nil lookup.lookup(language: 'he', lemma: 'לראות', target_language: 'nl')
+    assert_match(/temporarily unavailable.*Retry this word later/, lookup.last_error)
+    refute File.exist?(File.join(@directory, 'temporary-failure.json'))
+  end
+
   def test_exposes_translation_and_lexical_validation_sources
     ids = %w[google-translate-web-endpoint wikidata-verb-lemmas]
     assert_equal ids, @lookup.sources_for(ids).map { |source| source['id'] }
