@@ -55,6 +55,7 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
 
     assert_nil lookup.lookup(language: 'en', lemma: 'goes', target_language: 'nl')
     assert_match(/not confirmed/, lookup.last_error)
+    assert_equal 'he goes', lookup.last_translation
   end
 
   def test_stops_requests_after_provider_is_marked_blocked
@@ -86,6 +87,7 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
 
     assert_nil lookup.lookup(language: 'he', lemma: 'לראות', target_language: 'nl')
     assert_match(/temporarily unavailable.*Retry this word later/, lookup.last_error)
+    assert_equal 'zien', lookup.last_translation
     refute File.exist?(File.join(@directory, 'temporary-failure.json'))
   end
 
