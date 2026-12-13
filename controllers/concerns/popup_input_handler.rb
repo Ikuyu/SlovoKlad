@@ -6,7 +6,7 @@ module PopupInputHandler
   def notify_search_replace_no_result
     settings = AppConfig.settings
     trigger_statusbar_message(
-      "#{settings.language_string(:statusbar_search_error)}: #{settings.language_string(:statusbar_no_results_found)}!",
+      "#{settings.language_string(:statusbar_search_error)}: #{settings.language_string(:statusbar_no_results_found)}.",
       type: :info
     )
   end
@@ -137,6 +137,7 @@ module PopupInputHandler
       true
     end
 
+    @popup.active_popup[:search_context] = :verbs if @verb_table_view_active
     mark_popup_for_input_indicators
     @active_focus = :popup
 
@@ -166,7 +167,7 @@ module PopupInputHandler
     )
 
     # Add the 'All' checkbox only when the table has focus.
-    if @active_focus == :table || @active_focus == :replace_mode && @last_focus == :table
+    if !@verb_table_view_active && (@active_focus == :table || @active_focus == :replace_mode && @last_focus == :table)
       fields[:global] = RatinCheckbox.new(
         label: ' All decks', checked: false
       )
@@ -209,6 +210,11 @@ module PopupInputHandler
           query_text, replace_text, is_replace_trigger, is_case_checked,
           is_ignore_accents_checked, origin_focus, remembered_tree_path
         )
+      elsif @verb_table_view_active
+        process_verb_table_search_replace_submission(
+          query_text, replace_text, is_replace_trigger,
+          is_case_checked, is_ignore_accents_checked
+        )
       else
         process_table_search_replace_submission(
           query_text, replace_text, is_replace_trigger,
@@ -240,7 +246,7 @@ module PopupInputHandler
     return unless query_text.empty?
 
     trigger_statusbar_message(
-      "#{AppConfig.settings.language_string(:statusbar_form_error)}: #{AppConfig.settings.language_string(:statusbar_no_query_specified)}!",
+      "#{AppConfig.settings.language_string(:statusbar_form_error)}: #{AppConfig.settings.language_string(:statusbar_no_query_specified)}.",
       type: :warning
     )
   end
@@ -420,6 +426,57 @@ module PopupInputHandler
     end
   end
 
+  def process_verb_table_search_replace_submission(query_text, replace_text, is_replace_trigger,
+                                                     is_case_checked, ignore_accents)
+    verb_table = @library&.selected_verb_table
+    verbs = Array(verb_table&.verbs)
+    @last_search_query = query_text
+    @last_replace_text = replace_text if is_replace_trigger
+    @table_case_sensitive = is_case_checked
+    @table_ignore_accents = ignore_accents
+    @search_matches = []
+    @search_current_match_idx = 0
+
+    regex = if @table_regex_mode
+              build_user_regex(query_text.to_s, is_case_checked ? 0 : Regexp::IGNORECASE)
+            else
+              build_script_insensitive_regex(query_text, is_case_checked, ignore_accents)
+            end
+    operation_deadline = @table_regex_mode ? regex_operation_deadline : nil
+
+    verbs.each_with_index do |verb, index|
+      searchable_values = [verb.infinitive, verb.meaning, *verb_form_strings(verb.forms)]
+      matched = searchable_values.any? do |value|
+        check_regex_operation_deadline!(operation_deadline) if @table_regex_mode
+        value.to_s.unicode_normalize(:nfd).match?(regex)
+      end
+      @search_matches << index if matched
+    end
+
+    if @search_matches.any?
+      activate_table_search_replace(is_replace_trigger)
+    else
+      handle_table_search_no_result(is_replace_trigger)
+    end
+  rescue RegexSafety::OperationTimeout, Regexp::TimeoutError
+    @search_matches = []
+    notify_regex_timeout
+    false
+  end
+
+  def verb_form_strings(value)
+    case value
+    when Hash
+      value.values.flat_map { |item| verb_form_strings(item) }
+    when Array
+      value.flat_map { |item| verb_form_strings(item) }
+    when String
+      [value]
+    else
+      []
+    end
+  end
+
   def active_cards_for_search
     s_idx = @current_subject_idx || 0
     src_idx = @current_source_idx || 0
@@ -482,7 +539,13 @@ module PopupInputHandler
 
     raw_key_str = key.to_s
     is_space_key = raw_key_str == ' ' || raw_key_str.downcase == 'space' || key == :space
-    key_str = is_space_key ? 'space' : raw_key_str.strip.downcase
+    key_str = if raw_key_str == "\t"
+                'tab'
+              elsif ["\e[Z", "\e[z"].include?(raw_key_str)
+                'backtab'
+              else
+                is_space_key ? 'space' : raw_key_str.strip.downcase
+              end
     is_escape = %w[esc escape \e].include?(key_str) || key == :escape
     is_enter  = %w[enter \r \n].include?(key_str) || key == :enter
 
@@ -595,6 +658,17 @@ module PopupInputHandler
           elsif popup[:context_menu_source] == :study_session
             @popup.close
             handle_study_session_exit(:escape, [], true)
+          elsif popup[:context_menu_source] == :verb_table_selector
+            selected_index = popup[:selected_index].to_i
+            language = popup[:verb_table_languages]&.[](selected_index)
+            table_id = popup[:verb_table_table_ids]&.[](selected_index)
+            @popup.close
+            table_id ? select_verb_table_by_id(table_id) : apply_selected_verb_table_language(language)
+          elsif popup[:context_menu_source] == :table && popup[:verb_table_context] && action == :study
+            @popup.close
+            @active_focus = :table
+            @last_focus = :table
+            start_verb_table_drill(AppConfig.settings)
           else
             @popup.close
             @active_focus = popup[:context_menu_source] == :table ? :table : :tree
@@ -629,7 +703,7 @@ module PopupInputHandler
       # A Table context menu must always return to the Table. Do this before
       # the generic command-mode/help restoration checks, whose stale focus
       # markers can otherwise redirect Escape to another panel.
-      if is_context_menu && context_menu_source == :table
+      if is_context_menu && %i[table verb_table_selector].include?(context_menu_source)
         @active_focus = :table
         @last_focus = :table
         @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -651,6 +725,9 @@ module PopupInputHandler
       elsif popup_type == :study_session_help
         @active_focus = :study_focus_mode
         @last_focus = :study_focus_mode
+      elsif @verb_table_view_active == true && !is_context_menu
+        @active_focus = :table
+        @last_focus = :table
       elsif is_context_menu
         @active_focus = context_menu_source == :form ? :popup : (context_menu_source || :tree)
         @last_focus = @active_focus
@@ -740,6 +817,10 @@ module PopupInputHandler
       # Algemene fallback voor Enter op Info/Confirm popupss
       @active_focus = @last_focus
       @popup.submit if @popup.respond_to?(:submit)
+      if !@popup.active? && @verb_table_view_active == true
+        @active_focus = :table
+        @last_focus = :table
+      end
       return true
     end
 
@@ -782,8 +863,9 @@ module PopupInputHandler
       '4' => :help_commands,
       '5' => :help_library,
       '6' => :help_deck,
-      '7' => :help_study,
-      '8' => :help_input_fields
+      '7' => :help_verbs,
+      '8' => :help_study,
+      '9' => :help_input_fields
     }
     message_key = tabs[key_down]
     return false unless message_key
@@ -795,6 +877,7 @@ module PopupInputHandler
       help_commands: :help_commands_title,
       help_library: :help_library_title,
       help_deck: :help_deck_title,
+      help_verbs: :help_verbs_title,
       help_study: :help_study_title,
       help_input_fields: :help_input_fields_title
     }[message_key]
@@ -1245,6 +1328,10 @@ module PopupInputHandler
       true
     when 'enter', "\r", "\n"
       @popup.submit(fields.transform_values(&:get_text)) if @popup.respond_to?(:submit)
+      if !@popup.active? && @verb_table_view_active == true
+        @active_focus = :table
+        @last_focus = :table
+      end
       true
     when 'esc', "\e", 'escape'
       :continue
@@ -1337,13 +1424,44 @@ module PopupInputHandler
 
       case action
       when :sort_submenu
-        popup[:submenu_items] = [
-          settings.language_string(:table_header_field1),
-          settings.language_string(:table_header_field2),
-          settings.language_string(:table_header_field3),
-          settings.language_string(:table_header_field4)
-        ]
-        popup[:submenu_actions] = %w[1 2 3 4]
+        # Determine the menu type from the live view as well as the popup
+        # marker. The marker can be absent on a context-menu instance created
+        # before the verb-table-specific menu items are assigned.
+        # The verb-table menu has a direct :study action (the deck menu uses
+        # :study_submenu). Use that menu signature as a reliable fallback:
+        # mouse events can arrive after the live view flag has changed.
+        verb_table_context = popup[:verb_table_context] == true ||
+                             @verb_table_view_active == true ||
+                             Array(popup[:actions]).include?(:study)
+        if verb_table_context
+          table = @library&.selected_verb_table
+          template = VerbLanguageTemplates.fetch(table&.language)
+          return false unless table && template
+
+          # Build the submenu only from the active language's verb-table
+          # definition, in the same left-to-right order as its columns.
+          columns = [
+            [settings.language_string(:table_header_field1), 'form:study'],
+            [template[:infinitive_label], 'form:infinitive']
+          ]
+          template[:fields].each do |field|
+            columns << [field[:label], "form:#{field[:key]}"]
+          end
+          columns << [settings.language_string(:table_placeholder_meaning), 'form:meaning']
+          popup[:verb_table_context] = true
+          popup[:submenu_rtl] = table.language.to_s == 'he'
+          popup[:submenu_items] = columns.map(&:first)
+          popup[:submenu_actions] = columns.map(&:last)
+        else
+          popup[:submenu_rtl] = false
+          popup[:submenu_items] = [
+            settings.language_string(:table_header_field1),
+            settings.language_string(:table_header_field2),
+            settings.language_string(:table_header_field3),
+            settings.language_string(:table_header_field4)
+          ]
+          popup[:submenu_actions] = %w[1 2 3 4]
+        end
 
       when :study_submenu
         popup[:submenu_items] = [
@@ -1363,7 +1481,9 @@ module PopupInputHandler
     end
 
     popup[:submenu_selected_index] = 0
-    popup[:submenu_hovered] = false
+    # Keep keyboard focus in the newly opened submenu. Without this flag,
+    # Up/Down treat the submenu as inactive and move the parent-menu cursor.
+    popup[:submenu_hovered] = true
     true
   end
 

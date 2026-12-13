@@ -7,6 +7,7 @@ class RatatuiRubyApp
   include TableInputHandler
   include TreeInputHandler
   include DrillInputHandler
+  include VerbTableDrillInputHandler
   include QuizInputHandler
   include MultipleChoiceInputHandler
   include PlayMemoryInputHandler
@@ -14,6 +15,7 @@ class RatatuiRubyApp
   include TestInputHandler
   include FontStyleHelper
   include StatusbarInputHandler
+  include ViewSwitchHandler
   include SpeechHandler
 
   def capture_selection_state
@@ -285,6 +287,25 @@ class RatatuiRubyApp
     popup_title = begin; active_pop[:title].to_s.downcase; rescue StandardError; ''; end
     form_fields = active_pop[:fields] || {}
 
+    # The verb-language selector is a context menu, not a submit form.
+    # Handle Enter here before the generic search/replace submit route resets
+    # focus to the menu and leaves the workspace dimmed.
+    if active_pop[:type] == :context_menu &&
+       active_pop[:context_menu_source] == :verb_table_selector
+      selected_index = active_pop[:selected_index].to_i
+      language = active_pop[:verb_table_languages]&.[](selected_index)
+      table_id = active_pop[:verb_table_table_ids]&.[](selected_index)
+      @popup.close
+
+      table_id ? select_verb_table_by_id(table_id) : apply_selected_verb_table_language(language)
+
+      @cockpit_panel_anchor = nil
+      @menu_origin_focus = nil
+      @menu_dropdown_open = false
+      @active_submenu_idx = 0
+      return true
+    end
+
     # Dedicated study help: close and return directly to the study session.
     if active_pop[:type] == :study_session_help
       restore_study_timer_after_help
@@ -499,6 +520,28 @@ class RatatuiRubyApp
     # =========================================================================
     # Handle all command/status bar keys here.
     return true if handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has_shift_check)
+
+    # < and > switch directly between Tree/Table and the verb table.
+    # Accept both literal terminal characters and Shift+, / Shift+. key events.
+    workspace_switch_key = if has_shift_check && key_raw_check == ','
+                             '<'
+                           elsif has_shift_check && key_raw_check == '.'
+                             '>'
+                           else
+                             key_raw_check
+                           end
+
+    if !has_ctrl_check && !has_alt_check && !(@popup&.active?) && @active_focus != :command_mode
+      if workspace_switch_key == '>'
+        activate_verb_table_view
+        return true
+      elsif workspace_switch_key == '<'
+        return_to_tree_table = %i[tree table].include?(@last_focus) ? @last_focus :
+                               (%i[tree table].include?(@active_focus) ? @active_focus : :tree)
+        activate_tree_table_panel(return_to_tree_table)
+        return true
+      end
+    end
 
     # ALIAS-GRENDEL: Vertaal Ctrl+N en Ctrl+P direct...
 
@@ -787,7 +830,7 @@ def handle_startup_screen_input(key, has_shift: false)
     if File.exist?(active_file) && File.zero?(active_file)
       # Activeer de waarschuwing én de hoorbare beep direct op het hoofdscherm!
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_open_error)}: #{settings.language_string(:statusbar_empty_file_error)}!",
+        "#{settings.language_string(:statusbar_open_error)}: #{settings.language_string(:statusbar_empty_file_error)}.",
         type: :error,
         beep: true,
         expires: true
@@ -848,9 +891,9 @@ def intercept_mutations_during_search(key, key_raw_check)
 
   if is_mutation
     if @active_focus == :tree
-      trigger_statusbar_message('Cannot modify library structure while search/replace is active!', type: :error)
+      trigger_statusbar_message('Cannot modify library structure while search/replace is active.', type: :error)
     else
-      trigger_statusbar_message('Cannot modify flashcards while search/replace is active!', type: :error)
+      trigger_statusbar_message('Cannot modify flashcards while search/replace is active.', type: :error)
     end
 
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -958,9 +1001,16 @@ def handle_standard_search_escape(is_escape)
     @active_focus = origin_focus
     @last_focus = origin_focus
   else
-    # Without an active search, Escape clears only manual selections.
+    # Without an active search, Escape clears only manual selections first.
     @selected_tree_paths = []
     @selected_table_rows = [] if defined?(@selected_table_rows)
+
+    # Escape leaves the verb-table workspace when no popup, submenu, or search
+    # operation has already consumed the key. Restore the saved Tree/Table state.
+    if @verb_table_view_active
+      activate_tree_table_panel(:tree)
+      return true
+    end
   end
 
   @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -997,6 +1047,7 @@ def handle_focus_specific_input(key, modifiers, key_raw_check, settings)
     # Then pass the key to the active study mode.
     case @current_study_mode
     when :drill           then return handle_drill_input(key, modifiers)
+    when :verb_table_drill then return handle_verb_table_drill_input(key, modifiers)
     when :quiz            then return handle_quiz_input(key, modifiers)
     when :multiple_choice then return handle_multiple_choice_input(key, modifiers)
     when :memory          then return handle_memory_input(key, modifiers)
@@ -1079,15 +1130,17 @@ def handle_table_divider_shortcut(key_raw_check, popup_is_active)
 
   SoundManager.play(:toggle)
   @show_table_dividers = !@show_table_dividers
+  AppConfig.settings.table_dividers_enabled = @show_table_dividers
+  AppConfig.settings.save
   true
 end
 
 # Handle the help shortcut, with a dedicated help menu during study sessions.
 
 def handle_global_help_shortcut(key, modifiers, key_raw_check, has_ctrl_check, has_alt_check, popup_is_active)
-  return nil unless key_raw_check == '?' && !has_ctrl_check && !has_alt_check
+  return nil unless %w[? f1].include?(key_raw_check) && !has_ctrl_check && !has_alt_check
 
-  study_modes = %i[drill quiz multiple_choice memory two_of_a_kind]
+  study_modes = %i[drill verb_table_drill quiz multiple_choice memory two_of_a_kind]
 
   if study_modes.include?(@current_study_mode)
     return true if popup_is_active
@@ -1139,6 +1192,12 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
   # =========================================================================
   is_alt_study_trigger = has_alt_check && %w[1 2 3 4 5].include?(key_raw_check)
 
+  # Alt+1 starts the table-based Drill only from the verb-table workspace.
+  if @verb_table_view_active == true && @active_focus == :table && is_alt_study_trigger
+    return start_verb_table_drill(settings) if key_raw_check == '1'
+    return true
+  end
+
   is_on_study_menu = (defined?(@active_focus) && @active_focus == :study_focus_mode) ||
                      (defined?(@last_focus) && @last_focus == :study_focus_mode)
 
@@ -1161,16 +1220,17 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
     unless valid_tree_selection || valid_table_selection
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_no_deck_selected)}!",
-          type: :info
+          "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_no_deck_selected)}.",
+          type: :warning
         )
       end
 
       return true
     end
 
-    # Update the indices based on the selected tree path.
-    sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path, true)
+    # The Tree owns the indices only when the Tree has focus. A Table-based
+    # study must keep the deck indices already selected by the Table workspace.
+    sync_indices_from_tree_path if valid_tree_selection && respond_to?(:sync_indices_from_tree_path, true)
 
     s_idx   = @current_subject_idx || 0
     src_idx = @current_source_idx || 0
@@ -1181,8 +1241,8 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
     if active_deck.nil? || active_deck.cards.nil? || active_deck.cards.empty?
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_deck_empty)}!",
-          type: :info
+          "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_deck_empty)}.",
+          type: :warning
         )
       end
 
@@ -1212,7 +1272,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
 
         trigger_statusbar_message(
           "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_study_memory_limit_reached)}: #{max_memory_pairs}",
-          type: :info
+          type: :warning
         )
 
         return true
@@ -1226,8 +1286,11 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
                             case key_raw_check
                             when '1' then :drill
                             when '2' then :quiz
+
                             when '3' then :multiple_choice
+
                             when '4' then :memory
+
                             when '5' then :two_of_a_kind
                             end
                           end
@@ -1235,18 +1298,32 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
     if %i[multiple_choice two_of_a_kind].include?(@current_study_mode) && active_deck.cards.length < 4
       @current_study_mode = nil
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_min_req_cards)}!",
-        type: :info
+        "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_min_req_cards)}.",
+        type: :warning
       )
 
       return true
-    elsif @cards_to_test.nil? || @cards_to_test.empty? || (@current_study_mode == :multiple_choice && @cards_to_test.length < 4)
+    elsif @cards_to_test.nil? || @cards_to_test.empty? || (%i[multiple_choice two_of_a_kind].include?(@current_study_mode) && @cards_to_test.length < 4)
+      requested_study_mode = @current_study_mode
       @current_study_mode = nil
+      message_key = case requested_study_mode
+                    when :two_of_a_kind then :statusbar_two_of_a_kind_min_cards
+                    when :multiple_choice then :statusbar_multiple_choice_min_cards
+                    else :statusbar_not_enough_cards_selected
+                    end
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_not_enough_cards_selected)}!", type: :info
+        "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(message_key)}.", type: :warning
       )
       return true
     end
+
+    # Every new study session starts with clean completion/timeout state.
+    # These flags are shared by all study modes; leaving a previous mode's
+    # completion flag set would make the next session show its end screen
+    # immediately (notably Drill and the Quiz difficulty-selection path).
+    @test_finished_waiting = false
+    @test_time_was_up_notified = false
+    @test_starting = false
 
     @test_current_idx  = 0
     @test_show_meaning = false
@@ -1312,9 +1389,12 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
       unless respond_to?(:initialize_two_of_a_kind, true) && initialize_two_of_a_kind(@cards_to_test)
         @current_study_mode = nil
 
+        @active_focus = :table
+        @last_focus = :table
+
         trigger_statusbar_message(
-          'Two of a Kind kon niet worden gestart. Controleer of er voldoende kaarten beschikbaar zijn.',
-          type: :info
+          "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_two_of_a_kind_start_failed)}",
+          type: :warning
         )
 
         return true
@@ -1341,7 +1421,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
 
       if respond_to?(:trigger_statusbar_message)
         trigger_statusbar_message("#{settings.language_string(:statusbar_difficulty)}: #{settings.language_string(:statusbar_levels)}.",
-                                  type: :warning, beep: settings.sounds, expires: false)
+                                  type: :info, beep: false, expires: false)
       end
       return true
     end
@@ -1428,7 +1508,7 @@ def handle_study_difficulty_input(key_raw_check, settings)
     Process.clock_gettime(Process::CLOCK_MONOTONIC) + 1.0
 
   # Start sound without blocking the event loop.
-  @test_start_sound = SoundManager.play(:start)
+  @test_start_sound = SoundManager.play(:start, force: true)
 
   @test_start_sound_deadline = if @test_start_sound && @test_start_sound.respond_to?(:duration)
                                  Process.clock_gettime(Process::CLOCK_MONOTONIC) +
@@ -1524,7 +1604,8 @@ def handle_study_session_exit(key, modifiers, is_escape_action)
   if defined?(@test_finished_waiting) && @test_finished_waiting == true
     @status_message = nil if instance_variable_defined?(:@status_message)
     @status_message_expires_at = nil if instance_variable_defined?(:@status_message_expires_at)
-    exit_test_study_session if respond_to?(:exit_test_study_session)
+    # exit_test_study_session is private; include private methods in the guard.
+    exit_test_study_session if respond_to?(:exit_test_study_session, true)
     @test_finished_waiting     = nil
     @test_time_was_up_notified = nil
     @current_study_mode        = nil
@@ -1535,8 +1616,10 @@ def handle_study_session_exit(key, modifiers, is_escape_action)
     d_idx = @current_deck_idx || 0
     active_deck = @library.subjects[s_idx]&.sources&.[](src_idx)&.decks&.[](d_idx) if defined?(@library)
 
-    target_origin = if defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor &&
-                       @cockpit_panel_anchor != :study_focus_mode
+    target_origin = if @verb_table_view_active == true
+                      :table
+                    elsif defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor &&
+                          @cockpit_panel_anchor != :study_focus_mode
                       @cockpit_panel_anchor
                     elsif active_deck && active_deck.cards && !active_deck.cards.empty?
                       :table
@@ -1584,8 +1667,10 @@ def handle_study_session_exit(key, modifiers, is_escape_action)
     d_idx = @current_deck_idx || 0
     active_deck = @library.subjects[s_idx]&.sources&.[](src_idx)&.decks&.[](d_idx) if defined?(@library)
 
-    target_origin = if defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor &&
-                       @cockpit_panel_anchor != :study_focus_mode
+    target_origin = if @verb_table_view_active == true
+                      :table
+                    elsif defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor &&
+                          @cockpit_panel_anchor != :study_focus_mode
                       @cockpit_panel_anchor
                     elsif active_deck && active_deck.cards && !active_deck.cards.empty?
                       :table
@@ -1743,7 +1828,7 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
         @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
         @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
         @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
-        @active_focus = @menu_origin_focus || :tree
+        @active_focus = @verb_table_view_active == true ? :table : (@menu_origin_focus || :tree)
         @last_focus = @active_focus
         @menu_origin_focus = nil
       end
@@ -1755,17 +1840,17 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
 
       if respond_to?(:trigger_statusbar_message, true)
         if defined?(@awaiting_export_format_selection) && !@awaiting_export_format_selection.nil?
-          trigger_statusbar_message("#{settings.language_string(:statusbar_choose_format)}: #{settings.language_string(:statusbar_format)}", type: :warning, beep: settings.sounds,
+          trigger_statusbar_message("#{settings.language_string(:statusbar_choose_format)}: #{settings.language_string(:statusbar_format)}?", type: :info, beep: false,
                                                                                                                                              expires: false)
         elsif defined?(@awaiting_export_header_selection) && !@awaiting_export_header_selection.nil?
-          trigger_statusbar_message(settings.language_string(:statusbar_include_header), type: :warning,
-                                                                                         beep: settings.sounds, expires: false)
+          trigger_statusbar_message(settings.language_string(:statusbar_include_header), type: :info,
+                                                                                         beep: false, expires: false)
         elsif defined?(@awaiting_import_confirmation) && !@awaiting_import_confirmation.nil?
-          trigger_statusbar_message("#{settings.language_string(:statusbar_deck_not_empty)}!", type: :warning,
+          trigger_statusbar_message("#{settings.language_string(:statusbar_deck_not_empty)}.", type: :warning,
                                                                                                beep: settings.sounds, expires: false)
         else
           trigger_statusbar_message(settings.language_string(:statusbar_unexpected_extension),
-                                    type: :warning, beep: settings.sounds, expires: false)
+                                    type: :info, beep: false, expires: false)
         end
       end
       return true
@@ -1809,7 +1894,7 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
 
       @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
 
-      @active_focus = @menu_origin_focus || :tree
+      @active_focus = @verb_table_view_active == true ? :table : (@menu_origin_focus || :tree)
       @last_focus = @active_focus
       @menu_origin_focus = nil
     end
@@ -1865,6 +1950,36 @@ def handle_global_input_shortcuts(key, modifiers, key_raw_check, has_ctrl_check,
                                   has_shift_check, popup_is_active, search_or_replace_active,
                                   is_already_studying)
   return nil if key_raw_check.nil?
+
+  # F10 activates the menu bar and opens the verb-table language selector.
+  # Shift+F10 remains reserved for the focused item's context menu.
+  if key_raw_check == 'f10' && !has_shift_check && !has_ctrl_check && !has_alt_check && !popup_is_active
+    unless @active_focus == :menu
+      clear_panel_selections_for_menu_focus if respond_to?(:clear_panel_selections_for_menu_focus, true)
+      @menu_origin_focus = @active_focus
+      @cockpit_panel_anchor = @active_focus
+      close_command_mode_for_mouse(:menu) if respond_to?(:close_command_mode_for_mouse, true)
+    end
+
+    @active_focus = :menu
+    @last_focus = :menu
+    @menu_dropdown_open = false
+    @active_submenu_idx = 0
+
+    if @verb_table_view_active == true
+      @active_menu_idx = MenuBarView.menu_data(self).length
+      handle_menu_input(:enter)
+    else
+      @active_menu_idx = 0
+    end
+    return true
+  end
+
+  # F3 is a global display shortcut: keep it independent of the focused panel.
+  if key_raw_check == 'f3' && !popup_is_active
+    toggle_handwritten_font_style
+    return true
+  end
 
   # Verwerk het wisselen van tabelscheidingslijnen apart.
   return true if handle_table_divider_shortcut(key_raw_check, popup_is_active)
@@ -1928,7 +2043,7 @@ def handle_selected_table_reset
   @command_mode_visible = false
   @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
   trigger_statusbar_message(
-    "#{reset_count} #{settings.language_string(:statusbar_reset_success)}: \"#{active_deck.name}\"!",
+    "#{reset_count} #{settings.language_string(:statusbar_reset_success)}: \"#{active_deck.name}\".",
     type: :info
   )
   @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -2013,12 +2128,12 @@ def handle_selected_tree_multi_reset(settings)
 
   if total_reset_cards.zero?
     trigger_statusbar_message(
-      "#{settings.language_string(:statusbar_nothing_to_reset_in)} #{settings.language_string(:statusbar_selected_items)}!",
+      "#{settings.language_string(:statusbar_nothing_to_reset_in)} #{settings.language_string(:statusbar_selected_items)}.",
       type: :info
     )
   else
     trigger_statusbar_message(
-      "#{total_reset_cards} #{settings.language_string(:statusbar_reset_success)} #{settings.language_string(:statusbar_selected_items)}!",
+      "#{total_reset_cards} #{settings.language_string(:statusbar_reset_success)} #{settings.language_string(:statusbar_selected_items)}.",
       type: :info
     )
   end
@@ -2073,7 +2188,7 @@ def perform_reset(has_bang_override = false)
     if is_typing_command
       # Scenario A: User typed raw ':reset' -> Enforce standard Vim-bang error block
       trigger_statusbar_message(
-        "\"#{target_name}\" #{settings.language_string(:statusbar_contains_sub_decks)}!",
+        "\"#{target_name}\" #{settings.language_string(:statusbar_contains_sub_decks)}.",
         type: :warning
       )
       @active_focus = :command_mode
@@ -2135,12 +2250,12 @@ def perform_reset(has_bang_override = false)
 
   if total_reset_cards.zero?
     trigger_statusbar_message(
-      "#{settings.language_string(:statusbar_nothing_to_reset_in)}: \"#{target_name}\"!",
+      "#{settings.language_string(:statusbar_nothing_to_reset_in)}: \"#{target_name}\".",
       type: :info
     )
   else
     trigger_statusbar_message(
-      "#{total_reset_cards} #{settings.language_string(:statusbar_reset_success)}: \"#{target_name}\"!",
+      "#{total_reset_cards} #{settings.language_string(:statusbar_reset_success)}: \"#{target_name}\".",
       type: :info
     )
   end
@@ -2189,10 +2304,10 @@ def handle_selected_table_dedup
   @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
   if duplicates_removed > 0
     trigger_statusbar_message(
-      "#{duplicates_removed} #{settings.language_string(:statusbar_duplicates_removed_from)}: \"#{active_deck.name}\"!", type: :info
+      "#{duplicates_removed} #{settings.language_string(:statusbar_duplicates_removed_from)}: \"#{active_deck.name}\".", type: :info
     )
   else
-    trigger_statusbar_message("#{settings.language_string(:statusbar_no_duplicates_found_in_selection)}!", type: :info)
+    trigger_statusbar_message("#{settings.language_string(:statusbar_no_duplicates_found_in_selection)}.", type: :info)
   end
   @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
   true
@@ -2251,11 +2366,11 @@ def handle_selected_tree_multi_dedup(settings)
   if total_duplicates_removed.zero?
     main_msg = settings.language_string(:statusbar_no_duplicates_found_in).to_s
     suffix = settings.language_string(:statusbar_selected_items).to_s
-    trigger_statusbar_message("#{main_msg} #{suffix}!", type: :info)
+    trigger_statusbar_message("#{main_msg} #{suffix}.", type: :info)
   else
     main_msg = settings.language_string(:statusbar_duplicates_removed_from).to_s
     suffix = settings.language_string(:statusbar_selected_items).to_s
-    trigger_statusbar_message("#{total_duplicates_removed} #{main_msg} #{suffix}!", type: :info)
+    trigger_statusbar_message("#{total_duplicates_removed} #{main_msg} #{suffix}.", type: :info)
   end
 
   @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -2306,7 +2421,7 @@ def perform_dedup(has_bang_override = false)
 
     if is_typing_command
       # Genereert exact dezelfde waarschuwing dat de map sub-decks bevat
-      trigger_statusbar_message("\"#{target_name}\" #{settings.language_string(:statusbar_contains_sub_decks)}!",
+      trigger_statusbar_message("\"#{target_name}\" #{settings.language_string(:statusbar_contains_sub_decks)}.",
                                 type: :warning)
       @active_focus = :command_mode
       @command_mode_visible = true
@@ -2376,11 +2491,11 @@ def perform_dedup(has_bang_override = false)
   @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
 
   if total_duplicates_removed.zero?
-    trigger_statusbar_message("#{settings.language_string(:statusbar_no_duplicates_found_in)}: \"#{target_name}\"!",
+    trigger_statusbar_message("#{settings.language_string(:statusbar_no_duplicates_found_in)}: \"#{target_name}\".",
                               type: :info)
   else
     trigger_statusbar_message(
-      "#{total_duplicates_removed} #{settings.language_string(:statusbar_duplicates_removed_from)}: \"#{target_name}\"!", type: :info
+      "#{total_duplicates_removed} #{settings.language_string(:statusbar_duplicates_removed_from)}: \"#{target_name}\".", type: :info
     )
   end
 

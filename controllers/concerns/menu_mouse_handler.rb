@@ -4,7 +4,11 @@ module MenuMouseHandler
     close_tree_context_menu_for_panel_click
 
     # Titel en menubalk activeren allebei het hoofdmenu.
-    if y == 0
+    if y == 0 &&
+       ![@verb_table_language_menu_mouse_region, @mode_switch_mouse_region, @verb_table_close_mouse_region].compact.any? { |region|
+         x >= region[:x] && x < region[:x] + region[:width] &&
+           y >= region[:y] && y < region[:y] + region[:height]
+       }
       focus_before_switch = @active_focus
       clear_panel_selections_for_menu_focus unless @active_focus == :menu
       unless @active_focus == :menu
@@ -18,6 +22,52 @@ module MenuMouseHandler
       @sort_indicator_visible = false if @active_focus == :table
       @active_focus = :menu
       @last_focus = :menu
+      return true
+    end
+
+    language_region = @verb_table_language_menu_mouse_region
+    if @verb_table_view_active && language_region &&
+       x >= language_region[:x] && x < language_region[:x] + language_region[:width] &&
+       y >= language_region[:y] && y < language_region[:y] + language_region[:height]
+      focus_before_switch = @active_focus
+      language_index = MenuBarView.menu_data(self).length
+      first_click = @active_focus != :menu || @active_menu_idx != language_index
+      unless @active_focus == :menu
+        clear_panel_selections_for_menu_focus
+        @menu_origin_focus = @active_focus
+        @cockpit_panel_anchor = @active_focus
+        close_command_mode_for_mouse(:menu)
+      end
+      @active_focus = :menu
+      @last_focus = :menu
+      @active_menu_idx = language_index
+      @active_submenu_idx = 0
+      @menu_dropdown_open = false
+      @menu_submenu_pinned = false
+      show_verb_table_selector_popup(language_region[:x], language_region[:y]) unless first_click
+      return true
+    end
+
+    mode_region = @mode_switch_mouse_region
+    if mode_region &&
+       x >= mode_region[:x] && x < mode_region[:x] + mode_region[:width] &&
+       y >= mode_region[:y] && y < mode_region[:y] + mode_region[:height]
+      focus_before_switch = @active_focus
+      mode_index = MenuBarView.menu_data(self).length + (@verb_table_view_active ? 1 : 0)
+      first_click = @active_focus != :menu || @active_menu_idx != mode_index
+      unless @active_focus == :menu
+        clear_panel_selections_for_menu_focus
+        @menu_origin_focus = @active_focus
+        @cockpit_panel_anchor = @active_focus
+        close_command_mode_for_mouse(:menu)
+      end
+      @active_focus = :menu
+      @last_focus = :menu
+      @active_menu_idx = mode_index
+      @active_submenu_idx = 0
+      @menu_dropdown_open = false
+      @menu_submenu_pinned = false
+      toggle_main_view unless first_click
       return true
     end
 
@@ -158,18 +208,54 @@ module MenuMouseHandler
   end
 
   def handle_mouse_menu_move(x, y)
+    focus_before_switch = @active_focus
+
     # A visible popup normally owns mouse interaction. A pinned, open menu is
     # the exception: its submenu must remain navigable with the mouse.
     menu_navigation_active = @menu_submenu_pinned && @menu_dropdown_open && @active_focus == :menu
     return false if @popup&.active? && !menu_navigation_active
-    return false unless y == 1
+    language_region = @verb_table_language_menu_mouse_region
+    if @verb_table_view_active && language_region &&
+       x >= language_region[:x] && x < language_region[:x] + language_region[:width] &&
+       y >= language_region[:y] && y < language_region[:y] + language_region[:height]
+      return false unless AppConfig.settings.mouse_focus_on_hover || @active_focus == :menu
 
-    focus_before_switch = @active_focus
+      language_menu_index = MenuBarView.menu_data(self).length
+      changed = @active_focus != :menu || @active_menu_idx != language_menu_index
+      @active_focus = :menu
+      @last_focus = :menu
+      @active_menu_idx = language_menu_index
+      @active_submenu_idx = 0
+      @menu_dropdown_open = false
+      return changed
+    end
+
+    mode_region = @mode_switch_mouse_region
+    if mode_region &&
+       x >= mode_region[:x] && x < mode_region[:x] + mode_region[:width] &&
+       y >= mode_region[:y] && y < mode_region[:y] + mode_region[:height]
+      return false unless AppConfig.settings.mouse_focus_on_hover || @active_focus == :menu
+
+      mode_switch_index = MenuBarView.menu_data(self).length + (@verb_table_view_active ? 1 : 0)
+      changed = @active_focus != :menu || @active_menu_idx != mode_switch_index
+      @active_focus = :menu
+      @last_focus = :menu
+      @active_menu_idx = mode_switch_index
+      @active_submenu_idx = 0
+      @menu_dropdown_open = false
+      return changed
+    end
+
+    menu_row_y = @mode_switch_mouse_region&.dig(:y) ||
+                  @verb_table_language_menu_mouse_region&.dig(:y) || 1
+    return false unless y == menu_row_y
+
     menu_keys = MenuBarView.menu_data(self).keys
     cursor_x = 1
 
-    # Without hover-focus, moving over the main menu must not activate it.
-    # A click (or another explicit keyboard action) must activate it first.
+    # Hover-focus applies to the whole main-menu row, not just the labels.
+    # This keeps the menu bar reachable in both workspaces, including its
+    # blank areas, while preserving the selected item until another is hovered.
     return false unless AppConfig.settings.mouse_focus_on_hover || @active_focus == :menu
 
     # When a submenu is open, mouse movement selects its items just like
@@ -221,9 +307,23 @@ module MenuMouseHandler
       cursor_x += menu_width + [MenuBarView::MENU_GAP, 3].min
     end
 
-    false
+    # Hovering over empty space in the menu row still gives the menu bar
+    # focus, just like hovering over an empty part of another panel.
+    unless @active_focus == :menu
+      clear_panel_selections_for_menu_focus
+      @cockpit_panel_anchor = @active_focus
+      @menu_origin_focus = @active_focus
+      close_command_mode_for_mouse(:menu)
+      @active_focus = :menu
+      @last_focus = :menu
+    end
+
+    changed = focus_before_switch != @active_focus
+    changed
   ensure
-    finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
+    if defined?(focus_before_switch) && focus_before_switch != @active_focus
+      finalize_mouse_panel_switch(focus_before_switch)
+    end
   end
 
   def clear_panel_selections_for_menu_focus

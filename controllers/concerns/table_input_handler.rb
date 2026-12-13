@@ -1,5 +1,6 @@
 require_relative '../../lib/ratin_checkbox'
 require_relative '../../audio/sound_manager'
+require_relative '../../config/verb_language_templates'
 
 require_relative 'regex_safety'
 
@@ -232,7 +233,11 @@ module TableInputHandler
       src_idx = @current_source_idx || 0
       d_idx = @current_deck_idx || 0
       active_deck = @library.subjects[s_idx]&.sources&.[](src_idx)&.decks&.[](d_idx)
-      cards_list = active_deck ? (active_deck.cards || []) : []
+      cards_list = if @verb_table_view_active
+                     active_cards_for_table
+                   else
+                     active_deck ? (active_deck.cards || []) : []
+                   end
 
       # GEFIXEERD: Alle zwevende breuken en komma's zijn hier viltstrak opgeruimd!
       simulated_context = {
@@ -424,6 +429,8 @@ module TableInputHandler
   end
 
   def table_input_active_deck?(context)
+    return !!@library&.selected_verb_table if @verb_table_view_active
+
     s_idx = @current_subject_idx || 0
     src_idx = @current_source_idx || 0
     d_idx = @current_deck_idx || 0
@@ -439,6 +446,26 @@ module TableInputHandler
   end
 
   def enrich_table_input_context(context)
+    if @verb_table_view_active
+      verbs = active_cards_for_table
+      terminal_height = RatatuiRuby.terminal_size&.height || 24
+      visible_height = [terminal_height - 10, 1].max
+      selected_row = @table_state.selected || 0
+      step = [table_page_step(visible_height) - 1, 1].max
+      @total_pages = [(verbs.length.to_f / step).ceil, 1].max
+      @current_page = [[(selected_row / step) + 1, 1].max, @total_pages].min
+      return context.merge(
+        cards_list: verbs,
+        number_of_rows: verbs.length,
+        selected_row: selected_row,
+        visible_height: visible_height,
+        current_idx: selected_row,
+        normalized_nav_key: context[:key_str].to_s.tr('-', '_').downcase,
+        has_active_search: @search_matches && @search_matches.any?,
+        is_replace_mode: (@active_focus == :replace_mode)
+      )
+    end
+
     s_idx = @current_subject_idx || 0
     src_idx = @current_source_idx || 0
     d_idx = @current_deck_idx || 0
@@ -490,16 +517,22 @@ module TableInputHandler
 
   def dispatch_table_input_key(key, focus_on_enter, context)
     case key
+    when 'f9', :f9
+      selected_table = @library&.selected_verb_table
+      return false unless selected_table&.custom
+
+      show_custom_verb_table_popup(table: selected_table)
+      true
     when 'A'
       handle_table_select_all_visible(context)
-    when '1', '2', '3', '4'
+    when '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'
       handle_table_sorting(key)
     when 'up', 'down', 'j', 'k', 'J', 'K', 'g', 'G', 'd', 'u', 'home', 'end', 'page_up', 'page_down'
       handle_table_navigation(key, context[:selected_row], context[:number_of_rows], context[:visible_height],
                               context[:visible_height], context[:has_shift], context[:has_ctrl], focus_on_enter)
     when :space, 'space', ' ', "\u00A0", "\xC2\xA0", 'M', 'm'
       handle_table_space_input(key, context)
-    when 'a', 'e', 't', 'b', 'enter', "\r", "\n", '+', 'f2', 'f7', '='
+    when 'a', 'e', 't', 'b', 'enter', :enter, "\r", "\n", '+', 'f2', :f2, 'f7', :f7, '='
       # Als het '+' of '=' is, handelen we dit af als spraak of mutatie
       if key == '='
         handle_table_speech(context)
@@ -520,10 +553,48 @@ module TableInputHandler
     row = context[:selected_row]
     return false if cards_list.nil? || cards_list.empty? || row.nil?
 
-    card = cards_list[row]
-    return false unless card
+    selected_item = cards_list[row]
+    return false unless selected_item
 
-    speak_term(card.term)
+    if @verb_table_view_active && selected_item.respond_to?(:infinitive) && selected_item.respond_to?(:forms)
+      table = @library&.selected_verb_table
+      return false unless table
+
+      if @current_study_mode == :verb_table_drill
+        columns = verb_table_drill_columns(table)
+        values = verb_table_drill_values(selected_item, table, columns)
+        revealed = Array(@verb_table_drill_revealed && @verb_table_drill_revealed[row])
+        prompt_key = verb_table_drill_prompt_key(
+          selected_item, row, AppConfig.settings.study_strategy
+        )
+        spoken_values = columns.filter_map do |column|
+          key = column[:key]
+          next unless revealed.include?(key) || key == prompt_key
+
+          value = values[key].to_s.strip
+          value unless value.empty?
+        end
+      else
+        template = VerbLanguageTemplates.fetch(table.language)
+        return false unless template
+
+        spoken_values = [selected_item.infinitive]
+        template[:fields].each do |field|
+          # Speak every data column in its displayed order, including attributes
+          # such as Russian verb aspect. The meaning column is not part of fields.
+          value = selected_item.forms[field[:key].to_s]
+          spoken_values.concat(Array(value).flatten)
+        end
+      end
+
+      speech_text = spoken_values.filter_map do |value|
+        text = value.to_s.strip
+        text unless text.empty?
+      end.join('. ')
+      speak_term(speech_text, self, lang: table.language) unless speech_text.empty?
+    else
+      speak_term(selected_item.term)
+    end
     true
   end
 
@@ -576,8 +647,8 @@ module TableInputHandler
       card.study = !card.study
     end
 
-    # Sla de library direct veilig op naar de harde schijf
     @library_dirty = true
+    persist_verb_table_study_changes if @verb_table_view_active
 
     # Clear the selection checkmarks so the result is visible immediately.
     @selected_table_rows = []
@@ -589,11 +660,15 @@ module TableInputHandler
     key_str = key.to_s.strip
     return false unless key == :space || key_str == ''
 
-    s_idx   = @current_subject_idx || 0
-    src_idx = @current_source_idx || 0
-    d_idx   = @current_deck_idx || 0
-    deck = @library.subjects[s_idx]&.sources[src_idx]&.decks[d_idx]
-    card = deck&.cards&.[](selected_row)
+    if @verb_table_view_active
+      card = active_cards_for_table&.[](selected_row)
+    else
+      s_idx   = @current_subject_idx || 0
+      src_idx = @current_source_idx || 0
+      d_idx   = @current_deck_idx || 0
+      deck = @library.subjects[s_idx]&.sources[src_idx]&.decks[d_idx]
+      card = deck&.cards&.[](selected_row)
+    end
     return false unless card
 
     allow_snapshot! if respond_to?(:allow_snapshot!)
@@ -601,7 +676,20 @@ module TableInputHandler
     save_history_snapshot if respond_to?(:save_history_snapshot)
     card.study = !card.study
     @library_dirty = true
+    persist_verb_table_study_changes if @verb_table_view_active
     true
+  end
+
+  # Verb-table Study flags are part of the library data. Persist them as soon
+  # as they change so they survive a restart even if the user exits immediately.
+  def persist_verb_table_study_changes
+    return false unless @verb_table_view_active && @library&.respond_to?(:save)
+
+    result = @library.save
+    @library_dirty = false if result == true
+    result == true
+  rescue StandardError
+    false
   end
 
   def toggle_mark(index)
@@ -618,14 +706,30 @@ module TableInputHandler
 
   def handle_table_sorting(key)
     key_str = key.to_s.strip
-    return false unless %w[1 2 3 4].include?(key_str)
+    dynamic_form_sort = key_str.start_with?('form:')
+    return false unless %w[0 1 2 3 4 5 6 7 8 9].include?(key_str) || dynamic_form_sort
     return false unless @active_focus == :table
 
-    target_column = case key_str
-                    when '1' then :study
-                    when '2' then :term
-                    when '3' then :context
-                    when '4' then :meaning
+    target_column = if dynamic_form_sort
+                      key_str.delete_prefix('form:').to_sym
+                    elsif @verb_table_view_active
+                      table = @library&.selected_verb_table
+                      template = VerbLanguageTemplates.fetch(table&.language)
+                      sortable_fields = if table&.custom
+                                          table.form_columns.each_index.map { |index| "custom_#{index}".to_sym }
+                                        else
+                                          template ? template[:fields].map { |field| field[:key].to_sym } : []
+                                        end
+                      sortable_columns = [:study, :infinitive] + sortable_fields + [:meaning]
+                      column_index = key_str == '0' ? 9 : key_str.to_i - 1
+                      sortable_columns[column_index]
+                    else
+                      case key_str
+                      when '1' then :study
+                      when '2' then :term
+                      when '3' then :context
+                      when '4' then :meaning
+                      end
                     end
 
     if target_column
@@ -640,6 +744,14 @@ module TableInputHandler
         # Brand new column selected: default to ascending order
         @current_sort_col = target_column
         @current_sort_dir = :asc
+      end
+
+      if @verb_table_view_active
+        verb_table = @library&.selected_verb_table
+        verbs = active_cards_for_table
+        @table_state.select(0)
+        @table_state.scroll_up_by(verbs.length) if @table_state.respond_to?(:scroll_up_by)
+        return true
       end
 
       # Dynamische deck-selectie op basis van actieve indices
@@ -882,14 +994,197 @@ module TableInputHandler
   def handle_table_mutation(key, modifiers, focus_on_enter, selected_row)
     context = build_table_mutation_context(key, modifiers, selected_row)
     return false unless context
+    return handle_table_add_verb(context) if context[:is_add_action] && context[:verb_table]
+    return handle_table_edit_verb(context) if context[:is_edit_action] && context[:verb_table]
     return handle_table_add_card(context) if context[:is_add_action]
     return handle_table_edit_card(context) if context[:is_edit_action]
 
     false
   end
 
+  def verb_popup_fields(table, verb = nil)
+    template = VerbLanguageTemplates.fetch(table.language)
+    # Keep the popup's top-to-bottom order identical to the table's
+    # left-to-right data columns: infinitive, custom/template forms, meaning.
+    fields = {
+      infinitive: RatinField.new(placeholder: template ? template[:infinitive_label] : 'Infinitive')
+    }
+    fields[:infinitive].text = verb.infinitive.to_s if verb
+
+    definitions = if table.custom
+                    table.form_columns.each_with_index.map { |label, index| { key: "custom_#{index}", label: label, options: [] } }
+                  else
+                    template ? template[:fields] : []
+                  end
+    definitions.each do |definition|
+      key = definition[:key].to_sym
+      options = Array(definition[:options])
+      placeholder = if options.empty?
+                      definition[:label]
+                    else
+                      "#{definition[:label]} (#{options.join(' / ')})"
+                    end
+      field = RatinField.new(placeholder: placeholder)
+      field.text = verb.forms.fetch(definition[:key], '').to_s if verb
+      fields[key] = field
+    end
+
+    fields[:meaning] = RatinField.new(
+      placeholder: AppConfig.settings.language_string(:table_header_field4).to_s
+    )
+    fields[:meaning].text = verb.meaning_for(table.effective_meaning_language(AppConfig.settings.language)).to_s if verb
+    fields
+  end
+
+  def verb_form_data_value(form_data, key)
+    value = form_data[key]
+    value.respond_to?(:text) ? value.text.to_s.strip : value.to_s.strip
+  end
+
+  def collect_verb_form_values(table, form_data)
+    template = VerbLanguageTemplates.fetch(table.language)
+    definitions = if table.custom
+                    table.form_columns.each_index.map { |index| { key: "custom_#{index}" } }
+                  else
+                    template ? template[:fields] : []
+                  end
+    submitted_values = definitions.each_with_object({}) do |definition, result|
+      result[definition[:key]] = verb_form_data_value(form_data, definition[:key].to_sym)
+    end
+    return [submitted_values, []] if table.custom
+
+    applicable_fields = template[:fields].select do |definition|
+      conditions = definition[:applies_when]
+      conditions.nil? || conditions.all? do |field_key, expected_value|
+        submitted_values[field_key].to_s == expected_value.to_s
+      end
+    end
+
+    values = applicable_fields.each_with_object({}) do |definition, result|
+      result[definition[:key]] = submitted_values[definition[:key]]
+    end
+    invalid = applicable_fields.select do |definition|
+      options = Array(definition[:options])
+      !options.empty? && !values[definition[:key]].to_s.empty? &&
+        !options.include?(values[definition[:key]])
+    end
+    missing = applicable_fields.select do |definition|
+      definition[:required] && values[definition[:key]].to_s.empty?
+    end
+    [values, missing + invalid]
+  end
+
+  def handle_table_add_verb(context)
+    table = context[:verb_table]
+    @last_focus = :table
+    @popup.show(title: 'Add verb', type: :form, fields: verb_popup_fields(table)) do |form_data|
+      infinitive = verb_form_data_value(form_data, :infinitive)
+      meaning = verb_form_data_value(form_data, :meaning)
+      if infinitive.empty? || meaning.empty?
+        trigger_statusbar_message('Infinitive and meaning are required.', type: :warning)
+        mark_popup_for_input_indicators
+        @active_focus = :popup
+        next false
+      end
+
+      forms, missing_fields = collect_verb_form_values(table, form_data)
+      unless missing_fields.empty?
+        field = missing_fields.first
+        message = Array(field[:options]).empty? ? "Required field: #{field[:label]}." :
+                  "Choose one of the listed options for #{field[:label]}."
+        trigger_statusbar_message(message, type: :warning)
+        mark_popup_for_input_indicators
+        @active_focus = :popup
+        next false
+      end
+      allow_snapshot! if respond_to?(:allow_snapshot!)
+      save_history_snapshot if respond_to?(:save_history_snapshot)
+      table.verbs ||= []
+      locale = table.effective_meaning_language(AppConfig.settings.language)
+      localized_meanings = locale.empty? ? {} : { locale => meaning }
+      new_verb = Verb.new(infinitive: infinitive, forms: forms,
+                           meaning: (locale == 'nl' ? meaning : ''), meanings: localized_meanings)
+      table.verbs << new_verb
+      @library_dirty = true
+      @table_state.select(active_cards_for_table.index(new_verb) || table.verbs.length - 1)
+      @active_focus = :table
+      @last_focus = :table
+      true
+    end
+    mark_popup_for_input_indicators
+    @active_focus = :popup
+    true
+  end
+
+  def handle_table_edit_verb(context)
+    table = context[:verb_table]
+    index = context[:selected_row]
+    verb = active_cards_for_table&.[](index) if index.is_a?(Integer)
+    return true unless verb
+
+    return_to_drill = context[:return_to_verb_table_drill] == true
+    @last_focus = return_to_drill ? :study_focus_mode : :table
+    @popup.show(title: 'Edit verb', type: :form, fields: verb_popup_fields(table, verb)) do |form_data|
+      infinitive = verb_form_data_value(form_data, :infinitive)
+      meaning = verb_form_data_value(form_data, :meaning)
+      if infinitive.empty? || meaning.empty?
+        trigger_statusbar_message('Infinitive and meaning are required.', type: :warning)
+        mark_popup_for_input_indicators
+        @active_focus = :popup
+        next false
+      end
+
+      forms, missing_fields = collect_verb_form_values(table, form_data)
+      unless missing_fields.empty?
+        field = missing_fields.first
+        message = Array(field[:options]).empty? ? "Required field: #{field[:label]}." :
+                  "Choose one of the listed options for #{field[:label]}."
+        trigger_statusbar_message(message, type: :warning)
+        mark_popup_for_input_indicators
+        @active_focus = :popup
+        next false
+      end
+      allow_snapshot! if respond_to?(:allow_snapshot!)
+      save_history_snapshot if respond_to?(:save_history_snapshot)
+      verb.infinitive = infinitive
+      verb.set_meaning(table.effective_meaning_language(AppConfig.settings.language), meaning)
+      current_template_keys = VerbLanguageTemplates.fetch!(table.language)[:fields].map { |definition| definition[:key] }
+      preserved_forms = verb.forms.reject { |key, _value| current_template_keys.include?(key) }
+      verb.forms = preserved_forms.merge(forms)
+      @library_dirty = true
+      @active_focus = return_to_drill ? :study_focus_mode : :table
+      @last_focus = return_to_drill ? :study_focus_mode : :table
+      true
+    end
+    mark_popup_for_input_indicators
+    @active_focus = :popup
+    true
+  end
+
   def build_table_mutation_context(key, modifiers, selected_row)
     return false unless @active_focus == :table || @active_focus == :replace_mode
+
+    if @verb_table_view_active
+      table = @library&.selected_verb_table
+      return false unless table
+
+      key_str = key.to_s.strip.downcase
+      modifier_names = Array(modifiers).map { |m| m.to_s.downcase }
+      has_alt = modifier_names.intersect?(%w[alt option meta])
+      has_ctrl = modifier_names.intersect?(%w[ctrl control])
+      is_enter = key_str == 'enter' || key_str == 13.chr || key_str == 10.chr
+      is_add_action = (((has_alt || has_ctrl) && is_enter) || %w[+ f7 a].include?(key_str)) && !has_ctrl
+      is_edit_action = (!has_alt && !has_ctrl && is_enter) || key_str == 'f2' || (key_str == 'e' && !has_ctrl)
+      return false unless is_add_action || is_edit_action
+
+      return {
+        is_add_action: is_add_action,
+        is_edit_action: is_edit_action,
+        selected_row: selected_row,
+        verbs_list: active_cards_for_table,
+        verb_table: table
+      }
+    end
 
     wipe_all_search_artifacts
     key_str = key.to_s.strip.downcase
@@ -899,8 +1194,7 @@ module TableInputHandler
     modifier_names = Array(modifiers).map { |m| m.to_s.downcase }
     has_alt = modifier_names.intersect?(%w[alt option meta])
     has_ctrl = modifier_names.intersect?(%w[ctrl control])
-    lang = AppConfig.settings.language
-    is_enter = ['enter', "\r", "\n"].include?(key_str)
+    is_enter = key_str == 'enter' || key_str == 13.chr || key_str == 10.chr
 
     is_add_action = (((has_alt || has_ctrl) && is_enter) || key_str == '+' || key_str == 'f7' || key_str == 'a') && !has_ctrl
     is_edit_action = (!has_alt && !has_ctrl && is_enter) || key_str == 'f2' || key_str == 'e' && !has_ctrl
@@ -929,7 +1223,7 @@ module TableInputHandler
       context_str = form_data[:context].respond_to?(:text) ? form_data[:context].text.to_s.strip : form_data[:context].to_s.strip
 
       if term_str.empty? || meaning_str.empty?
-        trigger_statusbar_message("#{AppConfig.settings.language_string(:statusbar_form_error)}: #{AppConfig.settings.language_string(:statusbar_term_meaning_required)}!")
+        trigger_statusbar_message("#{AppConfig.settings.language_string(:statusbar_form_error)}: #{AppConfig.settings.language_string(:statusbar_term_meaning_required)}.", type: :warning)
         mark_popup_for_input_indicators
         @active_focus = :popup
 
@@ -1004,7 +1298,7 @@ module TableInputHandler
           settings.language_string(:statusbar_deck_empty)
         ].join(': ')
 
-        trigger_statusbar_message("#{error_msg}!", type: :warning, beep: settings.sounds)
+        trigger_statusbar_message("#{error_msg}.", type: :warning, beep: settings.sounds)
       end
       return true # Slik de toetsaanslag in; er valt immers niets te openen
     end
@@ -1081,7 +1375,7 @@ module TableInputHandler
     meaning_valid = !edit_meaning_str.empty?
 
     if !term_valid || !meaning_valid
-      trigger_statusbar_message("#{settings.language_string(:statusbar_form_error)}: #{settings.language_string(:statusbar_term_meaning_required)}!")
+      trigger_statusbar_message("#{settings.language_string(:statusbar_form_error)}: #{settings.language_string(:statusbar_term_meaning_required)}.", type: :warning)
       @active_focus = :popup
       return false # 🔒 Vertelt het codeblok om open te blijven via next false
     end

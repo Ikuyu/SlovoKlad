@@ -17,9 +17,12 @@ def handle_menu_input(key, _modifiers = [])
   current_translated_key = active_menu_data.keys[@active_menu_idx]
   translated_submenu_items = active_menu_data.fetch(current_translated_key, [])
 
-  # Zorg dat de index altijd geldig is
+  # In verb-table mode, the language selector is an additional item immediately
+  # before the final view-switch control.
   @active_menu_idx = 0 if @active_menu_idx.nil?
-  @active_menu_idx = @active_menu_idx.clamp(0, menu_keys.length - 1)
+  language_menu_index = @verb_table_view_active ? menu_keys.length : nil
+  mode_switch_index = menu_keys.length + (@verb_table_view_active ? 1 : 0)
+  @active_menu_idx = @active_menu_idx.clamp(0, mode_switch_index)
 
   current_key = MenuBarView::MENU_DATA.keys[@active_menu_idx]
   submenu_items_symbols = MenuBarView::MENU_DATA.fetch(current_key, [])
@@ -50,7 +53,7 @@ def handle_menu_input(key, _modifiers = [])
     if @menu_dropdown_open
       @active_submenu_idx = (@active_submenu_idx - 1) % [translated_submenu_items.length, 1].max
     else
-      @active_menu_idx = (@active_menu_idx - 1) % menu_keys.length
+      @active_menu_idx = (@active_menu_idx - 1) % (mode_switch_index + 1)
       @active_submenu_idx = 0
     end
     return true
@@ -59,7 +62,7 @@ def handle_menu_input(key, _modifiers = [])
     if @menu_dropdown_open
       @active_submenu_idx = (@active_submenu_idx + 1) % [translated_submenu_items.length, 1].max
     else
-      @active_menu_idx = (@active_menu_idx + 1) % menu_keys.length
+      @active_menu_idx = (@active_menu_idx + 1) % (mode_switch_index + 1)
       @active_submenu_idx = 0
     end
     return true
@@ -71,14 +74,32 @@ def handle_menu_input(key, _modifiers = [])
     return true
 
   when 'down', 'j'
-    # Down vanuit het hoofdmenu opent het submenu ook
+    # The language selector and view switch are standalone main-menu actions.
+    if !@menu_dropdown_open && language_menu_index && @active_menu_idx == language_menu_index
+      region = @verb_table_language_menu_mouse_region || { x: 0, y: 1 }
+      show_verb_table_selector_popup(region[:x], region[:y])
+      return true
+    end
+    return true if !@menu_dropdown_open && @active_menu_idx == mode_switch_index
+
+    # Down from a regular main-menu item opens its submenu.
     @menu_dropdown_open = true
     @active_submenu_idx = 0
 
     return true
 
   when 'enter'
-    if @menu_dropdown_open
+    if !@menu_dropdown_open && language_menu_index && @active_menu_idx == language_menu_index
+      region = @verb_table_language_menu_mouse_region || { x: 0, y: 1 }
+      show_verb_table_selector_popup(region[:x], region[:y])
+      return true
+    elsif !@menu_dropdown_open && @active_menu_idx == mode_switch_index
+      toggle_main_view
+      @menu_dropdown_open = false
+      @active_focus = @verb_table_view_active ? :table : (@menu_origin_focus || :tree)
+      @last_focus = @active_focus
+      return true
+    elsif @menu_dropdown_open
       selected_action_symbol = submenu_items_symbols[@active_submenu_idx]
 
       @last_focus = :tree if @last_focus.nil? || @last_focus == :menu

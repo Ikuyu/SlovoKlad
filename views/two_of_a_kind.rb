@@ -673,7 +673,9 @@ class RatatuiRubyApp
 
     table_height.times do |line_offset|
       absolute_idx = scroll_y + line_offset
-      is_selected = absolute_idx == @user_card_index
+      # The final divider slot has no card row; never paint it as selected.
+      is_selected = absolute_idx < @user_hand.length &&
+                    absolute_idx == @user_card_index
 
       divider_bg = if is_selected
                      style_cursor[:bg]

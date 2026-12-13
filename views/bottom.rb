@@ -192,7 +192,7 @@ def draw_bottom_region(tui, frame, region)
   total_width = inner_region.width
   is_test_active =
     defined?(@current_study_mode) &&
-    %i[drill quiz multiple_choice memory two_of_a_kind].include?(@current_study_mode)
+    %i[drill verb_table_drill quiz multiple_choice memory two_of_a_kind].include?(@current_study_mode)
   # 🔒 DE ROTSVASTE COCKPIT BREEDTE-ANKERS
   target_left_width = 26
   target_mid_width  = 25
@@ -407,13 +407,13 @@ def draw_bottom_region(tui, frame, region)
 
                                          indicator_str = ''
 
-                                         if @current_study_mode == :drill &&
+                                         if %i[drill verb_table_drill].include?(@current_study_mode) &&
                                             @cards_to_test &&
                                             !@cards_to_test.empty?
 
                                            total_rows = @cards_to_test.length
                                            visible_rows = [
-                                             (@test_drill_visible_rows || 1).to_i,
+                                             ((@current_study_mode == :verb_table_drill ? @verb_table_drill_visible_rows : @test_drill_visible_rows) || 1).to_i,
                                              1
                                            ].max
 
@@ -424,7 +424,7 @@ def draw_bottom_region(tui, frame, region)
 
                                            max_offset = [total_rows - visible_rows, 0].max
                                            current_offset = [
-                                             [(@drill_viewport_start || 0).to_i, 0].max,
+                                             [((@current_study_mode == :verb_table_drill ? @verb_table_drill_scroll : @drill_viewport_start) || 0).to_i, 0].max,
                                              max_offset
                                            ].min
 
@@ -460,6 +460,14 @@ def draw_bottom_region(tui, frame, region)
                                      else
                                        normal_segmented_line(context)
                                      end
+
+  # Show library-wide verb-table statistics in the left segment.
+  # Replacement prompts keep their dedicated confirmation text.
+  if @verb_table_view_active && !is_test_active && !replacing_status?(context)
+    raw_left_spans = [
+      span(verb_table_status_label, context[:default_style])
+    ]
+  end
 
   # Toon toetsenbordindeling en tekstrichting uitsluitend bij
   # Search, Replace, Rename, Add en Edit.
@@ -525,7 +533,7 @@ def draw_bottom_region(tui, frame, region)
                        @test_drill_timed == true
                       # Toon de aftellende timer in beide fasen.
                       @test_time_left || 0
-                    elsif %i[drill memory two_of_a_kind].include?(@current_study_mode)
+                    elsif %i[drill verb_table_drill memory two_of_a_kind].include?(@current_study_mode)
                       # Oplopende sessiestopwatch.
                       @test_drill_elapsed || 0
                     else
@@ -832,9 +840,13 @@ def tree_pagination_context
 end
 
 def table_pagination_context(context = bottom_status_context)
-  return nil unless context[:deck_selected]
+  return nil unless context[:deck_selected] || @verb_table_view_active
 
-  total_nodes = context[:selected_deck_cards].to_i
+  total_nodes = if @verb_table_view_active
+                  active_cards_for_table.length
+                else
+                  context[:selected_deck_cards].to_i
+                end
   return nil if total_nodes <= 0
 
   window_height = [(@table_visible_height || 1).to_i, 1].max
@@ -1049,10 +1061,22 @@ def replacement_segmented_line(context)
   [left, middle]
 end
 
+def verb_table_deck_label(context)
+  @verb_table_view_active ? verb_table_status_label : "■:#{context[:total_decks]}"
+end
+
+def verb_table_status_label
+  tables = Array(@library&.verb_tables)
+  total_verbs = tables.sum { |table| Array(table.verbs).length }
+  active_verbs = active_cards_for_table.length
+
+  "▤:#{tables.length}   ∑:#{total_verbs}   ≡:#{active_verbs}"
+end
+
 def search_segmented_line(context)
   left = [
     span(
-      "▲:#{context[:total_subjects]} △:#{context[:total_sources]} ■:#{context[:total_decks]} ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}", context[:default_style]
+      "▲:#{context[:total_subjects]} △:#{context[:total_sources]} #{verb_table_deck_label(context)}   ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}", context[:default_style]
     )
   ]
 
@@ -1124,7 +1148,7 @@ def normal_segmented_line(context)
 
   left = [
     span(
-      "▲:#{context[:total_subjects]} △:#{context[:total_sources]} ■:#{context[:total_decks]} ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}", context[:default_style]
+      "▲:#{context[:total_subjects]} △:#{context[:total_sources]} #{verb_table_deck_label(context)}   ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}", context[:default_style]
     )
   ]
 
@@ -1153,7 +1177,8 @@ def normal_segmented_line(context)
                 curr_p = defined?(@popup_current_page) && @popup_current_page ? @popup_current_page : 1
                 tot_p  = defined?(@popup_total_pages) && @popup_total_pages ? @popup_total_pages : 1
                 "‹#{curr_p}/#{tot_p}›"
-              elsif indicator_focus == :table && context[:deck_selected] && context[:selected_deck_cards] > 0
+              elsif indicator_focus == :table &&
+                    ((context[:deck_selected] && context[:selected_deck_cards] > 0) || @verb_table_view_active)
                 table_ctx = table_pagination_context(context)
 
                 if table_ctx
@@ -1184,7 +1209,9 @@ def normal_segmented_line(context)
   selected_row_number = if indicator_focus == :tree
                           tree_context = tree_pagination_context
                           tree_context ? tree_context[:selected_row] + 1 : '-'
-                        elsif indicator_focus == :table && context[:deck_selected] && @table_state&.respond_to?(:selected)
+                        elsif indicator_focus == :table &&
+                              ((context[:deck_selected] && @table_state&.respond_to?(:selected)) || @verb_table_view_active) &&
+                              @table_state&.respond_to?(:selected)
                           selected = @table_state.selected
                           selected.nil? ? '-' : selected.to_i + 1
                         else
@@ -1217,7 +1244,7 @@ end
 
 def search_status_line(context)
   current_match, total_matches = current_match_info(context)
-  counts = " ▲:#{context[:total_subjects]} △:#{context[:total_sources]} ■:#{context[:total_decks]} ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}"
+  counts = " ▲:#{context[:total_subjects]} △:#{context[:total_sources]} #{verb_table_deck_label(context)}   ◪:#{context[:deck_selected] ? context[:selected_deck_cards].to_s : '-'}/#{context[:global_total_cards]}"
   RatatuiRuby::Text::Line.new(spans: [
                                 span(counts, context[:default_style]),
                                 span("   ➔:#{current_match}/#{total_matches}",
@@ -1243,7 +1270,7 @@ def normal_status_line(context)
     else
       ' ‹-/-›'
     end
-  text = " ▲:#{context[:total_subjects]} △:#{context[:total_sources]} ■:#{context[:total_decks]} ◪:#{cards}/#{context[:global_total_cards]}   #{indicator}   #{marked_text(context)}"
+  text = " ▲:#{context[:total_subjects]} △:#{context[:total_sources]} #{verb_table_deck_label(context)} ◪:#{cards}/#{context[:global_total_cards]}   #{indicator}   #{marked_text(context)}"
   RatatuiRuby::Text::Line.new(spans: [span(text, context[:default_style])])
 end
 

@@ -86,9 +86,9 @@ class Settings
   MAX_SETTINGS_FILE_SIZE = 1024 * 1024
 
   attr_accessor :selected_marker_symbol, :language, :theme, :corner, :collapsing_borders, :sounds,
-                :rotation_indicator_enabled, :alternate_rows_enabled, :study_strategy, :last_opened_filename,
+                :rotation_indicator_enabled, :alternate_rows_enabled, :table_dividers_enabled, :study_strategy, :last_opened_filename,
                 :custom_theme_name, :custom_theme_path, :startup_screen_font_name, :startup_screen_use_custom_logo,
-                :mouse_focus_on_hover
+                :mouse_focus_on_hover, :last_selected_verb_table_id, :handwritten_enabled
   attr_reader :corrupt_on_load
 
   def initialize
@@ -102,12 +102,14 @@ class Settings
     @mouse_focus_on_hover       = AppConfig::SETTINGS[:mouse_focus_on_hover]
     @study_strategy             = AppConfig::SETTINGS[:study_strategy]
     @last_opened_filename       = AppConfig::SETTINGS[:last_opened_filename]
+    @last_selected_verb_table_id = nil
     @startup_screen_font_name   = AppConfig::SETTINGS[:startup_screen_font_name]
     @startup_screen_use_custom_logo = AppConfig::SETTINGS[:startup_screen_use_custom_logo]
     @sounds                      = true
     @rotation_indicator_enabled = true
     @alternate_rows_enabled     = true
-    @handwritten_languages      = Hash.new(false) # begint leeg, maar ELKE taal die je opvraagt staat direct standaard op false!
+    @table_dividers_enabled     = true
+    @handwritten_enabled       = false
     @custom_theme_name          = nil
     @custom_theme_path          = nil
     @dynamic_theme_items        = {} # Stores running hex updates in memory
@@ -119,15 +121,14 @@ class Settings
     save unless File.exist?(AppConfig::CONFIG_FILE)
   end
 
-  def handwritten?(lang_key)
-    @handwritten_languages ||= Hash.new(false)
-    !!@handwritten_languages[lang_key.to_s.gsub(/\A:/, '').to_sym]
+  # Handwritten is a global display preference, independent of content language.
+  # Keep the optional argument for compatibility with existing view call sites.
+  def handwritten?(_lang_key = nil)
+    !!@handwritten_enabled
   end
 
-  def toggle_handwritten(lang_key)
-    @handwritten_languages ||= Hash.new(false)
-    key = lang_key.to_s.gsub(/\A:/, '').to_sym
-    @handwritten_languages[key] = !@handwritten_languages[key]
+  def toggle_handwritten(_lang_key = nil)
+    @handwritten_enabled = !@handwritten_enabled
   end
 
   def corrupt_on_load=(value)
@@ -210,8 +211,11 @@ class Settings
       sounds: @sounds,
       rotation_indicator_enabled: @rotation_indicator_enabled,
       alternate_rows_enabled: @alternate_rows_enabled,
+      table_dividers_enabled: @table_dividers_enabled,
       mouse_focus_on_hover: @mouse_focus_on_hover,
       last_opened_filename: @last_opened_filename,
+      last_selected_verb_table_id: @last_selected_verb_table_id,
+      handwritten_enabled: @handwritten_enabled,
       startup_screen_font_name: @startup_screen_font_name,
       startup_screen_use_custom_logo: @startup_screen_use_custom_logo,
       # collapsing_borders: @collapsing_borders
@@ -314,8 +318,12 @@ class Settings
     @sounds = valid_boolean((loaded_data.key?(:sounds) ? loaded_data[:sounds] : loaded_data[:beeps]), true)
     @rotation_indicator_enabled = valid_boolean(loaded_data[:rotation_indicator_enabled], true)
     @alternate_rows_enabled = valid_boolean(loaded_data[:alternate_rows_enabled], true)
+    @table_dividers_enabled = valid_boolean(loaded_data[:table_dividers_enabled], true)
     @mouse_focus_on_hover = valid_boolean(loaded_data[:mouse_focus_on_hover], AppConfig::SETTINGS[:mouse_focus_on_hover])
+    @handwritten_enabled = valid_boolean(loaded_data[:handwritten_enabled], false)
     @last_opened_filename = loaded_data[:last_opened_filename] || AppConfig::SETTINGS[:last_opened_filename]
+    saved_verb_table_id = loaded_data[:last_selected_verb_table_id]
+    @last_selected_verb_table_id = saved_verb_table_id if saved_verb_table_id.nil? || saved_verb_table_id.is_a?(String)
     @startup_screen_font_name = loaded_data[:startup_screen_font_name] || AppConfig::SETTINGS[:startup_screen_font_name]
     @startup_screen_use_custom_logo = valid_boolean(
       loaded_data[:startup_screen_use_custom_logo],

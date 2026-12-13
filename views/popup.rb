@@ -37,8 +37,10 @@ class PopupView
       return ["\u2066#{visual_text}\u2069"]
     end
 
-    colon_position = row.rindex(':')
-    indent = colon_position ? colon_position + 2 : 0
+    # Only a colon surrounded by spaces acts as an indentation marker.
+    # Use the first such marker; other colons remain part of the text.
+    indentation_marker = row.index(' : ')
+    indent = indentation_marker ? indentation_marker + 3 : 0
 
     result = []
     remaining_clusters = clusters
@@ -121,19 +123,27 @@ class PopupView
   end
 
   # Bepaal de uitlijning aan de hand van de eerste sterke letter.
+  # Een leeg veld gebruikt de richting van de placeholder; zodra de gebruiker
+  # tekst invoert, bepaalt de richting van die tekst de uitlijning.
   def self.input_field_alignment(field_obj)
     text = field_obj.respond_to?(:text) ? field_obj.text.to_s : ''
 
-    return :left if text.empty?
+    direction = if text.empty?
+                  placeholder = field_obj.respond_to?(:placeholder) ? field_obj.placeholder.to_s : ''
+                  if !placeholder.empty? && field_obj.respond_to?(:detect_direction)
+                    field_obj.detect_direction(placeholder)
+                  elsif field_obj.respond_to?(:direction)
+                    field_obj.direction
+                  else
+                    :ltr
+                  end
+                elsif field_obj.respond_to?(:direction)
+                  field_obj.direction
+                else
+                  :ltr
+                end
 
-    direction =
-      if field_obj.respond_to?(:direction)
-        field_obj.direction.to_s.downcase.to_sym
-      else
-        :ltr
-      end
-
-    %i[rtl right_to_left].include?(direction) ? :right : :left
+    %i[rtl right_to_left].include?(direction.to_s.downcase.to_sym) ? :right : :left
   end
 
   def self.draw_text_popup(frame, popup_data, tui, keyboard_layout = nil)
@@ -578,7 +588,8 @@ class PopupView
     longest_item_width = items.reject { |item| item == :separator }
                           .map { |item| Unicode::DisplayWidth.of(item.to_s) }
                           .max || 0
-    width = longest_item_width + 4
+    title_width = Unicode::DisplayWidth.of(popup_data[:title].to_s)
+    width = [longest_item_width + 4, title_width + 4].max
     height = items.length + 2
 
     width = [width, frame.area.width].min
@@ -677,7 +688,7 @@ class PopupView
 
     submenu_x = x + width - 1
     submenu_y = y + 1 + popup_data[:selected_index].to_i
-    submenu_width = submenu_items.map { |item| item.to_s.length }.max + 4
+    submenu_width = submenu_items.map { |item| Unicode::DisplayWidth.of(item.to_s) }.max + 4
     submenu_height = submenu_items.length + 2
 
     submenu_x = x - submenu_width + 1 if submenu_x + submenu_width > frame.area.width
@@ -729,10 +740,24 @@ class PopupView
                 }
               end
 
+      item_field = RatinField.new
+      item_field.text = item.to_s
+      item_is_rtl = popup_data[:submenu_rtl] == true && item_field.direction == :rtl
+
+      item_content = if item_is_rtl
+                       visual_text = item_field.visual_layout.map { |part| part[:char] }.join
+                       padding = [
+                         submenu_inner.width - Unicode::DisplayWidth.of(visual_text) - 1, 0
+                       ].max
+                       "#{' ' * padding}\u2066#{visual_text}\u2069 "
+                     else
+                       " #{item.to_s.ljust(submenu_inner.width - 1)}"
+                     end
+
       RatatuiRuby::Text::Line.new(
         spans: [
           RatatuiRuby::Text::Span.new(
-            content: " #{item.to_s.ljust(submenu_inner.width - 1)}",
+            content: item_content,
             style: style
           )
         ]
@@ -1312,11 +1337,13 @@ class PopupView
       is_replace = field_keys.include?(:replace)
       has_all_checkbox = field_keys.include?(:global) # Gecreëerd door de tabel-focus
 
-      popup_data[:title] = if has_all_checkbox
+      popup_data[:title] = if popup_data[:search_context] == :verbs
+                             is_replace ? settings.language_string(:search_and_replace_title_verbs) : settings.language_string(:search_title_verbs)
+                           elsif has_all_checkbox
                              is_replace ? settings.language_string(:search_and_replace_title_table) : settings.language_string(:search_title_table)
                            else
                              is_replace ? settings.language_string(:search_and_replace_title_tree) : settings.language_string(:search_title_tree)
-                           end # settings.language_string(:search_and_replace_title_tree)
+                           end
     end
 
     focus = popup_data[:form_focus] || field_keys.first
@@ -1353,9 +1380,12 @@ class PopupView
     if is_search_or_replace
       has_replace ? 8 : 7
     elsif has_name_field
-      [field_keys.length + 3, 5].max
+      # Name-based forms can contain extra fields (for example the custom-table
+      # delete field). Reserve a row for every field, the spacer, and the hint.
+      [field_keys.length + 4, 7].max
     else
-      [field_keys.length + 3, 7].max
+      # Reserve one row per field, one spacer row, one hint row, and borders.
+      [field_keys.length + 4, 6].max
     end
   end
 
@@ -1391,7 +1421,7 @@ class PopupView
         style: title_style
       )
     end
-    spans << RatatuiRuby::Text::Span.new(content: '× ', style: border_style)
+    spans << RatatuiRuby::Text::Span.new(content: ' × ', style: border_style)
 
     frame.render_widget(
       RatatuiRuby::Widgets::Paragraph.new(
@@ -1562,7 +1592,10 @@ class PopupView
     display_text = if has_text
                      field_obj.visual_layout.map { |item| item[:char] }.join
                    else
-                     (field_obj.placeholder || '').to_s
+                     placeholder = (field_obj.placeholder || '').to_s
+                     placeholder_field = RatinField.new(direction: field_obj.detect_direction(placeholder))
+                     placeholder_field.text = placeholder
+                     placeholder_field.visual_text
                    end
 
     text_modifiers = has_text ? [] : [:dim]
@@ -1572,7 +1605,7 @@ class PopupView
 
     # FIX: Gebruik Unicode::DisplayWidth voor het inactieve invoerveld
     if Unicode::DisplayWidth.of(display_text) > max_width
-      is_rtl = field_obj.direction == :rtl
+      is_rtl = input_field_alignment(field_obj) == :right
       target_space = [max_width - 1, 0].max
 
       if is_rtl
@@ -1744,8 +1777,18 @@ class PopupView
 
     # Empty field: show the placeholder with the cursor on the first cluster.
     if field_obj.text.to_s.empty?
-      placeholder_clusters = field_obj.placeholder.to_s.grapheme_clusters
-      first_cluster = placeholder_clusters.shift || ' '
+      placeholder_text = field_obj.placeholder.to_s
+      placeholder_field = RatinField.new(direction: field_obj.detect_direction(placeholder_text))
+      placeholder_field.text = placeholder_text
+      placeholder_layout = placeholder_field.editor_visual_layout
+      placeholder_layout = [{ char: ' ', logical_index: 0, logical_end: 1 }] if placeholder_layout.empty?
+
+      # Anchor the placeholder cursor to its first logical character, not
+      # its first letter. Some Russian labels begin with a digit (for example
+      # "1-е лицо"), and the cursor must remain on that leading digit.
+      first_character_index = placeholder_layout.index do |item|
+        item[:logical_index] == 0
+      end || 0
 
       cursor_style =
         if cursor_visible
@@ -1768,23 +1811,19 @@ class PopupView
         modifiers: [:dim]
       }
 
-      cells = [{
-        char: first_cluster,
-        style: cursor_style,
-        logical_index: nil,
-        width: [Unicode::DisplayWidth.of(first_cluster), 1].max
-      }]
-
-      placeholder_clusters.each do |cluster|
-        cells << {
+      cells = placeholder_layout.each_with_index.map do |item, index|
+        cluster = item[:char].to_s
+        {
           char: cluster,
-          style: placeholder_style,
+          style: index == first_character_index ? cursor_style : placeholder_style,
           logical_index: nil,
           width: [Unicode::DisplayWidth.of(cluster), 1].max
         }
       end
 
-      cursor_index = 0
+      # The cells are already in FriBidi visual order; the cursor style stays
+      # attached to the first logical letter (the rightmost Hebrew letter).
+      cursor_index = first_character_index
     end
 
     # Defensieve fallback.
@@ -1843,26 +1882,46 @@ class PopupView
     # Cursorindex begrenzen.
     cursor_index = [[cursor_index, 0].max, cells.length - 1].min
 
-    # Calculate the viewport in terminal cells to keep the cursor visible.
-    start_index = cursor_index
-    used_width = cells[cursor_index][:width]
+    # Calculate the viewport in terminal cells. An empty RTL placeholder has
+    # its cursor on the rightmost visual cell, so retain the visual tail.
+    if field_obj.text.to_s.empty?
+      start_index = [cells.length - width, 0].max
+      visible_cells = cells[start_index..].to_a
+      if start_index.positive? && width > 1
+        ellipsis_cell = {
+          char: '…',
+          style: {
+            fg: settings.theme_item(:foreground).to_s,
+            bg: settings.theme_item(:background).to_s,
+            modifiers: [:dim]
+          },
+          width: 1
+        }
+        visible_cells = [ellipsis_cell] + visible_cells.last(width - 1)
+      elsif start_index.positive?
+        visible_cells = [cells.last]
+      end
+    else
+      start_index = cursor_index
+      used_width = cells[cursor_index][:width]
 
-    while start_index.positive?
-      previous_width = cells[start_index - 1][:width]
-      break if used_width + previous_width > width
+      while start_index.positive?
+        previous_width = cells[start_index - 1][:width]
+        break if used_width + previous_width > width
 
-      start_index -= 1
-      used_width += previous_width
-    end
+        start_index -= 1
+        used_width += previous_width
+      end
 
-    visible_cells = []
-    visible_width = 0
+      visible_cells = []
+      visible_width = 0
 
-    cells[start_index..].to_a.each do |cell|
-      break if visible_width + cell[:width] > width
+      cells[start_index..].to_a.each do |cell|
+        break if visible_width + cell[:width] > width
 
-      visible_cells << cell
-      visible_width += cell[:width]
+        visible_cells << cell
+        visible_width += cell[:width]
+      end
     end
 
     if visible_cells.empty?
@@ -1893,11 +1952,10 @@ class PopupView
     frame.render_widget(
       RatatuiRuby::Widgets::Paragraph.new(
         text: line,
-        alignment: if field_obj.text.to_s.empty?
-                     :left
-                   else
-                     input_field_alignment(field_obj)
-                   end,
+        # Keep the empty-field cursor aligned with the placeholder direction.
+        # For RTL placeholders the first logical character (and its cursor)
+        # belongs at the right edge of the input area.
+        alignment: input_field_alignment(field_obj),
         wrap: false
       ),
       field_inner_area

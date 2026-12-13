@@ -89,8 +89,7 @@ module SlovoKladTts
     130
   end
 
-  # Accept a single y/n key in an interactive terminal; Enter keeps the
-  # supplied default. Fall back to line input when stdin is not a terminal.
+  # Accept a single y/n key in an interactive terminal; Enter accepts the default (yes). Fall back to line input when stdin is not a terminal.
   # EOF safely declines, and Ctrl+C is handled by run.
   def prompt_yes_no(question, default:)
     choices = default ? '[Y/n]' : '[y/N]'
@@ -270,7 +269,7 @@ module SlovoKladTts
 
     unless force
       prompt = "Remove the managed #{engine.capitalize} installation#{' and its cached model files' if engine == 'silero'}?"
-      return 1 unless prompt_yes_no(prompt, default: false)
+      return 1 unless prompt_yes_no(prompt, default: true)
     end
 
     FileUtils.rm_rf(root) if managed_installation

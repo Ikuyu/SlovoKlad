@@ -16,15 +16,8 @@ module NavigationInputHandler
   end
 
   def handle_navigation_input(key, modifiers = [])
-    # Tijdens een actieve studie F3 toestaan voor de handwritten-stijl
-    if @active_focus == :study_focus_mode
-      if key.to_s.downcase == 'f3'
-        toggle_handwritten_font_style
-        return true
-      end
-
-      return false
-    end
+    # Study-mode keys use the same global shortcut pipeline as other views.
+    return false if @active_focus == :study_focus_mode
 
     # has_alt = modifiers.include?('alt') || modifiers.include?('meta') || modifiers.include?('option')
     has_ctrl = modifiers.include?('ctrl') || modifiers.include?('control')
@@ -185,29 +178,9 @@ module NavigationInputHandler
     return if defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
 
     settings = AppConfig.settings
-    active_card_lang = nil
-
-    # 🔍 DYNAMIC LIFECYCLE DETECTION
-    if defined?(@current_study_mode) && @current_study_mode && defined?(@cards_to_test) && @cards_to_test
-      current_card = @cards_to_test[@test_current_idx]
-      active_card_lang = current_card.respond_to?(:language) ? current_card.language : nil
-    elsif @active_focus == :table && defined?(@library)
-      s_idx = @current_subject_idx || 0
-      src_idx = @current_source_idx || 0
-      d_idx = @current_deck_idx || 0
-      active_deck = @library.subjects[s_idx]&.sources&.[](src_idx)&.decks&.[](d_idx)
-      active_card_lang = active_deck.respond_to?(:language) ? active_deck.language : nil
-    end
-
-    # DE GLOBALISERING: Fallback instantly onto your main interface language code
-    # (:en, :nl, :fr, :de) instead of hardcoding any specific language block!
-    active_card_lang ||= settings.language || :en
-    active_lang_sym = active_card_lang.to_s.gsub(/\A:/, '').to_sym
-
-    # Toggle the active state register inside your volatile Hash.new(false) memory bank
     SoundManager.play(:toggle)
-    settings.toggle_handwritten(active_lang_sym)
-
+    settings.toggle_handwritten
+    settings.save
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
   end
 
@@ -280,11 +253,6 @@ module NavigationInputHandler
 
     when 's'
       rotate_marker_symbol
-      true
-
-    when 'f3'
-      SoundManager.play(:toggle)
-      toggle_handwritten_font_style
       true
 
     when 'c'

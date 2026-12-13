@@ -79,7 +79,7 @@ module DrillInputHandler
       # Check of de lijst nu leeg is
       if @cards_to_test.empty?
         @test_excluded_count = @test_progressbar_total
-        SoundManager.play(:finished) # 🏁 Alleen finished als dit de laatste was!
+        SoundManager.play(:finished, force: true) # Always play the completion sound.
         test_finished if respond_to?(:test_finished)
         @test_finished_waiting = true
       else
@@ -340,17 +340,6 @@ module DrillInputHandler
 
       return true
 
-    when 'f3'
-      SoundManager.play(:toggle)
-      # Omdat toggle_handwritten_font_style inside de NavigationInputHandler module leeft,
-      # kunnen we deze hier direct veilig aanroepen op de app-instantie!
-      if respond_to?(:toggle_handwritten_font_style, true)
-        toggle_handwritten_font_style
-      elsif respond_to?(:toggle_handwritten_font_style)
-        toggle_handwritten_font_style
-      end
-
-      return true
 
     # =========================================================================
     # TOETS: s (UNIVERSELE DRILL-TIMER SNELHEIDS-SCHAKELAAR: 5" ➔ 4" ➔ 6" ➔ 5")

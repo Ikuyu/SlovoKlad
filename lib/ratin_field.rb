@@ -2315,9 +2315,21 @@ class RatinField
 
     if @text.empty?
       placeholder = @placeholder.to_s
-      placeholder_clusters = placeholder.scan(/\X/)
+      placeholder_field = self.class.new(direction: detect_direction(placeholder))
+      placeholder_field.text = placeholder
+      placeholder_layout = placeholder_field.editor_visual_layout
+      placeholder_layout = [{ char: ' ', logical_index: 0, logical_end: 1 }] if placeholder_layout.empty?
 
-      first_cluster = placeholder_clusters.shift || ' '
+      # FriBidi returns visual left-to-right order. Find the visual cell that
+      # contains the first strong letter in the logical placeholder; for Hebrew
+      # this is the rightmost visual cell.
+      first_letter_offset = placeholder.each_char.with_index.find do |char, _index|
+        char.match?(/[\p{L}]/u)
+      end&.last
+      cursor_cluster_index = placeholder_layout.index do |item|
+        first_letter_offset && item[:logical_index] <= first_letter_offset &&
+          item[:logical_end] > first_letter_offset
+      end || 0
 
       cursor_style =
         if @is_focused && cursor_is_currently_visible
@@ -2334,21 +2346,15 @@ class RatinField
           }
         end
 
-      spans = [
+      placeholder_style = {
+        fg: inactive_color,
+        bg: settings.theme_item(:background),
+        modifiers: [:dim]
+      }
+      spans = placeholder_layout.each_with_index.map do |item, index|
         RatatuiRuby::Text::Span.new(
-          content: first_cluster,
-          style: cursor_style
-        )
-      ]
-
-      unless placeholder_clusters.empty?
-        spans << RatatuiRuby::Text::Span.new(
-          content: placeholder_clusters.join,
-          style: {
-            fg: inactive_color,
-            bg: settings.theme_item(:background),
-            modifiers: [:dim]
-          }
+          content: item[:char].to_s,
+          style: index == cursor_cluster_index ? cursor_style : placeholder_style
         )
       end
 
@@ -2449,11 +2455,10 @@ class RatinField
     end
 
     # When focused, keep the caret inside the viewport.
-    # When unfocused, show the aligned edge and reserve space for an ellipsis.
+    # A placeholder gets an ellipsis only when it is actually clipped.
     if @text.empty?
-      # Always reserve an ellipsis cell for an empty-field placeholder.
-      add_ellipsis = true
-      visible_width = [width - 1, 0].max
+      add_ellipsis = line_length > width
+      visible_width = add_ellipsis ? [width - 1, 0].max : width
 
       first =
         if alignment == :right

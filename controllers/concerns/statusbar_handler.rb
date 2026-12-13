@@ -28,6 +28,26 @@ module StatusbarInputHandler
     argument = cmd_parts[1..].join(' ').strip
 
     case action
+    when 'switch-workspace', 'sw'
+      toggle_main_view
+      clear_command_mode_visuals if respond_to?(:clear_command_mode_visuals, true)
+      @command_mode_visible = false
+      target_focus = @menu_origin_focus || @last_focus
+      target_focus = :tree unless %i[tree table].include?(target_focus)
+      @active_focus = target_focus
+      @last_focus = target_focus
+    when 'verbs', 'vs'
+      activate_verb_table_view
+    when 'verbs-drill', 'vd'
+      return false unless prepare_verb_table_command_action
+
+      start_verb_table_drill(settings)
+    when 'add-verb', 'av'
+      add_verb_via_command
+    when 'edit-verb', 'ev'
+      edit_verb_via_command
+    when 'delete-verbs', 'dv'
+      delete_verb_via_command
     when 'an', 'add-nodes'
       add_tree_node_via_command
     when 'rn', 'rename-node'
@@ -52,7 +72,7 @@ module StatusbarInputHandler
 
       # Activate the layered single-character choice prompt at app.rb's entry point.
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message("#{settings.language_string(:statusbar_choose_format)}: #{settings.language_string(:statusbar_format)}?", type: :warning, beep: settings.sounds,
+        trigger_statusbar_message("#{settings.language_string(:statusbar_choose_format)}: #{settings.language_string(:statusbar_format)}?", type: :info, beep: false,
                                                                                                                                             expires: false)
       end
 
@@ -129,7 +149,7 @@ module StatusbarInputHandler
           lines_written = count_newlines_in_file(saved_filename)
           file_name = File.basename(saved_filename.to_s)
           # Display the clean confirmation.
-          trigger_statusbar_message("#{settings.language_string(:statusbar_saved)}: \"#{file_name}\" [New] #{lines_written}L, #{bytes_written}B!", type: :info) #
+          trigger_statusbar_message("#{settings.language_string(:statusbar_saved)}: \"#{file_name}\" [New] #{lines_written}L, #{bytes_written}B.", type: :info) #
         end
         return true
       else
@@ -150,7 +170,7 @@ module StatusbarInputHandler
     else
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_unknown_command)}: #{action}!",
+          "#{settings.language_string(:statusbar_unknown_command)}: #{action}.",
           type: :warning,
           beep: settings.sounds
         )
@@ -349,7 +369,7 @@ module StatusbarInputHandler
     unless is_deck_selected
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_no_deck_selected)}!", type: :warning
+          "#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_no_deck_selected)}.", type: :warning
         )
       end
       return false
@@ -365,7 +385,7 @@ module StatusbarInputHandler
 
     if active_deck.nil? || active_deck.cards.nil? || active_deck.cards.empty?
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message("#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_no_cards_available)}!",
+        trigger_statusbar_message("#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_no_cards_available)}.",
                                   type: :warning)
       end
       return false
@@ -379,7 +399,7 @@ module StatusbarInputHandler
     unless file_path && File.exist?(file_path) && File.size(file_path) > 0
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_template_file_error)}!", type: :warning
+          "#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_template_file_error)}.", type: :warning
         )
       end
       return false
@@ -403,7 +423,7 @@ module StatusbarInputHandler
 
     unless launched
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_template_file_error)}!",
+        "#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_template_file_error)}.",
         type: :warning
       )
       return false
@@ -418,7 +438,7 @@ module StatusbarInputHandler
 
     if argument.empty?
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_argument_required)}: #{settings.language_string(:statusbar_theme_argument_required)}!", type: :error
+        "#{settings.language_string(:statusbar_argument_required)}: #{settings.language_string(:statusbar_theme_argument_required)}.", type: :error
       )
       return true
     end
@@ -494,7 +514,7 @@ module StatusbarInputHandler
     # so an invalid file cannot crash the TUI under any circumstances.
     rescue Exception => e
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_error)}: #{settings.language_string(:statusbar_theme_error)}: #{settings.language_string(:statusbar_theme_syntax_error)}!", type: :error
+        "#{settings.language_string(:statusbar_error)}: #{settings.language_string(:statusbar_theme_error)}: #{settings.language_string(:statusbar_theme_syntax_error)}.", type: :error
       )
       return true # Slik de crash onvoorwaardelijk in en houd de TUI levend!
     end
@@ -518,7 +538,7 @@ module StatusbarInputHandler
 
     if @library_dirty == true && !has_bang_override
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_new_no_write_last_change)}!",
+        "#{settings.language_string(:statusbar_new_no_write_last_change)}.",
         type: :warning
       )
       @active_focus = :command_mode
@@ -608,6 +628,16 @@ module StatusbarInputHandler
   def study_via_command(action)
     settings = AppConfig.settings
 
+    if @verb_table_view_active
+      trigger_statusbar_message(
+        settings.language_string(:statusbar_deck_study_unavailable),
+        type: :error,
+        beep: settings.sounds
+      ) if respond_to?(:trigger_statusbar_message, true)
+      @active_focus = :command_mode
+      return false
+    end
+
     # Synchronize the selected tree path with the current indices.
     sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
 
@@ -625,8 +655,8 @@ module StatusbarInputHandler
     # Do not start a study session if the deck is missing or empty.
     if cards.nil? || cards.empty?
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_min_req_cards)}!",
-        type: :info
+        "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_min_req_cards)}.",
+        type: :warning
       )
       return true
     end
@@ -663,8 +693,8 @@ module StatusbarInputHandler
     if @cards_to_test.nil? || @cards_to_test.empty?
       trigger_statusbar_message(
         "#{settings.language_string(:statusbar_study_session_error)}: " \
-        "#{settings.language_string(:statusbar_no_cards_available)}!",
-        type: :info
+        "#{settings.language_string(:statusbar_no_cards_available)}.",
+        type: :warning
       )
       return true
     end
@@ -688,8 +718,8 @@ module StatusbarInputHandler
     if (@current_study_mode == :two_of_a_kind) && !initialize_two_of_a_kind(@cards_to_test)
       trigger_statusbar_message(
         "#{settings.language_string(:statusbar_study_session_error)}: " \
-        "#{settings.language_string(:statusbar_min_req_cards)}!",
-        type: :info
+        "#{settings.language_string(:statusbar_min_req_cards)}.",
+        type: :warning
       )
 
       @current_study_mode = nil
@@ -751,7 +781,7 @@ module StatusbarInputHandler
 
     unless origin == :tree
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message("#{settings.language_string(:statusbar_rename_nodes_can_only_be_used_in_library)}!", type: :error,
+        trigger_statusbar_message("#{settings.language_string(:statusbar_rename_nodes_can_only_be_used_in_library)}.", type: :error,
                                                                                                                        beep: settings.sounds)
       end
       @active_focus = :command_mode
@@ -780,6 +810,64 @@ module StatusbarInputHandler
     true
   end
 
+  def prepare_verb_table_command_action
+    settings = AppConfig.settings
+    unless @verb_table_view_active && @library&.selected_verb_table
+      trigger_statusbar_message(settings.language_string(:statusbar_verb_study_unavailable), type: :error, beep: settings.sounds) if respond_to?(:trigger_statusbar_message, true)
+      @active_focus = :command_mode
+      return false
+    end
+
+    @active_focus = :table
+    @menu_origin_focus = :table
+    @focus_before_help = :command_mode
+    @last_focus = :command_mode
+    @command_mode_visible = false if defined?(@command_mode_visible)
+    @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+    true
+  end
+
+  def add_verb_via_command
+    return false unless prepare_verb_table_command_action
+
+    table = @library.selected_verb_table
+    handle_table_add_verb({ verb_table: table }) if respond_to?(:handle_table_add_verb, true)
+    true
+  end
+
+  def edit_verb_via_command
+    return false unless prepare_verb_table_command_action
+
+    table = @library.selected_verb_table
+    selected_row = @table_state&.selected
+    handle_table_edit_verb({ verb_table: table, selected_row: selected_row }) if respond_to?(:handle_table_edit_verb, true)
+    true
+  end
+
+  def delete_verb_via_command
+    return false unless prepare_verb_table_command_action
+
+    table = @library.selected_verb_table
+    verbs = Array(table.verbs)
+    selected_index = @table_state&.selected
+    unless selected_index.is_a?(Integer) && selected_index >= 0 && selected_index < verbs.length
+      trigger_statusbar_message('Select a verb to delete.', type: :warning) if respond_to?(:trigger_statusbar_message, true)
+      @active_focus = :table
+      @last_focus = :table
+      return false
+    end
+
+    allow_snapshot! if respond_to?(:allow_snapshot!)
+    save_history_snapshot if respond_to?(:save_history_snapshot)
+    verbs.delete_at(selected_index)
+    @library_dirty = true
+    @table_state.select(verbs.empty? ? nil : [selected_index, verbs.length - 1].min)
+    @selected_table_rows = []
+    @active_focus = :table
+    @last_focus = :table
+    true
+  end
+
   def add_table_card_via_command
     settings = AppConfig.settings
     origin = defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor ? @cockpit_panel_anchor : :tree
@@ -787,7 +875,7 @@ module StatusbarInputHandler
     unless origin == :table
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_add_can_only_be_used_in_decks)}!", type: :error, beep: settings.sounds
+          "#{settings.language_string(:statusbar_add_can_only_be_used_in_decks)}.", type: :error, beep: settings.sounds
         )
       end
       @active_focus = :command_mode
@@ -815,7 +903,7 @@ module StatusbarInputHandler
 
     unless origin == :tree
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message("#{settings.language_string(:statusbar_add_nodes_can_only_be_used_in_library)}!", type: :error,
+        trigger_statusbar_message("#{settings.language_string(:statusbar_add_nodes_can_only_be_used_in_library)}.", type: :error,
                                                                                                                     beep: settings.sounds)
       end
       @active_focus = :command_mode
@@ -845,7 +933,7 @@ module StatusbarInputHandler
 
     unless origin == :tree
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message("#{settings.language_string(:statubasr_delete_nodes_can_only_be_used_in_library)}!", type: :error,
+        trigger_statusbar_message("#{settings.language_string(:statubasr_delete_nodes_can_only_be_used_in_library)}.", type: :error,
                                                                                                                        beep: settings.sounds)
       end
       @active_focus = :command_mode
@@ -894,7 +982,7 @@ module StatusbarInputHandler
 
     unless origin == :table
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message('Can only delete flashcards while inside the cards table!', type: :error,
+        trigger_statusbar_message('Can only delete flashcards while inside the cards table.', type: :error,
                                                                                               beep: settings.sounds)
       end
       @active_focus = :command_mode
@@ -931,7 +1019,7 @@ module StatusbarInputHandler
     unless origin == :table
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_edit_can_only_be_used_in_decks)}!", type: :error, beep: settings.sounds
+          "#{settings.language_string(:statusbar_edit_can_only_be_used_in_decks)}.", type: :error, beep: settings.sounds
         )
       end
       @active_focus = :command_mode
@@ -984,7 +1072,7 @@ module StatusbarInputHandler
         if respond_to?(:trigger_statusbar_message, true)
           message_key = @save_operation_mode == :save_as ? :statusbar_saved : :statusbar_written
 
-          trigger_statusbar_message(trigger_statusbar_message("#{message_key}: #{saved_target_file}!", type: :info), type: :info) #
+          trigger_statusbar_message("#{settings.language_string(message_key)}: #{saved_target_file}.", type: :info)
         end
 
         @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -1005,7 +1093,7 @@ module StatusbarInputHandler
         @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
 
         if respond_to?(:trigger_statusbar_message, true)
-          trigger_statusbar_message("#{settings.language_string(:statusbar_unexpected_extension)}!", type: :warning, beep: settings.sounds, expires: false) #
+          trigger_statusbar_message("#{settings.language_string(:statusbar_unexpected_extension)}.", type: :warning, beep: settings.sounds, expires: false) #
         end
         @active_focus = :command_mode
         false
@@ -1043,7 +1131,7 @@ module StatusbarInputHandler
         @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
         @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
 
-        trigger_statusbar_message("#{settings.language_string(:statusbar_deck_not_empty)}!", type: :warning, beep: settings.sounds, expires: false) #
+        trigger_statusbar_message("#{settings.language_string(:statusbar_deck_not_empty)}.", type: :warning, beep: settings.sounds, expires: false) #
         @active_focus = :command_mode
         false
       end
@@ -1060,8 +1148,8 @@ module StatusbarInputHandler
         if respond_to?(
           :trigger_statusbar_message, true
         )
-          trigger_statusbar_message(settings.language_string(:statusbar_include_header), type: :warning,
-                                                                                         beep: settings.sounds, expires: false)
+          trigger_statusbar_message(settings.language_string(:statusbar_include_header), type: :info,
+                                                                                         beep: false, expires: false)
         end
         @awaiting_export_header_selection = { paths: ctx[:paths] }
         false
@@ -1080,7 +1168,7 @@ module StatusbarInputHandler
         if respond_to?(
           :trigger_statusbar_message, true
         )
-          trigger_statusbar_message("#{settings.language_string(:statusbar_choose_format)}: #{settings.language_string(:statusbar_format)}", type: :warning, beep: settings.sounds,
+          trigger_statusbar_message("#{settings.language_string(:statusbar_choose_format)}: #{settings.language_string(:statusbar_format)}?", type: :info, beep: false,
                                                                                                                                              expires: false)
         end
         @active_focus = :command_mode
@@ -1115,7 +1203,7 @@ module StatusbarInputHandler
         if respond_to?(
           :trigger_statusbar_message, true
         )
-          trigger_statusbar_message(settings.language_string(:statusbar_include_header), type: :warning,
+          trigger_statusbar_message(settings.language_string(:statusbar_include_header), type: :info,
                                                                                          beep: settings.sounds, expires: false)
         end
         @active_focus = :command_mode
@@ -1163,7 +1251,7 @@ module StatusbarInputHandler
     if argument_file.empty?
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_argument_required)}: #{settings.language_string(:statusbar_import_argument_required)}!", type: :error, beep: settings.sounds
+          "#{settings.language_string(:statusbar_argument_required)}: #{settings.language_string(:statusbar_import_argument_required)}.", type: :error, beep: settings.sounds
         )
       end
       restore_command_mode_focus
@@ -1174,7 +1262,7 @@ module StatusbarInputHandler
 
     unless File.exist?(argument_file)
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message("#{settings.language_string(:statusbar_file_not_found)}: #{argument_file}!",
+        trigger_statusbar_message("#{settings.language_string(:statusbar_file_not_found)}: #{argument_file}.",
                                   type: :error)
       end
       restore_command_mode_focus
@@ -1187,7 +1275,7 @@ module StatusbarInputHandler
     unless [2, 3].include?(path_length)
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_import_error)}: #{settings.language_string(:statusbar_not_a_source_or_deck)}!", type: :error, beep: true
+          "#{settings.language_string(:statusbar_import_error)}: #{settings.language_string(:statusbar_not_a_source_or_deck)}.", type: :error, beep: true
         )
       end
       restore_command_mode_focus
@@ -1217,9 +1305,9 @@ module StatusbarInputHandler
 
       if target_deck.cards && !target_deck.cards.empty? && !force_import_bypass
         if respond_to?(:trigger_statusbar_message, true)
-          trigger_statusbar_message("#{settings.language_string(:statusbar_deck_not_empty)}!",
-                                    type: :warning,
-                                    beep: settings.sounds,
+          trigger_statusbar_message("#{settings.language_string(:statusbar_deck_not_empty)}.",
+                                    type: :info,
+                                    beep: false,
                                     expires: false)
         end
         @awaiting_import_confirmation = { argument: argument, force_import_bypass: true }
@@ -1246,7 +1334,7 @@ module StatusbarInputHandler
     # 4. HANDLE SUCCESS OR FAILURE
     if import_result.is_a?(StandardError) || import_result.nil? || import_result.to_i.zero?
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message("#{settings.language_string(:statusbar_import_no_valid_csv)}!", type: :error,
+        trigger_statusbar_message("#{settings.language_string(:statusbar_import_no_valid_csv)}.", type: :error,
                                                                                                   beep: true)
       end
       restore_command_mode_focus
@@ -1262,7 +1350,7 @@ module StatusbarInputHandler
       @last_focus = @active_focus
       @library_dirty = true
 
-      trigger_statusbar_message("#{settings.language_string(:statusbar_imported)}: #{import_result} #{settings.language_string(:statusbar_imported_into)} '#{target_deck.name}'!",
+      trigger_statusbar_message("#{settings.language_string(:statusbar_imported)}: #{import_result} #{settings.language_string(:statusbar_imported_into)} '#{target_deck.name}'.",
                                 type: :info)
 
       @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -1282,14 +1370,14 @@ module StatusbarInputHandler
 
     if paths_to_export.empty?
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_export_error)}: #{settings.language_string(:statusbar_not_a_source_or_deck)}!", type: :error, beep: true
+        "#{settings.language_string(:statusbar_export_error)}: #{settings.language_string(:statusbar_not_a_source_or_deck)}.", type: :error, beep: true
       )
       restore_command_mode_focus
       return false
     end
 
     # Activate the first layered prompt.
-    trigger_statusbar_message(settings.language_string(:statusbar_export_to), type: :warning, beep: settings.sounds)
+    trigger_statusbar_message(settings.language_string(:statusbar_export_to), type: :info, beep: false)
 
     @awaiting_export_format_selection = { paths: paths_to_export }
     @active_focus = :command_mode
@@ -1303,7 +1391,7 @@ module StatusbarInputHandler
     # 🔒 GUARD A: An argument/filename is required.
     if argument_file.empty?
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message("#{settings.language_string(:statusbar_argument_required)}: #{settings.language_string(:statusbar_open_argument_required)}!",
+        trigger_statusbar_message("#{settings.language_string(:statusbar_argument_required)}: #{settings.language_string(:statusbar_open_argument_required)}.",
                                   type: :error)
 
       end
@@ -1316,7 +1404,7 @@ module StatusbarInputHandler
 
     # 🔒 GUARD C: Check that the file actually exists.
     unless File.exist?(argument_file)
-      trigger_statusbar_message("#{settings.language_string(:statusbar_file_not_found)}: #{argument_file}!",
+      trigger_statusbar_message("#{settings.language_string(:statusbar_file_not_found)}: #{argument_file}.",
                                 type: :error)
 
       restore_command_mode_focus
@@ -1339,7 +1427,7 @@ module StatusbarInputHandler
                     end
 
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message("#{settings.language_string(:statusbar_open_error)}: #{clean_error}!",
+        trigger_statusbar_message("#{settings.language_string(:statusbar_open_error)}: #{clean_error}.",
                                   type: :error, beep: true)
       end
       restore_command_mode_focus
@@ -1393,7 +1481,7 @@ module StatusbarInputHandler
       @last_focus = @active_focus
       @menu_origin_focus = nil
 
-      trigger_statusbar_message("#{settings.language_string(:statusbar_opened)}: #{argument_file}!", type: :info)
+      trigger_statusbar_message("#{settings.language_string(:statusbar_opened)}: #{argument_file}.", type: :info)
 
       # Force all panels and the tree to refresh immediately.
       @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -1466,7 +1554,7 @@ module StatusbarInputHandler
     # 🔒 BRANDMUUR A: Er MOET verplicht een argument/bestandsnaam worden opgegeven!
     if argument_file.empty?
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message("#{settings.language_string(:statusbar_argument_required)}: #{settings.language_string(:statusbar_saveas_argument_required)}!", type: :error,
+        trigger_statusbar_message("#{settings.language_string(:statusbar_argument_required)}: #{settings.language_string(:statusbar_saveas_argument_required)}.", type: :error,
                                                                                                                                                                   beep: settings.sounds)
       end
       @active_focus = :command_mode
@@ -1481,7 +1569,7 @@ module StatusbarInputHandler
     target_directory = File.dirname(argument_file)
     if target_directory != '.' && target_directory != '/' && !Dir.exist?(target_directory)
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message("#{settings.language_string(:statusbar_save_error)}: #{settings.language_string(:statusbar_dir_not_exists)}: #{target_directory}!", type: :error, beep: true) #
+        trigger_statusbar_message("#{settings.language_string(:statusbar_save_error)}: #{settings.language_string(:statusbar_dir_not_exists)}: #{target_directory}.", type: :error, beep: true) #
       end
       @active_focus = :command_mode
       return false
@@ -1494,14 +1582,14 @@ module StatusbarInputHandler
     unless has_bang_override
       if file_already_exists
         if respond_to?(:trigger_statusbar_message, true)
-          trigger_statusbar_message("#{settings.language_string(:statusbar_already_exists)}!", type: :warning,
+          trigger_statusbar_message("#{settings.language_string(:statusbar_already_exists)}.", type: :warning,
                                                                                                beep: settings.sounds)
         end
         @active_focus = :command_mode
         return false
       elsif is_invalid_extension
         if respond_to?(:trigger_statusbar_message, true)
-          trigger_statusbar_message("#{settings.language_string(:statusbar_unexpected_extension)}!", type: :warning,
+          trigger_statusbar_message("#{settings.language_string(:statusbar_unexpected_extension)}.", type: :warning,
                                                                                                      beep: settings.sounds)
         end
         @active_focus = :command_mode
@@ -1524,7 +1612,7 @@ module StatusbarInputHandler
 
       if save_success == false || save_success.is_a?(StandardError)
         if save_success.is_a?(StandardError)
-          trigger_statusbar_message("#{settings.language_string(:statusbar_save_error)}: #{save_success.message}!",
+          trigger_statusbar_message("#{settings.language_string(:statusbar_save_error)}: #{save_success.message}.",
                                     type: :error, beep: settings.sounds) if respond_to?(:trigger_statusbar_message, true)
         end
         # The library rejected the save internally (e.g. during validation).
@@ -1541,7 +1629,7 @@ module StatusbarInputHandler
 
       # Show the exact error in the status bar with an audible beep.
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message("#{settings.language_string(:statusbar_save_error)}: #{e.message}!", type: :error,
+        trigger_statusbar_message("#{settings.language_string(:statusbar_save_error)}: #{e.message}.", type: :error,
                                                                                                        beep: settings.sounds)
       end
 
@@ -1590,7 +1678,7 @@ module StatusbarInputHandler
         @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
         return true
       else
-        trigger_statusbar_message("#{settings.language_string(:statusbar_save_not_dirty)}: #{target_filename}!",
+        trigger_statusbar_message("#{settings.language_string(:statusbar_save_not_dirty)}: #{target_filename}.",
                                   type: :info)
         restore_command_mode_focus
         return false
@@ -1605,7 +1693,7 @@ module StatusbarInputHandler
       if same_target && !has_bang_override
         if respond_to?(:trigger_statusbar_message, true)
           trigger_statusbar_message(
-            "#{settings.language_string(:statusbar_write_blocked_unreadable)}: #{File.basename(target_filename)}!",
+            "#{settings.language_string(:statusbar_write_blocked_unreadable)}: #{File.basename(target_filename)}.",
             type: :error, beep: true
           )
         end
@@ -1618,7 +1706,7 @@ module StatusbarInputHandler
     if target_directory != '.' && target_directory != '/' && !Dir.exist?(target_directory)
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_save_error)}: #{settings.language_string(:statusbar_dir_not_exists)}: #{target_directory}!", type: :error, beep: true
+          "#{settings.language_string(:statusbar_save_error)}: #{settings.language_string(:statusbar_dir_not_exists)}: #{target_directory}.", type: :error, beep: true
         )
       end
       restore_command_mode_focus
@@ -1636,7 +1724,7 @@ module StatusbarInputHandler
       if file_already_exists
         # 🔒 SCENARIO A: The file already exists on disk.
         if respond_to?(:trigger_statusbar_message, true)
-          trigger_statusbar_message("#{settings.language_string(:statusbar_already_exists)}!", type: :warning,
+          trigger_statusbar_message("#{settings.language_string(:statusbar_already_exists)}.", type: :warning,
                                                                                                beep: settings.sounds)
         end
         @active_focus = :command_mode
@@ -1644,7 +1732,7 @@ module StatusbarInputHandler
       elsif is_invalid_extension
         # 🔒 SCENARIO B: The file does not exist and the extension is not .json.
         if respond_to?(:trigger_statusbar_message, true)
-          trigger_statusbar_message("#{settings.language_string(:statusbar_unexpected_extension)}!", type: :warning,
+          trigger_statusbar_message("#{settings.language_string(:statusbar_unexpected_extension)}.", type: :warning,
                                                                                                      beep: settings.sounds)
         end
         @active_focus = :command_mode
@@ -1666,14 +1754,14 @@ module StatusbarInputHandler
     # 5. Error guard.
     if save_result.is_a?(StandardError)
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message("#{settings.language_string(:statusbar_write_error)}: #{save_result.message}!",
+        trigger_statusbar_message("#{settings.language_string(:statusbar_write_error)}: #{save_result.message}.",
                                   type: :error, beep: true)
       end
       restore_command_mode_focus
       false
     elsif save_result == false
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message("#{settings.language_string(:statusbar_no_filename_known)}!", type: :error,
+        trigger_statusbar_message("#{settings.language_string(:statusbar_no_filename_known)}.", type: :error,
                                                                                                 beep: true)
       end
       restore_command_mode_focus
@@ -1696,10 +1784,10 @@ module StatusbarInputHandler
         else
           # Determine whether this was a rename/save_as by checking for argument_file.
           if !argument_file.empty?
-            trigger_statusbar_message("#{settings.language_string(:statusbar_saved)}: \"#{file_name}\" #{settings.language_string(:statusbar_new_file)} #{lines_written}L, #{bytes_written}B!",
+            trigger_statusbar_message("#{settings.language_string(:statusbar_saved)}: \"#{file_name}\" #{settings.language_string(:statusbar_new_file)} #{lines_written}L, #{bytes_written}B.",
                                       type: :info)
           else
-            trigger_statusbar_message("#{settings.language_string(:statusbar_written)}: \"#{file_name}\" #{lines_written}L, #{bytes_written}B!",
+            trigger_statusbar_message("#{settings.language_string(:statusbar_written)}: \"#{file_name}\" #{lines_written}L, #{bytes_written}B.",
                                       type: :info)
           end
         end
@@ -1745,7 +1833,7 @@ module StatusbarInputHandler
     # 4. Show a clear, dynamic confirmation in the status bar.
     if respond_to?(:trigger_statusbar_message)
       state_label = target_state ? settings.language_string(:statusbar_sounds_on) : settings.language_string(:statusbar_sounds_off)
-      trigger_statusbar_message("#{state_label}!", type: :info)
+      trigger_statusbar_message("#{state_label}.", type: :info)
     end
 
     @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
@@ -1772,7 +1860,7 @@ module StatusbarInputHandler
     settings.save if settings.respond_to?(:save)
 
     state_label = target_state ? settings.language_string(:statusbar_rotation_indicator_on) : settings.language_string(:statusbar_rotation_indicator_off)
-    trigger_statusbar_message("#{state_label}!", type: :info)
+    trigger_statusbar_message("#{state_label}.", type: :info)
 
     @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
     @active_focus = @menu_origin_focus || :tree
@@ -1801,7 +1889,7 @@ module StatusbarInputHandler
                   else
                     settings.language_string(:statusbar_hover_focus_off)
                   end
-    trigger_statusbar_message("#{state_label}!", type: :info)
+    trigger_statusbar_message("#{state_label}.", type: :info)
 
     @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
     @active_focus = @menu_origin_focus || :tree
@@ -1855,7 +1943,7 @@ module StatusbarInputHandler
         selected_marker = settings.respond_to?(:marker_symbol) && settings.marker_symbol.is_a?(Hash) ? settings.marker_symbol[:label] : argument
 
         if respond_to?(:trigger_statusbar_message)
-          trigger_statusbar_message("#{settings.language_string(:statusbar_marker_succes)}: #{selected_marker.to_s.downcase}!",
+          trigger_statusbar_message("#{settings.language_string(:statusbar_marker_succes)}: #{selected_marker.to_s.downcase}.",
                                     type: :info)
         end
 
@@ -1935,7 +2023,7 @@ module StatusbarInputHandler
         @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
 
         if respond_to?(:trigger_statusbar_message)
-          trigger_statusbar_message("#{settings.language_string(:statusbar_corner_succes)}: #{corner_sym}!",
+          trigger_statusbar_message("#{settings.language_string(:statusbar_corner_succes)}: #{corner_sym}.",
                                     type: :info)
         end
 
@@ -2003,7 +2091,7 @@ module StatusbarInputHandler
       @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
 
       if respond_to?(:trigger_statusbar_message)
-        trigger_statusbar_message("#{settings.language_string(:statusbar_lang_succes)}!", type: :info)
+        trigger_statusbar_message("#{settings.language_string(:statusbar_lang_succes)}.", type: :info)
       end
 
       @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
@@ -2050,7 +2138,7 @@ module StatusbarInputHandler
 
       trigger_statusbar_message(
         "Active theme: #{active_name}.",
-        type: :info
+        type: :warning
       )
 
       @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
@@ -2105,7 +2193,7 @@ module StatusbarInputHandler
         theme_label = AppConfig::THEMES.dig(theme_sym, :label) || theme_sym.to_s
 
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_theme_succes)}: #{theme_label}!",
+          "#{settings.language_string(:statusbar_theme_succes)}: #{theme_label}.",
           type: :info
         )
 
@@ -2114,7 +2202,7 @@ module StatusbarInputHandler
         true
       else
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_theme_not_available)}: #{argument}!",
+          "#{settings.language_string(:statusbar_theme_not_available)}: #{argument}.",
           type: :error,
           beep: settings.sounds
         )
@@ -2149,7 +2237,7 @@ module StatusbarInputHandler
                      ''
                    end
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_export_success)}: #{result[:files_count]} #{settings.language_string(:statusbar_exported_decks)} (#{result[:cards_count]} #{settings.language_string(:statusbar_exported_cards)}) #{settings.language_string(:statusbar_exported_into)}: #{result[:archive_path]}#{header_msg}!", type: :info
+        "#{settings.language_string(:statusbar_export_success)}: #{result[:files_count]} #{settings.language_string(:statusbar_exported_decks)} (#{result[:cards_count]} #{settings.language_string(:statusbar_exported_cards)}) #{settings.language_string(:statusbar_exported_into)}: #{result[:archive_path]}#{header_msg}.", type: :warning
       )
     end
   end
@@ -2181,8 +2269,7 @@ module StatusbarInputHandler
     # Compare the normalized characters directly ("x" == "x").
     if clean_current == clean_new
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message("#{settings.language_string(:statusbar_no_change)}: #{settings.language_string(:statusbar_already_set)}!", type: :warning,
-                                                                                                                                             beep: settings.sounds)
+        trigger_statusbar_message("#{settings.language_string(:statusbar_no_change)}: #{settings.language_string(:statusbar_already_set)}.", type: :info, beep: false)
       end
       return true # 🔒 Ja, deze is al in gebruik!
     end

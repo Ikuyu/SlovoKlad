@@ -8,6 +8,7 @@ on:
       - fix/safe-library-persistence
       - security/bound-tts-worker-requests
       - security/pin-silero-hub-source
+      - feature/verb-table
       - integration/tts-security-stack
       - security/harden-print-tempfile-and-launch
       - security/limit-apkg-database-extraction
@@ -53,11 +54,61 @@ jobs:
           ruby -c app.rb
           ruby -c build.rb
 
+      - name: Check verb data generator syntax
+        run: ruby -c scripts/generate_verb_table_data.rb
+
+      - name: Run verb data extraction tests
+        run: ruby -Itest test/verb_table_data_generator_test.rb
+
+      - name: Run packaged verb dataset import tests
+        run: ruby -Itest test/library_verb_dataset_import_test.rb
+
+      - name: Run verb table model tests
+        run: ruby -Itest test/verb_table_model_test.rb
+
+      - name: Run verb meaning-language popup regression tests
+        run: ruby -Itest test/verb_table_meaning_language_popup_test.rb
+
+      - name: Run localized verb meaning tests
+        run: ruby -Itest test/verb_localized_meaning_test.rb
+
+      - name: Run verb import CLI tests
+        run: ruby -Itest test/cli_verb_table_import_test.rb
+
+      - name: Run verb language template tests
+        run: ruby -Itest test/verb_language_templates_test.rb
+
+      - name: Check MyMemory lookup syntax
+        run: ruby -c models/mymemory_verb_meaning_lookup.rb
+
+      - name: Run MyMemory lookup tests
+        run: ruby -Itest test/mymemory_verb_meaning_lookup_test.rb
+
+      - name: Check composite verb lemma validator syntax
+        run: ruby -c models/composite_verb_lemma_validator.rb
+
+      - name: Run composite verb lemma validator tests
+        run: ruby -Itest test/composite_verb_lemma_validator_test.rb
+
+      - name: Check Google Translate lookup syntax
+        run: ruby -c models/google_translate_verb_meaning_lookup.rb
+
+      - name: Run Google Translate lookup tests
+        run: ruby -Itest test/google_translate_verb_meaning_lookup_test.rb
+
+      - name: Check study view syntax
+        run: |
+          ruby -c views/quiz.rb
+          ruby -c views/multiple_choice.rb
+
       - name: Check CLI and persistence syntax
         run: |
           ruby -c config/cli_handler.rb
           ruby -c config/settings.rb
           ruby -c models/library.rb
+          ruby -c models/verb_table.rb
+          ruby -c models/verb_table_data_importer.rb
+          ruby -c controllers/concerns/view_switch_handler.rb
           ruby -c models/csv_codec.rb
           ruby -c controllers/concerns/regex_safety.rb
           ruby -c controllers/concerns/statusbar_handler.rb
@@ -70,6 +121,9 @@ jobs:
 
       - name: Run TTS protocol safety tests
         run: ruby -Itest test/sound_manager_protocol_limits_test.rb
+
+      - name: Run forced outcome sound tests
+        run: ruby -Itest test/sound_manager_forced_playback_test.rb
 
       - name: Run private TTS worker log tests
         run: ruby -Itest test/sound_manager_private_log_test.rb
@@ -107,7 +161,6 @@ jobs:
       - name: Test pinned Silero model source
         run: ruby -Itest test/silero_model_source_pin_test.rb
 
-
       - name: Run TTS dependency pin tests
         run: ruby -Itest test/tts_dependency_pins_test.rb
 
@@ -121,3 +174,20 @@ jobs:
           ruby -c audio/tts/silero_installer.rb
           ruby -c audio/tts/piper_installer.rb
           ruby -c audio/tts/kokoro_installer.rb
+
+  verb_data_classifier:
+    name: Verb data classifier tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run verb data classifier tests
+        run: python -m unittest discover -s test -p 'verb_table_data_classifier_test.py'

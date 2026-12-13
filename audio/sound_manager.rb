@@ -328,11 +328,18 @@ module SoundManager
 
     public
 
-    def play(type)
-      return if defined?(AppConfig) && AppConfig.settings.respond_to?(:sounds) && AppConfig.settings.sounds == false
-      return if defined?(CliHandler) && CliHandler.options[:no_sounds] == true
-
+    def play(type, force: false)
       normalized_type = type.to_sym
+
+      # Test completion and failure are essential feedback, just like the test-start
+      # countdown. Individual answer sounds respect the user's sound preference.
+      force ||= %i[finished failed].include?(normalized_type)
+
+      unless force
+        return if defined?(AppConfig) && AppConfig.settings.respond_to?(:sounds) && AppConfig.settings.sounds == false
+        return if defined?(CliHandler) && CliHandler.options[:no_sounds] == true
+      end
+
 
       filename =
         case normalized_type

@@ -1,0 +1,187 @@
+# frozen_string_literal: true
+
+require 'minitest/autorun'
+require 'stringio'
+require 'tmpdir'
+
+# The CLI parser and confirmation prompt do not need the native terminal layer.
+$LOADED_FEATURES << 'ffi'
+$LOADED_FEATURES << 'ffi.rb'
+$LOADED_FEATURES << File.expand_path('../lib/ratin_field.rb', __dir__)
+require_relative '../config/cli_handler'
+
+class CliVerbTableImportTest < Minitest::Test
+  def with_confirmation_input(input)
+    original_stdin = $stdin
+    original_stdout = $stdout
+    $stdin = StringIO.new(input)
+    $stdout = StringIO.new
+    result = yield
+    [result, $stdout.string]
+  ensure
+    $stdin = original_stdin
+    $stdout = original_stdout
+  end
+
+  def test_saves_unconfirmed_translation_details_without_printing_a_long_list
+    Dir.mktmpdir('slovoklad-diagnostics') do |directory|
+      path = File.join(directory, 'unconfirmed.json')
+      entries = [{
+        source_language: 'en',
+        source_form: 'went',
+        target_language: 'nl',
+        translation_candidate: 'ging',
+        reason: 'Candidate not confirmed.'
+      }]
+
+      saved_path = CliHandler.send(
+        :save_unconfirmed_verb_meaning_diagnostics,
+        entries,
+        path: path
+      )
+
+      assert_equal path, saved_path
+      report = JSON.parse(File.read(path))
+      assert_equal 'went', report.first['source_form']
+      assert_equal 'ging', report.first['translation_candidate']
+    end
+  end
+
+  def test_cli_option_selects_the_replacement_import_action
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--import-verb-tables'])
+
+    assert_equal true, options[:import_verb_tables]
+    assert CliHandler.send(:data_action_requested?, options)
+  end
+
+
+
+  def test_fill_verb_meanings_option_selects_online_lookup_action
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--fill-verb-meanings', 'nl'])
+
+    assert_equal 'nl', options[:fill_verb_meanings]
+    assert CliHandler.send(:data_action_requested?, options)
+  end
+
+  def test_reset_verb_tables_option_selects_reset_action
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--reset-verb-tables'])
+
+    assert_equal true, options[:reset_verb_tables]
+    assert CliHandler.send(:data_action_requested?, options)
+  end
+
+  def test_reset_action_removes_only_verb_tables_and_saves_library
+    table = Object.new
+    db = Struct.new(:verb_tables, :selected_verb_table_id, :subjects, :saved) do
+      def save(_path)
+        self.saved = true
+      end
+    end.new([table], 'selected-table', [:ordinary_vocabulary], false)
+
+    with_confirmation_input("y\n") do
+      CliHandler.send(:execute_verb_table_reset_action, db, 'library.json')
+    end
+
+    assert_empty db.verb_tables
+    assert_nil db.selected_verb_table_id
+    assert_equal [:ordinary_vocabulary], db.subjects
+    assert_equal true, db.saved
+  end
+
+  def test_cancelled_reset_leaves_library_unchanged
+    table = Object.new
+    db = Struct.new(:verb_tables, :selected_verb_table_id, :subjects, :saved) do
+      def save(_path)
+        self.saved = true
+      end
+    end.new([table], 'selected-table', [:ordinary_vocabulary], false)
+
+    with_confirmation_input("n\n") do
+      CliHandler.send(:execute_verb_table_reset_action, db, 'library.json')
+    end
+
+    assert_equal [table], db.verb_tables
+    assert_equal 'selected-table', db.selected_verb_table_id
+    assert_equal false, db.saved
+  end
+
+  def test_reset_confirmation_defaults_to_yes
+    result, output = with_confirmation_input("\n") do
+      CliHandler.send(:confirm_verb_table_reset)
+    end
+
+    assert_equal true, result
+    assert_includes output, '[Y/n]'
+  end
+
+  def test_reset_confirmation_accepts_explicit_yes
+    result, = with_confirmation_input("y\n") do
+      CliHandler.send(:confirm_verb_table_reset)
+    end
+
+    assert_equal true, result
+  end
+
+  def test_file_argument_can_precede_or_follow_options
+    [
+      ['library.json', '--import-verb-tables'],
+      ['--import-verb-tables', 'library.json']
+    ].each do |arguments|
+      options = CliHandler.send(:default_options)
+      parser = CliHandler.send(:build_option_parser, options)
+      remaining = arguments.dup
+      parser.parse!(remaining)
+
+      assert_equal true, options[:import_verb_tables]
+      assert_equal ['library.json'], remaining
+    end
+  end
+
+  def test_confirmation_defaults_to_yes
+    result, output = with_confirmation_input("\n") do
+      CliHandler.send(:confirm_verb_table_replacement)
+    end
+
+    assert_equal true, result
+    assert_includes output, '[Y/n]'
+  end
+
+  def test_confirmation_accepts_explicit_yes
+    result, = with_confirmation_input("Y\n") do
+      CliHandler.send(:confirm_verb_table_replacement)
+    end
+
+    assert_equal true, result
+  end
+
+  def test_confirmation_accepts_no
+    result, = with_confirmation_input("n\n") do
+      CliHandler.send(:confirm_verb_table_replacement)
+    end
+
+    assert_equal false, result
+  end
+
+  def test_invalid_confirmation_repeats_prompt
+    result, output = with_confirmation_input("maybe\nN\n") do
+      CliHandler.send(:confirm_verb_table_replacement)
+    end
+
+    assert_equal false, result
+    assert_equal 2, output.split('[Y/n]', -1).length - 1
+  end
+
+  def test_end_of_input_cancels
+    result, = with_confirmation_input('') do
+      CliHandler.send(:confirm_verb_table_replacement)
+    end
+
+    assert_equal false, result
+  end
+end

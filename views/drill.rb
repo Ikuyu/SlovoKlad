@@ -460,6 +460,33 @@ class RatatuiRubyApp
         )
       end
 
+      # Hover the complete row whenever the pointer is anywhere inside it.
+      # The mouse region already limits this to the drill's data rows.
+      hover_in_row = @drill_mouse_y == current_row_y &&
+                     !@drill_mouse_x.nil? &&
+                     !is_active_row
+      if hover_in_row
+        hover_bg = tree_hover_background(row_style[:bg], row_style[:fg])
+        row_style = row_style.merge(bg: hover_bg)
+        frame.render_widget(
+          tui.paragraph(text: ' ' * region.width,
+                        style: tui.style(fg: row_style[:fg], bg: hover_bg)),
+          RatatuiRuby::Layout::Rect.new(start_x, current_row_y, region.width, 1)
+        )
+
+        # The divider is rendered separately, so repaint it with the same
+        # hover background to keep the highlighted row visually continuous.
+        if @show_table_dividers == true
+          frame.render_widget(
+            tui.paragraph(
+              text: '│',
+              style: tui.style(fg: row_style[:fg], bg: hover_bg)
+            ),
+            RatatuiRuby::Layout::Rect.new(middle_sep_x, current_row_y, 1, 1)
+          )
+        end
+      end
+
       # =========================================================================
       # 🌲 LINKERKOLOM: SOLID PARAGRAPH RENDERING (POPUP & TABLE PARITY)
       # =========================================================================
@@ -503,7 +530,23 @@ class RatatuiRubyApp
       absolute_idx = @drill_viewport_start + line_offset
       is_selected = absolute_idx == @test_current_idx
 
-      divider_bg = if is_selected
+      divider_bg = if @drill_mouse_y == base_data_y + line_offset &&
+                      !@drill_mouse_x.nil? && !is_selected
+                     base_bg = is_selected ? style_cursor[:bg] : (
+                       if settings.alternate_rows_enabled && absolute_idx.odd?
+                         alternate_table_row_background(
+                           settings.theme_item(:background),
+                           settings.theme_item(:foreground)
+                         ) || style_normal[:bg]
+                       else
+                         style_normal[:bg]
+                       end
+                     )
+                     tree_hover_background(
+                       base_bg,
+                       is_selected ? style_cursor[:fg] : style_normal[:fg]
+                     )
+                   elsif is_selected
                      style_cursor[:bg]
                    elsif settings.alternate_rows_enabled && absolute_idx.odd?
                      alternate_table_row_background(

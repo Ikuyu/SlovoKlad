@@ -1,4 +1,6 @@
 require 'fileutils'
+require 'io/console'
+require 'json'
 require 'optparse'
 require 'shellwords'
 require 'yaml'
@@ -18,7 +20,10 @@ module CliHandler
 
     parser = build_option_parser(options)
     parse_cli_arguments!(parser)
-
+    if options[:reset_verb_tables] && options[:import_verb_tables]
+      warn "\e[31mError:\e[0m --reset-verb-tables cannot be combined with --import-verb-tables."
+      exit(1)
+    end
     # A persistent worker receives each utterance as a JSON line on stdin.
     cmd = options[:speech_command].to_s
     unless cmd.empty?
@@ -92,6 +97,9 @@ module CliHandler
       import_to: nil,
       import_to_deck: nil,
       import_apkg: false,
+      import_verb_tables: false,
+      reset_verb_tables: false,
+      fill_verb_meanings: nil,
       apkg_path: nil,
       skip_startup: false,
       speech_command: nil,
@@ -113,6 +121,9 @@ module CliHandler
 
         #{@app_name} --import-apkg APKG_FILE FILE
             Import an Anki package (.apkg) directly into FILE, rebuilding hierarchies.
+
+        #{@app_name} --reset-verb-tables FILE
+            Delete all verb tables from FILE.
 
         #{@app_name} --import CSV... FILE
             Import CSV files into a new Source in FILE.
@@ -205,6 +216,18 @@ module CliHandler
         options[:import_to_deck] = index.to_s.strip
       end
 
+      opts.on('--import-verb-tables', 'Load bundled initial datasets as verb tables') do
+        options[:import_verb_tables] = true
+      end
+
+      opts.on('--reset-verb-tables', 'Delete all verb tables from FILE') do
+        options[:reset_verb_tables] = true
+      end
+
+      opts.on('--fill-verb-meanings LANG', 'Translate missing verb meanings online (e.g. nl)') do |lang|
+        options[:fill_verb_meanings] = lang.to_s.strip.downcase
+      end
+
       opts.on('--import-apkg FILE', 'Import an Anki package (.apkg file)') do |file|
         options[:import_apkg] = true
         options[:apkg_path] = File.expand_path(file.to_s.strip.gsub(/["']/, ''), Dir.pwd)
@@ -262,7 +285,10 @@ module CliHandler
       options[:import] ||
       options[:import_to] ||
       options[:import_to_deck] ||
-      options[:import_apkg]
+      options[:import_apkg] ||
+      options[:import_verb_tables] ||
+      options[:reset_verb_tables] ||
+      options[:fill_verb_meanings]
   end
 
   private_class_method def self.validate_import_library_argument!(options, target_file)
@@ -373,32 +399,297 @@ module CliHandler
   private_class_method def self.execute_data_action(options, target_file)
     db = prepare_data_action_library(options, target_file)
 
-    # Display the tree separately so the main handler can manage the action choice.
+    if options[:reset_verb_tables]
+      execute_verb_table_reset_action(db, target_file)
+      exit(0)
+    end
+
+    # When both options are supplied, import the starter tables first so the
+    # meaning lookup has existing infinitives to process.
+    if options[:import_verb_tables]
+      execute_verb_table_import_action(db, target_file)
+      unless options[:fill_verb_meanings]
+        exit(0)
+      end
+    end
+
+    if options[:fill_verb_meanings]
+      execute_verb_meaning_fill_action(db, target_file, options[:fill_verb_meanings])
+      exit(0)
+    end
+
     if options[:tree]
       print_library_tree(db)
       exit(0)
     end
 
     if options[:import] || options[:import_to] || options[:import_to_deck]
-      execute_import_action(options, db, target_file)
+      with_cli_spinner("Importing CSV files") do
+        execute_import_action(options, db, target_file)
+      end
       exit(0)
     end
 
     if options[:import_apkg]
-      execute_apkg_import_action(options, db, target_file)
+      with_cli_spinner("Importing Anki package") do
+        execute_apkg_import_action(options, db, target_file)
+      end
       exit(0)
     end
 
     # Run the export only when the user supplied the export argument.
-    execute_export_action(options, db, target_file) if options[:export]
+    if options[:export]
+      with_cli_spinner("Exporting library") do
+        execute_export_action(options, db, target_file)
+      end
+    end
 
     # Keep the reset logic outside the central dispatcher.
-    execute_reset_action(db, target_file) if options[:reset]
+    if options[:reset]
+      with_cli_spinner("Resetting study progress") do
+        execute_reset_action(db, target_file)
+      end
+    end
 
     # Deduplication is the final data task; stop if this option was not selected.
     return unless options[:dedup]
 
-    execute_dedup_action(db, target_file)
+    with_cli_spinner("Removing duplicate cards") do
+      execute_dedup_action(db, target_file)
+    end
+  end
+
+  # Read one y/n key in an interactive terminal; Enter always accepts the default (yes).
+  # Fall back to line input when stdin is redirected or piped.
+  private_class_method def self.prompt_yes_no(question, default:)
+    choices = default ? '[Y/n]' : '[y/N]'
+    loop do
+      print "#{question} #{choices} "
+      $stdout.flush
+      answer = if $stdin.tty?
+                 $stdin.getch
+               else
+                 $stdin.gets
+               end
+      return false unless answer
+
+      answer = answer.to_s.strip.downcase
+      puts if $stdin.tty?
+
+      case answer
+      when 'y', 'yes' then return true
+      when 'n', 'no' then return false
+      when '' then return default
+      else puts 'Please enter y or n (yes or no).'
+      end
+    end
+  end
+
+  private_class_method def self.confirm_verb_table_reset
+    prompt_yes_no(
+      "\e[33mWarning:\e[0m This permanently deletes all verb tables and their contents. Other library vocabulary is not affected. Continue?",
+      default: true
+    )
+  end
+
+  private_class_method def self.execute_verb_table_reset_action(db, target_file)
+    table_count = Array(db.verb_tables).length
+    if table_count.zero?
+      puts "\e[33mNote:\e[0m No verb tables were found."
+      return
+    end
+
+    unless confirm_verb_table_reset
+      puts "\e[33mCancelled:\e[0m The library was left unchanged."
+      return
+    end
+
+    db.verb_tables = []
+    db.selected_verb_table_id = nil
+
+    save_result = db.save(target_file)
+    if save_result.is_a?(StandardError)
+      warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
+      exit(1)
+    end
+
+    # Clear the remembered table only after the updated library has been saved.
+    if defined?(AppConfig) && AppConfig.respond_to?(:settings)
+      settings = AppConfig.settings
+      settings.last_selected_verb_table_id = nil if settings.respond_to?(:last_selected_verb_table_id=)
+      settings.save if settings.respond_to?(:save)
+    end
+
+    puts "\e[32mSuccess:\e[0m Removed #{table_count} verb table(s)."
+  end
+
+  private_class_method def self.confirm_verb_table_replacement
+    prompt_yes_no(
+      "\e[33mWarning:\e[0m This replaces all verb tables with the bundled datasets. Verbs you added yourself and manual changes to conjugated forms will be lost. Meanings are kept for verbs with matching infinitives. Other library vocabulary is not affected. Continue?",
+      default: true
+    )
+  end
+
+  private_class_method def self.with_cli_spinner(message)
+    return yield unless $stderr.tty? && ENV['TERM'] != 'dumb'
+
+    frames = %w[⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏]
+    running = true
+    spinner = Thread.new do
+      index = 0
+      while running
+        $stderr.write("\r#{frames[index % frames.length]} #{message}")
+        $stderr.flush
+        index += 1
+        sleep 0.1
+      end
+    end
+
+    yield
+  ensure
+    if spinner
+      running = false
+      spinner.join
+      $stderr.write("\r\e[2K")
+      $stderr.flush
+    end
+  end
+
+  private_class_method def self.execute_verb_meaning_fill_action(db, target_file, meaning_language)
+    unless meaning_language.match?(/\A[a-z]{2,3}\z/)
+      warn "\e[31mError:\e[0m Invalid language code: #{meaning_language.inspect}. Use a 2- or 3-letter code."
+      exit(1)
+    end
+    require_relative '../models/composite_verb_lemma_validator'
+    require_relative '../models/google_translate_verb_meaning_lookup'
+    lookup = GoogleTranslateVerbMeaningLookup.new
+    filled = 0
+    skipped = 0
+    missing = []
+    retry_later = []
+    retry_reasons = Hash.new(0)
+    unconfirmed_diagnostics = []
+    tasks = []
+    tables = Array(db.verb_tables)
+    total = tables.sum { |table| Array(table.verbs).length }
+    if total.zero?
+      puts "\e[33mNo verbs to process: no verb tables or source forms were found.\e[0m"
+      return
+    end
+    puts "Filling missing verb meanings (target: #{meaning_language}; #{total} verbs)..."
+    $stdout.flush
+    table_settings_changed = false
+    tables.each do |table|
+      word_language = table.language.to_s.strip.downcase
+      if table.meaning_language != meaning_language
+        table.meaning_language = meaning_language
+        table_settings_changed = true
+      end
+      Array(table.verbs).each do |verb|
+        current = verb.meaning_for(meaning_language)
+        if !current.to_s.strip.empty?
+          skipped += 1
+          next
+        end
+        tasks << {
+          table: table,
+          language: word_language,
+          verb: verb,
+          request: { language: word_language, lemma: verb.infinitive, target_language: meaning_language }
+        }
+      end
+    end
+    unless tasks.empty?
+      results = with_cli_spinner("Translating #{tasks.length} missing meaning(s)") do
+        lookup.lookup_many(tasks.map { |task| task[:request] })
+      end
+      tasks.each_with_index do |task, index|
+        result = results[index] || {}
+        word_language = task[:language]
+        verb = task[:verb]
+        if result[:meaning].to_s.strip.empty?
+          reason = result[:error].to_s
+          if result[:retryable] || reason.match?(/Wikidata is temporarily (?:unavailable|unreachable)/i)
+            retry_later << "#{word_language}: #{verb.infinitive}"
+            retry_reasons[reason.empty? ? 'Tijdelijke fout zonder nadere melding' : reason] += 1
+          else
+            missing << "#{word_language}: #{verb.infinitive}"
+            unconfirmed_diagnostics << {
+              source_language: word_language,
+              source_form: verb.infinitive.to_s,
+              target_language: meaning_language,
+              translation_candidate: result[:candidate],
+              reason: reason
+            }
+          end
+          next
+        end
+        verb.set_meaning(meaning_language, result[:meaning])
+        verb.source_ids = (Array(verb.source_ids) + result[:source_ids]).uniq
+        table = task[:table]
+        lookup.sources_for(result[:source_ids]).each do |source|
+          table.sources << source unless Array(table.sources).any? { |item| item['id'] == source['id'] }
+        end
+        filled += 1
+      end
+    end
+    if filled.positive? || table_settings_changed
+      $stdout.flush
+      puts "Saving updated library..."
+      save_result = db.save(target_file)
+      if save_result.is_a?(StandardError)
+        warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
+        exit(1)
+      end
+    end
+    if unconfirmed_diagnostics.any?
+      report_path = save_unconfirmed_verb_meaning_diagnostics(unconfirmed_diagnostics)
+      puts "Unconfirmed candidate details saved to: #{report_path}" if report_path
+    end
+    puts "Finished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not confirmed #{missing.length}; retry later #{retry_later.length}."
+    if retry_reasons.any?
+      reason, count = retry_reasons.max_by { |_message, occurrences| occurrences }
+      puts "Retry reason (#{count} word(s)): #{reason}"
+    end
+  end
+  private_class_method def self.save_unconfirmed_verb_meaning_diagnostics(entries, path: File.join(Dir.home, '.cache', 'slovoklad', 'unconfirmed_verb_meanings.json'))
+    return nil if entries.empty?
+
+    FileUtils.mkdir_p(File.dirname(path))
+    temporary_path = "#{path}.tmp"
+    File.write(temporary_path, JSON.pretty_generate(entries), encoding: 'UTF-8')
+    File.rename(temporary_path, path)
+    path
+  rescue SystemCallError
+    nil
+  end
+
+  private_class_method def self.execute_verb_table_import_action(db, target_file)
+    has_existing_verb_data = db.verb_tables.any? do |table|
+      !Array(table.verbs).empty?
+    end
+
+    if has_existing_verb_data && !confirm_verb_table_replacement
+      puts "\e[33mCancelled:\e[0m The library was left unchanged."
+      return
+    end
+
+    begin
+      imported_count = with_cli_spinner("Importing verb tables") do
+        db.replace_verb_tables_from_datasets
+      end
+    rescue StandardError => e
+      warn "\e[31mError importing verb tables:\e[0m #{e.message}"
+      exit(1)
+    end
+
+    save_result = db.save(target_file)
+    if save_result.is_a?(StandardError)
+      warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
+      exit(1)
+    end
+
+    puts "\e[32mSuccess:\e[0m Loaded #{imported_count} verbs from the bundled datasets."
   end
 
   private_class_method def self.execute_apkg_import_action(options, db, target_file)
@@ -553,7 +844,7 @@ module CliHandler
       save_result = db.save(target_file)
 
       if save_result.is_a?(StandardError)
-        warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
+      warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
         exit(1)
       end
     else

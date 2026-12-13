@@ -43,9 +43,12 @@ class MenuBarView
                            (app.instance_variable_get(:@popup)&.respond_to?(:active?) && app.instance_variable_get(:@popup).active?)
 
       # COCKPIT PARITEIT: Controleer of de geopende popup daadwerkelijk uit het menu is ontstaan
+      popup_instance = app.instance_variable_get(:@popup)
+      active_popup = popup_instance&.active_popup
       popup_from_menu =
         popup_is_displayed &&
-        app.instance_variable_get(:@menu_dropdown_open) == true
+        (app.instance_variable_get(:@menu_dropdown_open) == true ||
+         active_popup.is_a?(Hash) && active_popup[:context_menu_source] == :verb_table_selector)
 
       # Het menu is visueel open als hij de focus heeft óf als er een popup vanuit het menu openstaat
       menu_is_visually_open = (state[:active_focus].to_s == 'menu') || popup_from_menu
@@ -75,26 +78,87 @@ class MenuBarView
         )
       end
 
-      return unless app.respond_to?(:active_bar_rotation_indicator_symbol)
-
-      rotation_indicator_char = app.active_bar_rotation_indicator_symbol
-      return unless rotation_indicator_char && rotation_indicator_char != ' ' && rotation_indicator_char != ''
-
+      # The language selector sits immediately left of the view switch in verb-table mode.
+      # Both controls are hidden while a submenu is displayed.
       reg_width = area.width.to_i
-      rotation_indicator_x = area.x + reg_width - 2
-      rotation_indicator_y = area.y
+      shared_indicator_x = area.x + reg_width - 3
+      shared_indicator_y = area.y
+      mode_switch_visible = !(state[:dropdown_open] && menu_is_visually_open)
+      verb_table_mode = app.instance_variable_get(:@verb_table_view_active) == true
+      language_menu_index = menu_keys.length
+      mode_switch_index = menu_keys.length + (verb_table_mode ? 1 : 0)
 
-      bg_color = AppConfig.settings.theme_item(:background)
-      rotation_indicator_style = tui.style(
-        fg: AppConfig.settings.theme_item(:window_border),
-        bg: bg_color,
-        modifiers: [:bold]
-      )
+      if mode_switch_visible && verb_table_mode
+        verb_table = app.instance_variable_get(:@library)&.selected_verb_table
+        language_label = verb_table&.language.to_s.strip.upcase
+        language_label = 'EN' if language_label.empty?
+        language_item_width = Unicode::DisplayWidth.of(" #{language_label} ")
+        language_item_x = shared_indicator_x - language_item_width - 1
+        app.instance_variable_set(
+          :@verb_table_language_menu_mouse_region,
+          { x: language_item_x, y: shared_indicator_y, width: language_item_width, height: 1 }
+        )
+        language_selected = (state[:active_focus].to_s == 'menu' || popup_from_menu) &&
+                            state[:active_menu_idx] == language_menu_index
+        language_style = main_menu_style(
+          tui, state[:active_focus].to_s == 'menu', popup_is_displayed, popup_from_menu, language_selected
+        )
+        frame.render_widget(
+          tui.paragraph(text: " #{language_label} ", style: language_style),
+          RatatuiRuby::Layout::Rect.new(language_item_x, shared_indicator_y, language_item_width, 1)
+        )
+      else
+        app.instance_variable_set(:@verb_table_language_menu_mouse_region, nil)
+      end
 
-      frame.render_widget(
-        tui.paragraph(text: "#{rotation_indicator_char}", style: rotation_indicator_style),
-        RatatuiRuby::Layout::Rect.new(rotation_indicator_x, rotation_indicator_y, 1, 1)
-      )
+      if mode_switch_visible
+        app.instance_variable_set(
+          :@mode_switch_mouse_region,
+          { x: shared_indicator_x, y: shared_indicator_y, width: 1, height: 1 }
+        )
+
+        rotation_indicator_char = if app.respond_to?(:active_bar_rotation_indicator_symbol)
+                                    app.active_bar_rotation_indicator_symbol
+                                  end
+        rotation_indicator_active = rotation_indicator_char &&
+                                    rotation_indicator_char != ' ' &&
+                                    rotation_indicator_char != ''
+
+        if rotation_indicator_active
+          rotation_indicator_style = tui.style(
+            fg: AppConfig.settings.theme_item(:window_border),
+            bg: AppConfig.settings.theme_item(:background),
+            modifiers: [:bold]
+          )
+
+          frame.render_widget(
+            tui.paragraph(text: rotation_indicator_char.to_s, style: rotation_indicator_style),
+            RatatuiRuby::Layout::Rect.new(shared_indicator_x, shared_indicator_y, 1, 1)
+          )
+        else
+          mode_switch_selected = state[:active_focus].to_s == 'menu' &&
+                                 state[:active_menu_idx] == mode_switch_index
+          mode_switch_style = main_menu_style(
+            tui,
+            state[:active_focus].to_s == 'menu',
+            popup_is_displayed,
+            popup_from_menu,
+            mode_switch_selected
+          )
+
+          frame.render_widget(
+            tui.paragraph(
+              text: app.respond_to?(:active_view_switch_symbol) ? app.active_view_switch_symbol : '⇄',
+              style: mode_switch_style
+            ),
+            RatatuiRuby::Layout::Rect.new(shared_indicator_x, shared_indicator_y, 1, 1)
+          )
+        end
+      else
+        # Clear the hit target too, so a hidden switch cannot still be clicked.
+        app.instance_variable_set(:@mode_switch_mouse_region, nil)
+        app.instance_variable_set(:@verb_table_language_menu_mouse_region, nil)
+      end
     end
 
     private
@@ -107,16 +171,21 @@ class MenuBarView
         active_focus.to_s == 'popup' ||
         (popup&.respond_to?(:active?) && popup.active?)
 
+      popup_instance = app.instance_variable_get(:@popup)
+      active_popup = popup_instance&.active_popup
       popup_from_menu =
         popup_is_active &&
-        app.instance_variable_get(:@menu_dropdown_open) == true
+        (app.instance_variable_get(:@menu_dropdown_open) == true ||
+         active_popup.is_a?(Hash) && active_popup[:context_menu_source] == :verb_table_selector)
 
       if popup_from_menu
+        language_selector_popup =
+          active_popup.is_a?(Hash) && active_popup[:context_menu_source] == :verb_table_selector
         {
           active_focus: active_focus,
           active_menu_idx: app.instance_variable_get(:@active_menu_idx).to_i,
           active_submenu_idx: app.instance_variable_get(:@active_submenu_idx).to_i,
-          dropdown_open: true
+          dropdown_open: !language_selector_popup
         }
       else
         {
@@ -229,12 +298,14 @@ class MenuBarView
           bg: settings.theme_item(:selection_background)
         )
       elsif popup_from_menu && selected
-        # 🟡 POPUP GEOPEND VANUIT HET MENU -> Toon de gedimde inactieve cursorbalk!
+        # A menu-originated popup keeps its selected parent item fully highlighted.
         tui.style(
           fg: settings.theme_item(:foreground),
-          bg: settings.theme_item(:selection_background),
-          modifiers: %i[dim]
+          bg: settings.theme_item(:selection_background)
         )
+      elsif popup_from_menu
+        # Keep the rest of the menu bar bright while its popup is active.
+        tui.style(fg: settings.theme_item(:foreground))
       elsif menu_has_focus
         # Menu is actief maar niet geselecteerd -> Helder wit
         tui.style(fg: settings.theme_item(:foreground))

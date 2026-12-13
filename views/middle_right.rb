@@ -26,7 +26,7 @@ def draw_middle_right_region(tui, frame, region)
   menu_is_active = table_has_actual_focus
 
   colors = table_colors(menu_is_active)
-  block = build_table_block(tui, colors)
+  block = build_table_block(tui, colors, show_close_control: @verb_table_view_active)
   frame.render_widget(block, region)
 
   # =========================================================================
@@ -35,9 +35,9 @@ def draw_middle_right_region(tui, frame, region)
   # Bereken de exacte celcoördinaten op de bovenrand van de actieve regio (y = region.y)
   # We schuiven 2 cellen op naar rechts (x + 2) voor de strakke padding look
   title_area = RatatuiRuby::Layout::Rect.new(
-    region.x + 2,
+    region.x + 1,
     region.y,
-    [region.width - 4, 1].max,
+    [region.width - 2, 1].max,
     1
   )
 
@@ -56,16 +56,48 @@ def draw_middle_right_region(tui, frame, region)
                end
 
   # Smeed de spans handmatig samen tot de definitieve titellijn
-  label, key = AppConfig.settings.language_string(:table_title).split(/\s+/, 2)
-
-  title_spans = [
-    tui.span(" #{label} ", text_style), # Fel gekleurd bij Menu/Table, helder wit bij de rest!
-    tui.span("#{key} ", accent_style)
-  ]
+  if @verb_table_view_active
+    table_title = settings.language_string(:verb_table_title)
+    title_spans = [tui.span(" #{table_title} ", text_style)]
+  else
+    label, key = AppConfig.settings.language_string(:table_title).split(/\s+/, 2)
+    title_spans = [
+      tui.span(" #{label} ", text_style),
+      tui.span("#{key} ", accent_style)
+    ]
+  end
 
   # Render de spans als een Paragraph widget bovenop de rand
   formatted_title = RatatuiRuby::Text::Line.new(spans: title_spans)
   frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: formatted_title, alignment: :left), title_area)
+
+  if @verb_table_view_active
+    active_verb_table = @library&.selected_verb_table
+    @verb_table_close_mouse_region = { x: region.x + region.width - 3, y: region.y, width: 1, height: 1 }
+    if active_verb_table&.custom
+      @verb_table_settings_mouse_region = { x: region.x + region.width - 7, y: region.y, width: 1, height: 1 }
+      controls = RatatuiRuby::Text::Line.new(spans: [
+        tui.span(' '),
+        tui.span('⚙︎', tui.style(fg: settings.theme_item(:window_title))),
+        tui.span(' | ', tui.style(fg: settings.theme_item(:window_title))),
+        tui.span('×', tui.style(fg: settings.theme_item(:window_border))),
+        tui.span(' ')
+      ])
+      controls_area = RatatuiRuby::Layout::Rect.new(region.x + region.width - 8, region.y, 7, 1)
+    else
+      @verb_table_settings_mouse_region = nil
+      controls = RatatuiRuby::Text::Line.new(spans: [
+        tui.span(' '),
+        tui.span('×', tui.style(fg: settings.theme_item(:window_title))),
+        tui.span(' ')
+      ])
+      controls_area = RatatuiRuby::Layout::Rect.new(region.x + region.width - 4, region.y, 3, 1)
+    end
+    frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: controls, alignment: :left), controls_area)
+  else
+    @verb_table_close_mouse_region = nil
+    @verb_table_settings_mouse_region = nil
+  end
   # =========================================================================
 
   # Keep the rest of the original table layout and data rendering unchanged from here on.
@@ -106,13 +138,30 @@ def draw_middle_right_region(tui, frame, region)
 
   # DYNAMIC ANKER TRACKING: Bereken exact waar de lijnen kruisen op basis van de echte kolomgrootte!
   sep1_x = data_region.x + 1 + widths[:checkbox] + 1
-  sep2_x = sep1_x + widths[:term] + 3
-  sep3_x = sep2_x + widths[:context] + 3
+  if @verb_table_view_active
+    all_divider_positions = []
+    x = sep1_x
+    widths[:content_columns].each do |column_width|
+      all_divider_positions << x
+      x += widths[:divider] + column_width
+    end
+    top_divider_positions = all_divider_positions
+  else
+    sep2_x = sep1_x + widths[:term] + 3
+    sep3_x = sep2_x + widths[:context] + 3
+    top_divider_positions = [sep2_x, sep3_x]
+    all_divider_positions = [sep1_x, sep2_x, sep3_x]
+  end
 
-  top_divider_positions = [sep2_x, sep3_x]
-  all_divider_positions = [sep1_x, sep2_x, sep3_x]
-
+  # Keep the top junctions visible, except where they would overwrite the verb-table title.
+  title_end_x = if @verb_table_view_active
+                  region.x + 1 + settings.language_string(:verb_table_title).to_s.length + 1
+                else
+                  nil
+                end
   top_divider_positions.each do |div_x|
+    next if title_end_x && div_x <= title_end_x
+
     frame.render_widget(tui.paragraph(text: '┬', style: style_junction),
                         RatatuiRuby::Layout::Rect.new(div_x, region.y, 1, 1))
   end
@@ -127,50 +176,28 @@ def draw_middle_right_region(tui, frame, region)
 end
 
 def render_permanent_table_dividers(tui, frame, data_region, widths)
-  table_context_menu_open =
-    defined?(@popup) && @popup&.active? &&
-    @popup.active_popup[:type] == :context_menu &&
-    @popup.active_popup[:context_menu_source] == :table
-
-  is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? && !table_context_menu_open
-  has_active_error_alert = defined?(@status_message) && !@status_message.nil?
-  is_command_mode = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || defined?(@command_mode_visible) && @command_mode_visible
-  table_has_focus =
-    table_context_menu_open ||
-    (
-      ((@active_focus.to_s == 'table') ||
-       (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) &&
-      !has_active_error_alert &&
-      !is_popup_active &&
-      !is_command_mode
-    )
-  border_color = AppConfig.settings.theme_item(table_has_focus ? :window_border : :foreground)
-
-  divider_style = {
-    fg: border_color,
-    modifiers: table_has_focus ? [] : [:dim]
-  }
-  # Bereken de exacte X-as ankers op basis van de kolomwiskunde + column_spacing (3)
-  # We houden exact rekening met de highlight_spacing (:always) die 1 startmarge pakt.
-  cursor_margin = 1
-
-  sep1_x = data_region.x + cursor_margin + widths[:checkbox] + 1
-  sep2_x = sep1_x + widths[:term] + 3
-  sep3_x = sep2_x + widths[:context] + 3
-
-  (0...data_region.height.to_i).each do |line_offset|
-    line_y = data_region.y + line_offset
-
-    # Draw the three dividers from top to bottom across the entire region.
-    frame.render_widget(tui.paragraph(text: '│', style: divider_style),
-                        RatatuiRuby::Layout::Rect.new(sep1_x, line_y, 1, 1))
-    frame.render_widget(tui.paragraph(text: '│', style: divider_style),
-                        RatatuiRuby::Layout::Rect.new(sep2_x, line_y, 1, 1))
-    frame.render_widget(tui.paragraph(text: '│', style: divider_style),
-                        RatatuiRuby::Layout::Rect.new(sep3_x, line_y, 1, 1))
+  popup_menu = defined?(@popup) && @popup&.active? && @popup.active_popup[:type] == :context_menu && @popup.active_popup[:context_menu_source] == :table
+  popup = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? && !popup_menu
+  command = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || @command_mode_visible
+  error = defined?(@status_message) && !@status_message.nil?
+  focused = popup_menu || (((@active_focus.to_s == 'table') || (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) && !error && !popup && !command)
+  style = { fg: AppConfig.settings.theme_item(focused ? :window_border : :foreground), modifiers: focused ? [] : [:dim] }
+  x = data_region.x + 1 + widths[:checkbox] + 1
+  if @verb_table_view_active
+    widths[:content_columns].each do |column_width|
+      data_region.height.to_i.times do |offset|
+        frame.render_widget(tui.paragraph(text: '│', style: style), RatatuiRuby::Layout::Rect.new(x, data_region.y + offset, 1, 1))
+      end
+      x += widths[:divider] + column_width
+    end
+  else
+    [x, x + widths[:term] + 3, x + widths[:term] + widths[:context] + 6].each do |position|
+      data_region.height.to_i.times do |offset|
+        frame.render_widget(tui.paragraph(text: '│', style: style), RatatuiRuby::Layout::Rect.new(position, data_region.y + offset, 1, 1))
+      end
+    end
   end
 end
-
 def table_colors(active_table)
   settings = AppConfig.settings
 
@@ -188,7 +215,7 @@ def table_colors(active_table)
   }
 end
 
-def build_table_block(tui, colors)
+def build_table_block(tui, colors, show_close_control: false)
   settings = AppConfig.settings
 
   table_context_menu_open =
@@ -208,8 +235,16 @@ def build_table_block(tui, colors)
                    { fg: settings.theme_item(:foreground), modifiers: [:dim] }
                  end
 
-  tui.block(title: nil, border_style: border_style, style: { bg: settings.theme_item(:background) }, borders: [:all],
-            border_type: settings.corner)
+  titles = []
+
+  RatatuiRuby::Widgets::Block.new(
+    title: nil,
+    titles: titles,
+    border_style: border_style,
+    style: { bg: settings.theme_item(:background) },
+    borders: [:all],
+    border_type: settings.corner
+  )
 end
 
 def table_regions(tui, interior)
@@ -227,34 +262,60 @@ end
 def table_column_widths(data_region)
   checkbox = 5
   div_w = 3
+  if @verb_table_view_active
+    table = @library&.selected_verb_table
+    template = table && VerbLanguageTemplates.fetch(table.language)
+    field_count = table&.custom ? table.form_columns.length : (template ? template[:fields].length : 1)
+    count = field_count + 2
 
-  # 1. Bereken de exacte totale binnenruimte die we overhouden voor data
-  # We trekken de checkbox (5) en de 3 dividers (3 * 3 = 9) af van de breedte van de regio
+    # Keep the complete column grid inside narrow terminals. The old minimum
+    # width of one cell per column could still make the table wider than its
+    # viewport, so the final header was clipped by the table widget before
+    # its own ellipsis logic could run.
+    minimum_with_wide_dividers = checkbox + (count * (div_w + 1)) + 3
+    div_w = 1 if data_region.width < minimum_with_wide_dividers
+    # Keep at least one blank cell between the final header and the
+    # table's right border, even when the terminal is very narrow.
+    last_padding = [3, [data_region.width - checkbox - (count * (div_w + 1)), 1].max].min
+    checkbox = [checkbox, [data_region.width - (count * (div_w + 1)) - last_padding, 1].max].min
+
+    # Keep the entire verb-table grid one terminal cell narrower than its
+    # viewport. This reserves a real gap before the pane's right border;
+    # padding inside the final cell alone is not sufficient.
+    available = [data_region.width - 1 - checkbox - (div_w * count) - last_padding, count].max
+    base, remainder = available.divmod(count)
+    content_widths = Array.new(count, base)
+    remainder.times { |index| content_widths[index] += 1 }
+    return { checkbox: checkbox, divider: div_w, last_padding: last_padding,
+             term: content_widths.first, forms: content_widths[1...-1],
+             meaning: content_widths.last, content_columns: content_widths }
+  end
   total_net = data_region.width - checkbox - (div_w * 3)
+  equal_width, remainder = total_net.divmod(3)
+  { checkbox: checkbox, term: [equal_width, 12].max, context: [equal_width, 12].max,
+    meaning: [equal_width + remainder, 12].max, divider: div_w }
+end
+def truncate_table_header(text, max_width)
+  value = text.to_s
+  width = [max_width.to_i, 0].max
+  return value if Unicode::DisplayWidth.of(value) <= width
+  return '' if width.zero?
+  return '…' if width == 1
 
-  # 2. Verdeel de ruimte exact over de 3 kolommen via integer-divisie
-  equal_width = (total_net / 3).floor
+  result = +''
+  used_width = 0
+  value.grapheme_clusters.each do |cluster|
+    cluster_width = Unicode::DisplayWidth.of(cluster)
+    break if used_width + cluster_width + 1 > width
 
-  # 3. Bereken het wiskundige restant (0, 1 of 2 cellen)
-  remainder = total_net % 3
-
-  # 4. Pas de evenredige breedte toe met een veilige ondergrens van 12
-  term    = [equal_width, 12].max
-  context = [equal_width, 12].max
-
-  # De meaning-kolom krijgt de basisbreedte + het eventuele restant
-  meaning = [equal_width + remainder, 12].max
-
-  {
-    checkbox: checkbox,
-    term: term,
-    context: context,
-    meaning: meaning,
-    divider: div_w
-  }
+    result << cluster
+    used_width += cluster_width
+  end
+  result + '…'
 end
 
 def render_table_header(tui, frame, region, widths, colors, settings)
+  return render_verb_table_header(tui, frame, region, widths, colors, settings) if @verb_table_view_active
   @table_header_mouse_region = {
     x: region.x,
     y: region.y,
@@ -262,13 +323,25 @@ def render_table_header(tui, frame, region, widths, colors, settings)
     height: region.height
   }
 
-  headers = [
-    settings.language_string(:table_header_field1).to_s, # Study (Index 0)
-    settings.language_string(:table_header_field2).to_s, # Term (Index 1)
-    settings.language_string(:table_header_field3).to_s, # Context (Index 2)
-    settings.language_string(:table_header_field4).to_s  # Meaning (Index 3)
-  ]
-  triangle = @current_sort_dir == :asc ? '╿' : '╽'
+  headers = if @verb_table_view_active
+              verb_table = @library&.selected_verb_table
+              template = verb_table && VerbLanguageTemplates.fetch(verb_table.language)
+              [
+                settings.language_string(:table_header_field1).to_s,
+                template ? template[:infinitive_label] : 'Infinitive',
+                template ? template[:fields].map { |definition| definition[:label] }.join(' · ') : 'Principal forms',
+                settings.language_string(:table_header_field4).to_s
+              ]
+            else
+              [
+                settings.language_string(:table_header_field1).to_s,
+                settings.language_string(:table_header_field2).to_s,
+                settings.language_string(:table_header_field3).to_s,
+                settings.language_string(:table_header_field4).to_s
+              ]
+            end
+  triangle = @current_sort_dir == :asc ? '▲' : '▼'
+  divider_indicator = @current_sort_dir == :asc ? '╿' : '╽'
   dividers_on = (@show_table_dividers == true)
 
   is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
@@ -290,8 +363,11 @@ def render_table_header(tui, frame, region, widths, colors, settings)
       @sort_indicator_visible == true &&
       @current_sort_col == sort_keys[index]
 
-    make_cell = lambda do |prefix, header_text, suffix = ''|
+    make_cell = lambda do |prefix, header_text, suffix = '', cell_width|
       spans = []
+      prefix_width = Unicode::DisplayWidth.of(prefix) + (prefix.empty? ? 0 : 1)
+      suffix_width = suffix.empty? ? 0 : Unicode::DisplayWidth.of(suffix) + (suffix.start_with?(' ') ? 0 : 1)
+      visible_header = truncate_table_header(header_text, cell_width.to_i - prefix_width - suffix_width)
 
       unless prefix.empty?
         prefix_is_dimmed =
@@ -309,7 +385,7 @@ def render_table_header(tui, frame, region, widths, colors, settings)
       end
 
       spans << tui.text_span(
-        content: header_text
+        content: visible_header
       )
 
       unless suffix.empty?
@@ -342,9 +418,9 @@ def render_table_header(tui, frame, region, widths, colors, settings)
 
       prefix =
         if index.positive?
-          if index == 1 && sort_visible && @current_sort_col == :study then triangle
-          elsif index == 2 && sort_visible && @current_sort_col == :term then triangle
-          elsif index == 3 && sort_visible && @current_sort_col == :context then triangle
+          if index == 1 && sort_visible && @current_sort_col == :study then divider_indicator
+          elsif index == 2 && sort_visible && @current_sort_col == :term then divider_indicator
+          elsif index == 3 && sort_visible && @current_sort_col == :context then divider_indicator
           else '│'
           end
         else
@@ -354,16 +430,21 @@ def render_table_header(tui, frame, region, widths, colors, settings)
       header_text = header
       suffix = ''
 
+      cell_widths = [widths[:checkbox] + (dividers_on ? 2 : 3),
+                      widths[:term] + 3, widths[:context] + 3, widths[:meaning] + 3]
       make_cell.call(
         prefix,
         index == 0 ? " #{header_text}" : header_text,
-        suffix
+        suffix,
+        cell_widths[index]
       )
     else
+      cell_widths = [widths[:checkbox] + 3, widths[:term] + 3, widths[:context] + 3, widths[:meaning] + 3]
       make_cell.call(
         '',
         " #{header}",
-        is_sorted_col ? triangle : ''
+        is_sorted_col ? triangle : '',
+        cell_widths[index]
       )
     end
   end
@@ -406,10 +487,152 @@ def render_table_header(tui, frame, region, widths, colors, settings)
   indicator_area = RatatuiRuby::Layout::Rect.new(rechter_border_x, region.y, 1, 1)
 
   # Gebruik de actieve divider_style (fg van de actieve/gedimde border)
-  indicator_widget = tui.paragraph(text: triangle, style: divider_style)
+  indicator_widget = tui.paragraph(text: divider_indicator, style: divider_style)
 
   # Draw the character over the border with the highest priority.
   frame.render_widget(indicator_widget, indicator_area)
+end
+def render_verb_table_header(tui, frame, region, widths, colors, settings)
+  @table_header_mouse_region = { x: region.x, y: region.y, width: region.width, height: region.height }
+  table = @library&.selected_verb_table
+  template = table && VerbLanguageTemplates.fetch(table.language)
+  headers = [settings.language_string(:table_header_field1).to_s,
+             (template ? template[:infinitive_label] : 'Infinitive')] +
+            (table&.custom ? table.form_columns : (template ? template[:fields].map { |field| field[:label] } : ['Form'])) +
+            [settings.language_string(:table_header_field4).to_s]
+  # De taal blijft nodig voor taalspecifieke RTL-kopweergave.
+  active_header_language = table&.language || settings.language
+  # Kolomkoppen blijven altijd in het normale lettertype; de handwritten-optie
+  # geldt alleen voor de inhoud van tabelrijen.
+  handwritten_headers = false
+  header_line = lambda do |text, cell_width, force_rtl_visual: false, suffix: '', trailing_padding: false|
+    # Reserve room for the sort marker and an explicit blank at the end of the
+    # final header cell before truncating. The blank must be part of the content:
+    # relying only on the table cell's unused width can still let text touch
+    # the outer border when the widget clips the cell.
+    suffix_width = suffix.empty? ? 0 : Unicode::DisplayWidth.of(suffix) + 1
+    trailing_width = trailing_padding ? 1 : 0
+    header_width = [cell_width.to_i - suffix_width - trailing_width, 0].max
+
+    # Apply FriBidi before rendering; the table itself is laid out LTR.
+    # Column six's Hebrew label contains Hebrew text followed by a parenthetical
+    # qualifier. Force FriBidi's base direction for that one header only.
+    logical_text = truncate_table_header(text, header_width)
+    header_field = force_rtl_visual ? RatinField.new(direction: :rtl) : RatinField.new
+    header_field.text = logical_text
+    visual_text = header_field.visual_layout.map { |item| item[:char] }.join
+    line = build_study_handwritten_line(tui, visual_text, {}, handwritten_headers)
+
+    header_spans = if force_rtl_visual
+                     # Keep the visual-order text isolated, but do not add alignment padding.
+                     [RatatuiRuby::Text::Span.new(content: "\u2066"),
+                      *line.spans,
+                      RatatuiRuby::Text::Span.new(content: "\u2069")]
+                   elsif header_field.direction == :rtl
+                     # Align the visual-order RTL run within the space left by the marker.
+                     padding = [header_width - Unicode::DisplayWidth.of(visual_text), 0].max
+                     [RatatuiRuby::Text::Span.new(content: ' ' * padding),
+                      RatatuiRuby::Text::Span.new(content: "\u2066"),
+                      *line.spans,
+                      RatatuiRuby::Text::Span.new(content: "\u2069")]
+                   else
+                     line.spans.dup
+                   end
+
+    unless suffix.empty?
+      header_spans << RatatuiRuby::Text::Span.new(content: ' ')
+      header_spans << RatatuiRuby::Text::Span.new(content: suffix)
+    end
+    header_spans << RatatuiRuby::Text::Span.new(content: ' ') if trailing_padding
+
+    RatatuiRuby::Text::Line.new(spans: header_spans)
+  end
+  dividers_on = @show_table_dividers == true
+  popup = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
+  command = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || @command_mode_visible
+  error = defined?(@status_message) && !@status_message.nil?
+  focused = ((@active_focus.to_s == 'table') || (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) && !popup && !command && !error
+  divider_style = tui.style(fg: focused ? settings.theme_item(:window_border) : settings.theme_item(:foreground), modifiers: [])
+  triangle = @current_sort_dir == :asc ? '▲' : '▼'
+  divider_indicator = @current_sort_dir == :asc ? '╿' : '╽'
+
+  # In the verb table, place the sort marker on the divider immediately
+  # to the right of the sorted column, matching the deck table convention.
+  study_suffix = !dividers_on && @sort_indicator_visible == true && @current_sort_col == :study ? triangle : ''
+  cells = [tui.table_cell(content: header_line.call(headers.first, widths[:checkbox], suffix: study_suffix))]
+
+  headers.drop(1).each_with_index do |header, offset|
+    index = offset + 1
+    previous_sort_key = if index == 1
+                          :study
+                        elsif index == 2
+                          :infinitive
+                        else
+                          template ? template[:fields][index - 3][:key].to_sym : :context
+                        end
+    divider_marker = dividers_on && @sort_indicator_visible == true && @current_sort_col == previous_sort_key
+    divider_text = if dividers_on
+                     if widths[:divider].to_i <= 1
+                       divider_marker ? divider_indicator : '│'
+                     else
+                       divider_marker ? " #{divider_indicator} " : ' │ '
+                     end
+                   else
+                     ' ' * widths[:divider]
+                   end
+    cells << tui.table_cell(content: tui.text_line(spans: [
+      tui.text_span(content: divider_text, style: divider_style)
+    ]))
+
+    sort_key = if index == 1
+                 :infinitive
+               elsif index == headers.length - 1
+                 :meaning
+               else
+                 (template ? template[:fields][index - 2][:key].to_sym : :context)
+               end
+    # Header markers are only used without column dividers. With dividers
+    # enabled, the marker belongs on the divider to the right of the sorted
+    # column (or on the outer right edge for the final column).
+    # Determine the final header from the actual header list, not the
+    # calculated content-width array. The Russian template has ten sortable
+    # columns; its tenth (Meaning) header must receive the same suffix as the
+    # deck table when dividers are disabled.
+    is_last_column = index == headers.length - 1
+    show_header_marker = !dividers_on &&
+                         @sort_indicator_visible == true &&
+                         @current_sort_col == sort_key
+    cell_width = widths[:content_columns][offset] + (is_last_column ? widths[:last_padding].to_i : 0)
+    # The final cell includes the reserved right-side padding in its widget
+    # width. Do not let the header text consume that padding: keep one blank
+    # terminal cell between the text (and optional sort marker) and the border.
+    force_rtl_visual = active_header_language.to_s == 'he' && index == 5
+    cells << tui.table_cell(content: header_line.call(
+      header, cell_width,
+      force_rtl_visual: force_rtl_visual,
+      suffix: show_header_marker ? triangle : '',
+      trailing_padding: is_last_column
+    ))
+  end
+
+  title_style = { fg: settings.theme_item(:table_header_text), modifiers: colors[:active_table] ? [] : [:dim] }
+  constraints = [tui.constraint(:length, widths[:checkbox])]
+  widths[:content_columns].each_with_index do |width, index|
+    constraints << tui.constraint(:length, widths[:divider])
+    extra_padding = index == widths[:content_columns].length - 1 ? widths[:last_padding].to_i : 0
+    constraints << tui.constraint(:length, width + extra_padding)
+  end
+
+  frame.render_widget(tui.table(rows: [tui.row(cells: cells, style: title_style)], widths: constraints,
+                                column_spacing: 0, highlight_symbol: ' ', highlight_spacing: :always), region)
+
+  return unless dividers_on && @sort_indicator_visible == true && @current_sort_col == :meaning
+
+  # The final column has no internal divider after it; use the outer edge as
+  # its divider marker, never the column header.
+  right_border_x = region.x + region.width
+  indicator_area = RatatuiRuby::Layout::Rect.new(right_border_x, region.y, 1, 1)
+  frame.render_widget(tui.paragraph(text: divider_indicator, style: divider_style), indicator_area)
 end
 
 def render_table_divider(tui, frame, region, color)
@@ -431,7 +654,6 @@ def render_table_divider(tui, frame, region, color)
     region
   )
 end
-
 def render_table_data(tui, frame, data_region, widths, colors, settings, outer_region)
   @table_panel_mouse_region = {
     x: outer_region.x,
@@ -489,16 +711,19 @@ def render_table_data(tui, frame, data_region, widths, colors, settings, outer_r
       row_style = alternate_background ? { bg: alternate_background } : {}
       divider = @show_table_dividers == true ? ' │ ' : '   '
 
-      cells = [
-        widths[:checkbox],
-        widths[:divider],
-        widths[:term],
-        widths[:divider],
-        widths[:context],
-        widths[:divider],
-        widths[:meaning] + 3
-      ].each_with_index.map do |width, cell_index|        content = cell_index.odd? ? divider : ' ' * width.to_i
-        RatatuiRuby::Widgets::Cell.new(content: content)
+      if @verb_table_view_active
+        cells = [RatatuiRuby::Widgets::Cell.new(content: ' ' * widths[:checkbox].to_i)]
+        widths[:content_columns].each_with_index do |width, column_index|
+          cells << RatatuiRuby::Widgets::Cell.new(content: divider)
+          extra_padding = column_index == widths[:content_columns].length - 1 ? widths[:last_padding].to_i : 0
+          cells << RatatuiRuby::Widgets::Cell.new(content: ' ' * (width.to_i + extra_padding))
+        end
+      else
+        cells = [widths[:checkbox], widths[:divider], widths[:term], widths[:divider],
+                 widths[:context], widths[:divider], widths[:meaning] + 3].each_with_index.map do |width, cell_index|
+          content = cell_index.odd? ? divider : ' ' * width.to_i
+          RatatuiRuby::Widgets::Cell.new(content: content)
+        end
       end
 
       table_rows << tui.row(cells: cells, style: row_style)
@@ -532,6 +757,27 @@ def split_table_content_region(data_region, outer_region)
 end
 
 def active_cards_for_table
+  if @verb_table_view_active
+    table = @library&.selected_verb_table
+    verbs = Array(table&.verbs).dup
+    sort_key = @current_sort_col
+    sort_method = case sort_key
+                  when :study then ->(verb) { verb.study ? 0 : 1 }
+                  when :term then ->(verb) { verb.term.to_s.downcase }
+                  when :infinitive then ->(verb) { verb.infinitive.to_s.downcase }
+                  when :context then ->(verb) { verb.context.to_s.downcase }
+                  when :meaning
+                    ->(verb) { (verb.respond_to?(:meaning_for) ? verb.meaning_for(@library&.selected_verb_table&.meaning_language || AppConfig.settings.language) : verb.meaning).to_s.downcase }
+                  when :none, nil then nil
+                  else ->(verb) { verb.forms[sort_key.to_s].to_s.downcase }
+                  end
+    if sort_method
+      verbs = verbs.sort_by(&sort_method)
+      verbs.reverse! if @current_sort_dir == :desc
+    end
+    return verbs
+  end
+
   return active_cards if respond_to?(:active_cards, true)
 
   nodes = @tree&.respond_to?(:visible_nodes) ? @tree.visible_nodes : []
@@ -540,6 +786,8 @@ def active_cards_for_table
 end
 
 def alternate_table_rows_allowed?
+  return true if @verb_table_view_active
+
   nodes = @tree&.respond_to?(:visible_nodes) ? @tree.visible_nodes : []
   selected_node = nodes[@tree_state&.selected || 0]
 
@@ -641,7 +889,8 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
 
   # UNIVERSELE MEMORY GATEWAY:
   # Vraag live de handgeschreven status op van de actieve taal-omgeving.
-  active_lang = AppConfig.settings.language || :ru
+  active_verb_table = @verb_table_view_active ? @library&.selected_verb_table : nil
+  active_lang = active_verb_table ? active_verb_table.language : (AppConfig.settings.language || :ru)
   is_handwritten = AppConfig.settings.handwritten?(active_lang)
 
   cards.each_with_index.map do |card, screen_index|
@@ -811,6 +1060,46 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
                                                                             style: row_style)
                                               ])
 
+  if @verb_table_view_active
+    table = @library&.selected_verb_table
+    template = table && VerbLanguageTemplates.fetch(table.language)
+    definitions = if table&.custom
+                    table.form_columns.each_with_index.map { |label, index| { key: "custom_#{index}", label: label } }
+                  else
+                    template ? template[:fields] : []
+                  end
+    divider_cell = lambda do
+      if @show_table_dividers == true
+        RatatuiRuby::Widgets::Cell.new(content: RatatuiRuby::Text::Line.new(spans: [
+          RatatuiRuby::Text::Span.new(content: ' ', style: row_style),
+          RatatuiRuby::Text::Span.new(content: '│', style: { fg: table_has_focus ? settings.theme_item(:window_border) : settings.theme_item(:foreground), bg: row_style[:bg], modifiers: table_has_focus ? [] : [:dim] }),
+          RatatuiRuby::Text::Span.new(content: ' ', style: row_style)
+        ]))
+      else
+        RatatuiRuby::Widgets::Cell.new(content: '   ')
+      end
+    end
+    rtl_table = table&.language.to_s == 'he'
+    cells = [RatatuiRuby::Widgets::Cell.new(content: checkbox_line), divider_cell.call]
+    cells << highlighted_table_cell(card.term, widths[:term], row_style, highlight_style, search_regex, selected_row, term_hw, rtl_table)
+    definitions.each_with_index do |definition, index|
+      cells << divider_cell.call
+      conditions = definition[:applies_when]
+      applicable = conditions.nil? || conditions.all? { |key, expected| card.forms[key].to_s == expected.to_s }
+      value = applicable ? card.forms[definition[:key]].to_s.strip : ''
+      cells << highlighted_table_cell(value, widths[:forms][index].to_i, row_style, highlight_style, search_regex, selected_row, context_hw, rtl_table)
+    end
+    cells << divider_cell.call
+    meaning_text = card.respond_to?(:meaning_for) ? card.meaning_for(table&.meaning_language || settings.language) : card.meaning
+    # Keep every Meaning value at least one terminal position inside the
+    # column's right edge, independently of the cell's allocated padding.
+    meaning_width = [widths[:meaning].to_i - 1, 1].max
+    # Meaning direction follows the actual translated text, not the source verb-table language.
+    # highlighted_table_cell detects RTL/LTR from the first strong character itself.
+    cells << highlighted_table_cell(meaning_text, meaning_width, row_style, highlight_style, search_regex, selected_row, meaning_hw)
+    return cells
+  end
+
   safe_meaning_width = [widths[:meaning] - 2, 12].max
 
   cells = []
@@ -822,11 +1111,39 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
                                   term_hw)
   cells << RatatuiRuby::Widgets::Cell.new(content: make_divider_line.call)
 
-  cells << highlighted_table_cell(card.context, widths[:context], row_style, highlight_style, search_regex,
+  context_text = if @verb_table_view_active
+                    verb_table = @library&.selected_verb_table
+                    template = verb_table && VerbLanguageTemplates.fetch(verb_table.language)
+                    if template
+                      template[:fields].filter_map do |definition|
+                        conditions = definition[:applies_when]
+                        applicable = conditions.nil? || conditions.all? do |field_key, expected_value|
+                          card.forms[field_key].to_s == expected_value.to_s
+                        end
+                        next unless applicable
+
+                        value = card.forms[definition[:key]].to_s.strip
+                        next if value.empty?
+
+                        "#{definition[:label]}: #{value}"
+                      end.join(' · ')
+                    else
+                      card.context
+                    end
+                  else
+                    card.context
+                  end
+
+  cells << highlighted_table_cell(context_text, widths[:context], row_style, highlight_style, search_regex,
                                   selected_row, context_hw)
   cells << RatatuiRuby::Widgets::Cell.new(content: make_divider_line.call)
 
-  cells << highlighted_table_cell(card.meaning, safe_meaning_width, row_style, highlight_style, search_regex,
+  meaning_text = if @verb_table_view_active && card.respond_to?(:meaning_for)
+                   card.meaning_for(settings.language)
+                 else
+                   card.meaning
+                 end
+  cells << highlighted_table_cell(meaning_text, safe_meaning_width, row_style, highlight_style, search_regex,
                                   selected_row, meaning_hw)
 
   cells
@@ -847,7 +1164,7 @@ def table_cell_rtl?(text)
 end
 
 def highlighted_table_cell(raw_text, max_width, base_style, highlight_style, search_regex, is_row_selected = false,
-                           is_handwritten = false)
+                           is_handwritten = false, force_right_align = false, center_align = false)
   raw_value = raw_text.to_s
   visual_field = RatinField.new
   visual_field.text = raw_value
@@ -1014,9 +1331,18 @@ def highlighted_table_cell(raw_text, max_width, base_style, highlight_style, sea
     spans << RatatuiRuby::Text::Span.new(content: ' ', style: final_base)
   end
 
-  # Right-align RTL cells by adding leading spaces.
-  # Keep the text in its existing visual order.
-  if table_cell_rtl?(raw_value)
+  # Center selected drill columns without changing the visual order of RTL text.
+  # Other callers retain the existing direction-aware alignment.
+  if center_align
+    visible_width = Unicode::DisplayWidth.of(visual_text)
+    padding = [max_width - visible_width, 0].max
+    left_padding = padding / 2
+    spans.unshift(RatatuiRuby::Text::Span.new(content: ' ' * left_padding, style: base_style)) if left_padding.positive?
+    right_padding = padding - left_padding
+    spans << RatatuiRuby::Text::Span.new(content: ' ' * right_padding, style: base_style) if right_padding.positive?
+  elsif force_right_align || table_cell_rtl?(raw_value)
+    # Right-align RTL cells by adding leading spaces.
+    # Keep the text in its existing visual order.
     visible_width = Unicode::DisplayWidth.of(visual_text)
     leading_padding = [max_width - visible_width, 0].max
 
@@ -1049,7 +1375,7 @@ def highlighted_table_cell(raw_text, max_width, base_style, highlight_style, sea
   RatatuiRuby::Widgets::Cell.new(content: line)
 rescue Regexp::TimeoutError
   notify_regex_timeout
-  highlighted_table_cell(raw_text, max_width, base_style, highlight_style, nil, is_row_selected, is_handwritten)
+  highlighted_table_cell(raw_text, max_width, base_style, highlight_style, nil, is_row_selected, is_handwritten, force_right_align, center_align)
 end
 
 # DE ABSOLUTE DOORBRAAK: Voegt :italic rechtstreeks samen op het diepste Span-niveau!
@@ -1366,25 +1692,22 @@ def table_row_style(selected, visually_active, colors, alternate_background = ni
 end
 
 def render_table_widget(tui, frame, region, widths, rows)
-  constraints = []
-  constraints << tui.constraint(:length, widths[:checkbox])
-  constraints << tui.constraint(:length, widths[:divider])
-  constraints << tui.constraint(:length, widths[:term])
-  constraints << tui.constraint(:length, widths[:divider])
-  constraints << tui.constraint(:length, widths[:context])
-  constraints << tui.constraint(:length, widths[:divider])
-  constraints << tui.constraint(:length, widths[:meaning] + 3) # FIX: Spacing pariteit voor Meaning!
-
-  table = tui.table(
-    rows: rows,
-    widths: constraints,
-    column_spacing: 0,
-    highlight_symbol: ' ',
-    highlight_spacing: :always
-  )
-  frame.render_widget(table, region)
+  constraints = [tui.constraint(:length, widths[:checkbox])]
+  if @verb_table_view_active
+    widths[:content_columns].each_with_index do |width, index|
+      constraints << tui.constraint(:length, widths[:divider])
+      constraints << tui.constraint(:length, width + (index == widths[:content_columns].length - 1 ? widths[:last_padding].to_i : 0))
+    end
+  else
+    constraints.concat([
+      tui.constraint(:length, widths[:divider]), tui.constraint(:length, widths[:term]),
+      tui.constraint(:length, widths[:divider]), tui.constraint(:length, widths[:context]),
+      tui.constraint(:length, widths[:divider]), tui.constraint(:length, widths[:meaning] + 3)
+    ])
+  end
+  frame.render_widget(tui.table(rows: rows, widths: constraints, column_spacing: 0,
+                                highlight_symbol: ' ', highlight_spacing: :always), region)
 end
-
 def render_table_scrollbar(tui, frame, region, total_rows, colors, visually_active)
   return unless total_rows > region.height.to_i
 

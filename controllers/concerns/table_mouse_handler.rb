@@ -1,11 +1,221 @@
 module TableMouseHandler
+  def show_verb_table_selector_popup(x, y)
+    templates = VerbLanguageTemplates.supported_languages.filter_map do |language|
+      template = VerbLanguageTemplates.fetch(language)
+      [language, template] if template
+    end
+    labels = templates.map do |language, template|
+      template[:code].upcase
+    end
+    custom_tables = Array(@library&.verb_tables).select(&:custom)
+    labels.concat(custom_tables.map { |table| table.language.to_s.upcase })
+    labels << '+'
+
+    current_table = @library&.selected_verb_table
+
+    @popup.show(title: '', type: :context_menu, alignment: :left) { true }
+    popup = @popup.active_popup
+    popup[:items] = labels
+    popup[:actions] = Array.new(templates.length, :verb_table_template_select)
+    popup[:verb_table_languages] = templates.map(&:first) + Array.new(custom_tables.length) + [nil]
+    popup[:verb_table_table_ids] = Array.new(templates.length) + custom_tables.map(&:id) + [nil]
+    popup[:context_menu_source] = :verb_table_selector
+    popup[:disabled_actions] = []
+    popup[:submenu_items] = []
+    popup[:submenu_options] = []
+    popup[:submenu_actions] = []
+    popup[:selected_index] = if current_table&.custom
+                               templates.length + custom_tables.index { |table| table.id == current_table.id }.to_i
+                             else
+                               templates.index { |language, _template| language.to_s == current_table&.language.to_s } || 0
+                             end
+    popup[:x] = x
+    # Open below the title bar so the menu border does not cover the panel title.
+    popup[:y] = y + 1
+    @active_focus = :popup
+    true
+  end
+
+  def select_verb_table_by_id(table_id)
+    return false unless @library&.select_verb_table(table_id)
+
+    @table_state.select(0) if @table_state
+    @table_viewport_offset = 0
+    @normal_page_viewport_start = 0
+    @active_focus = :table
+    @last_focus = :table
+    invalidate_verb_table_presentation_caches
+    true
+  end
+
+  def show_custom_verb_table_popup(table: nil)
+    # The form may be opened from the language selector in the menu bar.
+    # Always return focus to the verb table when the form is closed.
+    @last_focus = :table
+
+    language_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_language_placeholder))
+    language_field.text = table&.language.to_s
+    columns_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_columns_placeholder))
+    columns_field.text = table&.form_columns.to_a.join(', ')
+    fields = { language: language_field, columns: columns_field }
+    if table
+      delete_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_delete_placeholder))
+      fields[:remove] = delete_field
+    end
+    @popup.show(title: AppConfig.settings.language_string(table ? :custom_verb_table_edit_title : :custom_verb_table_new_title),
+                type: :form, fields: fields) do |data|
+      if table && data[:remove].to_s.strip.casecmp('DELETE').zero?
+        @library.remove_verb_table(table.id)
+        @library_dirty = true
+        @table_state.select(0) if @table_state
+        @active_focus = :table
+        @last_focus = :table
+        invalidate_verb_table_presentation_caches
+        next true
+      end
+
+      language = data[:language].to_s.strip.downcase
+      columns = VerbTable.normalize_form_columns(data[:columns].to_s.split(','))
+      raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_required_error) if language.empty? || columns.empty?
+      if VerbLanguageTemplates.supported?(language)
+        raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_standard_language_error)
+      end
+
+      if table
+        raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_edit_only_error) unless table.custom
+
+        @library.verb_tables_for_language(language).each do |existing|
+          next if existing.id == table.id
+
+          raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_duplicate_language_error)
+        end
+        table.language = language
+        table.name = nil
+        table.form_columns = columns
+      else
+        created = @library.create_verb_table(language: language, custom: true, form_columns: columns,
+                                              select: true)
+        @library.select_verb_table(created.id)
+      end
+      @library_dirty = true
+      invalidate_verb_table_presentation_caches
+      @table_state.select(0) if @table_state
+      @table_viewport_offset = 0
+      @normal_page_viewport_start = 0
+      @active_focus = :table
+      @last_focus = :table
+      @menu_dropdown_open = false if defined?(@menu_dropdown_open)
+      @menu_submenu_pinned = false if defined?(@menu_submenu_pinned)
+      @menu_origin_focus = nil if defined?(@menu_origin_focus)
+      @focus_before_help = nil if defined?(@focus_before_help)
+      @active_submenu_idx = 0 if defined?(@active_submenu_idx)
+      true
+    rescue ArgumentError => error
+      trigger_statusbar_message(error.message, type: :warning) if respond_to?(:trigger_statusbar_message)
+      false
+    end
+    @active_focus = :popup
+    true
+  end
+
+  def apply_selected_verb_table_language(language)
+    if language.nil?
+      return show_custom_verb_table_popup
+    end
+    normalized_language = language.to_s.strip.downcase
+
+    unless VerbLanguageTemplates.supported?(normalized_language)
+      trigger_statusbar_message(
+        AppConfig.settings.language_string(:verb_table_language_error),
+        type: :warning
+      ) if respond_to?(:trigger_statusbar_message)
+      @active_focus = :table
+      @last_focus = :table
+      return false
+    end
+
+    # Each language has its own verb table. Reuse an existing table for the
+    # selected language rather than changing the language of the current table.
+    current_table = @library&.selected_verb_table
+    table = if current_table&.language.to_s.strip.downcase == normalized_language
+              current_table
+            else
+              Array(@library&.verb_tables_for_language(normalized_language)).first
+            end
+
+    if table
+      if current_table&.id != table.id
+        @library.select_verb_table(table.id)
+      end
+      @table_state.select(0) if @table_state
+      @table_viewport_offset = 0
+      @normal_page_viewport_start = 0
+      @active_focus = :table
+      @last_focus = :table
+      invalidate_verb_table_presentation_caches
+      return true
+    end
+
+    # No table exists for this language yet: create a separate one and leave
+    # all tables in other languages untouched.
+    show_new_verb_table_popup(language: normalized_language)
+  end
+
+  def invalidate_verb_table_presentation_caches
+    @table_visual_layout_cache = {}
+    @table_visual_cache = {}
+    @table_search_regex_signature = nil
+    @table_search_regex_cache = nil
+    @active_cards_cache_node = nil
+    @active_cards_cache_cards = nil
+  end
+
+  def show_new_verb_table_popup(language: nil)
+    normalized_language = language.to_s.strip.downcase
+    return false unless VerbLanguageTemplates.supported?(normalized_language)
+
+    table = @library.verb_tables_for_language(normalized_language).first
+    created = table.nil?
+    table ||= @library.create_verb_table(language: normalized_language)
+    @library.select_verb_table(table.id)
+    AppConfig.settings.last_selected_verb_table_id = table.id
+    AppConfig.settings.save
+    @library_dirty = true if created
+
+    @table_state.select(0) if @table_state
+    @table_viewport_offset = 0
+    @normal_page_viewport_start = 0
+    @active_focus = :table
+    @last_focus = :table
+    invalidate_verb_table_presentation_caches
+    true
+  end
+
   def handle_mouse_table_click(x, y, modifiers = [])
     focus_before_switch = @active_focus
     return false if @active_focus == :study_focus_mode
 
     close_tree_context_menu_for_panel_click(:table)
 
-    return false if %i[subject source].include?(@selected_tree_type)
+    settings_region = @verb_table_settings_mouse_region
+    if @verb_table_view_active && settings_region &&
+       x >= settings_region[:x] && x < settings_region[:x] + settings_region[:width] &&
+       y >= settings_region[:y] && y < settings_region[:y] + settings_region[:height]
+      close_command_mode_for_mouse(:table)
+      show_custom_verb_table_popup(table: @library&.selected_verb_table)
+      return true
+    end
+
+    close_region = @verb_table_close_mouse_region
+    if @verb_table_view_active && close_region &&
+       x >= close_region[:x] && x < close_region[:x] + close_region[:width] &&
+       y >= close_region[:y] && y < close_region[:y] + close_region[:height]
+      close_command_mode_for_mouse(:tree)
+      activate_tree_table_panel(:tree)
+      return true
+    end
+
+    return false if !@verb_table_view_active && %i[subject source].include?(@selected_tree_type)
 
     header = @table_header_mouse_region
 
@@ -30,20 +240,49 @@ module TableMouseHandler
 
       relative_x = x - header[:x]
 
-      study_width = widths[:checkbox] + (@show_table_dividers == true ? 2 : 3)
-      term_width = widths[:term] + 3
-      context_width = widths[:context] + 3
-
-      sort_key =
+      if @verb_table_view_active
+        study_width = widths[:checkbox] + 3
         if relative_x < study_width
-          '1'
-        elsif relative_x < study_width + term_width
-          '2'
-        elsif relative_x < study_width + term_width + context_width
-          '3'
+          sort_key = '1'
         else
-          '4'
+          table = @library&.selected_verb_table
+          template = table && VerbLanguageTemplates.fetch(table.language)
+          definitions = if table&.custom
+                          table.form_columns.each_index.map { |index| { key: "custom_#{index}" } }
+                        else
+                          template ? template[:fields] : []
+                        end
+          cursor = study_width
+          sort_key = '4'
+          widths[:content_columns].each_with_index do |column_width, column_index|
+            cursor += widths[:divider]
+            if relative_x < cursor + column_width
+              sort_key = if column_index.zero?
+                           '2'
+                         elsif column_index == widths[:content_columns].length - 1
+                           '4'
+                         else
+                           "form:#{definitions[column_index - 1][:key]}"
+                         end
+              break
+            end
+            cursor += column_width
+          end
         end
+      else
+        study_width = widths[:checkbox] + (@show_table_dividers == true ? 2 : 3)
+        term_width = widths[:term] + 3
+        context_width = widths[:context] + 3
+        sort_key = if relative_x < study_width
+                     '1'
+                   elsif relative_x < study_width + term_width
+                     '2'
+                   elsif relative_x < study_width + term_width + context_width
+                     '3'
+                   else
+                     '4'
+                   end
+      end
 
       handle_table_sorting(sort_key)
       return true
@@ -104,6 +343,22 @@ module TableMouseHandler
       @last_focus = :table
 
       return true
+    end
+
+    # In the verb table, the first column is the persistent Study checkbox.
+    if @verb_table_view_active && @table_column_widths
+      study_column_end = region[:x] + @table_column_widths[:checkbox].to_i + 3
+      if x < study_column_end
+        verb = cards[index]
+        if verb
+          verb.study = !verb.study
+          @library_dirty = true
+          @table_state.select(index)
+          @active_focus = :table
+          @last_focus = :table
+          return true
+        end
+      end
     end
 
     # Tijdens Table Search/Replace zijn alleen gevonden rijen aanklikbaar.
@@ -500,9 +755,16 @@ module TableMouseHandler
     @menu_submenu_pinned = false
     @active_submenu_idx = 0
     if @popup&.active? && @popup.active_popup[:type] == :context_menu
-      return true if @popup.active_popup[:context_menu_source] == :table
+      if @popup.active_popup[:context_menu_source] == :table
+        # A table context menu can outlive a switch between the deck and
+        # verb-table views. Reuse it only when its menu type still matches
+        # the currently active table view.
+        existing_verb_table_context = @popup.active_popup[:verb_table_context] == true
+        current_verb_table_context = @verb_table_view_active == true
+        return true if existing_verb_table_context == current_verb_table_context
+      end
 
-      # Een contextmenu uit het andere paneel vervangen door dit paneelmenu.
+      # Replace a menu from the other panel or from the previous table view.
       @popup.close
     end
 
@@ -546,29 +808,56 @@ module TableMouseHandler
       true
     end
 
-    @popup.active_popup[:items] = [
-      settings.language_string(:table_context_undo),
-      settings.language_string(:table_context_redo),
-      :separator,
-      settings.language_string(:table_context_add),
-      settings.language_string(:table_context_rename),
-      settings.language_string(:table_context_delete),
-      settings.language_string(:table_context_sort),
-      :separator,
-      settings.language_string(:table_context_search),
-      settings.language_string(:table_context_replace),
-      :separator,
-      settings.language_string(:table_context_speak),
-      :separator,
-      settings.language_string(:table_context_study)
-    ]
+    verb_table_menu = @verb_table_view_active == true
+    if verb_table_menu
+      @popup.active_popup[:items] = [
+        settings.language_string(:table_context_undo),
+        settings.language_string(:table_context_redo),
+        :separator,
+        settings.language_string(:table_context_add),
+        settings.language_string(:table_context_rename),
+        settings.language_string(:table_context_delete),
+        settings.language_string(:table_context_sort),
+        :separator,
+        settings.language_string(:table_context_search),
+        settings.language_string(:table_context_replace),
+        :separator,
+        settings.language_string(:table_context_speak),
+        :separator,
+        settings.language_string(:study_verb_drill_title)
+      ]
+      @popup.active_popup[:actions] = [
+        :undo, :redo, nil, :add, :edit, :delete,
+        :sort_submenu, nil, :search, :replace, nil, :play, nil, :study
+      ]
+      @popup.active_popup[:verb_table_context] = true
+    else
+      @popup.active_popup[:items] = [
+        settings.language_string(:table_context_undo),
+        settings.language_string(:table_context_redo),
+        :separator,
+        settings.language_string(:table_context_add),
+        settings.language_string(:table_context_rename),
+        settings.language_string(:table_context_delete),
+        settings.language_string(:table_context_sort),
+        :separator,
+        settings.language_string(:table_context_search),
+        settings.language_string(:table_context_replace),
+        :separator,
+        settings.language_string(:table_context_speak),
+        :separator,
+        settings.language_string(:table_context_study)
+      ]
+      @popup.active_popup[:actions] = [
+        :undo, :redo, nil, :add, :edit, :delete,
+        :sort_submenu, nil, :search, :replace, nil, :play, nil, :study_submenu
+      ]
+    end
 
     @popup.active_popup[:context_menu_source] = :table
-
-    @popup.active_popup[:actions] = [
-      :undo, :redo, nil, :add, :edit, :delete,
-      :sort_submenu, nil, :search, :replace, nil, :play, nil, :study_submenu
-    ]
+    # Store an explicit false as well, so deck menus can be distinguished
+    # reliably from verb-table menus when a popup is reused.
+    @popup.active_popup[:verb_table_context] = verb_table_menu
 
     @popup.active_popup[:disabled_actions] = []
     @popup.active_popup[:submenu_items] = []

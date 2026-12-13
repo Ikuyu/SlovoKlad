@@ -1,0 +1,175 @@
+# frozen_string_literal: true
+
+module VerbTableDrillInputHandler
+  private
+
+  def start_verb_table_drill(settings)
+    table = @library&.selected_verb_table
+    unless table
+      trigger_statusbar_message(settings.language_string(:verb_drill_no_table), type: :info)
+      return true
+    end
+
+    verbs = active_cards_for_table
+    # Match the deck-table study flow: only rows explicitly marked for study
+    # (the Study checkbox / card.study flag) are eligible. Cursor or multi-row
+    # selection alone must never start a drill.
+    rows = Array(verbs).select { |verb| verb.respond_to?(:study) && verb.study == true }
+    if rows.empty?
+      trigger_statusbar_message(settings.language_string(:verb_drill_select_rows), type: :info)
+      return true
+    end
+    if rows.empty?
+      trigger_statusbar_message(settings.language_string(:verb_drill_select_rows), type: :info)
+      return true
+    end
+
+    @verb_table_drill_rows = rows
+    @verb_table_drill_current_idx = 0
+    @verb_table_drill_scroll = 0
+    @verb_table_drill_revealed = {}
+    # Initialize the session with the same immediate-start lifecycle as the
+    # regular Drill (no quiz countdown or difficulty-selection phase).
+    @test_awaiting_difficulty = false
+    @test_starting = false
+    @test_finished_waiting = false
+    @test_time_was_up_notified = false
+    @test_progressbar_total = rows.length
+    @cards_to_test = rows
+    @test_drill_elapsed = 0.0
+    @test_drill_timed = false
+    @test_drill_timer_max = 2
+    @test_time_left = 0
+    @test_timer_paused = false
+    @test_last_tick_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    @current_study_mode = :verb_table_drill
+    @active_focus = :study_focus_mode
+    @last_focus = :study_focus_mode
+    @cockpit_panel_anchor = :table
+    @selected_table_rows = []
+    true
+  end
+
+  def handle_verb_table_drill_input(key, _modifiers = [])
+    return true if @test_finished_waiting == true
+
+    raw = key.to_s.sub(/\A:/, '')
+    normalized = raw.downcase
+
+    rows = Array(@verb_table_drill_rows)
+    return true if rows.empty?
+    @verb_table_drill_current_idx ||= 0
+    @verb_table_drill_revealed ||= {}
+
+    case normalized
+    when 'f5'
+      SoundManager.play(:toggle)
+      test_toggle_pause if respond_to?(:test_toggle_pause)
+      true
+    when '='
+      handle_table_speech({ cards_list: rows, selected_row: @verb_table_drill_current_idx })
+      true
+    when 'f2'
+      current_verb = rows[@verb_table_drill_current_idx]
+      table = @library&.selected_verb_table
+      active_verbs = active_cards_for_table
+      table_row = active_verbs&.index { |verb| verb.equal?(current_verb) }
+      if table && !table_row.nil? && respond_to?(:handle_table_edit_verb, true)
+        handle_table_edit_verb({
+          verb_table: table,
+          selected_row: table_row,
+          return_to_verb_table_drill: true
+        })
+      end
+      true
+    when 'tab'
+      remove_current_verb_table_drill_row
+      true
+    when 'enter', 'return', "\r", "\n", 'space', ' '
+      table = @library&.selected_verb_table
+      columns = verb_table_drill_columns(table)
+      revealed = (@verb_table_drill_revealed[@verb_table_drill_current_idx] ||= [])
+      current_verb = rows[@verb_table_drill_current_idx]
+      prompt_key = verb_table_drill_prompt_key(current_verb, @verb_table_drill_current_idx, AppConfig.settings.study_strategy)
+      values = verb_table_drill_values(current_verb, table, columns)
+      next_column = columns.find do |column|
+        key = column[:key]
+        key != prompt_key && !revealed.include?(key) && !values[key].to_s.strip.empty?
+      end
+      if next_column
+        revealed << next_column[:key]
+        SoundManager.play(:select)
+      else
+        # Once the last column is visible, another Enter/Space advances to the
+        # next row, wrapping from the final row back to the first. Moving clears
+        # the previous row's revealed cells; only Tab removes a row.
+        next_index = (@verb_table_drill_current_idx + 1) % rows.length
+        move_verb_table_drill_selection(next_index)
+        @verb_table_drill_scroll = 0 if next_index.zero?
+
+      end
+      true
+    when 'up', 'k'
+      move_verb_table_drill_selection((@verb_table_drill_current_idx - 1) % rows.length)
+      true
+    when 'down', 'j'
+      move_verb_table_drill_selection((@verb_table_drill_current_idx + 1) % rows.length)
+      true
+    when 'page_up', 'pageup', 'page-down', 'page_down', 'pagedown'
+      page_up = %w[page_up pageup].include?(normalized)
+      page_size = [@verb_table_drill_visible_rows.to_i, 1].max
+      target_index = @verb_table_drill_current_idx + (page_up ? -page_size : page_size)
+      target_index = [[target_index, 0].max, rows.length - 1].min
+      move_verb_table_drill_selection(target_index)
+      true
+    when 'home'
+      move_verb_table_drill_selection(0)
+      @verb_table_drill_scroll = 0
+      true
+    when 'end'
+      move_verb_table_drill_selection(rows.length - 1)
+      true
+    when 'g'
+      if raw == 'G'
+        move_verb_table_drill_selection(rows.length - 1)
+      else
+        move_verb_table_drill_selection(0)
+        @verb_table_drill_scroll = 0
+      end
+      true
+    else
+      true
+    end
+  end
+
+  # Remove only the active drill row; the source verb table remains untouched.
+  def remove_current_verb_table_drill_row
+    removed_index = @verb_table_drill_current_idx.to_i
+    @verb_table_drill_rows.delete_at(removed_index)
+    @verb_table_drill_revealed = (@verb_table_drill_revealed || {}).each_with_object({}) do |(index, revealed), shifted|
+      next if index == removed_index
+
+      shifted[index > removed_index ? index - 1 : index] = revealed
+    end
+    @cards_to_test = @verb_table_drill_rows
+    if @verb_table_drill_rows.empty?
+      SoundManager.play(:finished, force: true)
+      @test_finished_waiting = true
+    else
+      @verb_table_drill_current_idx = [removed_index, @verb_table_drill_rows.length - 1].min
+      SoundManager.play(:exclude)
+    end
+    @table_changed = true
+  end
+
+  # Revealed cells belong only to the row currently being studied.
+  def move_verb_table_drill_selection(next_index)
+    current_index = @verb_table_drill_current_idx.to_i
+    next_index = next_index.to_i
+    if next_index != current_index
+      @verb_table_drill_revealed ||= {}
+      @verb_table_drill_revealed.delete(current_index)
+      @verb_table_drill_current_idx = next_index
+    end
+  end
+end

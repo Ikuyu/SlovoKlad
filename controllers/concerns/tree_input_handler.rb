@@ -1477,8 +1477,8 @@ module TreeInputHandler
       if new_name.empty?
         if respond_to?(:trigger_statusbar_message, true)
           trigger_statusbar_message(
-            "#{settings.language_string(:statusbar_form_error)}: #{settings.language_string(:statusbar_name_required)}!",
-            type: :error,
+            "#{settings.language_string(:statusbar_form_error)}: #{settings.language_string(:statusbar_name_required)}.",
+            type: :warning,
             beep: settings.sounds
           )
         end

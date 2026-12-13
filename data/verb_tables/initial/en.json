@@ -1,0 +1,2149 @@
+{
+  "schema_version": 1,
+  "language": "en",
+  "dataset_version": "2026-12-11.2",
+  "description": "Curated core list of 109 common English irregular verbs for learner courses and textbooks; excludes low-priority specialist and uncommon entries.",
+  "sources": [
+    {
+      "id": "englishcue-irregular-verbs-list-2026",
+      "name": "EnglishCue — English irregular verbs list",
+      "url": "https://englishcue.app/english-verbs/irregular-verbs-list",
+      "license": "Learner reference for the 146-item selection; the dataset licence is recorded separately.",
+      "citation": "EnglishCue (2026). English irregular verbs list. https://englishcue.app/english-verbs/irregular-verbs-list."
+    },
+    {
+      "id": "englishcue-verb-forms-dataset-2026",
+      "name": "EnglishCue — English verb forms dataset",
+      "url": "https://englishcue.app/datasets/english-verb-forms",
+      "license": "CC BY 4.0",
+      "citation": "EnglishCue (2026). English verb forms dataset. https://englishcue.app/datasets/english-verb-forms. Licensed under CC BY 4.0."
+    },
+    {
+      "id": "cygnet-odwn-nl",
+      "name": "Open Dutch WordNet",
+      "version": "1.3.🦢",
+      "url": "http://wordpress.let.vupr.nl/odwn/",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "citation": "Open Dutch WordNet. Marten Postma and Emiel van Miltenburg and Roxane Segers and Anneleen Schoen and Piek Vossen, Proceedings of the Global WordNet Conference 2016, (2016)."
+    },
+    {
+      "id": "cygnet-oewn",
+      "name": "Open English Wordnet",
+      "version": "2025+.🦢",
+      "url": "https://github.com/globalwordnet/english-wordnet",
+      "license": "https://creativecommons.org/licenses/by/4.0",
+      "citation": "Open English Wordnet; Cygnet 2026.12.05."
+    },
+    {
+      "id": "cygnet-pwn",
+      "name": "Princeton WordNet",
+      "version": "3.0",
+      "url": "https://wordnet.princeton.edu/",
+      "license": "wordnet",
+      "citation": "Christiane Fellbaum (Ed.) 1998 WordNet: An electronic lexical database. MIT Press."
+    },
+    {
+      "id": "cygnet-tufs-en",
+      "name": "TUFS Basic English Wordnet",
+      "version": "2026.04.06.🦢",
+      "url": "https://github.com/omwn/tufs/",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "citation": "Francis Bond, Hiroki Nomoto, Luís Morgado da Costa, and Arthur Bond. 2020. Linking the TUFS Basic Vocabulary to the Open Multilingual Wordnet. In Proceedings of the Twelfth Language Resources and Evaluation Conference, pages 3181–3188, Marseille, France. European Language Resources Association. https://aclanthology.org/2020.lrec-1.389/"
+    }
+  ],
+  "verbs": [
+    {
+      "infinitive": "be",
+      "forms": {
+        "past_simple": "was / were",
+        "past_participle": "been"
+      },
+      "meaning": "zijn",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:be",
+      "meanings": {
+        "nl": "zijn"
+      }
+    },
+    {
+      "infinitive": "let",
+      "forms": {
+        "past_simple": "let",
+        "past_participle": "let"
+      },
+      "meaning": "aankomen; doen; krijgen; laten; maken; toelaten; toestaan; verkrijgen; verpachten",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:let",
+      "meanings": {
+        "nl": "aankomen; doen; krijgen; laten; maken; toelaten; toestaan; verkrijgen; verpachten"
+      }
+    },
+    {
+      "infinitive": "set",
+      "forms": {
+        "past_simple": "set",
+        "past_participle": "set"
+      },
+      "meaning": "stellen; zetten",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:set",
+      "meanings": {
+        "nl": "stellen; zetten"
+      }
+    },
+    {
+      "infinitive": "read",
+      "forms": {
+        "past_simple": "read",
+        "past_participle": "read"
+      },
+      "meaning": "lezen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:read",
+      "meanings": {
+        "nl": "lezen"
+      }
+    },
+    {
+      "infinitive": "cut",
+      "forms": {
+        "past_simple": "cut",
+        "past_participle": "cut"
+      },
+      "meaning": "snijden",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:cut",
+      "meanings": {
+        "nl": "snijden"
+      }
+    },
+    {
+      "infinitive": "hit",
+      "forms": {
+        "past_simple": "hit",
+        "past_participle": "hit"
+      },
+      "meaning": "treffen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:hit",
+      "meanings": {
+        "nl": "treffen"
+      }
+    },
+    {
+      "infinitive": "put",
+      "forms": {
+        "past_simple": "put",
+        "past_participle": "put"
+      },
+      "meaning": "brengen; plaatsen; zetten",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:put",
+      "meanings": {
+        "nl": "brengen; plaatsen; zetten"
+      }
+    },
+    {
+      "infinitive": "cost",
+      "forms": {
+        "past_simple": "cost",
+        "past_participle": "cost"
+      },
+      "meaning": "bedragen; belopen; komen; kosten; maken; worden; zijn",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:cost",
+      "meanings": {
+        "nl": "bedragen; belopen; komen; kosten; maken; worden; zijn"
+      }
+    },
+    {
+      "infinitive": "hurt",
+      "forms": {
+        "past_simple": "hurt",
+        "past_participle": "hurt"
+      },
+      "meaning": "afknijpen; bezeren; geselen; grieven; krenken; kwellen; kwetsen; martelen; pijnigen; plagen; steken; teisteren; tormenteren",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:hurt",
+      "meanings": {
+        "nl": "afknijpen; bezeren; geselen; grieven; krenken; kwellen; kwetsen; martelen; pijnigen; plagen; steken; teisteren; tormenteren"
+      }
+    },
+    {
+      "infinitive": "quit",
+      "forms": {
+        "past_simple": "quit",
+        "past_participle": "quit"
+      },
+      "meaning": "afrekenen; aftreden; afwijken; afzweren; de handdoek in de ring werpen; opdoeken; opgeven; opheffen; terugtreden; uitvallen; verlaten; zich overgeven",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:quit",
+      "meanings": {
+        "nl": "afrekenen; aftreden; afwijken; afzweren; de handdoek in de ring werpen; opdoeken; opgeven; opheffen; terugtreden; uitvallen; verlaten; zich overgeven"
+      }
+    },
+    {
+      "infinitive": "shut",
+      "forms": {
+        "past_simple": "shut",
+        "past_participle": "shut"
+      },
+      "meaning": "sluiten",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:shut",
+      "meanings": {
+        "nl": "sluiten"
+      }
+    },
+    {
+      "infinitive": "split",
+      "forms": {
+        "past_simple": "split",
+        "past_participle": "split"
+      },
+      "meaning": "afsnijden; barsten; delen; knallen; ontbinden; scheiden; splitsen; uiteenspatten; uiteenspringen; uitspatten; verdelen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:split",
+      "meanings": {
+        "nl": "afsnijden; barsten; delen; knallen; ontbinden; scheiden; splitsen; uiteenspatten; uiteenspringen; uitspatten; verdelen"
+      }
+    },
+    {
+      "infinitive": "spread",
+      "forms": {
+        "past_simple": "spread",
+        "past_participle": "spread"
+      },
+      "meaning": "verspreiden",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:spread",
+      "meanings": {
+        "nl": "verspreiden"
+      }
+    },
+    {
+      "infinitive": "upset",
+      "forms": {
+        "past_simple": "upset",
+        "past_participle": "upset"
+      },
+      "meaning": "omduwen; omgooien; omhalen; omkegelen; omkeilen; omkiepen; omkieperen; omknikkeren; omtrekken; omverduwen; omvergooien; omverkegelen; omverwerpen; verslaan; verstoren; verwarren",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:upset",
+      "meanings": {
+        "nl": "omduwen; omgooien; omhalen; omkegelen; omkeilen; omkiepen; omkieperen; omknikkeren; omtrekken; omverduwen; omvergooien; omverkegelen; omverwerpen; verslaan; verstoren; verwarren"
+      }
+    },
+    {
+      "infinitive": "have",
+      "forms": {
+        "past_simple": "had",
+        "past_participle": "had"
+      },
+      "meaning": "hebben",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:have",
+      "meanings": {
+        "nl": "hebben"
+      }
+    },
+    {
+      "infinitive": "say",
+      "forms": {
+        "past_simple": "said",
+        "past_participle": "said"
+      },
+      "meaning": "aannemen; aanvoeren; bevelen; beweren; luiden; opgeven; opzeggen; pretenderen; staan; stellen; vermoeden; veronderstellen; zeggen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:say",
+      "meanings": {
+        "nl": "aannemen; aanvoeren; bevelen; beweren; luiden; opgeven; opzeggen; pretenderen; staan; stellen; vermoeden; veronderstellen; zeggen"
+      }
+    },
+    {
+      "infinitive": "make",
+      "forms": {
+        "past_simple": "made",
+        "past_participle": "made"
+      },
+      "meaning": "maken",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:make",
+      "meanings": {
+        "nl": "maken"
+      }
+    },
+    {
+      "infinitive": "think",
+      "forms": {
+        "past_simple": "thought",
+        "past_participle": "thought"
+      },
+      "meaning": "denken; menen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:think",
+      "meanings": {
+        "nl": "denken; menen"
+      }
+    },
+    {
+      "infinitive": "find",
+      "forms": {
+        "past_simple": "found",
+        "past_participle": "found"
+      },
+      "meaning": "vinden",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:find",
+      "meanings": {
+        "nl": "vinden"
+      }
+    },
+    {
+      "infinitive": "tell",
+      "forms": {
+        "past_simple": "told",
+        "past_participle": "told"
+      },
+      "meaning": "bevelen; instrueren; mededelen; meedelen; navertellen; onderscheiden; oververtellen; uiteenhouden; verhalen; vertellen; waarschuwen; zeggen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:tell",
+      "meanings": {
+        "nl": "bevelen; instrueren; mededelen; meedelen; navertellen; onderscheiden; oververtellen; uiteenhouden; verhalen; vertellen; waarschuwen; zeggen"
+      }
+    },
+    {
+      "infinitive": "feel",
+      "forms": {
+        "past_simple": "felt",
+        "past_participle": "felt"
+      },
+      "meaning": "voelen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:feel",
+      "meanings": {
+        "nl": "voelen"
+      }
+    },
+    {
+      "infinitive": "leave",
+      "forms": {
+        "past_simple": "left",
+        "past_participle": "left"
+      },
+      "meaning": "nalaten",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:leave",
+      "meanings": {
+        "nl": "nalaten"
+      }
+    },
+    {
+      "infinitive": "mean",
+      "forms": {
+        "past_simple": "meant",
+        "past_participle": "meant"
+      },
+      "meaning": "bedoelen; betekenen; intenderen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:mean",
+      "meanings": {
+        "nl": "bedoelen; betekenen; intenderen"
+      }
+    },
+    {
+      "infinitive": "keep",
+      "forms": {
+        "past_simple": "kept",
+        "past_participle": "kept"
+      },
+      "meaning": "houden",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:keep",
+      "meanings": {
+        "nl": "houden"
+      }
+    },
+    {
+      "infinitive": "hear",
+      "forms": {
+        "past_simple": "heard",
+        "past_participle": "heard"
+      },
+      "meaning": "horen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:hear",
+      "meanings": {
+        "nl": "horen"
+      }
+    },
+    {
+      "infinitive": "hold",
+      "forms": {
+        "past_simple": "held",
+        "past_participle": "held"
+      },
+      "meaning": "houden",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:hold",
+      "meanings": {
+        "nl": "houden"
+      }
+    },
+    {
+      "infinitive": "bring",
+      "forms": {
+        "past_simple": "brought",
+        "past_participle": "brought"
+      },
+      "meaning": "brengen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:bring",
+      "meanings": {
+        "nl": "brengen"
+      }
+    },
+    {
+      "infinitive": "sit",
+      "forms": {
+        "past_simple": "sat",
+        "past_participle": "sat"
+      },
+      "meaning": "babysitten; neerzitten; poseren; zetelen; zitten",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:sit",
+      "meanings": {
+        "nl": "babysitten; neerzitten; poseren; zetelen; zitten"
+      }
+    },
+    {
+      "infinitive": "stand",
+      "forms": {
+        "past_simple": "stood",
+        "past_participle": "stood"
+      },
+      "meaning": "doorstaan; staan; verdragen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:stand",
+      "meanings": {
+        "nl": "doorstaan; staan; verdragen"
+      }
+    },
+    {
+      "infinitive": "lose",
+      "forms": {
+        "past_simple": "lost",
+        "past_participle": "lost"
+      },
+      "meaning": "verliezen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:lose",
+      "meanings": {
+        "nl": "verliezen"
+      }
+    },
+    {
+      "infinitive": "pay",
+      "forms": {
+        "past_simple": "paid",
+        "past_participle": "paid"
+      },
+      "meaning": "betalen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:pay",
+      "meanings": {
+        "nl": "betalen"
+      }
+    },
+    {
+      "infinitive": "meet",
+      "forms": {
+        "past_simple": "met",
+        "past_participle": "met"
+      },
+      "meaning": "ontmoeten",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:meet",
+      "meanings": {
+        "nl": "ontmoeten"
+      }
+    },
+    {
+      "infinitive": "lead",
+      "forms": {
+        "past_simple": "led",
+        "past_participle": "led"
+      },
+      "meaning": "leiden",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:lead",
+      "meanings": {
+        "nl": "leiden"
+      }
+    },
+    {
+      "infinitive": "understand",
+      "forms": {
+        "past_simple": "understood",
+        "past_participle": "understood"
+      },
+      "meaning": "snappen; verstaan; weten",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:understand",
+      "meanings": {
+        "nl": "snappen; verstaan; weten"
+      }
+    },
+    {
+      "infinitive": "spend",
+      "forms": {
+        "past_simple": "spent",
+        "past_participle": "spent"
+      },
+      "meaning": "besteden; verteren",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:spend",
+      "meanings": {
+        "nl": "besteden; verteren"
+      }
+    },
+    {
+      "infinitive": "win",
+      "forms": {
+        "past_simple": "won",
+        "past_participle": "won"
+      },
+      "meaning": "winnen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:win",
+      "meanings": {
+        "nl": "winnen"
+      }
+    },
+    {
+      "infinitive": "buy",
+      "forms": {
+        "past_simple": "bought",
+        "past_participle": "bought"
+      },
+      "meaning": "aankopen; aanschaffen; kopen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:buy",
+      "meanings": {
+        "nl": "aankopen; aanschaffen; kopen"
+      }
+    },
+    {
+      "infinitive": "send",
+      "forms": {
+        "past_simple": "sent",
+        "past_participle": "sent"
+      },
+      "meaning": "opsturen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:send",
+      "meanings": {
+        "nl": "opsturen"
+      }
+    },
+    {
+      "infinitive": "build",
+      "forms": {
+        "past_simple": "built",
+        "past_participle": "built"
+      },
+      "meaning": "bouwen; doorzetten; timmeren; verhevigen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:build",
+      "meanings": {
+        "nl": "bouwen; doorzetten; timmeren; verhevigen"
+      }
+    },
+    {
+      "infinitive": "sell",
+      "forms": {
+        "past_simple": "sold",
+        "past_participle": "sold"
+      },
+      "meaning": "verkopen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:sell",
+      "meanings": {
+        "nl": "verkopen"
+      }
+    },
+    {
+      "infinitive": "catch",
+      "forms": {
+        "past_simple": "caught",
+        "past_participle": "caught"
+      },
+      "meaning": "vangen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:catch",
+      "meanings": {
+        "nl": "vangen"
+      }
+    },
+    {
+      "infinitive": "teach",
+      "forms": {
+        "past_simple": "taught",
+        "past_participle": "taught"
+      },
+      "meaning": "aanleren; bijbrengen; doceren; leren; lesgeven; onderrichten; onderwijzen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:teach",
+      "meanings": {
+        "nl": "aanleren; bijbrengen; doceren; leren; lesgeven; onderrichten; onderwijzen"
+      }
+    },
+    {
+      "infinitive": "sleep",
+      "forms": {
+        "past_simple": "slept",
+        "past_participle": "slept"
+      },
+      "meaning": "bronzen; keveren; knorren; maffen; meuren; pitten; rusten; slapen; snurken",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:sleep",
+      "meanings": {
+        "nl": "bronzen; keveren; knorren; maffen; meuren; pitten; rusten; slapen; snurken"
+      }
+    },
+    {
+      "infinitive": "bend",
+      "forms": {
+        "past_simple": "bent",
+        "past_participle": "bent"
+      },
+      "meaning": "buigen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:bend",
+      "meanings": {
+        "nl": "buigen"
+      }
+    },
+    {
+      "infinitive": "deal",
+      "forms": {
+        "past_simple": "dealt",
+        "past_participle": "dealt"
+      },
+      "meaning": "aankunnen; behandelen; beheren; dealen; genoegen nemen; helen; leiden; managen; mee omgaan; rondkomen; scharrelen; te maken hebben met; toekomen; toekunnen; uitdelen; uitkomen; verdelen; zorgen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:deal",
+      "meanings": {
+        "nl": "aankunnen; behandelen; beheren; dealen; genoegen nemen; helen; leiden; managen; mee omgaan; rondkomen; scharrelen; te maken hebben met; toekomen; toekunnen; uitdelen; uitkomen; verdelen; zorgen"
+      }
+    },
+    {
+      "infinitive": "dig",
+      "forms": {
+        "past_simple": "dug",
+        "past_participle": "dug"
+      },
+      "meaning": "begrijpen; beulen; delven; graven; inspannen; inzien; opdelven; ploegen; ploeteren; porren; sappelen; sloven; snappen; uithollen; verstaan",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:dig",
+      "meanings": {
+        "nl": "begrijpen; beulen; delven; graven; inspannen; inzien; opdelven; ploegen; ploeteren; porren; sappelen; sloven; snappen; uithollen; verstaan"
+      }
+    },
+    {
+      "infinitive": "feed",
+      "forms": {
+        "past_simple": "fed",
+        "past_participle": "fed"
+      },
+      "meaning": "voeden",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:feed",
+      "meanings": {
+        "nl": "voeden"
+      }
+    },
+    {
+      "infinitive": "fight",
+      "forms": {
+        "past_simple": "fought",
+        "past_participle": "fought"
+      },
+      "meaning": "worstelen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:fight",
+      "meanings": {
+        "nl": "worstelen"
+      }
+    },
+    {
+      "infinitive": "hang",
+      "forms": {
+        "past_simple": "hung",
+        "past_participle": "hung"
+      },
+      "meaning": "hangen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:hang",
+      "meanings": {
+        "nl": "hangen"
+      }
+    },
+    {
+      "infinitive": "lay",
+      "forms": {
+        "past_simple": "laid",
+        "past_participle": "laid"
+      },
+      "meaning": "aanleggen; afleggen; brengen; leggen; neerzetten; plaatsen; platleggen; stellen; zetten",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:lay",
+      "meanings": {
+        "nl": "aanleggen; afleggen; brengen; leggen; neerzetten; plaatsen; platleggen; stellen; zetten"
+      }
+    },
+    {
+      "infinitive": "lend",
+      "forms": {
+        "past_simple": "lent",
+        "past_participle": "lent"
+      },
+      "meaning": "lenen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:lend",
+      "meanings": {
+        "nl": "lenen"
+      }
+    },
+    {
+      "infinitive": "shine",
+      "forms": {
+        "past_simple": "shone",
+        "past_participle": "shone"
+      },
+      "meaning": "stralen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:shine",
+      "meanings": {
+        "nl": "stralen"
+      }
+    },
+    {
+      "infinitive": "shoot",
+      "forms": {
+        "past_simple": "shot",
+        "past_participle": "shot"
+      },
+      "meaning": "schieten",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:shoot",
+      "meanings": {
+        "nl": "schieten"
+      }
+    },
+    {
+      "infinitive": "slide",
+      "forms": {
+        "past_simple": "slid",
+        "past_participle": "slid"
+      },
+      "meaning": "glibberen; glijden; schuiven; slepen; verschuiven",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:slide",
+      "meanings": {
+        "nl": "glibberen; glijden; schuiven; slepen; verschuiven"
+      }
+    },
+    {
+      "infinitive": "stick",
+      "forms": {
+        "past_simple": "stuck",
+        "past_participle": "stuck"
+      },
+      "meaning": "vasthouden",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:stick",
+      "meanings": {
+        "nl": "vasthouden"
+      }
+    },
+    {
+      "infinitive": "sting",
+      "forms": {
+        "past_simple": "stung",
+        "past_participle": "stung"
+      },
+      "meaning": "",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026"
+      ],
+      "dataset_id": "en:sting",
+      "meanings": {
+        "nl": ""
+      }
+    },
+    {
+      "infinitive": "come",
+      "forms": {
+        "past_simple": "came",
+        "past_participle": "come"
+      },
+      "meaning": "komen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:come",
+      "meanings": {
+        "nl": "komen"
+      }
+    },
+    {
+      "infinitive": "run",
+      "forms": {
+        "past_simple": "ran",
+        "past_participle": "run"
+      },
+      "meaning": "afdraaien; afspelen; beheren; draaien; draven; functioneren; galopperen; hardlopen; hollen; houden; ladderen; leiden; plegen; rafelen; rennen; runnen; smelten; stromen; uitrafelen; uitvoeren; vluchten; volharden; weglopen; werken; zwemen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:run",
+      "meanings": {
+        "nl": "afdraaien; afspelen; beheren; draaien; draven; functioneren; galopperen; hardlopen; hollen; houden; ladderen; leiden; plegen; rafelen; rennen; runnen; smelten; stromen; uitrafelen; uitvoeren; vluchten; volharden; weglopen; werken; zwemen"
+      }
+    },
+    {
+      "infinitive": "become",
+      "forms": {
+        "past_simple": "became",
+        "past_participle": "become"
+      },
+      "meaning": "worden",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:become",
+      "meanings": {
+        "nl": "worden"
+      }
+    },
+    {
+      "infinitive": "overcome",
+      "forms": {
+        "past_simple": "overcame",
+        "past_participle": "overcome"
+      },
+      "meaning": "overstemmen; overwinnen; uitdeuken",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:overcome",
+      "meanings": {
+        "nl": "overstemmen; overwinnen; uitdeuken"
+      }
+    },
+    {
+      "infinitive": "do",
+      "forms": {
+        "past_simple": "did",
+        "past_participle": "done"
+      },
+      "meaning": "doen; uitvoeren",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:do",
+      "meanings": {
+        "nl": "doen; uitvoeren"
+      }
+    },
+    {
+      "infinitive": "get",
+      "forms": {
+        "past_simple": "got",
+        "past_participle": "gotten / got"
+      },
+      "meaning": "maken",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:get",
+      "meanings": {
+        "nl": "maken"
+      }
+    },
+    {
+      "infinitive": "go",
+      "forms": {
+        "past_simple": "went",
+        "past_participle": "gone"
+      },
+      "meaning": "gaan",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:go",
+      "meanings": {
+        "nl": "gaan"
+      }
+    },
+    {
+      "infinitive": "know",
+      "forms": {
+        "past_simple": "knew",
+        "past_participle": "known"
+      },
+      "meaning": "kennen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:know",
+      "meanings": {
+        "nl": "kennen"
+      }
+    },
+    {
+      "infinitive": "take",
+      "forms": {
+        "past_simple": "took",
+        "past_participle": "taken"
+      },
+      "meaning": "nemen; vatten",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:take",
+      "meanings": {
+        "nl": "nemen; vatten"
+      }
+    },
+    {
+      "infinitive": "see",
+      "forms": {
+        "past_simple": "saw",
+        "past_participle": "seen"
+      },
+      "meaning": "aanschouwen; zien",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:see",
+      "meanings": {
+        "nl": "aanschouwen; zien"
+      }
+    },
+    {
+      "infinitive": "give",
+      "forms": {
+        "past_simple": "gave",
+        "past_participle": "given"
+      },
+      "meaning": "geven; voeren",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:give",
+      "meanings": {
+        "nl": "geven; voeren"
+      }
+    },
+    {
+      "infinitive": "begin",
+      "forms": {
+        "past_simple": "began",
+        "past_participle": "begun"
+      },
+      "meaning": "beginnen; inzetten",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:begin",
+      "meanings": {
+        "nl": "beginnen; inzetten"
+      }
+    },
+    {
+      "infinitive": "show",
+      "forms": {
+        "past_simple": "showed",
+        "past_participle": "shown"
+      },
+      "meaning": "aantonen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:show",
+      "meanings": {
+        "nl": "aantonen"
+      }
+    },
+    {
+      "infinitive": "write",
+      "forms": {
+        "past_simple": "wrote",
+        "past_participle": "written"
+      },
+      "meaning": "schrijven",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:write",
+      "meanings": {
+        "nl": "schrijven"
+      }
+    },
+    {
+      "infinitive": "speak",
+      "forms": {
+        "past_simple": "spoke",
+        "past_participle": "spoken"
+      },
+      "meaning": "spreken",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:speak",
+      "meanings": {
+        "nl": "spreken"
+      }
+    },
+    {
+      "infinitive": "grow",
+      "forms": {
+        "past_simple": "grew",
+        "past_participle": "grown"
+      },
+      "meaning": "groeien; wassen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:grow",
+      "meanings": {
+        "nl": "groeien; wassen"
+      }
+    },
+    {
+      "infinitive": "fall",
+      "forms": {
+        "past_simple": "fell",
+        "past_participle": "fallen"
+      },
+      "meaning": "vallen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:fall",
+      "meanings": {
+        "nl": "vallen"
+      }
+    },
+    {
+      "infinitive": "break",
+      "forms": {
+        "past_simple": "broke",
+        "past_participle": "broken"
+      },
+      "meaning": "breken",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:break",
+      "meanings": {
+        "nl": "breken"
+      }
+    },
+    {
+      "infinitive": "eat",
+      "forms": {
+        "past_simple": "ate",
+        "past_participle": "eaten"
+      },
+      "meaning": "eten; maaltijden; tafelen; verbruiken",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:eat",
+      "meanings": {
+        "nl": "eten; maaltijden; tafelen; verbruiken"
+      }
+    },
+    {
+      "infinitive": "draw",
+      "forms": {
+        "past_simple": "drew",
+        "past_participle": "drawn"
+      },
+      "meaning": "trekken",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:draw",
+      "meanings": {
+        "nl": "trekken"
+      }
+    },
+    {
+      "infinitive": "choose",
+      "forms": {
+        "past_simple": "chose",
+        "past_participle": "chosen"
+      },
+      "meaning": "kiezen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:choose",
+      "meanings": {
+        "nl": "kiezen"
+      }
+    },
+    {
+      "infinitive": "forget",
+      "forms": {
+        "past_simple": "forgot",
+        "past_participle": "forgotten"
+      },
+      "meaning": "vergeten",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:forget",
+      "meanings": {
+        "nl": "vergeten"
+      }
+    },
+    {
+      "infinitive": "fly",
+      "forms": {
+        "past_simple": "flew",
+        "past_participle": "flown"
+      },
+      "meaning": "vliegen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:fly",
+      "meanings": {
+        "nl": "vliegen"
+      }
+    },
+    {
+      "infinitive": "drive",
+      "forms": {
+        "past_simple": "drove",
+        "past_participle": "driven"
+      },
+      "meaning": "drijven",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:drive",
+      "meanings": {
+        "nl": "drijven"
+      }
+    },
+    {
+      "infinitive": "wear",
+      "forms": {
+        "past_simple": "wore",
+        "past_participle": "worn"
+      },
+      "meaning": "aandoen; afbeulen; afpeigeren; afsloven; breken; dragen; meegaan; opzetten; sneuvelen; uitdossen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:wear",
+      "meanings": {
+        "nl": "aandoen; afbeulen; afpeigeren; afsloven; breken; dragen; meegaan; opzetten; sneuvelen; uitdossen"
+      }
+    },
+    {
+      "infinitive": "drink",
+      "forms": {
+        "past_simple": "drank",
+        "past_participle": "drunk"
+      },
+      "meaning": "aanstoten; drinken; klinken; proosten; toasten; toosten",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:drink",
+      "meanings": {
+        "nl": "aanstoten; drinken; klinken; proosten; toasten; toosten"
+      }
+    },
+    {
+      "infinitive": "sing",
+      "forms": {
+        "past_simple": "sang",
+        "past_participle": "sung"
+      },
+      "meaning": "zingen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:sing",
+      "meanings": {
+        "nl": "zingen"
+      }
+    },
+    {
+      "infinitive": "swim",
+      "forms": {
+        "past_simple": "swam",
+        "past_participle": "swum"
+      },
+      "meaning": "afzwemmen; drijven; vlotten; zwemmen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn",
+        "cygnet-tufs-en"
+      ],
+      "dataset_id": "en:swim",
+      "meanings": {
+        "nl": "afzwemmen; drijven; vlotten; zwemmen"
+      }
+    },
+    {
+      "infinitive": "bear",
+      "forms": {
+        "past_simple": "bore",
+        "past_participle": "borne"
+      },
+      "meaning": "baren; betalen; bevallen; bevatten; doen; doormaken; doorstaan; dragen; dulden; gedogen; gedragen; getroosten; harden; incasseren; inhouden; kampen; koesteren; overnemen; spelen; velen; verdienen; verdragen; verduren; zich gedragen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:bear",
+      "meanings": {
+        "nl": "baren; betalen; bevallen; bevatten; doen; doormaken; doorstaan; dragen; dulden; gedogen; gedragen; getroosten; harden; incasseren; inhouden; kampen; koesteren; overnemen; spelen; velen; verdienen; verdragen; verduren; zich gedragen"
+      }
+    },
+    {
+      "infinitive": "beat",
+      "forms": {
+        "past_simple": "beat",
+        "past_participle": "beaten"
+      },
+      "meaning": "slaan",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:beat",
+      "meanings": {
+        "nl": "slaan"
+      }
+    },
+    {
+      "infinitive": "bite",
+      "forms": {
+        "past_simple": "bit",
+        "past_participle": "bitten"
+      },
+      "meaning": "afbijten; bijten; hap; happen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:bite",
+      "meanings": {
+        "nl": "afbijten; bijten; hap; happen"
+      }
+    },
+    {
+      "infinitive": "blow",
+      "forms": {
+        "past_simple": "blew",
+        "past_participle": "blown"
+      },
+      "meaning": "afzuigen; bederven; bluffen; doordraaien; drijven; fellatio doen; grootspreken; hannesen; haspelen; infesteren; klunzen; krukken; mispeuteren; naar de knoppen helpen; ophakken; opscheppen; opsnijden; patsen; pijpen; pochen; snoeven; springen; stuntelen; te water laten; verbroddelen; verbrodden; verbruien; vergallen; verhaspelen; verkankelemienen; verkankeren; verkloten; verknallen; verknoeien; verknollen; verkwanselen; verkwisten; vermorsen; verpesten; verprutsen; versjteren; verspillen; verstieren; verzieken; zeilen; zweven",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:blow",
+      "meanings": {
+        "nl": "afzuigen; bederven; bluffen; doordraaien; drijven; fellatio doen; grootspreken; hannesen; haspelen; infesteren; klunzen; krukken; mispeuteren; naar de knoppen helpen; ophakken; opscheppen; opsnijden; patsen; pijpen; pochen; snoeven; springen; stuntelen; te water laten; verbroddelen; verbrodden; verbruien; vergallen; verhaspelen; verkankelemienen; verkankeren; verkloten; verknallen; verknoeien; verknollen; verkwanselen; verkwisten; vermorsen; verpesten; verprutsen; versjteren; verspillen; verstieren; verzieken; zeilen; zweven"
+      }
+    },
+    {
+      "infinitive": "forgive",
+      "forms": {
+        "past_simple": "forgave",
+        "past_participle": "forgiven"
+      },
+      "meaning": "pardonneren; vergeven",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:forgive",
+      "meanings": {
+        "nl": "pardonneren; vergeven"
+      }
+    },
+    {
+      "infinitive": "freeze",
+      "forms": {
+        "past_simple": "froze",
+        "past_participle": "frozen"
+      },
+      "meaning": "bevriezen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:freeze",
+      "meanings": {
+        "nl": "bevriezen"
+      }
+    },
+    {
+      "infinitive": "hide",
+      "forms": {
+        "past_simple": "hid",
+        "past_participle": "hidden"
+      },
+      "meaning": "schuilen; schuilgaan",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:hide",
+      "meanings": {
+        "nl": "schuilen; schuilgaan"
+      }
+    },
+    {
+      "infinitive": "lie",
+      "forms": {
+        "past_simple": "lay",
+        "past_participle": "lain"
+      },
+      "meaning": "liggen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:lie",
+      "meanings": {
+        "nl": "liggen"
+      }
+    },
+    {
+      "infinitive": "prove",
+      "forms": {
+        "past_simple": "proved",
+        "past_participle": "proven / proved"
+      },
+      "meaning": "aantonen; bewijzen; blijken; hardmaken; proberen; rijzen; staven; testen; toetsen; uitproberen; uittesten; uitwijzen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:prove",
+      "meanings": {
+        "nl": "aantonen; bewijzen; blijken; hardmaken; proberen; rijzen; staven; testen; toetsen; uitproberen; uittesten; uitwijzen"
+      }
+    },
+    {
+      "infinitive": "ride",
+      "forms": {
+        "past_simple": "rode",
+        "past_participle": "ridden"
+      },
+      "meaning": "hekelen; martelen; mienen; narren; rijden; sarren; tergen; treiteren; verrijden; zuigen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:ride",
+      "meanings": {
+        "nl": "hekelen; martelen; mienen; narren; rijden; sarren; tergen; treiteren; verrijden; zuigen"
+      }
+    },
+    {
+      "infinitive": "ring",
+      "forms": {
+        "past_simple": "rang",
+        "past_participle": "rung"
+      },
+      "meaning": "luiden",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:ring",
+      "meanings": {
+        "nl": "luiden"
+      }
+    },
+    {
+      "infinitive": "rise",
+      "forms": {
+        "past_simple": "rose",
+        "past_participle": "risen"
+      },
+      "meaning": "opstaan",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:rise",
+      "meanings": {
+        "nl": "opstaan"
+      }
+    },
+    {
+      "infinitive": "shake",
+      "forms": {
+        "past_simple": "shook",
+        "past_participle": "shaken"
+      },
+      "meaning": "deinen; golven; opwinden; prikkelen; schokken; schudden; stimuleren; trillen; unduleren",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:shake",
+      "meanings": {
+        "nl": "deinen; golven; opwinden; prikkelen; schokken; schudden; stimuleren; trillen; unduleren"
+      }
+    },
+    {
+      "infinitive": "sink",
+      "forms": {
+        "past_simple": "sank",
+        "past_participle": "sunk"
+      },
+      "meaning": "zakken; zinken",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:sink",
+      "meanings": {
+        "nl": "zakken; zinken"
+      }
+    },
+    {
+      "infinitive": "steal",
+      "forms": {
+        "past_simple": "stole",
+        "past_participle": "stolen"
+      },
+      "meaning": "gappen; jatten; ontvreemden; pikken; roven; stelen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:steal",
+      "meanings": {
+        "nl": "gappen; jatten; ontvreemden; pikken; roven; stelen"
+      }
+    },
+    {
+      "infinitive": "tear",
+      "forms": {
+        "past_simple": "tore",
+        "past_participle": "torn"
+      },
+      "meaning": "afscheuren; doorscheuren; pluimen; plukken; scheuren",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:tear",
+      "meanings": {
+        "nl": "afscheuren; doorscheuren; pluimen; plukken; scheuren"
+      }
+    },
+    {
+      "infinitive": "throw",
+      "forms": {
+        "past_simple": "threw",
+        "past_participle": "thrown"
+      },
+      "meaning": "gooien",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:throw",
+      "meanings": {
+        "nl": "gooien"
+      }
+    },
+    {
+      "infinitive": "wake",
+      "forms": {
+        "past_simple": "woke",
+        "past_participle": "woken"
+      },
+      "meaning": "wekken",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:wake",
+      "meanings": {
+        "nl": "wekken"
+      }
+    },
+    {
+      "infinitive": "arise",
+      "forms": {
+        "past_simple": "arose",
+        "past_participle": "arisen"
+      },
+      "meaning": "opstaan",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:arise",
+      "meanings": {
+        "nl": "opstaan"
+      }
+    },
+    {
+      "infinitive": "dive",
+      "forms": {
+        "past_simple": "dove / dived",
+        "past_participle": "dived"
+      },
+      "meaning": "duiken; onderduiken; onderwaterzwemmen; plompen; plonzen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:dive",
+      "meanings": {
+        "nl": "duiken; onderduiken; onderwaterzwemmen; plompen; plonzen"
+      }
+    },
+    {
+      "infinitive": "forbid",
+      "forms": {
+        "past_simple": "forbade",
+        "past_participle": "forbidden"
+      },
+      "meaning": "[[niet]] [[toestaan]]; afkeuren; afraden; niet toestaan; verbannen; verbieden; verhinderen; vernietigen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:forbid",
+      "meanings": {
+        "nl": "[[niet]] [[toestaan]]; afkeuren; afraden; niet toestaan; verbannen; verbieden; verhinderen; vernietigen"
+      }
+    },
+    {
+      "infinitive": "mistake",
+      "forms": {
+        "past_simple": "mistook",
+        "past_participle": "mistaken"
+      },
+      "meaning": "dwalen; een fout maken; fout; in de fout gaan; maken; vergissen; vergissing; zich vergissen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:mistake",
+      "meanings": {
+        "nl": "dwalen; een fout maken; fout; in de fout gaan; maken; vergissen; vergissing; zich vergissen"
+      }
+    },
+    {
+      "infinitive": "shrink",
+      "forms": {
+        "past_simple": "shrank",
+        "past_participle": "shrunk"
+      },
+      "meaning": "verschrompelen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:shrink",
+      "meanings": {
+        "nl": "verschrompelen"
+      }
+    },
+    {
+      "infinitive": "swear",
+      "forms": {
+        "past_simple": "swore",
+        "past_participle": "sworn"
+      },
+      "meaning": "affirmeren; beamen; bekrachtigen; bevestigen; een eed afleggen; erkennen; rekenen op; vertrouwen op; vervloeken; zweren",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:swear",
+      "meanings": {
+        "nl": "affirmeren; beamen; bekrachtigen; bevestigen; een eed afleggen; erkennen; rekenen op; vertrouwen op; vervloeken; zweren"
+      }
+    },
+    {
+      "infinitive": "undo",
+      "forms": {
+        "past_simple": "undid",
+        "past_participle": "undone"
+      },
+      "meaning": "losdoen; loskrijgen; losmaken; losnemen; ongedaan maken; ontdoen; ontrafelen; tenietdoen",
+      "source_ids": [
+        "englishcue-irregular-verbs-list-2026",
+        "englishcue-verb-forms-dataset-2026",
+        "cygnet-odwn-nl",
+        "cygnet-oewn",
+        "cygnet-pwn"
+      ],
+      "dataset_id": "en:undo",
+      "meanings": {
+        "nl": "losdoen; loskrijgen; losmaken; losnemen; ongedaan maken; ontdoen; ontrafelen; tenietdoen"
+      }
+    }
+  ],
+  "meaning_language": "nl",
+  "meaning_lookup": {
+    "provider": "Cygnet",
+    "release": "2026.12.05",
+    "url": "https://github.com/omwn/cygnet/releases/tag/2026.12.05",
+    "method": "shared VERB synset; both entries VERB; rank-0 lemma forms; Wiktionary/Kaikki provenance rejected; unique most-supported target lemma"
+  }
+}

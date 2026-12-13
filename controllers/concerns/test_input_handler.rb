@@ -16,7 +16,7 @@ module TestInputHandler
     return unless respond_to?(:trigger_statusbar_message)
 
     trigger_statusbar_message(
-      "#{AppConfig.settings.language_string(:study_test_passed)}: #{AppConfig.settings.language_string(:study_test_completed_on_time)}!",
+      "#{AppConfig.settings.language_string(:study_test_passed)}: #{AppConfig.settings.language_string(:study_test_completed_on_time)}.",
       type: :info,
       beep: false,
       expires: false
@@ -25,6 +25,11 @@ module TestInputHandler
 
   def exit_test_study_session
     # 1. Ruim alle sessie-arrays rigoureus op
+    @verb_table_drill_rows = nil
+    @verb_table_drill_direction = nil
+    @verb_table_drill_current_idx = nil
+    @verb_table_drill_scroll = nil
+    @verb_table_drill_revealed = nil
     @cards_to_test            = nil
     @test_current_idx         = nil
     @test_show_meaning        = nil
@@ -141,7 +146,7 @@ module TestInputHandler
 
     case @current_study_mode
 
-    when :drill, :memory, :two_of_a_kind
+    when :drill, :verb_table_drill, :memory, :two_of_a_kind
       @test_drill_elapsed ||= 0.0
       @test_drill_elapsed += elapsed_delta
 
@@ -175,7 +180,7 @@ module TestInputHandler
           if respond_to?(:trigger_statusbar_message)
             trigger_statusbar_message(
               "#{AppConfig.settings.language_string(:study_test_failed)}: " \
-              "#{AppConfig.settings.language_string(:study_test_time_up)}!",
+              "#{AppConfig.settings.language_string(:study_test_time_up)}.",
               type: :error,
               beep: false,
               expires: false

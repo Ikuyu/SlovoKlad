@@ -51,6 +51,7 @@ end
 class RatatuiRubyApp
   EVENT_WAIT_TIMEOUT = 3600.0
   ROTATION_INDICATOR_DURATION = 0.5
+  VIEW_SWITCH_ANIMATION_DURATION = 0.24
 
   include LibraryHistoryManager
   include StartupView
@@ -230,6 +231,8 @@ class RatatuiRubyApp
     if File.exist?(last_file)
       open_result = db.open(last_file)
       @library_load_error = { filename: last_file, error: open_result } if open_result.is_a?(StandardError)
+      remembered_table_id = AppConfig.settings.last_selected_verb_table_id
+      db.select_verb_table(remembered_table_id) if !open_result.is_a?(StandardError) && remembered_table_id.is_a?(String)
     elsif configured_last_file && !configured_last_file.to_s.strip.empty?
       @library_load_error = {
         filename: last_file,
@@ -302,7 +305,7 @@ class RatatuiRubyApp
   def initialize_application_state
     @cli_no_sounds_override = defined?(CliHandler) && CliHandler.options[:no_sounds] == true
     @test_show_context = true
-    @show_table_dividers = true
+    @show_table_dividers = AppConfig.settings.table_dividers_enabled
     @current_sort_col = :none
     @current_sort_dir = :asc
     @current_page = 1
@@ -583,6 +586,31 @@ class RatatuiRubyApp
     end
   end
 
+  # Animate the view-switch glyph briefly after either keyboard or mouse activation.
+  # The animation is intentionally short and uses single-cell Unicode glyphs.
+  def trigger_view_switch_animation
+    @view_switch_animation_started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    @view_switch_animation_expires_at = @view_switch_animation_started_at + VIEW_SWITCH_ANIMATION_DURATION
+  end
+
+  def active_view_switch_symbol
+    target_symbol = @verb_table_view_active ? '⇆' : '⇄'
+    return target_symbol unless @view_switch_animation_started_at && @view_switch_animation_expires_at
+
+    now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    if now >= @view_switch_animation_expires_at
+      @view_switch_animation_started_at = nil
+      @view_switch_animation_expires_at = nil
+      return target_symbol
+    end
+
+    source_symbol = @verb_table_view_active ? '⇄' : '⇆'
+    frames = [source_symbol, '↔', target_symbol]
+    elapsed = now - @view_switch_animation_started_at
+    frame_index = [(elapsed / (VIEW_SWITCH_ANIMATION_DURATION / frames.length)).floor, frames.length - 1].min
+    frames[frame_index]
+  end
+
   # Central timing for every keyboard and mouse panel switch.
   def trigger_rotation_indicator(play_sound: false)
     return unless AppConfig.settings.rotation_indicator_enabled
@@ -749,8 +777,15 @@ class RatatuiRubyApp
   end
 
   def render_application(tui)
+    @terminal_image_request = nil
     tui.draw do |frame|
       render_application_frame(tui, frame)
+    end
+
+    if @terminal_image_request
+      @terminal_image_renderer&.display_terminal_image(@terminal_image_request)
+    else
+      @terminal_image_renderer&.clear_terminal_image
     end
   end
 
@@ -823,11 +858,27 @@ class RatatuiRubyApp
     left_column_width = (available_table_width / 2).floor
     titlebar_divider_x = if @current_study_mode == :memory
                            study_canvas_region.x + (study_canvas_region.width / 2)
+                         elsif @current_study_mode == :verb_table_drill
+                           table = @library&.selected_verb_table
+                           columns = verb_table_drill_columns(table)
+                           drill_region_width = [study_canvas_region.width - 2, 0].max
+                           first_column_width = if columns.length > 1
+                                                  verb_table_drill_column_widths(
+                                                    drill_region_width, columns.length
+                                                  ).first
+                                                end
+                           first_column_width ?
+                             study_canvas_region.x + 2 + first_column_width :
+                             study_canvas_region.x + 1 + left_column_width
                          else
                            study_canvas_region.x + 1 + left_column_width
                          end
 
-    max_title_width = [titlebar_divider_x - study_canvas_region.x - 4, 0].max
+    max_title_width = if @current_study_mode == :verb_table_drill
+                         [study_canvas_region.width - 6, 0].max
+                       else
+                         [titlebar_divider_x - study_canvas_region.x - 4, 0].max
+                       end
     title_clusters = study_title.each_char.to_a
     visible_title = +''
     title_clusters.each do |character|
@@ -845,6 +896,10 @@ class RatatuiRubyApp
       visible_title << '…'
     end
     study_title = visible_title
+    @verb_table_drill_title_end_x = if @current_study_mode == :verb_table_drill
+                                      study_canvas_region.x + 2 +
+                                        Unicode::DisplayWidth.of(study_title) + 1
+                                    end
 
     is_popup_active = defined?(@popup) && @popup &&
                       @popup.respond_to?(:active?) && @popup.active? &&
@@ -867,6 +922,7 @@ class RatatuiRubyApp
 
     study_block = tui.block(
       title: " #{study_title} ",
+      title_alignment: :left,
       title_style: title_style,
       border_style: border_style,
       style: { bg: AppConfig.settings.theme_item(:background) },
@@ -1024,6 +1080,7 @@ class RatatuiRubyApp
     settings = AppConfig.settings
     case @current_study_mode
     when :drill then settings.language_string(:study_drill_title)
+    when :verb_table_drill then settings.language_string(:study_verb_drill_title)
     when :quiz then settings.language_string(:study_quiz_title)
     when :multiple_choice then settings.language_string(:study_multiple_choice_title)
     when :memory then settings.language_string(:study_play_memory_title)
@@ -1052,6 +1109,8 @@ class RatatuiRubyApp
     case @current_study_mode
     when :drill
       render_drill_view(tui, frame, region) if respond_to?(:render_drill_view, true)
+    when :verb_table_drill
+      render_verb_table_drill_view(tui, frame, region) if respond_to?(:render_verb_table_drill_view, true)
     when :quiz
       render_quiz_view(tui, frame, region) if respond_to?(:render_quiz_view, true)
     when :multiple_choice
@@ -1096,6 +1155,12 @@ class RatatuiRubyApp
         end
       end
 
+      return
+    end
+
+    if @verb_table_view_active
+      draw_top_region(tui, frame, top_region)
+      draw_middle_right_region(tui, frame, middle_region)
       return
     end
 
@@ -1257,8 +1322,7 @@ class RatatuiRubyApp
   end
 
   def poll_application_event(tui)
-    is_study_session_running = defined?(@current_study_mode) && %i[drill quiz multiple_choice
-                                                                   memory two_of_a_kind].include?(@current_study_mode)
+    is_study_session_running = defined?(@current_study_mode) && %i[drill verb_table_drill quiz multiple_choice memory two_of_a_kind].include?(@current_study_mode)
 
     is_input_active = %i[command_mode popup].include?(@active_focus) || (defined?(@popup) && @popup&.active?)
 
@@ -1267,7 +1331,9 @@ class RatatuiRubyApp
       tui.poll_event(timeout: 0.04)
     elsif @tree_drag_selecting || @table_drag_selecting
       tui.poll_event(timeout: 0.005)
-    elsif is_input_active || (defined?(@rotation_indicator_countdown) && @rotation_indicator_countdown.to_i > 0)
+    elsif is_input_active ||
+          (defined?(@rotation_indicator_countdown) && @rotation_indicator_countdown.to_i > 0) ||
+          (@view_switch_animation_expires_at && Process.clock_gettime(Process::CLOCK_MONOTONIC) < @view_switch_animation_expires_at)
       # Poll at a 0.1-second fractional tick rate. This forces the loop to check
       # your SoftwareCursor monotonic clock continuously, rendering a perfectly
       # smooth, fluid 0.5-second blink cycle without delaying user keystrokes!
@@ -1325,6 +1391,11 @@ class RatatuiRubyApp
           # The menu origin has been restored; do not let the next popup
           # inherit the previous Help/About focus context.
           @focus_before_help = nil
+        elsif @verb_table_view_active == true
+          # Closing a popup with its mouse close control must return keyboard
+          # focus to the verb table, just like closing it with Escape.
+          @active_focus = :table
+          @last_focus = :table
         end
         return false
       end
@@ -1410,6 +1481,66 @@ class RatatuiRubyApp
       @tree_long_press_triggered = false
       false
 
+    in { type: :mouse, kind:, x:, y: } if
+      %w[move moved].include?(kind) &&
+      @popup&.active? &&
+      @popup.active_popup[:type] == :context_menu &&
+      @popup.active_popup[:context_menu_source] == :table
+
+      popup = @popup.active_popup
+      items = popup[:items] || []
+      actions = popup[:actions] || []
+      x0 = popup[:x].to_i
+      y0 = popup[:y].to_i
+      longest_item_width = items.reject { |item| item == :separator }
+                                .map { |item| Unicode::DisplayWidth.of(item.to_s) }
+                                .max || 0
+      title_width = Unicode::DisplayWidth.of(popup[:title].to_s)
+      menu_width = [longest_item_width + 4, title_width + 4].max
+
+      submenu_items = popup[:submenu_items] || []
+      submenu_x = popup[:submenu_x] || (x0 + menu_width - 1)
+      submenu_y = popup[:submenu_y] || (y0 + 1 + popup[:selected_index].to_i)
+      submenu_width = popup[:submenu_width] ||
+                      ((submenu_items.map { |item| Unicode::DisplayWidth.of(item.to_s) }.max || 0) + 4)
+
+      pointer_in_submenu =
+        !submenu_items.empty? &&
+        x >= submenu_x && x < submenu_x + submenu_width &&
+        y >= submenu_y && y < submenu_y + submenu_items.length + 2
+
+      if pointer_in_submenu
+        submenu_index = y - submenu_y - 1
+        if submenu_index >= 0 && submenu_index < submenu_items.length
+          popup[:submenu_selected_index] = submenu_index
+          popup[:submenu_hovered] = true
+        end
+      else
+        index = y - y0 - 1
+        pointer_in_menu =
+          x >= x0 && x < x0 + menu_width &&
+          index >= 0 && index < items.length
+
+        if pointer_in_menu && items[index] != :separator
+          popup[:selected_index] = index
+          selected_action = actions[index]
+
+          if %i[sort_submenu study_submenu].include?(selected_action)
+            configure_context_menu_submenu(popup, selected_action)
+          else
+            popup[:submenu_items] = []
+            popup[:submenu_actions] = []
+            popup[:submenu_hovered] = false
+          end
+        elsif !pointer_in_menu
+          popup[:submenu_items] = []
+          popup[:submenu_actions] = []
+          popup[:submenu_hovered] = false
+        end
+      end
+
+      false
+
     in { type: :mouse, kind: 'drag', button: 'left', x:, y: } if
       @popup&.active? && @popup.active_popup[:type] == :form
       handle_form_popup_input_mouse_drag(x, y)
@@ -1435,7 +1566,10 @@ class RatatuiRubyApp
       if @popup.active_popup[:type] == :context_menu
         source = @popup.active_popup[:context_menu_source]
 
-        if mouse_inside_region?(@table_panel_mouse_region, x, y) && source != :table
+        if mouse_inside_region?(@table_panel_mouse_region, x, y)
+          # Let the table handler decide whether the existing table menu still
+          # matches the active view (deck or verb table). It can reuse a
+          # matching menu or rebuild a stale one for the newly active view.
           handle_mouse_table_context_menu(x, y)
         elsif mouse_inside_region?(@tree_mouse_region, x, y) && source != :tree
           handle_mouse_tree_context_menu(x, y)
@@ -1497,10 +1631,31 @@ class RatatuiRubyApp
         return false
       end
 
+      # Difficulty for Quiz and Multiple Choice is selected by keyboard only.
+      # Mouse clicks must leave the instruction visible and cannot start the test.
+      if @active_focus == :study_focus_mode &&
+         defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty &&
+         %i[quiz multiple_choice].include?(@current_study_mode)
+        settings = AppConfig.settings
+        trigger_statusbar_message(
+          "#{settings.language_string(:statusbar_difficulty)}: #{settings.language_string(:statusbar_levels)}.",
+          type: :warning,
+          beep: false,
+          expires: false
+        )
+        return false
+      end
+
       # Quiz uses the whole study canvas for answer reveal. Route its click
       # before tree/table hit-testing so the underlying panels cannot consume it.
       if @active_focus == :study_focus_mode && @current_study_mode == :quiz
         handle_quiz_input('space')
+        return false
+      end
+
+      if @active_focus == :study_focus_mode &&
+         @current_study_mode == :verb_table_drill &&
+         handle_mouse_verb_table_drill_click(x, y)
         return false
       end
 
@@ -1510,9 +1665,16 @@ class RatatuiRubyApp
         return false
       end
 
-      if @active_focus == :study_focus_mode &&
-         @current_study_mode == :memory &&
-         handle_mouse_play_memory_click(x, y)
+      if @active_focus == :study_focus_mode && @current_study_mode == :memory
+        if @test_finished_waiting == true
+          # Any click on the completed Play-memory screen closes the session.
+          handle_study_session_exit('enter', [], false)
+        else
+          # Play-memory owns every left-click during the session. Only clicks
+          # on an actual card trigger a flip; clicks elsewhere must not fall
+          # through to the underlying Tree or Table and steal study focus.
+          handle_mouse_play_memory_click(x, y)
+        end
         return false
       end
 
@@ -1546,6 +1708,34 @@ class RatatuiRubyApp
 
         if popup[:context_menu_source] == :form
           handle_form_context_menu_mouse_click(x, y)
+          return false
+        end
+
+        if popup[:context_menu_source] == :verb_table_selector
+          items = popup[:items] || []
+          x0 = popup[:x].to_i
+          y0 = popup[:y].to_i
+          width = items.map { |item| Unicode::DisplayWidth.of(item.to_s) }.max.to_i + 4
+          index = y - y0 - 1
+
+          if x >= x0 && x < x0 + width - 1 && index >= 0 && index < items.length
+            language = popup[:verb_table_languages]&.[](index)
+            table_id = popup[:verb_table_table_ids]&.[](index)
+            @popup.close
+            table_id ? select_verb_table_by_id(table_id) : apply_selected_verb_table_language(language)
+            @cockpit_panel_anchor = nil
+            @menu_origin_focus = nil
+            @menu_dropdown_open = false
+            @active_submenu_idx = 0
+          else
+            @popup.close
+            @active_focus = :table
+            @last_focus = :table
+            @cockpit_panel_anchor = nil
+            @menu_origin_focus = nil
+            @menu_dropdown_open = false
+            @active_submenu_idx = 0
+          end
           return false
         end
 
@@ -1606,7 +1796,10 @@ class RatatuiRubyApp
             selected_action = popup[:actions][index]
             popup[:selected_index] = index
 
-            return false if %i[sort_submenu study_submenu].include?(selected_action)
+            if %i[sort_submenu study_submenu].include?(selected_action)
+              configure_context_menu_submenu(popup, selected_action)
+              return false
+            end
 
             disabled_actions = popup[:disabled_actions] || []
 
@@ -1618,20 +1811,53 @@ class RatatuiRubyApp
               selected_row = @context_menu_table_index || @table_state&.selected
 
               case selected_action
+              when :verb_table_select
+                table_id = popup[:verb_table_ids]&.[](index)
+                if @library&.select_verb_table(table_id)
+                  AppConfig.settings.last_selected_verb_table_id = table_id
+                  AppConfig.settings.save
+                  @table_state.select(0) if @table_state && @library.selected_verb_table&.verbs&.any?
+                  @table_viewport_offset = 0
+                  @normal_page_viewport_start = 0
+                end
+              when :verb_table_new
+                show_new_verb_table_popup
               when :add
                 handle_table_mutation('a', [], :table, selected_row)
               when :edit
                 handle_table_mutation('e', [], :table, selected_row)
               when :delete
-                handle_card_deletion(:backspace, false)
+                if popup[:verb_table_context]
+                  table = @library&.selected_verb_table
+                  verbs = table&.verbs
+                  displayed_verbs = active_cards_for_table
+                  selected_verb = displayed_verbs&.[](selected_row) if selected_row.is_a?(Integer)
+                  if table && selected_verb && verbs&.include?(selected_verb)
+                    allow_snapshot! if respond_to?(:allow_snapshot!)
+                    save_history_snapshot if respond_to?(:save_history_snapshot)
+                    verbs.delete(selected_verb)
+                    @library_dirty = true
+                    remaining_count = active_cards_for_table.length
+                    @table_state.select(remaining_count.zero? ? nil : [selected_row - 1, remaining_count - 1].min)
+                  end
+                else
+                  handle_card_deletion(:backspace, false)
+                end
               when :search
                 trigger_context_menu_search_replace(false)
               when :replace
                 trigger_context_menu_search_replace(true)
+              when :study
+                start_verb_table_drill(AppConfig.settings) if popup[:verb_table_context]
               when :play
-                cards = active_cards_for_table
-                card = cards && cards[selected_row]
-                speak_term(card.term) if card
+                if popup[:verb_table_context]
+                  table = @library&.selected_verb_table
+                  handle_table_speech({ cards_list: Array(table&.verbs), selected_row: selected_row })
+                else
+                  cards = active_cards_for_table
+                  card = cards && cards[selected_row]
+                  speak_term(card.term) if card
+                end
               when :undo
                 handle_undo_redo_shortcuts('z', true, false)
               when :redo
@@ -1756,37 +1982,65 @@ class RatatuiRubyApp
           @mouse_hover_active = true
 
           clicked_inside_tree = mouse_inside_region?(@tree_mouse_region, x, y)
+          clicked_inside_table = mouse_inside_region?(@table_panel_mouse_region, x, y)
 
           @popup.close
           @context_menu_node = nil
 
-          if clicked_inside_tree
+          # Play-memory's completed screen must close on a click before the
+          # underlying Tree/Table hitboxes can consume the event.
+          if @active_focus == :study_focus_mode &&
+             @current_study_mode == :memory &&
+             @test_finished_waiting == true
+            handle_study_session_exit('enter', [], false)
+            return false
+          end
+
+          # A running study session owns input. Clicks on the underlying Tree
+          # or Table must not transfer focus and turn study keys into mutations
+          # (for example, 'a' adding a deck while Play-memory is active).
+          if @current_study_mode && (clicked_inside_tree || clicked_inside_table)
+            @active_focus = :study_focus_mode
+            @last_focus = :study_focus_mode
+            return false
+          end
+
+          if clicked_inside_tree && @current_study_mode != :drill
             @active_focus = :tree
             @last_focus = :tree
             handle_mouse_tree_click(x, y, Array(raw_mods))
             return false
           end
 
+          # A running Drill owns mouse input; a stale Tree hitbox must not
+          # steal focus from the study session.
+          @active_focus = :study_focus_mode if @current_study_mode == :drill
+
           # Klik buiten Tree: laat dezelfde muisklik normaal verwerken.
-          @active_focus = @last_focus || :tree
+          @active_focus = @last_focus || :tree unless @current_study_mode == :drill
 
           handled = handle_mouse_menu_click(x, y)
 
           unless handled
-            tree_handled = handle_mouse_tree_click(x, y, Array(raw_mods))
+            if @active_focus == :study_focus_mode &&
+               @test_finished_waiting == true
+              handle_study_session_exit('enter', [], false)
+            elsif @active_focus == :study_focus_mode &&
+                  @current_study_mode == :drill
+              handle_mouse_drill_click(x, y)
+            else
+              tree_handled = handle_mouse_tree_click(x, y, Array(raw_mods))
 
-            unless tree_handled
-              if @active_focus == :study_focus_mode &&
-                 @test_finished_waiting == true
-                handle_study_session_exit('enter', [], false)
-              elsif @active_focus == :study_focus_mode &&
-                    @current_study_mode == :drill
-                handle_mouse_drill_click(x, y)
-              elsif @active_focus == :study_focus_mode &&
-                    @current_study_mode == :quiz
-                handle_quiz_input('space')
-              else
-                handle_mouse_table_click(x, y, Array(raw_mods))
+              unless tree_handled
+                if @active_focus == :study_focus_mode &&
+                   @test_finished_waiting == true
+                  handle_study_session_exit('enter', [], false)
+                elsif @active_focus == :study_focus_mode &&
+                      @current_study_mode == :quiz
+                  handle_quiz_input('space')
+                else
+                  handle_mouse_table_click(x, y, Array(raw_mods))
+                end
               end
             end
           end
@@ -1799,30 +2053,37 @@ class RatatuiRubyApp
         handled = handle_mouse_menu_click(x, y)
 
         unless handled
-          tree_handled = handle_mouse_tree_click(x, y, Array(raw_mods))
-
-          if tree_handled
-            @tree_long_press_started_at =
-              Process.clock_gettime(Process::CLOCK_MONOTONIC)
-
-            @tree_long_press_path = @tree&.selected_path
-            @tree_long_press_triggered = false
+          if @active_focus == :study_focus_mode &&
+             @test_finished_waiting == true
+            handle_study_session_exit('enter', [], false)
+          elsif @active_focus == :study_focus_mode &&
+                @current_study_mode == :drill
+            # The active Drill owns mouse input. Do not let the Tree's
+            # previously rendered hitbox change focus during the session.
+            handle_mouse_drill_click(x, y)
           else
-            @tree_long_press_started_at = nil
-            @tree_long_press_path = nil
-            @tree_long_press_triggered = false
+            tree_handled = handle_mouse_tree_click(x, y, Array(raw_mods))
 
-            if @active_focus == :study_focus_mode &&
-               @test_finished_waiting == true
-              handle_study_session_exit('enter', [], false)
-            elsif @active_focus == :study_focus_mode &&
-                  @current_study_mode == :drill
-              handle_mouse_drill_click(x, y)
-            elsif @active_focus == :study_focus_mode &&
-                  @current_study_mode == :quiz
-              handle_quiz_input('space')
+            if tree_handled
+              @tree_long_press_started_at =
+                Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+              @tree_long_press_path = @tree&.selected_path
+              @tree_long_press_triggered = false
             else
-              handle_mouse_table_click(x, y, Array(raw_mods))
+              @tree_long_press_started_at = nil
+              @tree_long_press_path = nil
+              @tree_long_press_triggered = false
+
+              if @active_focus == :study_focus_mode &&
+                 @test_finished_waiting == true
+                handle_study_session_exit('enter', [], false)
+              elsif @active_focus == :study_focus_mode &&
+                    @current_study_mode == :quiz
+                handle_quiz_input('space')
+              else
+                handle_mouse_table_click(x, y, Array(raw_mods))
+              end
             end
           end
         end
@@ -1962,7 +2223,11 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'moved', x:, y: }
-      if @menu_submenu_pinned && @menu_dropdown_open && @active_focus == :menu
+      if @active_focus == :study_focus_mode && @current_study_mode == :verb_table_drill
+        handle_mouse_verb_table_drill_hover(x, y)
+      elsif @active_focus == :study_focus_mode && @current_study_mode == :drill
+        handle_mouse_drill_hover(x, y)
+      elsif @menu_submenu_pinned && @menu_dropdown_open && @active_focus == :menu
         # A pinned submenu remains mouse-navigable even while a passive popup
         # is present; its own hit-testing takes precedence over panel hover.
         handle_mouse_menu_move(x, y)
@@ -1984,6 +2249,7 @@ class RatatuiRubyApp
       @mouse_hover_active = false
       handled = handle_mouse_tree_scroll(x, y, :up)
       handled ||= handle_mouse_table_scroll(x, y, :up)
+      handled ||= handle_mouse_verb_table_drill_scroll(x, y, :up)
       handled ||= handle_mouse_drill_scroll(x, y, :up)
       handle_mouse_two_of_a_kind_scroll(x, y, :up) unless handled
       handle_mouse_play_memory_scroll(x, y, :up) unless handled
@@ -1993,6 +2259,7 @@ class RatatuiRubyApp
       @mouse_hover_active = false
       handled = handle_mouse_tree_scroll(x, y, :down)
       handled ||= handle_mouse_table_scroll(x, y, :down)
+      handled ||= handle_mouse_verb_table_drill_scroll(x, y, :down)
       handled ||= handle_mouse_drill_scroll(x, y, :down)
       handle_mouse_two_of_a_kind_scroll(x, y, :down) unless handled
       handle_mouse_play_memory_scroll(x, y, :down) unless handled
@@ -2076,6 +2343,7 @@ class RatatuiRubyApp
   end
 
   def restore_terminal_state
+    @terminal_image_renderer&.clear_terminal_image
     RatatuiRuby.disable_mouse_capture! if @mouse_capture_enabled && RatatuiRuby.respond_to?(:disable_mouse_capture!)
   rescue StandardError => e
     warn "\e[31mMouse cleanup failed:\e[0m #{e.message}"

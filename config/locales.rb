@@ -11,6 +11,20 @@ module AppTranslations
       menu_title: 'Menu F10',
       about_title: 'About',
       table_title: 'Deck ]',
+      verb_table_title: 'Verbs',
+      verb_table_new: 'New verb table',
+      verb_table_language_placeholder: 'Language code: en, de or ru',
+      verb_table_name_placeholder: 'Table name',
+      verb_table_language_error: 'Choose en, de or ru and enter a table name.',
+      custom_verb_table_new_title: 'New table',
+      custom_verb_table_edit_title: 'Edit table',
+      custom_verb_table_language_placeholder: 'Language code (e.g. en)',
+      custom_verb_table_columns_placeholder: 'Columns, separated by commas',
+      custom_verb_table_delete_placeholder: 'Type DELETE here to remove this table',
+      custom_verb_table_required_error: 'Enter a language code and at least one column.',
+      custom_verb_table_standard_language_error: 'This language code is already used by a standard verb table.',
+      custom_verb_table_duplicate_language_error: 'This language code is already used by another verb table.',
+      custom_verb_table_edit_only_error: 'Only custom verb tables can be edited.',
       tree_title: 'Library [',
       print_header: 'Deck',
       drag_and_drop_sources: 'sources',
@@ -22,6 +36,7 @@ module AppTranslations
       statusbar_speech_command_not_found: 'Speech command not found',
       statusbar_speech_command_invalid: 'Invalid speech command template',
       statusbar_speech_engine_loading: 'Loading speech engine; the first use may take a moment',
+      statusbar_speech_language_not_supported: 'Silero supports Russian only!',
       statusbar_no_change: 'No change',
       statusbar_already_set: 'already set',
       statusbar_add_nodes_can_only_be_used_in_library: 'Can only add tree nodes in the library',
@@ -119,7 +134,10 @@ module AppTranslations
       statusbar_lang_succes: 'Language successfully set to English',
       statusbar_marker_succes: 'Marker successfully set to',
       statusbar_no_cards_available: 'no cards available',
-      statusbar_not_enough_cards_selected: 'not enough cards selected',
+      statusbar_not_enough_cards_selected: 'not enough cards marked',
+      statusbar_two_of_a_kind_min_cards: 'at least 4 cards must be marked',
+      statusbar_multiple_choice_min_cards: 'at least 4 cards must be marked',
+      statusbar_two_of_a_kind_start_failed: 'Two of a Kind could not be started. Please check that enough cards are available.',
       table_header_field1: 'Study',
       table_header_field2: 'Term',
       table_header_field3: 'Context',
@@ -164,12 +182,14 @@ module AppTranslations
       statusbar_search_error: 'Error',
       statusbar_replace_error: 'Error',
       statusbar_invalid_regex: 'Invalid regular expression',
+      search_title_verbs: 'Verbs: search',
+      search_and_replace_title_verbs: 'Verbs: find and replace',
       search_title_table: 'Deck: search',
       search_title_tree: 'Library: search',
       search_and_replace_title_table: 'Deck: find and replace',
       search_and_replace_title_tree: 'Library: find and replace',
-      search_placeholder: 'Search',
-      replace_placeholder: 'Replace with',
+      search_placeholder: 'Search…',
+      replace_placeholder: 'Replace with…',
       search_case_sensitive: 'Case-sensitive',
       search_regex: 'Regex',
       search_all: 'All',
@@ -185,19 +205,21 @@ module AppTranslations
       alert_cancel_ok: 'Press <Enter> to confirm or <Esc> to cancel',
       alert_ok: 'Press <Enter> to continue',
       statusbar_study_session_error: 'Error',
+      statusbar_deck_study_unavailable: 'Deck study commands are not available in the Verbs workspace.',
+      statusbar_verb_study_unavailable: 'Verb study commands are not available in the Deck workspace.',
       statusbar_study_memory_limit_reached: 'The maximum number of cards allowed in the Memory game is',
       study_two_of_a_kind_title_give_card: 'ENTER = GIVE CARD',
       study_two_of_a_kind_title_no_card: "TAB = I DON'T HAVE IT",
-      study_two_of_a_kind_title_wait: 'WAIT...',
+      study_two_of_a_kind_title_wait: 'WAIT…',
       study_two_of_a_kind_title_start: 'ENTER = START',
       study_two_of_a_kind_title_ask_again: 'ENTER = ASK AGAIN',
       study_two_of_a_kind_title_ask: 'ENTER = ASK',
       study_two_of_a_kind_title_you_have_it: 'YOU HAVE IT!',
-
       statusbar_study_two_of_a_kind_warning: 'You have the card—hand it over',
       statusbar_study_two_of_a_kind_user: 'User',
       statusbar_study_two_of_a_kind_computer: 'Computer',
       study_status_screen_drill: 'DRILL',
+      study_status_screen_verb_drill: 'DRILL VERBS',
       study_status_screen_quiz: 'QUIZ',
       study_status_screen_multiple_choice: 'MULTIPLE CHOICE',
       study_status_screen_play_memory: 'MEMORY GAME',
@@ -222,6 +244,10 @@ module AppTranslations
       study_context: 'Context: ',
       study_context_not_available: 'n/a',
       study_drill_title: 'Drill',
+      study_verb_drill_title: 'Drill verbs',
+      verb_drill_choose_direction: 'Choose recall prompt: 1 = Infinitive · 2 = Meaning',
+      verb_drill_no_table: 'No verb table is selected',
+      verb_drill_select_rows: 'Select one or more verb rows first',
       study_drill_title_instruction: 'TAB = EXCLUDE · ENTER = REVEAL',
       study_quiz_title: 'Quiz',
       study_quiz_title_instruction: 'TAB = EXCLUDE · ENTER = ANSWER',
@@ -249,8 +275,9 @@ module AppTranslations
       help_commands_title: 'Help (4): commands',
       help_library_title: 'Help (5): library',
       help_deck_title: 'Help (6): deck',
-      help_study_title: 'Help (7): study',
-      help_input_fields_title: 'Help (8): input fields',
+      help_verbs_title: 'Help (7): verbs',
+      help_study_title: 'Help (8): study',
+      help_input_fields_title: 'Help (9): input fields',
       mail_subject: '%<app_name>s support request',
       about_message: <<~TEXT,
         %<app_name>s
@@ -272,8 +299,9 @@ module AppTranslations
         4 : Commands
         5 : Library
         6 : Deck
-        7 : Study
-        8 : Input fields
+        7 : Verbs
+        8 : Study
+        9 : Input fields
       TEXT
       help_startup_screen: <<~TEXT,
         F       : Next font
@@ -289,6 +317,8 @@ module AppTranslations
         ]       : Deck
         Tab     : Next panel
         Backtab : Previous panel
+        >       : Open verb table
+        <       : Return to library/deck
         Shift+A : Toggle alternate rows colors
         C       : Toggle corner style (round/plain)
         Shift+H : Toggle focus follows mouse
@@ -313,6 +343,7 @@ module AppTranslations
         :sounds             : Toggle all sounds
         :rotation-indicator : Toggle rotation indicator
         :hover-focus        : Toggle focus follows mouse
+        :switch-workspace   : Switch workspace
         :langs              : Show available languages
         :lang [language]    : Set language
         :corners            : Show available corners
@@ -329,7 +360,11 @@ module AppTranslations
         :add-card           : Add card to a deck
         :edit-card          : Edit card in a deck
         :delete-cards       : Delete card(s) from a deck
+        :add-verb           : Add verb
+        :edit-verb          : Edit verb
+        :delete-verbs       : Delete verb(s)
         :dr                 : Drill
+        :vd                 : Drill verbs
         :qz                 : Quiz
         :mc                 : Multiple choice
         :pm                 : Play Memory
@@ -411,38 +446,70 @@ module AppTranslations
         M                               : Switch modus
         D                               : Remove duplicates from selected deck(s)
         R                               : Reset selected deck(s)
-        Alt+1 Alt+2 Alt+3,
+        Alt+1, Alt+2, Alt+3,
         Alt+4, Alt+5                    : Start a study session
       TEXT
+      help_verbs: <<~TEXT,
+        Control+P, K, ↑                 : Row up
+        Control+N, J, ↓                 : Row down
+        G, Home                         : Jump to top
+        Shift+G, End                    : Jump to bottom
+        Control+U, PageUp               : Page up
+        Control+D, PageDown             : Page down
+        Alt+N, Alt+P,
+           Shift+J, Shift+K,
+           Shift+↓, Shift+↑,
+           Control+Shift+A
+           Shift+M, Alt+Space,
+           Shift+Home, Shift+End,
+           Shift+PageUp, Shift+PageDown : Mark verbs for bulk deletion
+        Esc                             : Return to library/deck
+        F9                              : Edit table
+        F10                             : Open language menu
+        Shift+F10                       : Open contextmenu
+        Space                           : (De)select verb(s)
+        A, +, F7, Alt+Enter             : Add verb
+        Enter, E, F2                    : Edit verb
+        Backspace, -, F8                : Delete verb(s)
+        /, Control+F, F                 : Search
+        \\, Control+H, Shift+F           : Search and replace
+        N, Control+N, J, ↓              : Search next
+        Shift+N, Control+P, K, ↑        : Search previous
+        Control+Z                       : Undo
+        Control+Y, Control+Shift+Z      : Redo
+        Number                          : Sort column
+        D                               : Remove duplicates from selected verb(s)
+        R                               : Reset selected verb(s)
+        Alt+1                           : Start a study session
+      TEXT
       help_study: <<~TEXT,
-        D = Drill
-        Q = Quiz
+        D  = Drill
+        DV = Drill verbs
+        Q  = Quiz
         MC = Multiple Choice
         PM = Play Memory
         TK = Two of a Kind
-
-        A study session is completed when all cards are:
-        - memorized, without time pressure (D);
+        A study session is completed when all cards / verbs are:
+        - memorized, without time pressure (D, DV);
         - have been tested within time (Q & MC); or
         - are paired as a pair in the Memory or Two of a Kind game (PM, TK).
-
         Note: The J and K keys are used in PM to enter codes.
 
-        Control+P, K, ↑    : Row up (D, PM, TK)
-        Control+N, J, ↓    : Row down / up (D, PM, TK)
-        G, Home            : Jump to top / beginning (D, PM, TK)
-        Shift+G, End       : Jump to bottom / end (D, PM, TK)
-        Control+U PageUp   : Page up (D, PM, TK)
-        Control+D PageDown : Page down (D, PM, TK)
+        Control+P, K, ↑    : Row up (D, DV, PM, TK)
+        Control+N, J, ↓    : Row down (D, DV, PM, TK)
+        G, Home            : Jump to top / beginning (D, DV, PM, TK)
+        Shift+G, End       : Jump to bottom / end (D, DV, PM, TK)
+        Control+U PageUp   : Page up (D, DV, PM, TK)
+        Control+D PageDown : Page down (D, DV, PM, TK)
         F4                 : Toggle show context (D, Q, MC & PM, TK)
-        F5                 : Pause (D, Q, MC & PM, TK)
+        F5                 : Pause (D, DV, Q, MC & PM, TK)
         S                  : Switch seconds timer (D)
         T                  : Toggle timer (D)
-        Space, Enter       : Show answer (D, Q)
+        Space, Enter       : Show answer (D, DV, Q) or ask / give card (TK)
         1, 2, 3, 4         : Answer (MC)
-        Tab                : Exclude card from future exercises (D, Q & MC) & show next card (Q & MC) | I don’t have that card (TK)
-        F2                 : Edit card (D, Q, MC & PM) | Ask a card / Hand over a card (TK)
-        =                  : Speak current term
+        Tab                : Exclude card from future exercises (D, DV, Q & MC), show next card (Q & MC) or: I don’t have that card (TK)
+        F2                 : Edit (D, DV, Q, MC, PM & TK)
+        =                  : Speak current term / verb
       TEXT
       help_input_fields: <<~TEXT
         === EDITING ===
@@ -495,6 +562,20 @@ module AppTranslations
       menu_title: 'Menu F10',
       about_title: 'Over',
       table_title: 'Kaartenbak ]',
+      verb_table_title: 'Werkwoorden',
+      verb_table_new: 'Nieuwe werkwoordentabel',
+      verb_table_language_placeholder: 'Taalcode: en, de of ru',
+      verb_table_name_placeholder: 'Naam van de tabel',
+      verb_table_language_error: 'Kies en, de of ru en vul een tabelnaam in.',
+      custom_verb_table_new_title: 'Nieuwe tabel',
+      custom_verb_table_edit_title: 'Tabel bewerken',
+      custom_verb_table_language_placeholder: 'Taalcode (bijv. en)',
+      custom_verb_table_columns_placeholder: 'Kolommen, gescheiden door komma’s',
+      custom_verb_table_delete_placeholder: 'Typ hier DELETE om deze tabel te verwijderen',
+      custom_verb_table_required_error: 'Vul een taalcode en ten minste één kolom in.',
+      custom_verb_table_standard_language_error: 'Deze taalcode wordt al gebruikt door een standaardwerkwoordentabel.',
+      custom_verb_table_duplicate_language_error: 'Deze taalcode wordt al gebruikt door een andere werkwoordentabel.',
+      custom_verb_table_edit_only_error: 'Alleen aangepaste werkwoordentabellen kunnen worden bewerkt.',
       tree_title: 'Bibliotheek [',
       print_header: 'Kaartenbak',
       drag_and_drop_sources: 'bronnen',
@@ -506,6 +587,7 @@ module AppTranslations
       statusbar_speech_command_not_found: 'Spraakopdracht niet gevonden',
       statusbar_speech_command_invalid: 'Ongeldig sjabloon voor spraakopdrachten',
       statusbar_speech_engine_loading: 'Spraakengine wordt geladen; de eerste keer kan even duren',
+      statusbar_speech_language_not_supported: 'Silero ondersteunt alleen Russisch!',
       statusbar_no_change: 'Geen wijziging',
       statusbar_already_set: 'al ingesteld',
       statusbar_add_nodes_can_only_be_used_in_library: 'Boomknooppunten kunnen alleen in de bibliotheek worden toegevoegd',
@@ -604,7 +686,10 @@ module AppTranslations
       statusbar_lang_succes: 'Taal succesvol ingesteld op Nederlands',
       statusbar_marker_succes: 'Markerstijl succesvol ingesteld op',
       statusbar_no_cards_available: 'geen kaarten beschikbaar',
-      statusbar_not_enough_cards_selected: 'er zijn te weinig kaarten geselecteerd',
+      statusbar_not_enough_cards_selected: 'er zijn niet genoeg kaarten gemarkeerd',
+      statusbar_two_of_a_kind_min_cards: 'er moeten minimaal 4 kaarten gemarkeerd zijn',
+      statusbar_multiple_choice_min_cards: 'er moeten minimaal 4 kaarten gemarkeerd zijn',
+      statusbar_two_of_a_kind_start_failed: 'Two of a Kind kon niet worden gestart. Controleer of er voldoende kaarten beschikbaar zijn.',
       table_header_field1: 'Leren',
       table_header_field2: 'Term',
       table_header_field3: 'Context',
@@ -649,12 +734,14 @@ module AppTranslations
       statusbar_search_error: 'Fout',
       statusbar_replace_error: 'Fout',
       statusbar_invalid_regex: 'Ongeldige reguliere expressie',
+      search_title_verbs: 'Werkwoorden: zoeken',
+      search_and_replace_title_verbs: 'Werkwoorden: zoeken en vervangen',
       search_title_table: 'Kaartenbak: zoeken',
       search_title_tree: 'Bibliotheek: zoeken',
       search_and_replace_title_table: 'Kaartenbak: zoeken en vervangen',
       search_and_replace_title_tree: 'Bibliotheek: zoeken en vervangen',
-      search_placeholder: 'Zoek',
-      replace_placeholder: 'Vervangen door',
+      search_placeholder: 'Zoeken…',
+      replace_placeholder: 'Vervangen door…',
       search_case_sensitive: 'Hoofdlettergevoelig',
       search_regex: 'Regex',
       search_all: 'Alles',
@@ -670,20 +757,22 @@ module AppTranslations
       alert_ok: 'Druk op <Enter> om door te gaan',
       alert_cancel_ok: 'Druk op <Enter> om te bevestigen of op <Esc> om te annuleren',
       statusbar_study_session_error: 'Fout',
+      statusbar_deck_study_unavailable: 'Kaartstudiecommando\'s zijn niet beschikbaar in de Werkwoorden-werkruimte.',
+      statusbar_verb_study_unavailable: 'Werkwoordstudiecommando\'s zijn niet beschikbaar in de Kaartenbak-werkruimte.',
       statusbar_study_memory_limit_reached: 'Het maximaal toegestane aantal kaarten in het memoryspel is',
       study_two_of_a_kind_title_give_card: 'ENTER = GEEF KAART',
       study_two_of_a_kind_title_no_card: 'TAB = HEB IK NIET',
-      study_two_of_a_kind_title_wait: 'WACHT...',
+      study_two_of_a_kind_title_wait: 'WACHT…',
       study_two_of_a_kind_title_start: 'ENTER = START',
       study_two_of_a_kind_title_ask_again: 'ENTER = OPNIEUW VRAGEN',
       study_two_of_a_kind_title_ask: 'ENTER = VRAGEN',
       study_two_of_a_kind_title_you_have_it: 'JE HEBT DE KAART!',
-
       statusbar_study_two_of_a_kind_warning: 'Je hebt de kaart—geef die af',
       statusbar_study_two_of_a_kind_user: 'Gebruiker',
       statusbar_study_two_of_a_kind_computer: 'Computer',
       study_status_screen_quiz: 'QUIZ',
       study_status_screen_drill: 'STAMPEN',
+      study_status_screen_verb_drill: 'WERKWOORDEN STAMPEN',
       study_status_screen_multiple_choice: 'MEERKEUZE VRAGEN',
       study_status_screen_play_memory: 'MEMORYSPEL',
       study_status_screen_play_two_of_a_kind: 'DUOSPEL',
@@ -707,6 +796,10 @@ module AppTranslations
       study_context: 'Context: ',
       study_context_not_available: 'n.b.',
       study_drill_title: 'Stampen',
+      study_verb_drill_title: 'Werkwoorden stampen',
+      verb_drill_choose_direction: 'Kies de voorkant: 1 = Infinitief · 2 = Betekenis',
+      verb_drill_no_table: 'Er is geen verb-table geselecteerd',
+      verb_drill_select_rows: 'Selecteer eerst een of meer werkwoordregels',
       study_drill_title_instruction: 'TAB = UITSLUITEN · ENTER = TONEN',
       study_quiz_title: 'Overhoren',
       study_quiz_title_instruction: 'TAB = UITSLUITEN · ENTER = ANTWOORD',
@@ -734,8 +827,9 @@ module AppTranslations
       help_commands_title: "Help (4): commando's",
       help_library_title: 'Help (5): bibliotheek',
       help_deck_title: 'Help (6): kaartenbak',
-      help_study_title: 'Help (7): studeren',
-      help_input_fields_title: 'Help (8): invoervelden',
+      help_verbs_title: 'Help (7): werkwoorden',
+      help_study_title: 'Help (8): studeren',
+      help_input_fields_title: 'Help (9): invoervelden',
       mail_subject: '%<app_name>s-supportverzoek',
       about_message: <<~TEXT,
         %<app_name>s
@@ -757,8 +851,9 @@ module AppTranslations
         4 : Commando's
         5 : Bibliotheek
         6 : Kaartenbak
-        7 : Studeren
-        8 : Invoervelden
+        7 : Werkwoorden
+        8 : Studeren
+        9 : Invoervelden
       TEXT
       help_startup_screen: <<~TEXT,
         F       : Volgend font
@@ -774,6 +869,8 @@ module AppTranslations
         ]       : Kaartenbak
         Tab     : Volgend paneel
         Backtab : Vorig paneel
+        >       : Werkwoordentabel openen
+        <       : Terug naar bibliotheek/kaartenbak
         Shift+A : Afwisselende rijkleuren aan/uit
         C       : Hoekstijl wisselen (afgerond/recht)
         Shift+H : Focus volgen bij muisbeweging aan/uit
@@ -798,6 +895,7 @@ module AppTranslations
         :sounds             : Zet alle geluiden aan/uit
         :rotation-indicator : Zet rotatie-indicator aan/uit
         :hover-focus        : Zet focus volgen bij muisbeweging aan/uit
+        :switch-workspace   : Wissel werkruimte
         :langs              : Toon beschikbare talen
         :lang [language]    : Taal instellen
         :corners            : Toon beschikbare hoekstijlen
@@ -814,7 +912,11 @@ module AppTranslations
         :add-card           : Kaart aan een kaartenbak toevoegen
         :edit-card          : Kaart in een kaartenbak bewerken
         :delete-cards       : Kaart(en) uit een kaartenbak verwijderen
+        :add-verb           : Werkwoord toevoegen
+        :edit-verb          : Werkwoord bewerken
+        :delete-verbs       : Werkwoord(en) verwijderen
         :dr                 : Stampen
+        :vd                 : Werkwoorden stampen
         :qz                 : Overhoren
         :mc                 : Meerkeuzevragen
         :pm                 : Speel Memory
@@ -863,8 +965,7 @@ module AppTranslations
         M                               : Wissel modus
         D                               : Dubbele kaarten uit geselecteerde kaartenbak(ken) verwijderen
         R                               : Geselecteerde kaartenbak(ken) resetten
-        Alt+1, Alt+2, Alt+3,
-        Alt+4, Alt+5                    : Start een studiesessie met de geselecteerde kaartenbak
+        Alt+1                           : Start een studiesessie met de geselecteerde kaartenbak
       TEXT
       help_deck: <<~TEXT,
         Control+P, K, ↑                 : Rij omhoog
@@ -892,42 +993,74 @@ module AppTranslations
         Shift+N, Control+P, K, ↑        : Zoek vorige
         Control+Z                       : Herstel
         Control+Y, Control+Shift+Z      : Herstel ongedaan maken
-        1, 2, 3, 4                      : Kolom sorteren
+        Cijfer                          : Kolom sorteren
         M                               : Wissel modus
         D                               : Dubbele kaarten uit geselecteerde kaartenbak(ken) verwijderen
         R                               : Geselecteerde kaartenbak(ken) resetten
         Alt+1, Alt+2, Alt+3,
         Alt+4, Alt+5                    : Start een studiesessie
       TEXT
+      help_verbs: <<~TEXT,
+        Control+P, K, ↑                 : Rij omhoog
+        Control+N, J, ↓                 : Rij omlaag
+        G, Home                         : Spring naar het begin
+        Shift+G, End                    : Spring naar het einde
+        Control+U, PageUp               : Pagina omhoog
+        Control+D, PageDown             : Pagina omlaag
+        Alt+N, Alt+P,
+           Shift+J, Shift+K,
+           Shift+↓, Shift+↑,
+           Control+Shift+A
+           Shift+M, Alt+Space,
+           Shift+Home, Shift+End,
+           Shift+PageUp, Shift+PageDown : Markeer werkwoorden voor bulk verwijdering
+        Esc                             : Terug naar bibliotheek/kaartenbak
+        F9                              : Tabel bewerken
+        F10                             : Open taalmenu
+        Shift+F10                       : Open contextmenu
+        Space                           : werkwoord(en) (de)selecteren
+        A, +, F7, Alt+Enter             : werkwoord toevoegen
+        Enter, E, F2                    : werkwoord wijzigen
+        Backspace, -, F8                : werkwoord(en) verwijderen
+        /, Control+F, F                 : Zoeken
+        \\, Control+H, Shift+F           : Zoeken en vervangen
+        N, Control+N, J, ↓              : Zoek volgende
+        Shift+N, Control+P, K, ↑        : Zoek vorige
+        Control+Z                       : Herstel
+        Control+Y, Control+Shift+Z      : Herstel ongedaan maken
+        Cijfer                           : Kolom sorteren
+        D                               : Dubbele werkwoorden uit geselecteerde werkwoord(ken) verwijderen
+        R                               : Geselecteerde werkwoord(ken) resetten
+        Alt+1                           : Start een studiesessie
+      TEXT
       help_study: <<~TEXT,
-        D = Stampen
-        Q = Overhoren
-        MC = Meerkeuzevragen
-        PM = Speel Memory
-        TK = Speel Duo
+        S  = Stampen
+        WS = Werkwoorden stampen
+        O  = Overhoren
+        MK = Meerkeuzevragen
+        SM = Speel Memory
+        SD = Speel Duo
+        Een studiesessie met kaarten is voltooid als alle kaarten / werkwoorden:
+        - uit het hoofd zijn geleerd, zonder tijdsdruk (S, WS);
+        - zijn getest binnen de tijd (O & MK);
+        - als paar zijn gekoppeld in het Memory- of Duo-spel (SM, SD).
+        Opmerking: De J- en K-toetsen worden in SM gebruikt om codes in te voeren.
 
-        Een studiesessie is voltooid als alle kaarten:
-        - uit het hoofd zijn geleerd, zonder tijdsdruk (S);
-        - zijn getest binnen de tijd (S & O);
-        - als paar zijn gekoppeld in het Memory of Duo spel (MC, TK).
-
-        Opmerking: De J- en K-toetsen worden in PM gebruikt om codes in te voeren.
-
-        Control+P, K, ↑     : Rij omhoog (S, PM, TK)
-        Control+N, J, ↓     : Rij omlaag (S, PM, TK)
-        G, Home             : Spring naar het begin (S, PM, TK)
-        Shift+G, End        : Spring naar het einde (S, PM, TK)
-        Control+U, PageUp   : Pagina omhoog (S, PM, TK)
-        Control+D, PageDown : Pagina omlaag (S, PM, TK)
-        F4                  : Zet context tonen aan/uit (S, O, MK & SM, TK)
-        F5                  : Pauzeren (S, O, MK & SM, TK)
-        S                   : Wissel seconden timer (D)
-        T                   : Zet timer aan/uit (D)
-        Space, Enter        : Toon antwoord (S, O)
+        Control+P, K, ↑     : Rij omhoog (S, WS, SM, SD)
+        Control+N, J, ↓     : Rij omlaag (S, WS, SM, SD)
+        G, Home             : Spring naar het begin (S, WS, SM, SD)
+        Shift+G, End        : Spring naar het einde (S, WS, SM, SD)
+        Control+U, PageUp   : Pagina omhoog (S, WS, SM, SD)
+        Control+D, PageDown : Pagina omlaag (S, WS, SM, SD)
+        F4                  : Zet context tonen aan/uit (S, O, MK & SM, SD)
+        F5                  : Pauzeren (S, WS, O, MK & SM, SD)
+        S                   : Wissel seconden timer (S)
+        T                   : Zet timer aan/uit (S)
+        Space, Enter        : Toon antwoord (S, WS, O) of vraag / geef kaart
         1, 2, 3, 4          : Antwoord (MK)
-        Tab                 : Kaart uitsluiten van toekomstige oefeningen (S, O & MK) & toon volgende kaart (O & MK) | Die kaart heb ik niet (TK)
-        F2                  : Kaart bewerken (S, O, MK & SM) | Kaart vragen / kaart afstaan (TK)
-        =                   : Spreek huidige term uit
+        Tab                 : Kaart uitsluiten van toekomstige oefeningen (S, WS, O & MK), toon volgende kaart (O & MK) of: die kaart heb ik niet (SD)
+        F2                  : Bewerken (S, WS, O, MK, SM & SD)
+        =                   : Spreek huidige term / werkwoord uit
       TEXT
       help_input_fields: <<~TEXT
         === BEWERKEN ===

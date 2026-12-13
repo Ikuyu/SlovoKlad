@@ -19,6 +19,59 @@
 - Work with right-to-left languages, including Arabic and Hebrew (see the limitations below).
 - Use keyboard shortcuts, mouse interaction, and built-in help.
 
+## Verb-table data sources
+
+The curated initial verb lists are staged in `data/verb_tables/initial/`:
+
+- **English:** 109 common irregular verbs.
+- **German:** 133 common strong, mixed, modal, and irregular verbs.
+- **French:** 100 common verbs, with Présent (je) and Participe passé.
+- **Spanish:** 109 common verbs, with Presente (yo), Pretérito indefinido (yo), and Participio.
+- **Italian:** 100 common verbs, with Presente (io) and Participio passato.
+- **Russian:** 110 common verbs, with aspect, first-person singular present or future, and four past-tense forms.
+- **Hebrew:** 85 common Modern Hebrew verbs, with present and past masculine/feminine singular forms and first-person singular future.
+
+The lists are compact learner references, not exhaustive dictionaries. The bundled starter datasets now target Dutch; existing English meanings are retained in `meanings.en` where available. Japanese (`ja`) and Portuguese (`pt`) are also available as verb-table languages for user-created tables, with language-specific form fields; they do not yet have bundled starter datasets. Their meanings must currently be added manually. Each dataset records its sources and per-verb provenance. See
+[the verb-table dataset notes](data/verb_tables/initial/README.md) for attribution and licensing details.
+
+The bundled datasets are imported locally. Missing target-language verb
+meanings can be filled for an existing library with `--fill-verb-meanings LANG`.
+The command sends uncached exact source forms to Google's unofficial public
+Translate endpoint in batches of up to 50 forms per source/target-language pair
+(using repeated `q` parameters), then falls back to the anonymous MyMemory API
+if Google is temporarily unavailable or rate-limited. Single remaining forms
+use the single-text endpoint. Both providers use the same local cache and the
+same language-neutral validation pipeline. Candidates are checked against
+Wikidata Lexemes first, then Wiktionary's language-neutral verb entries. If a translation is an inflected verb form,
+Wiktionary's explicit verb form-of templates are used to find its lemma, which
+is then checked by Wikidata or Wiktionary as a verb. One positive dictionary
+confirmation is sufficient. Only confirmed verb lemmas
+are saved; uncertain candidates remain unfilled. Existing meanings are never
+overwritten.
+Translations and positive lexical checks are cached under
+`~/.cache/slovoklad/verb_meanings.json`.
+
+Google's consumer endpoints are undocumented and may rate-limit or change without
+notice. Batch requests reduce the number of HTTP calls; they do not guarantee
+availability or bypass provider limits. MyMemory has a limited anonymous daily quota, which may also be exhausted.
+The fallback improves resilience but does not make translation unlimited or
+guarantee that a provider is always available. Wikidata and Wiktionary do not have complete or uniform coverage. A valid word
+may remain unconfirmed when neither source contains a matching entry.
+
+The lists are not imported automatically. To explicitly replace the verb tables
+in an existing library, run:
+
+```bash
+bundle exec ruby app.rb --import-verb-tables path/to/library.json
+```
+
+The command asks for confirmation before rebuilding every verb table. Verbs you
+added yourself and manual changes to conjugated forms are lost, but existing
+meanings for verbs with matching infinitives are retained. Other library
+vocabulary is preserved. To remove all verb tables while preserving the rest
+of the library, use `--reset-verb-tables`; this requires explicit confirmation.
+The library filename can appear before or after the options.
+
 ## Screenshots
 
 <p align="center">
@@ -340,6 +393,30 @@ ruby app.rb --help
 
 - Hebrew niqqud are not currently rendered reliably because of a limitation in Ratatui's handling of combining marks ([Ratatui issue #2855](https://github.com/ratatui/ratatui/issues/2855)).
 - In mixed bidirectional (Bidi) text, navigation, selection, and editing may not yet work reliably in all cases.
+
+## Verb table meanings
+
+To fill missing meanings in an existing library, run:
+
+```bash
+bundle exec ruby app.rb --fill-verb-meanings nl path/to/library.json
+```
+
+Replace `nl` with the desired target language code. Source language is read
+from each verb table. Existing meanings are preserved. The command uses Google's unofficial Translate endpoint first and the anonymous
+MyMemory API as a fallback, without API keys. It sends the exact stored source
+form and validates all provider results through the same language-neutral
+Wikidata/Wiktionary lemma pipeline. Explicitly marked inflected forms may be
+resolved to their canonical lemma and revalidated.
+Confirmed lemmas are saved with source attribution; uncertain candidates are not saved. The local cache avoids repeating completed translation and
+validation requests.
+
+Neither translation provider nor the lexical sources guarantee complete coverage.
+Google may rate-limit its unofficial endpoint, and MyMemory's anonymous daily
+quota may be exhausted. Wikidata or Wiktionary may also lack a matching entry
+for an otherwise valid verb. In either case, the command leaves the
+meaning blank rather than guessing. Network failures are reported without
+discarding existing meanings.
 
 ## License
 
