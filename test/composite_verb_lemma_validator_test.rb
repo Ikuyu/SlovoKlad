@@ -3,6 +3,7 @@
 require 'minitest/autorun'
 require 'json'
 require 'net/http'
+require 'tmpdir'
 require_relative '../models/composite_verb_lemma_validator'
 
 class CompositeVerbLemmaValidatorTest < Minitest::Test
@@ -28,6 +29,35 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
+
+  def test_dbnary_returns_only_explicit_same_language_verb_derivations
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate(
+        'results' => {
+          'bindings' => [
+            {
+              'nounForm' => { 'value' => 'dryck' },
+              'verbForm' => { 'value' => 'dricka' }
+            },
+            {
+              'nounForm' => { 'value' => 'dryck' },
+              'verbForm' => { 'value' => 'dryckes-' }
+            }
+          ]
+        }
+      )
+    end
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+    Dir.mktmpdir do |directory|
+      lookup = DBnaryDerivedVerbLookup.new(cache_path: File.join(directory, 'dbnary.json'))
+      Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+        assert_equal({ 'dryck' => %w[dricka dryckes-] },
+                     lookup.derived_verb_lemmas(language: 'sv', nouns: ['dryck']))
+      end
+    end
+  end
 
   def test_wiktionary_is_checked_first_and_confirmed_candidates_skip_wikidata
     wiktionary_calls = []
