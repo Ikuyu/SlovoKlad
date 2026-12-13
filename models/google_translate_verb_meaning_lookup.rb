@@ -7,17 +7,19 @@ require 'net/http'
 require 'thread'
 require 'uri'
 require_relative 'mymemory_verb_meaning_lookup'
+require_relative 'composite_verb_lemma_validator'
 
 # Uses Google's undocumented consumer Translate endpoint. It needs no API key,
 # but Google may rate-limit or change it without notice.
 class GoogleTranslateVerbMeaningLookup
   GOOGLE_SOURCE_ID = 'google-translate-web-endpoint'
   WIKIDATA_SOURCE_ID = 'wikidata-verb-lemmas'
+  WIKTIONARY_SOURCE_ID = 'wiktionary-verb-lemmas'
   ENDPOINT = 'https://translate.google.com/translate_a/single'
   GOOGLE_LANGUAGE_CODES = { 'he' => 'iw' }.freeze
   DEFAULT_CONCURRENCY = 5
 
-  def initialize(endpoint: ENDPOINT, validator: WikidataVerbLemmaValidator.new,
+  def initialize(endpoint: ENDPOINT, validator: CompositeVerbLemmaValidator.new,
                  cache_path: File.join(Dir.home, '.cache', 'slovoklad', 'verb_meanings.json'))
     @endpoint = endpoint
     @validator = validator
@@ -84,7 +86,7 @@ class GoogleTranslateVerbMeaningLookup
       candidates = indexes.map { |index| results[index][:candidate] }.uniq
       validation = {}
       begin
-        uncached = candidates.reject { |candidate| cache_true?(cache_key('target-verb-lemma', target, candidate)) }
+        uncached = candidates.reject { |candidate| cache_value(cache_key('target-verb-lemma', target, candidate)) }
         if uncached.any?
           if @validator.respond_to?(:usual_verb_lemmas?)
             validation = @validator.usual_verb_lemmas?(language: target, candidates: uncached)
@@ -94,19 +96,20 @@ class GoogleTranslateVerbMeaningLookup
             end
           end
           uncached.each do |candidate|
-            cache_set(cache_key('target-verb-lemma', target, candidate), true) if validation[candidate]
+            cache_set(cache_key('target-verb-lemma', target, candidate), validation[candidate]) if validation[candidate]
           end
         end
         indexes.each do |index|
           candidate = results[index][:candidate]
-          confirmed = cache_true?(cache_key('target-verb-lemma', target, candidate)) || validation[candidate]
+          confirmed = cache_value(cache_key('target-verb-lemma', target, candidate)) || validation[candidate]
           results[index] = if confirmed
-                             { meaning: candidate, source_ids: [GOOGLE_SOURCE_ID, WIKIDATA_SOURCE_ID] }
+                             validation_sources = confirmed == true ? [WIKIDATA_SOURCE_ID] : Array(confirmed)
+                             { meaning: candidate, source_ids: ([GOOGLE_SOURCE_ID] + validation_sources).uniq }
                            else
                              { error: 'Google Translate returned a translation that is not confirmed as a usual verb lemma in the target language.', candidate: candidate }
                            end
         end
-      rescue WikidataTemporaryError => e
+      rescue LexicalValidationTemporaryError => e
         indexes.each { |index| results[index] = { error: e.message, candidate: results[index][:candidate], retryable: true } }
       rescue StandardError => e
         indexes.each { |index| results[index] = { error: e.message, candidate: results[index][:candidate] } }
@@ -136,6 +139,12 @@ class GoogleTranslateVerbMeaningLookup
         'name' => 'Wikidata Lexemes',
         'provider' => 'Wikidata',
         'url' => 'https://www.wikidata.org/wiki/Wikidata:Lexicographical_data/Documentation'
+      },
+      WIKTIONARY_SOURCE_ID => {
+        'id' => WIKTIONARY_SOURCE_ID,
+        'name' => 'Wiktionary verb categories',
+        'provider' => 'Wiktionary',
+        'url' => 'https://en.wiktionary.org/'
       }
     }
     Array(source_ids).filter_map { |source_id| sources[source_id] }
@@ -147,8 +156,8 @@ class GoogleTranslateVerbMeaningLookup
     @cache_mutex.synchronize { @cache[cache_key('translation', source_language, source_text, target_language)] }
   end
 
-  def cache_true?(key)
-    @cache_mutex.synchronize { @cache[key] == true }
+  def cache_value(key)
+    @cache_mutex.synchronize { @cache[key] }
   end
 
   def cache_set(key, value)
