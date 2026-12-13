@@ -38,17 +38,21 @@ The bundled datasets are imported locally. Missing target-language verb
 meanings can be filled for an existing library with `--fill-verb-meanings LANG`.
 The command sends each exact source form to Google's unofficial public Translate
 web endpoint (no API key), runs translation requests concurrently, and validates
-the resulting candidates against Wikidata Lexemes first, then checks candidates
-missing from Wikidata against Wiktionary's language-specific verb categories in
-batches. Only confirmed verb lemmas are saved; uncertain candidates remain
-unfilled and are reported for review. Existing meanings are never overwritten.
+the resulting candidates against Wikidata Lexemes first, then Wiktionary's
+language-specific verb entries. For Turkish target meanings, the public TDK
+dictionary is also checked; a candidate is accepted only when its exact
+headword has at least one meaning marked as a verb. Only confirmed verb lemmas
+are saved; uncertain candidates remain unfilled. Existing meanings are never
+overwritten.
 Translations and positive lexical checks are cached under
 `~/.cache/slovoklad/verb_meanings.json`.
 
 Google's consumer endpoint is undocumented and may rate-limit or change without
 notice. This feature is best-effort, not a guaranteed or unlimited translation
-service. Wikidata and Wiktionary do not have complete or uniform coverage, so a
-valid word may remain unconfirmed when neither source contains a matching entry.
+service. Wikidata, Wiktionary, and TDK do not have complete or uniform coverage.
+The TDK endpoint is undocumented and may change or become unavailable, so it is
+used only as an additional Turkish check. A valid word may remain unconfirmed
+when no available source contains a matching entry.
 
 The lists are not imported automatically. To explicitly replace the verb tables
 in an existing library, run:
@@ -399,9 +403,10 @@ from each verb table. Existing meanings are preserved. The command uses the
 unofficial Google Translate web endpoint without an API key, sends the exact
 stored source form, and translates up to five entries concurrently. Candidate
 translations are checked in batches against Wikidata's verb lexemes, with
-Wiktionary's language-specific verb categories as a fallback. Confirmed lemmas
-are saved with source attribution; uncertain candidates are shown but
-not saved. The local cache avoids repeating completed translation and
+Wiktionary's language-specific verb entries as a fallback. For Turkish target
+meanings, the TDK dictionary is an additional independent check: the exact
+headword must have at least one meaning marked as a verb. Confirmed lemmas are
+saved with source attribution; uncertain candidates are not saved. The local cache avoids repeating completed translation and
 validation requests.
 
 Neither Google Translate's unofficial endpoint nor the lexical sources guarantee
