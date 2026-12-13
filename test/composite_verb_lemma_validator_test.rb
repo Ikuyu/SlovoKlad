@@ -303,4 +303,25 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
   end
 
 
+  def test_parses_verb_form_templates_with_nested_template_arguments
+    validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
+
+    assert_equal ['gehen'], validator.send(
+      :extract_verb_form_lemmas,
+      '{{verb form of|de|gehen|t={{l|de|gehen}}}}',
+      'de'
+    )
+  end
+
+  def test_does_not_split_template_arguments_on_pipes_inside_wikilinks
+    validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
+
+    assert_equal ['gehen'], validator.send(
+      :extract_verb_form_lemmas,
+      '{{verb form of|de|[[gehen|gehen]]|t=to go}}',
+      'de'
+    )
+  end
+
+
 end
