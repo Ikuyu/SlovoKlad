@@ -184,6 +184,35 @@ class CompositeVerbLemmaValidator
     usual_verb_lemmas?(language: language, candidates: [candidate])[candidate]
   end
 
+  # Returns candidate => { lemma:, source_ids: } for both exact lemmas
+  # and dictionary-confirmed inflected forms.
+  def resolve_verb_lemmas(language:, candidates:)
+    words = Array(candidates).map(&:to_s).uniq
+    resolved = {}
+    exact = usual_verb_lemmas?(language: language, candidates: words)
+    exact.each do |word, source_ids|
+      resolved[word] = { lemma: word, source_ids: source_ids }
+    end
+
+    remaining = words.reject { |word| resolved.key?(word) }
+    unless remaining.empty?
+      if @wiktionary.respond_to?(:resolve_verb_lemmas)
+        begin
+          inflected = @wiktionary.resolve_verb_lemmas(language: language, candidates: remaining)
+          inflected.each do |form, lemma|
+            resolved[form] = {
+              lemma: lemma,
+              source_ids: [WiktionaryVerbLemmaValidator::SOURCE_ID]
+            }
+          end
+        rescue LexicalValidationTemporaryError
+          raise if resolved.empty?
+        end
+      end
+    end
+    resolved
+  end
+
   # Returns candidate => [source_id, ...] for positive matches.
   def usual_verb_lemmas?(language:, candidates:)
     words = Array(candidates).map(&:to_s).uniq
