@@ -607,7 +607,7 @@ class CompositeVerbLemmaValidator
     # This avoids making a rate-limited Wiktionary API the sole validator.
     begin
       results = @dbnary.usual_verb_lemmas?(language: language, candidates: words)
-      words.each { |word| confirmed[word] = [DBnaryDerivedVerbLookup::SOURCE_ID] if results[word] }
+      words.each { |word| confirmed[word] = [DBnaryDerivedVerbLookup::VERB_SOURCE_ID] if results[word] }
     rescue LexicalValidationTemporaryError => e
       dbnary_error = e
     end
