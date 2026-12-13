@@ -42,8 +42,10 @@ class RatatuiRubyApp
     term_image = image_renderer.image_for(term_value)
     end_offset_y = @test_show_context ? 4 : 2
     # Keep the illustration dimensions independent of whether context is visible.
-    image_height = 3
-    image_width = (image_height * 12.0 / 8).round
+    image_height = 5
+    # Half-blocks render two vertical pixels per terminal cell, so preserve
+    # the source image's 3:2 aspect ratio with three columns per row.
+    image_width = image_height * 3
     fixed_w = region.width - 8 - image_width - 2
 
     header_text, active_text_content, is_showing_front_tab, is_showing_back_tab =
