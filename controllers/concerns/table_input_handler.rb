@@ -629,8 +629,8 @@ module TableInputHandler
       card.study = !card.study
     end
 
-    # Sla de library direct veilig op naar de harde schijf
     @library_dirty = true
+    persist_verb_table_study_changes if @verb_table_view_active
 
     # Clear the selection checkmarks so the result is visible immediately.
     @selected_table_rows = []
@@ -658,7 +658,20 @@ module TableInputHandler
     save_history_snapshot if respond_to?(:save_history_snapshot)
     card.study = !card.study
     @library_dirty = true
+    persist_verb_table_study_changes if @verb_table_view_active
     true
+  end
+
+  # Verb-table Study flags are part of the library data. Persist them as soon
+  # as they change so they survive a restart even if the user exits immediately.
+  def persist_verb_table_study_changes
+    return false unless @verb_table_view_active && @library&.respond_to?(:save)
+
+    result = @library.save
+    @library_dirty = false if result == true
+    result == true
+  rescue StandardError
+    false
   end
 
   def toggle_mark(index)
