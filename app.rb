@@ -1803,6 +1803,8 @@ class RatatuiRubyApp
                 trigger_context_menu_search_replace(false)
               when :replace
                 trigger_context_menu_search_replace(true)
+              when :study
+                start_verb_table_drill(AppConfig.settings) if popup[:verb_table_context]
               when :play
                 if popup[:verb_table_context]
                   table = @library&.selected_verb_table
