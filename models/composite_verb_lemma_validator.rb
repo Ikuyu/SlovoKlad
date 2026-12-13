@@ -25,12 +25,40 @@ class WiktionaryVerbLemmaValidator
     words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
     return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
 
-    language_name = language_name_for(code)
-    return words.to_h { |word| [word, false] } if language_name.to_s.empty?
     language_codes = language_codes_for(code)
-
     found = {}
-    safe_words(words).each_slice(40) do |batch|
+
+    # First inspect the target language's own Wiktionary edition. These pages
+    # commonly use localized language headings, so accept a POS heading only
+    # when the page contains exactly one language section. Ambiguous
+    # multilingual pages are left to the language-aware English edition check.
+    target_endpoint = language_edition_endpoint(code)
+    begin
+      safe_words(words).each_slice(40) do |batch|
+        document = fetch_pages(batch, endpoint: target_endpoint)
+        Array(document.dig('query', 'pages')).each do |page|
+          title = page['title'].to_s
+          next unless batch.any? { |word| word.casecmp?(title) }
+
+          wikitext = page_wikitext(page)
+          next unless has_single_language_verb_section?(wikitext)
+          next if extract_verb_form_lemmas(wikitext, language_codes).any?
+
+          found[title.downcase] = true
+        end
+      end
+    rescue LexicalValidationTemporaryError
+      # An unavailable local edition must not prevent the independent
+      # language-aware English Wiktionary and Wikidata checks below.
+    end
+
+    language_name = language_name_for(code)
+    if language_name.to_s.empty?
+      return words.to_h { |word| [word, found.fetch(word.downcase, false)] }
+    end
+
+    remaining = words.reject { |word| found.fetch(word.downcase, false) }
+    remaining.each_slice(40) do |batch|
       document = fetch_pages(batch)
       Array(document.dig('query', 'pages')).each do |page|
         title = page['title'].to_s
@@ -362,6 +390,25 @@ class WiktionaryVerbLemmaValidator
 
   # Wiktionary language/POS headings are useful independent evidence when
   # category metadata is missing or inconsistent.
+  # On a language-specific Wiktionary edition, language headings are
+  # localized. A verb POS section is accepted only when the page has one
+  # language section, preventing accidental acceptance of a foreign-language
+  # homograph on a multilingual page.
+  def has_single_language_verb_section?(wikitext)
+    lines = wikitext.to_s.each_line.to_a
+    language_sections = lines.each_index.select do |index|
+      lines[index].match?(/\A==[^=].*?==\s*\z/)
+    end
+    return false unless language_sections.length == 1
+
+    start_index = language_sections.first
+    lines[(start_index + 1)..].to_a.any? do |line|
+      next false unless (heading = line.match(/\A={3,}\s*(.*?)\s*=+\s*\z/))
+
+      %w[verb verb\ phrase].include?(heading[1].strip.downcase)
+    end
+  end
+
   def has_verb_section?(wikitext, language_name)
     in_language = false
     wikitext.to_s.each_line do |line|
