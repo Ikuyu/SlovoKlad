@@ -243,7 +243,7 @@ class WiktionaryVerbLemmaValidator
   # registry. This keeps the dictionary validator independent of Wikidata,
   # including when Wikidata is rate-limiting requests.
   def language_name_for(code)
-    if !@language_name_lookup.is_a?(WikidataVerbLemmaValidator)
+    if @language_name_lookup && !@language_name_lookup.is_a?(WikidataVerbLemmaValidator)
       return @language_name_lookup.language_name_for(code)
     end
 
@@ -497,9 +497,12 @@ end
 # A candidate is accepted when either independent source confirms its language
 # and verb part of speech; inflected forms are resolved separately.
 class CompositeVerbLemmaValidator
-  def initialize(wikidata: WikidataVerbLemmaValidator.new, wiktionary: nil)
+  # Wikidata is opt-in only: its public endpoint is rate-limited and must not
+  # be a runtime dependency. The default path uses Wiktionary and other
+  # independent lexical sources.
+  def initialize(wikidata: nil, wiktionary: nil)
     @wikidata = wikidata
-    @wiktionary = wiktionary || WiktionaryVerbLemmaValidator.new(language_name_lookup: @wikidata)
+    @wiktionary = wiktionary || WiktionaryVerbLemmaValidator.new
   end
 
   def usual_verb_lemma?(language:, candidate:)
@@ -546,7 +549,7 @@ class CompositeVerbLemmaValidator
       [
         [@wiktionary, WiktionaryVerbLemmaValidator::DERIVATION_SOURCE_ID],
         [@wikidata, 'wikidata-derived-lexeme']
-      ].each do |source, source_id|
+      ].select { |source, _source_id| !source.nil? }.each do |source, source_id|
         next unless source.respond_to?(:derived_verb_lemmas) || source.respond_to?(:resolve_derived_verb_lemmas)
 
         begin
@@ -596,11 +599,8 @@ class CompositeVerbLemmaValidator
     wikidata_error = nil
     wiktionary_error = nil
 
-    # Wiktionary is the first independent check: it has broad dictionary
-    # coverage and can confirm candidates without making the run depend on
-    # Wikidata availability. Query Wikidata only for candidates not confirmed
-    # by Wiktionary, reducing duplicate requests and avoiding unnecessary
-    # Wikidata rate-limit pressure.
+    # Wiktionary is the default independent check. Wikidata is consulted only
+    # when a caller explicitly injects it; it is never a runtime dependency.
     begin
       results = @wiktionary.usual_verb_lemmas?(language: language, candidates: words)
       words.each { |word| confirmed[word] = [WiktionaryVerbLemmaValidator::SOURCE_ID] if results[word] }
@@ -609,7 +609,7 @@ class CompositeVerbLemmaValidator
     end
 
     remaining = words.reject { |word| confirmed.key?(word) }
-    if remaining.any?
+    if remaining.any? && @wikidata
       begin
         results = @wikidata.usual_verb_lemmas?(language: language, candidates: remaining)
         remaining.each { |word| confirmed[word] = [WikidataVerbLemmaValidator::SOURCE_ID] if results[word] }
