@@ -109,6 +109,14 @@ module VerbTableDrillInputHandler
     when 'end'
       move_verb_table_drill_selection(rows.length - 1)
       true
+    when 'g'
+      if raw == 'G'
+        move_verb_table_drill_selection(rows.length - 1)
+      else
+        move_verb_table_drill_selection(0)
+        @verb_table_drill_scroll = 0
+      end
+      true
     else
       true
     end
