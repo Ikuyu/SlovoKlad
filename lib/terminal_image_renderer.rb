@@ -84,14 +84,15 @@ class TerminalImageRenderer
 
     width = rect.width.to_i
     height = rect.height.to_i
-    glyph = status == :loading ? '⌛' : '∅'
+    glyph = status == :loading ? "⌛\uFE0E" : '∅'
     inner_width = width - 2
     rows = []
     rows << "┌#{'─' * inner_width}┐"
     (height - 2).times do |index|
       content = index == (height - 2) / 2 ? glyph : ''
-      left = (inner_width - content.length) / 2
-      right = inner_width - content.length - left
+      content_width = Unicode::DisplayWidth.of(content)
+      left = (inner_width - content_width) / 2
+      right = inner_width - content_width - left
       rows << "│#{' ' * left}#{content}#{' ' * right}│"
     end
     rows << "└#{'─' * inner_width}┘"
@@ -189,7 +190,7 @@ class TerminalImageRenderer
     uri.query = URI.encode_www_form(
       action: 'query',
       generator: 'search',
-      gsrsearch: "filetype:bitmap #{term}",
+      gsrsearch: "#{term}",
       gsrnamespace: '6',
       gsrlimit: '8',
       prop: 'imageinfo',
@@ -217,7 +218,9 @@ class TerminalImageRenderer
 
     response = http_get(uri)
     Dir.mktmpdir('slovoklad-image') do |directory|
-      source_path = File.join(directory, 'source-image')
+      extension = File.extname(uri.path)
+      extension = '.img' if extension.empty?
+      source_path = File.join(directory, "source-image#{extension}")
       File.binwrite(source_path, response.body)
       output_path = File.join(directory, 'image.bmp')
 
