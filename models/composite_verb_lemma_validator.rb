@@ -15,7 +15,7 @@ class WiktionaryVerbLemmaValidator
   USER_AGENT = 'SlovoKlad/1.0 (public dictionary lemma validation)'
   LANGUAGE_DATA_TEMPLATE = '{{#invoke:JSON data|export_languages||1}}'.freeze
 
-  def initialize(language_name_lookup: WikidataVerbLemmaValidator.new, endpoint: ENDPOINT)
+  def initialize(language_name_lookup: nil, endpoint: ENDPOINT)
     @language_name_lookup = language_name_lookup
     @endpoint = endpoint
   end
