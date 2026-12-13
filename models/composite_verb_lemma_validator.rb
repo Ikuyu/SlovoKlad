@@ -198,6 +198,10 @@ class WiktionaryVerbLemmaValidator
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
                                open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
     unless response.is_a?(Net::HTTPSuccess)
+      # Not every ISO language has its own Wiktionary subdomain. In that
+      # case, keep Wikidata and the main English-edition validator usable.
+      return { 'query' => { 'pages' => [] } } if response.code == '404' && endpoint != @endpoint
+
       if %w[429 500 502 503 504].include?(response.code)
         raise LexicalValidationTemporaryError, "Wiktionary language metadata is temporarily unavailable (HTTP #{response.code})."
       end
