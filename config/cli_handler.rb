@@ -616,7 +616,7 @@ module CliHandler
                             lambda do |completed, count|
                               percentage = (completed * 100.0 / count).round(1)
                               progress_mutex.synchronize do
-                                $stderr.write("\\rTranslating: #{completed}/#{count} (#{percentage}%)")
+                                $stderr.write("\rTranslating: #{completed}/#{count} (#{percentage}%)")
                                 $stderr.flush
                               end
                             end
@@ -626,7 +626,7 @@ module CliHandler
         on_progress: progress_callback
       )
       if progress_enabled
-        $stderr.write("\\r\\e[2K")
+        $stderr.write("\r\e[2K")
         $stderr.flush
       end
       puts "Translation requests completed; checking target-language verb lemmas..."
