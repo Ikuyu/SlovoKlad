@@ -1843,8 +1843,8 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
           trigger_statusbar_message("#{settings.language_string(:statusbar_choose_format)}: #{settings.language_string(:statusbar_format)}?", type: :info, beep: false,
                                                                                                                                              expires: false)
         elsif defined?(@awaiting_export_header_selection) && !@awaiting_export_header_selection.nil?
-          trigger_statusbar_message(settings.language_string(:statusbar_include_header), type: :warning,
-                                                                                         beep: settings.sounds, expires: false)
+          trigger_statusbar_message(settings.language_string(:statusbar_include_header), type: :info,
+                                                                                         beep: false, expires: false)
         elsif defined?(@awaiting_import_confirmation) && !@awaiting_import_confirmation.nil?
           trigger_statusbar_message("#{settings.language_string(:statusbar_deck_not_empty)}.", type: :warning,
                                                                                                beep: settings.sounds, expires: false)
