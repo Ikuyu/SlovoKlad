@@ -27,6 +27,7 @@ module VisualDrillInputHandler
           SoundManager.play(:finished)
           @test_finished_waiting = true
         else
+          SoundManager.play(:exclude)
           @test_current_idx = [@test_current_idx, @cards_to_test.length - 1].min
           @test_show_meaning = false
         end
@@ -47,6 +48,10 @@ module VisualDrillInputHandler
       @test_show_meaning = !@test_show_meaning
       SoundManager.play(:select)
       @table_changed = true
+      true
+    when 'f5'
+      SoundManager.play(:toggle)
+      test_toggle_pause
       true
     when 'f4'
       @test_show_context = !@test_show_context
