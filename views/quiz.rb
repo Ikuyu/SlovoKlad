@@ -40,8 +40,9 @@ class RatatuiRubyApp
     start_y = region.y + 4
     image_renderer = (@terminal_image_renderer ||= TerminalImageRenderer.new)
     term_image = image_renderer.image_for(term_value)
-    image_width = 7
-    image_height = 6
+    end_offset_y = @test_show_context ? 4 : 2
+    image_height = end_offset_y + 1
+    image_width = (image_height * 12.0 / 8).round
     fixed_w = region.width - 8 - image_width - 2
 
     header_text, active_text_content, is_showing_front_tab, is_showing_back_tab =
@@ -77,8 +78,6 @@ class RatatuiRubyApp
       return
     end
 
-    end_offset_y = @test_show_context ? 4 : 2
-
     render_quiz_header_and_margin(
       tui, frame, line_x, fixed_x, fixed_w, start_y, end_offset_y,
       header_text, is_popup_active, bg_color
@@ -95,7 +94,7 @@ class RatatuiRubyApp
     )
 
     image_rect = RatatuiRuby::Layout::Rect.new(
-      region.x + region.width - 3 - image_width, start_y - 1,
+      region.x + region.width - 3 - image_width, start_y,
       image_width, image_height
     )
     if term_image
