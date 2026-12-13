@@ -114,13 +114,16 @@ class WiktionaryVerbLemmaValidator
   end
 end
 
+#{classCode.trim()}
+
 # Wikidata is the first source; Wiktionary fills gaps in Wikidata's lexeme
-# coverage. A candidate is accepted only when one source explicitly marks the
-# exact page as a verb lemma in the requested language.
+# coverage. The TDK dictionary adds an independent verb check for Turkish.
+# A candidate is accepted only when one source confirms the exact lemma.
 class CompositeVerbLemmaValidator
-  def initialize(wikidata: WikidataVerbLemmaValidator.new, wiktionary: nil)
+  def initialize(wikidata: WikidataVerbLemmaValidator.new, wiktionary: nil, tdk: nil)
     @wikidata = wikidata
     @wiktionary = wiktionary || WiktionaryVerbLemmaValidator.new(language_name_lookup: @wikidata)
+    @tdk = tdk || TdkTurkishVerbLemmaValidator.new
   end
 
   def usual_verb_lemma?(language:, candidate:)
@@ -156,7 +159,21 @@ class CompositeVerbLemmaValidator
       end
     end
 
-    # If Wikidata was unavailable and Wiktionary could not confirm a word,
+    # TDK is an additional independent source for Turkish target lemmas.
+    remaining = words.reject { |word| confirmed.key?(word) }
+    if language.to_s.downcase == 'tr' && remaining.any?
+      begin
+        tdk_results = @tdk.usual_verb_lemmas?(language: language, candidates: remaining)
+        remaining.each do |word|
+          confirmed[word] = [TdkTurkishVerbLemmaValidator::SOURCE_ID] if tdk_results[word]
+        end
+      rescue LexicalValidationTemporaryError
+        raise wikidata_error if wikidata_error && confirmed.length < words.length
+        raise
+      end
+    end
+
+    # If Wikidata was unavailable and no other source confirmed a word,
     # its absence is unknown rather than a negative lexical result.
     raise wikidata_error if wikidata_error && confirmed.length < words.length
 
