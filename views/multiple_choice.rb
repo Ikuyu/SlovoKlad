@@ -38,7 +38,8 @@ class RatatuiRubyApp
     start_y = region.y + 4
     image_renderer = (@terminal_image_renderer ||= TerminalImageRenderer.new)
     term_image = image_renderer.image_for(raw_term)
-    image_height = @test_show_context ? 10 : 8
+    # Keep the illustration dimensions independent of whether context is visible.
+    image_height = 8
     image_width = (image_height * 12.0 / 8).round
     fixed_w = region.width - 8 - image_width - 2
     @multiple_choice_mouse_region[:width] = [fixed_w, 0].max
