@@ -60,6 +60,30 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     assert_includes captured_query, 'lexinfo:partOfSpeech lexinfo:verb'
   end
 
+  def test_dbnary_resolves_inflected_forms_from_verb_morphology
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate('results' => { 'bindings' => [
+        { 'verbForm' => { 'value' => 'gick' }, 'lemmaForm' => { 'value' => 'gå' } }
+      ] })
+    end
+    captured_query = nil
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) do |request|
+      captured_query = URI.decode_www_form(URI(request.uri.to_s).query).to_h.fetch('query')
+      response
+    end
+    Dir.mktmpdir do |directory|
+      lookup = DBnaryDerivedVerbLookup.new(cache_path: File.join(directory, 'dbnary.json'))
+      Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+        assert_equal({ 'gick' => 'gå' }, lookup.resolve_verb_lemmas(language: 'sv', candidates: ['gick']))
+      end
+    end
+    assert_includes captured_query, 'ontolex:otherForm/ontolex:writtenRep'
+    assert_includes captured_query, 'lexinfo:partOfSpeech lexinfo:verb'
+    assert_includes captured_query, 'GRAPH ?graph'
+  end
+
   def test_dbnary_returns_only_explicit_same_language_verb_derivations
     response = Net::HTTPOK.allocate
     response.define_singleton_method(:body) do
@@ -344,6 +368,32 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     assert_equal [], validator.send(:extract_verb_form_lemmas, '{{inflection of|tr|güzel||p=n}}', 'tr')
   end
 
+
+  def test_composite_prefers_dbnary_morphology_before_wiktionary
+    wiktionary_calls = []
+    wiktionary = Object.new
+    wiktionary.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      wiktionary_calls << candidates
+      candidates.to_h { |candidate| [candidate, candidate == 'gå'] }
+    end
+    wiktionary.define_singleton_method(:resolve_verb_lemmas) do |language:, candidates:|
+      wiktionary_calls << candidates
+      {}
+    end
+    dbnary = Object.new
+    dbnary.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      candidates.to_h { |candidate| [candidate, candidate == 'gå'] }
+    end
+    dbnary.define_singleton_method(:resolve_verb_lemmas) do |language:, candidates:|
+      { 'gick' => 'gå' }
+    end
+    validator = CompositeVerbLemmaValidator.new(wiktionary: wiktionary, dbnary: dbnary)
+
+    result = validator.resolve_verb_lemmas(language: 'sv', candidates: ['gick'])
+
+    assert_equal({ lemma: 'gå', source_ids: ['dbnary-verb-lemmas'] }, result['gick'])
+    assert_empty wiktionary_calls
+  end
 
   def test_composite_resolves_inflected_form_and_reports_dictionary_provenance
     wikidata = Object.new
