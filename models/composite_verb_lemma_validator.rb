@@ -46,9 +46,13 @@ class WiktionaryVerbLemmaValidator
 
         categories = Array(page['categories']).filter_map { |category| category['title'] }
         verb_category = categories.any? do |category|
-          category.match?(/\ACategory:#{Regexp.escape(language_name)} verbs(?:\z|\s)/i)
+          category.match?(/\ACategory:#{Regexp.escape(language_name)} verbs?(?:\z|\s)/i)
         end
-        found[title.downcase] = true if verb_category
+        wikitext = page.dig('revisions', 0, 'slots', 'main', 'content') ||
+                   page.dig('revisions', 0, 'slots', 'main', '*') ||
+                   page.dig('revisions', 0, 'content') || ''
+        verb_section = has_verb_section?(wikitext, language_name)
+        found[title.downcase] = true if verb_category || verb_section
       end
     end
 
@@ -57,14 +61,37 @@ class WiktionaryVerbLemmaValidator
 
   private
 
+  # Wiktionary category membership is incomplete and inconsistent across
+  # languages. Inspect the actual language/POS headings as an independent
+  # confirmation path, while requiring an exact language section and a Verb
+  # or Verb phrase heading (not merely the existence of the page).
+  def has_verb_section?(wikitext, language_name)
+    in_language = false
+    in_verb = false
+
+    wikitext.to_s.each_line do |line|
+      if (match = line.match(/\A==([^=].*?)==\s*\z/))
+        in_language = match[1].strip.casecmp?(language_name)
+        in_verb = false
+      elsif in_language && (match = line.match(/\A===([^=].*?)===\s*\z/))
+        pos = match[1].strip.downcase
+        in_verb = %w[verb verb\ phrase].include?(pos)
+        return true if in_verb
+      end
+    end
+
+    false
+  end
+
   def fetch_pages(words)
     uri = URI(@endpoint)
     uri.query = URI.encode_www_form(
       'action' => 'query',
-      'prop' => 'categories',
+      'prop' => 'categories|revisions',
       'cllimit' => 'max',
       'titles' => words.join('|'),
-      'redirects' => '1',
+      'rvprop' => 'content',
+      'rvslots' => 'main',
       'format' => 'json',
       'formatversion' => '2'
     )
