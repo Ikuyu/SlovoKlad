@@ -85,15 +85,6 @@ module VerbTableDrillInputHandler
         move_verb_table_drill_selection(next_index)
         @verb_table_drill_scroll = 0 if next_index.zero?
 
-        # Advancing with Enter/Space immediately reveals the first non-prompt
-        # column of the next row.
-        next_verb = rows[next_index]
-        next_prompt_key = verb_table_drill_prompt_key(next_verb, next_index, AppConfig.settings.study_strategy)
-        first_column = columns.find { |column| column[:key] != next_prompt_key }
-        if first_column
-          (@verb_table_drill_revealed[next_index] ||= []) << first_column[:key]
-          SoundManager.play(:select)
-        end
       end
       true
     when 'up', 'k'
