@@ -91,7 +91,7 @@ class DBnaryDerivedVerbLookup
   def resolve_verb_lemmas(language:, candidates:)
     code = language.to_s.strip.downcase
     words = Array(candidates).map(&:to_s).reject { |word| word.strip.empty? }.uniq
-    return {} unless code.match?(/\\A[a-z]{2,3}\\z/) && words.any?
+    return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
 
     words.each_slice(20).each_with_object({}) do |batch, results|
       resolve_form_batch(code, batch).each { |form, lemma| results[form] = lemma }
