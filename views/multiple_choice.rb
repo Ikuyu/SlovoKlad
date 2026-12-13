@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative 'test'
-require_relative '../lib/terminal_image_renderer'
 
 class RatatuiRubyApp
   include TestView
@@ -35,16 +34,8 @@ class RatatuiRubyApp
 
     line_x = region.x + 3
     fixed_x = region.x + 5
+    fixed_w = region.width - 8
     start_y = region.y + 4
-    image_renderer = (@terminal_image_renderer ||= TerminalImageRenderer.new)
-    term_image = image_renderer.image_for(raw_term)
-    # Keep the illustration dimensions independent of whether context is visible.
-    image_height = 8
-    # Half-blocks render two vertical pixels per terminal cell, so preserve
-    # the source image's 3:2 aspect ratio with three columns per row.
-    image_width = image_height * 3
-    fixed_w = region.width - 8 - image_width - 2
-    @multiple_choice_mouse_region[:width] = [fixed_w, 0].max
     current_direction = multiple_choice_current_direction
     is_popup_active = multiple_choice_popup_active?
 
@@ -68,17 +59,6 @@ class RatatuiRubyApp
     render_multiple_choice_context(tui, frame, region, bg_color, is_popup_active,
                                    ctx_value, fixed_x, fixed_w, options_start_y)
     render_multiple_choice_margin(tui, frame, region, bg_color, line_x, start_y)
-
-    image_rect = RatatuiRuby::Layout::Rect.new(
-      region.x + region.width - 3 - image_width, start_y,
-      image_width, image_height
-    )
-    @terminal_image_request = image_renderer.terminal_request(term_image, image_rect) if term_image
-    unless @terminal_image_request
-      image_renderer.render_placeholder(
-        frame, tui, image_rect, image_renderer.status_for(raw_term)
-      )
-    end
   end
 
   def multiple_choice_current_direction
