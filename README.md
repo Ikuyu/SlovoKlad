@@ -400,18 +400,18 @@ bundle exec ruby app.rb --fill-verb-meanings nl path/to/library.json
 ```
 
 Replace `nl` with the desired target language code. Source language is read
-from each verb table. Existing meanings are preserved. The command uses the
-unofficial Google Translate web endpoint without an API key, sends the exact
-stored source form, and translates up to five entries concurrently. Candidate
-translations are checked in batches against Wikidata's verb lexemes, with
-Wiktionary's language-neutral verb entries as a fallback. Explicitly marked
-inflected verb forms may be resolved to their canonical lemma and revalidated.
+from each verb table. Existing meanings are preserved. The command uses Google's unofficial Translate endpoint first and the anonymous
+MyMemory API as a fallback, without API keys. It sends the exact stored source
+form and validates all provider results through the same language-neutral
+Wikidata/Wiktionary lemma pipeline. Explicitly marked inflected forms may be
+resolved to their canonical lemma and revalidated.
 Confirmed lemmas are saved with source attribution; uncertain candidates are not saved. The local cache avoids repeating completed translation and
 validation requests.
 
-Neither Google Translate's unofficial endpoint nor the lexical sources guarantee
-complete coverage. Google may rate-limit the endpoint, and Wikidata or Wiktionary
-may not contain a matching entry for an otherwise valid verb. In either case, the command leaves the
+Neither translation provider nor the lexical sources guarantee complete coverage.
+Google may rate-limit its unofficial endpoint, and MyMemory's anonymous daily
+quota may be exhausted. Wikidata or Wiktionary may also lack a matching entry
+for an otherwise valid verb. In either case, the command leaves the
 meaning blank rather than guessing. Network failures are reported without
 discarding existing meanings.
 
