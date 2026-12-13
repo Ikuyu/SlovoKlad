@@ -1304,8 +1304,10 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
       return true
     elsif @cards_to_test.nil? || @cards_to_test.empty? || (%i[multiple_choice two_of_a_kind].include?(@current_study_mode) && @cards_to_test.length < 4)
       @current_study_mode = nil
+      message_key = @current_study_mode == :two_of_a_kind ?
+                      :statusbar_two_of_a_kind_min_cards : :statusbar_not_enough_cards_selected
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_not_enough_cards_selected)}!", type: :info
+        "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(message_key)}!", type: :info
       )
       return true
     end
