@@ -152,6 +152,18 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     assert_equal [['nl', %w[werkwoord noun]]], checked_batches
   end
 
+  def test_lookup_many_reports_progress_for_each_completed_translation
+    progress = []
+    results = @lookup.lookup_many([
+      { language: 'en', lemma: 'one', target_language: 'nl' },
+      { language: 'en', lemma: 'two', target_language: 'nl' },
+      { language: 'en', lemma: 'three', target_language: 'nl' }
+    ], on_progress: ->(completed, total) { progress << [completed, total] })
+
+    assert_equal 3, results.length
+    assert_equal [[1, 3], [2, 3], [3, 3]], progress.sort
+  end
+
   def test_google_hebrew_language_code_is_iw
     assert_equal 'iw', GoogleTranslateVerbMeaningLookup::GOOGLE_LANGUAGE_CODES.fetch('he')
   end
