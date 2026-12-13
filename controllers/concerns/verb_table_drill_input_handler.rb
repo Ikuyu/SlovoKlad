@@ -62,6 +62,10 @@ module VerbTableDrillInputHandler
     @verb_table_drill_revealed ||= {}
 
     case normalized
+    when 'f5'
+      SoundManager.play(:toggle)
+      test_toggle_pause if respond_to?(:test_toggle_pause)
+      true
     when '='
       handle_table_speech({ cards_list: rows, selected_row: @verb_table_drill_current_idx })
       true
