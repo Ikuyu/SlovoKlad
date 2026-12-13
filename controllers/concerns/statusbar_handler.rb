@@ -813,7 +813,7 @@ module StatusbarInputHandler
   def prepare_verb_table_command_action
     settings = AppConfig.settings
     unless @verb_table_view_active && @library&.selected_verb_table
-      trigger_statusbar_message('This command is only available in the Verbs workspace.', type: :error, beep: settings.sounds) if respond_to?(:trigger_statusbar_message, true)
+      trigger_statusbar_message(settings.language_string(:statusbar_verb_study_unavailable), type: :error, beep: settings.sounds) if respond_to?(:trigger_statusbar_message, true)
       @active_focus = :command_mode
       return false
     end
