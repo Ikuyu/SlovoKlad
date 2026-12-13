@@ -85,7 +85,7 @@ class MicrosoftTranslatorVerbMeaningLookup
 
   def translate(source_language, source_text, target_language)
     uri = URI("#{@endpoint}/translate")
-    uri.query = URI.encode_www_form(api-version: '3.0', from: source_language, to: target_language)
+    uri.query = URI.encode_www_form('api-version' => '3.0', 'from' => source_language, 'to' => target_language)
     request = Net::HTTP::Post.new(uri)
     request['Ocp-Apim-Subscription-Key'] = @api_key
     request['Ocp-Apim-Subscription-Region'] = @region unless @region.empty?
@@ -147,7 +147,7 @@ class WikidataVerbLemmaValidator
     return false unless code.match?(/\A[a-z]{2,3}\z/) && !word.empty?
 
     query = <<~SPARQL
-      SELECT ?lexeme WHERE {
+      PREFIX wd: <http://www.wikidata.org/entity/>\n      PREFIX wdt: <http://www.wikidata.org/prop/direct/>\n      PREFIX wikibase: <http://wikiba.se/ontology#>\n      PREFIX dct: <http://purl.org/dc/terms/>\n      SELECT ?lexeme WHERE {
         ?lexeme dct:language ?language ;
                 wikibase:lexicalCategory wd:Q24905 ;
                 wikibase:lemma ?lemma .
