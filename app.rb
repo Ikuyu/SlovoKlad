@@ -902,6 +902,7 @@ class RatatuiRubyApp
 
     study_block = tui.block(
       title: " #{study_title} ",
+      title_alignment: :left,
       title_style: title_style,
       border_style: border_style,
       style: { bg: AppConfig.settings.theme_item(:background) },
