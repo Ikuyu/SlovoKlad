@@ -576,15 +576,13 @@ module CliHandler
       return
     end
 
-    puts "Looking up missing meanings in #{meaning_language} for #{total} verb(s)..."
-    puts 'Using Google Translate web endpoint (unofficial; no API key). Translations run concurrently; Wikidata and Wiktionary validate candidates in batches. Existing meanings are kept.'
+    puts "Filling missing verb meanings (target: #{meaning_language}; #{total} verbs)..."
     $stdout.flush
 
     table_settings_changed = false
     tables.each do |table|
       word_language = table.language.to_s.strip.downcase
       table_label = table.respond_to?(:name) && !table.name.to_s.empty? ? table.name : word_language
-      puts "\nTable: #{table_label} (#{word_language} → #{meaning_language})"
 
       if table.meaning_language != meaning_language
         table.meaning_language = meaning_language
@@ -595,7 +593,6 @@ module CliHandler
         current = verb.meaning_for(meaning_language)
         if !current.to_s.strip.empty?
           skipped += 1
-          puts "#{word_language} — #{verb.infinitive}: existing meaning kept"
           next
         end
         tasks << {
@@ -608,12 +605,11 @@ module CliHandler
     end
 
     unless tasks.empty?
-      puts "\nTranslating #{tasks.length} missing meaning(s) with up to #{GoogleTranslateVerbMeaningLookup::DEFAULT_CONCURRENCY} concurrent requests..."
-      $stdout.flush
       results = with_cli_spinner("Translating #{tasks.length} missing meaning(s)") do
         lookup.lookup_many(tasks.map { |task| task[:request] })
       end
-      puts "Translation requests completed; checking target-language verb lemmas..."
+      puts "Checking translated verb meanings..."
+      $stdout.flush
       tasks.each_with_index do |task, index|
         result = results[index] || {}
         word_language = task[:language]
@@ -629,8 +625,6 @@ module CliHandler
             status = 'not confirmed'
           end
           reason = 'no matching target-language verb lemma was confirmed' if reason.empty?
-          candidate_note = candidate.empty? ? '' : "; Google candidate: #{candidate.inspect}"
-          puts "#{word_language} — #{verb.infinitive}: #{status} (#{reason}#{candidate_note})"
           next
         end
 
@@ -641,7 +635,6 @@ module CliHandler
           table.sources << source unless Array(table.sources).any? { |item| item['id'] == source['id'] }
         end
         filled += 1
-        puts "#{word_language} — #{verb.infinitive}: filled: #{result[:meaning]}"
       end
     end
 
@@ -657,8 +650,6 @@ module CliHandler
     end
 
     puts "\nFinished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not confirmed #{missing.length}; retry later #{retry_later.length}."
-    puts "\e[33mNo confirmed target-language verb lemma for #{missing.length} verb(s):\e[0m #{missing.join(', ')}" unless missing.empty?
-    puts "\e[33mTemporary validation failures; retry these later: #{retry_later.join(', ')}\e[0m" unless retry_later.empty?
   end
 
   private_class_method def self.execute_verb_table_import_action(db, target_file)
