@@ -95,7 +95,9 @@ class GoogleTranslateVerbMeaningLookup
       begin
         uncached = candidates.reject { |candidate| cache_value(cache_key('target-verb-lemma', target, candidate)) }
         if uncached.any?
-          if @validator.respond_to?(:usual_verb_lemmas?)
+          if @validator.respond_to?(:resolve_verb_lemmas)
+            validation = @validator.resolve_verb_lemmas(language: target, candidates: uncached)
+          elsif @validator.respond_to?(:usual_verb_lemmas?)
             validation = @validator.usual_verb_lemmas?(language: target, candidates: uncached)
           else
             uncached.each do |candidate|
@@ -110,8 +112,14 @@ class GoogleTranslateVerbMeaningLookup
           candidate = results[index][:candidate]
           confirmed = cache_value(cache_key('target-verb-lemma', target, candidate)) || validation[candidate]
           results[index] = if confirmed
-                             validation_sources = confirmed == true ? [WIKIDATA_SOURCE_ID] : Array(confirmed)
-                             { meaning: candidate, source_ids: ([GOOGLE_SOURCE_ID] + validation_sources).uniq }
+                             if confirmed.is_a?(Hash)
+                               canonical = confirmed[:lemma] || confirmed['lemma'] || confirmed[:meaning] || confirmed['meaning']
+                               validation_sources = confirmed[:source_ids] || confirmed['source_ids'] || [WIKTIONARY_SOURCE_ID]
+                             else
+                               canonical = candidate
+                               validation_sources = confirmed == true ? [WIKIDATA_SOURCE_ID] : Array(confirmed)
+                             end
+                             { meaning: canonical, source_ids: ([GOOGLE_SOURCE_ID] + Array(validation_sources)).uniq }
                            else
                              { error: 'Google Translate returned a translation that is not confirmed as a usual verb lemma in the target language.', candidate: candidate }
                            end
