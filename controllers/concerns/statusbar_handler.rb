@@ -628,6 +628,16 @@ module StatusbarInputHandler
   def study_via_command(action)
     settings = AppConfig.settings
 
+    if @verb_table_view_active
+      trigger_statusbar_message(
+        'Study commands are not available in the Verbs workspace.',
+        type: :error,
+        beep: settings.sounds
+      ) if respond_to?(:trigger_statusbar_message, true)
+      @active_focus = :command_mode
+      return false
+    end
+
     # Synchronize the selected tree path with the current indices.
     sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
 
