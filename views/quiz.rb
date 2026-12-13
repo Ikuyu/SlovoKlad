@@ -94,13 +94,15 @@ class RatatuiRubyApp
       is_popup_active, bg_color
     )
 
+    image_rect = RatatuiRuby::Layout::Rect.new(
+      region.x + region.width - 3 - image_width, start_y,
+      image_width, image_height
+    )
     if term_image
-      image_renderer.render(
-        frame, tui, term_image,
-        RatatuiRuby::Layout::Rect.new(
-          region.x + region.width - 3 - image_width, start_y,
-          image_width, image_height
-        )
+      image_renderer.render(frame, tui, term_image, image_rect)
+    else
+      image_renderer.render_placeholder(
+        frame, tui, image_rect, image_renderer.status_for(term_value)
       )
     end
   end
