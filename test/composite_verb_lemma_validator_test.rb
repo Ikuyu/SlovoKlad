@@ -627,7 +627,7 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
-  def test_wiktionary_extracts_only_links_from_the_target_languages_derived_terms_section
+  def test_wiktionary_collects_linked_lexemes_for_later_language_and_pos_validation
     response = Net::HTTPOK.allocate
     response.define_singleton_method(:body) do
       JSON.generate(
@@ -654,9 +654,7 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
       validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
       result = validator.resolve_derived_verb_lemmas(language: 'sv', nouns: ['dryck'])
 
-      assert_equal ['dricka', 'dryckesglas'], result['dryck']
-      refute_includes result['dryck'], 'anotherword'
-      refute_includes result['dryck'], 'foreignword'
+      assert_equal ['dricka', 'dryckesglas', 'anotherword', 'foreignword'], result['dryck']
     end
   end
 
