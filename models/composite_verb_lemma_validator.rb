@@ -65,153 +65,18 @@ class WiktionaryVerbLemmaValidator
   # Only explicitly verbal form templates are considered; a noun/adjective
   # inflection is never promoted to a verb merely because it links to a lemma.
   def resolve_verb_lemmas(language:, candidates:)
-    code = language.to_s.strip.downcase
-    words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
-    return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
-
-    pages = fetch_page_records(words)
-    proposed = {}
-    pages.each do |title, wikitext|
-      next unless words.any? { |word| word.casecmp?(title) }
-
-      extract_verb_form_lemmas(wikitext, code).each do |lemma|
-        proposed[title] ||= lemma
-      end
-    end
-
-    proposed
-  end
-
-  private
-
-  def extract_verb_form_lemmas(wikitext, language_code)
-    wikitext.to_s.scan(/\\{\\{\\s*(verb form of|inflection of)\\s*\\|([^{}]+)\\}\\}/i).filter_map do |template, arguments|
-      positional = []
-      named = {}
-      arguments.split('|').each do |argument|
-        if (match = argument.match(/\\A\\s*([a-z_]+)\\s*=\\s*(.*?)\\s*\\z/i))
-          named[match[1].downcase] = match[2]
-        else
-          positional << argument.strip
-        end
-      end
-
-      # Wiktionary's documented positional form is |1=language|2=lemma.
-      # The deprecated |lang= form shifts the positional lemma to |1.
-      template_language = named['1'] || named['lang'] || positional.shift
-      lemma = named['2'] || named['lemma'] || positional.shift
-      next if template_language.to_s.downcase != language_code || lemma.to_s.empty?
-
-      if template.downcase == 'inflection of'
-        pos = named['p'] || named['pos']
-        next unless %w[v vb verb].include?(pos.to_s.downcase)
-      end
-
-      lemma = lemma.to_s.strip
-      lemma = lemma.sub(/\\A\\[\\[/, '').sub(/\\|.*\\z/, '').sub(/\\]\\]\\z/, '').strip
-      lemma unless lemma.empty? || lemma.include?(',')
-    end.uniq
-  end
-
-  def fetch_page_records(words)
-    records = {}
-    words.reject { |word| word.include?('|') || word.match?(/[\r\n]/) }.each_slice(40) do |batch|
-      document = fetch_pages(batch)
-      Array(document.dig('query', 'pages')).each do |page|
-        title = page['title'].to_s
-        wikitext = page.dig('revisions', 0, 'slots', 'main', 'content') ||
-                   page.dig('revisions', 0, 'slots', 'main', '*') ||
-                   page.dig('revisions', 0, 'content') || ''
-        records[title] = wikitext
-      end
-    end
-    records
-  end
-
-  # Wiktionary category membership is incomplete and inconsistent across
-  # languages. Inspect the actual language/POS headings as an independent
-  # confirmation path, while requiring an exact language section and a Verb
-  # or Verb phrase heading (not merely the existence of the page).
-  def has_verb_section?(wikitext, language_name)
-    in_language = false
-    in_verb = false
-
-    wikitext.to_s.each_line do |line|
-      if (match = line.match(/\A==([^=].*?)==\s*\z/))
-        in_language = match[1].strip.casecmp?(language_name)
-        in_verb = false
-      elsif in_language && (match = line.match(/\A===([^=].*?)===\s*\z/))
-        pos = match[1].strip.downcase
-        in_verb = %w[verb verb\ phrase].include?(pos)
-        return true if in_verb
-      end
-    end
-
-    false
-  end
-
-  def fetch_pages(words)
-    uri = URI(@endpoint)
-    uri.query = URI.encode_www_form(
-      'action' => 'query',
-      'prop' => 'categories|revisions',
-      'cllimit' => 'max',
-      'titles' => words.join('|'),
-      'rvprop' => 'content',
-      'rvslots' => 'main',
-      'format' => 'json',
-      'formatversion' => '2'
-    )
-    request = Net::HTTP::Get.new(uri)
-    request['Accept'] = 'application/json'
-    request['User-Agent'] = USER_AGENT
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
-                               open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
-    unless response.is_a?(Net::HTTPSuccess)
-      if %w[429 500 502 503 504].include?(response.code)
-        raise LexicalValidationTemporaryError, "Wiktionary is temporarily unavailable (HTTP #{response.code})."
-      end
-      raise "Wiktionary API HTTP #{response.code}"
-    end
-    JSON.parse(response.body)
-  rescue Timeout::Error, SocketError, SystemCallError => e
-    raise LexicalValidationTemporaryError, "Wiktionary is temporarily unreachable (#{e.class}: #{e.message})."
-  rescue JSON::ParserError
-    raise LexicalValidationTemporaryError, 'Wiktionary returned an unreadable response.'
-  end
-end
-
-class LexicalValidationPartialResult < Hash
-  attr_reader :retryable_error
-
-  def initialize(values = {}, retryable_error: nil)
-    super()
-    update(values)
-    @retryable_error = retryable_error
-  end
-end
-
-# Wikidata Lexemes and Wiktionary are queried through one language-neutral
-# validation interface. A candidate is accepted only when a source confirms
-# the requested language and verb part of speech.
-class CompositeVerbLemmaValidator
-  def initialize(wikidata: WikidataVerbLemmaValidator.new, wiktionary: nil)
-    @wikidata = wikidata
-    @wiktionary = wiktionary || WiktionaryVerbLemmaValidator.new(language_name_lookup: @wikidata)
-  end
-
-  def usual_verb_lemma?(language:, candidate:)
-    usual_verb_lemmas?(language: language, candidates: [candidate])[candidate]
-  end
-
-  # Returns candidate => { lemma:, source_ids: } for both exact lemmas
-  # and dictionary-confirmed inflected forms.
-  def resolve_verb_lemmas(language:, candidates:)
     words = Array(candidates).map(&:to_s).uniq
     resolved = {}
-    exact = usual_verb_lemmas?(language: language, candidates: words)
-    exact.each do |word, source_ids|
-      resolved[word] = { lemma: word, source_ids: source_ids }
+    validation_errors = []
+
+    begin
+      exact = usual_verb_lemmas?(language: language, candidates: words)
+      validation_errors << exact.retryable_error if exact.respond_to?(:retryable_error) && exact.retryable_error
+      exact.each do |word, source_ids|
+        resolved[word] = { lemma: word, source_ids: source_ids }
+      end
+    rescue LexicalValidationTemporaryError => e
+      validation_errors << e.message
     end
 
     remaining = words.reject { |word| resolved.key?(word) }
@@ -220,19 +85,30 @@ class CompositeVerbLemmaValidator
         begin
           inflected = @wiktionary.resolve_verb_lemmas(language: language, candidates: remaining)
           lemmas = inflected.values.uniq
-          lemma_confirmations = usual_verb_lemmas?(language: language, candidates: lemmas)
-          inflected.each do |form, lemma|
-            source_ids = lemma_confirmations[lemma]
-            next unless source_ids
+          unless lemmas.empty?
+            lemma_confirmations = usual_verb_lemmas?(language: language, candidates: lemmas)
+            validation_errors << lemma_confirmations.retryable_error if lemma_confirmations.respond_to?(:retryable_error) && lemma_confirmations.retryable_error
+            inflected.each do |form, lemma|
+              source_ids = lemma_confirmations[lemma]
+              next unless source_ids
 
-            resolved[form] = { lemma: lemma, source_ids: source_ids }
+              resolved[form] = { lemma: lemma, source_ids: source_ids }
+            end
           end
-        rescue LexicalValidationTemporaryError
-          raise if resolved.empty?
+        rescue LexicalValidationTemporaryError => e
+          validation_errors << e.message
         end
       end
     end
-    resolved
+
+    if resolved.empty? && validation_errors.any?
+      raise LexicalValidationTemporaryError, validation_errors.uniq.join(' ')
+    end
+    if validation_errors.any?
+      LexicalValidationPartialResult.new(resolved, retryable_error: validation_errors.uniq.join(' '))
+    else
+      resolved
+    end
   end
 
   # Returns candidate => [source_id, ...] for positive matches.
