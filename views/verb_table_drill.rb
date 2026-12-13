@@ -33,6 +33,12 @@ class RatatuiRubyApp
     bottom_y = region.y + region.height
     visible_rows = [bottom_y - data_y, 0].max
     @verb_table_drill_visible_rows = visible_rows
+    @verb_table_drill_mouse_region = {
+      x: region.x,
+      y: data_y,
+      width: region.width,
+      height: visible_rows
+    }
     @verb_table_drill_scroll ||= 0
     idx = @verb_table_drill_current_idx.to_i
     if idx < @verb_table_drill_scroll
