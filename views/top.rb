@@ -70,12 +70,19 @@ class RatatuiRubyApp
                  end
 
     # Manually combine the spans into the final title line.
-    label, key = settings.language_string(:menu_title).split(/\s+/, 2)
+    if @current_study_mode == :verb_table_drill
+      # Show the active exercise in the title bar instead of the menu title.
+      title_spans = [
+        tui.span(" #{settings.language_string(:study_drill_title)} ", text_style)
+      ]
+    else
+      label, key = settings.language_string(:menu_title).split(/\s+/, 2)
 
-    title_spans = [
-      tui.span(" #{label} ", text_style), # Fel gekleurd bij Menu/Table, helder wit bij de rest!
-      tui.span("#{key} ", accent_style)
-    ]
+      title_spans = [
+        tui.span(" #{label} ", text_style), # Fel gekleurd bij Menu/Table, helder wit bij de rest!
+        tui.span("#{key} ", accent_style)
+      ]
+    end
 
     formatted_title = RatatuiRuby::Text::Line.new(spans: title_spans)
     frame.render_widget(formatted_title, title_area)
