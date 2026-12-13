@@ -420,6 +420,32 @@ class CompositeVerbLemmaValidator
       end
     end
 
+    # If the translation is a noun, look for explicitly documented
+    # same-language verb derivations before giving up. Every proposed verb is
+    # independently checked by the normal lemma validators.
+    remaining_nouns = words.reject { |word| resolved.key?(word) }
+    if remaining_nouns.any? && @wikidata.respond_to?(:derived_verb_lemmas)
+      begin
+        derivations = @wikidata.derived_verb_lemmas(language: language, nouns: remaining_nouns)
+        proposals = derivations.values.flatten.uniq
+        if proposals.any?
+          confirmations = usual_verb_lemmas?(language: language, candidates: proposals)
+          validation_errors << confirmations.retryable_error if confirmations.respond_to?(:retryable_error) && confirmations.retryable_error
+          derivations.each do |noun, candidates|
+            valid = candidates.select { |candidate| confirmations[candidate] }
+            next unless valid.length == 1
+
+            resolved[noun] = {
+              lemma: valid.first,
+              source_ids: ['wikidata-derived-lexeme'] + confirmations[valid.first]
+            }
+          end
+        end
+      rescue LexicalValidationTemporaryError => e
+        validation_errors << e.message
+      end
+    end
+
     if resolved.empty? && validation_errors.any?
       raise LexicalValidationTemporaryError, validation_errors.uniq.join(' ')
     end
