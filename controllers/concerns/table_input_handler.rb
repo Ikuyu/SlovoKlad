@@ -558,22 +558,40 @@ module TableInputHandler
 
     if @verb_table_view_active && selected_item.respond_to?(:infinitive) && selected_item.respond_to?(:forms)
       table = @library&.selected_verb_table
-      template = VerbLanguageTemplates.fetch(table&.language)
-      return false unless template
+      return false unless table
 
-      spoken_forms = [selected_item.infinitive]
-      template[:fields].each do |field|
-        # Speak every data column in its displayed order, including attributes
-        # such as Russian verb aspect. The meaning column is not part of fields.
-        value = selected_item.forms[field[:key].to_s]
-        spoken_forms.concat(Array(value).flatten)
+      if @current_study_mode == :verb_table_drill
+        columns = verb_table_drill_columns(table)
+        values = verb_table_drill_values(selected_item, table, columns)
+        revealed = Array(@verb_table_drill_revealed && @verb_table_drill_revealed[row])
+        prompt_key = verb_table_drill_prompt_key(
+          selected_item, row, AppConfig.settings.study_strategy
+        )
+        spoken_values = columns.filter_map do |column|
+          key = column[:key]
+          next unless revealed.include?(key) || key == prompt_key
+
+          value = values[key].to_s.strip
+          value unless value.empty?
+        end
+      else
+        template = VerbLanguageTemplates.fetch(table.language)
+        return false unless template
+
+        spoken_values = [selected_item.infinitive]
+        template[:fields].each do |field|
+          # Speak every data column in its displayed order, including attributes
+          # such as Russian verb aspect. The meaning column is not part of fields.
+          value = selected_item.forms[field[:key].to_s]
+          spoken_values.concat(Array(value).flatten)
+        end
       end
 
-      speech_text = spoken_forms.filter_map do |value|
+      speech_text = spoken_values.filter_map do |value|
         text = value.to_s.strip
         text unless text.empty?
       end.join('. ')
-      speak_term(speech_text, self, lang: table.language)
+      speak_term(speech_text, self, lang: table.language) unless speech_text.empty?
     else
       speak_term(selected_item.term)
     end
