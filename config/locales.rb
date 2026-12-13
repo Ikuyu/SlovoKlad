@@ -476,7 +476,7 @@ module AppTranslations
       TEXT
       help_study: <<~TEXT,
         D  = Drill
-        VD = Verb Drill
+        VD = Drill verbs
         Q  = Quiz
         MC = Multiple Choice
         PM = Play Memory
