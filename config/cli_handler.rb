@@ -559,10 +559,8 @@ module CliHandler
       warn "\e[31mError:\e[0m Invalid language code: #{meaning_language.inspect}. Use a 2- or 3-letter code."
       exit(1)
     end
-
     require_relative '../models/google_translate_verb_meaning_lookup'
     lookup = GoogleTranslateVerbMeaningLookup.new
-
     filled = 0
     skipped = 0
     missing = []
@@ -570,24 +568,19 @@ module CliHandler
     tasks = []
     tables = Array(db.verb_tables)
     total = tables.sum { |table| Array(table.verbs).length }
-
     if total.zero?
       puts "\e[33mNo verbs to process: no verb tables or source forms were found.\e[0m"
       return
     end
-
     puts "Filling missing verb meanings (target: #{meaning_language}; #{total} verbs)..."
     $stdout.flush
-
     table_settings_changed = false
     tables.each do |table|
       word_language = table.language.to_s.strip.downcase
-
       if table.meaning_language != meaning_language
         table.meaning_language = meaning_language
         table_settings_changed = true
       end
-
       Array(table.verbs).each do |verb|
         current = verb.meaning_for(meaning_language)
         if !current.to_s.strip.empty?
@@ -602,7 +595,6 @@ module CliHandler
         }
       end
     end
-
     unless tasks.empty?
       results = with_cli_spinner("Translating #{tasks.length} missing meaning(s)") do
         lookup.lookup_many(tasks.map { |task| task[:request] })
@@ -620,7 +612,6 @@ module CliHandler
           end
           next
         end
-
         verb.set_meaning(meaning_language, result[:meaning])
         verb.source_ids = (Array(verb.source_ids) + result[:source_ids]).uniq
         table = task[:table]
@@ -630,7 +621,6 @@ module CliHandler
         filled += 1
       end
     end
-
     if filled.positive? || table_settings_changed
       puts "\nSaving updated library..."
       $stdout.flush
@@ -640,10 +630,8 @@ module CliHandler
         exit(1)
       end
     end
-
     puts "\nFinished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not confirmed #{missing.length}; retry later #{retry_later.length}."
   end
-
   private_class_method def self.execute_verb_table_import_action(db, target_file)
     has_existing_verb_data = db.verb_tables.any? do |table|
       !Array(table.verbs).empty?
