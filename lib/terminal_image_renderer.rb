@@ -202,37 +202,54 @@ class TerminalImageRenderer
   end
 
   def search_commons(term)
-    uri = URI(API_ENDPOINT)
-    uri.query = URI.encode_www_form(
+    search_uri = URI(API_ENDPOINT)
+    search_uri.query = URI.encode_www_form(
       action: 'query',
       generator: 'search',
-      gsrsearch: "#{term}",
+      gsrsearch: term,
       gsrnamespace: '6',
       gsrlimit: '8',
+      format: 'json'
+    )
+    log_event(term, "commons_request url=#{search_uri.host} query=#{search_uri.query}")
+    search_response = http_get(search_uri)
+    search_data = JSON.parse(search_response.body)
+    pages = search_data.dig('query', 'pages') || {}
+    log_event(term, "commons_response http=#{search_response.code} pages=#{pages.length}")
+    return [nil, nil] if pages.empty?
+
+    # Fetch image metadata in a separate request. Combining generator=search
+    # and prop=imageinfo can return search pages without usable imageinfo on
+    # some Commons responses.
+    info_uri = URI(API_ENDPOINT)
+    info_uri.query = URI.encode_www_form(
+      action: 'query',
       prop: 'imageinfo',
+      pageids: pages.keys.join('|'),
       iiprop: 'url',
       iiurlwidth: '96',
       format: 'json'
     )
-    log_event(term, "commons_request url=#{uri.host} query=#{uri.query}")
-    response = http_get(uri)
-    data = JSON.parse(response.body)
-    pages = data.dig('query', 'pages') || {}
-    log_event(term, "commons_response http=#{response.code} pages=#{pages.length}")
-    page = pages.values.find do |candidate|
+    info_response = http_get(info_uri)
+    info_pages = JSON.parse(info_response.body).dig('query', 'pages') || {}
+    log_event(term, "commons_imageinfo_response http=#{info_response.code} pages=#{info_pages.length}")
+    info_pages.each_value do |candidate|
       info = candidate.dig('imageinfo', 0)
-      url = info && (info['thumburl'] || info['url'])
-      url && URI(url).host == 'upload.wikimedia.org'
-    end
-    unless page
-      log_failure(term, 'Wikimedia Commons returned no matching image')
-      return [nil, nil]
+      image_url = info && (info['thumburl'] || info['url'])
+      host = begin
+        URI(image_url).host if image_url
+      rescue URI::InvalidURIError
+        nil
+      end
+      log_event(term, "commons_candidate title=#{candidate['title'].inspect} imageinfo=#{!info.nil?} host=#{host.inspect}")
+      next unless host == 'upload.wikimedia.org'
+
+      log_event(term, "commons_match title=#{candidate.fetch('title').inspect} image_host=#{host}")
+      return [candidate.fetch('title'), image_url]
     end
 
-    info = page.fetch('imageinfo').first
-    image_url = info['thumburl'] || info['url']
-    log_event(term, "commons_match title=#{page.fetch('title').inspect} image_host=#{URI(image_url).host}")
-    [page.fetch('title'), image_url]
+    log_failure(term, 'Wikimedia Commons search returned pages but no usable image URLs')
+    [nil, nil]
   end
 
   def download_and_convert(image_url, bmp_path, term)
