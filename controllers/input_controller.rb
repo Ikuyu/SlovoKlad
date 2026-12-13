@@ -1597,8 +1597,10 @@ def handle_study_session_exit(key, modifiers, is_escape_action)
     d_idx = @current_deck_idx || 0
     active_deck = @library.subjects[s_idx]&.sources&.[](src_idx)&.decks&.[](d_idx) if defined?(@library)
 
-    target_origin = if defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor &&
-                       @cockpit_panel_anchor != :study_focus_mode
+    target_origin = if @verb_table_view_active == true
+                      :table
+                    elsif defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor &&
+                          @cockpit_panel_anchor != :study_focus_mode
                       @cockpit_panel_anchor
                     elsif active_deck && active_deck.cards && !active_deck.cards.empty?
                       :table
@@ -1646,8 +1648,10 @@ def handle_study_session_exit(key, modifiers, is_escape_action)
     d_idx = @current_deck_idx || 0
     active_deck = @library.subjects[s_idx]&.sources&.[](src_idx)&.decks&.[](d_idx) if defined?(@library)
 
-    target_origin = if defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor &&
-                       @cockpit_panel_anchor != :study_focus_mode
+    target_origin = if @verb_table_view_active == true
+                      :table
+                    elsif defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor &&
+                          @cockpit_panel_anchor != :study_focus_mode
                       @cockpit_panel_anchor
                     elsif active_deck && active_deck.cards && !active_deck.cards.empty?
                       :table
