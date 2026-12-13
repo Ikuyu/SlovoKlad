@@ -114,15 +114,15 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     pages = [
       {
         'title' => 'go',
-        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==English==\\n===Verb===\\nA verb entry.\\n===Noun===\\nA noun entry.\\n" } } }]
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==English==\n===Verb===\nA verb entry.\n===Noun===\nA noun entry.\n" } } }]
       },
       {
         'title' => 'work',
-        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==English==\\n===Noun===\\nA noun entry.\\n" } } }]
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==English==\n===Noun===\nA noun entry.\n" } } }]
       },
       {
         'title' => 'falsch',
-        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==German==\\n===Verb===\\nA verb entry.\\n" } } }]
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==German==\n===Verb===\nA verb entry.\n" } } }]
       }
     ]
     response = Net::HTTPOK.allocate
@@ -175,12 +175,12 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
           'pages' => [
             {
               'title' => 'ging',
-              'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\\n===Verb===\\n{{verb form of|nl|gaan}}\\n" } } }]
+              'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\n===Verb===\n{{verb form of|nl|gaan}}\n" } } }]
             },
             {
               'title' => 'gaan',
               'categories' => [{ 'title' => 'Category:Dutch verbs' }],
-              'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\\n===Verb===\\n" } } }]
+              'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\n===Verb===\n" } } }]
             }
           ]
         }
@@ -233,7 +233,7 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
           'pages' => [{
             'title' => 'ging',
             'categories' => [{ 'title' => 'Category:Dutch verbs' }],
-            'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\\n===Verb===\\n{{verb form of|nl|gaan}}\\n" } } }]
+            'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\n===Verb===\n{{verb form of|nl|gaan}}\n" } } }]
           }]
         }
       )
