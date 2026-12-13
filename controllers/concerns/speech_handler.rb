@@ -14,7 +14,7 @@ module SpeechHandler
       message = settings.language_string(:statusbar_speech_language_not_supported)
       context_receiver.trigger_statusbar_message(
         message,
-        type: :warn,
+        type: :warning,
         beep: true,
         expires: true
       )
@@ -22,7 +22,7 @@ module SpeechHandler
     end
 
     begin
-      loading_text = "#{settings.language_string(:statusbar_speech_engine_loading)}!"
+      loading_text = "#{settings.language_string(:statusbar_speech_engine_loading)}."
       loading_message = "[i] #{loading_text}"
 
       SoundManager.say(
@@ -51,7 +51,7 @@ module SpeechHandler
                 end
 
       context_receiver.trigger_statusbar_message(
-        "#{settings.language_string(msg_key)}!",
+        "#{settings.language_string(msg_key)}.",
         type: e.message == 'speech_not_configured' ? :info : :error,
         beep: true,
         expires: true
@@ -59,7 +59,7 @@ module SpeechHandler
     rescue Errno::ENOENT => e
       context_receiver.trigger_statusbar_message(
         "#{settings.language_string(:statusbar_speech_command_not_found)}: #{e.message}",
-        type: :warn,
+        type: :warning,
         beep: true,
         expires: true
       )
