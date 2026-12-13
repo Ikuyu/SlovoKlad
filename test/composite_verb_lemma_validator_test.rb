@@ -295,6 +295,51 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
   end
 
 
+  def test_resolves_wiktionary_form_using_any_iso_code_for_the_language
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate(
+        'query' => {
+          'pages' => [{
+            'title' => 'went',
+            'revisions' => [{ 'slots' => { 'main' => { 'content' => "==English==\\n===Verb===\\n{{verb form of|en|go}}\\n" } } }]
+          }]
+        }
+      )
+    end
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+    names = Object.new
+    names.define_singleton_method(:language_name_for) { |_language| 'English' }
+    names.define_singleton_method(:language_codes_for) { |_language| %w[en eng] }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
+      assert_equal({ 'went' => 'go' }, validator.resolve_verb_lemmas(language: 'eng', candidates: ['went']))
+    end
+  end
+
+  def test_wikidata_returns_all_iso_codes_for_a_language
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate(
+        'results' => {
+          'bindings' => [
+            { 'code' => { 'value' => 'en' } },
+            { 'code' => { 'value' => 'eng' } }
+          ]
+        }
+      )
+    end
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      validator = WikidataVerbLemmaValidator.new
+      assert_equal %w[en eng], validator.language_codes_for('eng')
+    end
+  end
+
   def test_recognizes_shared_verb_inflection_templates_and_prefixed_language_templates
     validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
     assert_equal ['go'], validator.send(:extract_verb_form_lemmas, '{{past participle of|en|go}}', 'en')
