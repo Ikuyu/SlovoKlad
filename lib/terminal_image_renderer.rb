@@ -228,7 +228,7 @@ class TerminalImageRenderer
       prop: 'imageinfo',
       pageids: pages.keys.join('|'),
       iiprop: 'url',
-      iiurlwidth: '96',
+      iiurlwidth: '256',
       format: 'json'
     )
     info_response = http_get(info_uri)
