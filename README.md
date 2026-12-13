@@ -37,9 +37,10 @@ The lists are compact learner references, not exhaustive dictionaries. The bundl
 The bundled datasets are imported locally. Missing target-language verb
 meanings can be filled for an existing library with `--fill-verb-meanings LANG`.
 The command sends each exact source form to Google's unofficial public Translate
-web endpoint (no API key), runs translation requests concurrently, and validates
-the resulting candidates against Wikidata Lexemes first, then Wiktionary's
-language-neutral verb entries. If a translation is an inflected verb form,
+web endpoint first, then falls back to the anonymous MyMemory API if Google is
+temporarily unavailable or rate-limited. Both providers use the same local cache
+and the same language-neutral validation pipeline. Candidates are checked against
+Wikidata Lexemes first, then Wiktionary's language-neutral verb entries. If a translation is an inflected verb form,
 Wiktionary's explicit verb form-of templates are used to find its lemma, which
 is then checked by Wikidata or Wiktionary as a verb. One positive dictionary
 confirmation is sufficient. Only confirmed verb lemmas
@@ -49,8 +50,9 @@ Translations and positive lexical checks are cached under
 `~/.cache/slovoklad/verb_meanings.json`.
 
 Google's consumer endpoint is undocumented and may rate-limit or change without
-notice. This feature is best-effort, not a guaranteed or unlimited translation
-service. Wikidata and Wiktionary do not have complete or uniform coverage. A valid word
+notice. MyMemory has a limited anonymous daily quota, which may also be exhausted.
+The fallback improves resilience but does not make translation unlimited or
+guarantee that a provider is always available. Wikidata and Wiktionary do not have complete or uniform coverage. A valid word
 may remain unconfirmed when neither source contains a matching entry.
 
 The lists are not imported automatically. To explicitly replace the verb tables
