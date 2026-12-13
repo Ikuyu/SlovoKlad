@@ -1,5 +1,6 @@
 require 'fileutils'
 require 'io/console'
+require 'json'
 require 'optparse'
 require 'shellwords'
 require 'yaml'
@@ -566,6 +567,7 @@ module CliHandler
     missing = []
     retry_later = []
     retry_reasons = Hash.new(0)
+    unconfirmed_diagnostics = []
     tasks = []
     tables = Array(db.verb_tables)
     total = tables.sum { |table| Array(table.verbs).length }
@@ -611,6 +613,13 @@ module CliHandler
             retry_reasons[reason.empty? ? 'Tijdelijke fout zonder nadere melding' : reason] += 1
           else
             missing << "#{word_language}: #{verb.infinitive}"
+            unconfirmed_diagnostics << {
+              source_language: word_language,
+              source_form: verb.infinitive.to_s,
+              target_language: meaning_language,
+              translation_candidate: result[:candidate],
+              reason: reason
+            }
           end
           next
         end
@@ -632,12 +641,28 @@ module CliHandler
         exit(1)
       end
     end
+    if unconfirmed_diagnostics.any?
+      report_path = save_unconfirmed_verb_meaning_diagnostics(unconfirmed_diagnostics)
+      puts "Unconfirmed candidate details saved to: #{report_path}" if report_path
+    end
     puts "Finished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not confirmed #{missing.length}; retry later #{retry_later.length}."
     if retry_reasons.any?
       reason, count = retry_reasons.max_by { |_message, occurrences| occurrences }
       puts "Retry reason (#{count} word(s)): #{reason}"
     end
   end
+  private_class_method def self.save_unconfirmed_verb_meaning_diagnostics(entries, path: File.join(Dir.home, '.cache', 'slovoklad', 'unconfirmed_verb_meanings.json'))
+    return nil if entries.empty?
+
+    FileUtils.mkdir_p(File.dirname(path))
+    temporary_path = "#{path}.tmp"
+    File.write(temporary_path, JSON.pretty_generate(entries), encoding: 'UTF-8')
+    File.rename(temporary_path, path)
+    path
+  rescue SystemCallError
+    nil
+  end
+
   private_class_method def self.execute_verb_table_import_action(db, target_file)
     has_existing_verb_data = db.verb_tables.any? do |table|
       !Array(table.verbs).empty?
