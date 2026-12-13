@@ -218,7 +218,7 @@ class GoogleTranslateVerbMeaningLookup
 
         return {
           error: "#{google_error.message} MyMemory fallback: #{fallback[:error]}",
-          retryable: fallback[:retryable] == true || true
+          retryable: true
         }
       end
     end
