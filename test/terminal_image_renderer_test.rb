@@ -33,6 +33,25 @@ class TerminalImageRendererTest < Minitest::Test
     end
   end
 
+
+  def test_reads_32_bit_bmp_with_standard_bitfield_masks
+    Dir.mktmpdir do |directory|
+      path = File.join(directory, 'bitfields.bmp')
+      pixels = [30, 20, 10, 255].pack('C4')
+      masks = [0x00FF0000, 0x0000FF00, 0x000000FF].pack('V3')
+      info_header = [40, 1, 1, 1, 32, 3, pixels.bytesize,
+                     2835, 2835, 0, 0].pack('V3v2V6')
+      offset = 14 + info_header.bytesize + masks.bytesize
+      file_size = offset + pixels.bytesize
+      file_header = 'BM' + [file_size, 0, 0, offset].pack('VvvV')
+      File.binwrite(path, file_header + info_header + masks + pixels)
+
+      decoded = TerminalImageRenderer.new.send(:read_bmp, path)
+
+      assert_equal [[[10, 20, 30]]], decoded
+    end
+  end
+
   private
 
   def write_bmp(path, width:, height:, rows:)
