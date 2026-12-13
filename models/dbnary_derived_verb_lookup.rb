@@ -176,17 +176,17 @@ class DBnaryDerivedVerbLookup
           # or senses. In particular, DBnary commonly stores the target noun
           # page as derivedFrom the source verb lexical entry.
           {
-            ?nounPage dbnary:derivedFrom ?verbPage .
+            ?nounPage dbnary:derivesFrom ?verbPage .
           } UNION {
-            ?verbPage dbnary:derivedFrom ?nounPage .
+            ?verbPage dbnary:derivesFrom ?nounPage .
           } UNION {
-            ?nounPage dbnary:derivedFrom ?verbEntry .
+            ?nounPage dbnary:derivesFrom ?verbEntry .
           } UNION {
-            ?verbEntry dbnary:derivedFrom ?nounPage .
+            ?verbEntry dbnary:derivesFrom ?nounPage .
           } UNION {
-            ?nounEntry dbnary:derivedFrom ?verbEntry .
+            ?nounEntry dbnary:derivesFrom ?verbEntry .
           } UNION {
-            ?verbEntry dbnary:derivedFrom ?nounEntry .
+            ?verbEntry dbnary:derivesFrom ?nounEntry .
           }
         }
         FILTER(STRSTARTS(STR(?graph), "http://kaiko.getalp.org/dbnary/"))
