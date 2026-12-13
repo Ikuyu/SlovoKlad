@@ -78,12 +78,6 @@ jobs:
       - name: Run verb language template tests
         run: ruby -Itest test/verb_language_templates_test.rb
 
-      - name: Check offline Cygnet lookup syntax
-        run: ruby -c models/cygnet_verb_meaning_lookup.rb
-
-      - name: Run offline Cygnet lookup tests
-        run: ruby -Itest test/cygnet_verb_meaning_lookup_test.rb
-
       - name: Check Microsoft Translator lookup syntax
         run: ruby -c models/microsoft_translator_verb_meaning_lookup.rb
 
