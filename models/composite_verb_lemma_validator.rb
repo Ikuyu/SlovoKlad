@@ -525,6 +525,27 @@ class CompositeVerbLemmaValidator
     end
 
     remaining = words.reject { |word| resolved.key?(word) }
+    # Prefer DBnary's language-neutral morphology data before calling a
+    # rate-limited Wiktionary API. Only forms explicitly attached to a verb
+    # lexical entry are proposed; the canonical lemma is independently checked.
+    if remaining.any? && @dbnary.respond_to?(:resolve_verb_lemmas)
+      begin
+        inflected = @dbnary.resolve_verb_lemmas(language: language, candidates: remaining)
+        lemmas = inflected.values.uniq
+        if lemmas.any?
+          confirmations = usual_verb_lemmas?(language: language, candidates: lemmas)
+          validation_errors << confirmations.retryable_error if confirmations.respond_to?(:retryable_error) && confirmations.retryable_error
+          inflected.each do |form, lemma|
+            source_ids = confirmations[lemma]
+            resolved[form] = { lemma: lemma, source_ids: ([DBnaryDerivedVerbLookup::VERB_SOURCE_ID] + Array(source_ids)).uniq } if source_ids
+          end
+        end
+      rescue LexicalValidationTemporaryError => e
+        validation_errors << e.message
+      end
+    end
+
+    remaining = words.reject { |word| resolved.key?(word) }
     if remaining.any? && @wiktionary.respond_to?(:resolve_verb_lemmas)
       begin
         inflected = @wiktionary.resolve_verb_lemmas(language: language, candidates: remaining)
