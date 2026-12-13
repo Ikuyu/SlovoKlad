@@ -213,6 +213,8 @@ class GoogleTranslateVerbMeaningLookup
   # A provider outage stops further Google batches for this run; workers then use
   # the existing fallback path instead of generating one request per remaining word.
   def pretranslate_batches(items)
+    return if items.length < 2
+
     grouped = Hash.new { |hash, key| hash[key] = [] }
     items.each_with_index do |request, index|
       source_language = request.fetch(:language).to_s.strip.downcase
@@ -369,7 +371,8 @@ class GoogleTranslateVerbMeaningLookup
     end
     if source_text
       matching = entries.select { |entry| entry['base_form'].to_s.casecmp?(source_text) }
-      entries = matching unless matching.empty?
+      return nil if matching.empty?
+      entries = matching
     end
     return nil if entries.empty? || (source_text.nil? && input_count > 1 && entries.length > 1)
 
