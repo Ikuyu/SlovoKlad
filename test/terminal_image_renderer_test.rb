@@ -1,0 +1,57 @@
+# frozen_string_literal: true
+
+require 'minitest/autorun'
+require 'tmpdir'
+require_relative '../lib/terminal_image_renderer'
+
+class TerminalImageRendererTest < Minitest::Test
+  def test_reads_bottom_up_24_bit_bmp_into_top_down_rgb_pixels
+    Dir.mktmpdir do |directory|
+      path = File.join(directory, 'sample.bmp')
+      write_bmp(path, width: 1, height: 2, rows: [
+        [[255, 0, 0]],
+        [[0, 0, 255]]
+      ])
+
+      pixels = TerminalImageRenderer.new.send(:read_bmp, path)
+
+      assert_equal [[[255, 0, 0]], [[0, 0, 255]]], pixels
+    end
+  end
+
+  def test_reads_top_down_24_bit_bmp
+    Dir.mktmpdir do |directory|
+      path = File.join(directory, 'top-down.bmp')
+      write_bmp(path, width: 1, height: -2, rows: [
+        [[0, 255, 0]],
+        [[0, 0, 255]]
+      ])
+
+      pixels = TerminalImageRenderer.new.send(:read_bmp, path)
+
+      assert_equal [[[0, 255, 0]], [[0, 0, 255]]], pixels
+    end
+  end
+
+  private
+
+  def write_bmp(path, width:, height:, rows:)
+    absolute_height = height.abs
+    stride = ((width * 3 + 3) / 4) * 4
+    image_data = rows.map do |row|
+      packed = row.map { |red, green, blue| [blue, green, red].pack('C3') }.join
+      packed + ("\0" * (stride - packed.bytesize))
+    end
+    image_data = image_data.reverse unless height.negative?
+    image_data = image_data.join
+
+    info_header = [
+      40, width, height, 1, 24, 0, image_data.bytesize,
+      2835, 2835, 0, 0
+    ].pack('V3v2V6')
+    file_size = 14 + info_header.bytesize + image_data.bytesize
+    file_header = 'BM' + [file_size, 0, 0, 54].pack('VvvV')
+
+    File.binwrite(path, file_header + info_header + image_data)
+  end
+end
