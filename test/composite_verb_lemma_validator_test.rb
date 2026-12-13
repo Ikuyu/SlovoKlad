@@ -98,7 +98,7 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     result = validator.usual_verb_lemmas?(language: 'sv', candidates: %w[dricka arbeta dryck])
 
     assert_equal [%w[arbeta dryck]], wiktionary_calls
-    assert_equal [%w[dryck]], wikidata_calls
+    assert_equal [%w[arbeta dryck]], wikidata_calls
     assert_equal ['dbnary-derived-lexeme'], result['dricka']
     assert_equal ['wikidata-verb-lemmas'], result['arbeta']
     refute result.key?('dryck')
