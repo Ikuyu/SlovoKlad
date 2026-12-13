@@ -613,14 +613,20 @@ module CliHandler
       progress_enabled = $stderr.tty? && ENV['TERM'] != 'dumb'
       progress_mutex = Mutex.new
       progress_callback = if progress_enabled
-                            lambda do |completed, count|
-                              percentage = (completed * 100.0 / count).round(1)
+                            lambda do |completed, _count|
+                              overall_completed = skipped + completed
+                              percentage = (overall_completed * 100.0 / total).round(1)
                               progress_mutex.synchronize do
-                                $stderr.write("\rTranslating: #{completed}/#{count} (#{percentage}%)")
+                                $stderr.write("\rProcessing verbs: #{overall_completed}/#{total} (#{percentage}%)")
                                 $stderr.flush
                               end
                             end
                           end
+      if progress_enabled
+        initial_percentage = (skipped * 100.0 / total).round(1)
+        $stderr.write("\rProcessing verbs: #{skipped}/#{total} (#{initial_percentage}%)")
+        $stderr.flush
+      end
       results = lookup.lookup_many(
         tasks.map { |task| task[:request] },
         on_progress: progress_callback
