@@ -157,7 +157,7 @@ class GoogleTranslateVerbMeaningLookup
       },
       WIKTIONARY_SOURCE_ID => {
         'id' => WIKTIONARY_SOURCE_ID,
-        'name' => 'Wiktionary verb categories',
+        'name' => 'Wiktionary verb entries and form-of templates',
         'provider' => 'Wiktionary',
         'url' => 'https://en.wiktionary.org/'
       }
