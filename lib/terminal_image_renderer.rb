@@ -1,0 +1,207 @@
+# frozen_string_literal: true
+
+require 'digest'
+require 'fileutils'
+require 'json'
+require 'net/http'
+require 'open3'
+require 'tmpdir'
+require 'uri'
+
+# Finds a representative Wikimedia Commons image for a term and renders it
+# as true-colour Unicode half-blocks. Network work is performed off the TUI
+# thread; downloaded images are cached between sessions.
+class TerminalImageRenderer
+  API_ENDPOINT = 'https://commons.wikimedia.org/w/api.php'
+  USER_AGENT = 'SlovoKlad/1.0 (terminal image thumbnails)'
+  DEFAULT_WIDTH = 12
+  DEFAULT_HEIGHT = 8
+
+  def initialize(cache_dir: File.join(Dir.home, '.cache', 'slovoklad', 'term_images'))
+    @cache_dir = cache_dir
+    @mutex = Mutex.new
+    @requests = {}
+    @images = {}
+  end
+
+  # Starts at most one background lookup per term. Returns the decoded image
+  # when ready, otherwise nil while the lookup/download is in progress.
+  def image_for(term)
+    key = term.to_s.strip
+    return nil if key.empty?
+
+    cached = @mutex.synchronize { @images[key] }
+    return cached if cached
+
+    @mutex.synchronize do
+      unless @requests[key]
+        @requests[key] = Thread.new do
+          begin
+            image = load_or_fetch(key)
+            @mutex.synchronize { @images[key] = image if image }
+          rescue StandardError
+            # An unavailable image must never interrupt a quiz or test.
+            nil
+          ensure
+            @mutex.synchronize { @requests.delete(key) }
+          end
+        end
+      end
+    end
+    nil
+  end
+
+  # Draws an image into the supplied terminal rectangle. Each terminal cell
+  # represents two vertically stacked pixels using U+2580 (upper half block).
+  def render(frame, tui, image, rect)
+    return false unless image && rect.width.to_i.positive? && rect.height.to_i.positive?
+
+    pixels = image[:pixels]
+    source_height = pixels.length
+    source_width = pixels.first&.length.to_i
+    return false if source_width.zero? || source_height.zero?
+
+    lines = Array.new(rect.height.to_i) do |row|
+      spans = []
+      rect.width.to_i.times do |column|
+        x = ((column.to_f / rect.width) * source_width).floor.clamp(0, source_width - 1)
+        upper_y = ((row * 2.0 / (rect.height * 2)) * source_height).floor.clamp(0, source_height - 1)
+        lower_y = [upper_y + 1, source_height - 1].min
+        upper = pixels[upper_y][x]
+        lower = pixels[lower_y][x]
+        spans << RatatuiRuby::Text::Span.new(
+          content: '▀',
+          style: { fg: rgb(upper), bg: rgb(lower) }
+        )
+      end
+      RatatuiRuby::Text::Line.new(spans: spans)
+    end
+
+    frame.render_widget(
+      tui.paragraph(text: RatatuiRuby::Text::Text.new(lines: lines)),
+      rect
+    )
+    true
+  rescue StandardError
+    false
+  end
+
+  private
+
+  def load_or_fetch(term)
+    FileUtils.mkdir_p(@cache_dir)
+    key = Digest::SHA256.hexdigest(term.downcase)
+    bmp_path = File.join(@cache_dir, "#{key}.bmp")
+    title_path = File.join(@cache_dir, "#{key}.json")
+
+    unless File.file?(bmp_path) && File.file?(title_path)
+      title, image_url = search_commons(term)
+      return nil unless image_url
+
+      download_and_convert(image_url, bmp_path)
+      File.write(title_path, JSON.generate(title: title, term: term))
+    end
+
+    { title: JSON.parse(File.read(title_path)).fetch('title', term),
+      pixels: read_bmp(bmp_path) }
+  rescue JSON::ParserError, IOError, SystemCallError
+    nil
+  end
+
+  def search_commons(term)
+    uri = URI(API_ENDPOINT)
+    uri.query = URI.encode_www_form(
+      action: 'query',
+      generator: 'search',
+      gsrsearch: "filetype:bitmap #{term}",
+      gsrnamespace: '6',
+      gsrlimit: '8',
+      prop: 'imageinfo',
+      iiprop: 'url',
+      iiurlwidth: '96',
+      format: 'json'
+    )
+    response = http_get(uri)
+    data = JSON.parse(response.body)
+    pages = data.dig('query', 'pages') || {}
+    page = pages.values.find do |candidate|
+      info = candidate.dig('imageinfo', 0)
+      url = info && (info['thumburl'] || info['url'])
+      url && URI(url).host == 'upload.wikimedia.org'
+    end
+    return [nil, nil] unless page
+
+    info = page.fetch('imageinfo').first
+    [page.fetch('title'), info['thumburl'] || info['url']]
+  end
+
+  def download_and_convert(image_url, bmp_path)
+    uri = URI(image_url)
+    raise 'Unexpected image host' unless uri.host == 'upload.wikimedia.org' && uri.scheme == 'https'
+
+    response = http_get(uri)
+    Dir.mktmpdir('slovoklad-image') do |directory|
+      source_path = File.join(directory, 'source-image')
+      File.binwrite(source_path, response.body)
+      output_path = File.join(directory, 'image.bmp')
+
+      if RUBY_PLATFORM.include?('darwin')
+        _stdout, stderr, status = Open3.capture3('sips', '-s', 'format', 'bmp', source_path, '--out', output_path)
+        raise "Image conversion failed: #{stderr}" unless status.success?
+      elsif system('magick', '-version', out: File::NULL, err: File::NULL)
+        _stdout, stderr, status = Open3.capture3('magick', source_path, 'BMP3:' + output_path)
+        raise "Image conversion failed: #{stderr}" unless status.success?
+      else
+        raise 'No supported image converter is installed'
+      end
+
+      FileUtils.mv(output_path, bmp_path)
+    end
+  end
+
+  def http_get(uri)
+    request = Net::HTTP::Get.new(uri)
+    request['User-Agent'] = USER_AGENT
+    request['Accept'] = 'image/*, application/json'
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
+                               open_timeout: 4, read_timeout: 7) do |http|
+      http.request(request)
+    end
+    raise "HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
+
+    response
+  end
+
+  # Reads uncompressed 24-bit or 32-bit Windows BMP files and returns
+  # top-to-bottom RGB pixel rows.
+  def read_bmp(path)
+    bytes = File.binread(path)
+    raise 'Invalid BMP' unless bytes.start_with?('BM')
+
+    pixel_offset = bytes[10, 4].unpack1('V')
+    header_size = bytes[14, 4].unpack1('V')
+    raise 'Unsupported BMP header' if header_size < 40
+
+    width, signed_height, _planes, bits, compression = bytes[18, 12].unpack('V3v2')
+    raise 'Unsupported BMP encoding' unless [24, 32].include?(bits) && compression.zero?
+
+    height = signed_height.abs
+    bytes_per_pixel = bits / 8
+    stride = ((width * bytes_per_pixel + 3) / 4) * 4
+    top_down = signed_height.negative?
+
+    Array.new(height) do |y|
+      source_y = top_down ? y : height - y - 1
+      row_offset = pixel_offset + (source_y * stride)
+      Array.new(width) do |x|
+        offset = row_offset + (x * bytes_per_pixel)
+        blue, green, red = bytes[offset, 3].unpack('C3')
+        [red, green, blue]
+      end
+    end
+  end
+
+  def rgb(pixel)
+    format('#%02X%02X%02X', *pixel)
+  end
+end
