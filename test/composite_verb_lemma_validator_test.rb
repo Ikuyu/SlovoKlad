@@ -43,8 +43,12 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
         { 'verbForm' => { 'value' => 'dricka' } }
       ] })
     end
+    captured_query = nil
     fake_http = Object.new
-    fake_http.define_singleton_method(:request) { |_request| response }
+    fake_http.define_singleton_method(:request) do |request|
+      captured_query = URI.decode_www_form(URI(request.uri.to_s).query).to_h.fetch('query')
+      response
+    end
     Dir.mktmpdir do |directory|
       lookup = DBnaryDerivedVerbLookup.new(cache_path: File.join(directory, 'dbnary.json'))
       Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
@@ -52,6 +56,8 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
                      lookup.usual_verb_lemmas?(language: 'sv', candidates: %w[dricka dryck]))
       end
     end
+    assert_includes captured_query, 'GRAPH ?graph'
+    assert_includes captured_query, 'lexinfo:partOfSpeech lexinfo:verb'
   end
 
   def test_dbnary_returns_only_explicit_same_language_verb_derivations
