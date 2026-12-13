@@ -1029,7 +1029,7 @@ module AppTranslations
 
         Een studiesessie met kaarten is voltooid als alle kaarten / werkwoorden:
         - uit het hoofd zijn geleerd, zonder tijdsdruk (S, WS);
-        - zijn getest binnen de tijd (S & O);
+        - zijn getest binnen de tijd (O & MK);
         - als paar zijn gekoppeld in het Memory- of Duo-spel (SM, SD).
 
         Opmerking: De J- en K-toetsen worden in SM gebruikt om codes in te voeren.
@@ -1047,7 +1047,7 @@ module AppTranslations
         Space, Enter        : Toon antwoord (S, WS, O) of vraag / geef kaart
         1, 2, 3, 4          : Antwoord (MK)
         Tab                 : Kaart uitsluiten van toekomstige oefeningen (S, WS, O & MK), toon volgende kaart (O & MK) of: die kaart heb ik niet (SD)
-        F2                  : Kaart bewerken (S, WS, O, MK, SM & SD)
+        F2                  : Bewerken (S, WS, O, MK, SM & SD)
         =                   : Spreek huidige term / werkwoord uit
       TEXT
       help_input_fields: <<~TEXT
