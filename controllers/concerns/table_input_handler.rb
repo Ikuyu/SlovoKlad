@@ -1223,7 +1223,7 @@ module TableInputHandler
       context_str = form_data[:context].respond_to?(:text) ? form_data[:context].text.to_s.strip : form_data[:context].to_s.strip
 
       if term_str.empty? || meaning_str.empty?
-        trigger_statusbar_message("#{AppConfig.settings.language_string(:statusbar_form_error)}: #{AppConfig.settings.language_string(:statusbar_term_meaning_required)}!")
+        trigger_statusbar_message("#{AppConfig.settings.language_string(:statusbar_form_error)}: #{AppConfig.settings.language_string(:statusbar_term_meaning_required)}.")
         mark_popup_for_input_indicators
         @active_focus = :popup
 
@@ -1298,7 +1298,7 @@ module TableInputHandler
           settings.language_string(:statusbar_deck_empty)
         ].join(': ')
 
-        trigger_statusbar_message("#{error_msg}!", type: :warning, beep: settings.sounds)
+        trigger_statusbar_message("#{error_msg}.", type: :warning, beep: settings.sounds)
       end
       return true # Slik de toetsaanslag in; er valt immers niets te openen
     end
@@ -1375,7 +1375,7 @@ module TableInputHandler
     meaning_valid = !edit_meaning_str.empty?
 
     if !term_valid || !meaning_valid
-      trigger_statusbar_message("#{settings.language_string(:statusbar_form_error)}: #{settings.language_string(:statusbar_term_meaning_required)}!")
+      trigger_statusbar_message("#{settings.language_string(:statusbar_form_error)}: #{settings.language_string(:statusbar_term_meaning_required)}.")
       @active_focus = :popup
       return false # 🔒 Vertelt het codeblok om open te blijven via next false
     end
