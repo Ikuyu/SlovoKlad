@@ -60,8 +60,10 @@ class RatatuiRubyApp
       end
     end
 
-    divider_style = tui.style(fg: settings.theme_item(:foreground), bg: bg, modifiers: [:dim])
-    junction_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
+    # This is the active table, so its separator and junctions use the
+    # normal table foreground rather than the dimmed style used for inactive
+    # table separators elsewhere.
+    divider_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
     rule_width = region.width
     frame.render_widget(tui.paragraph(text: '─' * rule_width, style: divider_style),
                         RatatuiRuby::Layout::Rect.new(region.x, rule_y, rule_width, 1))
