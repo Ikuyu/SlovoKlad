@@ -17,6 +17,9 @@ class GoogleTranslateVerbMeaningLookup
   WIKTIONARY_SOURCE_ID = 'wiktionary-verb-lemmas'
   MYMEMORY_SOURCE_ID = 'mymemory-translation-api'
   ENDPOINT = 'https://translate.google.com/translate_a/single'
+  BATCH_ENDPOINT = 'https://translate.googleapis.com/translate_a/t'
+  BATCH_SIZE = 25
+  MAX_BATCH_CHARACTERS = 3500
   GOOGLE_LANGUAGE_CODES = { 'he' => 'iw' }.freeze
   # The public consumer endpoint is rate-limited; a single paced worker is
   # more reliable than parallel bursts for large verb tables.
@@ -60,6 +63,7 @@ class GoogleTranslateVerbMeaningLookup
   def lookup_many(requests, concurrency: DEFAULT_CONCURRENCY, on_progress: nil)
     items = Array(requests)
     results = Array.new(items.length)
+    pretranslate_batches(items)
     queue = Queue.new
     progress_mutex = Mutex.new
     completed = 0
@@ -203,6 +207,181 @@ class GoogleTranslateVerbMeaningLookup
   end
 
   private
+
+  # Translate uncached forms in real HTTP batches. Requests are grouped by
+  # source/target language and split by both item count and encoded payload size.
+  # A provider outage stops further Google batches for this run; workers then use
+  # the existing fallback path instead of generating one request per remaining word.
+  def pretranslate_batches(items)
+    grouped = Hash.new { |hash, key| hash[key] = [] }
+    items.each_with_index do |request, index|
+      source_language = request.fetch(:language).to_s.strip.downcase
+      target = request.fetch(:target_language).to_s.strip.downcase
+      source_text = request.fetch(:lemma).to_s
+      next unless source_language.match?(/\\A[a-z]{2,3}\\z/) &&
+                  target.match?(/\\A[a-z]{2,3}\\z/) && !source_text.strip.empty?
+      next unless cached_translation(source_language, source_text, target).nil?
+
+      grouped[[source_language, target]] << [index, source_text]
+    end
+
+    grouped.each do |(source_language, target), entries|
+      unique_texts = entries.map(&:last).uniq
+      batch = []
+      batch_characters = 0
+      flush = lambda do
+        next if batch.empty? || provider_blocked?
+
+        begin
+          translations = translate_batch(source_language, batch, target)
+          batch.zip(translations).each do |source_text, translated|
+            cache_set(cache_key('translation', source_language, source_text, target), translated)
+          end
+        rescue LexicalValidationTemporaryError, Timeout::Error, SocketError, SystemCallError
+          # translate_batch marks Google unavailable; remaining items use fallback.
+        end
+        batch = []
+        batch_characters = 0
+      end
+
+      unique_texts.each do |source_text|
+        encoded_size = URI.encode_www_form_component(source_text).bytesize
+        if !batch.empty? && (batch.length >= BATCH_SIZE ||
+                             batch_characters + encoded_size > MAX_BATCH_CHARACTERS)
+          flush.call
+        end
+        break if provider_blocked?
+
+        batch << source_text
+        batch_characters += encoded_size
+      end
+      flush.call
+      break if provider_blocked?
+    end
+  end
+
+  # Google’s undocumented dictionary translation endpoint accepts repeated q
+  # parameters. Unlike /single, this returns a response for multiple texts.
+  def translate_batch(source_language, source_texts, target_language)
+    return [] if source_texts.empty?
+
+    uri = URI(BATCH_ENDPOINT)
+    params = [
+      ['client', 'dict-chrome-ex'],
+      ['sl', GOOGLE_LANGUAGE_CODES.fetch(source_language, source_language)],
+      ['tl', GOOGLE_LANGUAGE_CODES.fetch(target_language, target_language)]
+    ]
+    source_texts.each { |source_text| params << ['q', source_text] }
+    uri.query = URI.encode_www_form(params)
+
+    request = Net::HTTP::Get.new(uri)
+    request['Accept'] = 'application/json'
+    request['User-Agent'] = 'Mozilla/5.0 (compatible; SlovoKlad/1.0)'
+    wait_for_request_slot
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
+                               open_timeout: 8, read_timeout: 30) { |http| http.request(request) }
+    unless response.is_a?(Net::HTTPSuccess)
+      reason = "Google Translate batch endpoint is temporarily unavailable (HTTP #{response.code}); remaining words will be retried later."
+      if %w[403 404 429 500 502 503 504].include?(response.code)
+        block_google_provider(reason)
+        raise LexicalValidationTemporaryError, reason
+      end
+      raise LexicalValidationTemporaryError, "Google Translate batch request failed (HTTP #{response.code})."
+    end
+
+    begin
+      document = JSON.parse(response.body)
+    rescue JSON::ParserError
+      reason = 'Google Translate batch endpoint returned a non-JSON response; remaining words will be retried later.'
+      block_google_provider(reason)
+      raise LexicalValidationTemporaryError, reason
+    end
+
+    translations = parse_batch_translations(document, source_texts)
+    if translations.length != source_texts.length || translations.any? { |text| text.to_s.strip.empty? }
+      reason = 'Google Translate batch response did not contain one translation per input; remaining words will be retried later.'
+      block_google_provider(reason)
+      raise LexicalValidationTemporaryError, reason
+    end
+
+    translations
+  rescue Timeout::Error, SocketError, SystemCallError => e
+    reason = "Google Translate batch endpoint is temporarily unreachable (#{e.class}: #{e.message}); remaining words will be retried later."
+    block_google_provider(reason)
+    raise LexicalValidationTemporaryError, reason
+  end
+
+  def parse_batch_translations(document, source_texts)
+    if document.is_a?(Hash) && document['sentences'].is_a?(Array)
+      sentences = document['sentences']
+      translations = source_texts.map do |source_text|
+        matching = sentences.select { |sentence| sentence.is_a?(Hash) && sentence['orig'].to_s == source_text }
+        matching = sentences if matching.empty? && source_texts.length == sentences.length
+        text = matching.filter_map { |sentence| sentence['trans'] if sentence.is_a?(Hash) }.join.strip
+        text = extract_batch_dictionary_verb(document['dict'], source_text, source_texts.length) if text.empty?
+        text = extract_batch_dictionary_verb(document['dict'], source_text, source_texts.length) || text
+        text
+      end
+      return translations
+    end
+
+    if document.is_a?(Array) && document.length == source_texts.length
+      return document.map do |entry|
+        case entry
+        when String
+          entry.strip
+        when Hash
+          sentence_text = Array(entry['sentences']).filter_map do |sentence|
+            sentence['trans'] if sentence.is_a?(Hash)
+          end.join.strip
+          sentence_text = extract_batch_dictionary_verb(entry['dict'], nil, 1) if sentence_text.empty?
+          sentence_text
+        when Array
+          if entry[0].is_a?(String)
+            entry[0].strip
+          elsif entry[0].is_a?(Array)
+            entry[0].filter_map { |segment| segment[0] if segment.is_a?(Array) && segment[0].is_a?(String) }.join.strip
+          else
+            ''
+          end
+        else
+          ''
+        end
+      end
+    end
+
+    # A few endpoint variants return the standard single-query array structure.
+    if source_texts.length == 1 && document.is_a?(Array)
+      dictionary_verb = extract_verb_dictionary_translation(document)
+      segments = document[0]
+      translated = dictionary_verb || Array(segments).filter_map do |segment|
+        segment[0] if segment.is_a?(Array) && segment[0].is_a?(String)
+      end.join.strip
+      return [translated]
+    end
+
+    []
+  end
+
+  def extract_batch_dictionary_verb(dictionary, source_text, input_count)
+    entries = Array(dictionary).select do |entry|
+      entry.is_a?(Hash) && entry['pos'].to_s.casecmp?('verb')
+    end
+    if source_text
+      matching = entries.select { |entry| entry['base_form'].to_s.casecmp?(source_text) }
+      entries = matching unless matching.empty?
+    end
+    return nil if entries.empty? || (source_text.nil? && input_count > 1 && entries.length > 1)
+
+    Array(entries.first['terms']).find { |term| term.is_a?(String) && !term.strip.empty? }&.strip
+  end
+
+  def block_google_provider(reason)
+    @provider_mutex.synchronize do
+      @provider_blocked = true
+      @provider_block_reason ||= reason
+    end
+  end
 
   def translate_with_fallback(source_language, source_text, target_language)
     unless provider_blocked?
