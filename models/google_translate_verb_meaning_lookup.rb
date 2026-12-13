@@ -17,7 +17,10 @@ class GoogleTranslateVerbMeaningLookup
   WIKTIONARY_SOURCE_ID = 'wiktionary-verb-lemmas'
   ENDPOINT = 'https://translate.google.com/translate_a/single'
   GOOGLE_LANGUAGE_CODES = { 'he' => 'iw' }.freeze
-  DEFAULT_CONCURRENCY = 5
+  # The public consumer endpoint is rate-limited; a single paced worker is
+  # more reliable than parallel bursts for large verb tables.
+  DEFAULT_CONCURRENCY = 1
+  MIN_REQUEST_INTERVAL = 0.35
 
   def initialize(endpoint: ENDPOINT, validator: CompositeVerbLemmaValidator.new,
                  cache_path: File.join(Dir.home, '.cache', 'slovoklad', 'verb_meanings.json'))
@@ -28,6 +31,8 @@ class GoogleTranslateVerbMeaningLookup
     @cache_mutex = Mutex.new
     @provider_blocked = false
     @provider_mutex = Mutex.new
+    @request_mutex = Mutex.new
+    @last_request_at = nil
     @last_error = nil
     @last_translation = nil
   end
@@ -200,6 +205,7 @@ class GoogleTranslateVerbMeaningLookup
     request = Net::HTTP::Get.new(uri)
     request['Accept'] = 'application/json'
     request['User-Agent'] = 'Mozilla/5.0 (compatible; SlovoKlad/1.0)'
+    wait_for_request_slot
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
                                open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
     unless response.is_a?(Net::HTTPSuccess)
@@ -228,6 +234,19 @@ class GoogleTranslateVerbMeaningLookup
     end
     cache_set(cache_key('translation', source_language, source_text, target_language), translated)
     translated
+  end
+
+  # Pace all worker threads through one shared gate so concurrency cannot
+  # create request bursts against Google's unofficial endpoint.
+  def wait_for_request_slot
+    @request_mutex.synchronize do
+      now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      if @last_request_at
+        remaining = MIN_REQUEST_INTERVAL - (now - @last_request_at)
+        sleep(remaining) if remaining.positive?
+      end
+      @last_request_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    end
   end
 
   def cache_key(*parts)
