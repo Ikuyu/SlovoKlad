@@ -159,7 +159,8 @@ class TerminalImageRenderer
       )
     end
     true
-  rescue StandardError
+  rescue StandardError => error
+    log_failure(image && image[:title] ? image[:title] : 'terminal-render', error)
     false
   end
 
