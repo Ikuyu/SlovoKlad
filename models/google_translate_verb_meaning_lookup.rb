@@ -30,6 +30,7 @@ class GoogleTranslateVerbMeaningLookup
     @cache = load_cache
     @cache_mutex = Mutex.new
     @provider_blocked = false
+    @provider_block_reason = nil
     @provider_mutex = Mutex.new
     @request_mutex = Mutex.new
     @last_request_at = nil
@@ -41,6 +42,10 @@ class GoogleTranslateVerbMeaningLookup
 
   def provider_blocked?
     @provider_mutex.synchronize { @provider_blocked }
+  end
+
+  def provider_block_reason
+    @provider_mutex.synchronize { @provider_block_reason }
   end
 
   # Batch API: translate independent source forms concurrently, then validate
@@ -73,7 +78,7 @@ class GoogleTranslateVerbMeaningLookup
             if translated.nil?
               if provider_blocked?
                 results[index] = {
-                  error: 'Google Translate is blocked or rate-limited for this run; no further provider requests will be sent.',
+                  error: provider_block_reason || 'Google Translate is blocked or rate-limited for this run; no further provider requests will be sent.',
                   retryable: true
                 }
                 next
@@ -210,27 +215,36 @@ class GoogleTranslateVerbMeaningLookup
                                open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
     unless response.is_a?(Net::HTTPSuccess)
       if %w[403 429 500 502 503 504].include?(response.code)
-        @provider_mutex.synchronize { @provider_blocked = true }
-        raise LexicalValidationTemporaryError,
-              "Google Translate endpoint is temporarily blocked or unavailable (HTTP #{response.code}); remaining words will be retried later."
+        reason = "Google Translate endpoint is temporarily blocked or unavailable (HTTP #{response.code}); remaining words will be retried later."
+        @provider_mutex.synchronize do
+          @provider_blocked = true
+          @provider_block_reason ||= reason
+        end
+        raise LexicalValidationTemporaryError, reason
       end
       raise "Google Translate HTTP #{response.code}: #{response.body.to_s[0, 200]}"
     end
     begin
       document = JSON.parse(response.body)
     rescue JSON::ParserError
-      @provider_mutex.synchronize { @provider_blocked = true }
-      raise LexicalValidationTemporaryError,
-            'Google Translate returned a non-JSON response; provider disabled for this run and words should be retried later.'
+      reason = 'Google Translate returned a non-JSON response; provider disabled for this run and words should be retried later.'
+      @provider_mutex.synchronize do
+        @provider_blocked = true
+        @provider_block_reason ||= reason
+      end
+      raise LexicalValidationTemporaryError, reason
     end
     segments = document.is_a?(Array) ? document[0] : nil
     translated = Array(segments).filter_map do |segment|
       segment[0] if segment.is_a?(Array) && segment[0].is_a?(String)
     end.join.strip
     if translated.empty?
-      @provider_mutex.synchronize { @provider_blocked = true }
-      raise LexicalValidationTemporaryError,
-            'Google Translate returned no translation segments; provider disabled for this run and words should be retried later.'
+      reason = 'Google Translate returned no translation segments; provider disabled for this run and words should be retried later.'
+      @provider_mutex.synchronize do
+        @provider_blocked = true
+        @provider_block_reason ||= reason
+      end
+      raise LexicalValidationTemporaryError, reason
     end
     cache_set(cache_key('translation', source_language, source_text, target_language), translated)
     translated
