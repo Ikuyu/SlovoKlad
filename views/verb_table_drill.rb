@@ -21,14 +21,6 @@ class RatatuiRubyApp
     frame.render_widget(RatatuiRuby::Widgets::Clear.new, region) if defined?(RatatuiRuby::Widgets::Clear)
     frame.render_widget(tui.block(style: { bg: bg }, borders: [:none]), region)
 
-    if @verb_table_drill_direction.nil?
-      prompt = settings.language_string(:verb_drill_choose_direction)
-      prompt_style = tui.style(fg: settings.theme_item(:studysessions_answer), bg: bg)
-      frame.render_widget(tui.paragraph(text: prompt, style: prompt_style),
-                          RatatuiRuby::Layout::Rect.new(region.x + 2, region.y + 2, [region.width - 4, 1].max, 1))
-      return
-    end
-
     table = @library&.selected_verb_table
     columns = verb_table_drill_columns(table)
     return if columns.empty?
@@ -113,10 +105,10 @@ class RatatuiRubyApp
       row_style = tui.style(fg: row_fg, bg: row_bg, modifiers: selected ? [:bold] : [])
       revealed = Array(@verb_table_drill_revealed && @verb_table_drill_revealed[row_index])
       values = verb_table_drill_values(verb, table, columns)
+      prompt_key = verb_table_drill_prompt_key(verb, row_index, settings.study_strategy)
       x = region.x + 1
       columns.each_with_index do |column, ci|
-        visible_value = revealed.include?(column[:key]) ? values[column[:key]] : ''
-        visible_value = values[column[:key]] if column[:key] == @verb_table_drill_direction
+        visible_value = revealed.include?(column[:key]) || column[:key] == prompt_key ? values[column[:key]] : ''
         cell_text = verb_table_drill_cell_text(visible_value, [widths[ci] - 2, 1].max)
         frame.render_widget(tui.paragraph(text: " #{cell_text} ", style: row_style),
                             RatatuiRuby::Layout::Rect.new(x, y, widths[ci], 1))
@@ -131,6 +123,21 @@ class RatatuiRubyApp
       end
     end
 
+  end
+
+
+  # Keep the verb prompt direction identical to the regular Drill strategy.
+  def verb_table_drill_prompt_key(verb, index, strategy)
+    case strategy || :fronts_random
+    when :backs_random
+      :meaning
+    when :alternately_fronts_and_backs_random
+      index.even? ? :infinitive : :meaning
+    when :everything_random
+      verb.respond_to?(:id) && verb.id.to_i.odd? ? :meaning : :infinitive
+    else
+      :infinitive
+    end
   end
 
   def verb_table_drill_columns(table)
