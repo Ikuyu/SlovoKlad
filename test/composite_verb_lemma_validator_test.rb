@@ -207,11 +207,11 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
   def test_composite_resolves_inflected_form_and_reports_dictionary_provenance
     wikidata = Object.new
     wikidata.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
-      candidates.to_h { |candidate| [candidate, candidate == 'gaan'] }
+      candidates.to_h { |candidate| [candidate, false] }
     end
     wiktionary = Object.new
     wiktionary.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
-      candidates.to_h { |candidate| [candidate, false] }
+      candidates.to_h { |candidate| [candidate, candidate == 'gaan'] }
     end
     wiktionary.define_singleton_method(:resolve_verb_lemmas) do |language:, candidates:|
       { 'ging' => 'gaan' }
