@@ -31,7 +31,7 @@ class WiktionaryVerbLemmaValidator
 
     found = {}
     safe_words(words).each_slice(40) do |batch|
-      document = fetch_pages(batch, endpoint: endpoint)
+      document = fetch_pages(batch)
       Array(document.dig('query', 'pages')).each do |page|
         title = page['title'].to_s
         next unless batch.any? { |word| word.casecmp?(title) }
