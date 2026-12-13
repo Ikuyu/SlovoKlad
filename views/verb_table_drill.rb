@@ -123,7 +123,7 @@ class RatatuiRubyApp
         visible_value = revealed.include?(column[:key]) || column[:key] == prompt_key ? values[column[:key]] : ''
         cell_text = verb_table_drill_cell_text(visible_value, [widths[ci] - 2, 1].max)
         cell_line = build_study_handwritten_line(
-          tui, cell_text, { fg: row_fg, bg: row_bg },
+          tui, " #{cell_text} ", { fg: row_fg, bg: row_bg },
           settings.handwritten?(settings.language)
         )
         frame.render_widget(tui.paragraph(text: cell_line),
