@@ -20,6 +20,9 @@ class MyMemoryVerbMeaningLookup
     @cache_path = cache_path
     @cache = load_cache
     @last_error = nil
+    @provider_mutex = Mutex.new
+    @provider_blocked = false
+    @provider_block_reason = nil
   end
 
   attr_reader :last_error
@@ -38,14 +41,28 @@ class MyMemoryVerbMeaningLookup
     raise 'MyMemory source form exceeds the 500-byte API limit.' if source_text.bytesize > 500
 
     translated = cached_translation(source_language, source_text, target)
+    if translated.nil? && provider_blocked?
+      return { error: provider_block_reason, retryable: true }
+    end
     translated ||= translate(source_language, source_text, target)
     { candidate: translated, source_id: MYMEMORY_SOURCE_ID }
   rescue LexicalValidationTemporaryError => e
     @last_error = e.message
     { error: e.message, retryable: true }
+  rescue Timeout::Error, SocketError, SystemCallError => e
+    @last_error = "MyMemory is temporarily unreachable (#{e.class}: #{e.message})."
+    { error: @last_error, retryable: true }
   rescue StandardError => e
     @last_error = e.message
     { error: e.message }
+  end
+
+  def provider_blocked?
+    @provider_mutex.synchronize { @provider_blocked }
+  end
+
+  def provider_block_reason
+    @provider_mutex.synchronize { @provider_block_reason }
   end
 
   def lookup(language:, lemma:, target_language:)
@@ -123,7 +140,9 @@ class MyMemoryVerbMeaningLookup
     end
     unless response.is_a?(Net::HTTPSuccess)
       if %w[429 500 502 503 504].include?(response.code)
-        raise LexicalValidationTemporaryError, "MyMemory is temporarily unavailable (HTTP #{response.code}); remaining words will be retried later."
+        reason = "MyMemory is temporarily unavailable (HTTP #{response.code}); remaining words will be retried later."
+        block_provider!(reason) if response.code == '429'
+        raise LexicalValidationTemporaryError, reason
       end
       raise "MyMemory HTTP #{response.code}: #{response.body.to_s[0, 300]}"
     end
@@ -132,7 +151,9 @@ class MyMemoryVerbMeaningLookup
     status = document['responseStatus'].to_i
     details = [document['responseDetails'], document['quotaFinished']].compact.map(&:to_s).join(' ')
     if status == 429 || details.match?(/quota|limit exceeded|too many requests|used all available|free requests/i)
-      raise LexicalValidationTemporaryError, 'MyMemory anonymous translation quota is currently exhausted; remaining words will be retried later.'
+      reason = 'MyMemory anonymous translation quota is currently exhausted; remaining words will be retried later.'
+      block_provider!(reason)
+      raise LexicalValidationTemporaryError, reason
     end
     unless status == 200
       detail = document.dig('responseDetails').to_s
@@ -144,6 +165,13 @@ class MyMemoryVerbMeaningLookup
     @cache[cache_key('translation', source_language, source_text, target_language)] = translated
     save_cache
     translated
+  end
+
+  def block_provider!(reason)
+    @provider_mutex.synchronize do
+      @provider_blocked = true
+      @provider_block_reason ||= reason
+    end
   end
 
   def cache_key(*parts)
