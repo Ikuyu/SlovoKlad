@@ -145,6 +145,7 @@ class WikidataTemporaryError < LexicalValidationTemporaryError; end
 # dictionary lemma for a verb. This follows each language's lexicographic
 # convention instead of assuming every language uses an infinitive form.
 class WikidataVerbLemmaValidator
+  SOURCE_ID = 'wikidata-verb-lemmas'
   ENDPOINT = 'https://query.wikidata.org/sparql'
   USER_AGENT = 'SlovoKlad/1.0 (verb meaning validation)'
 
