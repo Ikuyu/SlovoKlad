@@ -41,12 +41,12 @@ class DBnaryDerivedVerbLookup
     missing = words.reject { |word| @cache[cache_key("verb-pos-v2:#{code}", word)] == true }
     missing.each_slice(20) do |batch|
       fetch_verb_batch(code, batch).each do |word|
-        @cache[cache_key("verb-pos:#{code}", word)] = true
+        @cache[cache_key("verb-pos-v2:#{code}", word)] = true
         found[word] = true
       end
     end
     save_cache if missing.any? && found.any?
-    words.to_h { |word| [word, found[word] || (@cache[cache_key("verb-pos:#{code}", word)] == true)] }
+    words.to_h { |word| [word, found[word] || (@cache[cache_key("verb-pos-v2:#{code}", word)] == true)] }
   end
 
   def fetch_verb_batch(code, words)
@@ -95,13 +95,13 @@ class DBnaryDerivedVerbLookup
     missing = words.reject { |word| @cache.key?(cache_key("derived-v2:#{code}", word)) }
     missing.each_slice(20) do |batch|
       fetch_batch(code, batch).each do |noun, candidates|
-        @cache[cache_key(code, noun)] = candidates
+        @cache[cache_key("derived-v2:#{code}", noun)] = candidates
         results[noun] = candidates
       end
-      batch.each { |noun| @cache[cache_key(code, noun)] ||= [] }
+      batch.each { |noun| @cache[cache_key("derived-v2:#{code}", noun)] ||= [] }
     end
     save_cache unless missing.empty?
-    words.each { |noun| results[noun] ||= @cache[cache_key(code, noun)] || [] }
+    words.each { |noun| results[noun] ||= @cache[cache_key("derived-v2:#{code}", noun)] || [] }
     results
   end
 
