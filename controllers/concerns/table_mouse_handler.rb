@@ -824,7 +824,7 @@ module TableMouseHandler
         :separator,
         settings.language_string(:table_context_speak),
         :separator,
-        settings.language_string(:study_drill_title)
+        settings.language_string(:study_verb_drill_title)
       ]
       @popup.active_popup[:actions] = [
         :undo, :redo, nil, :add, :edit, :delete,
