@@ -39,6 +39,12 @@ class WiktionaryVerbLemmaValidator
     end
     language_name ||= FALLBACK_LANGUAGE_NAMES[code]
     return words.to_h { |word| [word, false] } if language_name.to_s.empty?
+    language_codes = if @language_name_lookup.respond_to?(:language_codes_for)
+                       @language_name_lookup.language_codes_for(code)
+                     else
+                       [code]
+                     end
+    language_codes = Array(language_codes).map { |value| value.to_s.downcase }.push(code).uniq
 
     found = {}
     safe_words(words).each_slice(40) do |batch|
@@ -53,7 +59,7 @@ class WiktionaryVerbLemmaValidator
         end
         wikitext = page_wikitext(page)
         verb_section = has_verb_section?(wikitext, language_name)
-        inflected_form = extract_verb_form_lemmas(wikitext, code).any?
+        inflected_form = extract_verb_form_lemmas(wikitext, language_codes).any?
         found[title.downcase] = true if (verb_category || verb_section) && !inflected_form
       end
     end
@@ -68,11 +74,18 @@ class WiktionaryVerbLemmaValidator
     words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
     return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
 
+    language_codes = if @language_name_lookup.respond_to?(:language_codes_for)
+                       @language_name_lookup.language_codes_for(code)
+                     else
+                       [code]
+                     end
+    language_codes = Array(language_codes).map { |value| value.to_s.downcase }.push(code).uniq
+
     proposed = {}
     fetch_page_records(words).each do |title, wikitext|
       next unless words.any? { |word| word.casecmp?(title) }
 
-      extract_verb_form_lemmas(wikitext, code).each do |lemma|
+      extract_verb_form_lemmas(wikitext, language_codes).each do |lemma|
         proposed[title] ||= lemma
       end
     end
@@ -126,7 +139,8 @@ class WiktionaryVerbLemmaValidator
         template_language = named['1'] || named['lang'] || positional.shift
       end
       lemma = named['2'] || named['lemma'] || positional.shift
-      next if template_language.to_s.downcase != language_code || lemma.to_s.empty?
+      next unless Array(language_code).map { |value| value.to_s.downcase }.include?(template_language.to_s.downcase)
+      next if lemma.to_s.empty?
 
       if inflection_template
         pos = named['p'] || named['pos']
