@@ -165,7 +165,7 @@ class WikidataVerbLemmaValidator
       PREFIX wdt: <http://www.wikidata.org/prop/direct/>
       PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
       SELECT ?label WHERE {
-        ?language (wdt:P218|wdt:P219) #{JSON.generate(code)} ;
+        ?language (wdt:P218|wdt:P219|wdt:P220) #{JSON.generate(code)} ;
                   rdfs:label ?label .
         FILTER(LANG(?label) = "en")
       }
@@ -212,7 +212,7 @@ class WikidataVerbLemmaValidator
         ?lexeme dct:language ?language ;
                 wikibase:lexicalCategory wd:Q24905 ;
                 wikibase:lemma ?lemma .
-        ?language (wdt:P218|wdt:P219) #{JSON.generate(code)} .
+        ?language (wdt:P218|wdt:P219|wdt:P220) #{JSON.generate(code)} .
         FILTER(LCASE(STR(?lemma)) = LCASE(STR(?candidate)))
       }
     SPARQL
