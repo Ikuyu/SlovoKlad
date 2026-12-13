@@ -722,6 +722,7 @@ module StatusbarInputHandler
       @test_progressbar_total = @cards_to_test.length
       @test_timer_paused = false
       @test_time_was_up_notified = false
+      @test_finished_waiting = false
       @test_drill_elapsed = 0.0
       @test_drill_timed = false
       @test_time_left = 0
