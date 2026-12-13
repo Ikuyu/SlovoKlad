@@ -90,10 +90,9 @@ class RatatuiRubyApp
     visible_rows.times do |screen_row|
       row_index = @verb_table_drill_scroll + screen_row
       verb = rows[row_index]
-      break unless verb
 
       y = data_y + screen_row
-      selected = row_index == idx
+      selected = !verb.nil? && row_index == idx
       alternate = settings.alternate_rows_enabled && row_index.odd?
       alternate_bg = alternate && respond_to?(:alternate_table_row_background, true) ?
                        alternate_table_row_background(bg, settings.theme_item(:foreground)) : nil
@@ -106,13 +105,14 @@ class RatatuiRubyApp
                end
       row_fg = selected ? settings.theme_item(:selected_row_foreground) : settings.theme_item(:foreground)
       row_style = tui.style(fg: row_fg, bg: row_bg)
-      # Paint the complete inner row first. This keeps the selection highlight
-      # continuous even when vertical column dividers are disabled.
-      inner_width = [region.width - 2, 0].max
-      if inner_width.positive?
-        frame.render_widget(tui.paragraph(text: ' ' * inner_width, style: row_style),
-                            RatatuiRuby::Layout::Rect.new(region.x + 1, y, inner_width, 1))
+      # Paint every visible exercise row, including rows beyond the data,
+      # just like the regular Drill view.
+      if region.width.positive?
+        frame.render_widget(tui.paragraph(text: ' ' * region.width, style: row_style),
+                            RatatuiRuby::Layout::Rect.new(region.x, y, region.width, 1))
       end
+      next unless verb
+
       revealed = Array(@verb_table_drill_revealed && @verb_table_drill_revealed[row_index])
       values = verb_table_drill_values(verb, table, columns)
       prompt_key = verb_table_drill_prompt_key(verb, row_index, settings.study_strategy)
