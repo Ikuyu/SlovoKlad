@@ -107,7 +107,10 @@ class WiktionaryVerbLemmaValidator
         end
       end
 
-      prefixed_language = template_name.match(/\A([a-z]{2,3})-(?:verb form|present|past|simple past|future|present participle|past participle|third-person singular) of\z/)
+      # Wiktionary has both shared form-of templates and language-specific
+      # templates. Some language-specific templates encode the language in
+      # the name and take the lemma as their first positional argument.
+      prefixed_language = template_name.match(/\A([a-z]{2,3})-(?:verb form of|verb-form-[a-z-]+|(?:present|past|simple past|future|present participle|past participle|third-person singular) of)\z/)
       generic_verb_form = [
         'verb form of', 'past of', 'simple past of', 'present of', 'future of',
         'present participle of', 'past participle of', 'participle of',
@@ -119,7 +122,6 @@ class WiktionaryVerbLemmaValidator
 
       if prefixed_verb_form
         template_language = prefixed_language[1]
-        positional.shift if positional.first.to_s.downcase == template_language
       else
         template_language = named['1'] || named['lang'] || positional.shift
       end
