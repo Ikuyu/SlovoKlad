@@ -480,25 +480,43 @@ class CompositeVerbLemmaValidator
     end
 
     # If the translation is a noun, look for explicitly documented
-    # same-language verb derivations before giving up. Every proposed verb is
-    # independently checked by the normal lemma validators.
+    # same-language verb derivations in both lexical sources. Every proposal
+    # is independently checked by the normal lemma validators.
     remaining_nouns = words.reject { |word| resolved.key?(word) }
-    if remaining_nouns.any? && @wikidata.respond_to?(:derived_verb_lemmas)
-      begin
-        derivations = @wikidata.derived_verb_lemmas(language: language, nouns: remaining_nouns)
-        proposals = derivations.values.flatten.uniq
-        if proposals.any?
-          confirmations = usual_verb_lemmas?(language: language, candidates: proposals)
-          validation_errors << confirmations.retryable_error if confirmations.respond_to?(:retryable_error) && confirmations.retryable_error
-          derivations.each do |noun, candidates|
-            valid = candidates.select { |candidate| confirmations[candidate] }
-            next unless valid.length == 1
+    derivation_evidence = Hash.new { |hash, noun| hash[noun] = Hash.new { |inner, lemma| inner[lemma] = [] } }
+    if remaining_nouns.any?
+      [
+        [@wikidata, 'wikidata-derived-lexeme'],
+        [@wiktionary, WiktionaryVerbLemmaValidator::DERIVATION_SOURCE_ID]
+      ].each do |source, source_id|
+        next unless source.respond_to?(:derived_verb_lemmas) || source.respond_to?(:resolve_derived_verb_lemmas)
 
-            resolved[noun] = {
-              lemma: valid.first,
-              source_ids: ['wikidata-derived-lexeme'] + confirmations[valid.first]
-            }
+        begin
+          lookup = source.respond_to?(:derived_verb_lemmas) ? :derived_verb_lemmas : :resolve_derived_verb_lemmas
+          derivations = source.public_send(lookup, language: language, nouns: remaining_nouns)
+          derivations.each do |noun, candidates|
+            Array(candidates).each { |candidate| derivation_evidence[noun][candidate] << source_id }
           end
+        rescue LexicalValidationTemporaryError => e
+          validation_errors << e.message
+        end
+      end
+    end
+
+    proposals = derivation_evidence.values.flat_map(&:keys).uniq
+    if proposals.any?
+      begin
+        confirmations = usual_verb_lemmas?(language: language, candidates: proposals)
+        validation_errors << confirmations.retryable_error if confirmations.respond_to?(:retryable_error) && confirmations.retryable_error
+        derivation_evidence.each do |noun, candidates|
+          valid = candidates.keys.select { |candidate| confirmations[candidate] }
+          next unless valid.length == 1
+
+          lemma = valid.first
+          resolved[noun] = {
+            lemma: lemma,
+            source_ids: (candidates[lemma] + confirmations[lemma]).uniq
+          }
         end
       rescue LexicalValidationTemporaryError => e
         validation_errors << e.message
