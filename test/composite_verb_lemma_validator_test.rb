@@ -505,7 +505,7 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
       {
         'title' => 'att',
         'revisions' => [{
-          'slots' => { 'main' => { 'content' => "==Swedish==\n===Particle===\n# Used to indicate the infinitive form of a verb.\n" } }
+          'slots' => { 'main' => { 'content' => "==Swedish==\n===Particle===\n# Used before an infinitive.\n" } }
         }]
       },
       {
