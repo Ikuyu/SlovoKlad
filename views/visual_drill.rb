@@ -32,6 +32,7 @@ class RatatuiRubyApp
                                                 [region.width - 4, 1].max, image_height)
     query = [card.term, card.meaning].map { |value| value.to_s.strip }.reject(&:empty?).join(' ')
     @visual_drill_image_source ||= VisualDrillImageSource.new
+    @terminal_image_renderer = @visual_drill_image_source
     image = query.empty? ? nil : @visual_drill_image_source.image_for(query)
     status = query.empty? ? :missing : @visual_drill_image_source.status_for(query)
 
