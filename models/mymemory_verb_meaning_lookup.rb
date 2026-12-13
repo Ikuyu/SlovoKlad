@@ -149,6 +149,43 @@ class WikidataVerbLemmaValidator
 
   def initialize(endpoint: ENDPOINT)
     @endpoint = endpoint
+    @language_name_cache = {}
+  end
+
+  # Resolve an ISO language code to its English Wiktionary section/category name.
+  # This is cached per process and is only needed when Wikidata lacks a lexeme.
+  def language_name_for(language)
+    code = language.to_s.strip.downcase
+    return @language_name_cache[code] if @language_name_cache.key?(code)
+    return nil unless code.match?(/\A[a-z]{2,3}\z/)
+
+    query = <<~SPARQL
+      PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+      PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+      SELECT ?label WHERE {
+        ?language (wdt:P218|wdt:P219) #{JSON.generate(code)} ;
+                  rdfs:label ?label .
+        FILTER(LANG(?label) = "en")
+      }
+      LIMIT 1
+    SPARQL
+    uri = URI(@endpoint)
+    uri.query = URI.encode_www_form(query: query, format: 'json')
+    request = Net::HTTP::Get.new(uri)
+    request['Accept'] = 'application/sparql-results+json'
+    request['User-Agent'] = USER_AGENT
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
+                               open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
+    unless response.is_a?(Net::HTTPSuccess)
+      if %w[429 500 502 503 504].include?(response.code)
+        raise WikidataTemporaryError, "Wikidata is temporarily unavailable while resolving language code #{code} (HTTP #{response.code})."
+      end
+      raise "Wikidata language lookup HTTP #{response.code}"
+    end
+    label = JSON.parse(response.body).dig('results', 'bindings').to_a.first&.dig('label', 'value')
+    @language_name_cache[code] = label
+  rescue Timeout::Error, SocketError, SystemCallError => e
+    raise WikidataTemporaryError, "Wikidata is temporarily unreachable while resolving language code #{code} (#{e.class}: #{e.message})."
   end
 
   def usual_verb_lemma?(language:, candidate:)
