@@ -146,6 +146,38 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
 
 
 
+  def test_wiktionary_recognizes_nested_part_of_speech_sections
+    pages = [
+      {
+        'title' => 'blazen',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\n===Etymology 1===\n====Verb====\nblazen\n===Etymology 2===\n====Noun====\n" } } }]
+      },
+      {
+        'title' => 'werk',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\n===Etymology 1===\n====Noun====\n" } } }]
+      },
+      {
+        'title' => 'falsch',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==German==\n===Etymology 1===\n====Verb====\n" } } }]
+      }
+    ]
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) { JSON.generate('query' => { 'pages' => pages }) }
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      names = Object.new
+      names.define_singleton_method(:language_name_for) { |_language| 'Dutch' }
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
+      result = validator.usual_verb_lemmas?(language: 'nl', candidates: %w[blazen werk falsch])
+
+      assert_equal true, result['blazen']
+      assert_equal false, result['werk']
+      assert_equal false, result['falsch']
+    end
+  end
+
   def test_keeps_wiktionary_confirmations_when_wikidata_is_temporarily_unavailable
     unavailable_wikidata = Object.new
     unavailable_wikidata.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
