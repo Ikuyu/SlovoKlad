@@ -223,7 +223,7 @@ module CliHandler
         options[:reset_verb_tables] = true
       end
 
-      opts.on('--fill-verb-meanings LANG', 'Translate missing verb meanings online with Microsoft Translator (e.g. nl)') do |lang|
+      opts.on('--fill-verb-meanings LANG', 'Translate missing verb meanings online with MyMemory; no account or API key needed (e.g. nl)') do |lang|
         options[:fill_verb_meanings] = lang.to_s.strip.downcase
       end
 
@@ -560,14 +560,8 @@ module CliHandler
       exit(1)
     end
 
-    require_relative '../models/microsoft_translator_verb_meaning_lookup'
-    begin
-      lookup = MicrosoftTranslatorVerbMeaningLookup.new
-    rescue MicrosoftTranslatorVerbMeaningLookup::ConfigurationError => e
-      warn "\e[31mError:\e[0m #{e.message}"
-      warn 'Create an Azure Translator resource and set MS_TRANSLATOR_KEY (and MS_TRANSLATOR_REGION for regional resources).'
-      exit(1)
-    end
+    require_relative '../models/mymemory_verb_meaning_lookup'
+    lookup = MyMemoryVerbMeaningLookup.new
 
     filled = 0
     skipped = 0
@@ -581,7 +575,7 @@ module CliHandler
     end
 
     puts "Looking up missing meanings in #{meaning_language} for #{total} verb(s)..."
-    puts 'Using Microsoft Translator online; target forms are checked against Wikidata verb lemmas. Existing meanings are kept.'
+    puts 'Using MyMemory online (anonymous, no account or API key); target forms are checked against Wikidata verb lemmas. Existing meanings are kept.'
     $stdout.flush
 
     table_settings_changed = false
