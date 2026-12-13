@@ -407,7 +407,7 @@ def draw_bottom_region(tui, frame, region)
 
                                          indicator_str = ''
 
-                                         if @current_study_mode == :drill &&
+                                         if %i[drill verb_table_drill].include?(@current_study_mode) &&
                                             @cards_to_test &&
                                             !@cards_to_test.empty?
 
