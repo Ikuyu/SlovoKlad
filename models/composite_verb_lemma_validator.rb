@@ -94,11 +94,12 @@ class WiktionaryVerbLemmaValidator
   # Wiktionary documents verb form of as equivalent to inflection of with
   # p=v. For inflection of itself, require an explicit verb POS parameter.
   def extract_verb_form_lemmas(wikitext, language_code)
-    wikitext.to_s.scan(/\{\{\s*([^{}|]+?)\s*\|([^{}]+)\}\}/i).filter_map do |template, arguments|
-      template_name = template.strip.downcase
+    template_invocations(wikitext).filter_map do |invocation|
+      parts = split_template_arguments(invocation)
+      template_name = parts.shift.to_s.strip.downcase
       positional = []
       named = {}
-      arguments.split('|').each do |argument|
+      parts.each do |argument|
         if (match = argument.match(/\A\s*([a-z_]+)\s*=\s*(.*?)\s*\z/i))
           named[match[1].downcase] = match[2]
         else
@@ -134,6 +135,68 @@ class WiktionaryVerbLemmaValidator
       lemma = lemma.sub(/\A\[\[/, '').sub(/\|.*\z/, '').sub(/\]\]\z/, '').strip
       lemma unless lemma.empty? || lemma.include?(',')
     end.uniq
+  end
+
+  # Extracts balanced template bodies, including outer templates whose
+  # arguments contain other templates. The previous flat regex silently
+  # skipped those entries because it stopped at the first nested braces.
+  def template_invocations(wikitext)
+    source = wikitext.to_s
+    stack = []
+    invocations = []
+    index = 0
+
+    while index < source.length - 1
+      pair = source[index, 2]
+      if pair == '{{'
+        stack << index
+        index += 2
+      elsif pair == '}}' && stack.any?
+        opening = stack.pop
+        invocations << source[(opening + 2)...index]
+        index += 2
+      else
+        index += 1
+      end
+    end
+
+    invocations
+  end
+
+  # Split only on pipes belonging to the current template; pipes in nested
+  # templates or wikilinks are part of an argument, not argument separators.
+  def split_template_arguments(invocation)
+    parts = []
+    start = 0
+    template_depth = 0
+    link_depth = 0
+    index = 0
+
+    while index < invocation.length
+      pair = invocation[index, 2]
+      if pair == '{{'
+        template_depth += 1
+        index += 2
+      elsif pair == '}}' && template_depth.positive?
+        template_depth -= 1
+        index += 2
+      elsif pair == '[['
+        link_depth += 1
+        index += 2
+      elsif pair == ']]' && link_depth.positive?
+        link_depth -= 1
+        index += 2
+      elsif invocation[index] == '|' && template_depth.zero? && link_depth.zero?
+        parts << invocation[start...index]
+        start = index + 1
+        index += 1
+      else
+        index += 1
+      end
+    end
+
+    parts << invocation[start..]
+    parts
   end
 
   def fetch_page_records(words)
