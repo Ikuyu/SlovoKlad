@@ -1164,7 +1164,7 @@ def table_cell_rtl?(text)
 end
 
 def highlighted_table_cell(raw_text, max_width, base_style, highlight_style, search_regex, is_row_selected = false,
-                           is_handwritten = false, force_right_align = false)
+                           is_handwritten = false, force_right_align = false, center_align = false)
   raw_value = raw_text.to_s
   visual_field = RatinField.new
   visual_field.text = raw_value
@@ -1331,9 +1331,18 @@ def highlighted_table_cell(raw_text, max_width, base_style, highlight_style, sea
     spans << RatatuiRuby::Text::Span.new(content: ' ', style: final_base)
   end
 
-  # Right-align RTL cells by adding leading spaces.
-  # Keep the text in its existing visual order.
-  if force_right_align || table_cell_rtl?(raw_value)
+  # Center selected drill columns without changing the visual order of RTL text.
+  # Other callers retain the existing direction-aware alignment.
+  if center_align
+    visible_width = Unicode::DisplayWidth.of(visual_text)
+    padding = [max_width - visible_width, 0].max
+    left_padding = padding / 2
+    spans.unshift(RatatuiRuby::Text::Span.new(content: ' ' * left_padding, style: base_style)) if left_padding.positive?
+    right_padding = padding - left_padding
+    spans << RatatuiRuby::Text::Span.new(content: ' ' * right_padding, style: base_style) if right_padding.positive?
+  elsif force_right_align || table_cell_rtl?(raw_value)
+    # Right-align RTL cells by adding leading spaces.
+    # Keep the text in its existing visual order.
     visible_width = Unicode::DisplayWidth.of(visual_text)
     leading_padding = [max_width - visible_width, 0].max
 
@@ -1366,7 +1375,7 @@ def highlighted_table_cell(raw_text, max_width, base_style, highlight_style, sea
   RatatuiRuby::Widgets::Cell.new(content: line)
 rescue Regexp::TimeoutError
   notify_regex_timeout
-  highlighted_table_cell(raw_text, max_width, base_style, highlight_style, nil, is_row_selected, is_handwritten, force_right_align)
+  highlighted_table_cell(raw_text, max_width, base_style, highlight_style, nil, is_row_selected, is_handwritten, force_right_align, center_align)
 end
 
 # DE ABSOLUTE DOORBRAAK: Voegt :italic rechtstreeks samen op het diepste Span-niveau!
