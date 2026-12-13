@@ -114,7 +114,75 @@ class WiktionaryVerbLemmaValidator
   end
 end
 
-#{classCode.trim()}
+# Uses the Turkish Language Association's public dictionary search endpoint.
+# The endpoint is undocumented; only an exact headword with at least one
+# meaning explicitly marked as a verb is accepted.
+class TdkTurkishVerbLemmaValidator
+  SOURCE_ID = 'tdk-turkish-dictionary'
+  ENDPOINT = 'https://sozluk.gov.tr/gts'
+  USER_AGENT = 'SlovoKlad/1.0 (Turkish verb lemma validation)'
+  DEFAULT_CONCURRENCY = 5
+
+  def initialize(endpoint: ENDPOINT, concurrency: DEFAULT_CONCURRENCY)
+    @endpoint = endpoint
+    @concurrency = [[concurrency.to_i, 1].max, 5].min
+    @cache = {}
+    @cache_mutex = Mutex.new
+  end
+
+  def usual_verb_lemmas?(language:, candidates:)
+    return {} unless language.to_s.downcase == 'tr'
+
+    words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
+    results = {}
+    queue = Queue.new
+    words.each { |word| queue << word }
+    workers = @concurrency.times.map do
+      Thread.new do
+        loop do
+          word = queue.pop(true)
+          cached = @cache_mutex.synchronize { @cache[word] }
+          results[word] = cached.nil? ? lookup_word(word) : cached
+        end
+      rescue ThreadError
+        # Queue is empty.
+      end
+    end
+    workers.each(&:join)
+    words.to_h { |word| [word, results.fetch(word, false)] }
+  end
+
+  private
+
+  def lookup_word(word)
+    uri = URI(@endpoint)
+    uri.query = URI.encode_www_form('ara' => word)
+    request = Net::HTTP::Get.new(uri)
+    request['Accept'] = 'application/json'
+    request['User-Agent'] = USER_AGENT
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
+                               open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
+    unless response.is_a?(Net::HTTPSuccess)
+      if %w[429 500 502 503 504].include?(response.code)
+        raise LexicalValidationTemporaryError, "TDK dictionary is temporarily unavailable (HTTP #{response.code})."
+      end
+      raise "TDK dictionary HTTP #{response.code}"
+    end
+
+    entries = JSON.parse(response.body)
+    confirmed = Array(entries).any? do |entry|
+      next false unless entry['madde'].to_s.casecmp?(word)
+
+      Array(entry['anlamlarListe']).any? { |meaning| meaning['fiil'].to_s == '1' }
+    end
+    @cache_mutex.synchronize { @cache[word] = confirmed }
+    confirmed
+  rescue Timeout::Error, SocketError, SystemCallError => e
+    raise LexicalValidationTemporaryError, "TDK dictionary is temporarily unreachable (#{e.class}: #{e.message})."
+  rescue JSON::ParserError
+    raise LexicalValidationTemporaryError, 'TDK dictionary returned an unreadable response.'
+  end
+end
 
 # Wikidata is the first source; Wiktionary fills gaps in Wikidata's lexeme
 # coverage. The TDK dictionary adds an independent verb check for Turkish.
