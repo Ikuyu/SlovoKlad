@@ -78,11 +78,11 @@ jobs:
       - name: Run verb language template tests
         run: ruby -Itest test/verb_language_templates_test.rb
 
-      - name: Check Microsoft Translator lookup syntax
-        run: ruby -c models/microsoft_translator_verb_meaning_lookup.rb
+      - name: Check MyMemory lookup syntax
+        run: ruby -c models/mymemory_verb_meaning_lookup.rb
 
-      - name: Run Microsoft Translator lookup tests
-        run: ruby -Itest test/microsoft_translator_verb_meaning_lookup_test.rb
+      - name: Run MyMemory lookup tests
+        run: ruby -Itest test/mymemory_verb_meaning_lookup_test.rb
 
       - name: Check CLI and persistence syntax
         run: |
