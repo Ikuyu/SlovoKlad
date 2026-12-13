@@ -171,6 +171,24 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
 
 
 
+
+  def test_target_language_edition_accepts_verb_under_its_single_localized_language_heading
+    validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
+
+    assert validator.has_single_language_verb_section?(
+      "==Svenska==\n===Substantiv===\ntext\n===Verb===\natt göra\n"
+    )
+    assert validator.has_single_language_verb_section?(
+      "==Svenska==\n===Etymologi 1===\n====Verb====\ntext\n"
+    )
+    refute validator.has_single_language_verb_section?(
+      "==Svenska==\n===Substantiv===\ntext\n"
+    )
+    refute validator.has_single_language_verb_section?(
+      "==English==\n===Verb===\ntext\n==Svenska==\n===Verb===\ntext\n"
+    )
+  end
+
   def test_wiktionary_recognizes_nested_part_of_speech_sections
     pages = [
       {
