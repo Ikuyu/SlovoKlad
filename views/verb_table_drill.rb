@@ -64,7 +64,8 @@ class RatatuiRubyApp
       label_width = [widths[ci] - left_pad.length - right_pad.length, 1].max
       header_style = { fg: settings.theme_item(:table_header_text), bg: bg }
       header_cell = highlighted_table_cell(
-        column[:label], label_width, header_style, header_style, nil, false, false
+        column[:label], label_width, header_style, header_style, nil, false, false, false,
+        column[:key] != :infinitive
       )
       header_spans = header_cell.content.spans.dup
       header_spans.unshift(RatatuiRuby::Text::Span.new(content: left_pad)) unless left_pad.empty?
