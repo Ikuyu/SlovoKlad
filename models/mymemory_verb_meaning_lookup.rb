@@ -33,6 +33,8 @@ class MyMemoryVerbMeaningLookup
     return nil if source_text.empty?
 
     @last_error = nil
+    raise 'MyMemory source form exceeds the 500-byte API limit.' if source_text.bytesize > 500
+
     translated = cached_translation(source_language, source_text, target)
     translated ||= translate(source_language, source_text, target)
     return nil if translated.to_s.strip.empty?
@@ -106,8 +108,6 @@ class MyMemoryVerbMeaningLookup
 
     translated = document.dig('responseData', 'translatedText').to_s.strip
     raise 'MyMemory returned an empty translation.' if translated.empty?
-    raise 'MyMemory source form exceeds the 500-byte API limit.' if source_text.bytesize > 500
-
     @cache[cache_key('translation', source_language, source_text, target_language)] = translated
     save_cache
     translated
