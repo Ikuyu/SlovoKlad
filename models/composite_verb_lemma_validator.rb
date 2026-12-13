@@ -219,318 +219,15 @@ class WiktionaryVerbLemmaValidator
   # Returns only explicit form -> lemma relationships. The composite validator
   # separately confirms each proposed lemma through Wikidata OR Wiktionary.
   def resolve_verb_lemmas(language:, candidates:)
-    code = language.to_s.strip.downcase
-    words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
-    return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
-
-    # Wiktionary's language-tagged form-of templates use the table's ISO code.
-    # Do not make form recovery depend on Wikidata alias lookups.
-    language_codes = [code]
-
-    proposed = {}
-    fetch_page_records(words).each do |title, wikitext|
-      next unless words.any? { |word| word.casecmp?(title) }
-
-      extract_verb_form_lemmas(wikitext, language_codes).each do |lemma|
-        proposed[title] ||= lemma
-      end
-    end
-    proposed
-  end
-
-  private
-
-  # Resolve the canonical language name from Wiktionary's own ISO-code
-  # registry. This keeps the dictionary validator independent of Wikidata,
-  # including when Wikidata is rate-limiting requests.
-  def language_name_for(code)
-    if @language_name_lookup && !@language_name_lookup.is_a?(WikidataVerbLemmaValidator)
-      return @language_name_lookup.language_name_for(code)
-    end
-
-    @language_names ||= {}
-    return @language_names[code] if @language_names.key?(code)
-
-    uri = URI(@endpoint)
-    uri.query = URI.encode_www_form(
-      'action' => 'expandtemplates',
-      'text' => LANGUAGE_DATA_TEMPLATE,
-      'prop' => 'wikitext',
-      'format' => 'json'
-    )
-    request = Net::HTTP::Get.new(uri)
-    request['Accept'] = 'application/json'
-    request['User-Agent'] = USER_AGENT
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
-                               open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
-    unless response.is_a?(Net::HTTPSuccess)
-      if %w[429 500 502 503 504].include?(response.code)
-        raise LexicalValidationTemporaryError, "Wiktionary language metadata is temporarily unavailable (HTTP #{response.code})."
-      end
-      raise "Wiktionary language metadata HTTP #{response.code}"
-    end
-
-    expanded = JSON.parse(response.body).dig('expandtemplates', 'wikitext').to_s
-    names = JSON.parse(expanded)
-    @language_names.merge!(names.transform_keys { |key| key.to_s.downcase })
-    @language_names[code]
-  rescue Timeout::Error, SocketError, SystemCallError => e
-    raise LexicalValidationTemporaryError, "Wiktionary language metadata is temporarily unreachable (#{e.class}: #{e.message})."
-  rescue JSON::ParserError
-    raise LexicalValidationTemporaryError, 'Wiktionary returned unreadable language metadata.'
-  end
-
-  # ISO alias metadata improves cross-code template matching, but it is
-  # supplementary: a temporary outage must not block exact Wiktionary checks
-  # or matching against the table's own standardized language code.
-  def safe_words(words)
-    words.reject { |word| word.include?('|') || word.match?(/[\r\n]/) }
-  end
-
-  def page_wikitext(page)
-    page.dig('revisions', 0, 'slots', 'main', 'content') ||
-      page.dig('revisions', 0, 'slots', 'main', '*') ||
-      page.dig('revisions', 0, 'content') || ''
-  end
-
-  # Wiktionary documents verb form of as equivalent to inflection of with
-  # p=v. For inflection of itself, require an explicit verb POS parameter.
-  def extract_verb_form_lemmas(wikitext, language_code)
-    template_invocations(wikitext).filter_map do |invocation|
-      parts = split_template_arguments(invocation)
-      template_name = parts.shift.to_s.strip.downcase
-      positional = []
-      named = {}
-      parts.each do |argument|
-        if (match = argument.match(/\A\s*([a-z_]+)\s*=\s*(.*?)\s*\z/i))
-          named[match[1].downcase] = match[2]
-        else
-          positional << argument.strip
-        end
-      end
-
-      # Wiktionary has both shared form-of templates and language-specific
-      # templates. Some language-specific templates encode the language in
-      # the name and take the lemma as their first positional argument.
-      prefixed_language = template_name.match(/\A([a-z]{2,3})-(?:verb form of|verb-form-[a-z-]+|(?:present|past|simple past|future|present participle|past participle|third-person singular) of)\z/)
-      generic_verb_form = [
-        'verb form of', 'past of', 'simple past of', 'present of', 'future of',
-        'present participle of', 'past participle of', 'participle of',
-        'third-person singular of', 'first-person singular of', 'second-person singular of'
-      ].include?(template_name)
-      prefixed_verb_form = !prefixed_language.nil?
-      inflection_template = template_name == 'inflection of'
-      next unless generic_verb_form || prefixed_verb_form || inflection_template
-
-      if prefixed_verb_form
-        template_language = prefixed_language[1]
-      else
-        template_language = named['1'] || named['lang'] || positional.shift
-      end
-      lemma = named['2'] || named['lemma'] || positional.shift
-      next unless Array(language_code).map { |value| value.to_s.downcase }.include?(template_language.to_s.downcase)
-      next if lemma.to_s.empty?
-
-      if inflection_template
-        pos = named['p'] || named['pos']
-        next unless %w[v vb verb].include?(pos.to_s.downcase)
-      end
-
-      lemma = lemma.to_s.strip
-      lemma = lemma.sub(/\A\[\[/, '').sub(/\|.*\z/, '').sub(/\]\]\z/, '').strip
-      lemma unless lemma.empty? || lemma.include?(',')
-    end.uniq
-  end
-
-  # Extracts balanced template bodies, including outer templates whose
-  # arguments contain other templates. The previous flat regex silently
-  # skipped those entries because it stopped at the first nested braces.
-  def template_invocations(wikitext)
-    source = wikitext.to_s
-    stack = []
-    invocations = []
-    index = 0
-
-    while index < source.length - 1
-      pair = source[index, 2]
-      if pair == '{{'
-        stack << index
-        index += 2
-      elsif pair == '}}' && stack.any?
-        opening = stack.pop
-        invocations << source[(opening + 2)...index]
-        index += 2
-      else
-        index += 1
-      end
-    end
-
-    invocations
-  end
-
-  # Split only on pipes belonging to the current template; pipes in nested
-  # templates or wikilinks are part of an argument, not argument separators.
-  def split_template_arguments(invocation)
-    parts = []
-    start = 0
-    template_depth = 0
-    link_depth = 0
-    index = 0
-
-    while index < invocation.length
-      pair = invocation[index, 2]
-      if pair == '{{'
-        template_depth += 1
-        index += 2
-      elsif pair == '}}' && template_depth.positive?
-        template_depth -= 1
-        index += 2
-      elsif pair == '[['
-        link_depth += 1
-        index += 2
-      elsif pair == ']]' && link_depth.positive?
-        link_depth -= 1
-        index += 2
-      elsif invocation[index] == '|' && template_depth.zero? && link_depth.zero?
-        parts << invocation[start...index]
-        start = index + 1
-        index += 1
-      else
-        index += 1
-      end
-    end
-
-    parts << invocation[start..]
-    parts
-  end
-
-  def fetch_page_records(words, endpoint: @endpoint)
-    records = {}
-    safe_words(words).each_slice(40) do |batch|
-      document = fetch_pages(batch, endpoint: endpoint)
-      Array(document.dig('query', 'pages')).each do |page|
-        records[page['title'].to_s] = page_wikitext(page)
-      end
-    end
-    records
-  end
-
-  # Wiktionary language/POS headings are useful independent evidence when
-  # category metadata is missing or inconsistent.
-  # On a language-specific Wiktionary edition, language headings are
-  # localized. A verb POS section is accepted only when the page has one
-  # language section, preventing accidental acceptance of a foreign-language
-  # homograph on a multilingual page.
-  def has_single_language_verb_section?(wikitext)
-    lines = wikitext.to_s.each_line.to_a
-    language_sections = lines.each_index.select do |index|
-      lines[index].match?(/\A==[^=].*?==\s*\z/)
-    end
-    return false unless language_sections.length == 1
-
-    start_index = language_sections.first
-    lines[(start_index + 1)..].to_a.any? do |line|
-      next false unless (heading = line.match(/\A={3,}\s*(.*?)\s*=+\s*\z/))
-
-      %w[verb verb\ phrase].include?(heading[1].strip.downcase)
-    end
-  end
-
-  def has_verb_section?(wikitext, language_name)
-    in_language = false
-    wikitext.to_s.each_line do |line|
-      if (language_heading = line.match(/\A==([^=].*?)==\s*\z/))
-        in_language = language_heading[1].strip.casecmp?(language_name)
-      elsif in_language && (part_of_speech_heading = line.match(/\A={3,}\s*(.*?)\s*=+\s*\z/))
-        heading = part_of_speech_heading[1].strip.downcase
-        return true if %w[verb verb\ phrase].include?(heading)
-      end
-    end
-    false
-  end
-
-  def fetch_pages(words, endpoint: @endpoint)
-    uri = URI(endpoint)
-    uri.query = URI.encode_www_form(
-      'action' => 'query',
-      'prop' => 'categories|revisions',
-      'cllimit' => 'max',
-      'titles' => words.join('|'),
-      'rvprop' => 'content',
-      'rvslots' => 'main',
-      'format' => 'json',
-      'formatversion' => '2'
-    )
-    request = Net::HTTP::Get.new(uri)
-    request['Accept'] = 'application/json'
-    request['User-Agent'] = USER_AGENT
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
-                               open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
-    unless response.is_a?(Net::HTTPSuccess)
-      # Not every ISO language has its own Wiktionary subdomain. In that
-      # case, keep Wikidata and the main English-edition validator usable.
-      return { 'query' => { 'pages' => [] } } if response.code == '404' && endpoint != @endpoint
-
-      if %w[429 500 502 503 504].include?(response.code)
-        raise LexicalValidationTemporaryError, "Wiktionary is temporarily unavailable (HTTP #{response.code})."
-      end
-      raise "Wiktionary API HTTP #{response.code}"
-    end
-    JSON.parse(response.body)
-  rescue Timeout::Error, SocketError, SystemCallError => e
-    raise LexicalValidationTemporaryError, "Wiktionary is temporarily unreachable (#{e.class}: #{e.message})."
-  rescue JSON::ParserError
-    raise LexicalValidationTemporaryError, 'Wiktionary returned an unreadable response.'
-  end
-end
-
-class LexicalValidationPartialResult < Hash
-  attr_reader :retryable_error
-
-  def initialize(values = {}, retryable_error: nil)
-    super()
-    update(values)
-    @retryable_error = retryable_error
-  end
-end
-
-# Wikidata Lexemes and Wiktionary share a language-neutral validation interface.
-# A candidate is accepted when either independent source confirms its language
-# and verb part of speech; inflected forms are resolved separately.
-class CompositeVerbLemmaValidator
-  # Wikidata is opt-in only: its public endpoint is rate-limited and must not
-  # be a runtime dependency. The default path uses Wiktionary and other
-  # independent lexical sources.
-  def initialize(wikidata: nil, wiktionary: nil, dbnary: DBnaryDerivedVerbLookup.new)
-    @wikidata = wikidata
-    @wiktionary = wiktionary || WiktionaryVerbLemmaValidator.new
-    @dbnary = dbnary
-  end
-
-  def usual_verb_lemma?(language:, candidate:)
-    usual_verb_lemmas?(language: language, candidates: [candidate])[candidate]
-  end
-
-  def resolve_verb_lemmas(language:, candidates:)
     words = Array(candidates).map(&:to_s).uniq
     resolved = {}
     validation_errors = []
 
-    begin
-      exact = usual_verb_lemmas?(language: language, candidates: words)
-      validation_errors << exact.retryable_error if exact.respond_to?(:retryable_error) && exact.retryable_error
-      exact.each { |word, source_ids| resolved[word] = { lemma: word, source_ids: source_ids } }
-    rescue LexicalValidationTemporaryError => e
-      validation_errors << e.message
-    end
-
-    remaining = words.reject { |word| resolved.key?(word) }
-    # Prefer DBnary's language-neutral morphology data before calling a
-    # rate-limited Wiktionary API. Only forms explicitly attached to a verb
-    # lexical entry are proposed; the canonical lemma is independently checked.
-    if remaining.any? && @dbnary.respond_to?(:resolve_verb_lemmas)
+    # First use explicit morphology relations from DBnary. This lets a form
+    # such as "gick" reach its canonical verb lemma without querying Wiktionary.
+    if words.any? && @dbnary.respond_to?(:resolve_verb_lemmas)
       begin
-        inflected = @dbnary.resolve_verb_lemmas(language: language, candidates: remaining)
+        inflected = @dbnary.resolve_verb_lemmas(language: language, candidates: words)
         lemmas = inflected.values.uniq
         if lemmas.any?
           confirmations = usual_verb_lemmas?(language: language, candidates: lemmas)
@@ -545,6 +242,22 @@ class CompositeVerbLemmaValidator
       end
     end
 
+    # Exact candidates are checked only after DBnary has had a chance to
+    # identify inflected forms. Existing exact lemmas still take the normal
+    # language/POS validation path.
+    remaining = words.reject { |word| resolved.key?(word) }
+    if remaining.any?
+      begin
+        exact = usual_verb_lemmas?(language: language, candidates: remaining)
+        validation_errors << exact.retryable_error if exact.respond_to?(:retryable_error) && exact.retryable_error
+        exact.each { |word, source_ids| resolved[word] = { lemma: word, source_ids: source_ids } }
+      rescue LexicalValidationTemporaryError => e
+        validation_errors << e.message
+      end
+    end
+
+    # If DBnary has no explicit morphology record, retain the universal
+    # Wiktionary form-of-template fallback.
     remaining = words.reject { |word| resolved.key?(word) }
     if remaining.any? && @wiktionary.respond_to?(:resolve_verb_lemmas)
       begin
