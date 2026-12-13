@@ -53,7 +53,7 @@ module SpeechHandler
       context_receiver.trigger_statusbar_message(
         "#{settings.language_string(msg_key)}.",
         type: e.message == 'speech_not_configured' ? :info : :error,
-        beep: true,
+        beep: e.message != 'speech_not_configured',
         expires: true
       )
     rescue Errno::ENOENT => e
