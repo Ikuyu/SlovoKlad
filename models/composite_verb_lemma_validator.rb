@@ -12,12 +12,7 @@ class WiktionaryVerbLemmaValidator
   SOURCE_ID = 'wiktionary-verb-lemmas'
   ENDPOINT = 'https://en.wiktionary.org/w/api.php'
   USER_AGENT = 'SlovoKlad/1.0 (public dictionary lemma validation)'
-  FALLBACK_LANGUAGE_NAMES = {
-    'de' => 'German', 'en' => 'English', 'es' => 'Spanish',
-    'fr' => 'French', 'he' => 'Hebrew', 'it' => 'Italian',
-    'ja' => 'Japanese', 'nl' => 'Dutch', 'pt' => 'Portuguese',
-    'ru' => 'Russian', 'tr' => 'Turkish'
-  }.freeze
+  LANGUAGE_DATA_TEMPLATE = '{{#invoke:JSON data|export_languages||1}}'.freeze
 
   def initialize(language_name_lookup: WikidataVerbLemmaValidator.new, endpoint: ENDPOINT)
     @language_name_lookup = language_name_lookup
@@ -29,15 +24,7 @@ class WiktionaryVerbLemmaValidator
     words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
     return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
 
-    language_name = begin
-      @language_name_lookup.language_name_for(code)
-    rescue LexicalValidationTemporaryError => e
-      fallback = FALLBACK_LANGUAGE_NAMES[code]
-      raise e unless fallback
-
-      fallback
-    end
-    language_name ||= FALLBACK_LANGUAGE_NAMES[code]
+    language_name = language_name_for(code)
     return words.to_h { |word| [word, false] } if language_name.to_s.empty?
     language_codes = language_codes_for(code)
 
@@ -146,6 +133,46 @@ class WiktionaryVerbLemmaValidator
   end
 
   private
+
+  # Resolve the canonical language name from Wiktionary's own ISO-code
+  # registry. This keeps the dictionary validator independent of Wikidata,
+  # including when Wikidata is rate-limiting requests.
+  def language_name_for(code)
+    if !@language_name_lookup.is_a?(WikidataVerbLemmaValidator)
+      return @language_name_lookup.language_name_for(code)
+    end
+
+    @language_names ||= {}
+    return @language_names[code] if @language_names.key?(code)
+
+    uri = URI(@endpoint)
+    uri.query = URI.encode_www_form(
+      'action' => 'expandtemplates',
+      'text' => LANGUAGE_DATA_TEMPLATE,
+      'prop' => 'wikitext',
+      'format' => 'json'
+    )
+    request = Net::HTTP::Get.new(uri)
+    request['Accept'] = 'application/json'
+    request['User-Agent'] = USER_AGENT
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
+                               open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
+    unless response.is_a?(Net::HTTPSuccess)
+      if %w[429 500 502 503 504].include?(response.code)
+        raise LexicalValidationTemporaryError, "Wiktionary language metadata is temporarily unavailable (HTTP #{response.code})."
+      end
+      raise "Wiktionary language metadata HTTP #{response.code}"
+    end
+
+    expanded = JSON.parse(response.body).dig('expandtemplates', 'wikitext').to_s
+    names = JSON.parse(expanded)
+    @language_names.merge!(names.transform_keys { |key| key.to_s.downcase })
+    @language_names[code]
+  rescue Timeout::Error, SocketError, SystemCallError => e
+    raise LexicalValidationTemporaryError, "Wiktionary language metadata is temporarily unreachable (#{e.class}: #{e.message})."
+  rescue JSON::ParserError
+    raise LexicalValidationTemporaryError, 'Wiktionary returned unreadable language metadata.'
+  end
 
   # ISO alias metadata improves cross-code template matching, but it is
   # supplementary: a temporary outage must not block exact Wiktionary checks
