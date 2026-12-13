@@ -148,9 +148,7 @@ class RatatuiRubyApp
     if @show_table_dividers == true
       visible_rows.times do |screen_row|
         row_index = @verb_table_drill_scroll + screen_row
-        break unless rows[row_index]
-
-        selected_row = row_index == idx
+        selected_row = !rows[row_index].nil? && row_index == idx
         alternate_row = settings.alternate_rows_enabled && row_index.odd?
         alternate_bg = alternate_row && respond_to?(:alternate_table_row_background, true) ?
                          alternate_table_row_background(bg, settings.theme_item(:foreground)) : nil
