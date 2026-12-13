@@ -25,7 +25,7 @@ class GoogleTranslateVerbMeaningLookup
     @provider_blocked = false
   end
 
-  attr_reader :last_error
+  attr_reader :last_error, :last_translation
 
   def provider_blocked?
     @provider_blocked
@@ -41,6 +41,7 @@ class GoogleTranslateVerbMeaningLookup
     return nil if source_text.strip.empty?
 
     @last_error = nil
+    @last_translation = nil
     if provider_blocked?
       @last_error = 'Google Translate is blocked or rate-limited for this run; no further provider requests will be sent.'
       return nil
@@ -49,6 +50,7 @@ class GoogleTranslateVerbMeaningLookup
     translated = cached_translation(source_language, source_text, target)
     translated ||= translate(source_language, source_text, target)
     return nil if translated.to_s.strip.empty?
+    @last_translation = translated
 
     validation_key = cache_key('target-verb-lemma', target, translated)
     unless @cache[validation_key] == true
