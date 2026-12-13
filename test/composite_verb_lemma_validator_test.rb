@@ -110,4 +110,36 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     assert_match(/Wikidata is temporarily unavailable/, error.message)
   end
 
+
+  def test_wiktionary_confirms_language_and_verb_section_without_categories
+    pages = [
+      {
+        'title' => 'go',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==English==\\n===Verb===\\nA verb entry.\\n===Noun===\\nA noun entry.\\n" } } }]
+      },
+      {
+        'title' => 'work',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==English==\\n===Noun===\\nA noun entry.\\n" } } }]
+      },
+      {
+        'title' => 'falsch',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==German==\\n===Verb===\\nA verb entry.\\n" } } }]
+      }
+    ]
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) { JSON.generate('query' => { 'pages' => pages }) }
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
+      result = validator.usual_verb_lemmas?(language: 'en', candidates: %w[go work falsch])
+
+      assert_equal true, result['go']
+      assert_equal false, result['work']
+      assert_equal false, result['falsch']
+    end
+  end
+
+
 end
