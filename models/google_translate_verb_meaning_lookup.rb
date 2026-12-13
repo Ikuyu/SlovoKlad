@@ -15,6 +15,7 @@ class GoogleTranslateVerbMeaningLookup
   GOOGLE_SOURCE_ID = 'google-translate-web-endpoint'
   WIKIDATA_SOURCE_ID = 'wikidata-verb-lemmas'
   WIKTIONARY_SOURCE_ID = 'wiktionary-verb-lemmas'
+  MYMEMORY_SOURCE_ID = 'mymemory-translation-api'
   ENDPOINT = 'https://translate.google.com/translate_a/single'
   GOOGLE_LANGUAGE_CODES = { 'he' => 'iw' }.freeze
   # The public consumer endpoint is rate-limited; a single paced worker is
@@ -23,10 +24,15 @@ class GoogleTranslateVerbMeaningLookup
   MIN_REQUEST_INTERVAL = 0.35
 
   def initialize(endpoint: ENDPOINT, validator: CompositeVerbLemmaValidator.new,
-                 cache_path: File.join(Dir.home, '.cache', 'slovoklad', 'verb_meanings.json'))
+                 cache_path: File.join(Dir.home, '.cache', 'slovoklad', 'verb_meanings.json'),
+                 fallback_provider: nil)
     @endpoint = endpoint
     @validator = validator
     @cache_path = cache_path
+    @fallback_provider = fallback_provider || MyMemoryVerbMeaningLookup.new(
+      validator: validator,
+      cache_path: "#{cache_path}.mymemory"
+    )
     @cache = load_cache
     @cache_mutex = Mutex.new
     @provider_blocked = false
@@ -75,17 +81,23 @@ class GoogleTranslateVerbMeaningLookup
               next
             end
             translated = cached_translation(source_language, source_text, target)
-            if translated.nil?
-              if provider_blocked?
-                results[index] = {
-                  error: provider_block_reason || 'Google Translate is blocked or rate-limited for this run; no further provider requests will be sent.',
-                  retryable: true
-                }
-                next
-              end
-              translated = translate(source_language, source_text, target)
+            translation = if translated
+                            { candidate: translated, source_id: GOOGLE_SOURCE_ID }
+                          else
+                            translate_with_fallback(source_language, source_text, target)
+                          end
+            if translation[:candidate].to_s.strip.empty?
+              results[index] = {
+                error: translation[:error] || 'All available translation providers returned no translation.',
+                retryable: translation[:retryable] == true
+              }
+            else
+              results[index] = {
+                candidate: translation[:candidate],
+                target: target,
+                translation_source_id: translation[:source_id] || GOOGLE_SOURCE_ID
+              }
             end
-            results[index] = translated.to_s.strip.empty? ? { error: 'Google Translate returned an empty translation.' } : { candidate: translated, target: target }
           rescue StandardError => e
             transient_network_error = e.is_a?(LexicalValidationTemporaryError) ||
                                       e.is_a?(Timeout::Error) || e.is_a?(SocketError) ||
@@ -136,7 +148,7 @@ class GoogleTranslateVerbMeaningLookup
                                canonical = candidate
                                validation_sources = confirmed == true ? [WIKIDATA_SOURCE_ID] : Array(confirmed)
                              end
-                             { meaning: canonical, candidate: candidate, source_ids: ([GOOGLE_SOURCE_ID] + Array(validation_sources)).uniq }
+                             { meaning: canonical, candidate: candidate, source_ids: ([results[index][:translation_source_id] || GOOGLE_SOURCE_ID] + Array(validation_sources)).uniq }
                            elsif retryable_validation_error
                              { error: retryable_validation_error, candidate: candidate, retryable: true }
                            else
@@ -174,6 +186,12 @@ class GoogleTranslateVerbMeaningLookup
         'provider' => 'Wikidata',
         'url' => 'https://www.wikidata.org/wiki/Wikidata:Lexicographical_data/Documentation'
       },
+      MYMEMORY_SOURCE_ID => {
+        'id' => MYMEMORY_SOURCE_ID,
+        'name' => 'MyMemory Translation API',
+        'provider' => 'Translated',
+        'url' => 'https://mymemory.translated.net/doc/spec.php'
+      },
       WIKTIONARY_SOURCE_ID => {
         'id' => WIKTIONARY_SOURCE_ID,
         'name' => 'Wiktionary verb entries and form-of templates',
@@ -185,6 +203,32 @@ class GoogleTranslateVerbMeaningLookup
   end
 
   private
+
+  def translate_with_fallback(source_language, source_text, target_language)
+    unless provider_blocked?
+      begin
+        return { candidate: translate(source_language, source_text, target_language), source_id: GOOGLE_SOURCE_ID }
+      rescue LexicalValidationTemporaryError, Timeout::Error, SocketError, SystemCallError => google_error
+        fallback = @fallback_provider.translate_only(
+          language: source_language,
+          lemma: source_text,
+          target_language: target_language
+        )
+        return fallback.merge(error: "#{google_error.message} MyMemory fallback: #{fallback[:error]}") unless fallback[:candidate].to_s.empty?
+
+        return {
+          error: "#{google_error.message} MyMemory fallback: #{fallback[:error]}",
+          retryable: fallback[:retryable] == true || true
+        }
+      end
+    end
+
+    @fallback_provider.translate_only(
+      language: source_language,
+      lemma: source_text,
+      target_language: target_language
+    )
+  end
 
   def cached_translation(source_language, source_text, target_language)
     @cache_mutex.synchronize { @cache[cache_key('translation', source_language, source_text, target_language)] }
