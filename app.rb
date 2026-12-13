@@ -1960,9 +1960,19 @@ class RatatuiRubyApp
           @mouse_hover_active = true
 
           clicked_inside_tree = mouse_inside_region?(@tree_mouse_region, x, y)
+          clicked_inside_table = mouse_inside_region?(@table_panel_mouse_region, x, y)
 
           @popup.close
           @context_menu_node = nil
+
+          # A running study session owns input. Clicks on the underlying Tree
+          # or Table must not transfer focus and turn study keys into mutations
+          # (for example, 'a' adding a deck while Play-memory is active).
+          if @current_study_mode && (clicked_inside_tree || clicked_inside_table)
+            @active_focus = :study_focus_mode
+            @last_focus = :study_focus_mode
+            return false
+          end
 
           if clicked_inside_tree && @current_study_mode != :drill
             @active_focus = :tree
