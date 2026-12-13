@@ -39,12 +39,7 @@ class WiktionaryVerbLemmaValidator
     end
     language_name ||= FALLBACK_LANGUAGE_NAMES[code]
     return words.to_h { |word| [word, false] } if language_name.to_s.empty?
-    language_codes = if @language_name_lookup.respond_to?(:language_codes_for)
-                       @language_name_lookup.language_codes_for(code)
-                     else
-                       [code]
-                     end
-    language_codes = Array(language_codes).map { |value| value.to_s.downcase }.push(code).uniq
+    language_codes = language_codes_for(code)
 
     found = {}
     safe_words(words).each_slice(40) do |batch|
@@ -74,12 +69,7 @@ class WiktionaryVerbLemmaValidator
     words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
     return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
 
-    language_codes = if @language_name_lookup.respond_to?(:language_codes_for)
-                       @language_name_lookup.language_codes_for(code)
-                     else
-                       [code]
-                     end
-    language_codes = Array(language_codes).map { |value| value.to_s.downcase }.push(code).uniq
+    language_codes = language_codes_for(code)
 
     proposed = {}
     fetch_page_records(words).each do |title, wikitext|
@@ -93,6 +83,20 @@ class WiktionaryVerbLemmaValidator
   end
 
   private
+
+  # ISO alias metadata improves cross-code template matching, but it is
+  # supplementary: a temporary outage must not block exact Wiktionary checks
+  # or matching against the table's own standardized language code.
+  def language_codes_for(code)
+    codes = if @language_name_lookup.respond_to?(:language_codes_for)
+              @language_name_lookup.language_codes_for(code)
+            else
+              [code]
+            end
+    Array(codes).map { |value| value.to_s.downcase }.push(code).uniq
+  rescue LexicalValidationTemporaryError
+    [code]
+  end
 
   def safe_words(words)
     words.reject { |word| word.include?('|') || word.match?(/[\r\n]/) }
