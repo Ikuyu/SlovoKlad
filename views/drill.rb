@@ -463,7 +463,8 @@ class RatatuiRubyApp
       # Hover the complete row whenever the pointer is anywhere inside it.
       # The mouse region already limits this to the drill's data rows.
       hover_in_row = @drill_mouse_y == current_row_y &&
-                     !@drill_mouse_x.nil?
+                     !@drill_mouse_x.nil? &&
+                     !is_active_row
       if hover_in_row
         hover_bg = tree_hover_background(row_style[:bg], row_style[:fg])
         row_style = row_style.merge(bg: hover_bg)
@@ -530,7 +531,7 @@ class RatatuiRubyApp
       is_selected = absolute_idx == @test_current_idx
 
       divider_bg = if @drill_mouse_y == base_data_y + line_offset &&
-                      !@drill_mouse_x.nil?
+                      !@drill_mouse_x.nil? && !is_selected
                      base_bg = is_selected ? style_cursor[:bg] : (
                        if settings.alternate_rows_enabled && absolute_idx.odd?
                          alternate_table_row_background(
