@@ -610,7 +610,9 @@ module CliHandler
     unless tasks.empty?
       puts "\nTranslating #{tasks.length} missing meaning(s) with up to #{GoogleTranslateVerbMeaningLookup::DEFAULT_CONCURRENCY} concurrent requests..."
       $stdout.flush
-      results = lookup.lookup_many(tasks.map { |task| task[:request] })
+      results = with_cli_spinner("Translating and validating #{tasks.length} missing verb meaning(s)") do
+        lookup.lookup_many(tasks.map { |task| task[:request] })
+      end
       tasks.each_with_index do |task, index|
         result = results[index] || {}
         word_language = task[:language]
