@@ -1023,6 +1023,14 @@ def build_bottom_status_line(context)
                                normal_segmented_line(context)
                              end
 
+  # In the verb table, replace the library statistics with its row count.
+  # Keep replacement prompts intact so their confirmation text remains visible.
+  if @verb_table_view_active && !replacing_status?(context)
+    left_spans = [
+      span("≡:#{active_cards_for_table.length}", context[:default_style])
+    ]
+  end
+
   # Return two clean Lines without adding spaces.
   [
     RatatuiRuby::Text::Line.new(spans: left_spans),
