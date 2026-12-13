@@ -34,7 +34,7 @@ class MyMemoryVerbMeaningLookup
     target = target_language.to_s.strip.downcase
     source_text = lemma.to_s
     raise ArgumentError, 'Source and target language codes must be 2 or 3 letters.' unless
-      source_language.match?(/\\A[a-z]{2,3}\\z/) && target.match?(/\\A[a-z]{2,3}\\z/)
+      source_language.match?(/\A[a-z]{2,3}\z/) && target.match?(/\A[a-z]{2,3}\z/)
     return { error: 'Empty source form.' } if source_text.strip.empty?
 
     @last_error = nil
