@@ -153,6 +153,7 @@ module VerbTableDrillInputHandler
     end
     @cards_to_test = @verb_table_drill_rows
     if @verb_table_drill_rows.empty?
+      SoundManager.play(:finished)
       @test_finished_waiting = true
     else
       @verb_table_drill_current_idx = [removed_index, @verb_table_drill_rows.length - 1].min
