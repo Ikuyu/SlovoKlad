@@ -647,7 +647,7 @@ module CliHandler
       $stdout.flush
       save_result = db.save(target_file)
       if save_result.is_a?(StandardError)
-        warn "\e[31mError writing "#{File.basename(target_file)}":\e[0m #{save_result.message}"
+        warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
         exit(1)
       end
       puts 'Library saved.'
