@@ -413,7 +413,7 @@ def draw_bottom_region(tui, frame, region)
 
                                            total_rows = @cards_to_test.length
                                            visible_rows = [
-                                             (@current_study_mode == :verb_table_drill ? @verb_table_drill_visible_rows : @test_drill_visible_rows || 1).to_i,
+                                             ((@current_study_mode == :verb_table_drill ? @verb_table_drill_visible_rows : @test_drill_visible_rows) || 1).to_i,
                                              1
                                            ].max
 
@@ -424,7 +424,7 @@ def draw_bottom_region(tui, frame, region)
 
                                            max_offset = [total_rows - visible_rows, 0].max
                                            current_offset = [
-                                             [(@current_study_mode == :verb_table_drill ? @verb_table_drill_scroll : @drill_viewport_start || 0).to_i, 0].max,
+                                             [((@current_study_mode == :verb_table_drill ? @verb_table_drill_scroll : @drill_viewport_start) || 0).to_i, 0].max,
                                              max_offset
                                            ].min
 
