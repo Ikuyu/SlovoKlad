@@ -48,7 +48,8 @@ class RatatuiRubyApp
     columns.each_with_index do |column, ci|
       x_positions << x
       label = verb_table_drill_cell_text(column[:label], [widths[ci] - 2, 1].max)
-      frame.render_widget(tui.paragraph(text: " #{label} ", style: tui.style(fg: settings.theme_item(:studysessions_answer), bg: bg)),
+      header_style = tui.style(fg: settings.theme_item(:table_header_text), bg: bg)
+      frame.render_widget(tui.paragraph(text: " #{label} ", style: header_style),
                           RatatuiRuby::Layout::Rect.new(x, header_y, widths[ci], 1))
       x += widths[ci]
       if ci < columns.length - 1
