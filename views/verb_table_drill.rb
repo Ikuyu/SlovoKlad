@@ -40,8 +40,9 @@ class RatatuiRubyApp
 
     header_y = region.y + 2
     data_y = header_y + 2
-    context_enabled = @test_show_context != false
-    bottom_y = context_enabled ? region.y + region.height - 2 : region.y + region.height
+    header_y = region.y + 2
+    data_y = header_y + 2
+    bottom_y = region.y + region.height
     visible_rows = [bottom_y - data_y, 0].max
     @verb_table_drill_visible_rows = visible_rows
     @verb_table_drill_scroll ||= 0
@@ -100,8 +101,8 @@ class RatatuiRubyApp
       columns.each_with_index do |column, ci|
         visible_value = revealed.include?(column[:key]) ? values[column[:key]] : ''
         visible_value = values[column[:key]] if column[:key] == @verb_table_drill_direction
-        text = verb_table_drill_cell_text(visible_value, widths[ci])
-        frame.render_widget(tui.paragraph(text: text, style: row_style),
+        cell_text = verb_table_drill_cell_text(visible_value, widths[ci])
+        frame.render_widget(tui.paragraph(text: cell_text, style: row_style),
                             RatatuiRuby::Layout::Rect.new(x, y, widths[ci], 1))
         x += widths[ci]
         if ci < columns.length - 1
@@ -118,22 +119,6 @@ class RatatuiRubyApp
       end
     end
 
-    return unless context_enabled
-
-    context_y = region.y + region.height - 2
-    frame.render_widget(tui.paragraph(text: '─' * [region.width - 2, 1].max, style: divider_style),
-                        RatatuiRuby::Layout::Rect.new(region.x + 1, context_y, [region.width - 2, 1].max, 1))
-    current = rows[idx]
-    revealed = Array(@verb_table_drill_revealed && @verb_table_drill_revealed[idx])
-    form_columns = columns.reject { |column| %i[infinitive meaning].include?(column[:key]) }
-    context = if form_columns.all? { |column| revealed.include?(column[:key]) }
-                verb_table_drill_context_text(current, table)
-              else
-                ''
-              end
-    label = settings.language_string(:study_context)
-    frame.render_widget(tui.paragraph(text: "#{label}#{context}", style: tui.style(fg: settings.theme_item(:studysessions_context), bg: bg)),
-                        RatatuiRuby::Layout::Rect.new(region.x + 2, context_y + 1, [region.width - 4, 1].max, 1))
   end
 
   def verb_table_drill_columns(table)
