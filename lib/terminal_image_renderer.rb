@@ -56,7 +56,7 @@ class TerminalImageRenderer
                 @images[key] = image
                 @images.shift while @images.length > 4
                 @failed_at.delete(key)
-                log_event(key, "image_ready title=#{image[:title].inspect} dimensions=#{image[:pixels].first.length}x#{image[:pixels].length}")
+                log_event(key, "image_ready title=#{image[:title].inspect} path=#{image[:path].inspect}")
               else
                 @failed_at[key] = Time.now
                 log_event(key, 'lookup_finished_without_image')
@@ -95,7 +95,7 @@ class TerminalImageRenderer
 
     width = rect.width.to_i
     height = rect.height.to_i
-    glyph = status == :loading ? "⌛\\uFE0E" : '∅'
+    glyph = status == :loading ? "⌛\uFE0E" : '∅'
     inner_width = width - 2
     rows = []
     rows << "┌#{'─' * inner_width}┐"
@@ -110,7 +110,7 @@ class TerminalImageRenderer
 
     frame.render_widget(
       tui.paragraph(
-        text: rows.join("\\n"),
+        text: rows.join("\n"),
         style: {
           fg: AppConfig.settings.theme_item(:window_border),
           bg: AppConfig.settings.theme_item(:background)
