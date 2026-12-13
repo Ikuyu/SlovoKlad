@@ -175,7 +175,7 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
   def test_target_language_edition_accepts_verb_under_its_single_localized_language_heading
     validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
 
-    assert validator.has_single_language_verb_section?(
+    assert validator.send(:has_single_language_verb_section?,
       "==Svenska==\n===Substantiv===\ntext\n===Verb===\natt göra\n"
     )
     assert validator.has_single_language_verb_section?(
