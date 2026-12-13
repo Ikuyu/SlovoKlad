@@ -472,6 +472,18 @@ class RatatuiRubyApp
                         style: tui.style(fg: row_style[:fg], bg: hover_bg)),
           RatatuiRuby::Layout::Rect.new(start_x, current_row_y, region.width, 1)
         )
+
+        # The divider is rendered separately, so repaint it with the same
+        # hover background to keep the highlighted row visually continuous.
+        if @show_table_dividers == true
+          frame.render_widget(
+            tui.paragraph(
+              text: '│',
+              style: tui.style(fg: row_style[:fg], bg: hover_bg)
+            ),
+            RatatuiRuby::Layout::Rect.new(middle_sep_x, current_row_y, 1, 1)
+          )
+        end
       end
 
       # =========================================================================
