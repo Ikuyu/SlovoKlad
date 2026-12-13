@@ -38,16 +38,17 @@ The bundled datasets are imported locally. Missing target-language verb
 meanings can be filled for an existing library with `--fill-verb-meanings LANG`.
 The command sends each exact source form to Google's unofficial public Translate
 web endpoint (no API key), runs translation requests concurrently, and validates
-the resulting candidates against Wikidata Lexemes in a single batch per target
-language. Only confirmed verb lemmas are saved; uncertain candidates remain
+the resulting candidates against Wikidata Lexemes first, then checks candidates
+missing from Wikidata against Wiktionary's language-specific verb categories in
+batches. Only confirmed verb lemmas are saved; uncertain candidates remain
 unfilled and are reported for review. Existing meanings are never overwritten.
 Translations and positive lexical checks are cached under
 `~/.cache/slovoklad/verb_meanings.json`.
 
 Google's consumer endpoint is undocumented and may rate-limit or change without
 notice. This feature is best-effort, not a guaranteed or unlimited translation
-service. Wikidata's lexical coverage is incomplete, so a valid word may remain
-unconfirmed when no matching Lexeme exists.
+service. Wikidata and Wiktionary do not have complete or uniform coverage, so a
+valid word may remain unconfirmed when neither source contains a matching entry.
 
 The lists are not imported automatically. To explicitly replace the verb tables
 in an existing library, run:
@@ -397,14 +398,15 @@ Replace `nl` with the desired target language code. Source language is read
 from each verb table. Existing meanings are preserved. The command uses the
 unofficial Google Translate web endpoint without an API key, sends the exact
 stored source form, and translates up to five entries concurrently. Candidate
-translations are checked in batches against Wikidata's verb lexemes. Confirmed
-lemmas are saved with source attribution; uncertain candidates are shown but
+translations are checked in batches against Wikidata's verb lexemes, with
+Wiktionary's language-specific verb categories as a fallback. Confirmed lemmas
+are saved with source attribution; uncertain candidates are shown but
 not saved. The local cache avoids repeating completed translation and
 validation requests.
 
-Neither Google Translate's unofficial endpoint nor Wikidata guarantees complete
-coverage. Google may rate-limit the endpoint, and Wikidata may not contain a
-lexeme for an otherwise valid verb. In either case, the command leaves the
+Neither Google Translate's unofficial endpoint nor the lexical sources guarantee
+complete coverage. Google may rate-limit the endpoint, and Wikidata or Wiktionary
+may not contain a matching entry for an otherwise valid verb. In either case, the command leaves the
 meaning blank rather than guessing. Network failures are reported without
 discarding existing meanings.
 
