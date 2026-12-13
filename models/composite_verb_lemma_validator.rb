@@ -60,37 +60,54 @@ class WiktionaryVerbLemmaValidator
     end
 
     unresolved_phrases = words.reject { |word| found.fetch(word.downcase, false) }
-    found.merge!(infinitive_marker_phrases(unresolved_phrases, language_name, language_codes)) if unresolved_phrases.any?
+    found.merge!(grammatical_verb_phrases(unresolved_phrases, language_name, language_codes)) if unresolved_phrases.any?
 
     words.to_h { |word| [word, found.fetch(word.downcase, false)] }
   end
 
-  # Some languages conventionally write infinitives with a separate marker
-  # (for example, Swedish "att göra"). Discover that marker from its
-  # dictionary definition rather than maintaining language-specific rules.
-  # The remaining phrase must independently have a verb entry in the target
-  # language; merely beginning with a particle is never sufficient.
-  def infinitive_marker_phrases(candidates, language_name, language_codes)
+  # Validate multiword dictionary forms compositionally. The first lexical
+  # token must be an uninflected verb lemma in the target language; remaining
+  # tokens must have dictionary entries in that same language. If the first
+  # token is a grammatical infinitive marker, its own dictionary definition
+  # must explicitly identify that function. This supports verb-particle and
+  # verb-complement phrases without language-specific spelling rules.
+  def grammatical_verb_phrases(candidates, language_name, language_codes)
     phrases = Array(candidates).filter_map do |candidate|
-      parts = candidate.split(/\s+/, 2)
-      [candidate, parts[0], parts[1]] if parts.length == 2
+      parts = candidate.split(/\s+/)
+      [candidate, parts] if parts.length >= 2
     end
     return {} if phrases.empty?
 
-    records = fetch_page_records(phrases.flat_map { |_candidate, marker, verb| [marker, verb] }.uniq)
-    phrases.each_with_object({}) do |(candidate, marker, verb), confirmed|
-      marker_text = records.find { |title, _| title.casecmp?(marker) }&.last
-      verb_record = records.find { |title, _| title.casecmp?(verb) }
-      next unless marker_text && verb_record
-      next unless has_infinitive_marker_definition?(marker_text, language_name)
+    tokens = phrases.flat_map { |_candidate, parts| parts }.uniq
+    records = fetch_page_records(tokens)
+    phrases.each_with_object({}) do |(candidate, parts), confirmed|
+      first = parts.first
+      first_text = records.find { |title, _| title.casecmp?(first) }&.last
+      next unless first_text
 
-      verb_text = verb_record.last
-      verb_section = has_verb_section?(verb_text, language_name)
-      next unless verb_section
+      marker = has_infinitive_marker_definition?(first_text, language_name)
+      verb_parts = marker ? parts.drop(1) : parts
+      next if verb_parts.empty?
 
-      next if extract_verb_form_lemmas(verb_text, language_codes).any?
+      head = verb_parts.first
+      head_text = records.find { |title, _| title.casecmp?(head) }&.last
+      next unless head_text && has_verb_section?(head_text, language_name)
+      next if extract_verb_form_lemmas(head_text, language_codes).any?
+
+      complements = verb_parts.drop(1)
+      next unless complements.all? do |token|
+        token_text = records.find { |title, _| title.casecmp?(token) }&.last
+        token_text && has_language_section?(token_text, language_name)
+      end
 
       confirmed[candidate.downcase] = true
+    end
+  end
+
+  def has_language_section?(wikitext, language_name)
+    wikitext.to_s.each_line.any? do |line|
+      heading = line.match(/\A==([^=].*?)==\s*\z/)
+      heading && heading[1].strip.casecmp?(language_name)
     end
   end
 
