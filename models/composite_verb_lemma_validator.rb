@@ -140,7 +140,7 @@ class WiktionaryVerbLemmaValidator
     links = []
 
     wikitext.to_s.each_line do |line|
-      if (heading = line.match(/\\A(={2,})\\s*(.*?)\\s*\\1\\s*\\z/))
+      if (heading = line.match(/\A(={2,})\s*(.*?)\s*\1\s*\\z/))
         depth = heading[1].length
         title = heading[2].strip
         if depth == 2
@@ -160,7 +160,7 @@ class WiktionaryVerbLemmaValidator
       end
       next unless in_language && in_derived_terms
 
-      line.scan(/\\[\\[([^\\]|#]+)(?:\\|[^\\]]*)?\\]\\]/).flatten.each do |target|
+      line.scan(/\[\[([^\]|#]+)(?:\|[^\]]*)?\]\]/).flatten.each do |target|
         target = target.strip
         next if target.empty? || target.include?(':')
 
