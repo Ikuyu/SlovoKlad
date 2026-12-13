@@ -874,7 +874,11 @@ class RatatuiRubyApp
                            study_canvas_region.x + 1 + left_column_width
                          end
 
-    max_title_width = [titlebar_divider_x - study_canvas_region.x - 3, 0].max
+    max_title_width = if @current_study_mode == :verb_table_drill
+                         [study_canvas_region.width - 6, 0].max
+                       else
+                         [titlebar_divider_x - study_canvas_region.x - 4, 0].max
+                       end
     title_clusters = study_title.each_char.to_a
     visible_title = +''
     title_clusters.each do |character|
@@ -892,6 +896,10 @@ class RatatuiRubyApp
       visible_title << '…'
     end
     study_title = visible_title
+    @verb_table_drill_title_end_x = if @current_study_mode == :verb_table_drill
+                                      study_canvas_region.x + 2 +
+                                        Unicode::DisplayWidth.of(study_title) + 1
+                                    end
 
     is_popup_active = defined?(@popup) && @popup &&
                       @popup.respond_to?(:active?) && @popup.active? &&
