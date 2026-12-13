@@ -10,6 +10,7 @@ require 'fileutils'
 # It does not infer words from spelling and does not depend on Wikidata.
 class DBnaryDerivedVerbLookup
   SOURCE_ID = 'dbnary-derived-lexeme'
+  VERB_SOURCE_ID = 'dbnary-verb-lemmas'
   ENDPOINT = 'https://kaiko.getalp.org/sparql'
   USER_AGENT = 'SlovoKlad/1.0 (DBnary lexical derivation lookup)'
 
