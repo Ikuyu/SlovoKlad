@@ -7,6 +7,7 @@ class RatatuiRubyApp
   include TableInputHandler
   include TreeInputHandler
   include DrillInputHandler
+  include VisualDrillInputHandler
   include QuizInputHandler
   include MultipleChoiceInputHandler
   include PlayMemoryInputHandler
@@ -1046,6 +1047,7 @@ def handle_focus_specific_input(key, modifiers, key_raw_check, settings)
     # Then pass the key to the active study mode.
     case @current_study_mode
     when :drill           then return handle_drill_input(key, modifiers)
+    when :visual_drill     then return handle_visual_drill_input(key, modifiers)
     when :quiz            then return handle_quiz_input(key, modifiers)
     when :multiple_choice then return handle_multiple_choice_input(key, modifiers)
     when :memory          then return handle_memory_input(key, modifiers)
