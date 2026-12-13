@@ -1094,7 +1094,9 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
     # Keep every Meaning value at least one terminal position inside the
     # column's right edge, independently of the cell's allocated padding.
     meaning_width = [widths[:meaning].to_i - 1, 1].max
-    cells << highlighted_table_cell(meaning_text, meaning_width, row_style, highlight_style, search_regex, selected_row, meaning_hw, rtl_table)
+    # Meaning direction follows the actual translated text, not the source verb-table language.
+    # highlighted_table_cell detects RTL/LTR from the first strong character itself.
+    cells << highlighted_table_cell(meaning_text, meaning_width, row_style, highlight_style, search_regex, selected_row, meaning_hw)
     return cells
   end
 
