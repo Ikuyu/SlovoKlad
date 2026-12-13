@@ -701,6 +701,18 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
+
+  def test_wiktionary_extracts_language_tagged_lexical_link_templates
+    validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
+    links = validator.send(
+      :linked_lexemes,
+      "====Besläktade ord====\\n* {{l|sv|dricka}}\\n* {{m|sv|dryckjom}}\\n* {{l|no|drikke}}\\n",
+      language_codes: ['sv']
+    )
+
+    assert_equal %w[dricka dryckjom], links
+  end
+
   def test_derived_verb_lookup_uses_the_target_language_wiktionary_edition
     response = Net::HTTPOK.allocate
     response.define_singleton_method(:body) do
