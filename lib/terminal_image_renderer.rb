@@ -22,6 +22,7 @@ class TerminalImageRenderer
     @mutex = Mutex.new
     @requests = {}
     @images = {}
+    @failed_at = {}
   end
 
   # Starts at most one background lookup per term. Returns the decoded image
@@ -30,8 +31,11 @@ class TerminalImageRenderer
     key = term.to_s.strip
     return nil if key.empty?
 
-    cached = @mutex.synchronize { @images[key] }
+    cached, cooling_down = @mutex.synchronize do
+      [@images[key], @failed_at[key] && (Time.now - @failed_at[key]) < 300]
+    end
     return cached if cached
+    return nil if cooling_down
 
     @mutex.synchronize do
       unless @requests.key?(key)
@@ -39,10 +43,17 @@ class TerminalImageRenderer
         Thread.new do
           begin
             image = load_or_fetch(key)
-            @mutex.synchronize { @images[key] = image if image }
+            @mutex.synchronize do
+              if image
+                @images[key] = image
+                @failed_at.delete(key)
+              else
+                @failed_at[key] = Time.now
+              end
+            end
           rescue StandardError
             # An unavailable image must never interrupt a quiz or test.
-            nil
+            @mutex.synchronize { @failed_at[key] = Time.now }
           ensure
             @mutex.synchronize { @requests.delete(key) }
           end
