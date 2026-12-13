@@ -622,7 +622,6 @@ module CliHandler
       end
     end
     if filled.positive? || table_settings_changed
-      puts "\nSaving updated library..."
       $stdout.flush
       save_result = db.save(target_file)
       if save_result.is_a?(StandardError)
