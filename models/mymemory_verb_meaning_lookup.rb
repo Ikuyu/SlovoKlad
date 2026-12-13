@@ -152,6 +152,55 @@ class WikidataVerbLemmaValidator
   end
 
   def usual_verb_lemma?(language:, candidate:)
+    usual_verb_lemmas?(language: language, candidates: [candidate])[candidate] == true
+  end
+
+  # Validate many distinct candidates with one SPARQL request. This avoids
+  # one network round trip per word and keeps the same strict verb-POS rule.
+  def usual_verb_lemmas?(language:, candidates:)
+    code = language.to_s.strip.downcase
+    words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
+    return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
+
+    values = words.map { |word| JSON.generate(word) }.join(' ')
+    query = <<~SPARQL
+      PREFIX wd: <http://www.wikidata.org/entity/>
+      PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+      PREFIX wikibase: <http://wikiba.se/ontology#>
+      PREFIX dct: <http://purl.org/dc/terms/>
+      SELECT DISTINCT ?candidate WHERE {
+        VALUES ?candidate { #{values} }
+        ?lexeme dct:language ?language ;
+                wikibase:lexicalCategory wd:Q24905 ;
+                wikibase:lemma ?lemma .
+        ?language (wdt:P218|wdt:P219) #{JSON.generate(code)} .
+        FILTER(LCASE(STR(?lemma)) = LCASE(STR(?candidate)))
+      }
+    SPARQL
+
+    uri = URI(@endpoint)
+    uri.query = URI.encode_www_form(query: query, format: 'json')
+    request = Net::HTTP::Get.new(uri)
+    request['Accept'] = 'application/sparql-results+json'
+    request['User-Agent'] = USER_AGENT
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
+                               open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
+    unless response.is_a?(Net::HTTPSuccess)
+      if %w[429 500 502 503 504].include?(response.code)
+        raise WikidataTemporaryError, "Wikidata is temporarily unavailable (HTTP #{response.code}). Retry these words later."
+      end
+      raise "Wikidata query HTTP #{response.code}"
+    end
+
+    found = JSON.parse(response.body).dig('results', 'bindings').to_a.filter_map do |binding|
+      binding.dig('candidate', 'value')
+    end
+    found_lookup = found.to_h { |word| [word.downcase, true] }
+    words.to_h { |word| [word, found_lookup.fetch(word.downcase, false)] }
+  rescue Timeout::Error, SocketError, SystemCallError => e
+    raise WikidataTemporaryError, "Wikidata is temporarily unreachable (#{e.class}: #{e.message}). Retry these words later."
+  end
+
     code = language.to_s.strip.downcase
     word = candidate.to_s.strip
     return false unless code.match?(/\A[a-z]{2,3}\z/) && !word.empty?
