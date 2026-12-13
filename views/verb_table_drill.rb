@@ -119,8 +119,8 @@ class RatatuiRubyApp
       x = region.x + 1
       columns.each_with_index do |column, ci|
         visible_value = revealed.include?(column[:key]) || column[:key] == prompt_key ? values[column[:key]] : ''
-        cell_text = verb_table_drill_cell_text(visible_value, [widths[ci], 1].max)
-        frame.render_widget(tui.paragraph(text: cell_text, style: row_style),
+        cell_text = verb_table_drill_cell_text(visible_value, [widths[ci] - 2, 1].max)
+        frame.render_widget(tui.paragraph(text: " #{cell_text} ", style: row_style),
                             RatatuiRuby::Layout::Rect.new(x, y, widths[ci], 1))
         x += widths[ci]
         if ci < columns.length - 1
