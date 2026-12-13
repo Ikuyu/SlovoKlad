@@ -45,9 +45,14 @@ class MicrosoftTranslatorVerbMeaningLookup
     translated ||= translate(source_language, source_text, target)
     return nil if translated.to_s.strip.empty?
 
-    unless @validator.usual_verb_lemma?(language: target, candidate: translated)
-      @last_error = 'Microsoft returned a translation that is not confirmed as a usual verb lemma in the target language.'
-      return nil
+    validation_key = cache_key('target-verb-lemma', target, translated)
+    unless @cache[validation_key] == true
+      unless @validator.usual_verb_lemma?(language: target, candidate: translated)
+        @last_error = 'Microsoft returned a translation that is not confirmed as a usual verb lemma in the target language.'
+        return nil
+      end
+      @cache[validation_key] = true
+      save_cache
     end
 
     {
@@ -108,7 +113,7 @@ class MicrosoftTranslatorVerbMeaningLookup
   end
 
   def cache_key(*parts)
-    Digest::SHA256.hexdigest(parts.join("\0").downcase)
+    Digest::SHA256.hexdigest(parts.join("\0"))
   end
 
   def load_cache
