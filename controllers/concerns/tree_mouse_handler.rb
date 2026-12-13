@@ -477,12 +477,13 @@ module TreeMouseHandler
         when :study_submenu
           new_submenu_items = [
             settings.language_string(:study_drill_title),
+            settings.language_string(:study_visual_drill_title),
             settings.language_string(:study_quiz_title),
             settings.language_string(:study_multiple_choice_title),
             settings.language_string(:study_play_memory_title),
             settings.language_string(:study_play_two_of_a_kind_title)
           ]
-          new_submenu_actions = %w[1 2 3 4 5]
+          new_submenu_actions = %w[1 2 3 4 5 6]
 
         else
           new_submenu_items = []
