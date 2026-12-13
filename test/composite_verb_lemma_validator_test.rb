@@ -439,6 +439,10 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
       { 'title' => 'på', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Preposition===\n" } } }] },
       { 'title' => 'komma', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Verb===\n" } } }] },
       { 'title' => 'ner', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Adverb===\n" } } }] },
+      { 'title' => 'smyga', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Verb===\n" } } }] },
+      { 'title' => 'sig', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Pronoun===\n" } } }] },
+      { 'title' => 'vara', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Verb===\n" } } }] },
+      { 'title' => 'tyst', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Adjective===\n" } } }] },
       { 'title' => 'hus', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Noun===\n" } } }] }
     ]
     response = Net::HTTPOK.allocate
@@ -452,11 +456,13 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
       validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
       result = validator.usual_verb_lemmas?(
         language: 'sv',
-        candidates: ['att göra', 'att vänta på', 'att komma ner', 'att hus']
+        candidates: ['att göra', 'att vänta på', 'att komma ner', 'smyga sig', 'vara tyst', 'att hus']
       )
       assert_equal true, result['att göra']
       assert_equal true, result['att vänta på']
       assert_equal true, result['att komma ner']
+      assert_equal true, result['smyga sig']
+      assert_equal true, result['vara tyst']
       assert_equal false, result['att hus']
     end
   end
