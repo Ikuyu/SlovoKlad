@@ -477,6 +477,7 @@ module AppTranslations
       TEXT
       help_study: <<~TEXT,
         D = Drill
+        VD = Verb Drill
         Q = Quiz
         MC = Multiple Choice
         PM = Play Memory
@@ -487,23 +488,29 @@ module AppTranslations
         - have been tested within time (Q & MC); or
         - are paired as a pair in the Memory or Two of a Kind game (PM, TK).
 
+        Verb Drill (VD) is a separate exercise for verbs marked Study in a verb table.
+        Select a row, then reveal its non-empty columns from left to right.
+        When all columns are revealed, Enter or Space moves to the next row.
+        Tab removes the current verb from this drill only; it does not change its Study mark.
+        Mouse: click a cell to reveal it (or select another row); use the wheel to change rows.
+
         Note: The J and K keys are used in PM to enter codes.
 
-        Control+P, K, ↑    : Row up (D, PM, TK)
-        Control+N, J, ↓    : Row down / up (D, PM, TK)
-        G, Home            : Jump to top / beginning (D, PM, TK)
-        Shift+G, End       : Jump to bottom / end (D, PM, TK)
-        Control+U PageUp   : Page up (D, PM, TK)
-        Control+D PageDown : Page down (D, PM, TK)
+        Control+P, K, ↑    : Row up (D, VD, PM, TK)
+        Control+N, J, ↓    : Row down (D, VD, PM, TK)
+        G, Home            : Jump to top / beginning (D, VD, PM, TK)
+        Shift+G, End       : Jump to bottom / end (D, VD, PM, TK)
+        Control+U PageUp   : Page up (D, VD, PM, TK)
+        Control+D PageDown : Page down (D, VD, PM, TK)
         F4                 : Toggle show context (D, Q, MC & PM, TK)
         F5                 : Pause (D, Q, MC & PM, TK)
         S                  : Switch seconds timer (D)
         T                  : Toggle timer (D)
-        Space, Enter       : Show answer (D, Q)
+        Space, Enter       : Reveal next column (VD) | Show answer (D, Q)
         1, 2, 3, 4         : Answer (MC)
-        Tab                : Exclude card from future exercises (D, Q & MC) & show next card (Q & MC) | I don’t have that card (TK)
-        F2                 : Edit card (D, Q, MC & PM) | Ask a card / Hand over a card (TK)
-        =                  : Speak current term
+        Tab                : Exclude card from future exercises (D, Q & MC) & show next card (Q & MC) | Remove verb from this drill (VD) | I don’t have that card (TK)
+        F2                 : Edit card (D, Q, MC & PM) | Edit verb (VD) | Ask a card / Hand over a card (TK)
+        =                  : Speak current term / verb
       TEXT
       help_input_fields: <<~TEXT
         === EDITING ===
@@ -1021,34 +1028,41 @@ module AppTranslations
         Alt+1                           : Start een studiesessie
       TEXT
       help_study: <<~TEXT,
-        D = Stampen
-        Q = Overhoren
-        MC = Meerkeuzevragen
-        PM = Speel Memory
+        S = Stampen
+        WD = Werkwoorddrill
+        O = Overhoren
+        MK = Meerkeuzevragen
+        SM = Speel Memory
         TK = Speel Duo
 
-        Een studiesessie is voltooid als alle kaarten:
+        Een studiesessie met kaarten is voltooid als alle kaarten:
         - uit het hoofd zijn geleerd, zonder tijdsdruk (S);
         - zijn getest binnen de tijd (S & O);
-        - als paar zijn gekoppeld in het Memory of Duo spel (MC, TK).
+        - als paar zijn gekoppeld in het Memory- of Duo-spel (SM, TK).
 
-        Opmerking: De J- en K-toetsen worden in PM gebruikt om codes in te voeren.
+        Werkwoorddrill (WD) is een aparte oefening voor werkwoorden met Study-markering in een werkwoordtabel.
+        Selecteer een rij en onthul de niet-lege kolommen van links naar rechts.
+        Als alle kolommen zijn onthuld, ga je met Enter of Spatie naar de volgende rij.
+        Tab verwijdert het werkwoord alleen uit deze drill; de Study-markering blijft behouden.
+        Muis: klik op een cel om die te onthullen (of een andere rij te selecteren); gebruik het muiswiel om van rij te wisselen.
 
-        Control+P, K, ↑     : Rij omhoog (S, PM, TK)
-        Control+N, J, ↓     : Rij omlaag (S, PM, TK)
-        G, Home             : Spring naar het begin (S, PM, TK)
-        Shift+G, End        : Spring naar het einde (S, PM, TK)
-        Control+U, PageUp   : Pagina omhoog (S, PM, TK)
-        Control+D, PageDown : Pagina omlaag (S, PM, TK)
+        Opmerking: De J- en K-toetsen worden in SM gebruikt om codes in te voeren.
+
+        Control+P, K, ↑     : Rij omhoog (S, WD, SM, TK)
+        Control+N, J, ↓     : Rij omlaag (S, WD, SM, TK)
+        G, Home             : Spring naar het begin (S, WD, SM, TK)
+        Shift+G, End        : Spring naar het einde (S, WD, SM, TK)
+        Control+U, PageUp   : Pagina omhoog (S, WD, SM, TK)
+        Control+D, PageDown : Pagina omlaag (S, WD, SM, TK)
         F4                  : Zet context tonen aan/uit (S, O, MK & SM, TK)
         F5                  : Pauzeren (S, O, MK & SM, TK)
-        S                   : Wissel seconden timer (D)
-        T                   : Zet timer aan/uit (D)
-        Space, Enter        : Toon antwoord (S, O)
+        S                   : Wissel seconden timer (S)
+        T                   : Zet timer aan/uit (S)
+        Space, Enter        : Onthul volgende kolom (WD) | Toon antwoord (S, O)
         1, 2, 3, 4          : Antwoord (MK)
-        Tab                 : Kaart uitsluiten van toekomstige oefeningen (S, O & MK) & toon volgende kaart (O & MK) | Die kaart heb ik niet (TK)
-        F2                  : Kaart bewerken (S, O, MK & SM) | Kaart vragen / kaart afstaan (TK)
-        =                   : Spreek huidige term uit
+        Tab                 : Kaart uitsluiten van toekomstige oefeningen (S, O & MK) & toon volgende kaart (O & MK) | Verwijder werkwoord uit deze drill (WD) | Die kaart heb ik niet (TK)
+        F2                  : Kaart bewerken (S, O, MK & SM) | Werkwoord bewerken (WD) | Kaart vragen / kaart afstaan (TK)
+        =                   : Spreek huidige term / werkwoord uit
       TEXT
       help_input_fields: <<~TEXT
         === BEWERKEN ===
