@@ -36,6 +36,24 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
   end
 
 
+  def test_dbnary_confirms_exact_canonical_verb_lemmas
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate('results' => { 'bindings' => [
+        { 'verbForm' => { 'value' => 'dricka' } }
+      ] })
+    end
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+    Dir.mktmpdir do |directory|
+      lookup = DBnaryDerivedVerbLookup.new(cache_path: File.join(directory, 'dbnary.json'))
+      Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+        assert_equal({ 'dricka' => true, 'dryck' => false },
+                     lookup.usual_verb_lemmas?(language: 'sv', candidates: %w[dricka dryck]))
+      end
+    end
+  end
+
   def test_dbnary_returns_only_explicit_same_language_verb_derivations
     response = Net::HTTPOK.allocate
     response.define_singleton_method(:body) do
@@ -79,15 +97,15 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     validator = CompositeVerbLemmaValidator.new(wikidata: wikidata, wiktionary: wiktionary, dbnary: NullDBnary.new)
     result = validator.usual_verb_lemmas?(language: 'sv', candidates: %w[dricka arbeta dryck])
 
-    assert_equal [%w[dricka arbeta dryck]], wiktionary_calls
-    assert_equal [%w[arbeta dryck]], wikidata_calls
+    assert_equal [%w[arbeta dryck]], wiktionary_calls
+    assert_equal [%w[dryck]], wikidata_calls
     assert_equal ['dbnary-derived-lexeme'], result['dricka']
     assert_equal ['wikidata-verb-lemmas'], result['arbeta']
     refute result.key?('dryck')
   end
 
   def test_composite_uses_wiktionary_when_wikidata_has_no_lexeme
-    validator = CompositeVerbLemmaValidator.new(wikidata: Wikidata.new, wiktionary: Wiktionary.new)
+    validator = CompositeVerbLemmaValidator.new(wikidata: Wikidata.new, wiktionary: Wiktionary.new, dbnary: NullDBnary.new)
 
     result = validator.usual_verb_lemmas?(
       language: 'tr',
@@ -382,7 +400,7 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     partial_wiktionary.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
       candidates.to_h { |candidate| [candidate, candidate == 'bölmek'] }
     end
-    validator = CompositeVerbLemmaValidator.new(wikidata: unavailable_wikidata, wiktionary: partial_wiktionary)
+    validator = CompositeVerbLemmaValidator.new(wikidata: unavailable_wikidata, wiktionary: partial_wiktionary, dbnary: NullDBnary.new)
 
     result = validator.usual_verb_lemmas?(language: 'tr', candidates: ['bölmek', 'maliyet'])
 
