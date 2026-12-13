@@ -77,11 +77,13 @@ module VerbTableDrillInputHandler
       if next_column
         revealed << next_column[:key]
         SoundManager.play(:select)
-      elsif @verb_table_drill_current_idx < rows.length - 1
+      else
         # Once the last column is visible, another Enter/Space advances to the
-        # next row. Moving clears the previous row's revealed cells; only Tab
-        # is allowed to remove a row from the drill.
-        move_verb_table_drill_selection(@verb_table_drill_current_idx + 1)
+        # next row, wrapping from the final row back to the first. Moving clears
+        # the previous row's revealed cells; only Tab removes a row.
+        next_index = (@verb_table_drill_current_idx + 1) % rows.length
+        move_verb_table_drill_selection(next_index)
+        @verb_table_drill_scroll = 0 if next_index.zero?
       end
       true
     when 'up', 'k'
