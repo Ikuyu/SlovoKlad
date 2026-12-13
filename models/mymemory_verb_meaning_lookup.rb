@@ -194,13 +194,21 @@ class WikidataVerbLemmaValidator
     usual_verb_lemmas?(language: language, candidates: [candidate])[candidate] == true
   end
 
-  # Validate many distinct candidates with one SPARQL request. This avoids
-  # one network round trip per word and keeps the same strict verb-POS rule.
+  # Bound SPARQL request size for large translation batches. Every chunk uses
+  # the same language-neutral lemma and verb-category query.
+  BATCH_SIZE = 25
+
   def usual_verb_lemmas?(language:, candidates:)
     code = language.to_s.strip.downcase
     words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
-    return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
+    return {} unless code.match?(/\\A[a-z]{2,3}\\z/) && words.any?
 
+    words.each_slice(BATCH_SIZE).each_with_object({}) do |batch, results|
+      results.merge!(query_verb_lemmas(code, batch))
+    end
+  end
+
+  def query_verb_lemmas(code, words)
     values = words.map { |word| JSON.generate(word) }.join(' ')
     query = <<~SPARQL
       PREFIX wd: <http://www.wikidata.org/entity/>
@@ -222,7 +230,7 @@ class WikidataVerbLemmaValidator
     request = Net::HTTP::Get.new(uri)
     request['Accept'] = 'application/sparql-results+json'
     request['User-Agent'] = USER_AGENT
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
                                open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
     unless response.is_a?(Net::HTTPSuccess)
       if %w[429 500 502 503 504].include?(response.code)
@@ -239,5 +247,4 @@ class WikidataVerbLemmaValidator
   rescue Timeout::Error, SocketError, SystemCallError => e
     raise WikidataTemporaryError, "Wikidata is temporarily unreachable (#{e.class}: #{e.message}). Retry these words later."
   end
-
 end
