@@ -930,6 +930,8 @@ class RatatuiRubyApp
     instruction = case @current_study_mode
                   when :drill
                     settings.language_string(:study_drill_title_instruction)
+                  when :visual_drill
+                    settings.language_string(:study_visual_drill_instruction)
                   when :quiz
                     if @quiz_has_started
                       quiz_instruction_key = @test_show_meaning ? :study_quiz_title_answer : :study_quiz_title_instruction
@@ -1059,6 +1061,7 @@ class RatatuiRubyApp
     settings = AppConfig.settings
     case @current_study_mode
     when :drill then settings.language_string(:study_drill_title)
+    when :visual_drill then settings.language_string(:study_visual_drill_title)
     when :quiz then settings.language_string(:study_quiz_title)
     when :multiple_choice then settings.language_string(:study_multiple_choice_title)
     when :memory then settings.language_string(:study_play_memory_title)
@@ -1087,6 +1090,8 @@ class RatatuiRubyApp
     case @current_study_mode
     when :drill
       render_drill_view(tui, frame, region) if respond_to?(:render_drill_view, true)
+    when :visual_drill
+      render_visual_drill_view(tui, frame, region) if respond_to?(:render_visual_drill_view, true)
     when :quiz
       render_quiz_view(tui, frame, region) if respond_to?(:render_quiz_view, true)
     when :multiple_choice
@@ -1298,7 +1303,7 @@ class RatatuiRubyApp
   end
 
   def poll_application_event(tui)
-    is_study_session_running = defined?(@current_study_mode) && %i[drill quiz multiple_choice
+    is_study_session_running = defined?(@current_study_mode) && %i[drill visual_drill quiz multiple_choice
                                                                    memory two_of_a_kind].include?(@current_study_mode)
 
     is_input_active = %i[command_mode popup].include?(@active_focus) || (defined?(@popup) && @popup&.active?)
@@ -1952,6 +1957,12 @@ class RatatuiRubyApp
               if @active_focus == :study_focus_mode &&
                  @test_finished_waiting == true
                 handle_study_session_exit('enter', [], false)
+              elsif @active_focus == :study_focus_mode &&
+                    @current_study_mode == :visual_drill
+                handle_visual_drill_click(x, y)
+              elsif @active_focus == :study_focus_mode &&
+                    @current_study_mode == :visual_drill
+                handle_visual_drill_click(x, y)
               elsif @active_focus == :study_focus_mode &&
                     @current_study_mode == :drill
                 handle_mouse_drill_click(x, y)
