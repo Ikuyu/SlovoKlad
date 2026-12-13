@@ -1058,7 +1058,8 @@ class RatatuiRubyApp
   def study_mode_title
     settings = AppConfig.settings
     case @current_study_mode
-    when :drill, :verb_table_drill then settings.language_string(:study_drill_title)
+    when :drill then settings.language_string(:study_drill_title)
+    when :verb_table_drill then settings.language_string(:study_verb_drill_title)
     when :quiz then settings.language_string(:study_quiz_title)
     when :multiple_choice then settings.language_string(:study_multiple_choice_title)
     when :memory then settings.language_string(:study_play_memory_title)
