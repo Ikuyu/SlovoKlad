@@ -41,7 +41,12 @@ class WiktionaryVerbLemmaValidator
           next unless batch.any? { |word| word.casecmp?(title) }
 
           wikitext = page_wikitext(page)
-          next unless has_single_language_verb_section?(wikitext)
+          categories = Array(page['categories']).filter_map { |category| category['title'] }
+          # The local edition's category provides independent POS evidence;
+          # the single-section check prevents a foreign-language homograph
+          # from being accepted merely because its page is hosted there.
+          verb_category = categories.any? { |category| category.match?(/verb/i) }
+          next unless verb_category && has_single_language_verb_section?(wikitext)
           next if extract_verb_form_lemmas(wikitext, language_codes).any?
 
           found[title.downcase] = true
