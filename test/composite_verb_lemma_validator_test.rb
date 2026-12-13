@@ -660,4 +660,38 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
+  def test_derived_verb_lookup_uses_the_target_language_wiktionary_edition
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate(
+        'query' => {
+          'pages' => [{
+            'title' => 'dryck',
+            'revisions' => [{
+              'slots' => {
+                'main' => {
+                  'content' => "==Svenska==\n===Substantiv===\nBesläktade ord: [[dricka]]\n"
+                }
+              }
+            }]
+          }]
+        }
+      )
+    end
+    requested_host = nil
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+
+    Net::HTTP.stub(:start, lambda do |host, _port, **_options, &block|
+      requested_host = host
+      block.call(fake_http)
+    end) do
+      validator = WiktionaryVerbLemmaValidator.new
+      result = validator.resolve_derived_verb_lemmas(language: 'sv', nouns: ['dryck'])
+
+      assert_equal ['dricka'], result['dryck']
+      assert_equal 'sv.wiktionary.org', requested_host
+    end
+  end
+
 end
