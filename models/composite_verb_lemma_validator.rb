@@ -106,7 +106,7 @@ class CompositeVerbLemmaValidator
     wikidata_results = @wikidata.usual_verb_lemmas?(language: language, candidates: words)
     confirmed = {}
     words.each do |word|
-      confirmed[word] = [WikidataVerbLemmaValidator::WIKIDATA_SOURCE_ID] if wikidata_results[word]
+      confirmed[word] = [WikidataVerbLemmaValidator::SOURCE_ID] if wikidata_results[word]
     end
 
     remaining = words.reject { |word| confirmed.key?(word) }
