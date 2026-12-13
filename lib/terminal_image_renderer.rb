@@ -34,8 +34,9 @@ class TerminalImageRenderer
     return cached if cached
 
     @mutex.synchronize do
-      unless @requests[key]
-        @requests[key] = Thread.new do
+      unless @requests.key?(key)
+        @requests[key] = true
+        Thread.new do
           begin
             image = load_or_fetch(key)
             @mutex.synchronize { @images[key] = image if image }
