@@ -31,7 +31,7 @@ class WiktionaryVerbLemmaValidator
 
     found = {}
     safe_words(words).each_slice(40) do |batch|
-      document = fetch_pages(batch)
+      document = fetch_pages(batch, endpoint: endpoint)
       Array(document.dig('query', 'pages')).each do |page|
         title = page['title'].to_s
         next unless batch.any? { |word| word.casecmp?(title) }
@@ -119,56 +119,37 @@ class WiktionaryVerbLemmaValidator
   def resolve_derived_verb_lemmas(language:, nouns:)
     code = language.to_s.strip.downcase
     words = Array(nouns).map { |word| word.to_s.strip }.reject(&:empty?).uniq
-    return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
+    return {} unless code.match?(/\\A[a-z]{2,3}\\z/) && words.any?
 
-    language_name = language_name_for(code)
-    return {} if language_name.to_s.empty?
-
-    fetch_page_records(words).each_with_object({}) do |(title, wikitext), result|
+    # Prefer the target language's own Wiktionary edition. Related-word
+    # labels and section names are localized there, so inspect its links
+    # without depending on English section headings. Candidates are then
+    # checked against the normal language/POS validator on en.wiktionary.org.
+    endpoint = language_edition_endpoint(code)
+    fetch_page_records(words, endpoint: endpoint).each_with_object({}) do |(title, wikitext), result|
       noun = words.find { |word| word.casecmp?(title) }
       next unless noun
 
-      links = derived_term_links(wikitext, language_name)
+      links = linked_lexemes(wikitext)
       result[noun] = links if links.any?
     end
   end
 
-  def derived_term_links(wikitext, language_name)
-    in_language = false
-    in_derived_terms = false
-    derived_heading_depth = nil
-    links = []
+  def language_edition_endpoint(code)
+    "https://#{code}.wiktionary.org/w/api.php"
+  end
 
-    wikitext.to_s.each_line do |line|
-      if (heading = line.match(/\A(={2,})\s*(.*?)\s*\1\s*\z/))
-        depth = heading[1].length
-        title = heading[2].strip
-        if depth == 2
-          in_language = title.casecmp?(language_name)
-          in_derived_terms = false
-          derived_heading_depth = nil
-        elsif in_language
-          if title.casecmp?('Derived terms')
-            in_derived_terms = true
-            derived_heading_depth = depth
-          elsif derived_heading_depth && depth <= derived_heading_depth
-            in_derived_terms = false
-            derived_heading_depth = nil
-          end
-        end
-        next
-      end
-      next unless in_language && in_derived_terms
+  # The target-language edition contains localized lexical relations such as
+  # related words, derived words, and etymological relatives. Collecting page
+  # links is language-neutral; the separate POS/language validation prevents
+  # foreign-language links and non-verbs from being accepted.
+  def linked_lexemes(wikitext)
+    wikitext.to_s.scan(/\\[\\[([^\\]|#]+)(?:\\|[^\\]]*)?\\]\\]/).flatten.filter_map do |target|
+      word = target.to_s.strip
+      next if word.empty? || word.include?(':') || word.match?(/[\\[\\]{}|]/)
 
-      line.scan(/\[\[([^\]|#]+)(?:\|[^\]]*)?\]\]/).flatten.each do |target|
-        target = target.strip
-        next if target.empty? || target.include?(':')
-
-        links << target
-      end
-    end
-
-    links.uniq
+      word
+    end.uniq.first(80)
   end
 
   # Returns only explicit form -> lemma relationships. The composite validator
@@ -368,7 +349,7 @@ class WiktionaryVerbLemmaValidator
     parts
   end
 
-  def fetch_page_records(words)
+  def fetch_page_records(words, endpoint: @endpoint)
     records = {}
     safe_words(words).each_slice(40) do |batch|
       document = fetch_pages(batch)
@@ -394,8 +375,8 @@ class WiktionaryVerbLemmaValidator
     false
   end
 
-  def fetch_pages(words)
-    uri = URI(@endpoint)
+  def fetch_pages(words, endpoint: @endpoint)
+    uri = URI(endpoint)
     uri.query = URI.encode_www_form(
       'action' => 'query',
       'prop' => 'categories|revisions',
