@@ -1333,7 +1333,6 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
       @test_last_tick_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       return true
     end
-    end
 
     if @current_study_mode == :memory
       @test_awaiting_difficulty = false
