@@ -28,7 +28,7 @@ module StatusbarInputHandler
     argument = cmd_parts[1..].join(' ').strip
 
     case action
-    when 'workspace', 'wo', 'wor', 'wsp'
+    when 'switch-workspace', 'sw'
       toggle_main_view
       clear_command_mode_visuals if respond_to?(:clear_command_mode_visuals, true)
       @command_mode_visible = false
