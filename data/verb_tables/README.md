@@ -16,7 +16,9 @@ a different translation for each learner's native language. Older `meaning` stri
 remain readable as Dutch (`nl`) meanings. See [the initial dataset notes](initial/README.md)
 for attribution and licensing details.
 
-The Hebrew dataset stores unpointed Modern Hebrew forms: present third-person masculine and feminine singular, past third-person masculine and feminine singular, and future first-person singular. The verb להיות has no ordinary present-tense form, so its present fields are omitted.\n\nThe Russian dataset records grammatical aspect for every verb. Imperfective verbs show the first-person singular present; perfective verbs show the first-person singular future. Past forms are stored for masculine, feminine, neuter, and plural subjects. The verb быть has no ordinary present-tense personal form in modern Russian, so that field is intentionally blank.
+The Hebrew dataset stores unpointed Modern Hebrew forms: present third-person masculine and feminine singular, past third-person masculine and feminine singular, and future first-person singular. The verb להיות has no ordinary present-tense form, so its present fields are omitted.
+
+The Russian dataset records grammatical aspect for every verb. Imperfective verbs show the first-person singular present; perfective verbs show the first-person singular future. Past forms are stored for masculine, feminine, neuter, and plural subjects. The verb быть has no ordinary present-tense personal form in modern Russian, so that field is intentionally blank.
 
 The Italian dataset stores the first-person singular present form and the masculine singular past-participle citation form. For reflexive infinitives, the present form includes the reflexive pronoun (for example `mi sveglio`). Verbs that take `essere` form compound tenses with past-participle agreement in gender and number; the table stores the masculine singular reference form.
 
@@ -52,7 +54,8 @@ the current English and German initial lists.
 ## Fill missing meanings online
 
 To fill empty meaning fields for verbs already present in all verb tables, SlovoKlad
-uses Google's undocumented web translation endpoint. No account, API key, or
+uses Google's undocumented web translation endpoint at
+`https://translate.google.com/translate_a/single`. No account, API key, or
 payment card is required:
 
 ```bash
