@@ -248,7 +248,7 @@ class GoogleTranslateVerbMeaningLookup
       'client' => 'gtx',
       'sl' => GOOGLE_LANGUAGE_CODES.fetch(source_language, source_language),
       'tl' => GOOGLE_LANGUAGE_CODES.fetch(target_language, target_language),
-      'dt' => 't',
+      'dt' => %w[t bd],
       'q' => source_text
     )
     request = Net::HTTP::Get.new(uri)
@@ -278,8 +278,11 @@ class GoogleTranslateVerbMeaningLookup
       end
       raise LexicalValidationTemporaryError, reason
     end
+    # Prefer Google's verb-specific dictionary alternative over a context-free
+    # translation that may default to a noun (e.g. drink -> dryck).
+    dictionary_verb = extract_verb_dictionary_translation(document)
     segments = document.is_a?(Array) ? document[0] : nil
-    translated = Array(segments).filter_map do |segment|
+    translated = dictionary_verb || Array(segments).filter_map do |segment|
       segment[0] if segment.is_a?(Array) && segment[0].is_a?(String)
     end.join.strip
     if translated.empty?
@@ -292,6 +295,26 @@ class GoogleTranslateVerbMeaningLookup
     end
     cache_set(cache_key('translation', source_language, source_text, target_language), translated)
     translated
+  end
+
+  # Dictionary alternatives are grouped by source-word part of speech.
+  # Verb-table input is known to be verbal, so prefer the target equivalents
+  # in Google's verb group. Ordinary translation remains the fallback.
+  def extract_verb_dictionary_translation(document)
+    return nil unless document.is_a?(Array)
+
+    verb_entry = Array(document[1]).find do |entry|
+      entry.is_a?(Array) && entry[0].to_s.casecmp?('verb')
+    end
+    terms = verb_entry && verb_entry[1]
+    candidates = Array(terms).flat_map do |term|
+      case term
+      when String then [term]
+      when Array then term.grep(String)
+      else []
+      end
+    end.map(&:strip).reject(&:empty?)
+    candidates.first
   end
 
   # Pace all worker threads through one shared gate so concurrency cannot
