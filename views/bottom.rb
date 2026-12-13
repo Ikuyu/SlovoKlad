@@ -463,7 +463,7 @@ def draw_bottom_region(tui, frame, region)
 
   # Show library-wide verb-table statistics in the left segment.
   # Replacement prompts keep their dedicated confirmation text.
-  if @verb_table_view_active && !replacing_status?(context)
+  if @verb_table_view_active && !is_test_active && !replacing_status?(context)
     raw_left_spans = [
       span(verb_table_status_label, context[:default_style])
     ]
