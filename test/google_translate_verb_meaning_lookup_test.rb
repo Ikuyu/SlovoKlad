@@ -21,12 +21,19 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     end
   end
 
+  def fallback_stub(result = { error: 'MyMemory quota exhausted.', retryable: true })
+    provider = Object.new
+    provider.define_singleton_method(:translate_only) { |**_args| result }
+    provider
+  end
+
   def setup
     @directory = Dir.mktmpdir('google-translate-lookup')
     @validator = AcceptLemma.new
     @lookup = GoogleTranslateVerbMeaningLookup.new(
       validator: @validator,
-      cache_path: File.join(@directory, 'cache.json')
+      cache_path: File.join(@directory, 'cache.json'),
+      fallback_provider: fallback_stub
     )
     @lookup.define_singleton_method(:translate) do |_source_language, source_text, _target_language|
       "translation of #{source_text}"
@@ -71,7 +78,7 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     assert @lookup.provider_blocked?
     assert_nil @lookup.lookup(language: 'en', lemma: 'come', target_language: 'nl')
     assert_equal 1, calls
-    assert_match(/no further provider requests/, @lookup.last_error)
+    assert_match(/MyMemory quota exhausted/, @lookup.last_error)
   end
 
   def test_reports_temporary_wikidata_failure_as_retryable_not_as_rejection
@@ -92,7 +99,7 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
   end
 
   def test_exposes_translation_and_lexical_validation_sources
-    ids = %w[google-translate-web-endpoint wikidata-verb-lemmas wiktionary-verb-lemmas]
+    ids = %w[google-translate-web-endpoint mymemory-translation-api wikidata-verb-lemmas wiktionary-verb-lemmas]
     assert_equal ids, @lookup.sources_for(ids).map { |source| source['id'] }
   end
 
@@ -216,6 +223,28 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
 
 
 
+  def test_falls_back_to_mymemory_and_uses_the_shared_lemma_validator
+    fallback = Object.new
+    fallback.define_singleton_method(:translate_only) do |language:, lemma:, target_language:|
+      { candidate: 'lopen', source_id: 'mymemory-translation-api' }
+    end
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      validator: AcceptLemma.new,
+      cache_path: File.join(@directory, 'fallback.json'),
+      fallback_provider: fallback
+    )
+    lookup.define_singleton_method(:translate) do |_source, _text, _target|
+      @provider_blocked = true
+      @provider_block_reason = 'Google HTTP 429'
+      raise LexicalValidationTemporaryError, 'Google HTTP 429'
+    end
+
+    result = lookup.lookup(language: 'en', lemma: 'run', target_language: 'nl')
+
+    assert_equal 'lopen', result[:meaning]
+    assert_equal %w[mymemory-translation-api wikidata-verb-lemmas], result[:source_ids]
+  end
+
   def test_google_rate_limit_is_reported_as_retryable_for_all_affected_words
     response = Net::HTTPTooManyRequests.new('1.1', '429', 'Too Many Requests')
     response.define_singleton_method(:body) { 'rate limited' }
@@ -225,7 +254,8 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
       lookup = GoogleTranslateVerbMeaningLookup.new(
         validator: AcceptLemma.new,
-        cache_path: File.join(@directory, 'rate-limit.json')
+        cache_path: File.join(@directory, 'rate-limit.json'),
+      fallback_provider: fallback_stub
       )
       results = lookup.lookup_many([
         { language: 'en', lemma: 'go', target_language: 'sv' },
@@ -233,7 +263,7 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
       ], concurrency: 1)
 
       assert results.all? { |result| result[:retryable] }
-      assert results.all? { |result| result[:error].match?(/HTTP 429/) || result[:error].match?(/no further provider requests/) }
+      assert results.all? { |result| result[:error].match?(/HTTP 429|MyMemory quota exhausted/) }
       assert lookup.provider_blocked?
     end
   end
