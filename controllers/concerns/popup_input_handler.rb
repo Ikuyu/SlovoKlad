@@ -6,7 +6,7 @@ module PopupInputHandler
   def notify_search_replace_no_result
     settings = AppConfig.settings
     trigger_statusbar_message(
-      "#{settings.language_string(:statusbar_search_error)}: #{settings.language_string(:statusbar_no_results_found)}!",
+      "#{settings.language_string(:statusbar_search_error)}: #{settings.language_string(:statusbar_no_results_found)}.",
       type: :info
     )
   end
@@ -246,7 +246,7 @@ module PopupInputHandler
     return unless query_text.empty?
 
     trigger_statusbar_message(
-      "#{AppConfig.settings.language_string(:statusbar_form_error)}: #{AppConfig.settings.language_string(:statusbar_no_query_specified)}!",
+      "#{AppConfig.settings.language_string(:statusbar_form_error)}: #{AppConfig.settings.language_string(:statusbar_no_query_specified)}.",
       type: :warning
     )
   end
