@@ -577,7 +577,7 @@ module CliHandler
     end
 
     puts "Looking up missing meanings in #{meaning_language} for #{total} verb(s)..."
-    puts 'Using Google Translate web endpoint (unofficial; no API key). Translations run concurrently and Wikidata validates each target-language batch. Existing meanings are kept.'
+    puts 'Using Google Translate web endpoint (unofficial; no API key). Translations run concurrently; Wikidata and Wiktionary validate candidates in batches. Existing meanings are kept.'
     $stdout.flush
 
     table_settings_changed = false
