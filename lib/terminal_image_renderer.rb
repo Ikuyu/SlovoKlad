@@ -61,11 +61,11 @@ class TerminalImageRenderer
     source_width = pixels.first&.length.to_i
     return false if source_width.zero? || source_height.zero?
 
-    lines = Array.new(rect.height.to_i) do |row|
+    rect.height.to_i.times do |row|
       spans = []
       rect.width.to_i.times do |column|
         x = ((column.to_f / rect.width) * source_width).floor.clamp(0, source_width - 1)
-        upper_y = ((row * 2.0 / (rect.height * 2)) * source_height).floor.clamp(0, source_height - 1)
+        upper_y = ((row.to_f / rect.height) * source_height).floor.clamp(0, source_height - 1)
         lower_y = [upper_y + 1, source_height - 1].min
         upper = pixels[upper_y][x]
         lower = pixels[lower_y][x]
@@ -74,13 +74,11 @@ class TerminalImageRenderer
           style: { fg: rgb(upper), bg: rgb(lower) }
         )
       end
-      RatatuiRuby::Text::Line.new(spans: spans)
+      frame.render_widget(
+        tui.paragraph(text: RatatuiRuby::Text::Line.new(spans: spans)),
+        RatatuiRuby::Layout::Rect.new(rect.x, rect.y + row, rect.width, 1)
+      )
     end
-
-    frame.render_widget(
-      tui.paragraph(text: RatatuiRuby::Text::Text.new(lines: lines)),
-      rect
-    )
     true
   rescue StandardError
     false
@@ -182,7 +180,9 @@ class TerminalImageRenderer
     header_size = bytes[14, 4].unpack1('V')
     raise 'Unsupported BMP header' if header_size < 40
 
-    width, signed_height, _planes, bits, compression = bytes[18, 12].unpack('V3v2')
+    width, signed_height = bytes[18, 8].unpack('V2')
+    bits = bytes[28, 2].unpack1('v')
+    compression = bytes[30, 4].unpack1('V')
     raise 'Unsupported BMP encoding' unless [24, 32].include?(bits) && compression.zero?
 
     height = signed_height.abs
