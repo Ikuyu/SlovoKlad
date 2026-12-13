@@ -93,9 +93,10 @@ class RatatuiRubyApp
       is_popup_active, bg_color
     )
 
+    # Extend the quiz image frame one cell to the left and one row down.
     image_rect = RatatuiRuby::Layout::Rect.new(
-      region.x + region.width - 3 - image_width, start_y,
-      image_width, image_height
+      region.x + region.width - 3 - image_width - 1, start_y,
+      image_width + 1, image_height + 1
     )
     image_rendered = term_image && image_renderer.render(frame, tui, term_image, image_rect)
     unless image_rendered
