@@ -1461,13 +1461,12 @@ module PopupInputHandler
       when :study_submenu
         popup[:submenu_items] = [
           settings.language_string(:study_drill_title),
-          settings.language_string(:study_visual_drill_title),
           settings.language_string(:study_quiz_title),
           settings.language_string(:study_multiple_choice_title),
           settings.language_string(:study_play_memory_title),
           settings.language_string(:study_play_two_of_a_kind_title)
         ]
-        popup[:submenu_actions] = %w[1 2 3 4 5 6]
+        popup[:submenu_actions] = %w[1 2 3 4 5]
       end
     elsif action == :study_submenu
       popup[:submenu_items] = popup[:submenu_options] || []
