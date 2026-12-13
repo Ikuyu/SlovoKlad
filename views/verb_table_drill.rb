@@ -149,6 +149,12 @@ class RatatuiRubyApp
           hover_x < @verb_table_drill_column_regions[ci][:x] + @verb_table_drill_column_regions[ci][:width]
         cell_bg = hovered_hidden_cell ? tree_hover_background(row_bg, row_fg) : row_bg
         cell_style = { fg: row_fg, bg: cell_bg }
+        # Paint the complete cell first. Hidden cells have no text spans, so
+        # relying on span backgrounds would only colour the padding spaces.
+        frame.render_widget(
+          tui.paragraph(text: ' ' * widths[ci], style: tui.style(fg: row_fg, bg: cell_bg)),
+          RatatuiRuby::Layout::Rect.new(x, y, widths[ci], 1)
+        )
         cell = highlighted_table_cell(
           visible_value, cell_width, cell_style, cell_style, nil, selected,
           settings.handwritten?(settings.language)
