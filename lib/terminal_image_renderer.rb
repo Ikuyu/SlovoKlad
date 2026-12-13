@@ -70,7 +70,7 @@ class TerminalImageRenderer
 
     pixels = image[:pixels]
     source_height = pixels.length
-    source_width = pixels.first&.length.to_i
+    source_width = pixels.first ? pixels.first.length : 0
     return false if source_width.zero? || source_height.zero?
 
     rect.height.to_i.times do |row|
@@ -192,7 +192,7 @@ class TerminalImageRenderer
     header_size = bytes[14, 4].unpack1('V')
     raise 'Unsupported BMP header' if header_size < 40
 
-    width, signed_height = bytes[18, 8].unpack('V2')
+    width, signed_height = bytes[18, 8].unpack('V l<')
     bits = bytes[28, 2].unpack1('v')
     compression = bytes[30, 4].unpack1('V')
     raise 'Unsupported BMP encoding' unless [24, 32].include?(bits) && compression.zero?
