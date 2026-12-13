@@ -383,14 +383,13 @@ module TreeMouseHandler
       @popup.active_popup[:submenu_items] = []
       @popup.active_popup[:submenu_options] = [
         settings.language_string(:study_drill_title),
-        settings.language_string(:study_visual_drill_title),
         settings.language_string(:study_quiz_title),
         settings.language_string(:study_multiple_choice_title),
         settings.language_string(:study_play_memory_title),
         settings.language_string(:study_play_two_of_a_kind_title)
       ]
 
-      @popup.active_popup[:submenu_actions] = %w[1 2 3 4 5 6]
+      @popup.active_popup[:submenu_actions] = %w[1 2 3 4 5]
       @popup.active_popup[:submenu_selected_index] = 0
       @popup.active_popup[:submenu_hovered] = false
     else
@@ -477,13 +476,12 @@ module TreeMouseHandler
         when :study_submenu
           new_submenu_items = [
             settings.language_string(:study_drill_title),
-            settings.language_string(:study_visual_drill_title),
             settings.language_string(:study_quiz_title),
             settings.language_string(:study_multiple_choice_title),
             settings.language_string(:study_play_memory_title),
             settings.language_string(:study_play_two_of_a_kind_title)
           ]
-          new_submenu_actions = %w[1 2 3 4 5 6]
+          new_submenu_actions = %w[1 2 3 4 5]
 
         else
           new_submenu_items = []
