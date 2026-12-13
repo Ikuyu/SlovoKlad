@@ -28,8 +28,10 @@ class VisualDrillImageSource
 
   # Starts at most one background lookup per term. Returns the decoded image
   # when ready, otherwise nil while the lookup/download is in progress.
-  def image_for(term)
-    key = term.to_s.strip
+  def image_for(term, meaning: nil)
+    term_text = term.to_s.strip
+    meaning_text = meaning.to_s.strip
+    key = [term_text, meaning_text].reject(&:empty?).join(' | ')
     return nil if key.empty?
 
     cached, cooling_down = @mutex.synchronize do
@@ -50,7 +52,7 @@ class VisualDrillImageSource
         log_event(key, 'lookup_started')
         Thread.new do
           begin
-            image = load_or_fetch(key)
+            image = load_or_fetch(term_text, meaning_text, key)
             @mutex.synchronize do
               if image
                 @images[key] = image
@@ -101,7 +103,7 @@ class VisualDrillImageSource
     rows << "┌#{'─' * inner_width}┐"
     (height - 2).times do |index|
       content = index == (height - 2) / 2 ? glyph : ''
-      content_width = content.start_with?('⌛') ? 1 : content.length
+      content_width = Unicode::DisplayWidth.of(content)
       left = (inner_width - content_width) / 2
       right = inner_width - content_width - left
       rows << "│#{' ' * left}#{content}#{' ' * right}│"
@@ -124,10 +126,16 @@ class VisualDrillImageSource
   end
 
   # Only enable terminal graphics in the two terminal emulators used by the app.
-  def graphics_supported?
+  def terminal_graphics_protocol
     program = ENV['TERM_PROGRAM'].to_s.downcase
-    program == 'ghostty' || program.include?('iterm') ||
-      ENV.key?('ITERM_SESSION_ID') || ENV.key?('GHOSTTY_RESOURCES_DIR')
+    return :ghostty if program == 'ghostty' || ENV.key?('GHOSTTY_RESOURCES_DIR')
+    return :iterm2 if program.include?('iterm') || ENV.key?('ITERM_SESSION_ID')
+
+    nil
+  end
+
+  def graphics_supported?
+    !terminal_graphics_protocol.nil?
   end
 
   # Builds a placement request during the Ratatui draw pass. The actual escape
@@ -148,17 +156,27 @@ class VisualDrillImageSource
   def display_terminal_image(request)
     return false unless request && graphics_supported?
 
-    key = request.values_at(:path, :x, :y, :width, :height)
+    protocol = terminal_graphics_protocol
+    key = request.values_at(:path, :x, :y, :width, :height) + [protocol]
     return true if @visible_image_key == key
 
     clear_terminal_image
-    encoded_path = Base64.strict_encode64(request.fetch(:path))
     sequence = +"\e[#{request.fetch(:y) + 1};#{request.fetch(:x) + 1}H"
-    sequence << "\e_Ga=T,t=f,f=100,c=#{request.fetch(:width)},r=#{request.fetch(:height)},C=1,q=2;#{encoded_path}\e\\"
+    case protocol
+    when :ghostty
+      encoded_path = Base64.strict_encode64(request.fetch(:path))
+      sequence << "\e_Ga=T,t=f,f=100,c=#{request.fetch(:width)},r=#{request.fetch(:height)},C=1,q=2;#{encoded_path}\e\\"
+    when :iterm2
+      png = File.binread(request.fetch(:path))
+      encoded_png = Base64.strict_encode64(png)
+      sequence << "\e]1337;File=inline=1;width=#{request.fetch(:width)};height=#{request.fetch(:height)};preserveAspectRatio=1;size=#{png.bytesize}:#{encoded_png}\a"
+    else
+      return false
+    end
     $stdout.write(sequence)
     $stdout.flush
     @visible_image_key = key
-    log_event('visual-drill-image', "kitty_image_placed x=#{request[:x]} y=#{request[:y]} width=#{request[:width]} height=#{request[:height]}")
+    log_event('visual-drill-image', "#{protocol}_image_placed x=#{request[:x]} y=#{request[:y]} width=#{request[:width]} height=#{request[:height]}")
     true
   rescue StandardError => error
     log_failure('terminal-image', error)
@@ -169,8 +187,12 @@ class VisualDrillImageSource
   def clear_terminal_image
     return false unless @visible_image_key
 
-    $stdout.write("\e_Ga=d,d=a\e\\")
-    $stdout.flush
+    # Kitty graphics has an explicit delete command. iTerm2's inline image
+    # protocol is cell-based; the next Ratatui frame repaints those cells.
+    if terminal_graphics_protocol == :ghostty
+      $stdout.write("\e_Ga=d,d=a\e\\")
+      $stdout.flush
+    end
     @visible_image_key = nil
     true
   rescue StandardError => error
@@ -180,15 +202,15 @@ class VisualDrillImageSource
 
   private
 
-  def load_or_fetch(term)
+  def load_or_fetch(term, meaning, cache_key)
     FileUtils.mkdir_p(@cache_dir)
-    key = Digest::SHA256.hexdigest(term.downcase)
+    key = Digest::SHA256.hexdigest(cache_key.downcase)
     png_path = File.join(@cache_dir, "#{key}.png")
     title_path = File.join(@cache_dir, "#{key}.json")
 
     unless File.file?(png_path) && File.file?(title_path)
       log_event(term, 'cache_miss_searching_commons')
-      title, image_url = search_commons(term)
+      title, image_url = search_commons(term, meaning)
       return nil unless image_url
 
       download_and_convert(image_url, png_path, term)
@@ -203,31 +225,35 @@ class VisualDrillImageSource
     nil
   end
 
-  def search_commons(term)
-    search_uri = URI(API_ENDPOINT)
-    search_uri.query = URI.encode_www_form(
-      action: 'query',
-      generator: 'search',
-      gsrsearch: term,
-      gsrnamespace: '6',
-      gsrlimit: '8',
-      format: 'json'
-    )
-    log_event(term, "commons_request url=#{search_uri.host} query=#{search_uri.query}")
-    search_response = http_get(search_uri)
-    search_data = JSON.parse(search_response.body)
-    pages = search_data.dig('query', 'pages') || {}
-    log_event(term, "commons_response http=#{search_response.code} pages=#{pages.length}")
+  def search_commons(term, meaning)
+    queries = [term, meaning, [term, meaning].reject(&:empty?).join(' ')]
+              .map(&:strip).reject(&:empty?).uniq
+    page_candidates = []
+    queries.each do |query|
+      search_uri = URI(API_ENDPOINT)
+      search_uri.query = URI.encode_www_form(
+        action: 'query',
+        generator: 'search',
+        gsrsearch: query,
+        gsrnamespace: '6',
+        gsrlimit: '12',
+        format: 'json'
+      )
+      log_event(term, "commons_request query=#{query.inspect}")
+      search_response = http_get(search_uri)
+      search_data = JSON.parse(search_response.body)
+      pages = search_data.dig('query', 'pages') || {}
+      log_event(term, "commons_response http=#{search_response.code} query=#{query.inspect} pages=#{pages.length}")
+      page_candidates.concat(pages.values)
+    end
+    pages = page_candidates.uniq { |candidate| candidate['pageid'] }
     return [nil, nil] if pages.empty?
 
-    # Fetch image metadata in a separate request. Combining generator=search
-    # and prop=imageinfo can return search pages without usable imageinfo on
-    # some Commons responses.
     info_uri = URI(API_ENDPOINT)
     info_uri.query = URI.encode_www_form(
       action: 'query',
       prop: 'imageinfo',
-      pageids: pages.keys.join('|'),
+      pageids: pages.map { |page| page['pageid'] }.join('|'),
       iiprop: 'url',
       iiurlwidth: '768',
       format: 'json'
@@ -235,7 +261,9 @@ class VisualDrillImageSource
     info_response = http_get(info_uri)
     info_pages = JSON.parse(info_response.body).dig('query', 'pages') || {}
     log_event(term, "commons_imageinfo_response http=#{info_response.code} pages=#{info_pages.length}")
-    matched_tokens = term.downcase.scan(/[[:alnum:]]{3,}/).uniq
+    term_tokens = term.downcase.scan(/[[:alnum:]]{3,}/).uniq
+    meaning_tokens = meaning.downcase.scan(/[[:alnum:]]{3,}/).uniq
+    matches = []
     info_pages.each_value do |candidate|
       info = candidate.dig('imageinfo', 0)
       image_url = info && (info['thumburl'] || info['url'])
@@ -247,16 +275,28 @@ class VisualDrillImageSource
       host = image_uri&.host
       log_event(term, "commons_candidate title=#{candidate['title'].inspect} imageinfo=#{!info.nil?} host=#{host.inspect}")
       next unless allowed_image_uri?(image_uri)
-      title_tokens = candidate.fetch('title').downcase.scan(/[[:alnum:]]{3,}/).uniq
-      overlap = (matched_tokens & title_tokens).length
-      next if matched_tokens.length >= 2 && overlap < 2
-      next if matched_tokens.length == 1 && overlap.zero?
 
-      log_event(term, "commons_match title=#{candidate.fetch('title').inspect} image_host=#{host}")
-      return [candidate.fetch('title'), image_url]
+      title_tokens = candidate.fetch('title').downcase.scan(/[[:alnum:]]{3,}/).uniq
+      term_overlap = (term_tokens & title_tokens).length
+      meaning_overlap = (meaning_tokens & title_tokens).length
+      # Search is run independently in both languages. Commons filenames
+      # often contain only the headword, so one title-token match is enough
+      # when combined with Commons' own relevance ranking.
+      next if term_overlap.zero? && meaning_overlap.zero?
+
+      matches << {
+        score: [term_overlap, meaning_overlap].max,
+        title: candidate.fetch('title'),
+        url: image_url
+      }
+    end
+    best = matches.max_by { |candidate| candidate[:score] }
+    if best
+      log_event(term, "commons_match title=#{best[:title].inspect} image_host=#{URI(best[:url]).host}")
+      return [best[:title], best[:url]]
     end
 
-    log_failure(term, 'Wikimedia Commons search returned pages but no usable image URLs')
+    log_failure(term, 'Wikimedia Commons search returned no title-matched image')
     [nil, nil]
   end
 
