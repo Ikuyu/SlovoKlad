@@ -62,6 +62,19 @@ module VerbTableDrillInputHandler
     @verb_table_drill_revealed ||= {}
 
     case normalized
+    when 'f2'
+      current_verb = rows[@verb_table_drill_current_idx]
+      table = @library&.selected_verb_table
+      active_verbs = active_cards_for_table
+      table_row = active_verbs&.index { |verb| verb.equal?(current_verb) }
+      if table && !table_row.nil? && respond_to?(:handle_table_edit_verb, true)
+        handle_table_edit_verb(
+          verb_table: table,
+          selected_row: table_row,
+          return_to_verb_table_drill: true
+        )
+      end
+      true
     when 'tab'
       remove_current_verb_table_drill_row
       true
