@@ -1651,10 +1651,15 @@ class RatatuiRubyApp
       end
 
       if @active_focus == :study_focus_mode && @current_study_mode == :memory
-        # Play-memory owns every left-click during the session. Only clicks
-        # on an actual card trigger a flip; clicks elsewhere must not fall
-        # through to the underlying Tree or Table and steal study focus.
-        handle_mouse_play_memory_click(x, y)
+        if @test_finished_waiting == true
+          # Any click on the completed Play-memory screen closes the session.
+          handle_study_session_exit('enter', [], false)
+        else
+          # Play-memory owns every left-click during the session. Only clicks
+          # on an actual card trigger a flip; clicks elsewhere must not fall
+          # through to the underlying Tree or Table and steal study focus.
+          handle_mouse_play_memory_click(x, y)
+        end
         return false
       end
 
