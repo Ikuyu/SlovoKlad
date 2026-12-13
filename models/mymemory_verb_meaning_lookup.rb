@@ -213,6 +213,7 @@ class WikidataVerbLemmaValidator
   def initialize(endpoint: ENDPOINT)
     @endpoint = endpoint
     @language_name_cache = {}
+    @language_code_cache = {}
   end
 
   # Resolve an ISO language code to its English Wiktionary section/category name.
@@ -249,6 +250,41 @@ class WikidataVerbLemmaValidator
     @language_name_cache[code] = label
   rescue Timeout::Error, SocketError, SystemCallError => e
     raise WikidataTemporaryError, "Wikidata is temporarily unreachable while resolving language code #{code} (#{e.class}: #{e.message})."
+  end
+
+  # Return every ISO 639 identifier recorded for the same Wikidata language.
+  # Wiktionary templates may use a different ISO form than the table's code.
+  def language_codes_for(language)
+    code = language.to_s.strip.downcase
+    return @language_code_cache[code] if @language_code_cache.key?(code)
+    return [code] unless code.match?(/\\A[a-z]{2,3}\\z/)
+
+    query = <<~SPARQL
+      PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+      SELECT DISTINCT ?code WHERE {
+        ?language (wdt:P218|wdt:P219|wdt:P220) #{JSON.generate(code)} ;
+                  (wdt:P218|wdt:P219|wdt:P220) ?code .
+      }
+    SPARQL
+    uri = URI(@endpoint)
+    uri.query = URI.encode_www_form(query: query, format: 'json')
+    request = Net::HTTP::Get.new(uri)
+    request['Accept'] = 'application/sparql-results+json'
+    request['User-Agent'] = USER_AGENT
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
+                               open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
+    unless response.is_a?(Net::HTTPSuccess)
+      if %w[429 500 502 503 504].include?(response.code)
+        raise WikidataTemporaryError, "Wikidata is temporarily unavailable while resolving ISO aliases for #{code} (HTTP #{response.code})."
+      end
+      raise "Wikidata ISO alias lookup HTTP #{response.code}"
+    end
+    aliases = JSON.parse(response.body).dig('results', 'bindings').to_a.filter_map do |binding|
+      binding.dig('code', 'value')
+    end
+    @language_code_cache[code] = (aliases + [code]).map(&:downcase).uniq
+  rescue Timeout::Error, SocketError, SystemCallError => e
+    raise WikidataTemporaryError, "Wikidata is temporarily unreachable while resolving ISO aliases for #{code} (#{e.class}: #{e.message})."
   end
 
   def usual_verb_lemma?(language:, candidate:)
