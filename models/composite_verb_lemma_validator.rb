@@ -159,7 +159,10 @@ class CompositeVerbLemmaValidator
 
     # An unavailable source means an unconfirmed candidate is unknown, not
     # invalid. Preserve that distinction so the CLI can retry later.
-    if confirmed.length < words.length
+    # Keep every positive confirmation even if another source was temporarily
+    # unavailable. Unconfirmed candidates are not cached or saved and can be
+    # retried on the next run. Raise only when no source confirmed anything.
+    if confirmed.empty?
       raise wikidata_error if wikidata_error
       raise wiktionary_error if wiktionary_error
     end
