@@ -412,7 +412,7 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
           'pages' => [{
             'title' => 'gaan',
             'revisions' => [{
-              'slots' => { 'main' => { 'content' => "==Dutch==\\n===Verb===\\nA verb entry.\\n" } }
+              'slots' => { 'main' => { 'content' => "==Dutch==\n===Verb===\nA verb entry.\n" } }
             }]
           }]
         }
