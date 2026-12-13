@@ -153,8 +153,8 @@ class TerminalImageRenderer
 
     clear_terminal_image
     encoded_path = Base64.strict_encode64(request.fetch(:path))
-    sequence = +"\\e[#{request.fetch(:y) + 1};#{request.fetch(:x) + 1}H"
-    sequence << "\\e_Ga=T,t=f,f=100,c=#{request.fetch(:width)},r=#{request.fetch(:height)},C=1,q=2;#{encoded_path}\\e\\\\"
+    sequence = +"\e[#{request.fetch(:y) + 1};#{request.fetch(:x) + 1}H"
+    sequence << "\e_Ga=T,t=f,f=100,c=#{request.fetch(:width)},r=#{request.fetch(:height)},C=1,q=2;#{encoded_path}\e\\"
     $stdout.write(sequence)
     $stdout.flush
     @visible_image_key = key
@@ -169,7 +169,7 @@ class TerminalImageRenderer
   def clear_terminal_image
     return false unless @visible_image_key
 
-    $stdout.write("\\e_Ga=d,d=a\\e\\\\")
+    $stdout.write("\e_Ga=d,d=a\e\\")
     $stdout.flush
     @visible_image_key = nil
     true
