@@ -79,7 +79,7 @@ module DrillInputHandler
       # Check of de lijst nu leeg is
       if @cards_to_test.empty?
         @test_excluded_count = @test_progressbar_total
-        SoundManager.play(:finished) # 🏁 Alleen finished als dit de laatste was!
+        SoundManager.play(:finished, force: true) # Always play the completion sound.
         test_finished if respond_to?(:test_finished)
         @test_finished_waiting = true
       else
