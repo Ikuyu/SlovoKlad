@@ -208,7 +208,7 @@ class VisualDrillImageSource
     search_uri.query = URI.encode_www_form(
       action: 'query',
       generator: 'search',
-      gsrsearch: %Q{"#{term}"},
+      gsrsearch: term,
       gsrnamespace: '6',
       gsrlimit: '8',
       format: 'json'
