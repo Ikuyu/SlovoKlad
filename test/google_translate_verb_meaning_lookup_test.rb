@@ -38,6 +38,9 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     @lookup.define_singleton_method(:translate) do |_source_language, source_text, _target_language|
       "translation of #{source_text}"
     end
+    @lookup.define_singleton_method(:translate_batch) do |source_language, source_texts, target_language|
+      source_texts.map { |source_text| translate(source_language, source_text, target_language) }
+    end
   end
 
   def teardown
@@ -158,8 +161,8 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
       validator: validator,
       cache_path: File.join(@directory, 'batch-cache.json')
     )
-    lookup.define_singleton_method(:translate) do |_source, source_text, _target|
-      { 'one' => 'werkwoord', 'two' => 'noun' }.fetch(source_text)
+    lookup.define_singleton_method(:translate_batch) do |_source, source_texts, _target|
+      source_texts.map { |source_text| { 'one' => 'werkwoord', 'two' => 'noun' }.fetch(source_text) }
     end
 
     results = lookup.lookup_many([
@@ -188,6 +191,75 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
   def test_default_concurrency_is_one_to_avoid_provider_request_bursts
     assert_equal 1, GoogleTranslateVerbMeaningLookup::DEFAULT_CONCURRENCY
     assert_operator GoogleTranslateVerbMeaningLookup::MIN_REQUEST_INTERVAL, :>, 0
+  end
+
+
+  def test_batch_endpoint_sends_repeated_q_parameters_and_maps_results
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      '{"sentences":[{"trans":"dricka","orig":"drink"},{"trans":"arbeta","orig":"work"}],"dict":[{"pos":"verb","base_form":"drink","terms":["dricka"]},{"pos":"verb","base_form":"work","terms":["arbeta"]}]}'
+    end
+    fake_http = Object.new
+    captured_request = nil
+    fake_http.define_singleton_method(:request) do |request|
+      captured_request = request
+      response
+    end
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      lookup = GoogleTranslateVerbMeaningLookup.new(
+        validator: AcceptLemma.new,
+        cache_path: File.join(@directory, 'batch-http-cache.json')
+      )
+      translated = lookup.send(:translate_batch, 'en', %w[drink work], 'sv')
+
+      assert_equal %w[dricka arbeta], translated
+      query = URI.decode_www_form(URI(captured_request.path).query)
+      assert_equal 'dict-chrome-ex', query.to_h['client']
+      assert_equal %w[drink work], query.select { |key, _| key == 'q' }.map(&:last)
+      assert_equal 'https', URI(captured_request.path).scheme || 'https'
+    end
+  end
+
+  def test_batch_parser_prefers_matching_verb_dictionary_alternative
+    document = {
+      'sentences' => [
+        { 'trans' => 'dryck', 'orig' => 'drink' },
+        { 'trans' => 'arbete', 'orig' => 'work' }
+      ],
+      'dict' => [
+        { 'pos' => 'noun', 'base_form' => 'drink', 'terms' => ['dryck'] },
+        { 'pos' => 'verb', 'base_form' => 'drink', 'terms' => ['dricka'] },
+        { 'pos' => 'noun', 'base_form' => 'work', 'terms' => ['arbete'] },
+        { 'pos' => 'verb', 'base_form' => 'work', 'terms' => ['arbeta'] }
+      ]
+    }
+
+    assert_equal %w[dricka arbeta], @lookup.send(:parse_batch_translations, document, %w[drink work])
+  end
+
+  def test_pretranslate_batches_translations_in_one_request
+    calls = []
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      validator: AcceptLemma.new,
+      cache_path: File.join(@directory, 'one-request-cache.json')
+    )
+    lookup.define_singleton_method(:translate_batch) do |source, texts, target|
+      calls << [source, texts, target]
+      texts.map { |text| "verb-#{text}" }
+    end
+    validator = AcceptLemma.new
+    lookup.instance_variable_set(:@validator, validator)
+
+    results = lookup.lookup_many([
+      { language: 'en', lemma: 'one', target_language: 'nl' },
+      { language: 'en', lemma: 'two', target_language: 'nl' },
+      { language: 'en', lemma: 'three', target_language: 'nl' }
+    ])
+
+    assert_equal 1, calls.length
+    assert_equal ['en', %w[one two three], 'nl'], calls.first
+    assert_equal %w[verb-one verb-two verb-three], results.map { |result| result[:meaning] }
   end
 
   def test_google_hebrew_language_code_is_iw
@@ -223,7 +295,9 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
       validator: validator,
       cache_path: File.join(@directory, 'partial-validation.json')
     )
-    lookup.define_singleton_method(:translate) { |_source, text, _target| text == 'one' ? 'bölmek' : 'maliyet' }
+    lookup.define_singleton_method(:translate_batch) do |_source, texts, _target|
+      texts.map { |text| text == 'one' ? 'bölmek' : 'maliyet' }
+    end
 
     results = lookup.lookup_many([
       { language: 'tr', lemma: 'one', target_language: 'tr' },
