@@ -109,17 +109,17 @@ module VerbTableDrillInputHandler
       end
       true
     when 'up', 'k'
-      @verb_table_drill_current_idx = [@verb_table_drill_current_idx - 1, 0].max
+      move_verb_table_drill_selection([@verb_table_drill_current_idx - 1, 0].max)
       true
     when 'down', 'j'
-      @verb_table_drill_current_idx = [@verb_table_drill_current_idx + 1, rows.length - 1].min
+      move_verb_table_drill_selection([@verb_table_drill_current_idx + 1, rows.length - 1].min)
       true
     when 'home'
-      @verb_table_drill_current_idx = 0
+      move_verb_table_drill_selection(0)
       @verb_table_drill_scroll = 0
       true
     when 'end'
-      @verb_table_drill_current_idx = rows.length - 1
+      move_verb_table_drill_selection(rows.length - 1)
       true
     else
       true
