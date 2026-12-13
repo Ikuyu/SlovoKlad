@@ -460,20 +460,11 @@ class RatatuiRubyApp
         )
       end
 
-      # Hover the complete drill row when the pointer is over its hidden,
-      # non-empty answer cell. The visible prompt and empty answers do not hover.
-      hover_in_row = @drill_mouse_y == current_row_y && @drill_mouse_x
-      hidden_answer_hover =
-        if is_question_a_term
-          hover_in_row && !mean_str.strip.empty? &&
-            @drill_mouse_x >= right_col_x + 1 &&
-            @drill_mouse_x < right_col_x + 1 + right_text_max_w
-        else
-          hover_in_row && !term_str.strip.empty? &&
-            @drill_mouse_x >= text_start_x &&
-            @drill_mouse_x < text_start_x + left_col_w
-        end
-      if hidden_answer_hover
+      # Hover the complete row whenever the pointer is anywhere inside it.
+      # The mouse region already limits this to the drill's data rows.
+      hover_in_row = @drill_mouse_y == current_row_y &&
+                     !@drill_mouse_x.nil?
+      if hover_in_row
         hover_bg = tree_hover_background(row_style[:bg], row_style[:fg])
         row_style = row_style.merge(bg: hover_bg)
         frame.render_widget(
