@@ -107,7 +107,7 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
   def test_parses_google_json_and_sends_exact_form_and_language_codes
     response = Net::HTTPOK.allocate
     response.define_singleton_method(:body) do
-      '[[["to work","arbeiten",null,null,1]],null,"de"]'
+      '[[["to work","arbeiten",null,null,1]],[["verb",["werken","arbeiden"]]],"de"]'
     end
     fake_http = Object.new
     captured_request = nil
@@ -123,14 +123,28 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
       )
       translated = lookup.send(:translate, 'de', 'arbeiten', 'nl')
 
-      assert_equal 'to work', translated
+      assert_equal 'werken', translated
       query = URI.decode_www_form(URI(captured_request.path).query).to_h
       assert_equal 'gtx', query['client']
       assert_equal 'de', query['sl']
       assert_equal 'nl', query['tl']
       assert_equal 'arbeiten', query['q']
-      assert_equal 't', query['dt']
+      assert_equal %w[t bd], URI.decode_www_form(URI(captured_request.path).query).select { |key, _| key == 'dt' }.map(&:last)
     end
+  end
+
+  def test_prefers_verb_dictionary_translation_over_default_noun_translation
+    document = [
+      [['dryck', 'drink', nil, nil, 1]],
+      [['noun', ['dryck', 'drycker']], ['verb', ['dricka', 'inta']]],
+      'en'
+    ]
+    assert_equal 'dricka', @lookup.send(:extract_verb_dictionary_translation, document)
+  end
+
+  def test_uses_default_translation_when_google_has_no_verb_dictionary_entry
+    document = [[['dryck', 'drink', nil, nil, 1]], [['noun', ['dryck']]], 'en']
+    assert_nil @lookup.send(:extract_verb_dictionary_translation, document)
   end
 
   def test_lookup_many_uses_one_batched_lexical_validation
