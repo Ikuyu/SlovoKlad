@@ -149,26 +149,6 @@ class RatatuiRubyApp
     values
   end
 
-  def verb_table_drill_context_text(verb, table)
-    return '' unless verb && table
-    template = VerbLanguageTemplates.fetch(table.language)
-    definitions = if table.custom
-                    table.form_columns.each_with_index.map { |label, index| { key: "custom_#{index}", label: label } }
-                  else
-                    template ? template[:fields] : []
-                  end
-    definitions.filter_map do |definition|
-      conditions = definition[:applies_when]
-      applicable = conditions.nil? || conditions.all? do |field_key, expected|
-        verb.forms[field_key].to_s == expected.to_s
-      end
-      next unless applicable
-      value = verb.forms[definition[:key]].to_s.strip
-      next if value.empty?
-      "#{definition[:label]}: #{value}"
-    end.join(' · ')
-  end
-
   def verb_table_drill_column_widths(total_width, count)
     usable = [total_width.to_i - 2 - [count - 1, 0].max, count].max
     base, remainder = usable.divmod([count, 1].max)
