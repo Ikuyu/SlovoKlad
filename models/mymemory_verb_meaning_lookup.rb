@@ -6,8 +6,8 @@ require 'json'
 require 'net/http'
 require 'uri'
 
-# Anonymous MyMemory translation followed by a Wikidata lexical-lemma check.
-# No account, API key, local translation engine, or alternate provider is used.
+# Anonymous MyMemory translation provider. Raw candidates can be passed through
+# the shared composite lemma validator used by the Google provider.
 class MyMemoryVerbMeaningLookup
   MYMEMORY_SOURCE_ID = 'mymemory-translation-api'
   WIKIDATA_SOURCE_ID = 'wikidata-verb-lemmas'
