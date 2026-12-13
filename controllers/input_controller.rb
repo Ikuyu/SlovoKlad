@@ -1228,8 +1228,9 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
       return true
     end
 
-    # Update the indices based on the selected tree path.
-    sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path, true)
+    # The Tree owns the indices only when the Tree has focus. A Table-based
+    # study must keep the deck indices already selected by the Table workspace.
+    sync_indices_from_tree_path if valid_tree_selection && respond_to?(:sync_indices_from_tree_path, true)
 
     s_idx   = @current_subject_idx || 0
     src_idx = @current_source_idx || 0
