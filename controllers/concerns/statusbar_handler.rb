@@ -1072,7 +1072,7 @@ module StatusbarInputHandler
         if respond_to?(:trigger_statusbar_message, true)
           message_key = @save_operation_mode == :save_as ? :statusbar_saved : :statusbar_written
 
-          trigger_statusbar_message("#{message_key}: #{saved_target_file}.", type: :info)
+          trigger_statusbar_message("#{settings.language_string(message_key)}: #{saved_target_file}.", type: :info)
         end
 
         @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -1784,10 +1784,10 @@ module StatusbarInputHandler
         else
           # Determine whether this was a rename/save_as by checking for argument_file.
           if !argument_file.empty?
-            trigger_statusbar_message("#{settings.language_string(:statusbar_saved)}: \"#{file_name}\" #{settings.language_string(:statusbar_new_file)} #{lines_written}L, #{bytes_written}B!",
+            trigger_statusbar_message("#{settings.language_string(:statusbar_saved)}: \"#{file_name}\" #{settings.language_string(:statusbar_new_file)} #{lines_written}L, #{bytes_written}B.",
                                       type: :info)
           else
-            trigger_statusbar_message("#{settings.language_string(:statusbar_written)}: \"#{file_name}\" #{lines_written}L, #{bytes_written}B!",
+            trigger_statusbar_message("#{settings.language_string(:statusbar_written)}: \"#{file_name}\" #{lines_written}L, #{bytes_written}B.",
                                       type: :info)
           end
         end
