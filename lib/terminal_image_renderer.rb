@@ -14,7 +14,7 @@ require 'unicode/display_width'
 # thread; downloaded images are cached between sessions.
 class TerminalImageRenderer
   API_ENDPOINT = 'https://commons.wikimedia.org/w/api.php'
-  USER_AGENT = 'SlovoKlad/1.0 (terminal image thumbnails)'
+  USER_AGENT = 'SlovoKlad/1.0 (https://github.com/Ikuyu/SlovoKlad)'
   DEFAULT_WIDTH = 12
   DEFAULT_HEIGHT = 8
 
