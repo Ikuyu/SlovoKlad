@@ -46,6 +46,7 @@ class TerminalImageRenderer
             @mutex.synchronize do
               if image
                 @images[key] = image
+                @images.shift while @images.length > 4
                 @failed_at.delete(key)
               else
                 @failed_at[key] = Time.now
@@ -73,11 +74,29 @@ class TerminalImageRenderer
     source_width = pixels.first ? pixels.first.length : 0
     return false if source_width.zero? || source_height.zero?
 
+    target_width = rect.width.to_i
+    target_height = rect.height.to_i * 2
+    target_aspect = target_width.to_f / target_height
+    source_aspect = source_width.to_f / source_height
+    if source_aspect > target_aspect
+      crop_height = source_height
+      crop_width = [(source_height * target_aspect).round, 1].max
+      crop_x = (source_width - crop_width) / 2
+      crop_y = 0
+    else
+      crop_width = source_width
+      crop_height = [(source_width / target_aspect).round, 1].max
+      crop_x = 0
+      crop_y = (source_height - crop_height) / 2
+    end
+
     rect.height.to_i.times do |row|
       spans = []
       rect.width.to_i.times do |column|
-        x = ((column.to_f / rect.width) * source_width).floor.clamp(0, source_width - 1)
-        upper_y = ((row.to_f / rect.height) * source_height).floor.clamp(0, source_height - 1)
+        x = crop_x + ((column.to_f / target_width) * crop_width).floor
+        upper_y = crop_y + (((row * 2).to_f / target_height) * crop_height).floor
+        x = x.clamp(0, source_width - 1)
+        upper_y = upper_y.clamp(0, source_height - 1)
         lower_y = [upper_y + 1, source_height - 1].min
         upper = pixels[upper_y][x]
         lower = pixels[lower_y][x]
