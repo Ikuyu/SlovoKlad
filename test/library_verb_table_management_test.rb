@@ -60,7 +60,7 @@ class LibraryVerbTableManagementTest < Minitest::Test
     end
     assert first.custom
     assert_same first, @library.selected_verb_table
-    assert_equal [first], @library.verb_tables_for_language('xx')
+    assert_equal [first], @library.verb_tables_for_language('af')
   end
 
   def test_language_lookup_is_empty_for_unknown_language
