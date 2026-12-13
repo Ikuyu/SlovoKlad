@@ -1840,7 +1840,7 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
 
       if respond_to?(:trigger_statusbar_message, true)
         if defined?(@awaiting_export_format_selection) && !@awaiting_export_format_selection.nil?
-          trigger_statusbar_message("#{settings.language_string(:statusbar_choose_format)}: #{settings.language_string(:statusbar_format)}", type: :warning, beep: settings.sounds,
+          trigger_statusbar_message("#{settings.language_string(:statusbar_choose_format)}: #{settings.language_string(:statusbar_format)}?", type: :info, beep: false,
                                                                                                                                              expires: false)
         elsif defined?(@awaiting_export_header_selection) && !@awaiting_export_header_selection.nil?
           trigger_statusbar_message(settings.language_string(:statusbar_include_header), type: :warning,
