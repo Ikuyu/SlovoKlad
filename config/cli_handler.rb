@@ -607,23 +607,17 @@ module CliHandler
       results = with_cli_spinner("Translating #{tasks.length} missing meaning(s)") do
         lookup.lookup_many(tasks.map { |task| task[:request] })
       end
-      puts "Checking translated verb meanings..."
-      $stdout.flush
       tasks.each_with_index do |task, index|
         result = results[index] || {}
         word_language = task[:language]
         verb = task[:verb]
         if result[:meaning].to_s.strip.empty?
           reason = result[:error].to_s
-          candidate = result[:candidate].to_s
           if result[:retryable] || reason.match?(/Wikidata is temporarily (?:unavailable|unreachable)/i)
             retry_later << "#{word_language}: #{verb.infinitive}"
-            status = 'retry later'
           else
             missing << "#{word_language}: #{verb.infinitive}"
-            status = 'not confirmed'
           end
-          reason = 'no matching target-language verb lemma was confirmed' if reason.empty?
           next
         end
 
@@ -645,7 +639,6 @@ module CliHandler
         warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
         exit(1)
       end
-      puts 'Library saved.'
     end
 
     puts "\nFinished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not confirmed #{missing.length}; retry later #{retry_later.length}."
