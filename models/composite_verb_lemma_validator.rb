@@ -66,7 +66,7 @@ class WiktionaryVerbLemmaValidator
   def resolve_verb_lemmas(language:, candidates:)
     code = language.to_s.strip.downcase
     words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
-    return {} unless code.match?(/\\A[a-z]{2,3}\\z/) && words.any?
+    return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
 
     pages = fetch_page_records(words)
     proposed = {}
@@ -88,24 +88,24 @@ class WiktionaryVerbLemmaValidator
   private
 
   def extract_verb_form_lemmas(wikitext, language_code)
-    wikitext.to_s.scan(/\\{\\{\\s*(verb form of|inflection of)\\s*\\|([^{}]+)\\}\\}/i).filter_map do |template, arguments|
+    wikitext.to_s.scan(/\{\{\s*(verb form of|inflection of)\s*\|([^{}]+)\}\}/i).filter_map do |template, arguments|
       parts = arguments.split('|').map(&:strip)
-      positional = parts.reject { |part| part.match?(/\\A[a-z_]+\\s*=/i) }
+      positional = parts.reject { |part| part.match?(/\A[a-z_]+\s*=/i) }
       template_language = positional[0].to_s.downcase
       lemma = positional[1].to_s
       next if template_language != language_code || lemma.empty?
 
       if template.downcase == 'inflection of'
-        next unless parts.any? { |part| part.match?(/\\A(?:p|pos)\\s*=\\s*v(?:erb)?\\z/i) }
+        next unless parts.any? { |part| part.match?(/\A(?:p|pos)\s*=\s*v(?:erb)?\z/i) }
       end
-      lemma = lemma.sub(/\\A\\[\\[/, '').sub(/\\|.*\\z/, '').sub(/\\]\\]\\z/, '').strip
+      lemma = lemma.sub(/\A\[\[/, '').sub(/\|.*\z/, '').sub(/\]\]\z/, '').strip
       lemma unless lemma.empty?
     end.uniq
   end
 
   def fetch_page_records(words)
     records = {}
-    words.reject { |word| word.include?('|') || word.match?(/[\\r\\n]/) }.each_slice(40) do |batch|
+    words.reject { |word| word.include?('|') || word.match?(/[\r\n]/) }.each_slice(40) do |batch|
       document = fetch_pages(batch)
       Array(document.dig('query', 'pages')).each do |page|
         title = page['title'].to_s
