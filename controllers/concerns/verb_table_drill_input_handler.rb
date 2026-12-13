@@ -71,11 +71,11 @@ module VerbTableDrillInputHandler
       active_verbs = active_cards_for_table
       table_row = active_verbs&.index { |verb| verb.equal?(current_verb) }
       if table && !table_row.nil? && respond_to?(:handle_table_edit_verb, true)
-        handle_table_edit_verb(
+        handle_table_edit_verb({
           verb_table: table,
           selected_row: table_row,
           return_to_verb_table_drill: true
-        )
+        })
       end
       true
     when 'tab'
