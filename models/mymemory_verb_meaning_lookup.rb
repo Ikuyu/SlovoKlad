@@ -257,7 +257,7 @@ class WikidataVerbLemmaValidator
   def language_codes_for(language)
     code = language.to_s.strip.downcase
     return @language_code_cache[code] if @language_code_cache.key?(code)
-    return [code] unless code.match?(/\\A[a-z]{2,3}\\z/)
+    return [code] unless code.match?(/\A[a-z]{2,3}\z/)
 
     query = <<~SPARQL
       PREFIX wdt: <http://www.wikidata.org/prop/direct/>
