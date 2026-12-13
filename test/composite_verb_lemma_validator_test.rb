@@ -104,10 +104,9 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
       wiktionary: wiktionary
     )
 
-    error = assert_raises(LexicalValidationTemporaryError) do
-      validator.usual_verb_lemmas?(language: 'en', candidates: ['be', 'go'])
-    end
-    assert_match(/Wikidata is temporarily unavailable/, error.message)
+    result = validator.usual_verb_lemmas?(language: 'en', candidates: ['be', 'go'])
+    assert_equal ['wiktionary-verb-lemmas'], result['be']
+    refute result.key?('go')
   end
 
 
@@ -248,6 +247,18 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
       result = validator.usual_verb_lemmas?(language: 'nl', candidates: ['ging'])
       assert_equal false, result['ging']
     end
+  end
+
+
+  def test_parses_documented_named_language_and_positional_lemma_form
+    validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
+    assert_equal ['gehen'], validator.send(:extract_verb_form_lemmas, '{{verb form of|lang=de|gehen||3|s|pres}}', 'de')
+  end
+
+  def test_inflection_of_requires_verb_part_of_speech
+    validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
+    assert_equal ['gehen'], validator.send(:extract_verb_form_lemmas, '{{inflection of|de|gehen||3|s|pres|p=v}}', 'de')
+    assert_equal [], validator.send(:extract_verb_form_lemmas, '{{inflection of|de|gehen||nom|p=n}}', 'de')
   end
 
 
