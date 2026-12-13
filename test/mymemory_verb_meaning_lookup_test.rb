@@ -63,6 +63,29 @@ class MyMemoryVerbMeaningLookupTest < Minitest::Test
     assert_equal 'mymemory-translation-api', result[:source_id]
   end
 
+  def test_reports_anonymous_daily_quota_exhaustion_as_retryable
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate(
+        'responseStatus' => 403,
+        'responseDetails' => 'MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE REQUESTS FOR TODAY'
+      )
+    end
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      lookup = MyMemoryVerbMeaningLookup.new(
+        validator: @validator,
+        cache_path: File.join(@directory, 'quota-cache.json')
+      )
+      result = lookup.translate_only(language: 'en', lemma: 'go', target_language: 'nl')
+
+      assert_equal true, result[:retryable]
+      assert_match(/anonymous translation quota/, result[:error])
+    end
+  end
+
   def test_does_not_require_an_api_key_or_account
     lookup = MyMemoryVerbMeaningLookup.new(
       validator: @validator,
