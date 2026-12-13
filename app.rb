@@ -1631,6 +1631,21 @@ class RatatuiRubyApp
         return false
       end
 
+      # Difficulty for Quiz and Multiple Choice is selected by keyboard only.
+      # Mouse clicks must leave the instruction visible and cannot start the test.
+      if @active_focus == :study_focus_mode &&
+         defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty &&
+         %i[quiz multiple_choice].include?(@current_study_mode)
+        settings = AppConfig.settings
+        trigger_statusbar_message(
+          "#{settings.language_string(:statusbar_difficulty)}: #{settings.language_string(:statusbar_levels)}.",
+          type: :warning,
+          beep: false,
+          expires: false
+        )
+        return false
+      end
+
       # Quiz uses the whole study canvas for answer reveal. Route its click
       # before tree/table hit-testing so the underlying panels cannot consume it.
       if @active_focus == :study_focus_mode && @current_study_mode == :quiz
