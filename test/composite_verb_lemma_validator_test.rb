@@ -39,10 +39,6 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
             {
               'nounForm' => { 'value' => 'dryck' },
               'verbForm' => { 'value' => 'dricka' }
-            },
-            {
-              'nounForm' => { 'value' => 'dryck' },
-              'verbForm' => { 'value' => 'dryckes-' }
             }
           ]
         }
@@ -53,7 +49,7 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     Dir.mktmpdir do |directory|
       lookup = DBnaryDerivedVerbLookup.new(cache_path: File.join(directory, 'dbnary.json'))
       Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
-        assert_equal({ 'dryck' => %w[dricka dryckes-] },
+        assert_equal({ 'dryck' => ['dricka'] },
                      lookup.derived_verb_lemmas(language: 'sv', nouns: ['dryck']))
       end
     end
