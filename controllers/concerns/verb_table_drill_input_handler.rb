@@ -63,7 +63,7 @@ module VerbTableDrillInputHandler
 
     case normalized
     when '='
-      handle_table_speech(cards_list: rows, selected_row: @verb_table_drill_current_idx)
+      handle_table_speech({ cards_list: rows, selected_row: @verb_table_drill_current_idx })
       true
     when 'f2'
       current_verb = rows[@verb_table_drill_current_idx]
