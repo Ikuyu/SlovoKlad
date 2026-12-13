@@ -1982,7 +1982,10 @@ class RatatuiRubyApp
 
           unless handled
             if @active_focus == :study_focus_mode &&
-               @current_study_mode == :drill
+               @test_finished_waiting == true
+              handle_study_session_exit('enter', [], false)
+            elsif @active_focus == :study_focus_mode &&
+                  @current_study_mode == :drill
               handle_mouse_drill_click(x, y)
             else
               tree_handled = handle_mouse_tree_click(x, y, Array(raw_mods))
@@ -2010,7 +2013,10 @@ class RatatuiRubyApp
 
         unless handled
           if @active_focus == :study_focus_mode &&
-             @current_study_mode == :drill
+             @test_finished_waiting == true
+            handle_study_session_exit('enter', [], false)
+          elsif @active_focus == :study_focus_mode &&
+                @current_study_mode == :drill
             # The active Drill owns mouse input. Do not let the Tree's
             # previously rendered hitbox change focus during the session.
             handle_mouse_drill_click(x, y)
