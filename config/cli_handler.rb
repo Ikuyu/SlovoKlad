@@ -560,6 +560,7 @@ module CliHandler
       warn "\e[31mError:\e[0m Invalid language code: #{meaning_language.inspect}. Use a 2- or 3-letter code."
       exit(1)
     end
+    require_relative '../models/composite_verb_lemma_validator'
     require_relative '../models/google_translate_verb_meaning_lookup'
     lookup = GoogleTranslateVerbMeaningLookup.new
     filled = 0
