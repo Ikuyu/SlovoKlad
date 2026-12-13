@@ -431,6 +431,36 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
+  def test_wiktionary_confirms_infinitive_marked_and_particle_verb_phrases
+    pages = [
+      { 'title' => 'att', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Particle===\n# Used to indicate the infinitive form of a verb.\n" } } }] },
+      { 'title' => 'göra', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Verb===\n" } } }] },
+      { 'title' => 'vänta', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Verb===\n" } } }] },
+      { 'title' => 'på', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Preposition===\n" } } }] },
+      { 'title' => 'komma', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Verb===\n" } } }] },
+      { 'title' => 'ner', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Adverb===\n" } } }] },
+      { 'title' => 'hus', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Noun===\n" } } }] }
+    ]
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) { JSON.generate('query' => { 'pages' => pages }) }
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+    names = Object.new
+    names.define_singleton_method(:language_name_for) { |_language| 'Swedish' }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
+      result = validator.usual_verb_lemmas?(
+        language: 'sv',
+        candidates: ['att göra', 'att vänta på', 'att komma ner', 'att hus']
+      )
+      assert_equal true, result['att göra']
+      assert_equal true, result['att vänta på']
+      assert_equal true, result['att komma ner']
+      assert_equal false, result['att hus']
+    end
+  end
+
   def test_wiktionary_confirms_infinitive_marker_phrases_from_dictionary_evidence
     pages = [
       {
