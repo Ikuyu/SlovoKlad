@@ -599,16 +599,27 @@ class CompositeVerbLemmaValidator
   def usual_verb_lemmas?(language:, candidates:)
     words = Array(candidates).map(&:to_s).uniq
     confirmed = {}
-    wikidata_error = nil
+    dbnary_error = nil
     wiktionary_error = nil
+    wikidata_error = nil
 
-    # Wiktionary is the default independent check. Wikidata is consulted only
-    # when a caller explicitly injects it; it is never a runtime dependency.
+    # DBnary provides structured language/POS evidence and is checked first.
+    # This avoids making a rate-limited Wiktionary API the sole validator.
     begin
-      results = @wiktionary.usual_verb_lemmas?(language: language, candidates: words)
-      words.each { |word| confirmed[word] = [WiktionaryVerbLemmaValidator::SOURCE_ID] if results[word] }
+      results = @dbnary.usual_verb_lemmas?(language: language, candidates: words)
+      words.each { |word| confirmed[word] = [DBnaryDerivedVerbLookup::SOURCE_ID] if results[word] }
     rescue LexicalValidationTemporaryError => e
-      wiktionary_error = e
+      dbnary_error = e
+    end
+
+    remaining = words.reject { |word| confirmed.key?(word) }
+    if remaining.any?
+      begin
+        results = @wiktionary.usual_verb_lemmas?(language: language, candidates: remaining)
+        remaining.each { |word| confirmed[word] = [WiktionaryVerbLemmaValidator::SOURCE_ID] if results[word] }
+      rescue LexicalValidationTemporaryError => e
+        wiktionary_error = e
+      end
     end
 
     remaining = words.reject { |word| confirmed.key?(word) }
@@ -622,13 +633,14 @@ class CompositeVerbLemmaValidator
     end
 
     if confirmed.empty?
-      raise wikidata_error if wikidata_error
+      raise dbnary_error if dbnary_error
       raise wiktionary_error if wiktionary_error
+      raise wikidata_error if wikidata_error
     end
-    if wikidata_error || wiktionary_error
+    if dbnary_error || wikidata_error || wiktionary_error
       return LexicalValidationPartialResult.new(
         confirmed,
-        retryable_error: [wikidata_error, wiktionary_error].compact.map(&:message).join(' ')
+        retryable_error: [dbnary_error, wikidata_error, wiktionary_error].compact.map(&:message).join(' ')
       )
     end
     confirmed
