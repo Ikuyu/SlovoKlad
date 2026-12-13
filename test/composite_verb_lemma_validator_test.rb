@@ -29,7 +29,9 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
   end
 
   def test_composite_uses_wiktionary_when_wikidata_has_no_lexeme
-    validator = CompositeVerbLemmaValidator.new(wikidata: Wikidata.new, wiktionary: Wiktionary.new)
+    tdk = Object.new
+    tdk.define_singleton_method(:usual_verb_lemmas?) { |language:, candidates:| candidates.to_h { |word| [word, false] } }
+    validator = CompositeVerbLemmaValidator.new(wikidata: Wikidata.new, wiktionary: Wiktionary.new, tdk: tdk)
 
     result = validator.usual_verb_lemmas?(
       language: 'tr',
@@ -78,9 +80,12 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
       candidates.to_h { |candidate| [candidate, true] }
     end
 
+    tdk = Object.new
+    tdk.define_singleton_method(:usual_verb_lemmas?) { |language:, candidates:| candidates.to_h { |word| [word, false] } }
     validator = CompositeVerbLemmaValidator.new(
       wikidata: unavailable_wikidata,
-      wiktionary: wiktionary
+      wiktionary: wiktionary,
+      tdk: tdk
     )
 
     result = validator.usual_verb_lemmas?(language: 'en', candidates: ['be', 'go'])
@@ -143,5 +148,48 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
+
+
+  def test_tdk_confirms_exact_turkish_headword_with_verb_meaning
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate([
+        { 'madde' => 'göstermek', 'anlamlarListe' => [{ 'fiil' => '1' }] },
+        { 'madde' => 'gösterme', 'anlamlarListe' => [{ 'fiil' => '0' }] }
+      ])
+    end
+    fake_http = Object.new
+    captured_request = nil
+    fake_http.define_singleton_method(:request) do |request|
+      captured_request = request
+      response
+    end
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      validator = TdkTurkishVerbLemmaValidator.new
+      result = validator.usual_verb_lemmas?(language: 'tr', candidates: ['göstermek', 'gösterme'])
+
+      assert_equal true, result['göstermek']
+      assert_equal false, result['gösterme']
+      assert_equal 'göstermek', URI.decode_www_form(URI(captured_request.path).query).to_h['ara']
+    end
+  end
+
+  def test_composite_uses_tdk_for_turkish_when_wiktionary_does_not_confirm
+    wikidata = Object.new
+    wikidata.define_singleton_method(:usual_verb_lemmas?) { |language:, candidates:| candidates.to_h { |word| [word, false] } }
+    wiktionary = Object.new
+    wiktionary.define_singleton_method(:usual_verb_lemmas?) { |language:, candidates:| candidates.to_h { |word| [word, false] } }
+    tdk = Object.new
+    tdk.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      candidates.to_h { |word| [word, word == 'göstermek'] }
+    end
+
+    validator = CompositeVerbLemmaValidator.new(wikidata: wikidata, wiktionary: wiktionary, tdk: tdk)
+    result = validator.usual_verb_lemmas?(language: 'tr', candidates: ['göstermek', 'maliyet'])
+
+    assert_equal ['tdk-turkish-dictionary'], result['göstermek']
+    refute result.key?('maliyet')
+  end
 
 end
