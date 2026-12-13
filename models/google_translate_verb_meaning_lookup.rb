@@ -67,7 +67,10 @@ class GoogleTranslateVerbMeaningLookup
             translated = cached_translation(source_language, source_text, target)
             if translated.nil?
               if provider_blocked?
-                results[index] = { error: 'Google Translate is blocked or rate-limited for this run; no further provider requests will be sent.' }
+                results[index] = {
+                  error: 'Google Translate is blocked or rate-limited for this run; no further provider requests will be sent.',
+                  retryable: true
+                }
                 next
               end
               translated = translate(source_language, source_text, target)
