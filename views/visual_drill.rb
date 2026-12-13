@@ -66,18 +66,14 @@ class RatatuiRubyApp
     @visual_drill_next_hitbox = { x: center_x + right_start, y: line_y, width: 1, height: 1 }
 
     if @test_show_context
-      divider_y = region.y + region.height - 2
-      frame.render_widget(
-        tui.paragraph(text: '─' * region.width, style: { fg: dim, bg: bg }),
-        RatatuiRuby::Layout::Rect.new(region.x, divider_y, region.width, 1)
-      )
-      context = card.context.to_s.strip
-      context = settings.language_string(:study_context_not_available) if context.empty?
-      context_line = "#{settings.language_string(:study_context)}#{context}"
-      frame.render_widget(
-        tui.paragraph(text: context_line, wrap: false,
-                      style: { fg: settings.theme_item(:studysessions_context), bg: bg }),
-        RatatuiRuby::Layout::Rect.new(region.x + 1, divider_y + 1, [region.width - 2, 1].max, 1)
+      context_geometry = {
+        text_start_x: region.x + 1,
+        padding_side: 1,
+        middle_sep_x: region.x + (region.width / 2)
+      }
+      render_drill_context_panel(
+        tui, frame, settings, region, context_geometry,
+        bg, { fg: dim, bg: bg }, false
       )
     end
   end
