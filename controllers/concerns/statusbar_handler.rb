@@ -1148,8 +1148,8 @@ module StatusbarInputHandler
         if respond_to?(
           :trigger_statusbar_message, true
         )
-          trigger_statusbar_message(settings.language_string(:statusbar_include_header), type: :warning,
-                                                                                         beep: settings.sounds, expires: false)
+          trigger_statusbar_message(settings.language_string(:statusbar_include_header), type: :info,
+                                                                                         beep: false, expires: false)
         end
         @awaiting_export_header_selection = { paths: ctx[:paths] }
         false
@@ -1168,7 +1168,7 @@ module StatusbarInputHandler
         if respond_to?(
           :trigger_statusbar_message, true
         )
-          trigger_statusbar_message("#{settings.language_string(:statusbar_choose_format)}: #{settings.language_string(:statusbar_format)}", type: :warning, beep: settings.sounds,
+          trigger_statusbar_message("#{settings.language_string(:statusbar_choose_format)}: #{settings.language_string(:statusbar_format)}?", type: :info, beep: false,
                                                                                                                                              expires: false)
         end
         @active_focus = :command_mode
