@@ -220,7 +220,7 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
 
     result = validator.resolve_verb_lemmas(language: 'nl', candidates: ['ging', 'liep'])
 
-    assert_equal({ lemma: 'gaan', source_ids: ['wiktionary-verb-lemmas'] }, result['ging'])
+    assert_equal({ lemma: 'gaan', source_ids: ['wikidata-verb-lemmas'] }, result['ging'])
     refute result.key?('liep')
   end
 
