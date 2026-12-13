@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'base64'
 require 'digest'
 require 'fileutils'
 require 'json'
@@ -9,14 +10,12 @@ require 'tmpdir'
 require 'time'
 require 'uri'
 
-# Finds a representative Wikimedia Commons image for a term and renders it
-# as true-colour Unicode half-blocks. Network work is performed off the TUI
-# thread; downloaded images are cached between sessions.
+# Finds a representative Wikimedia Commons image for a term and displays it
+# with the Kitty graphics protocol supported by Ghostty and iTerm2. Network
+# work is performed off the TUI thread; PNGs are cached between sessions.
 class TerminalImageRenderer
   API_ENDPOINT = 'https://commons.wikimedia.org/w/api.php'
   USER_AGENT = 'SlovoKlad/1.0 (https://github.com/Ikuyu/SlovoKlad)'
-  DEFAULT_WIDTH = 12
-  DEFAULT_HEIGHT = 8
   ALLOWED_IMAGE_HOSTS = %w[upload.wikimedia.org thumb.wikimedia.org].freeze
 
   def initialize(cache_dir: File.join(Dir.home, '.cache', 'slovoklad', 'term_images'))
@@ -96,7 +95,7 @@ class TerminalImageRenderer
 
     width = rect.width.to_i
     height = rect.height.to_i
-    glyph = status == :loading ? "⌛\uFE0E" : '∅'
+    glyph = status == :loading ? "⌛\\uFE0E" : '∅'
     inner_width = width - 2
     rows = []
     rows << "┌#{'─' * inner_width}┐"
@@ -111,7 +110,7 @@ class TerminalImageRenderer
 
     frame.render_widget(
       tui.paragraph(
-        text: rows.join("\n"),
+        text: rows.join("\\n"),
         style: {
           fg: AppConfig.settings.theme_item(:window_border),
           bg: AppConfig.settings.theme_item(:background)
@@ -124,55 +123,58 @@ class TerminalImageRenderer
     false
   end
 
-  # Draws an image into the supplied terminal rectangle. Each terminal cell
-  # represents two vertically stacked pixels using U+2580 (upper half block).
-  def render(frame, tui, image, rect)
-    return false unless image && rect.width.to_i.positive? && rect.height.to_i.positive?
+  # Only enable terminal graphics in the two terminal emulators used by the app.
+  def graphics_supported?
+    program = ENV['TERM_PROGRAM'].to_s.downcase
+    program == 'ghostty' || program.include?('iterm') ||
+      ENV.key?('ITERM_SESSION_ID') || ENV.key?('GHOSTTY_RESOURCES_DIR')
+  end
 
-    pixels = image[:pixels]
-    source_height = pixels.length
-    source_width = pixels.first ? pixels.first.length : 0
-    return false if source_width.zero? || source_height.zero?
+  # Builds a placement request during the Ratatui draw pass. The actual escape
+  # sequence is sent only after Ratatui has flushed the frame.
+  def terminal_request(image, rect)
+    return nil unless graphics_supported? && image && File.file?(image[:path])
 
-    target_width = rect.width.to_i
-    target_height = rect.height.to_i * 2
-    target_aspect = target_width.to_f / target_height
-    source_aspect = source_width.to_f / source_height
-    if source_aspect > target_aspect
-      crop_height = source_height
-      crop_width = [(source_height * target_aspect).round, 1].max
-      crop_x = (source_width - crop_width) / 2
-      crop_y = 0
-    else
-      crop_width = source_width
-      crop_height = [(source_width / target_aspect).round, 1].max
-      crop_x = 0
-      crop_y = (source_height - crop_height) / 2
-    end
+    {
+      path: image[:path],
+      x: rect.x.to_i,
+      y: rect.y.to_i,
+      width: rect.width.to_i,
+      height: rect.height.to_i
+    }
+  end
 
-    rect.height.to_i.times do |row|
-      spans = []
-      rect.width.to_i.times do |column|
-        x = crop_x + ((column.to_f / target_width) * crop_width).floor
-        upper_y = crop_y + (((row * 2).to_f / target_height) * crop_height).floor
-        x = x.clamp(0, source_width - 1)
-        upper_y = upper_y.clamp(0, source_height - 1)
-        lower_y = [upper_y + 1, source_height - 1].min
-        upper = pixels[upper_y][x]
-        lower = pixels[lower_y][x]
-        spans << RatatuiRuby::Text::Span.new(
-          content: '▀',
-          style: { fg: rgb(upper), bg: rgb(lower) }
-        )
-      end
-      frame.render_widget(
-        tui.paragraph(text: RatatuiRuby::Text::Line.new(spans: spans)),
-        RatatuiRuby::Layout::Rect.new(rect.x, rect.y + row, rect.width, 1)
-      )
-    end
+  # Place a PNG using native terminal pixels, not character-cell approximations.
+  def display_terminal_image(request)
+    return false unless request && graphics_supported?
+
+    key = request.values_at(:path, :x, :y, :width, :height)
+    return true if @visible_image_key == key
+
+    clear_terminal_image
+    encoded_path = Base64.strict_encode64(request.fetch(:path))
+    sequence = +"\\e[#{request.fetch(:y) + 1};#{request.fetch(:x) + 1}H"
+    sequence << "\\e_Ga=T,t=f,f=100,c=#{request.fetch(:width)},r=#{request.fetch(:height)},C=1,q=2;#{encoded_path}\\e\\\\"
+    $stdout.write(sequence)
+    $stdout.flush
+    @visible_image_key = key
+    log_event('terminal-image', "kitty_image_placed x=#{request[:x]} y=#{request[:y]} width=#{request[:width]} height=#{request[:height]}")
     true
   rescue StandardError => error
-    log_failure(image && image[:title] ? image[:title] : 'terminal-render', error)
+    log_failure('terminal-image', error)
+    false
+  end
+
+  # Remove our previous overlay when the user leaves an image-enabled view.
+  def clear_terminal_image
+    return false unless @visible_image_key
+
+    $stdout.write("\\e_Ga=d,d=a\\e\\\\")
+    $stdout.flush
+    @visible_image_key = nil
+    true
+  rescue StandardError => error
+    log_failure('terminal-image', error)
     false
   end
 
@@ -181,24 +183,23 @@ class TerminalImageRenderer
   def load_or_fetch(term)
     FileUtils.mkdir_p(@cache_dir)
     key = Digest::SHA256.hexdigest(term.downcase)
-    bmp_path = File.join(@cache_dir, "#{key}.bmp")
+    png_path = File.join(@cache_dir, "#{key}.png")
     title_path = File.join(@cache_dir, "#{key}.json")
 
-    unless File.file?(bmp_path) && File.file?(title_path)
+    unless File.file?(png_path) && File.file?(title_path)
       log_event(term, 'cache_miss_searching_commons')
       title, image_url = search_commons(term)
       return nil unless image_url
 
-      download_and_convert(image_url, bmp_path, term)
+      download_and_convert(image_url, png_path, term)
       File.write(title_path, JSON.generate(title: title, term: term))
     end
 
-    pixels = read_bmp(bmp_path)
-    log_event(term, "bmp_decoded dimensions=#{pixels.first.length}x#{pixels.length}")
-    { title: JSON.parse(File.read(title_path)).fetch('title', term), pixels: pixels }
+    log_event(term, "png_ready bytes=#{File.size(png_path)}")
+    { title: JSON.parse(File.read(title_path)).fetch('title', term), path: png_path }
   rescue StandardError => error
     log_failure(term, error)
-    [bmp_path, title_path].each { |path| File.delete(path) if File.file?(path) }
+    [png_path, title_path].each { |path| File.delete(path) if path && File.file?(path) }
     nil
   end
 
@@ -228,7 +229,7 @@ class TerminalImageRenderer
       prop: 'imageinfo',
       pageids: pages.keys.join('|'),
       iiprop: 'url',
-      iiurlwidth: '256',
+      iiurlwidth: '768',
       format: 'json'
     )
     info_response = http_get(info_uri)
@@ -254,7 +255,7 @@ class TerminalImageRenderer
     [nil, nil]
   end
 
-  def download_and_convert(image_url, bmp_path, term)
+  def download_and_convert(image_url, png_path, term)
     uri = URI(image_url)
     raise 'Unexpected image host' unless allowed_image_uri?(uri)
 
@@ -266,13 +267,13 @@ class TerminalImageRenderer
       extension = '.img' if extension.empty?
       source_path = File.join(directory, "source-image#{extension}")
       File.binwrite(source_path, response.body)
-      output_path = File.join(directory, 'image.bmp')
+      output_path = File.join(directory, 'image.png')
 
       if RUBY_PLATFORM.include?('darwin')
-        _stdout, stderr, status = Open3.capture3('sips', '-s', 'format', 'bmp', source_path, '--out', output_path)
+        _stdout, stderr, status = Open3.capture3('sips', '-s', 'format', 'png', source_path, '--out', output_path)
         raise "Image conversion failed: #{stderr}" unless status.success?
       elsif system('magick', '-version', out: File::NULL, err: File::NULL)
-        _stdout, stderr, status = Open3.capture3('magick', source_path, 'BMP3:' + output_path)
+        _stdout, stderr, status = Open3.capture3('magick', source_path, 'PNG:' + output_path)
         raise "Image conversion failed: #{stderr}" unless status.success?
       else
         raise 'No supported image converter is installed'
@@ -280,8 +281,8 @@ class TerminalImageRenderer
 
       raise 'Image converter produced no output file' unless File.file?(output_path) && File.size?(output_path)
 
-      FileUtils.mv(output_path, bmp_path)
-      log_event(term, "image_converted bytes=#{File.size(bmp_path)}")
+      FileUtils.mv(output_path, png_path)
+      log_event(term, "image_converted_to_png bytes=#{File.size(png_path)}")
     end
   end
 
@@ -356,7 +357,4 @@ class TerminalImageRenderer
     nil
   end
 
-  def rgb(pixel)
-    format('#%02X%02X%02X', *pixel)
-  end
 end
