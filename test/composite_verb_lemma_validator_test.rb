@@ -345,4 +345,35 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
   end
 
 
+
+  def test_fetches_and_resolves_realistic_swedish_and_turkish_form_pages
+    pages = [
+      {
+        'title' => 'gick',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\\n===Verb===\\n{{head|sv|verb form}}\\n# {{sv-verb-form-past|gå}}\\n" } } }]
+      },
+      {
+        'title' => 'oldum',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Turkish==\\n===Verb===\\n{{head|tr|verb form}}\\n# {{tr-verb form of|olmak}}\\n" } } }]
+      }
+    ]
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) { JSON.generate('query' => { 'pages' => pages }) }
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
+      assert_equal({ 'gick' => 'gå' }, validator.resolve_verb_lemmas(language: 'sv', candidates: ['gick']))
+      assert_equal({ 'oldum' => 'olmak' }, validator.resolve_verb_lemmas(language: 'tr', candidates: ['oldum']))
+    end
+  end
+
+  def test_swedish_language_name_has_a_fallback_when_wikidata_metadata_is_missing
+    unavailable_names = Object.new
+    unavailable_names.define_singleton_method(:language_name_for) { |_language| nil }
+    validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: unavailable_names)
+    assert_equal 'Swedish', WiktionaryVerbLemmaValidator::FALLBACK_LANGUAGE_NAMES.fetch('sv')
+  end
+
 end
