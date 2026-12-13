@@ -163,7 +163,7 @@ class WiktionaryVerbLemmaValidator
       noun = words.find { |word| word.casecmp?(title) }
       next unless noun
 
-      links = linked_lexemes(wikitext)
+      links = linked_lexemes(wikitext, language_codes: language_codes_for(code))
       result[noun] = links if links.any?
     end
   end
@@ -176,9 +176,39 @@ class WiktionaryVerbLemmaValidator
   # related words, derived words, and etymological relatives. Collecting page
   # links is language-neutral; the separate POS/language validation prevents
   # foreign-language links and non-verbs from being accepted.
-  def linked_lexemes(wikitext)
-    wikitext.to_s.scan(/\[\[([^\]|#]+)(?:\|[^\]]*)?\]\]/).flatten.filter_map do |target|
+  def linked_lexemes(wikitext, language_codes: [])
+    source = wikitext.to_s
+    direct_links = source.scan(/\[\[([^\]|#]+)(?:\|[^\]]*)?\]\]/).flatten
+
+    # Wiktionary commonly stores displayed lexical links in language-tagged
+    # templates (for example {{l|sv|dricka}}), not literal [[...]] links.
+    # Extract the term only when a positional argument identifies the target
+    # language by an ISO code. This is language-neutral and lets the ordinary
+    # POS validator reject unrelated links later.
+    codes = Array(language_codes).map { |code| code.to_s.downcase }.uniq
+    template_links = template_invocations(source).filter_map do |invocation|
+      arguments = split_template_arguments(invocation)
+      positional = []
+      named = {}
+      arguments.each do |argument|
+        if (match = argument.match(/\A\s*([a-z_]+)\s*=\s*(.*?)\s*\z/i))
+          named[match[1].downcase] = match[2]
+        else
+          positional << argument.to_s.strip
+        end
+      end
+
+      language_index = positional.index { |value| codes.include?(value.downcase) }
+      next unless language_index
+
+      term = positional[language_index + 1]
+      term ||= named['term'] || named['alt'] || named['word']
+      term.to_s
+    end
+
+    (direct_links + template_links).filter_map do |target|
       word = target.to_s.strip
+      word = word.sub(/\A\[\[([^\]|]+)(?:\|[^\]]*)?\]\]\z/, '\\1')
       next if word.empty? || word.include?(':') || word.match?(/[\[\]{}|]/)
 
       word
