@@ -86,6 +86,57 @@ class DBnaryDerivedVerbLookup
     raise LexicalValidationTemporaryError, 'DBnary returned unreadable lexical data.'
   end
 
+  # Resolves explicitly recorded inflected verb forms through DBnary morphology.
+  # The form must be attached to a verb entry; spelling-based guessing is never used.
+  def resolve_verb_lemmas(language:, candidates:)
+    code = language.to_s.strip.downcase
+    words = Array(candidates).map(&:to_s).reject { |word| word.strip.empty? }.uniq
+    return {} unless code.match?(/\\A[a-z]{2,3}\\z/) && words.any?
+
+    words.each_slice(20).each_with_object({}) do |batch, results|
+      resolve_form_batch(code, batch).each { |form, lemma| results[form] = lemma }
+    end
+  end
+
+  def resolve_form_batch(code, words)
+    values = words.map { |word| %("#{escape_literal(word)}"@#{code}) }.join(' ')
+    query = PREFIXES + <<~SPARQL
+      SELECT DISTINCT ?verbForm ?lemmaForm
+      WHERE {
+        GRAPH ?graph {
+          VALUES ?verbForm { #{values} }
+          ?verbEntry a ontolex:LexicalEntry ;
+                     lime:language "#{code}" ;
+                     lexinfo:partOfSpeech lexinfo:verb ;
+                     ontolex:canonicalForm/ontolex:writtenRep ?lemmaForm ;
+                     ontolex:otherForm/ontolex:writtenRep ?verbForm .
+        }
+        FILTER(STRSTARTS(STR(?graph), "http://kaiko.getalp.org/dbnary/"))
+      }
+      LIMIT 500
+    SPARQL
+    uri = URI(@endpoint)
+    uri.query = URI.encode_www_form('query' => query, 'format' => 'application/sparql-results+json')
+    request = Net::HTTP::Get.new(uri)
+    request['Accept'] = 'application/sparql-results+json'
+    request['User-Agent'] = USER_AGENT
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
+                               open_timeout: 8, read_timeout: 25) { |http| http.request(request) }
+    unless response.is_a?(Net::HTTPSuccess)
+      raise LexicalValidationTemporaryError, "DBnary is temporarily unavailable (HTTP #{response.code})."
+    end
+    bindings = JSON.parse(response.body).dig('results', 'bindings') || []
+    bindings.each_with_object({}) do |binding, result|
+      form = binding.dig('verbForm', 'value').to_s
+      lemma = binding.dig('lemmaForm', 'value').to_s
+      result[form] = lemma if words.include?(form) && !lemma.empty?
+    end
+  rescue Timeout::Error, SocketError, SystemCallError => e
+    raise LexicalValidationTemporaryError, "DBnary is temporarily unreachable (#{e.class}: #{e.message})."
+  rescue JSON::ParserError
+    raise LexicalValidationTemporaryError, 'DBnary returned unreadable lexical data.'
+  end
+
   def derived_verb_lemmas(language:, nouns:)
     code = language.to_s.strip.downcase
     words = Array(nouns).map(&:to_s).reject { |word| word.strip.empty? }.uniq
@@ -121,10 +172,21 @@ class DBnaryDerivedVerbLookup
           ?verbEntry lime:language "#{code}" ;
                      lexinfo:partOfSpeech lexinfo:verb ;
                      ontolex:canonicalForm/ontolex:writtenRep ?verbForm .
+          # Wiktionary derivations are represented between pages, entries,
+          # or senses. In particular, DBnary commonly stores the target noun
+          # page as derivedFrom the source verb lexical entry.
           {
             ?nounPage dbnary:derivedFrom ?verbPage .
           } UNION {
             ?verbPage dbnary:derivedFrom ?nounPage .
+          } UNION {
+            ?nounPage dbnary:derivedFrom ?verbEntry .
+          } UNION {
+            ?verbEntry dbnary:derivedFrom ?nounPage .
+          } UNION {
+            ?nounEntry dbnary:derivedFrom ?verbEntry .
+          } UNION {
+            ?verbEntry dbnary:derivedFrom ?nounEntry .
           }
         }
         FILTER(STRSTARTS(STR(?graph), "http://kaiko.getalp.org/dbnary/"))
