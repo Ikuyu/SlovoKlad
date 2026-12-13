@@ -2168,6 +2168,8 @@ class RatatuiRubyApp
     in { type: :mouse, kind: 'moved', x:, y: }
       if @active_focus == :study_focus_mode && @current_study_mode == :verb_table_drill
         handle_mouse_verb_table_drill_hover(x, y)
+      elsif @active_focus == :study_focus_mode && @current_study_mode == :drill
+        handle_mouse_drill_hover(x, y)
       elsif @menu_submenu_pinned && @menu_dropdown_open && @active_focus == :menu
         # A pinned submenu remains mouse-navigable even while a passive popup
         # is present; its own hit-testing takes precedence over panel hover.
