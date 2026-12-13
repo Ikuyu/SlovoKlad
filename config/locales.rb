@@ -361,7 +361,7 @@ module AppTranslations
         :edit-verb          : Edit verb
         :delete-verbs       : Delete verb(s)
         :dr                 : Drill
-        :vd                 : Drill verbs (verbs table only)
+        :vd                 : Drill verbs
         :qz                 : Quiz
         :mc                 : Multiple choice
         :pm                 : Play Memory
@@ -910,7 +910,7 @@ module AppTranslations
         :edit-verb          : Werkwoord bewerken
         :delete-verbs       : Werkwoord(en) verwijderen
         :dr                 : Stampen
-        :vd                 : Werkwoorden stampen (alleen in de werkwoordentabel)
+        :vd                 : Werkwoorden stampen
         :qz                 : Overhoren
         :mc                 : Meerkeuzevragen
         :pm                 : Speel Memory
