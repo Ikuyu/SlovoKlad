@@ -1,0 +1,183 @@
+# frozen_string_literal: true
+
+require 'digest'
+require 'fileutils'
+require 'json'
+require 'net/http'
+require 'uri'
+
+# Anonymous MyMemory translation followed by a Wikidata lexical-lemma check.
+# No account, API key, local translation engine, or alternate provider is used.
+class MyMemoryVerbMeaningLookup
+  MYMEMORY_SOURCE_ID = 'mymemory-translation-api'
+  WIKIDATA_SOURCE_ID = 'wikidata-verb-lemmas'
+  ENDPOINT = 'https://api.mymemory.translated.net/get'
+
+  def initialize(endpoint: ENDPOINT, validator: WikidataVerbLemmaValidator.new,
+                 cache_path: File.join(Dir.home, '.cache', 'slovoklad', 'verb_meanings.json'))
+    @endpoint = endpoint
+    @validator = validator
+    @cache_path = cache_path
+    @cache = load_cache
+    @last_error = nil
+  end
+
+  attr_reader :last_error
+
+  def lookup(language:, lemma:, target_language:)
+    source_language = language.to_s.strip.downcase
+    target = target_language.to_s.strip.downcase
+    source_text = lemma.to_s.strip
+    raise ArgumentError, 'Source and target language codes must be 2 or 3 letters.' unless
+      source_language.match?(/\\A[a-z]{2,3}\\z/) && target.match?(/\\A[a-z]{2,3}\\z/)
+    return nil if source_text.empty?
+
+    @last_error = nil
+    translated = cached_translation(source_language, source_text, target)
+    translated ||= translate(source_language, source_text, target)
+    return nil if translated.to_s.strip.empty?
+
+    validation_key = cache_key('target-verb-lemma', target, translated)
+    unless @cache[validation_key] == true
+      unless @validator.usual_verb_lemma?(language: target, candidate: translated)
+        @last_error = 'MyMemory returned a translation that is not confirmed as a usual verb lemma in the target language.'
+        return nil
+      end
+      @cache[validation_key] = true
+      save_cache
+    end
+
+    {
+      meaning: translated,
+      source_ids: [MYMEMORY_SOURCE_ID, WIKIDATA_SOURCE_ID]
+    }
+  rescue StandardError => e
+    @last_error = e.message
+    nil
+  end
+
+  def sources_for(source_ids)
+    sources = {
+      MYMEMORY_SOURCE_ID => {
+        'id' => MYMEMORY_SOURCE_ID,
+        'name' => 'MyMemory Translation API',
+        'provider' => 'Translated',
+        'url' => 'https://mymemory.translated.net/doc/spec.php'
+      },
+      WIKIDATA_SOURCE_ID => {
+        'id' => WIKIDATA_SOURCE_ID,
+        'name' => 'Wikidata Lexemes',
+        'provider' => 'Wikidata',
+        'url' => 'https://www.wikidata.org/wiki/Wikidata:Lexicographical_data/Documentation'
+      }
+    }
+    Array(source_ids).filter_map { |source_id| sources[source_id] }
+  end
+
+  private
+
+  def cached_translation(source_language, source_text, target_language)
+    @cache[cache_key('translation', source_language, source_text, target_language)]
+  end
+
+  def translate(source_language, source_text, target_language)
+    uri = URI(@endpoint)
+    uri.query = URI.encode_www_form(
+      'q' => source_text,
+      'langpair' => "#{source_language}|#{target_language}",
+      'mt' => '1'
+    )
+    request = Net::HTTP::Get.new(uri)
+    request['Accept'] = 'application/json'
+    request['User-Agent'] = 'SlovoKlad/1.0 (anonymous MyMemory API client)'
+
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
+                               open_timeout: 8, read_timeout: 20) do |http|
+      http.request(request)
+    end
+    raise "MyMemory HTTP #{response.code}: #{response.body.to_s[0, 300]}" unless response.is_a?(Net::HTTPSuccess)
+
+    document = JSON.parse(response.body)
+    status = document['responseStatus'].to_i
+    unless status == 200
+      detail = document.dig('responseDetails').to_s
+      raise "MyMemory translation failed (status #{status}): #{detail[0, 200]}"
+    end
+
+    translated = document.dig('responseData', 'translatedText').to_s.strip
+    raise 'MyMemory returned an empty translation.' if translated.empty?
+    raise 'MyMemory source form exceeds the 500-byte API limit.' if source_text.bytesize > 500
+
+    @cache[cache_key('translation', source_language, source_text, target_language)] = translated
+    save_cache
+    translated
+  end
+
+  def cache_key(*parts)
+    Digest::SHA256.hexdigest(parts.join("\\0"))
+  end
+
+  def load_cache
+    return {} unless File.file?(@cache_path)
+
+    JSON.parse(File.read(@cache_path, encoding: 'UTF-8'))
+  rescue JSON::ParserError, SystemCallError
+    {}
+  end
+
+  def save_cache
+    FileUtils.mkdir_p(File.dirname(@cache_path))
+    temporary_path = "#{@cache_path}.tmp"
+    File.write(temporary_path, JSON.pretty_generate(@cache), encoding: 'UTF-8')
+    File.rename(temporary_path, @cache_path)
+  rescue SystemCallError
+    # Caching is best-effort; it must never prevent a successful lookup.
+    nil
+  end
+end
+
+# Confirms that the translated string is used as the target language's
+# dictionary lemma for a verb. This follows each language's lexicographic
+# convention instead of assuming every language uses an infinitive form.
+class WikidataVerbLemmaValidator
+  ENDPOINT = 'https://query.wikidata.org/sparql'
+  USER_AGENT = 'SlovoKlad/1.0 (verb meaning validation)'
+
+  def initialize(endpoint: ENDPOINT)
+    @endpoint = endpoint
+  end
+
+  def usual_verb_lemma?(language:, candidate:)
+    code = language.to_s.strip.downcase
+    word = candidate.to_s.strip
+    return false unless code.match?(/\\A[a-z]{2,3}\\z/) && !word.empty?
+
+    query = <<~SPARQL
+      PREFIX wd: <http://www.wikidata.org/entity/>
+      PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+      PREFIX wikibase: <http://wikiba.se/ontology#>
+      PREFIX dct: <http://purl.org/dc/terms/>
+      SELECT ?lexeme WHERE {
+        ?lexeme dct:language ?language ;
+                wikibase:lexicalCategory wd:Q24905 ;
+                wikibase:lemma ?lemma .
+        ?language (wdt:P218|wdt:P219) #{JSON.generate(code)} .
+        FILTER(LCASE(STR(?lemma)) = LCASE(#{JSON.generate(word)}))
+      }
+      LIMIT 1
+    SPARQL
+
+    uri = URI(@endpoint)
+    uri.query = URI.encode_www_form(query: query, format: 'json')
+    request = Net::HTTP::Get.new(uri)
+    request['Accept'] = 'application/sparql-results+json'
+    request['User-Agent'] = USER_AGENT
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
+                               open_timeout: 8, read_timeout: 20) do |http|
+      http.request(request)
+    end
+    raise "Wikidata query HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
+
+    JSON.parse(response.body).dig('results', 'bindings').to_a.any?
+  end
+end
