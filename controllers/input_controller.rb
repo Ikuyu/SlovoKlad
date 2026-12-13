@@ -1479,7 +1479,7 @@ def handle_study_difficulty_input(key_raw_check, settings)
     Process.clock_gettime(Process::CLOCK_MONOTONIC) + 1.0
 
   # Start sound without blocking the event loop.
-  @test_start_sound = SoundManager.play(:start)
+  @test_start_sound = SoundManager.play(:start, force: true)
 
   @test_start_sound_deadline = if @test_start_sound && @test_start_sound.respond_to?(:duration)
                                  Process.clock_gettime(Process::CLOCK_MONOTONIC) +
