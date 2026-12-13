@@ -108,6 +108,7 @@ class GoogleTranslateVerbMeaningLookup
             cache_set(cache_key('target-verb-lemma', target, candidate), validation[candidate]) if validation[candidate]
           end
         end
+        retryable_validation_error = validation.retryable_error if validation.respond_to?(:retryable_error)
         indexes.each do |index|
           candidate = results[index][:candidate]
           confirmed = cache_value(cache_key('target-verb-lemma', target, candidate)) || validation[candidate]
@@ -120,6 +121,8 @@ class GoogleTranslateVerbMeaningLookup
                                validation_sources = confirmed == true ? [WIKIDATA_SOURCE_ID] : Array(confirmed)
                              end
                              { meaning: canonical, source_ids: ([GOOGLE_SOURCE_ID] + Array(validation_sources)).uniq }
+                           elsif retryable_validation_error
+                             { error: retryable_validation_error, candidate: candidate, retryable: true }
                            else
                              { error: 'Google Translate returned a translation that is not confirmed as a usual verb lemma in the target language.', candidate: candidate }
                            end
