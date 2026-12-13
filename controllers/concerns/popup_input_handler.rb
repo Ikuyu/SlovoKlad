@@ -664,6 +664,11 @@ module PopupInputHandler
             table_id = popup[:verb_table_table_ids]&.[](selected_index)
             @popup.close
             table_id ? select_verb_table_by_id(table_id) : apply_selected_verb_table_language(language)
+          elsif popup[:context_menu_source] == :table && popup[:verb_table_context] && action == :study
+            @popup.close
+            @active_focus = :table
+            @last_focus = :table
+            start_verb_table_drill(AppConfig.settings)
           else
             @popup.close
             @active_focus = popup[:context_menu_source] == :table ? :table : :tree
