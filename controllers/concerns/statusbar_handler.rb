@@ -630,7 +630,7 @@ module StatusbarInputHandler
 
     if @verb_table_view_active
       trigger_statusbar_message(
-        'Study commands are not available in the Verbs workspace.',
+        'Deck study commands are not available in the Verbs workspace.',
         type: :error,
         beep: settings.sounds
       ) if respond_to?(:trigger_statusbar_message, true)
