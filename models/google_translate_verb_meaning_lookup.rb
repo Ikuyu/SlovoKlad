@@ -60,12 +60,14 @@ class GoogleTranslateVerbMeaningLookup
               results[index] = { error: 'Empty source form.' }
               next
             end
-            if provider_blocked?
-              results[index] = { error: 'Google Translate is blocked or rate-limited for this run; no further provider requests will be sent.' }
-              next
-            end
             translated = cached_translation(source_language, source_text, target)
-            translated ||= translate(source_language, source_text, target)
+            if translated.nil?
+              if provider_blocked?
+                results[index] = { error: 'Google Translate is blocked or rate-limited for this run; no further provider requests will be sent.' }
+                next
+              end
+              translated = translate(source_language, source_text, target)
+            end
             results[index] = translated.to_s.strip.empty? ? { error: 'Google Translate returned an empty translation.' } : { candidate: translated, target: target }
           rescue StandardError => e
             results[index] = { error: e.message, retryable: e.is_a?(WikidataTemporaryError) }
