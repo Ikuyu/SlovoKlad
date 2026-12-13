@@ -205,4 +205,25 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
   end
 
 
+  def test_composite_resolves_inflected_form_and_reports_dictionary_provenance
+    wikidata = Object.new
+    wikidata.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      candidates.to_h { |candidate| [candidate, false] }
+    end
+    wiktionary = Object.new
+    wiktionary.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      candidates.to_h { |candidate| [candidate, false] }
+    end
+    wiktionary.define_singleton_method(:resolve_verb_lemmas) do |language:, candidates:|
+      { 'ging' => 'gaan' }
+    end
+    validator = CompositeVerbLemmaValidator.new(wikidata: wikidata, wiktionary: wiktionary)
+
+    result = validator.resolve_verb_lemmas(language: 'nl', candidates: ['ging', 'liep'])
+
+    assert_equal({ lemma: 'gaan', source_ids: ['wiktionary-verb-lemmas'] }, result['ging'])
+    refute result.key?('liep')
+  end
+
+
 end
