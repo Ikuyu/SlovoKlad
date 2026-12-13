@@ -97,6 +97,13 @@ class RatatuiRubyApp
                end
       row_fg = selected ? settings.theme_item(:selected_row_foreground) : settings.theme_item(:foreground)
       row_style = tui.style(fg: row_fg, bg: row_bg, modifiers: selected ? [:bold] : [])
+      # Paint the complete inner row first. This keeps the selection highlight
+      # continuous even when vertical column dividers are disabled.
+      inner_width = [region.width - 2, 0].max
+      if inner_width.positive?
+        frame.render_widget(tui.paragraph(text: ' ' * inner_width, style: row_style),
+                            RatatuiRuby::Layout::Rect.new(region.x + 1, y, inner_width, 1))
+      end
       revealed = Array(@verb_table_drill_revealed && @verb_table_drill_revealed[row_index])
       values = verb_table_drill_values(verb, table, columns)
       prompt_key = verb_table_drill_prompt_key(verb, row_index, settings.study_strategy)
