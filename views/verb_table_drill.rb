@@ -113,10 +113,6 @@ class RatatuiRubyApp
           x += 1
         end
       end
-      if selected
-        frame.render_widget(tui.paragraph(text: '›', style: row_style),
-                            RatatuiRuby::Layout::Rect.new(region.x, y, 1, 1))
-      end
     end
 
   end
