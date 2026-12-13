@@ -295,4 +295,12 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
   end
 
 
+  def test_recognizes_shared_verb_inflection_templates_and_prefixed_language_templates
+    validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
+    assert_equal ['go'], validator.send(:extract_verb_form_lemmas, '{{past participle of|en|go}}', 'en')
+    assert_equal ['parler'], validator.send(:extract_verb_form_lemmas, '{{fr-past of|parler}}', 'fr')
+    assert_equal [], validator.send(:extract_verb_form_lemmas, '{{feminine singular of|fr|parler}}', 'fr')
+  end
+
+
 end
