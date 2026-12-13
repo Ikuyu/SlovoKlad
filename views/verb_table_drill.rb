@@ -98,7 +98,7 @@ class RatatuiRubyApp
                  bg
                end
       row_fg = selected ? settings.theme_item(:selected_row_foreground) : settings.theme_item(:foreground)
-      row_style = tui.style(fg: row_fg, bg: row_bg, modifiers: selected ? [:bold] : [])
+      row_style = tui.style(fg: row_fg, bg: row_bg)
       # Paint the complete inner row first. This keeps the selection highlight
       # continuous even when vertical column dividers are disabled.
       inner_width = [region.width - 2, 0].max
