@@ -6,6 +6,7 @@ require 'json'
 require 'net/http'
 require 'open3'
 require 'tmpdir'
+require 'time'
 require 'uri'
 
 # Finds a representative Wikimedia Commons image for a term and renders it
@@ -34,12 +35,19 @@ class TerminalImageRenderer
     cached, cooling_down = @mutex.synchronize do
       [@images[key], @failed_at[key] && (Time.now - @failed_at[key]) < 300]
     end
-    return cached if cached
-    return nil if cooling_down
+    if cached
+      log_event(key, 'memory_cache_hit')
+      return cached
+    end
+    if cooling_down
+      log_event(key, 'cooldown_active')
+      return nil
+    end
 
     @mutex.synchronize do
       unless @requests.key?(key)
         @requests[key] = true
+        log_event(key, 'lookup_started')
         Thread.new do
           begin
             image = load_or_fetch(key)
@@ -48,8 +56,10 @@ class TerminalImageRenderer
                 @images[key] = image
                 @images.shift while @images.length > 4
                 @failed_at.delete(key)
+                log_event(key, "image_ready title=#{image[:title].inspect} dimensions=#{image[:pixels].first.length}x#{image[:pixels].length}")
               else
                 @failed_at[key] = Time.now
+                log_event(key, 'lookup_finished_without_image')
               end
             end
           rescue StandardError => error
@@ -174,6 +184,7 @@ class TerminalImageRenderer
     title_path = File.join(@cache_dir, "#{key}.json")
 
     unless File.file?(bmp_path) && File.file?(title_path)
+      log_event(term, 'cache_miss_searching_commons')
       title, image_url = search_commons(term)
       return nil unless image_url
 
@@ -181,8 +192,9 @@ class TerminalImageRenderer
       File.write(title_path, JSON.generate(title: title, term: term))
     end
 
-    { title: JSON.parse(File.read(title_path)).fetch('title', term),
-      pixels: read_bmp(bmp_path) }
+    pixels = read_bmp(bmp_path)
+    log_event(term, "bmp_decoded dimensions=#{pixels.first.length}x#{pixels.length}")
+    { title: JSON.parse(File.read(title_path)).fetch('title', term), pixels: pixels }
   rescue StandardError => error
     log_failure(term, error)
     [bmp_path, title_path].each { |path| File.delete(path) if File.file?(path) }
@@ -202,9 +214,11 @@ class TerminalImageRenderer
       iiurlwidth: '96',
       format: 'json'
     )
+    log_event(term, "commons_request url=#{uri.host} query=#{uri.query}")
     response = http_get(uri)
     data = JSON.parse(response.body)
     pages = data.dig('query', 'pages') || {}
+    log_event(term, "commons_response http=#{response.code} pages=#{pages.length}")
     page = pages.values.find do |candidate|
       info = candidate.dig('imageinfo', 0)
       url = info && (info['thumburl'] || info['url'])
@@ -216,14 +230,18 @@ class TerminalImageRenderer
     end
 
     info = page.fetch('imageinfo').first
-    [page.fetch('title'), info['thumburl'] || info['url']]
+    image_url = info['thumburl'] || info['url']
+    log_event(term, "commons_match title=#{page.fetch('title').inspect} image_host=#{URI(image_url).host}")
+    [page.fetch('title'), image_url]
   end
 
   def download_and_convert(image_url, bmp_path)
     uri = URI(image_url)
     raise 'Unexpected image host' unless uri.host == 'upload.wikimedia.org' && uri.scheme == 'https'
 
+    log_event(bmp_path, "image_download_started host=#{uri.host}")
     response = http_get(uri)
+    log_event(bmp_path, "image_downloaded http=#{response.code} bytes=#{response.body.bytesize} content_type=#{response['content-type'].inspect}")
     Dir.mktmpdir('slovoklad-image') do |directory|
       extension = File.extname(uri.path)
       extension = '.img' if extension.empty?
@@ -241,7 +259,10 @@ class TerminalImageRenderer
         raise 'No supported image converter is installed'
       end
 
+      raise 'Image converter produced no output file' unless File.file?(output_path) && File.size?(output_path)
+
       FileUtils.mv(output_path, bmp_path)
+      log_event(bmp_path, "image_converted bytes=#{File.size(bmp_path)}")
     end
   end
 
@@ -290,6 +311,15 @@ class TerminalImageRenderer
         [red, green, blue]
       end
     end
+  end
+
+  def log_event(term, event)
+    FileUtils.mkdir_p(@cache_dir)
+    File.open(File.join(@cache_dir, 'renderer-debug.log'), 'a') do |file|
+      file.puts("#{Time.now.utc.iso8601} term=#{term.inspect} event=#{event}")
+    end
+  rescue StandardError
+    nil
   end
 
   def log_failure(term, error)
