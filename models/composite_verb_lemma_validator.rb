@@ -4,6 +4,7 @@ require 'json'
 require 'net/http'
 require 'uri'
 require_relative 'mymemory_verb_meaning_lookup'
+require_relative 'dbnary_derived_verb_lookup'
 
 # Reads multilingual entries from the English Wiktionary edition through its
 # public MediaWiki API. Exact verb entries and explicitly marked verb forms are
@@ -500,9 +501,10 @@ class CompositeVerbLemmaValidator
   # Wikidata is opt-in only: its public endpoint is rate-limited and must not
   # be a runtime dependency. The default path uses Wiktionary and other
   # independent lexical sources.
-  def initialize(wikidata: nil, wiktionary: nil)
+  def initialize(wikidata: nil, wiktionary: nil, dbnary: DBnaryDerivedVerbLookup.new)
     @wikidata = wikidata
     @wiktionary = wiktionary || WiktionaryVerbLemmaValidator.new
+    @dbnary = dbnary
   end
 
   def usual_verb_lemma?(language:, candidate:)
@@ -547,6 +549,7 @@ class CompositeVerbLemmaValidator
     derivation_evidence = Hash.new { |hash, noun| hash[noun] = Hash.new { |inner, lemma| inner[lemma] = [] } }
     if remaining_nouns.any?
       [
+        [@dbnary, DBnaryDerivedVerbLookup::SOURCE_ID],
         [@wiktionary, WiktionaryVerbLemmaValidator::DERIVATION_SOURCE_ID],
         [@wikidata, 'wikidata-derived-lexeme']
       ].select { |source, _source_id| !source.nil? }.each do |source, source_id|
