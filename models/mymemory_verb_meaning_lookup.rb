@@ -136,9 +136,10 @@ class MyMemoryVerbMeaningLookup
   end
 end
 
-# Raised when Wikidata cannot currently validate a candidate. This is not
-# evidence that the candidate is lexically invalid; callers can safely retry later.
-class WikidataTemporaryError < StandardError; end
+# Raised when an online lexical source is temporarily unavailable. This is not
+# evidence that the candidate is invalid; callers can safely retry later.
+class LexicalValidationTemporaryError < StandardError; end
+class WikidataTemporaryError < LexicalValidationTemporaryError; end
 
 # Confirms that the translated string is used as the target language's
 # dictionary lemma for a verb. This follows each language's lexicographic
