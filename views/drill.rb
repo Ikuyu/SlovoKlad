@@ -451,24 +451,27 @@ class RatatuiRubyApp
       right_text_max_w = [right_col_w, 1].max
       final_right_str = format_drill_right_cell(right_cell_text, right_text_max_w)
 
-      hover_left = !is_question_a_term && !term_str.strip.empty? &&
-                   @drill_mouse_y == current_row_y &&
-                   @drill_mouse_x && @drill_mouse_x >= text_start_x &&
-                   @drill_mouse_x < text_start_x + left_col_w
-      hover_right = is_question_a_term && !mean_str.strip.empty? &&
-                    @drill_mouse_y == current_row_y &&
-                    @drill_mouse_x && @drill_mouse_x >= right_col_x + 1 &&
-                    @drill_mouse_x < right_col_x + 1 + right_text_max_w
-      if hover_left || hover_right
+      # Hover the complete drill row when the pointer is over its hidden,
+      # non-empty answer cell. The visible prompt and empty answers do not hover.
+      hover_in_row = @drill_mouse_y == current_row_y && @drill_mouse_x
+      hidden_answer_hover =
+        if is_question_a_term
+          hover_in_row && !mean_str.strip.empty? &&
+            @drill_mouse_x >= right_col_x + 1 &&
+            @drill_mouse_x < right_col_x + 1 + right_text_max_w
+        else
+          hover_in_row && !term_str.strip.empty? &&
+            @drill_mouse_x >= text_start_x &&
+            @drill_mouse_x < text_start_x + left_col_w
+        end
+      if hidden_answer_hover
         hover_bg = tree_hover_background(row_style[:bg], row_style[:fg])
-        hover_x = hover_left ? text_start_x : right_col_x + 1
-        hover_width = hover_left ? left_col_w : right_text_max_w
-        frame.render_widget(
-          tui.paragraph(text: ' ' * hover_width,
-                        style: tui.style(fg: row_style[:fg], bg: hover_bg)),
-          RatatuiRuby::Layout::Rect.new(hover_x, current_row_y, hover_width, 1)
-        )
         row_style = row_style.merge(bg: hover_bg)
+        frame.render_widget(
+          tui.paragraph(text: ' ' * region.width,
+                        style: tui.style(fg: row_style[:fg], bg: hover_bg)),
+          RatatuiRuby::Layout::Rect.new(start_x, current_row_y, region.width, 1)
+        )
       end
 
       # Teken de actieve cursorbalk op de achtergrond
