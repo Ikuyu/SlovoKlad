@@ -29,7 +29,7 @@ class MyMemoryVerbMeaningLookup
     target = target_language.to_s.strip.downcase
     source_text = lemma.to_s.strip
     raise ArgumentError, 'Source and target language codes must be 2 or 3 letters.' unless
-      source_language.match?(/\\A[a-z]{2,3}\\z/) && target.match?(/\\A[a-z]{2,3}\\z/)
+      source_language.match?(/\A[a-z]{2,3}\z/) && target.match?(/\A[a-z]{2,3}\z/)
     return nil if source_text.empty?
 
     @last_error = nil
@@ -114,7 +114,7 @@ class MyMemoryVerbMeaningLookup
   end
 
   def cache_key(*parts)
-    Digest::SHA256.hexdigest(parts.join("\\0"))
+    Digest::SHA256.hexdigest(parts.join("\0"))
   end
 
   def load_cache
@@ -150,7 +150,7 @@ class WikidataVerbLemmaValidator
   def usual_verb_lemma?(language:, candidate:)
     code = language.to_s.strip.downcase
     word = candidate.to_s.strip
-    return false unless code.match?(/\\A[a-z]{2,3}\\z/) && !word.empty?
+    return false unless code.match?(/\A[a-z]{2,3}\z/) && !word.empty?
 
     query = <<~SPARQL
       PREFIX wd: <http://www.wikidata.org/entity/>
