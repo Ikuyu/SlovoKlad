@@ -330,4 +330,28 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
 
 
 
+
+  def test_wikidata_splits_large_candidate_sets_into_bounded_language_neutral_batches
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate('results' => { 'bindings' => [] })
+    end
+    calls = 0
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) do |_request|
+      calls += 1
+      response
+    end
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      validator = WikidataVerbLemmaValidator.new
+      candidates = (1..51).map { |index| "candidate-#{index}" }
+      result = validator.usual_verb_lemmas?(language: 'nl', candidates: candidates)
+
+      assert_equal 3, calls
+      assert_equal 51, result.length
+      assert result.values.all? { |confirmed| confirmed == false }
+    end
+  end
+
 end
