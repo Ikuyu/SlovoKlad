@@ -500,9 +500,10 @@ class CompositeVerbLemmaValidator
   # Wikidata is opt-in only: its public endpoint is rate-limited and must not
   # be a runtime dependency. The default path uses Wiktionary and other
   # independent lexical sources.
-  def initialize(wikidata: nil, wiktionary: nil)
+  def initialize(wikidata: nil, wiktionary: nil, dbnary: DBnaryDerivedVerbLookup.new)
     @wikidata = wikidata
     @wiktionary = wiktionary || WiktionaryVerbLemmaValidator.new
+    @dbnary = dbnary
   end
 
   def usual_verb_lemma?(language:, candidate:)
@@ -514,12 +515,36 @@ class CompositeVerbLemmaValidator
     resolved = {}
     validation_errors = []
 
-    begin
-      exact = usual_verb_lemmas?(language: language, candidates: words)
-      validation_errors << exact.retryable_error if exact.respond_to?(:retryable_error) && exact.retryable_error
-      exact.each { |word, source_ids| resolved[word] = { lemma: word, source_ids: source_ids } }
-    rescue LexicalValidationTemporaryError => e
-      validation_errors << e.message
+    # First resolve explicit inflection-to-lemma relations from DBnary.
+    if words.any? && @dbnary.respond_to?(:resolve_verb_lemmas)
+      begin
+        inflected = @dbnary.resolve_verb_lemmas(language: language, candidates: words)
+        lemmas = inflected.values.uniq
+        if lemmas.any?
+          confirmations = usual_verb_lemmas?(language: language, candidates: lemmas)
+          validation_errors << confirmations.retryable_error if confirmations.respond_to?(:retryable_error) && confirmations.retryable_error
+          inflected.each do |form, lemma|
+            source_ids = confirmations[lemma]
+            resolved[form] = {
+              lemma: lemma,
+              source_ids: ([DBnaryDerivedVerbLookup::VERB_SOURCE_ID] + Array(source_ids)).uniq
+            } if source_ids
+          end
+        end
+      rescue LexicalValidationTemporaryError => e
+        validation_errors << e.message
+      end
+    end
+
+    remaining = words.reject { |word| resolved.key?(word) }
+    if remaining.any?
+      begin
+        exact = usual_verb_lemmas?(language: language, candidates: remaining)
+        validation_errors << exact.retryable_error if exact.respond_to?(:retryable_error) && exact.retryable_error
+        exact.each { |word, source_ids| resolved[word] = { lemma: word, source_ids: source_ids } }
+      rescue LexicalValidationTemporaryError => e
+        validation_errors << e.message
+      end
     end
 
     remaining = words.reject { |word| resolved.key?(word) }
@@ -540,13 +565,12 @@ class CompositeVerbLemmaValidator
       end
     end
 
-    # If the translation is a noun, look for explicitly documented
-    # same-language verb derivations in both lexical sources. Every proposal
-    # is independently checked by the normal lemma validators.
+    # A translated noun may have an explicitly documented verb derivation.
     remaining_nouns = words.reject { |word| resolved.key?(word) }
     derivation_evidence = Hash.new { |hash, noun| hash[noun] = Hash.new { |inner, lemma| inner[lemma] = [] } }
     if remaining_nouns.any?
       [
+        [@dbnary, DBnaryDerivedVerbLookup::SOURCE_ID],
         [@wiktionary, WiktionaryVerbLemmaValidator::DERIVATION_SOURCE_ID],
         [@wikidata, 'wikidata-derived-lexeme']
       ].select { |source, _source_id| !source.nil? }.each do |source, source_id|
@@ -596,16 +620,25 @@ class CompositeVerbLemmaValidator
   def usual_verb_lemmas?(language:, candidates:)
     words = Array(candidates).map(&:to_s).uniq
     confirmed = {}
+    dbnary_error = nil
     wikidata_error = nil
     wiktionary_error = nil
 
-    # Wiktionary is the default independent check. Wikidata is consulted only
-    # when a caller explicitly injects it; it is never a runtime dependency.
     begin
-      results = @wiktionary.usual_verb_lemmas?(language: language, candidates: words)
-      words.each { |word| confirmed[word] = [WiktionaryVerbLemmaValidator::SOURCE_ID] if results[word] }
+      results = @dbnary.usual_verb_lemmas?(language: language, candidates: words)
+      words.each { |word| confirmed[word] = [DBnaryDerivedVerbLookup::VERB_SOURCE_ID] if results[word] }
     rescue LexicalValidationTemporaryError => e
-      wiktionary_error = e
+      dbnary_error = e
+    end
+
+    remaining = words.reject { |word| confirmed.key?(word) }
+    if remaining.any?
+      begin
+        results = @wiktionary.usual_verb_lemmas?(language: language, candidates: remaining)
+        remaining.each { |word| confirmed[word] = [WiktionaryVerbLemmaValidator::SOURCE_ID] if results[word] }
+      rescue LexicalValidationTemporaryError => e
+        wiktionary_error = e
+      end
     end
 
     remaining = words.reject { |word| confirmed.key?(word) }
@@ -619,13 +652,14 @@ class CompositeVerbLemmaValidator
     end
 
     if confirmed.empty?
+      raise dbnary_error if dbnary_error
       raise wikidata_error if wikidata_error
       raise wiktionary_error if wiktionary_error
     end
-    if wikidata_error || wiktionary_error
+    if dbnary_error || wikidata_error || wiktionary_error
       return LexicalValidationPartialResult.new(
         confirmed,
-        retryable_error: [wikidata_error, wiktionary_error].compact.map(&:message).join(' ')
+        retryable_error: [dbnary_error, wikidata_error, wiktionary_error].compact.map(&:message).join(' ')
       )
     end
     confirmed
