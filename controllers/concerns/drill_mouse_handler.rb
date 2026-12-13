@@ -42,14 +42,23 @@ module DrillMouseHandler
     index = @verb_table_drill_scroll.to_i + (y - region[:y])
     return true unless index >= 0 && index < rows.length
 
+    column_region = Array(@verb_table_drill_column_regions).find do |column|
+      x >= column[:x] && x < column[:x] + column[:width]
+    end
+    return true unless column_region
+
     move_verb_table_drill_selection(index)
     table = @library&.selected_verb_table
     columns = verb_table_drill_columns(table)
     verb = rows[index]
     prompt_key = verb_table_drill_prompt_key(verb, index, AppConfig.settings.study_strategy)
-    first_column = columns.find { |column| column[:key] != prompt_key }
-    if first_column
-      (@verb_table_drill_revealed ||= {})[index] = [first_column[:key]]
+    clicked_key = column_region[:key]
+    unless clicked_key == prompt_key
+      values = verb_table_drill_values(verb, table, columns)
+      unless values[clicked_key].to_s.strip.empty?
+        revealed = (@verb_table_drill_revealed ||= {})[index] ||= []
+        revealed << clicked_key unless revealed.include?(clicked_key)
+      end
     end
     SoundManager.play(:select)
     true
