@@ -60,7 +60,7 @@ class WiktionaryVerbLemmaValidator
     end
 
     unresolved_phrases = words.reject { |word| found.fetch(word.downcase, false) }
-    found.merge!(infinitive_marker_phrases(unresolved_phrases, language_name)) if unresolved_phrases.any?
+    found.merge!(infinitive_marker_phrases(unresolved_phrases, language_name, language_codes)) if unresolved_phrases.any?
 
     words.to_h { |word| [word, found.fetch(word.downcase, false)] }
   end
@@ -70,9 +70,9 @@ class WiktionaryVerbLemmaValidator
   # dictionary definition rather than maintaining language-specific rules.
   # The remaining phrase must independently have a verb entry in the target
   # language; merely beginning with a particle is never sufficient.
-  def infinitive_marker_phrases(candidates, language_name)
+  def infinitive_marker_phrases(candidates, language_name, language_codes)
     phrases = Array(candidates).filter_map do |candidate|
-      parts = candidate.split(/\\s+/, 2)
+      parts = candidate.split(/\s+/, 2)
       [candidate, parts[0], parts[1]] if parts.length == 2
     end
     return {} if phrases.empty?
@@ -88,7 +88,7 @@ class WiktionaryVerbLemmaValidator
       verb_section = has_verb_section?(verb_text, language_name)
       next unless verb_section
 
-      next if extract_verb_form_lemmas(verb_text, []).any?
+      next if extract_verb_form_lemmas(verb_text, language_codes).any?
 
       confirmed[candidate.downcase] = true
     end
@@ -99,7 +99,7 @@ class WiktionaryVerbLemmaValidator
   def has_infinitive_marker_definition?(wikitext, language_name)
     in_language = false
     wikitext.to_s.each_line do |line|
-      if (language_heading = line.match(/\\A==([^=].*?)==\\s*\\z/))
+      if (language_heading = line.match(/\A==([^=].*?)==\s*\z/))
         in_language = language_heading[1].strip.casecmp?(language_name)
       elsif in_language && line.match?(/infinitive[- ]marker|infinitive[- ]particle/i)
         return true
