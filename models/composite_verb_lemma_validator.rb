@@ -4,6 +4,7 @@ require 'json'
 require 'net/http'
 require 'uri'
 require_relative 'mymemory_verb_meaning_lookup'
+require_relative 'dbnary_derived_verb_lookup'
 
 # Reads multilingual entries from the English Wiktionary edition through its
 # public MediaWiki API. Exact verb entries and explicitly marked verb forms are
