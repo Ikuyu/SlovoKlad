@@ -79,11 +79,7 @@ class WiktionaryVerbLemmaValidator
       end
     end
 
-    valid_lemmas = proposed.values.uniq
-    confirmed = usual_verb_lemmas?(language: code, candidates: valid_lemmas)
-    proposed.each_with_object({}) do |(form, lemma), resolved|
-      resolved[form] = lemma if confirmed[lemma]
-    end
+    proposed
   end
 
   private
@@ -213,11 +209,13 @@ class CompositeVerbLemmaValidator
       if @wiktionary.respond_to?(:resolve_verb_lemmas)
         begin
           inflected = @wiktionary.resolve_verb_lemmas(language: language, candidates: remaining)
+          lemmas = inflected.values.uniq
+          lemma_confirmations = usual_verb_lemmas?(language: language, candidates: lemmas)
           inflected.each do |form, lemma|
-            resolved[form] = {
-              lemma: lemma,
-              source_ids: [WiktionaryVerbLemmaValidator::SOURCE_ID]
-            }
+            source_ids = lemma_confirmations[lemma]
+            next unless source_ids
+
+            resolved[form] = { lemma: lemma, source_ids: source_ids }
           end
         rescue LexicalValidationTemporaryError
           raise if resolved.empty?
