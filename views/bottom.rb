@@ -461,6 +461,13 @@ def draw_bottom_region(tui, frame, region)
                                        normal_segmented_line(context)
                                      end
 
+  # The live renderer builds the status line above; override its left segment here.
+  if @verb_table_view_active && !replacing_status?(context)
+    raw_left_spans = [
+      span("≡:#{active_cards_for_table.length}", context[:default_style])
+    ]
+  end
+
   # Toon toetsenbordindeling en tekstrichting uitsluitend bij
   # Search, Replace, Rename, Add en Edit.
   popup_data = @popup&.active_popup
