@@ -39,7 +39,7 @@ class RatatuiRubyApp
     image_renderer = (@terminal_image_renderer ||= TerminalImageRenderer.new)
     term_image = image_renderer.image_for(raw_term)
     image_width = 12
-    image_height = @test_show_context ? 10 : 8
+    image_height = 8
     fixed_w = region.width - 8 - image_width - 2
     @multiple_choice_mouse_region[:width] = [fixed_w, 0].max
     current_direction = multiple_choice_current_direction
