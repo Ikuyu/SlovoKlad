@@ -119,7 +119,7 @@ class WiktionaryVerbLemmaValidator
   def resolve_derived_verb_lemmas(language:, nouns:)
     code = language.to_s.strip.downcase
     words = Array(nouns).map { |word| word.to_s.strip }.reject(&:empty?).uniq
-    return {} unless code.match?(/\\A[a-z]{2,3}\\z/) && words.any?
+    return {} unless code.match?(/\A[a-z]{2,3}\\z/) && words.any?
 
     # Prefer the target language's own Wiktionary edition. Related-word
     # labels and section names are localized there, so inspect its links
@@ -144,9 +144,9 @@ class WiktionaryVerbLemmaValidator
   # links is language-neutral; the separate POS/language validation prevents
   # foreign-language links and non-verbs from being accepted.
   def linked_lexemes(wikitext)
-    wikitext.to_s.scan(/\\[\\[([^\\]|#]+)(?:\\|[^\\]]*)?\\]\\]/).flatten.filter_map do |target|
+    wikitext.to_s.scan(/\[\[([^\]|#]+)(?:\|[^\]]*)?\]\]/).flatten.filter_map do |target|
       word = target.to_s.strip
-      next if word.empty? || word.include?(':') || word.match?(/[\\[\\]{}|]/)
+      next if word.empty? || word.include?(':') || word.match?(/[\[\]{}|]/)
 
       word
     end.uniq.first(80)
@@ -352,7 +352,7 @@ class WiktionaryVerbLemmaValidator
   def fetch_page_records(words, endpoint: @endpoint)
     records = {}
     safe_words(words).each_slice(40) do |batch|
-      document = fetch_pages(batch)
+      document = fetch_pages(batch, endpoint: endpoint)
       Array(document.dig('query', 'pages')).each do |page|
         records[page['title'].to_s] = page_wikitext(page)
       end
