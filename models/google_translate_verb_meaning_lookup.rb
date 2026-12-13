@@ -12,7 +12,7 @@ require_relative 'mymemory_verb_meaning_lookup'
 class GoogleTranslateVerbMeaningLookup
   GOOGLE_SOURCE_ID = 'google-translate-web-endpoint'
   WIKIDATA_SOURCE_ID = 'wikidata-verb-lemmas'
-  ENDPOINT = 'https://translate.googleapis.com/translate_a/single'
+  ENDPOINT = 'https://translate.google.com/translate_a/single'
   GOOGLE_LANGUAGE_CODES = { 'he' => 'iw' }.freeze
 
   def initialize(endpoint: ENDPOINT, validator: WikidataVerbLemmaValidator.new,
