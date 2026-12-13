@@ -461,10 +461,11 @@ def draw_bottom_region(tui, frame, region)
                                        normal_segmented_line(context)
                                      end
 
-  # The live renderer builds the status line above; override its left segment here.
+  # Show library-wide verb-table statistics in the left segment.
+  # Replacement prompts keep their dedicated confirmation text.
   if @verb_table_view_active && !replacing_status?(context)
     raw_left_spans = [
-      span("≡:#{active_cards_for_table.length}", context[:default_style])
+      span(verb_table_status_label, context[:default_style])
     ]
   end
 
@@ -1061,7 +1062,15 @@ def replacement_segmented_line(context)
 end
 
 def verb_table_deck_label(context)
-  @verb_table_view_active ? 'Verbs' : "■:#{context[:total_decks]}"
+  @verb_table_view_active ? verb_table_status_label : "■:#{context[:total_decks]}"
+end
+
+def verb_table_status_label
+  tables = Array(@library&.verb_tables)
+  total_verbs = tables.sum { |table| Array(table.verbs).length }
+  active_verbs = active_cards_for_table.length
+
+  "▤:#{tables.length}   ∑:#{total_verbs}   ≡:#{active_verbs}"
 end
 
 def search_segmented_line(context)
