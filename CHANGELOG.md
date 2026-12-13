@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.12.0 - 2026-12-14
+
+- **Verb tables:** Add verb-table functionality for studying and practising verb conjugations.
+- **Verb meanings:** Add online verb-meaning lookup and support for filling in missing verb meanings.
+- **Study experience:** Improve study-session handling and related interactions.
+- **Interface:** Improve statusbar messages, menu interaction, and Two of a Kind selection rendering.
+- **Bug fixes:** Resolve several issues in study-session state handling and interface behaviour.
+
 ## v0.11.4 - 2026-12-10
 
 - **Main-menu mouse interaction:** Make the first click select a menu header and the second click open its submenu when hover-focus is disabled.
