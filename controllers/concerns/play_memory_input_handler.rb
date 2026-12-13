@@ -431,7 +431,7 @@ module PlayMemoryInputHandler
           @memory_first_flipped_idx = nil
           @memory_second_flipped_idx = nil
 
-          SoundManager.play(:finished)
+          SoundManager.play(:finished, force: true)
           @test_finished_waiting = true
         end
       else
