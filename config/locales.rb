@@ -476,31 +476,31 @@ module AppTranslations
       TEXT
       help_study: <<~TEXT,
         D  = Drill
-        VD = Drill verbs
+        DV = Drill verbs
         Q  = Quiz
         MC = Multiple Choice
         PM = Play Memory
         TK = Two of a Kind
         A study session is completed when all cards / verbs are:
-        - memorized, without time pressure (D, VD);
+        - memorized, without time pressure (D, DV);
         - have been tested within time (Q & MC); or
         - are paired as a pair in the Memory or Two of a Kind game (PM, TK).
         Note: The J and K keys are used in PM to enter codes.
 
-        Control+P, K, ↑    : Row up (D, VD, PM, TK)
-        Control+N, J, ↓    : Row down (D, VD, PM, TK)
-        G, Home            : Jump to top / beginning (D, VD, PM, TK)
-        Shift+G, End       : Jump to bottom / end (D, VD, PM, TK)
-        Control+U PageUp   : Page up (D, VD, PM, TK)
-        Control+D PageDown : Page down (D, VD, PM, TK)
+        Control+P, K, ↑    : Row up (D, DV, PM, TK)
+        Control+N, J, ↓    : Row down (D, DV, PM, TK)
+        G, Home            : Jump to top / beginning (D, DV, PM, TK)
+        Shift+G, End       : Jump to bottom / end (D, DV, PM, TK)
+        Control+U PageUp   : Page up (D, DV, PM, TK)
+        Control+D PageDown : Page down (D, DV, PM, TK)
         F4                 : Toggle show context (D, Q, MC & PM, TK)
-        F5                 : Pause (D, VD, Q, MC & PM, TK)
+        F5                 : Pause (D, DV, Q, MC & PM, TK)
         S                  : Switch seconds timer (D)
         T                  : Toggle timer (D)
-        Space, Enter       : Show answer (D, VD, Q) or ask / give card (TK)
+        Space, Enter       : Show answer (D, DV, Q) or ask / give card (TK)
         1, 2, 3, 4         : Answer (MC)
-        Tab                : Exclude card from future exercises (D, VD, Q & MC), show next card (Q & MC) or: I don’t have that card (TK)
-        F2                 : Edit (D, VD, Q, MC, PM & TK)
+        Tab                : Exclude card from future exercises (D, DV, Q & MC), show next card (Q & MC) or: I don’t have that card (TK)
+        F2                 : Edit (D, DV, Q, MC, PM & TK)
         =                  : Speak current term / verb
       TEXT
       help_input_fields: <<~TEXT
