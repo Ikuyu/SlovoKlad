@@ -73,8 +73,8 @@ class RatatuiRubyApp
       region.x + region.width - 3 - image_width, start_y,
       image_width, image_height
     )
-    image_rendered = term_image && image_renderer.render(frame, tui, term_image, image_rect)
-    unless image_rendered
+    @terminal_image_request = image_renderer.terminal_request(term_image, image_rect) if term_image
+    unless @terminal_image_request
       image_renderer.render_placeholder(
         frame, tui, image_rect, image_renderer.status_for(raw_term)
       )
