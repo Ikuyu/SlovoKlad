@@ -262,4 +262,23 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
   end
 
 
+  def test_marks_unconfirmed_candidates_retryable_when_one_source_is_down
+    unavailable_wikidata = Object.new
+    unavailable_wikidata.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      raise LexicalValidationTemporaryError, 'Wikidata temporarily unavailable.'
+    end
+    partial_wiktionary = Object.new
+    partial_wiktionary.define_singleton_method(:usual_verb_lemmas?) do |language:, candidates:|
+      candidates.to_h { |candidate| [candidate, candidate == 'bölmek'] }
+    end
+    validator = CompositeVerbLemmaValidator.new(wikidata: unavailable_wikidata, wiktionary: partial_wiktionary)
+
+    result = validator.usual_verb_lemmas?(language: 'tr', candidates: ['bölmek', 'maliyet'])
+
+    assert_equal ['wiktionary-verb-lemmas'], result['bölmek']
+    assert_instance_of LexicalValidationPartialResult, result
+    assert_match(/Wikidata temporarily unavailable/, result.retryable_error)
+  end
+
+
 end
