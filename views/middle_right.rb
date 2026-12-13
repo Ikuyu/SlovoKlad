@@ -505,7 +505,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   # Kolomkoppen blijven altijd in het normale lettertype; de handwritten-optie
   # geldt alleen voor de inhoud van tabelrijen.
   handwritten_headers = false
-  header_line = lambda do |text, cell_width, force_rtl_visual: false, suffix: '', trailing_padding: false|
+  header_line = lambda do |text, cell_width, force_rtl_visual: false, suffix: '', trailing_padding: false, center_align: false|
     # Reserve room for the sort marker and an explicit blank at the end of the
     # final header cell before truncating. The blank must be part of the content:
     # relying only on the table cell's unused width can still let text touch
@@ -528,7 +528,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
                      [RatatuiRuby::Text::Span.new(content: "\u2066"),
                       *line.spans,
                       RatatuiRuby::Text::Span.new(content: "\u2069")]
-                   elsif header_field.direction == :rtl
+                   elsif header_field.direction == :rtl && !center_align
                      # Align the visual-order RTL run within the space left by the marker.
                      padding = [header_width - Unicode::DisplayWidth.of(visual_text), 0].max
                      [RatatuiRuby::Text::Span.new(content: ' ' * padding),
@@ -538,6 +538,14 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
                    else
                      line.spans.dup
                    end
+
+    if center_align
+      padding = [header_width - Unicode::DisplayWidth.of(visual_text), 0].max
+      left_padding = padding / 2
+      header_spans.unshift(RatatuiRuby::Text::Span.new(content: ' ' * left_padding)) if left_padding.positive?
+      right_padding = padding - left_padding
+      header_spans << RatatuiRuby::Text::Span.new(content: ' ' * right_padding) if right_padding.positive?
+    end
 
     unless suffix.empty?
       header_spans << RatatuiRuby::Text::Span.new(content: ' ')
@@ -611,7 +619,8 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
       header, cell_width,
       force_rtl_visual: force_rtl_visual,
       suffix: show_header_marker ? triangle : '',
-      trailing_padding: is_last_column
+      trailing_padding: is_last_column,
+      center_align: index != 1
     ))
   end
 
