@@ -38,6 +38,10 @@ module StatusbarInputHandler
       @last_focus = target_focus
     when 'verbs', 'vs'
       activate_verb_table_view
+    when 'verbs-drill', 'vd'
+      return false unless prepare_verb_table_command_action
+
+      start_verb_table_drill(settings)
     when 'add-verb', 'av'
       add_verb_via_command
     when 'edit-verb', 'ev'
