@@ -610,30 +610,34 @@ module CliHandler
     unless tasks.empty?
       puts "\nTranslating #{tasks.length} missing meaning(s) with up to #{GoogleTranslateVerbMeaningLookup::DEFAULT_CONCURRENCY} concurrent requests..."
       $stdout.flush
-      progress_enabled = $stderr.tty? && ENV['TERM'] != 'dumb'
+      progress_interactive = $stdout.tty? && ENV['TERM'] != 'dumb'
       progress_mutex = Mutex.new
-      progress_callback = if progress_enabled
-                            lambda do |completed, _count|
-                              overall_completed = skipped + completed
-                              percentage = (overall_completed * 100.0 / total).round(1)
-                              progress_mutex.synchronize do
-                                $stderr.write("\rProcessing verbs: #{overall_completed}/#{total} (#{percentage}%)")
-                                $stderr.flush
-                              end
-                            end
-                          end
-      if progress_enabled
-        initial_percentage = (skipped * 100.0 / total).round(1)
-        $stderr.write("\rProcessing verbs: #{skipped}/#{total} (#{initial_percentage}%)")
-        $stderr.flush
+      progress_callback = lambda do |completed, _count|
+        overall_completed = skipped + completed
+        percentage = (overall_completed * 100.0 / total).round(1)
+        progress_mutex.synchronize do
+          message = "Processing verbs: #{overall_completed}/#{total} (#{percentage}%)"
+          if progress_interactive
+            $stdout.write("\r#{message}")
+            $stdout.flush
+          else
+            puts message
+          end
+        end
+      end
+      initial_percentage = (skipped * 100.0 / total).round(1)
+      initial_message = "Processing verbs: #{skipped}/#{total} (#{initial_percentage}%)"
+      progress_mutex.synchronize do
+        progress_interactive ? $stdout.write("\r#{initial_message}") : puts(initial_message)
+        $stdout.flush
       end
       results = lookup.lookup_many(
         tasks.map { |task| task[:request] },
         on_progress: progress_callback
       )
-      if progress_enabled
-        $stderr.write("\r\e[2K")
-        $stderr.flush
+      if progress_interactive
+        $stdout.write("\r\e[2K")
+        $stdout.flush
       end
       puts "Translation requests completed; checking target-language verb lemmas..."
       tasks.each_with_index do |task, index|
