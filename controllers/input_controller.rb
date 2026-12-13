@@ -7,7 +7,6 @@ class RatatuiRubyApp
   include TableInputHandler
   include TreeInputHandler
   include DrillInputHandler
-  include VisualDrillInputHandler
   include QuizInputHandler
   include MultipleChoiceInputHandler
   include PlayMemoryInputHandler
@@ -1047,7 +1046,6 @@ def handle_focus_specific_input(key, modifiers, key_raw_check, settings)
     # Then pass the key to the active study mode.
     case @current_study_mode
     when :drill           then return handle_drill_input(key, modifiers)
-    when :visual_drill     then return handle_visual_drill_input(key, modifiers)
     when :quiz            then return handle_quiz_input(key, modifiers)
     when :multiple_choice then return handle_multiple_choice_input(key, modifiers)
     when :memory          then return handle_memory_input(key, modifiers)
@@ -1257,7 +1255,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
     # Memory gebruikt A-Z en 1-9 als coördinaten:
     # 26 letters × 9 cijfers = 234 posities.
     # Twee kaarten per paar = maximaal 117 paren.
-    if key_raw_check == '5'
+    if key_raw_check == '4'
       max_memory_pairs = (26 * 9) / 2
 
       if @cards_to_test.length > max_memory_pairs
@@ -1278,11 +1276,13 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
                           else
                             case key_raw_check
                             when '1' then :drill
-                            when '2' then :visual_drill
-                            when '3' then :quiz
-                            when '4' then :multiple_choice
-                            when '5' then :memory
-                            when '6' then :two_of_a_kind
+                            when '2' then :quiz
+
+                            when '3' then :multiple_choice
+
+                            when '4' then :memory
+
+                            when '5' then :two_of_a_kind
                             end
                           end
 
@@ -1333,20 +1333,6 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
       @test_last_tick_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       return true
     end
-
-    if @current_study_mode == :visual_drill
-      @test_awaiting_difficulty = false
-      @active_focus = :study_focus_mode
-      @last_focus = :study_focus_mode
-      @test_progressbar_total = @cards_to_test.length
-      @test_timer_paused = false
-      @test_finished_waiting = false
-      @test_time_was_up_notified = false
-      @test_drill_elapsed = 0.0
-      @test_drill_timed = false
-      @test_time_left = 0
-      @test_last_tick_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      return true
     end
 
     if @current_study_mode == :memory
