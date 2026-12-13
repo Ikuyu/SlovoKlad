@@ -77,7 +77,10 @@ class GoogleTranslateVerbMeaningLookup
             end
             results[index] = translated.to_s.strip.empty? ? { error: 'Google Translate returned an empty translation.' } : { candidate: translated, target: target }
           rescue StandardError => e
-            results[index] = { error: e.message, retryable: e.is_a?(LexicalValidationTemporaryError) }
+            transient_network_error = e.is_a?(LexicalValidationTemporaryError) ||
+                                      e.is_a?(Timeout::Error) || e.is_a?(SocketError) ||
+                                      e.is_a?(SystemCallError)
+            results[index] = { error: e.message, retryable: transient_network_error }
           ensure
             progress_mutex.synchronize do
               completed += 1
