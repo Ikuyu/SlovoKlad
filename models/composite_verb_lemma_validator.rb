@@ -1,0 +1,122 @@
+# frozen_string_literal: true
+
+require 'json'
+require 'net/http'
+require 'uri'
+require_relative 'mymemory_verb_meaning_lookup'
+
+# Reads Wiktionary's language/POS categories through its public MediaWiki API.
+# The page title must be the candidate itself (redirected inflections are not
+# accepted), and the entry must belong to the requested language's verb category.
+class WiktionaryVerbLemmaValidator
+  SOURCE_ID = 'wiktionary-verb-lemmas'
+  ENDPOINT = 'https://en.wiktionary.org/w/api.php'
+  USER_AGENT = 'SlovoKlad/1.0 (public dictionary lemma validation)'
+  FALLBACK_LANGUAGE_NAMES = {
+    'de' => 'German', 'en' => 'English', 'es' => 'Spanish',
+    'fr' => 'French', 'he' => 'Hebrew', 'it' => 'Italian',
+    'ja' => 'Japanese', 'nl' => 'Dutch', 'pt' => 'Portuguese',
+    'ru' => 'Russian', 'tr' => 'Turkish'
+  }.freeze
+
+  def initialize(language_name_lookup: WikidataVerbLemmaValidator.new, endpoint: ENDPOINT)
+    @language_name_lookup = language_name_lookup
+    @endpoint = endpoint
+  end
+
+  def usual_verb_lemmas?(language:, candidates:)
+    code = language.to_s.strip.downcase
+    words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
+    return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
+
+    language_name = begin
+      @language_name_lookup.language_name_for(code)
+    rescue LexicalValidationTemporaryError
+      FALLBACK_LANGUAGE_NAMES[code]
+    end
+    language_name ||= FALLBACK_LANGUAGE_NAMES[code]
+    return words.to_h { |word| [word, false] } if language_name.to_s.empty?
+
+    found = {}
+    words.reject { |word| word.include?('|') || word.match?(/[\r\n]/) }.each_slice(40) do |batch|
+      document = fetch_pages(batch)
+      Array(document.dig('query', 'pages')).each do |page|
+        title = page['title'].to_s
+        next unless batch.any? { |word| word.casecmp?(title) }
+
+        categories = Array(page['categories']).filter_map { |category| category['title'] }
+        verb_category = categories.any? do |category|
+          category.match?(/\ACategory:#{Regexp.escape(language_name)} verbs(?:\z|\s)/i)
+        end
+        found[title.downcase] = true if verb_category
+      end
+    end
+
+    words.to_h { |word| [word, found.fetch(word.downcase, false)] }
+  end
+
+  private
+
+  def fetch_pages(words)
+    uri = URI(@endpoint)
+    uri.query = URI.encode_www_form(
+      'action' => 'query',
+      'prop' => 'categories',
+      'cllimit' => 'max',
+      'titles' => words.join('|'),
+      'redirects' => '1',
+      'format' => 'json',
+      'formatversion' => '2'
+    )
+    request = Net::HTTP::Get.new(uri)
+    request['Accept'] = 'application/json'
+    request['User-Agent'] = USER_AGENT
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
+                               open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
+    unless response.is_a?(Net::HTTPSuccess)
+      if %w[429 500 502 503 504].include?(response.code)
+        raise LexicalValidationTemporaryError, "Wiktionary is temporarily unavailable (HTTP #{response.code})."
+      end
+      raise "Wiktionary API HTTP #{response.code}"
+    end
+    JSON.parse(response.body)
+  rescue Timeout::Error, SocketError, SystemCallError => e
+    raise LexicalValidationTemporaryError, "Wiktionary is temporarily unreachable (#{e.class}: #{e.message})."
+  rescue JSON::ParserError
+    raise LexicalValidationTemporaryError, 'Wiktionary returned an unreadable response.'
+  end
+end
+
+# Wikidata is the first source; Wiktionary fills gaps in Wikidata's lexeme
+# coverage. A candidate is accepted only when one source explicitly marks the
+# exact page as a verb lemma in the requested language.
+class CompositeVerbLemmaValidator
+  def initialize(wikidata: WikidataVerbLemmaValidator.new,
+                 wiktionary: WiktionaryVerbLemmaValidator.new)
+    @wikidata = wikidata
+    @wiktionary = wiktionary
+  end
+
+  def usual_verb_lemma?(language:, candidate:)
+    usual_verb_lemmas?(language: language, candidates: [candidate])[candidate]
+  end
+
+  # Returns candidate => [source_id, ...] for positive matches.
+  def usual_verb_lemmas?(language:, candidates:)
+    words = Array(candidates).map(&:to_s).uniq
+    wikidata_results = @wikidata.usual_verb_lemmas?(language: language, candidates: words)
+    confirmed = {}
+    words.each do |word|
+      confirmed[word] = [WikidataVerbLemmaValidator::WIKIDATA_SOURCE_ID] if wikidata_results[word]
+    end
+
+    remaining = words.reject { |word| confirmed.key?(word) }
+    unless remaining.empty?
+      wiktionary_results = @wiktionary.usual_verb_lemmas?(language: language, candidates: remaining)
+      remaining.each do |word|
+        confirmed[word] = [WiktionaryVerbLemmaValidator::SOURCE_ID] if wiktionary_results[word]
+      end
+    end
+    confirmed
+  end
+end
