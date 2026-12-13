@@ -223,8 +223,10 @@ class RatatuiRubyApp
                           RatatuiRuby::Layout::Rect.new(x, y, 1, 1))
     end
     divider_positions.each do |divider_x|
-      frame.render_widget(tui.paragraph(text: '┬', style: border_style),
-                          RatatuiRuby::Layout::Rect.new(divider_x, top_y, 1, 1))
+      unless @verb_table_drill_title_end_x && divider_x < @verb_table_drill_title_end_x
+        frame.render_widget(tui.paragraph(text: '┬', style: border_style),
+                            RatatuiRuby::Layout::Rect.new(divider_x, top_y, 1, 1))
+      end
       frame.render_widget(tui.paragraph(text: '┼', style: border_style),
                           RatatuiRuby::Layout::Rect.new(divider_x, rule_y, 1, 1))
       frame.render_widget(tui.paragraph(text: '┴', style: border_style),
