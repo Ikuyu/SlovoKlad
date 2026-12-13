@@ -61,6 +61,9 @@ class GoogleTranslateVerbMeaningLookup
     end
 
     { meaning: translated, source_ids: [GOOGLE_SOURCE_ID, WIKIDATA_SOURCE_ID] }
+  rescue WikidataTemporaryError => e
+    @last_error = e.message
+    nil
   rescue StandardError => e
     @last_error = e.message
     nil
