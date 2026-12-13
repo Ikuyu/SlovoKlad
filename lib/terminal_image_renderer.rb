@@ -64,6 +64,53 @@ class TerminalImageRenderer
     nil
   end
 
+  # Returns the visible state for a term so callers can show feedback
+  # instead of leaving an unexplained blank area.
+  def status_for(term)
+    key = term.to_s.strip
+    return :missing if key.empty?
+
+    @mutex.synchronize do
+      return :ready if @images.key?(key)
+      return :loading if @requests.key?(key)
+
+      :missing
+    end
+  end
+
+  # Draws a compact, dimmed frame while an image is loading or unavailable.
+  def render_placeholder(frame, tui, rect, status)
+    return false unless rect.width.to_i >= 3 && rect.height.to_i >= 3
+
+    width = rect.width.to_i
+    height = rect.height.to_i
+    glyph = status == :loading ? '⌛' : '∅'
+    inner_width = width - 2
+    rows = []
+    rows << "┌#{'─' * inner_width}┐"
+    (height - 2).times do |index|
+      content = index == (height - 2) / 2 ? glyph : ''
+      left = (inner_width - content.length) / 2
+      right = inner_width - content.length - left
+      rows << "│#{' ' * left}#{content}#{' ' * right}│"
+    end
+    rows << "└#{'─' * inner_width}┘"
+
+    frame.render_widget(
+      tui.paragraph(
+        text: rows.join("\\n"),
+        style: {
+          fg: AppConfig.settings.theme_item(:window_border),
+          bg: AppConfig.settings.theme_item(:background)
+        }
+      ),
+      rect
+    )
+    true
+  rescue StandardError
+    false
+  end
+
   # Draws an image into the supplied terminal rectangle. Each terminal cell
   # represents two vertically stacked pixels using U+2580 (upper half block).
   def render(frame, tui, image, rect)
