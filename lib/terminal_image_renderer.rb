@@ -7,6 +7,7 @@ require 'net/http'
 require 'open3'
 require 'tmpdir'
 require 'uri'
+require 'unicode/display_width'
 
 # Finds a representative Wikimedia Commons image for a term and renders it
 # as true-colour Unicode half-blocks. Network work is performed off the TUI
