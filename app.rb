@@ -1964,33 +1964,39 @@ class RatatuiRubyApp
           @popup.close
           @context_menu_node = nil
 
-          if clicked_inside_tree
+          if clicked_inside_tree && @current_study_mode != :drill
             @active_focus = :tree
             @last_focus = :tree
             handle_mouse_tree_click(x, y, Array(raw_mods))
             return false
           end
 
+          # A running Drill owns mouse input; a stale Tree hitbox must not
+          # steal focus from the study session.
+          @active_focus = :study_focus_mode if @current_study_mode == :drill
+
           # Klik buiten Tree: laat dezelfde muisklik normaal verwerken.
-          @active_focus = @last_focus || :tree
+          @active_focus = @last_focus || :tree unless @current_study_mode == :drill
 
           handled = handle_mouse_menu_click(x, y)
 
           unless handled
-            tree_handled = handle_mouse_tree_click(x, y, Array(raw_mods))
+            if @active_focus == :study_focus_mode &&
+               @current_study_mode == :drill
+              handle_mouse_drill_click(x, y)
+            else
+              tree_handled = handle_mouse_tree_click(x, y, Array(raw_mods))
 
-            unless tree_handled
-              if @active_focus == :study_focus_mode &&
-                 @test_finished_waiting == true
-                handle_study_session_exit('enter', [], false)
-              elsif @active_focus == :study_focus_mode &&
-                    @current_study_mode == :drill
-                handle_mouse_drill_click(x, y)
-              elsif @active_focus == :study_focus_mode &&
-                    @current_study_mode == :quiz
-                handle_quiz_input('space')
-              else
-                handle_mouse_table_click(x, y, Array(raw_mods))
+              unless tree_handled
+                if @active_focus == :study_focus_mode &&
+                   @test_finished_waiting == true
+                  handle_study_session_exit('enter', [], false)
+                elsif @active_focus == :study_focus_mode &&
+                      @current_study_mode == :quiz
+                  handle_quiz_input('space')
+                else
+                  handle_mouse_table_click(x, y, Array(raw_mods))
+                end
               end
             end
           end
@@ -2003,30 +2009,34 @@ class RatatuiRubyApp
         handled = handle_mouse_menu_click(x, y)
 
         unless handled
-          tree_handled = handle_mouse_tree_click(x, y, Array(raw_mods))
-
-          if tree_handled
-            @tree_long_press_started_at =
-              Process.clock_gettime(Process::CLOCK_MONOTONIC)
-
-            @tree_long_press_path = @tree&.selected_path
-            @tree_long_press_triggered = false
+          if @active_focus == :study_focus_mode &&
+             @current_study_mode == :drill
+            # The active Drill owns mouse input. Do not let the Tree's
+            # previously rendered hitbox change focus during the session.
+            handle_mouse_drill_click(x, y)
           else
-            @tree_long_press_started_at = nil
-            @tree_long_press_path = nil
-            @tree_long_press_triggered = false
+            tree_handled = handle_mouse_tree_click(x, y, Array(raw_mods))
 
-            if @active_focus == :study_focus_mode &&
-               @test_finished_waiting == true
-              handle_study_session_exit('enter', [], false)
-            elsif @active_focus == :study_focus_mode &&
-                  @current_study_mode == :drill
-              handle_mouse_drill_click(x, y)
-            elsif @active_focus == :study_focus_mode &&
-                  @current_study_mode == :quiz
-              handle_quiz_input('space')
+            if tree_handled
+              @tree_long_press_started_at =
+                Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+              @tree_long_press_path = @tree&.selected_path
+              @tree_long_press_triggered = false
             else
-              handle_mouse_table_click(x, y, Array(raw_mods))
+              @tree_long_press_started_at = nil
+              @tree_long_press_path = nil
+              @tree_long_press_triggered = false
+
+              if @active_focus == :study_focus_mode &&
+                 @test_finished_waiting == true
+                handle_study_session_exit('enter', [], false)
+              elsif @active_focus == :study_focus_mode &&
+                    @current_study_mode == :quiz
+                handle_quiz_input('space')
+              else
+                handle_mouse_table_click(x, y, Array(raw_mods))
+              end
             end
           end
         end
