@@ -71,7 +71,13 @@ module VerbTableDrillInputHandler
 
     case normalized
     when 'tab'
-      @verb_table_drill_rows.delete_at(@verb_table_drill_current_idx)
+      removed_index = @verb_table_drill_current_idx
+      @verb_table_drill_rows.delete_at(removed_index)
+      @verb_table_drill_revealed = (@verb_table_drill_revealed || {}).each_with_object({}) do |(index, revealed), shifted|
+        next if index == removed_index
+
+        shifted[index > removed_index ? index - 1 : index] = revealed
+      end
       @cards_to_test = @verb_table_drill_rows
       if @verb_table_drill_rows.empty?
         @test_finished_waiting = true
