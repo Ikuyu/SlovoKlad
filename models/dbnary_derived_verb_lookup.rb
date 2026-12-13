@@ -34,7 +34,7 @@ class DBnaryDerivedVerbLookup
   def usual_verb_lemmas?(language:, candidates:)
     code = language.to_s.strip.downcase
     words = Array(candidates).map(&:to_s).reject { |word| word.strip.empty? }.uniq
-    return {} unless code.match?(/\\A[a-z]{2,3}\\z/) && words.any?
+    return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
 
     found = {}
     missing = words.reject { |word| @cache[cache_key("verb-pos:#{code}", word)] == true }
