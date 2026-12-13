@@ -203,7 +203,7 @@ module AppTranslations
       alert_ok: 'Press <Enter> to continue',
       statusbar_study_session_error: 'Error',
       statusbar_deck_study_unavailable: 'Deck study commands are not available in the Verbs workspace.',
-      statusbar_verb_study_unavailable: 'Verb study commands are not available in the Decks workspace.',
+      statusbar_verb_study_unavailable: 'Verb study commands are not available in the Deck workspace.',
       statusbar_study_memory_limit_reached: 'The maximum number of cards allowed in the Memory game is',
       study_two_of_a_kind_title_give_card: 'ENTER = GIVE CARD',
       study_two_of_a_kind_title_no_card: "TAB = I DON'T HAVE IT",
