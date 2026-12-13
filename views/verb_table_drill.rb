@@ -165,7 +165,7 @@ class RatatuiRubyApp
         )
         cell = highlighted_table_cell(
           visible_value, cell_width, cell_style, cell_style, nil, selected,
-          settings.handwritten?(settings.language)
+          settings.handwritten?(settings.language), false, column_key != :infinitive
         )
         cell_spans = cell.content.spans.dup
         cell_spans.unshift(RatatuiRuby::Text::Span.new(content: left_pad, style: cell_style)) unless left_pad.empty?
