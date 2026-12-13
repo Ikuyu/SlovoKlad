@@ -135,14 +135,22 @@ class RatatuiRubyApp
         column_key = column[:key]
         visible = revealed.include?(column_key) || column_key == prompt_key
         value = values[column_key].to_s
-        visible_value = visible ? value : ''
         left_pad = ci.zero? ? '' : ' '
         right_pad = ci == columns.length - 1 ? '' : ' '
         cell_width = [widths[ci] - left_pad.length - right_pad.length, 1].max
+        visible_value = if visible
+                          value
+                        elsif value.strip.empty?
+                          dash_width = Unicode::DisplayWidth.of('—')
+                          dash_padding = [cell_width - dash_width, 0].max
+                          (' ' * (dash_padding / 2)) + '—' + (' ' * (dash_padding - dash_padding / 2))
+                        else
+                          ''
+                        end
         hover_x = @verb_table_drill_mouse_x
         hover_y = @verb_table_drill_mouse_y
         hovered_hidden_cell =
-          !visible && !value.strip.empty? &&
+          !selected && !visible && !value.strip.empty? &&
           hover_y == y &&
           hover_x &&
           hover_x >= @verb_table_drill_column_regions[ci][:x] &&
