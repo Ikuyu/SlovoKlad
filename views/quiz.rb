@@ -40,9 +40,9 @@ class RatatuiRubyApp
     start_y = region.y + 4
     image_renderer = (@terminal_image_renderer ||= TerminalImageRenderer.new)
     term_image = image_renderer.image_for(term_value)
-    image_width = 6
-    image_height = @test_show_context ? 5 : 3
-    fixed_w = region.width - 8 - (term_image ? image_width + 2 : 0)
+    image_width = 7
+    image_height = (@test_show_context ? 5 : 3) + 1
+    fixed_w = region.width - 8 - image_width - 2
 
     header_text, active_text_content, is_showing_front_tab, is_showing_back_tab =
       current_quiz_display_state(term_value, mean_value)
