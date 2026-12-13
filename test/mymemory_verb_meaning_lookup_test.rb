@@ -56,6 +56,13 @@ class MyMemoryVerbMeaningLookupTest < Minitest::Test
     assert_match(/not confirmed/, lookup.last_error)
   end
 
+  def test_translate_only_returns_raw_candidate_for_shared_validation
+    result = @lookup.translate_only(language: 'en', lemma: 'go', target_language: 'nl')
+
+    assert_equal 'translation of go', result[:candidate]
+    assert_equal 'mymemory-translation-api', result[:source_id]
+  end
+
   def test_does_not_require_an_api_key_or_account
     lookup = MyMemoryVerbMeaningLookup.new(
       validator: @validator,
