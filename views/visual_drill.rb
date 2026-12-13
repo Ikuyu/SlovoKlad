@@ -23,11 +23,13 @@ class RatatuiRubyApp
         region
       )
       @terminal_image_request = nil
+      @visual_drill_previous_hitbox = nil
+      @visual_drill_next_hitbox = nil
       return
     end
 
-    context_height = @test_show_context ? 3 : 0
-    image_height = [region.height - context_height - 4, 3].max
+    line_y = region.y + region.height - (@test_show_context ? 4 : 2)
+    image_height = [line_y - (region.y + 1), 1].max
     image_rect = RatatuiRuby::Layout::Rect.new(region.x + 2, region.y + 1,
                                                 [region.width - 4, 1].max, image_height)
     query = [card.term, card.meaning].map { |value| value.to_s.strip }.reject(&:empty?).join(' ')
@@ -47,7 +49,6 @@ class RatatuiRubyApp
 
     shown_text = @test_show_meaning ? card.meaning.to_s : card.term.to_s
     line = "‹ #{shown_text} ›"
-    line_y = region.y + region.height - (@test_show_context ? 4 : 2)
     line_width = [region.width, 1].max
     frame.render_widget(
       tui.paragraph(text: line, alignment: :center, wrap: false,
@@ -55,7 +56,6 @@ class RatatuiRubyApp
       RatatuiRuby::Layout::Rect.new(region.x, line_y, line_width, 1)
     )
 
-    left_width = Unicode::DisplayWidth.of("‹ #{shown_text}")
     right_start = Unicode::DisplayWidth.of("‹ #{shown_text} ›") - 1
     center_x = region.x + [((region.width - Unicode::DisplayWidth.of(line)) / 2), 0].max
     @visual_drill_previous_hitbox = { x: center_x, y: line_y, width: 1, height: 1 }
