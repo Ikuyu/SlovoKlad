@@ -77,6 +77,36 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     assert_equal ids, @lookup.sources_for(ids).map { |source| source['id'] }
   end
 
+
+  def test_parses_google_json_and_sends_exact_form_and_language_codes
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      '[[["to work","arbeiten",null,null,1]],null,"de"]'
+    end
+    fake_http = Object.new
+    captured_request = nil
+    fake_http.define_singleton_method(:request) do |request|
+      captured_request = request
+      response
+    end
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      lookup = GoogleTranslateVerbMeaningLookup.new(
+        validator: AcceptLemma.new,
+        cache_path: File.join(@directory, 'http-cache.json')
+      )
+      translated = lookup.send(:translate, 'de', 'arbeiten', 'nl')
+
+      assert_equal 'to work', translated
+      query = URI.decode_www_form(URI(captured_request.path).query).to_h
+      assert_equal 'gtx', query['client']
+      assert_equal 'de', query['sl']
+      assert_equal 'nl', query['tl']
+      assert_equal 'arbeiten', query['q']
+      assert_equal 't', query['dt']
+    end
+  end
+
   def test_google_hebrew_language_code_is_iw
     assert_equal 'iw', GoogleTranslateVerbMeaningLookup::GOOGLE_LANGUAGE_CODES.fetch('he')
   end
