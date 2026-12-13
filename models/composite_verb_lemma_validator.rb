@@ -131,7 +131,7 @@ class CompositeVerbLemmaValidator
 
     # If Wikidata was unavailable and Wiktionary could not confirm a word,
     # its absence is unknown rather than a negative lexical result.
-    raise wikidata_error if wikidata_error && confirmed.empty?
+    raise wikidata_error if wikidata_error && confirmed.length < words.length
 
     confirmed
   end
