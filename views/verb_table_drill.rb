@@ -38,10 +38,10 @@ class RatatuiRubyApp
     columns = verb_table_drill_columns(table)
     return if columns.empty?
 
+    # Keep one terminal cell of breathing room around the horizontal rule.
     header_y = region.y + 2
-    data_y = header_y + 2
-    header_y = region.y + 2
-    data_y = header_y + 2
+    rule_y = header_y + 2
+    data_y = rule_y + 2
     bottom_y = region.y + region.height
     visible_rows = [bottom_y - data_y, 0].max
     @verb_table_drill_visible_rows = visible_rows
@@ -59,8 +59,8 @@ class RatatuiRubyApp
     x = region.x + 1
     columns.each_with_index do |column, ci|
       x_positions << x
-      label = verb_table_drill_cell_text(column[:label], widths[ci])
-      frame.render_widget(tui.paragraph(text: label, style: tui.style(fg: settings.theme_item(:studysessions_answer), bg: bg)),
+      label = verb_table_drill_cell_text(column[:label], [widths[ci] - 2, 1].max)
+      frame.render_widget(tui.paragraph(text: " #{label} ", style: tui.style(fg: settings.theme_item(:studysessions_answer), bg: bg)),
                           RatatuiRuby::Layout::Rect.new(x, header_y, widths[ci], 1))
       x += widths[ci]
       if ci < columns.length - 1
@@ -74,7 +74,7 @@ class RatatuiRubyApp
 
     divider_style = tui.style(fg: settings.theme_item(:foreground), bg: bg, modifiers: [:dim])
     frame.render_widget(tui.paragraph(text: '─' * [region.width - 2, 1].max, style: divider_style),
-                        RatatuiRuby::Layout::Rect.new(region.x + 1, header_y + 1, [region.width - 2, 1].max, 1))
+                        RatatuiRuby::Layout::Rect.new(region.x + 1, rule_y, [region.width - 2, 1].max, 1))
 
     visible_rows.times do |screen_row|
       row_index = @verb_table_drill_scroll + screen_row
@@ -101,8 +101,8 @@ class RatatuiRubyApp
       columns.each_with_index do |column, ci|
         visible_value = revealed.include?(column[:key]) ? values[column[:key]] : ''
         visible_value = values[column[:key]] if column[:key] == @verb_table_drill_direction
-        cell_text = verb_table_drill_cell_text(visible_value, widths[ci])
-        frame.render_widget(tui.paragraph(text: cell_text, style: row_style),
+        cell_text = verb_table_drill_cell_text(visible_value, [widths[ci] - 2, 1].max)
+        frame.render_widget(tui.paragraph(text: " #{cell_text} ", style: row_style),
                             RatatuiRuby::Layout::Rect.new(x, y, widths[ci], 1))
         x += widths[ci]
         if ci < columns.length - 1
