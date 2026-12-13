@@ -21,11 +21,6 @@ class RatatuiRubyApp
     frame.render_widget(RatatuiRuby::Widgets::Clear.new, region) if defined?(RatatuiRuby::Widgets::Clear)
     frame.render_widget(tui.block(style: { bg: bg }, borders: [:none]), region)
 
-    title = settings.language_string(:study_drill_title)
-    title_style = tui.style(fg: settings.theme_item(:window_title), bg: bg, modifiers: [:bold])
-    frame.render_widget(tui.paragraph(text: title, style: title_style),
-                        RatatuiRuby::Layout::Rect.new(region.x + 1, region.y, [region.width - 2, 1].max, 1))
-
     if @verb_table_drill_direction.nil?
       prompt = settings.language_string(:verb_drill_choose_direction)
       prompt_style = tui.style(fg: settings.theme_item(:studysessions_answer), bg: bg)
@@ -38,10 +33,11 @@ class RatatuiRubyApp
     columns = verb_table_drill_columns(table)
     return if columns.empty?
 
-    # Keep one terminal cell of breathing room around the horizontal rule.
-    header_y = region.y + 2
-    rule_y = header_y + 2
-    data_y = rule_y + 2
+    # The outer study-session border already contains the title.
+    # Start the column header on the first inner row, directly below it.
+    header_y = region.y
+    rule_y = header_y + 1
+    data_y = rule_y + 1
     bottom_y = region.y + region.height
     visible_rows = [bottom_y - data_y, 0].max
     @verb_table_drill_visible_rows = visible_rows
