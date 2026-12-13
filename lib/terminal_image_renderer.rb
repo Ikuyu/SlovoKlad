@@ -17,6 +17,7 @@ class TerminalImageRenderer
   USER_AGENT = 'SlovoKlad/1.0 (https://github.com/Ikuyu/SlovoKlad)'
   DEFAULT_WIDTH = 12
   DEFAULT_HEIGHT = 8
+  ALLOWED_IMAGE_HOSTS = %w[upload.wikimedia.org thumb.wikimedia.org].freeze
 
   def initialize(cache_dir: File.join(Dir.home, '.cache', 'slovoklad', 'term_images'))
     @cache_dir = cache_dir
@@ -236,13 +237,14 @@ class TerminalImageRenderer
     info_pages.each_value do |candidate|
       info = candidate.dig('imageinfo', 0)
       image_url = info && (info['thumburl'] || info['url'])
-      host = begin
-        URI(image_url).host if image_url
+      image_uri = begin
+        URI(image_url) if image_url
       rescue URI::InvalidURIError
         nil
       end
+      host = image_uri&.host
       log_event(term, "commons_candidate title=#{candidate['title'].inspect} imageinfo=#{!info.nil?} host=#{host.inspect}")
-      next unless host == 'upload.wikimedia.org'
+      next unless allowed_image_uri?(image_uri)
 
       log_event(term, "commons_match title=#{candidate.fetch('title').inspect} image_host=#{host}")
       return [candidate.fetch('title'), image_url]
@@ -254,7 +256,7 @@ class TerminalImageRenderer
 
   def download_and_convert(image_url, bmp_path, term)
     uri = URI(image_url)
-    raise 'Unexpected image host' unless uri.host == 'upload.wikimedia.org' && uri.scheme == 'https'
+    raise 'Unexpected image host' unless allowed_image_uri?(uri)
 
     log_event(term, "image_download_started host=#{uri.host}")
     response = http_get(uri)
@@ -281,6 +283,10 @@ class TerminalImageRenderer
       FileUtils.mv(output_path, bmp_path)
       log_event(term, "image_converted bytes=#{File.size(bmp_path)}")
     end
+  end
+
+  def allowed_image_uri?(uri)
+    uri && uri.scheme == 'https' && ALLOWED_IMAGE_HOSTS.include?(uri.host)
   end
 
   def http_get(uri)
