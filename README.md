@@ -36,10 +36,12 @@ The lists are compact learner references, not exhaustive dictionaries. The bundl
 
 The bundled datasets are imported locally. Missing target-language verb
 meanings can be filled for an existing library with `--fill-verb-meanings LANG`.
-The command sends each exact source form to Google's unofficial public Translate
-web endpoint first, then falls back to the anonymous MyMemory API if Google is
-temporarily unavailable or rate-limited. Both providers use the same local cache
-and the same language-neutral validation pipeline. Candidates are checked against
+The command sends uncached exact source forms to Google's unofficial public
+Translate endpoint in batches of up to 50 forms per source/target-language pair
+(using repeated `q` parameters), then falls back to the anonymous MyMemory API
+if Google is temporarily unavailable or rate-limited. Single remaining forms
+use the single-text endpoint. Both providers use the same local cache and the
+same language-neutral validation pipeline. Candidates are checked against
 Wikidata Lexemes first, then Wiktionary's language-neutral verb entries. If a translation is an inflected verb form,
 Wiktionary's explicit verb form-of templates are used to find its lemma, which
 is then checked by Wikidata or Wiktionary as a verb. One positive dictionary
@@ -49,8 +51,9 @@ overwritten.
 Translations and positive lexical checks are cached under
 `~/.cache/slovoklad/verb_meanings.json`.
 
-Google's consumer endpoint is undocumented and may rate-limit or change without
-notice. MyMemory has a limited anonymous daily quota, which may also be exhausted.
+Google's consumer endpoints are undocumented and may rate-limit or change without
+notice. Batch requests reduce the number of HTTP calls; they do not guarantee
+availability or bypass provider limits. MyMemory has a limited anonymous daily quota, which may also be exhausted.
 The fallback improves resilience but does not make translation unlimited or
 guarantee that a provider is always available. Wikidata and Wiktionary do not have complete or uniform coverage. A valid word
 may remain unconfirmed when neither source contains a matching entry.
