@@ -107,10 +107,10 @@ class WiktionaryVerbLemmaValidator
       end
 
       prefixed_language = template_name.match(/\A([a-z]{2,3})-(?:verb form|present|past|simple past|future|present participle|past participle|third-person singular) of\z/)
-      generic_verb_form = %w[
-        verb form of past of simple past of present of future of
-        present participle of past participle of participle of
-        third-person singular of first-person singular of second-person singular of
+      generic_verb_form = [
+        'verb form of', 'past of', 'simple past of', 'present of', 'future of',
+        'present participle of', 'past participle of', 'participle of',
+        'third-person singular of', 'first-person singular of', 'second-person singular of'
       ].include?(template_name)
       prefixed_verb_form = !prefixed_language.nil?
       inflection_template = template_name == 'inflection of'
