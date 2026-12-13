@@ -39,7 +39,7 @@ class GoogleTranslateVerbMeaningLookup
   end
 
   # Batch API: translate independent source forms concurrently, then validate
-  # all candidates for each target language in one Wikidata query.
+  # all candidates for each target language in one batched lexical-validation pass.
   # Each result contains :meaning/:source_ids on success, or :error/:candidate.
   def lookup_many(requests, concurrency: DEFAULT_CONCURRENCY)
     items = Array(requests)
@@ -72,7 +72,7 @@ class GoogleTranslateVerbMeaningLookup
             end
             results[index] = translated.to_s.strip.empty? ? { error: 'Google Translate returned an empty translation.' } : { candidate: translated, target: target }
           rescue StandardError => e
-            results[index] = { error: e.message, retryable: e.is_a?(WikidataTemporaryError) }
+            results[index] = { error: e.message, retryable: e.is_a?(LexicalValidationTemporaryError) }
           end
         end
       rescue ThreadError
