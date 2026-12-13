@@ -52,21 +52,23 @@ the current English and German initial lists.
 ## Fill missing meanings online
 
 To fill empty meaning fields for verbs already present in all verb tables, use
-Microsoft Translator Text API v3:
+the anonymous MyMemory Translation API. No account, API key, or payment card
+is required:
 
 ```bash
-export MS_TRANSLATOR_KEY="your-azure-translator-key"
-# Set this for regional or multi-service Translator resources:
-export MS_TRANSLATOR_REGION="your-resource-region"
-
 bundle exec ruby app.rb --fill-verb-meanings nl path/to/library.json
 ```
 
 The requested language code is the target language; each verb table supplies
-its own source language. The source form is sent to Microsoft Translator as
-stored, without changing or validating its grammatical form. Translation is
-direct from source to target language; no English pivot or alternate
-translation provider is used.
+its own source language. The source form is sent to MyMemory as stored, without
+changing or validating its grammatical form. Translation is requested directly
+from source to target language; no English pivot or alternate provider is used.
+
+Anonymous MyMemory use is limited to 5,000 characters per day, and each query
+is limited to 500 bytes. The API is a translation-memory service that can also
+return machine translations; results therefore vary in quality and language-pair
+coverage. Network errors, quota limits, and unconfirmed translations are
+reported without stopping the remaining verbs.
 
 Before saving, SlovoKlad checks whether the translated expression is recorded
 as a verb lemma in Wikidata Lexemes. This is a lexical plausibility check, not
@@ -74,5 +76,5 @@ a guarantee of idiomatic translation: Wikidata coverage is incomplete, and
 unconfirmed candidates are left blank. Existing meanings are never overwritten.
 Successful translations and positive lexical checks are cached under
 `~/.cache/slovoklad/verb_meanings.json` where supported. The cache contains
-lookup results only, not a local translation model. Microsoft Translator and
-Wikidata are recorded as separate provenance sources.
+lookup results only, not a local translation model. MyMemory and Wikidata are
+recorded as separate provenance sources.
