@@ -302,7 +302,7 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
         'query' => {
           'pages' => [{
             'title' => 'went',
-            'revisions' => [{ 'slots' => { 'main' => { 'content' => "==English==\\n===Verb===\\n{{verb form of|en|go}}\\n" } } }]
+            'revisions' => [{ 'slots' => { 'main' => { 'content' => "==English==\n===Verb===\n{{verb form of|en|go}}\n" } } }]
           }]
         }
       )
