@@ -58,6 +58,32 @@ class CliVerbTableImportTest < Minitest::Test
 
 
 
+  def test_list_verb_tables_option_is_a_standalone_data_action
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--list-verb-tables'])
+
+    assert_equal true, options[:list_verb_tables]
+    assert CliHandler.send(:data_action_requested?, options)
+    assert_silent do
+      CliHandler.send(:validate_data_action_target!, true, '', options)
+    end
+  end
+
+  def test_list_verb_tables_prints_supported_codes_and_language_names
+    original_stdout = $stdout
+    output = StringIO.new
+    $stdout = output
+
+    CliHandler.send(:print_available_verb_table_datasets)
+
+    assert_includes output.string, 'en  English'
+    assert_includes output.string, 'de  Deutsch'
+    assert_includes output.string, 'he  עברית'
+  ensure
+    $stdout = original_stdout
+  end
+
   def test_import_verb_table_language_defaults_to_english_and_can_be_selected
     options = CliHandler.send(:default_options)
     parser = CliHandler.send(:build_option_parser, options)
