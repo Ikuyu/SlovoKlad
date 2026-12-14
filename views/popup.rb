@@ -1654,7 +1654,11 @@ class PopupView
 
   def self.render_inactive_input_field(frame, field_inner_area, field_obj, has_text)
     display_text = if has_text
-                     field_obj.visual_layout.map { |item| item[:char] }.join
+                     if field_obj.secret
+                       '•' * field_obj.text.to_s.length
+                     else
+                       field_obj.visual_layout.map { |item| item[:char] }.join
+                     end
                    else
                      placeholder = (field_obj.placeholder || '').to_s
                      placeholder_field = RatinField.new(direction: field_obj.detect_direction(placeholder))
@@ -1801,7 +1805,7 @@ class PopupView
     cells = layout.each_with_index.map do |item, idx|
       logical_index = item[:logical_index]
       logical_end = item[:logical_end]
-      cluster = item[:char].to_s
+      cluster = field_obj.secret ? '•' : item[:char].to_s
 
       style = {
         fg: settings.theme_item(:foreground),

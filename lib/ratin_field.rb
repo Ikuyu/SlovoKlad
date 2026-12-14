@@ -75,7 +75,7 @@ class ClipboardManager
 end
 
 class RatinField
-  attr_accessor :placeholder, :max_length, :is_focused, :selection_start
+  attr_accessor :placeholder, :max_length, :is_focused, :selection_start, :secret
   attr_reader :cursor_index, :text, :direction, :editing_direction
 
   def cursor_index=(value)

@@ -7,6 +7,8 @@ require 'yaml'
 require 'unicode/display_width'
 require_relative 'models/library'
 require_relative 'models/deck_context_generation_service'
+require_relative 'models/cloudflare_ai_context_generator'
+require_relative 'models/provider_credentials_store'
 require_relative 'lib/library_history_manager'
 require_relative 'lib/rattree'
 require_relative 'config/software_cursor'
@@ -742,6 +744,49 @@ class RatatuiRubyApp
     @mouse_capture_enabled = true
   end
 
+  def cloudflare_credentials
+    stored = ProviderCredentialsStore.new.read('cloudflare')
+    {
+      account_id: ENV['CLOUDFLARE_ACCOUNT_ID'].to_s.strip.empty? ? stored['account_id'] : ENV['CLOUDFLARE_ACCOUNT_ID'],
+      api_token: ENV['CLOUDFLARE_API_TOKEN'].to_s.strip.empty? ? stored['api_token'] : ENV['CLOUDFLARE_API_TOKEN']
+    }
+  end
+
+  def cloudflare_credentials_configured?
+    credentials = cloudflare_credentials
+    !credentials[:account_id].to_s.strip.empty? && !credentials[:api_token].to_s.strip.empty?
+  end
+
+  def show_cloudflare_credentials_popup
+    settings = AppConfig.settings
+    @last_focus = :table
+    fields = {
+      account_id: RatinField.new(placeholder: 'Enter your Cloudflare Account ID'),
+      api_token: RatinField.new(placeholder: 'Enter your Cloudflare API token')
+    }
+    fields[:api_token].secret = true
+    @popup.show(title: 'Cloudflare AI service', type: :form, fields: fields) do |data|
+      account_id = data[:account_id].to_s.strip
+      api_token = data[:api_token].to_s.strip
+      if account_id.empty? || api_token.empty?
+        trigger_statusbar_message('Both Cloudflare Account ID and API token are required.', type: :warning)
+        next false
+      end
+
+      ProviderCredentialsStore.new.write('cloudflare', account_id: account_id, api_token: api_token)
+      @active_focus = :table
+      @last_focus = :table
+      start_deck_context_generation
+      true
+    rescue StandardError => error
+      trigger_statusbar_message("Could not save Cloudflare credentials: #{error.message}", type: :warning)
+      false
+    end
+    @active_focus = :popup
+    @popup.active_popup[:form_focus] = :account_id
+    true
+  end
+
   def start_deck_context_generation(deck = selected_library_deck)
     return false unless deck
     if @context_generation_thread&.alive? || @context_generation_pending
@@ -766,7 +811,9 @@ class RatatuiRubyApp
     @context_generation_result = nil
     @context_generation_thread = Thread.new do
       begin
-        stats = DeckContextGenerationService.new.generate_library(library_snapshot)
+        credentials = cloudflare_credentials
+        generator = CloudflareAiContextGenerator.new(**credentials)
+        stats = DeckContextGenerationService.new(context_generator: generator).generate_library(library_snapshot)
         contexts = cards_snapshot.each_with_object({}) do |card, result|
           value = card.context.to_s.strip
           result[card.id.to_s] = value unless value.empty?

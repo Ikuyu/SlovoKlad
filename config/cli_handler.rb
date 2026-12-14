@@ -7,6 +7,7 @@ require 'yaml'
 require 'ffi'
 require_relative 'verb_language_templates'
 require_relative '../lib/ratin_field'
+require_relative '../models/provider_credentials_store'
 
 module CliHandler
   def self.options
@@ -108,7 +109,7 @@ module CliHandler
       verb_table_language_set: false,
       reset_verb_tables: false,
       fill_verb_meanings: nil,
-      generate_contexts: false,
+      generate_context: false,
       apkg_path: nil,
       skip_startup: false,
       speech_command: nil,
@@ -149,7 +150,7 @@ module CliHandler
         #{@app_name} --import-to-deck INDEX CSV... FILE
             Import CSV files into an existing Deck in FILE.
 
-        #{@app_name} --generate-contexts FILE
+        #{@app_name} --generate-context FILE
             Use AI to generate missing 5–10 word example contexts for all decks.
 
       Options:
@@ -255,8 +256,8 @@ module CliHandler
         options[:fill_verb_meanings] = lang.to_s.strip.downcase
       end
 
-      opts.on('--generate-contexts', 'Use AI to generate missing 5–10 word example contexts') do
-        options[:generate_contexts] = true
+      opts.on('--generate-context', 'Use AI to generate missing 5–10 word example contexts') do
+        options[:generate_context] = true
       end
 
       opts.on('--import-apkg FILE', 'Import an Anki package (.apkg file)') do |file|
@@ -321,7 +322,7 @@ module CliHandler
       options[:list_verb_tables] ||
       options[:reset_verb_tables] ||
       options[:fill_verb_meanings] ||
-      options[:generate_contexts]
+      options[:generate_context]
   end
 
   private_class_method def self.validate_import_library_argument!(options, target_file)
@@ -447,7 +448,7 @@ module CliHandler
     # meaning lookup has existing infinitives to process.
     if options[:import_verb_tables]
       execute_verb_table_import_action(db, target_file, options[:verb_table_language])
-      unless options[:fill_verb_meanings] || options[:generate_contexts]
+      unless options[:fill_verb_meanings] || options[:generate_context]
         exit(0)
       end
     end
@@ -457,7 +458,7 @@ module CliHandler
       exit(0)
     end
 
-    if options[:generate_contexts]
+    if options[:generate_context]
       execute_context_generation_action(db, target_file)
       exit(0)
     end
@@ -700,7 +701,17 @@ module CliHandler
     require_relative '../models/cloudflare_ai_context_generator'
     require_relative '../models/deck_context_generation_service'
 
-    generator = CloudflareAiContextGenerator.new
+    credentials = ProviderCredentialsStore.new.read('cloudflare')
+    account_id = ENV['CLOUDFLARE_ACCOUNT_ID'].to_s.strip.empty? ? credentials['account_id'] : ENV['CLOUDFLARE_ACCOUNT_ID']
+    api_token = ENV['CLOUDFLARE_API_TOKEN'].to_s.strip.empty? ? credentials['api_token'] : ENV['CLOUDFLARE_API_TOKEN']
+
+    if account_id.to_s.strip.empty? || api_token.to_s.strip.empty?
+      account_id, api_token = prompt_cloudflare_credentials
+      exit(1) unless account_id && api_token
+      ProviderCredentialsStore.new.write('cloudflare', account_id: account_id, api_token: api_token)
+    end
+
+    generator = CloudflareAiContextGenerator.new(account_id: account_id, api_token: api_token)
     needs_generation = Array(db.subjects).any? do |subject|
       Array(subject.sources).any? do |source|
         Array(source.decks).any? do |deck|
@@ -739,6 +750,25 @@ module CliHandler
     if stats[:quota_exhausted]
       warn 'Cloudflare AI daily quota was exhausted; remaining contexts were left unchanged.'
     end
+  end
+
+  private_class_method def self.prompt_cloudflare_credentials
+    puts 'Cloudflare AI service credentials are required for context generation.'
+    print 'Cloudflare Account ID: '
+    $stdout.flush
+    account_id = $stdin.gets.to_s.strip
+    return [nil, nil] if account_id.empty?
+
+    print 'Cloudflare API token: '
+    $stdout.flush
+    api_token = if $stdin.tty?
+                  $stdin.noecho(&:gets).to_s.strip.tap { puts }
+                else
+                  $stdin.gets.to_s.strip
+                end
+    return [nil, nil] if api_token.empty?
+
+    [account_id, api_token]
   end
 
   private_class_method def self.save_unconfirmed_verb_meaning_diagnostics(entries, path: File.join(Dir.home, '.cache', 'slovoklad', 'unconfirmed_verb_meanings.json'))
