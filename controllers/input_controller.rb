@@ -193,6 +193,7 @@ class RatatuiRubyApp
     table_context_menu = active_popup.is_a?(Hash) &&
                          active_popup[:type] == :context_menu &&
                          active_popup[:context_menu_source] == :table
+    return_to_verb_table = active_popup.is_a?(Hash) && active_popup[:return_to_verb_table] == true
 
     # Onthoud exact welk paneel op de achtergrond actief was vòòr de wipe
     backup_origin = defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor ? @cockpit_panel_anchor : (origin_focus || :tree)
@@ -206,7 +207,14 @@ class RatatuiRubyApp
 
     handle_popup_input(key, modifiers)
 
-    if table_context_menu
+    if return_to_verb_table
+      @active_focus = :table
+      @last_focus = :table
+      @cockpit_panel_anchor = nil
+      @menu_origin_focus = nil
+      @menu_dropdown_open = false
+      @active_submenu_idx = 0
+    elsif table_context_menu
       # The popup handler closes the menu, but this outer Escape pipeline
       # must also preserve the panel that owned the context menu.
       @active_focus = :table
