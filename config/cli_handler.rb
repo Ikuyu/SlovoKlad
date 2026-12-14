@@ -24,6 +24,10 @@ module CliHandler
       warn "\e[31mError:\e[0m --reset-verb-tables cannot be combined with --import-verb-tables."
       exit(1)
     end
+    if options[:verb_table_language] != 'en' && !options[:import_verb_tables]
+      warn "\e[31mError:\e[0m --language can only be used with --import-verb-tables."
+      exit(1)
+    end
     # A persistent worker receives each utterance as a JSON line on stdin.
     cmd = options[:speech_command].to_s
     unless cmd.empty?
@@ -98,6 +102,7 @@ module CliHandler
       import_to_deck: nil,
       import_apkg: false,
       import_verb_tables: false,
+      verb_table_language: 'en',
       reset_verb_tables: false,
       fill_verb_meanings: nil,
       apkg_path: nil,
@@ -216,8 +221,12 @@ module CliHandler
         options[:import_to_deck] = index.to_s.strip
       end
 
-      opts.on('--import-verb-tables', 'Load bundled initial datasets as verb tables') do
+      opts.on('--import-verb-tables', 'Import a bundled verb-table dataset (default: en)') do
         options[:import_verb_tables] = true
+      end
+
+      opts.on('--language LANG', 'Language dataset to import with --import-verb-tables (e.g. en, de, fr)') do |language|
+        options[:verb_table_language] = language.to_s.strip.downcase
       end
 
       opts.on('--reset-verb-tables', 'Delete all verb tables from FILE') do
@@ -407,7 +416,7 @@ module CliHandler
     # When both options are supplied, import the starter tables first so the
     # meaning lookup has existing infinitives to process.
     if options[:import_verb_tables]
-      execute_verb_table_import_action(db, target_file)
+      execute_verb_table_import_action(db, target_file, options[:verb_table_language])
       unless options[:fill_verb_meanings]
         exit(0)
       end
@@ -664,22 +673,20 @@ module CliHandler
     nil
   end
 
-  private_class_method def self.execute_verb_table_import_action(db, target_file)
-    has_existing_verb_data = db.verb_tables.any? do |table|
-      !Array(table.verbs).empty?
-    end
-
-    if has_existing_verb_data && !confirm_verb_table_replacement
-      puts "\e[33mCancelled:\e[0m The library was left unchanged."
-      return
+  private_class_method def self.execute_verb_table_import_action(db, target_file, language = 'en')
+    normalized_language = language.to_s.strip.downcase
+    unless VerbLanguageTemplates.supported?(normalized_language)
+      supported = VerbLanguageTemplates.supported_languages.join(', ')
+      warn "\e[31mError:\e[0m Unsupported verb-table language: #{normalized_language.inspect}. Supported languages: #{supported}."
+      exit(1)
     end
 
     begin
-      imported_count = with_cli_spinner("Importing verb tables") do
-        db.replace_verb_tables_from_datasets
+      table, changed_count, created = with_cli_spinner("Importing #{normalized_language} verb table") do
+        db.import_verb_table_dataset(normalized_language)
       end
     rescue StandardError => e
-      warn "\e[31mError importing verb tables:\e[0m #{e.message}"
+      warn "\e[31mError importing #{normalized_language} verb table:\e[0m #{e.message}"
       exit(1)
     end
 
@@ -689,7 +696,8 @@ module CliHandler
       exit(1)
     end
 
-    puts "\e[32mSuccess:\e[0m Loaded #{imported_count} verbs from the bundled datasets."
+    action = created ? 'Created' : 'Updated'
+    puts "\e[32mSuccess:\e[0m #{action} #{normalized_language} verb table; #{changed_count} dataset item(s) added or completed (#{Array(table.verbs).length} verbs total)."
   end
 
   private_class_method def self.execute_apkg_import_action(options, db, target_file)
