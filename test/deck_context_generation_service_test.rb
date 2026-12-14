@@ -1,0 +1,115 @@
+# frozen_string_literal: true
+
+require 'minitest/autorun'
+require_relative '../models/deck_context_generation_service'
+
+class DeckContextGenerationServiceTest < Minitest::Test
+  Card = Struct.new(:id, :term, :meaning, :context)
+  Deck = Struct.new(:cards, :language_code)
+  Source = Struct.new(:decks)
+  Subject = Struct.new(:sources)
+  Library = Struct.new(:subjects)
+
+  class Detector
+    attr_reader :samples
+
+    def initialize(results)
+      @results = results
+      @samples = []
+    end
+
+    def detect_language(terms:)
+      @samples << terms
+      @results.shift
+    end
+  end
+
+  class Generator
+    attr_reader :calls
+
+    def initialize
+      @calls = []
+    end
+
+    def generate_many(language:, entries:)
+      @calls << [language, entries]
+      entries.to_h do |entry|
+        [entry[:id], 'The learner uses this word in context.']
+      end
+    end
+  end
+
+  def test_detects_language_from_terms_and_fills_only_empty_contexts
+    existing = Card.new('1', 'bonjour', 'hello', 'Existing context stays untouched.')
+    empty = Card.new('2', 'merci', 'thank you', nil)
+    deck = Deck.new([existing, empty], 'en')
+    detector = Detector.new(['fr'])
+    generator = Generator.new
+    service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
+
+    stats = service.generate_library(Library.new([Subject.new([Source.new([deck])])]))
+
+    assert_equal 'Existing context stays untouched.', existing.context
+    assert_equal 'The learner uses this word in context.', empty.context
+    assert_equal [['bonjour', 'merci']], detector.samples
+    assert_equal 'fr', generator.calls.first.first
+    assert_equal 1, stats[:contexts_generated]
+    assert_equal 1, stats[:contexts_already_present]
+    assert_equal 1, stats[:processed_decks]
+  end
+
+  def test_tries_the_next_five_terms_when_detection_is_unclear
+    cards = %w[a b c d e f g h i j].map.with_index do |term, index|
+      Card.new(index.to_s, term, 'meaning', nil)
+    end
+    deck = Deck.new(cards, 'de')
+    detector = Detector.new([nil, 'nl'])
+    generator = Generator.new
+    service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
+
+    stats = service.generate_library(Library.new([Subject.new([Source.new([deck])])]))
+
+    assert_equal 2, detector.samples.length
+    assert_equal %w[a b c d e], detector.samples[0]
+    assert_equal %w[f g h i j], detector.samples[1]
+    assert_equal 'nl', generator.calls.first.first
+    assert_equal 10, stats[:contexts_generated]
+  end
+
+  def test_skips_empty_decks_and_reports_undetermined_language
+    empty_deck = Deck.new([], 'en')
+    unclear_deck = Deck.new([Card.new('1', 'x', '', nil), Card.new('2', 'y', '', nil)], 'nl')
+    detector = Detector.new([])
+    generator = Generator.new
+    service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
+
+    stats = service.generate_library(
+      Library.new([Subject.new([Source.new([empty_deck, unclear_deck])])])
+    )
+
+    assert_equal 1, stats[:empty_decks_skipped]
+    assert_equal 1, stats[:language_undetermined]
+    assert_empty generator.calls
+  end
+
+  def test_retries_temporary_generation_failure_after_initial_pass
+    card = Card.new('1', 'word', 'meaning', nil)
+    deck = Deck.new([card], 'en')
+    detector = Detector.new(['en'])
+    calls = 0
+    generator = Object.new
+    generator.define_singleton_method(:generate_many) do |language:, entries:|
+      calls += 1
+      raise CloudflareAiContextGenerator::GenerationError.new('temporary', retryable: true) if calls == 1
+
+      entries.to_h { |entry| [entry[:id], 'The learner uses this word in context.'] }
+    end
+    service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
+
+    stats = service.generate_library(Library.new([Subject.new([Source.new([deck])])]))
+
+    assert_equal 2, calls
+    assert_equal 1, stats[:contexts_generated]
+    assert_equal 0, stats[:generation_failed]
+  end
+end
