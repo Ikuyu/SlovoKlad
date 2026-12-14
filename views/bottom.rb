@@ -1070,7 +1070,7 @@ def verb_table_status_label
   total_verbs = tables.sum { |table| Array(table.verbs).length }
   active_verbs = active_cards_for_table.length
 
-  "▤:#{tables.length}   #:#{active_verbs}   Σ:#{total_verbs}"
+  "▦:#{tables.length}   #:#{active_verbs}   Σ:#{total_verbs}"
 end
 
 def search_segmented_line(context)
