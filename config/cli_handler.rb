@@ -108,6 +108,7 @@ module CliHandler
       verb_table_language_set: false,
       reset_verb_tables: false,
       fill_verb_meanings: nil,
+      generate_contexts: false,
       apkg_path: nil,
       skip_startup: false,
       speech_command: nil,
@@ -147,6 +148,9 @@ module CliHandler
 
         #{@app_name} --import-to-deck INDEX CSV... FILE
             Import CSV files into an existing Deck in FILE.
+
+        #{@app_name} --generate-contexts FILE
+            Use AI to generate missing 5–10 word example contexts for all decks.
 
       Options:
 
@@ -251,6 +255,10 @@ module CliHandler
         options[:fill_verb_meanings] = lang.to_s.strip.downcase
       end
 
+      opts.on('--generate-contexts', 'Use AI to generate missing 5–10 word example contexts') do
+        options[:generate_contexts] = true
+      end
+
       opts.on('--import-apkg FILE', 'Import an Anki package (.apkg file)') do |file|
         options[:import_apkg] = true
         options[:apkg_path] = File.expand_path(file.to_s.strip.gsub(/["']/, ''), Dir.pwd)
@@ -312,7 +320,8 @@ module CliHandler
       options[:import_verb_tables] ||
       options[:list_verb_tables] ||
       options[:reset_verb_tables] ||
-      options[:fill_verb_meanings]
+      options[:fill_verb_meanings] ||
+      options[:generate_contexts]
   end
 
   private_class_method def self.validate_import_library_argument!(options, target_file)
@@ -445,6 +454,11 @@ module CliHandler
 
     if options[:fill_verb_meanings]
       execute_verb_meaning_fill_action(db, target_file, options[:fill_verb_meanings])
+      exit(0)
+    end
+
+    if options[:generate_contexts]
+      execute_context_generation_action(db, target_file)
       exit(0)
     end
 
@@ -682,6 +696,43 @@ module CliHandler
       puts "Retry reason (#{count} word(s)): #{reason}"
     end
   end
+  private_class_method def self.execute_context_generation_action(db, target_file)
+    require_relative '../models/cloudflare_ai_context_generator'
+    require_relative '../models/deck_context_generation_service'
+
+    generator = CloudflareAiContextGenerator.new
+    unless generator.configured?
+      warn "\e[31mError:\e[0m AI context generation requires CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN."
+      exit(1)
+    end
+
+    service = DeckContextGenerationService.new(context_generator: generator)
+    stats = with_cli_spinner('Generating missing contexts with AI') do
+      service.generate_library(db)
+    end
+
+    if stats[:contexts_generated].positive?
+      save_result = db.save(target_file)
+      if save_result.is_a?(StandardError)
+        warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
+        exit(1)
+      end
+    end
+
+    summary = [
+      "AI context generation finished: processed #{stats[:processed_decks]} deck(s)",
+      "skipped #{stats[:empty_decks_skipped]} empty deck(s)",
+      "could not determine language for #{stats[:language_undetermined]} deck(s)",
+      "generated #{stats[:contexts_generated]} context(s)",
+      "kept #{stats[:contexts_already_present]} existing context(s)",
+      "failed #{stats[:generation_failed]} context(s)"
+    ]
+    puts summary.join('; ') + '.'
+    if stats[:quota_exhausted]
+      warn 'Cloudflare AI daily quota was exhausted; remaining contexts were left unchanged.'
+    end
+  end
+
   private_class_method def self.save_unconfirmed_verb_meaning_diagnostics(entries, path: File.join(Dir.home, '.cache', 'slovoklad', 'unconfirmed_verb_meanings.json'))
     return nil if entries.empty?
 
