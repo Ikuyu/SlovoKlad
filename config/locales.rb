@@ -577,7 +577,7 @@ module AppTranslations
       custom_verb_table_delete_placeholder: 'Typ hier DELETE om deze tabel te verwijderen',
       custom_verb_table_delete_confirm_title: 'Verwijderen bevestigen',
       custom_verb_table_delete_confirm_message: 'Weet je zeker dat je deze werkwoordtabel wilt verwijderen?',
-      custom_verb_table_deleted_message: 'Werkwoordtabel verwijderd.'
+      custom_verb_table_deleted_message: 'Werkwoordtabel verwijderd.',
       custom_verb_table_required_error: 'Vul een taalcode en ten minste één kolom in.',
       custom_verb_table_standard_language_error: 'Deze taalcode wordt al gebruikt door een standaardwerkwoordentabel.',
       custom_verb_table_duplicate_language_error: 'Deze taalcode wordt al gebruikt door een andere werkwoordentabel.',
