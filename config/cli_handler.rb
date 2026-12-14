@@ -131,6 +131,9 @@ module CliHandler
         #{@app_name} --reset-verb-tables FILE
             Delete all verb tables from FILE.
 
+        #{@app_name} --import-verb-tables [--language LANG] FILE
+            Import one bundled verb-table dataset (English by default).
+
         #{@app_name} --import CSV... FILE
             Import CSV files into a new Source in FILE.
 
