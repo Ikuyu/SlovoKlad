@@ -761,6 +761,16 @@ class RatatuiRubyApp
     deck && Array(deck.cards).any? { |card| card.context.to_s.strip.empty? }
   end
 
+  def request_deck_context_generation
+    return false unless selected_library_deck
+
+    if cloudflare_credentials_configured? || !deck_context_generation_needed?
+      start_deck_context_generation
+    else
+      show_cloudflare_credentials_popup
+    end
+  end
+
   def show_cloudflare_credentials_popup
     @last_focus = :table
     fields = {
@@ -2041,7 +2051,7 @@ class RatatuiRubyApp
               when :replace
                 trigger_context_menu_search_replace(true)
               when :generate_contexts
-                start_deck_context_generation unless popup[:verb_table_context]
+                request_deck_context_generation unless popup[:verb_table_context]
               when :study
                 start_verb_table_drill(AppConfig.settings) if popup[:verb_table_context]
               when :play

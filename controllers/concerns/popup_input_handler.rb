@@ -665,11 +665,7 @@ module PopupInputHandler
             @popup.close
             @active_focus = :table
             @last_focus = :table
-            if cloudflare_credentials_configured? || !deck_context_generation_needed?
-              start_deck_context_generation
-            else
-              show_cloudflare_credentials_popup
-            end
+            request_deck_context_generation
           elsif popup[:context_menu_source] == :verb_table_selector
             selected_index = popup[:selected_index].to_i
             language = popup[:verb_table_languages]&.[](selected_index)
