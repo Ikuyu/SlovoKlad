@@ -524,9 +524,7 @@ module TableInputHandler
 
         show_custom_verb_table_popup(table: selected_table)
       else
-        return false unless @active_focus == :table && selected_library_deck
-
-        show_deck_settings_popup
+        return false
       end
       true
     when 'A'

@@ -141,39 +141,6 @@ module TableMouseHandler
             &.decks&.[](@current_deck_idx || 0)
   end
 
-  def show_deck_settings_popup(deck: selected_library_deck)
-    return false unless deck
-
-    @last_focus = :table
-    language_field = RatinField.new(
-      placeholder: 'Language code of the terms (e.g. en, nl, de)'
-    )
-    language_field.text = deck.language_code.to_s
-
-    fields = { language_code: language_field }
-
-    @popup.show(title: 'Edit deck', type: :form, fields: fields) do |data|
-      language_code = data[:language_code].to_s.strip.downcase
-      begin
-        deck.language_code = ISO6391.normalize(language_code)
-      rescue ArgumentError
-        @active_focus = :popup
-        trigger_statusbar_message(
-          'Enter a valid two-letter ISO 639-1 language code for the terms.',
-          type: :warning
-        )
-        next false
-      end
-
-      @library_dirty = true
-      @active_focus = :table
-      @last_focus = :table
-      true
-    end
-    @active_focus = :popup
-    true
-  end
-
   def apply_selected_verb_table_language(language)
     if language.nil?
       return show_custom_verb_table_popup
@@ -253,16 +220,7 @@ module TableMouseHandler
 
     close_tree_context_menu_for_panel_click(:table)
 
-    deck_settings_region = @deck_settings_mouse_region
-    if !@verb_table_view_active && deck_settings_region &&
-       x >= deck_settings_region[:x] && x < deck_settings_region[:x] + deck_settings_region[:width] &&
-       y >= deck_settings_region[:y] && y < deck_settings_region[:y] + deck_settings_region[:height]
-      close_command_mode_for_mouse(:table)
-      show_deck_settings_popup
-      return true
-    end
-
-    settings_region = @verb_table_settings_mouse_region
+     settings_region = @verb_table_settings_mouse_region
     if @verb_table_view_active && settings_region &&
        x >= settings_region[:x] && x < settings_region[:x] + settings_region[:width] &&
        y >= settings_region[:y] && y < settings_region[:y] + settings_region[:height]
