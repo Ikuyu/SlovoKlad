@@ -51,6 +51,10 @@ class CloudflareAiContextGenerator
 
         results[id] = context
       end
+      if results.empty?
+        raise GenerationError,
+              "Cloudflare AI returned no usable 5–10 word contexts for a batch of #{batch.length} entries (#{response.length} context item(s) received)."
+      end
     end
     results
   end

@@ -24,6 +24,7 @@ class DeckContextGenerationService
       contexts_generated: 0,
       contexts_already_present: 0,
       generation_failed: 0,
+      generation_errors: [],
       decks_skipped_after_quota: 0,
       quota_exhausted: false
     }
@@ -129,6 +130,9 @@ class DeckContextGenerationService
     begin
       generated = @context_generator.generate_many(language: language, entries: entries)
     rescue ContextGenerationError => e
+      if stats[:generation_errors].length < 3 && !stats[:generation_errors].include?(e.message)
+        stats[:generation_errors] << e.message.to_s[0, 400]
+      end
       if e.quota_exhausted
         stats[:quota_exhausted] = true
       elsif e.retryable && retry_generation

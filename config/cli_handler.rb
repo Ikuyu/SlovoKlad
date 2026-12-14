@@ -746,6 +746,9 @@ module CliHandler
       "skipped #{stats[:decks_skipped_after_quota]} deck(s) after quota exhaustion"
     ]
     puts summary.join('; ') + '.'
+    stats[:generation_errors].to_a.first(3).each do |message|
+      warn "Generation error: #{message}"
+    end
     if stats[:quota_exhausted]
       warn 'Cloudflare AI daily quota was exhausted; remaining contexts were left unchanged.'
     end
