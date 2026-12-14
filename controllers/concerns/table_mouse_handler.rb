@@ -153,7 +153,7 @@ module TableMouseHandler
     fields = {
       language_code: language_field,
       auto_fill_context: RatinCheckbox.new(
-        label: 'Automatically fill context on Enter',
+        label: 'Generate context',
         checked: deck.auto_fill_context == true
       )
     }
