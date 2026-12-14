@@ -343,7 +343,7 @@ module AppTranslations
         :?                  : Show help
         :reset              : Reset selected deck
         :dedup              : Remove duplicate cards
-        :sounds             : Toggle all sounds
+        :sounds             : Toggle non-essential sounds
         :rotation-indicator : Toggle rotation indicator
         :hover-focus        : Toggle focus follows mouse
         :switch-workspace   : Switch workspace
@@ -898,7 +898,7 @@ module AppTranslations
         :?                  : Toon help
         :reset              : Reset geselecteerde kaartenbak
         :dedup              : Dubbele kaarten verwijderen
-        :sounds             : Zet alle geluiden aan/uit
+        :sounds             : Zet niet-essentiële geluiden aan/uit
         :rotation-indicator : Zet rotatie-indicator aan/uit
         :hover-focus        : Zet focus volgen bij muisbeweging aan/uit
         :switch-workspace   : Wissel werkruimte
