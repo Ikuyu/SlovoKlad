@@ -51,6 +51,8 @@ class RatatuiRubyApp
     @verb_table_drill_scroll = [[@verb_table_drill_scroll, 0].max, [rows.length - [visible_rows, 1].max, 0].max].min
 
     widths = verb_table_drill_column_widths(region.width, columns.length)
+    # The table's left inset consumes one cell; let the final column fill the matching right inset.
+    widths[-1] += 1 unless widths.empty?
     @verb_table_drill_column_regions = []
     x = region.x + 1
     columns.each_with_index do |column, ci|
