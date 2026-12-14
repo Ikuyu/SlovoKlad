@@ -17,13 +17,14 @@ class DeckContextGenerationService
     @context_generator = context_generator
   end
 
-  def generate_library(library)
+  def generate_library(library, overwrite_existing: false)
     stats = {
       processed_decks: 0,
       empty_decks_skipped: 0,
       language_undetermined: 0,
       contexts_generated: 0,
       contexts_already_present: 0,
+      contexts_overwritten: 0,
       generation_failed: 0,
       generation_stopped: false,
       generation_errors: [],
@@ -43,8 +44,8 @@ class DeckContextGenerationService
         next
       end
 
-      stats[:contexts_already_present] += cards.count { |card| present?(card.context) }
-      if cards.all? { |card| present?(card.context) }
+      stats[:contexts_already_present] += cards.count { |card| present?(card.context) } unless overwrite_existing
+      if !overwrite_existing && cards.all? { |card| present?(card.context) }
         stats[:processed_decks] += 1
         next
       end
@@ -58,7 +59,7 @@ class DeckContextGenerationService
       language, transient_failure = detect_deck_language(cards)
       if language
         stats[:processed_decks] += 1
-        generate_for_deck(deck, language, stats, retry_generation)
+        generate_for_deck(deck, language, stats, retry_generation, overwrite_existing: overwrite_existing)
       elsif transient_failure
         retry_detection << deck
       else
@@ -78,7 +79,7 @@ class DeckContextGenerationService
       language, = detect_deck_language(Array(deck.cards))
       if language
         stats[:processed_decks] += 1
-        generate_for_deck(deck, language, stats, retry_generation)
+        generate_for_deck(deck, language, stats, retry_generation, overwrite_existing: overwrite_existing)
       else
         stats[:language_undetermined] += 1
       end
@@ -95,7 +96,7 @@ class DeckContextGenerationService
       pending_retries.each do |item|
         break if stats[:quota_exhausted] || stats[:generation_stopped]
 
-        generate_batch(item[:deck], item[:entries], item[:language], stats, next_retries)
+        generate_batch(item[:deck], item[:entries], item[:language], stats, next_retries, overwrite_existing: overwrite_existing)
       end
       pending_retries = next_retries || []
     end
@@ -131,16 +132,16 @@ class DeckContextGenerationService
     [nil, transient_failure]
   end
 
-  def generate_for_deck(deck, language, stats, retry_generation)
-    missing = Array(deck.cards).reject { |card| present?(card.context) }
-    missing.each_slice(BATCH_SIZE) do |batch|
+  def generate_for_deck(deck, language, stats, retry_generation, overwrite_existing: false)
+    targets = overwrite_existing ? Array(deck.cards) : Array(deck.cards).reject { |card| present?(card.context) }
+    targets.each_slice(BATCH_SIZE) do |batch|
       break if stats[:quota_exhausted] || stats[:generation_stopped]
 
-      generate_batch(deck, batch, language, stats, retry_generation)
+      generate_batch(deck, batch, language, stats, retry_generation, overwrite_existing: overwrite_existing)
     end
   end
 
-  def generate_batch(deck, cards, language, stats, retry_generation)
+  def generate_batch(deck, cards, language, stats, retry_generation, overwrite_existing: false)
     entries = Array(cards).each_with_index.map do |card, index|
       { id: index.to_s, term: card.term.to_s, meaning: card.meaning.to_s }
     end
@@ -166,7 +167,8 @@ class DeckContextGenerationService
     rejection_reasons = Hash.new(0)
     Array(cards).each_with_index do |card, index|
       context = generated[index.to_s].to_s.strip
-      if !present?(card.context) && valid_context?(context)
+      if (overwrite_existing || !present?(card.context)) && valid_context?(context)
+        stats[:contexts_overwritten] += 1 if present?(card.context)
         card.context = context
         stats[:contexts_generated] += 1
       else

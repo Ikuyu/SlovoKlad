@@ -152,7 +152,7 @@ module CliHandler
             Import CSV files into an existing Deck in FILE.
 
         #{@app_name} --generate-context FILE
-            Use AI to generate missing 5–10 word example contexts for all decks.
+            Use AI to generate 3–10 word example contexts for all decks.
 
         #{@app_name} --configure-services
             Configure Google Translate and Cloudflare service credentials.
@@ -260,7 +260,7 @@ module CliHandler
         options[:fill_verb_meanings] = lang.to_s.strip.downcase
       end
 
-      opts.on('--generate-context', 'Use AI to generate missing 5–10 word example contexts') do
+      opts.on('--generate-context', 'Use AI to generate 3–10 word example contexts') do
         options[:generate_context] = true
       end
 
@@ -734,14 +734,23 @@ module CliHandler
     require_relative '../models/cloudflare_ai_context_generator'
     require_relative '../models/deck_context_generation_service'
 
-    needs_generation = Array(db.subjects).any? do |subject|
-      Array(subject.sources).any? do |source|
-        Array(source.decks).any? do |deck|
-          Array(deck.cards).any? { |card| card.context.to_s.strip.empty? }
-        end
+    cards = Array(db.subjects).flat_map do |subject|
+      Array(subject.sources).flat_map do |source|
+        Array(source.decks).flat_map { |deck| Array(deck.cards) }
       end
     end
-    unless needs_generation
+    existing_count = cards.count { |card| !card.context.to_s.strip.empty? }
+    missing_count = cards.length - existing_count
+    overwrite_existing = false
+
+    if existing_count.positive?
+      overwrite_existing = prompt_yes_no(
+        'Overwrite existing contexts with newly generated ones?',
+        default: false
+      )
+    end
+
+    if missing_count.zero? && !overwrite_existing
       puts 'AI context generation finished: no missing contexts found.'
       return
     end
@@ -757,11 +766,11 @@ module CliHandler
 
     generator = CloudflareAiContextGenerator.new(account_id: account_id, api_token: api_token)
     service = DeckContextGenerationService.new(context_generator: generator)
-    stats = with_cli_spinner('Generating missing contexts with AI') do
-      service.generate_library(db)
+    stats = with_cli_spinner('Generating contexts with AI') do
+      service.generate_library(db, overwrite_existing: overwrite_existing)
     end
 
-    if stats[:contexts_generated].positive?
+    if stats[:contexts_generated].positive? || stats[:contexts_overwritten].positive?
       save_result = db.save(target_file)
       if save_result.is_a?(StandardError)
         warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
@@ -770,7 +779,7 @@ module CliHandler
     end
 
     puts "AI context generation finished: processed #{stats[:processed_decks]} deck(s); skipped #{stats[:empty_decks_skipped]} empty deck(s); could not determine language for #{stats[:language_undetermined]} deck(s)."
-    puts "Generated #{stats[:contexts_generated]} context(s); kept #{stats[:contexts_already_present]} existing context(s)."
+    puts "Generated #{stats[:contexts_generated]} context(s); overwrote #{stats[:contexts_overwritten]} existing context(s); kept #{stats[:contexts_already_present]} existing context(s)."
     puts "Failed #{stats[:generation_failed]} context(s); skipped #{stats[:decks_skipped_after_quota]} deck(s) after quota exhaustion."
     stats[:generation_errors].to_a.first(3).each do |message|
       warn "Generation error: #{message}"

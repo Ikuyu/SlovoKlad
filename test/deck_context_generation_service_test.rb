@@ -205,3 +205,40 @@ class DeckContextGenerationServiceTest < Minitest::Test
   end
 
 end
+
+  def test_overwrites_existing_contexts_only_when_requested
+    cards = [
+      Card.new('1', 'bonjour', 'hello', 'Old context one.'),
+      Card.new('2', 'merci', 'thanks', 'Old context two.'),
+      Card.new('3', 'maison', 'house', nil)
+    ]
+    deck = Deck.new(cards, 'en')
+    detector = Detector.new(['fr'])
+    generator = Generator.new
+    service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
+
+    stats = service.generate_library(Library.new([Subject.new([Source.new([deck])])]), overwrite_existing: true)
+
+    assert_equal 3, stats[:contexts_generated]
+    assert_equal 2, stats[:contexts_overwritten]
+    assert_equal 0, stats[:contexts_already_present]
+    assert_equal 'The learner uses this word.', cards[0].context
+    assert_equal 'The learner uses this word.', cards[1].context
+    assert_equal 'The learner uses this word.', cards[2].context
+  end
+
+  def test_keeps_existing_contexts_when_overwrite_is_not_requested
+    existing = Card.new('1', 'bonjour', 'hello', 'Existing context stays.')
+    missing = Card.new('2', 'merci', 'thanks', nil)
+    deck = Deck.new([existing, missing], 'fr')
+    detector = Detector.new(['fr'])
+    generator = Generator.new
+    service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
+
+    stats = service.generate_library(Library.new([Subject.new([Source.new([deck])])]))
+
+    assert_equal 'Existing context stays.', existing.context
+    assert_equal 'The learner uses this word.', missing.context
+    assert_equal 1, stats[:contexts_already_present]
+    assert_equal 0, stats[:contexts_overwritten]
+  end
