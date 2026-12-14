@@ -836,7 +836,7 @@ class RatatuiRubyApp
       .gsub('%{generated}', applied.to_s)
       .gsub('%{failed}', result.dig(:stats, :generation_failed).to_i.to_s)
       .gsub('%{language_undetermined}', result.dig(:stats, :language_undetermined).to_i.to_s)
-    trigger_statusbar_message(message, type: applied.positive? ? :info : :warning)
+    trigger_statusbar_message(message, type: :info)
   end
 
   def find_library_deck_by_id(deck_id)
