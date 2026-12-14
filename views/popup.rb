@@ -1415,13 +1415,15 @@ class PopupView
     border_style = { fg: settings.theme_item(:window_border), bg: background }
 
     spans = []
-    if popup_data[:show_input_indicators] == true && !keyboard_layout.to_s.empty?
+    show_input_indicators = popup_data[:show_input_indicators] == true && !keyboard_layout.to_s.empty?
+    if show_input_indicators
       spans << RatatuiRuby::Text::Span.new(
         content: " ⌨ #{keyboard_layout} | ",
         style: title_style
       )
     end
-    spans << RatatuiRuby::Text::Span.new(content: ' × ', style: border_style)
+    close_indicator = show_input_indicators ? '× ' : ' × '
+    spans << RatatuiRuby::Text::Span.new(content: close_indicator, style: border_style)
 
     frame.render_widget(
       RatatuiRuby::Widgets::Paragraph.new(
