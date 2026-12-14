@@ -10,6 +10,7 @@ $LOADED_FEATURES << 'ffi.rb'
 $LOADED_FEATURES << File.expand_path('../lib/ratin_field.rb', __dir__)
 require_relative '../config/cli_handler'
 require_relative '../models/provider_credentials_store'
+require_relative '../models/google_translate_verb_meaning_lookup'
 
 class CliVerbTableImportTest < Minitest::Test
   def with_confirmation_input(input)
@@ -132,6 +133,34 @@ class CliVerbTableImportTest < Minitest::Test
     legacy_options = CliHandler.send(:default_options)
     legacy_parser = CliHandler.send(:build_option_parser, legacy_options)
     assert_raises(OptionParser::InvalidOption) { legacy_parser.parse!(['--generate-contexts']) }
+  end
+
+  def test_google_translate_configuration_defaults_to_the_public_endpoint
+    config, output = with_confirmation_input("\n\n") do
+      CliHandler.send(:prompt_google_translate_configuration)
+    end
+
+    assert_equal 'endpoint', config['mode']
+    assert_equal GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT, config['endpoint']
+    assert_includes output, 'Google Translate-compatible endpoint'
+  end
+
+  def test_google_translate_configuration_accepts_a_cloud_api_key
+    config, output = with_confirmation_input("1\ncloud-api-key\n") do
+      CliHandler.send(:prompt_google_translate_configuration)
+    end
+
+    assert_equal 'cloud_api', config['mode']
+    assert_equal 'cloud-api-key', config['api_key']
+    assert_includes output, 'billing enabled'
+  end
+
+  def test_google_translate_configuration_can_change_the_endpoint
+    config, = with_confirmation_input("2\nn\nhttps://translate.example.test/batch\n") do
+      CliHandler.send(:prompt_google_translate_configuration)
+    end
+
+    assert_equal 'https://translate.example.test/batch', config['endpoint']
   end
 
   def test_provider_credentials_are_saved_per_service_with_private_file_permissions
