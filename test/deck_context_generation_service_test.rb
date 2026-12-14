@@ -56,7 +56,7 @@ class DeckContextGenerationServiceTest < Minitest::Test
 
     assert_equal 'Existing context stays untouched.', existing.context
     assert_equal 'The learner uses this word in context.', empty.context
-    assert_equal [['bonjour', 'merci']], detector.samples
+    assert_equal [%w[bonjour merci maison livre chat]], detector.samples
     assert_equal 'fr', generator.calls.first.first
     assert_equal 4, stats[:contexts_generated]
     assert_equal 1, stats[:contexts_already_present]
