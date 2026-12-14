@@ -93,19 +93,19 @@ module DrillMouseHandler
     end
     return true unless column_region
 
-    move_verb_table_drill_selection(index)
     table = @library&.selected_verb_table
     columns = verb_table_drill_columns(table)
     verb = rows[index]
     prompt_key = verb_table_drill_prompt_key(verb, index, AppConfig.settings.study_strategy)
     clicked_key = column_region[:key]
-    unless clicked_key == prompt_key
-      values = verb_table_drill_values(verb, table, columns)
-      unless values[clicked_key].to_s.strip.empty?
-        revealed = (@verb_table_drill_revealed ||= {})[index] ||= []
-        revealed << clicked_key unless revealed.include?(clicked_key)
-      end
-    end
+    values = verb_table_drill_values(verb, table, columns)
+    return true if clicked_key == :infinitive || clicked_key == prompt_key
+    return true if values[clicked_key].to_s.strip.empty?
+
+    move_verb_table_drill_selection(index)
+    (@verb_table_drill_cursor_keys ||= {})[index] = clicked_key
+    revealed = (@verb_table_drill_revealed ||= {})[index] ||= []
+    revealed << clicked_key unless revealed.include?(clicked_key)
     SoundManager.play(:select)
     true
   end
