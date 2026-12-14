@@ -852,11 +852,15 @@ module CliHandler
     puts '  2) Google Translate public (default) endpoint'
     puts '  3) Custom Google Translate-compatible endpoint'
     puts '  4) Cloudflare AI credentials'
-    print 'Service [1-4]: '
+    puts '  5) Exit'
+    print 'Service [1-5]: '
     $stdout.flush
     choice = $stdin.gets.to_s.strip
 
-    if %w[1 2 3].include?(choice)
+    if choice == '5'
+      puts 'Leaving service configuration; no settings were changed.'
+      return
+    elsif %w[1 2 3].include?(choice)
       updated = prompt_google_translate_configuration(google_config, selected_choice: choice)
       if updated
         store.write('google_translate', updated)
