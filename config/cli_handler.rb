@@ -5,6 +5,7 @@ require 'optparse'
 require 'shellwords'
 require 'yaml'
 require 'ffi'
+require_relative 'verb_language_templates'
 require_relative '../lib/ratin_field'
 
 module CliHandler
@@ -74,7 +75,7 @@ module CliHandler
 
     # Determine whether a data action was requested and check for the required filename.
     has_data_action = data_action_requested?(options)
-    validate_data_action_target!(has_data_action, target_file)
+    validate_data_action_target!(has_data_action, target_file, options)
 
     validate_import_library_argument!(options, target_file) unless options[:import_apkg]
 
@@ -102,6 +103,7 @@ module CliHandler
       import_to_deck: nil,
       import_apkg: false,
       import_verb_tables: false,
+      list_verb_tables: false,
       verb_table_language: 'en',
       verb_table_language_set: false,
       reset_verb_tables: false,
@@ -130,6 +132,9 @@ module CliHandler
 
         #{@app_name} --reset-verb-tables FILE
             Delete all verb tables from FILE.
+
+        #{@app_name} --list-verb-tables
+            List the bundled verb-table datasets available for import.
 
         #{@app_name} --import-verb-tables [--language LANG] FILE
             Import one bundled verb-table dataset (English by default).
@@ -225,6 +230,10 @@ module CliHandler
         options[:import_to_deck] = index.to_s.strip
       end
 
+      opts.on('--list-verb-tables', 'List available bundled verb-table datasets') do
+        options[:list_verb_tables] = true
+      end
+
       opts.on('--import-verb-tables', 'Import a bundled verb-table dataset (default: en)') do
         options[:import_verb_tables] = true
       end
@@ -301,6 +310,7 @@ module CliHandler
       options[:import_to_deck] ||
       options[:import_apkg] ||
       options[:import_verb_tables] ||
+      options[:list_verb_tables] ||
       options[:reset_verb_tables] ||
       options[:fill_verb_meanings]
   end
@@ -322,7 +332,8 @@ module CliHandler
   end
 
   # Stop with the existing error message if a data action has no target file.
-  private_class_method def self.validate_data_action_target!(has_data_action, target_file)
+  private_class_method def self.validate_data_action_target!(has_data_action, target_file, options = {})
+    return if options[:list_verb_tables]
     return unless has_data_action && target_file.empty?
 
     warn "\e[31mError:\e[0m FILE argument is required when performing data actions."
@@ -411,6 +422,11 @@ module CliHandler
   end
 
   private_class_method def self.execute_data_action(options, target_file)
+    if options[:list_verb_tables]
+      print_available_verb_table_datasets
+      return
+    end
+
     db = prepare_data_action_library(options, target_file)
 
     if options[:reset_verb_tables]
@@ -676,6 +692,16 @@ module CliHandler
     path
   rescue SystemCallError
     nil
+  end
+
+  private_class_method def self.print_available_verb_table_datasets
+    puts 'Available verb-table datasets:'
+    VerbLanguageTemplates.supported_languages.each do |language|
+      template = VerbLanguageTemplates.fetch(language)
+      next unless template
+
+      puts format('  %-3s %s', language, template[:language_name])
+    end
   end
 
   private_class_method def self.execute_verb_table_import_action(db, target_file, language = 'en')
