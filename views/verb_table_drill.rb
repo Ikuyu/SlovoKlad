@@ -117,6 +117,7 @@ class RatatuiRubyApp
 
       revealed = Array(@verb_table_drill_revealed && @verb_table_drill_revealed[row_index])
       values = verb_table_drill_values(verb, table, columns)
+      prompt_key = verb_table_drill_prompt_key(verb, row_index, settings.study_strategy)
       cursor_key = verb_table_drill_next_reveal_key(
         verb, row_index, table, columns, revealed, values
       )
