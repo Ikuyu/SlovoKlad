@@ -803,6 +803,22 @@ module PopupInputHandler
       return true
     end
 
+    popup = @popup.active_popup
+    if popup[:custom_verb_table_delete_confirmation]
+      if key_str == 'y'
+        @popup.submit
+        @active_focus = :table
+        @last_focus = :table
+        return true
+      elsif key_str == 'n'
+        @popup.close
+        @active_focus = :table
+        @last_focus = :table
+        return true
+      end
+      return true
+    end
+
     # =========================================================================
     # DETAILED ROUTING: Geef overige toetsen (zoals typen) door aan sub-handlers
     # =========================================================================
