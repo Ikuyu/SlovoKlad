@@ -58,6 +58,21 @@ class CliVerbTableImportTest < Minitest::Test
 
 
 
+  def test_import_verb_table_language_defaults_to_english_and_can_be_selected
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--import-verb-tables'])
+
+    assert_equal 'en', options[:verb_table_language]
+
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--language', 'DE', '--import-verb-tables'])
+
+    assert_equal 'de', options[:verb_table_language]
+    assert_equal true, options[:import_verb_tables]
+  end
+
   def test_fill_verb_meanings_option_selects_online_lookup_action
     options = CliHandler.send(:default_options)
     parser = CliHandler.send(:build_option_parser, options)
