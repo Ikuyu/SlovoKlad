@@ -9,6 +9,7 @@ require_relative 'language_detection_error'
 class DeckContextGenerationService
   BATCH_SIZE = 10
   LANGUAGE_SAMPLE_SIZE = 5
+  MAX_GENERATION_ATTEMPTS = 3
 
   def initialize(language_detector: GoogleTranslateDeckLanguageDetector.new,
                  context_generator: CloudflareAiContextGenerator.new)
@@ -83,11 +84,20 @@ class DeckContextGenerationService
       end
     end
 
-    # Retry temporary generation failures after all decks have been visited.
-    retry_generation.each do |item|
-      break if stats[:quota_exhausted] || stats[:generation_stopped]
+    # Retry incomplete batches after all decks have been visited. Invalid
+    # model output is often stochastic, so retry only the unresolved cards
+    # instead of making the user rerun the entire CLI command.
+    pending_retries = retry_generation
+    (MAX_GENERATION_ATTEMPTS - 1).times do |retry_index|
+      break if pending_retries.empty? || stats[:quota_exhausted] || stats[:generation_stopped]
 
-      generate_batch(item[:deck], item[:entries], item[:language], stats, nil)
+      next_retries = retry_index == MAX_GENERATION_ATTEMPTS - 2 ? nil : []
+      pending_retries.each do |item|
+        break if stats[:quota_exhausted] || stats[:generation_stopped]
+
+        generate_batch(item[:deck], item[:entries], item[:language], stats, next_retries)
+      end
+      pending_retries = next_retries || []
     end
 
     stats
