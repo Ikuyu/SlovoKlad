@@ -447,7 +447,7 @@ module CliHandler
     # meaning lookup has existing infinitives to process.
     if options[:import_verb_tables]
       execute_verb_table_import_action(db, target_file, options[:verb_table_language])
-      unless options[:fill_verb_meanings]
+      unless options[:fill_verb_meanings] || options[:generate_contexts]
         exit(0)
       end
     end

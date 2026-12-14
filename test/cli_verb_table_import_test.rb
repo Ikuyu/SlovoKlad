@@ -108,6 +108,17 @@ class CliVerbTableImportTest < Minitest::Test
     assert CliHandler.send(:data_action_requested?, options)
   end
 
+
+  def test_generate_contexts_option_is_an_ai_data_action
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--generate-contexts'])
+
+    assert_equal true, options[:generate_contexts]
+    assert CliHandler.send(:data_action_requested?, options)
+    assert_includes parser.to_s, 'Use AI to generate missing 5–10 word example contexts'
+  end
+
   def test_reset_verb_tables_option_selects_reset_action
     options = CliHandler.send(:default_options)
     parser = CliHandler.send(:build_option_parser, options)
