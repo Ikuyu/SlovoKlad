@@ -1583,16 +1583,21 @@ class PopupView
   def self.render_form_checkbox(frame, chunk, checkbox, is_focused, field_key, popup_data)
     settings = AppConfig.settings
     checked = checkbox.checked? ? 'x' : ' '
-    style = if is_focused
-              { fg: settings.theme_item(:cursor_text), bg: settings.theme_item(:cursor_color) }
-            else
-              { fg: settings.theme_item(:foreground), bg: settings.theme_item(:background) }
-            end
+    checkbox_style = if is_focused
+                       { fg: settings.theme_item(:cursor_text), bg: settings.theme_item(:cursor_color) }
+                     else
+                       { fg: settings.theme_item(:foreground), bg: settings.theme_item(:background) }
+                     end
+    label_style = {
+      fg: settings.theme_item(:foreground),
+      bg: settings.theme_item(:background)
+    }
     spans = [
-      RatatuiRuby::Text::Span.new(content: "[#{checked}] #{checkbox.label}", style: style)
+      RatatuiRuby::Text::Span.new(content: "[#{checked}]", style: checkbox_style),
+      RatatuiRuby::Text::Span.new(content: " #{checkbox.label}", style: label_style)
     ]
     popup_data[:mouse_checkbox_regions] << {
-      key: field_key, x: chunk.x, y: chunk.y, width: chunk.width, height: chunk.height
+      key: field_key, x: chunk.x, y: chunk.y, width: 3, height: chunk.height
     }
     frame.render_widget(
       RatatuiRuby::Widgets::Paragraph.new(text: RatatuiRuby::Text::Line.new(spans), alignment: :left),
