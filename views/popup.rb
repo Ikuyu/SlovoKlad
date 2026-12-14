@@ -948,7 +948,7 @@ class PopupView
                                         .gsub(/[\u2066\u2069\u200E\u200F]/, '')
                                         .strip
 
-          match = clean_text.match(/\A([1-8])\s*:/)
+          match = clean_text.match(/\A([1-9])\s*:/)
           next unless match
 
           visible_index = index - scroll_y.to_i
