@@ -47,6 +47,8 @@ class GoogleTranslateDeckLanguageDetector
                end
     code = detected.to_s.strip.downcase
     code = 'he' if code == 'iw'
+    return nil if code == 'und'
+
     code.match?(/\A[a-z]{2,3}\z/) ? code : nil
   rescue JSON::ParserError => e
     raise DetectionError.new("Language detection returned invalid JSON: #{e.message}", retryable: true)

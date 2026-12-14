@@ -701,7 +701,14 @@ module CliHandler
     require_relative '../models/deck_context_generation_service'
 
     generator = CloudflareAiContextGenerator.new
-    unless generator.configured?
+    needs_generation = Array(db.subjects).any? do |subject|
+      Array(subject.sources).any? do |source|
+        Array(source.decks).any? do |deck|
+          Array(deck.cards).any? { |card| card.context.to_s.strip.empty? }
+        end
+      end
+    end
+    if needs_generation && !generator.configured?
       warn "\e[31mError:\e[0m AI context generation requires CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN."
       exit(1)
     end
@@ -725,7 +732,8 @@ module CliHandler
       "could not determine language for #{stats[:language_undetermined]} deck(s)",
       "generated #{stats[:contexts_generated]} context(s)",
       "kept #{stats[:contexts_already_present]} existing context(s)",
-      "failed #{stats[:generation_failed]} context(s)"
+      "failed #{stats[:generation_failed]} context(s)",
+      "skipped #{stats[:decks_skipped_after_quota]} deck(s) after quota exhaustion"
     ]
     puts summary.join('; ') + '.'
     if stats[:quota_exhausted]
