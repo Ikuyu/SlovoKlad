@@ -170,6 +170,8 @@ class Library
                 {
                   id: deck.id,
                   name: deck.name,
+                  language_code: deck.language_code,
+                  auto_fill_context: deck.auto_fill_context,
                   cards: deck.cards.map do |card|
                     {
                       id: card.id,
@@ -334,6 +336,17 @@ class Library
 
           deck = Deck.new(deck_name || '')
           deck.id = deck_hash['id'] || deck.id
+          language_code = deck_hash.fetch('language_code', 'en')
+          begin
+            deck.language_code = ISO6391.normalize(language_code)
+          rescue ArgumentError
+            raise ArgumentError, "Invalid SlovoKlad library: #{deck_path}.language_code must be a valid ISO 639-1 code."
+          end
+          auto_fill_context = deck_hash.fetch('auto_fill_context', false)
+          unless auto_fill_context == true || auto_fill_context == false
+            raise ArgumentError, "Invalid SlovoKlad library: #{deck_path}.auto_fill_context must be true or false."
+          end
+          deck.auto_fill_context = auto_fill_context
           deck.cards = cards_data.each_with_index.map do |card_hash, card_index|
             card_path = "#{deck_path}.cards[#{card_index}]"
             unless card_hash.is_a?(Hash)
@@ -788,12 +801,14 @@ class Source
 end
 
 class Deck
-  attr_accessor :id, :name, :cards
+  attr_accessor :id, :name, :cards, :language_code, :auto_fill_context
 
   def initialize(name = '', cards = [])
     @id = SecureRandom.uuid
     @name = name
     @cards = cards
+    @language_code = 'en'
+    @auto_fill_context = false
   end
 
   # 1. Sorteer de interne @cards array direct in-place

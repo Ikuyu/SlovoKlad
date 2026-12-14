@@ -1561,10 +1561,41 @@ class PopupView
     end
     field_keys.each_with_index do |field_key, index|
       chunk_index = readonly_fields.length + index
-      render_single_input_field(frame, form_chunks[chunk_index], fields[field_key], field_key == focus,
-                                field_key, popup_data)
+      field = fields[field_key]
+      if field.respond_to?(:checked?)
+        render_form_checkbox(frame, form_chunks[chunk_index], field, field_key == focus, field_key, popup_data)
+      else
+        render_single_input_field(frame, form_chunks[chunk_index], field, field_key == focus,
+                                  field_key, popup_data)
+      end
     end
     form_chunks.last
+  end
+
+  def self.render_form_checkbox(frame, chunk, checkbox, is_focused, field_key, popup_data)
+    settings = AppConfig.settings
+    checked = checkbox.checked? ? 'x' : ' '
+    style = if is_focused
+              { fg: settings.theme_item(:cursor_text), bg: settings.theme_item(:cursor_color) }
+            else
+              { fg: settings.theme_item(:foreground), bg: settings.theme_item(:background) }
+            end
+    spans = [
+      RatatuiRuby::Text::Span.new(content: "[#{checked}] ", style: style),
+      RatatuiRuby::Text::Span.new(content: checkbox.label, style: {
+        fg: settings.theme_item(:foreground),
+        bg: settings.theme_item(:background),
+        modifiers: is_focused ? [] : []
+      })
+    ]
+    popup_data[:mouse_checkbox_regions] ||= []
+    popup_data[:mouse_checkbox_regions] << {
+      key: field_key, x: chunk.x, y: chunk.y, width: chunk.width, height: chunk.height
+    }
+    frame.render_widget(
+      RatatuiRuby::Widgets::Paragraph.new(text: RatatuiRuby::Text::Line.new(spans), alignment: :left),
+      chunk
+    )
   end
 
   def self.render_readonly_form_field(frame, chunk, field)
