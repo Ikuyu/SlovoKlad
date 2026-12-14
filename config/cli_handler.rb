@@ -807,27 +807,34 @@ module CliHandler
     case choice
     when '1'
       puts 'Google Cloud Translation API requires a Google Cloud project with billing enabled.'
-      print 'Google Cloud Translation API key: '
-      $stdout.flush
-      api_key = if $stdin.tty?
-                  $stdin.noecho(&:gets).to_s.strip.tap { puts }
-                else
-                  $stdin.gets.to_s.strip
-                end
-      return nil if api_key.empty?
+      api_key, changed = prompt_saved_credential('Google Cloud Translation API key', existing['api_key'], secret: true)
+      return nil if !changed && api_key.to_s.empty?
 
-      { 'mode' => 'cloud_api', 'api_key' => api_key, 'endpoint' => '' }
+      { 'mode' => 'cloud_api', 'api_key' => api_key.to_s, 'endpoint' => '' }
     when '2'
       { 'mode' => 'endpoint', 'api_key' => '', 'endpoint' => default_endpoint }
     when '3'
-      puts "Current custom endpoint: #{custom_endpoint}" if custom_endpoint
-      print 'Google Translate-compatible batch endpoint URL: '
-      $stdout.flush
-      endpoint = $stdin.gets.to_s.strip
-      endpoint = custom_endpoint if endpoint.empty? && custom_endpoint
-      return nil unless endpoint.match?(/\Ahttps?:\/\//i)
+      endpoint = custom_endpoint
+      if endpoint
+        puts "Current custom endpoint: #{endpoint}"
+        unless prompt_yes_no('Keep existing endpoint?', default: true)
+          print 'New Google Translate-compatible batch endpoint URL (leave empty to remove): '
+          $stdout.flush
+          entered = $stdin.gets.to_s.strip
+          if entered.empty?
+            endpoint = nil if prompt_yes_no('Remove saved custom endpoint?', default: false)
+          else
+            endpoint = entered
+          end
+        end
+      else
+        print 'Google Translate-compatible batch endpoint URL: '
+        $stdout.flush
+        endpoint = $stdin.gets.to_s.strip
+      end
+      return nil if endpoint && !endpoint.match?(/\Ahttps?:\/\//i)
 
-      { 'mode' => 'endpoint', 'api_key' => '', 'endpoint' => endpoint }
+      { 'mode' => endpoint ? 'endpoint' : '', 'api_key' => '', 'endpoint' => endpoint.to_s }
     else
       puts 'Invalid service selection; configuration was not changed.'
       nil
@@ -844,8 +851,7 @@ module CliHandler
     puts '  1) Google Cloud Translation API'
     puts '  2) Google Translate public (default) endpoint'
     puts '  3) Custom Google Translate-compatible endpoint'
-    cloudflare_status = cloudflare_config['account_id'].to_s.empty? || cloudflare_config['api_token'].to_s.empty? ? 'not configured' : 'configured'
-    puts "  4) Cloudflare AI credentials (#{cloudflare_status})"
+    puts '  4) Cloudflare AI credentials'
     print 'Service [1-4]: '
     $stdout.flush
     choice = $stdin.gets.to_s.strip
@@ -873,27 +879,39 @@ module CliHandler
 
   private_class_method def self.prompt_cloudflare_credentials(existing = {})
     puts 'Cloudflare AI service credentials:'
-    current_account_id = existing['account_id'].to_s
-    puts "Current Account ID: #{current_account_id.empty? ? '(not set)' : current_account_id}"
-    print 'New Account ID (press Enter to keep current): '
-    $stdout.flush
-    entered_account_id = $stdin.gets.to_s.strip
-    account_id = entered_account_id.empty? ? current_account_id : entered_account_id
-    return [nil, nil] if account_id.empty?
-
-    token_is_set = !existing['api_token'].to_s.empty?
-    puts "Current API token: #{token_is_set ? '•••••••• (saved)' : '(not set)'}"
-    print 'New API token (press Enter to keep current): '
-    $stdout.flush
-    entered_api_token = if $stdin.tty?
-                          $stdin.noecho(&:gets).to_s.strip.tap { puts }
-                        else
-                          $stdin.gets.to_s.strip
-                        end
-    api_token = entered_api_token.empty? ? existing['api_token'].to_s : entered_api_token
-    return [nil, nil] if api_token.empty?
-
+    account_id, = prompt_saved_credential('Cloudflare Account ID', existing['account_id'])
+    api_token, = prompt_saved_credential('Cloudflare API token', existing['api_token'], secret: true)
     [account_id, api_token]
+  end
+
+  private_class_method def self.prompt_saved_credential(label, current_value, secret: false)
+    current_value = current_value.to_s
+    if current_value.empty?
+      print "#{label}: "
+      $stdout.flush
+      value = read_credential_input(secret: secret)
+      return [value.empty? ? nil : value, !value.empty?]
+    end
+
+    puts "#{label}: #{secret ? '•••••••• (saved)' : current_value}"
+    return [current_value, false] if prompt_yes_no('Keep existing value?', default: true)
+
+    print "New #{label} (leave empty to remove): "
+    $stdout.flush
+    value = read_credential_input(secret: secret)
+    return [value, true] unless value.empty?
+
+    return [current_value, false] unless prompt_yes_no("Remove saved #{label}?", default: false)
+
+    [nil, true]
+  end
+
+  private_class_method def self.read_credential_input(secret: false)
+    if secret && $stdin.tty?
+      $stdin.noecho(&:gets).to_s.strip.tap { puts }
+    else
+      $stdin.gets.to_s.strip
+    end
   end
 
   private_class_method def self.save_unconfirmed_verb_meaning_diagnostics(entries, path: File.join(Dir.home, '.cache', 'slovoklad', 'unconfirmed_verb_meanings.json'))
