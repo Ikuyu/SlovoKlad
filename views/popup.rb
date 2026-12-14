@@ -1352,7 +1352,9 @@ class PopupView
     has_replace          = field_keys.include?(:replace)
     has_name_field       = field_keys.include?(:name)
 
-    popup_height = calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field)
+    readonly_fields = Array(popup_data[:readonly_fields])
+    popup_height = calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field,
+                                               readonly_fields.length)
     popup_area = calculate_centered_rect(frame.area, 70, popup_height)
 
     set_popup_mouse_close_region(popup_data, popup_area)
@@ -1376,9 +1378,12 @@ class PopupView
     render_form_popup_hint(frame, hint_chunk)
   end
 
-  def self.calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field)
+  def self.calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field,
+                                       readonly_fields_count = 0)
     if is_search_or_replace
       has_replace ? 8 : 7
+    elsif readonly_fields_count.positive?
+      [field_keys.length + readonly_fields_count + 4, 6].max
     elsif has_name_field
       # Reserve exactly one row per field, one spacer, one hint, and borders.
       # A single-field rename popup therefore needs five rows, not seven.
@@ -1543,15 +1548,38 @@ class PopupView
   end
 
   def self.render_standard_form(frame, content_area, fields, field_keys, focus, active_text, popup_data)
-    constraints = field_keys.map { RatatuiRuby::Layout::Constraint.length(1) }
+    readonly_fields = Array(popup_data[:readonly_fields])
+    constraints = (readonly_fields.length + field_keys.length).times.map do
+      RatatuiRuby::Layout::Constraint.length(1)
+    end
     constraints << RatatuiRuby::Layout::Constraint.length(1)
     constraints << RatatuiRuby::Layout::Constraint.length(1)
 
     form_chunks = RatatuiRuby::Layout::Layout.split(content_area, direction: :vertical, constraints: constraints)
+    readonly_fields.each_with_index do |field, index|
+      render_readonly_form_field(frame, form_chunks[index], field)
+    end
     field_keys.each_with_index do |field_key, index|
-      render_single_input_field(frame, form_chunks[index], fields[field_key], field_key == focus, field_key, popup_data)
+      chunk_index = readonly_fields.length + index
+      render_single_input_field(frame, form_chunks[chunk_index], fields[field_key], field_key == focus,
+                                field_key, popup_data)
     end
     form_chunks.last
+  end
+
+  def self.render_readonly_form_field(frame, chunk, field)
+    settings = AppConfig.settings
+    label = field[:label].to_s
+    value = field[:value].to_s
+    line = RatatuiRuby::Text::Line.new(spans: [
+      RatatuiRuby::Text::Span.new(content: "#{label}: ", style: {
+        fg: settings.theme_item(:foreground), bg: settings.theme_item(:background), modifiers: [:dim]
+      }),
+      RatatuiRuby::Text::Span.new(content: value, style: {
+        fg: settings.theme_item(:foreground), bg: settings.theme_item(:background), modifiers: []
+      })
+    ])
+    frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: line, wrap: false), chunk)
   end
 
   def self.render_form_popup_hint(frame, hint_chunk)
