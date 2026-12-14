@@ -14,7 +14,7 @@ class CloudflareAiContextGeneratorTest < Minitest::Test
     object
   end
 
-  def test_sends_batch_to_cloudflare_with_three_to_five_word_instruction
+  def test_sends_batch_to_cloudflare_with_three_to_ten_word_instruction
     captured = nil
     body = JSON.generate(result: { response: JSON.generate(contexts: [
       { id: 'card-1', context: 'The little dog sleeps beside the warm fireplace.' }
@@ -36,7 +36,7 @@ class CloudflareAiContextGeneratorTest < Minitest::Test
       assert_equal 'Bearer secret', captured['Authorization']
       assert_includes captured.path, '/accounts/account/ai/run/'
       payload = JSON.parse(captured.body)
-      assert_includes payload['messages'][0]['content'], '3 to 5 words'
+      assert_includes payload['messages'][0]['content'], '3 to 10 words'
       assert_equal({ 'enable_thinking' => false }, payload['chat_template_kwargs'])
       assert_equal({ 'type' => 'json_object' }, payload['response_format'])
     end

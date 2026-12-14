@@ -157,7 +157,7 @@ class DeckContextGenerationService
         retry_generation << { deck: deck, entries: cards, language: language }
       else
         stats[:generation_failed] += cards.length
-        stats[:generation_stopped] = true
+        stats[:generation_stopped] = true unless e.retryable
       end
       return
     end
@@ -193,7 +193,7 @@ class DeckContextGenerationService
 
   def valid_context?(context)
     words = context.to_s.scan(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/)
-    !context.to_s.match?(/[\r\n]/) && words.length.between?(3, 5)
+    !context.to_s.match?(/[\r\n]/) && words.length.between?(3, 10)
   end
 
   def context_rejection_reason(context)
@@ -202,7 +202,7 @@ class DeckContextGenerationService
 
     word_count = context.scan(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/).length
     return "too short (#{word_count} words)" if word_count < 3
-    return "too long (#{word_count} words)" if word_count > 5
+    return "too long (#{word_count} words)" if word_count > 10
 
     'otherwise invalid responses'
   end

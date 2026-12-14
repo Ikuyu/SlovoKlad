@@ -172,7 +172,7 @@ class DeckContextGenerationServiceTest < Minitest::Test
     detector = Detector.new(['en'])
     generator = Object.new
     generator.define_singleton_method(:generate_many) do |language:, entries:|
-      entries.to_h { |entry| [entry[:id], 'Only two words.'] }
+      entries.to_h { |entry| [entry[:id], 'Too short.'] }
     end
     service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
 
@@ -192,7 +192,7 @@ class DeckContextGenerationServiceTest < Minitest::Test
     generator = Object.new
     generator.define_singleton_method(:generate_many) do |language:, entries:|
       calls += 1
-      text = calls < 3 ? 'Only four words here.' : 'The learner uses this word in context.'
+      text = calls < 3 ? 'Too short.' : 'The learner uses this word in context.'
       entries.to_h { |entry| [entry[:id], text] }
     end
     service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
