@@ -847,15 +847,27 @@ module CliHandler
     google_config = store.read('google_translate')
     cloudflare_config = store.read('cloudflare')
 
-    puts 'Choose the service to configure:'
-    puts '  1) Google Cloud Translation API'
-    puts '  2) Google Translate public (default) endpoint'
-    puts '  3) Custom Google Translate-compatible endpoint'
-    puts '  4) Cloudflare AI credentials'
-    puts '  5) Exit'
-    print 'Service [1-5]: '
-    $stdout.flush
-    choice = $stdin.gets.to_s.strip
+    loop do
+      puts 'Choose the service to configure:'
+      puts '  1) Google Cloud Translation API'
+      puts '  2) Google Translate public (default) endpoint'
+      puts '  3) Custom Google Translate-compatible endpoint'
+      puts '  4) Cloudflare AI credentials'
+      puts '  5) Exit'
+      print 'Service [1-5]: '
+      $stdout.flush
+      input = $stdin.gets
+      unless input
+        puts 'Input closed; leaving service configuration.'
+        return
+      end
+
+      choice = input.strip
+      break if %w[1 2 3 4 5].include?(choice)
+
+      puts 'Invalid selection. Please choose a number between 1 and 5.'
+      puts
+    end
 
     if choice == '5'
       puts 'Leaving service configuration; no settings were changed.'
