@@ -579,11 +579,14 @@ module CliHandler
     return yield unless $stderr.tty? && ENV['TERM'] != 'dumb'
 
     frames = %w[⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏]
+    spinner_color = ENV['NO_COLOR'] ? '' : "\e[36m"
+    color_reset = spinner_color.empty? ? '' : "\e[39m"
     running = true
     spinner = Thread.new do
       index = 0
       while running
-        $stderr.write("\r#{frames[index % frames.length]} #{message}")
+        frame = frames[index % frames.length]
+        $stderr.write("\r#{spinner_color}#{frame}#{color_reset} #{message}")
         $stderr.flush
         index += 1
         sleep 0.1
