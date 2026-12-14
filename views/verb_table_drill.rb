@@ -111,21 +111,8 @@ class RatatuiRubyApp
       alternate = settings.alternate_rows_enabled && row_index.odd?
       alternate_bg = alternate && respond_to?(:alternate_table_row_background, true) ?
                        alternate_table_row_background(bg, settings.theme_item(:foreground)) : nil
-      row_bg = if selected
-                 settings.theme_item(:selected_row_background)
-               elsif alternate_bg
-                 alternate_bg
-               else
-                 bg
-               end
-      row_fg = selected ? settings.theme_item(:selected_row_foreground) : settings.theme_item(:foreground)
-      row_style = tui.style(fg: row_fg, bg: row_bg)
-      # Paint every visible exercise row, including rows beyond the data,
-      # just like the regular Drill view.
-      if region.width.positive?
-        frame.render_widget(tui.paragraph(text: ' ' * region.width, style: row_style),
-                            RatatuiRuby::Layout::Rect.new(region.x, y, region.width, 1))
-      end
+      row_bg = alternate_bg || bg
+      row_fg = settings.theme_item(:foreground)
       next unless verb
 
       revealed = Array(@verb_table_drill_revealed && @verb_table_drill_revealed[row_index])
@@ -150,22 +137,30 @@ class RatatuiRubyApp
                         end
         hover_x = @verb_table_drill_mouse_x
         hover_y = @verb_table_drill_mouse_y
+        selected_cell = selected && column_key == prompt_key
         hovered_hidden_cell =
-          !selected && !visible && !value.strip.empty? &&
+          !selected_cell && !visible && !value.strip.empty? &&
           hover_y == y &&
           hover_x &&
           hover_x >= @verb_table_drill_column_regions[ci][:x] &&
           hover_x < @verb_table_drill_column_regions[ci][:x] + @verb_table_drill_column_regions[ci][:width]
-        cell_bg = hovered_hidden_cell ? tree_hover_background(row_bg, row_fg) : row_bg
-        cell_style = { fg: row_fg, bg: cell_bg }
+        cell_bg = if selected_cell
+                    settings.theme_item(:selected_row_background)
+                  elsif hovered_hidden_cell
+                    tree_hover_background(row_bg, row_fg)
+                  else
+                    row_bg
+                  end
+        cell_fg = selected_cell ? settings.theme_item(:selected_row_foreground) : row_fg
+        cell_style = { fg: cell_fg, bg: cell_bg }
         # Paint the complete cell first. Hidden cells have no text spans, so
         # relying on span backgrounds would only colour the padding spaces.
         frame.render_widget(
-          tui.paragraph(text: ' ' * widths[ci], style: tui.style(fg: row_fg, bg: cell_bg)),
+          tui.paragraph(text: ' ' * widths[ci], style: tui.style(fg: cell_fg, bg: cell_bg)),
           RatatuiRuby::Layout::Rect.new(x, y, widths[ci], 1)
         )
         cell = highlighted_table_cell(
-          visible_value, cell_width, cell_style, cell_style, nil, selected,
+          visible_value, cell_width, cell_style, cell_style, nil, selected_cell,
           settings.handwritten?(settings.language), false, column_key != :infinitive
         )
         cell_spans = cell.content.spans.dup
@@ -195,24 +190,11 @@ class RatatuiRubyApp
       frame.render_widget(tui.paragraph(text: '┴', style: border_style),
                           RatatuiRuby::Layout::Rect.new(divider_x, region.y + region.height, 1, 1))
     end
-    # Like the deck Drill, keep divider glyphs on the selected row on the
-    # selected-row background. This preserves one continuous selection bar
-    # while retaining the vertical column separators.
+    # Keep column separators continuous; the active-cell highlight is
+    # confined to the prompt cell and does not colour the entire row.
     if @show_table_dividers == true
+      divider_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
       visible_rows.times do |screen_row|
-        row_index = @verb_table_drill_scroll + screen_row
-        selected_row = !rows[row_index].nil? && row_index == idx
-        alternate_row = settings.alternate_rows_enabled && row_index.odd?
-        alternate_bg = alternate_row && respond_to?(:alternate_table_row_background, true) ?
-                         alternate_table_row_background(bg, settings.theme_item(:foreground)) : nil
-        divider_bg = if selected_row
-                       settings.theme_item(:selected_row_background)
-                     elsif alternate_bg
-                       alternate_bg
-                     else
-                       bg
-                     end
-        divider_style = tui.style(fg: settings.theme_item(:window_border), bg: divider_bg)
         y = data_y + screen_row
         divider_positions.each do |divider_x|
           frame.render_widget(tui.paragraph(text: '│', style: divider_style),
