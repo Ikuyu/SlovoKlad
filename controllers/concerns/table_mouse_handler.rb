@@ -67,7 +67,7 @@ module TableMouseHandler
         @last_focus = :table
         @command_mode_visible = true
         prompt = AppConfig.settings.language_string(:custom_verb_table_delete_confirm_message)
-        trigger_statusbar_message("#{prompt} (y/n/Esc)", type: :warning, expires: false)
+        trigger_statusbar_message("#{prompt} (y/n)", type: :warning, expires: false)
         next true
       end
 
