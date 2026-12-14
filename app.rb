@@ -757,6 +757,14 @@ class RatatuiRubyApp
     !credentials[:account_id].to_s.strip.empty? && !credentials[:api_token].to_s.strip.empty?
   end
 
+  def selected_library_deck
+    nodes = @tree&.visible_nodes || []
+    selected_path = @tree&.selected_path
+    node = nodes.find { |item| item[:path] == selected_path }
+
+    node[:object] if node && node[:type] == :deck
+  end
+
   def deck_context_generation_needed?(deck = selected_library_deck)
     deck && Array(deck.cards).any? { |card| card.context.to_s.strip.empty? }
   end
@@ -778,7 +786,7 @@ class RatatuiRubyApp
       api_token: RatinField.new(placeholder: 'Enter your Cloudflare API token')
     }
     fields[:api_token].secret = true
-    @popup.show(title: 'Cloudflare AI service', type: :form, fields: fields) do |data|
+    @popup.show(title: AppConfig.settings.language_string(:cloudflare_credentials_title), type: :form, fields: fields) do |data|
       account_id = data[:account_id].to_s.strip
       api_token = data[:api_token].to_s.strip
       if account_id.empty? || api_token.empty?
