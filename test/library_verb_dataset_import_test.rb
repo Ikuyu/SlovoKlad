@@ -8,6 +8,19 @@ require_relative '../models/verb_table_data_importer'
 
 class VerbTableDataImportHarness
   include VerbTableDataImporter
+
+  attr_reader :verb_tables, :selected_verb_table_id
+
+  def create_verb_table(language:, select: false)
+    table = VerbTable.new(language: language)
+    (@verb_tables ||= []) << table
+    @selected_verb_table_id = table.id if select || @selected_verb_table_id.nil?
+    table
+  end
+
+  def select_verb_table(table_id)
+    @selected_verb_table_id = table_id
+  end
 end
 
 class LibraryVerbDatasetImportTest < Minitest::Test
@@ -32,6 +45,29 @@ class LibraryVerbDatasetImportTest < Minitest::Test
         'verbs' => verbs
       )
     )
+  end
+
+  def test_language_import_creates_and_selects_only_the_requested_table
+    write_dataset([
+      {
+        'infinitive' => 'go',
+        'forms' => { 'past_simple' => 'went' },
+        'meaning' => 'gaan'
+      }
+    ])
+
+    table, changed, created = @library.import_verb_table_dataset('en', data_dir: @data_dir)
+
+    assert_equal 'en', table.language
+    assert_equal 1, changed
+    assert_equal true, created
+    assert_equal [table], @library.verb_tables
+    assert_equal table.id, @library.selected_verb_table_id
+
+    table, changed, created = @library.import_verb_table_dataset('en', data_dir: @data_dir)
+    assert_equal 0, changed
+    assert_equal false, created
+    assert_equal 1, @library.verb_tables.length
   end
 
   def test_imports_new_verbs_as_unselected_and_is_idempotent
