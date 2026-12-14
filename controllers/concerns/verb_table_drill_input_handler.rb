@@ -182,6 +182,16 @@ module VerbTableDrillInputHandler
     end
   end
 
+  # Populated answer cells only; the prompt and infinitive columns are never selectable.
+  def verb_table_drill_eligible_keys(verb, index, table, columns)
+    values = verb_table_drill_values(verb, table, columns)
+    prompt_key = verb_table_drill_prompt_key(verb, index, AppConfig.settings.study_strategy)
+    columns.filter_map do |column|
+      key = column[:key]
+      key unless key == :infinitive || key == prompt_key || values[key].to_s.strip.empty?
+    end
+  end
+
   # Remove only the active drill row; the source verb table remains untouched.
   def remove_current_verb_table_drill_row
     removed_index = @verb_table_drill_current_idx.to_i
