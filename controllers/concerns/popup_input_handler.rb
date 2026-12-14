@@ -665,7 +665,7 @@ module PopupInputHandler
             @popup.close
             @active_focus = :table
             @last_focus = :table
-            if cloudflare_credentials_configured?
+            if cloudflare_credentials_configured? || !deck_context_generation_needed?
               start_deck_context_generation
             else
               show_cloudflare_credentials_popup

@@ -90,6 +90,7 @@ class RatinField
     @default_placeholder = placeholder
     @placeholder = placeholder
     @max_length = max_length
+    @secret = false
     @is_focused = false
     @cursor_index = 0
     @selection_start = nil

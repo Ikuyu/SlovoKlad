@@ -9,6 +9,7 @@ $LOADED_FEATURES << 'ffi'
 $LOADED_FEATURES << 'ffi.rb'
 $LOADED_FEATURES << File.expand_path('../lib/ratin_field.rb', __dir__)
 require_relative '../config/cli_handler'
+require_relative '../models/provider_credentials_store'
 
 class CliVerbTableImportTest < Minitest::Test
   def with_confirmation_input(input)
@@ -117,6 +118,22 @@ class CliVerbTableImportTest < Minitest::Test
     assert_equal true, options[:generate_context]
     assert CliHandler.send(:data_action_requested?, options)
     assert_includes parser.to_s, 'Use AI to generate missing 5–10 word example contexts'
+
+    legacy_options = CliHandler.send(:default_options)
+    legacy_parser = CliHandler.send(:build_option_parser, legacy_options)
+    assert_raises(OptionParser::InvalidOption) { legacy_parser.parse!(['--generate-contexts']) }
+  end
+
+  def test_provider_credentials_are_saved_per_service_with_private_file_permissions
+    Dir.mktmpdir('slovoklad-credentials') do |directory|
+      store = ProviderCredentialsStore.new(directory: directory)
+      store.write('cloudflare', account_id: 'account-123', api_token: 'secret-token')
+      store.write('google_cloud', project_id: 'project-456', api_key: 'google-secret')
+
+      assert_equal({ 'account_id' => 'account-123', 'api_token' => 'secret-token' }, store.read('cloudflare'))
+      assert_equal({ 'project_id' => 'project-456', 'api_key' => 'google-secret' }, store.read('google_cloud'))
+      assert_equal 0o600, File.stat(File.join(directory, ProviderCredentialsStore::FILE_NAME)).mode & 0o777
+    end
   end
 
   def test_reset_verb_tables_option_selects_reset_action

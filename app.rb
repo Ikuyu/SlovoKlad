@@ -757,6 +757,10 @@ class RatatuiRubyApp
     !credentials[:account_id].to_s.strip.empty? && !credentials[:api_token].to_s.strip.empty?
   end
 
+  def deck_context_generation_needed?(deck = selected_library_deck)
+    deck && Array(deck.cards).any? { |card| card.context.to_s.strip.empty? }
+  end
+
   def show_cloudflare_credentials_popup
     @last_focus = :table
     fields = {
