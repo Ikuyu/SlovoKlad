@@ -301,8 +301,8 @@ class GoogleTranslateVerbMeaningLookup
       request['Accept'] = 'application/json'
       request.body = JSON.generate(
         q: source_texts,
-        source: GOOGLE_LANGUAGE_CODES.fetch(source_language, source_language),
-        target: GOOGLE_LANGUAGE_CODES.fetch(target_language, target_language),
+        source: source_language,
+        target: target_language,
         format: 'text'
       )
     else
