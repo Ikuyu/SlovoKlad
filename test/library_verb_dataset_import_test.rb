@@ -70,6 +70,25 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     assert_equal 1, @library.verb_tables.length
   end
 
+  def test_language_import_leaves_other_language_tables_untouched
+    french_table = @library.create_verb_table(language: 'fr')
+    french_verb = Verb.new(infinitive: 'aller', forms: { 'present_je' => 'vais' })
+    french_table.add_verb(french_verb)
+    write_dataset([
+      {
+        'infinitive' => 'go',
+        'forms' => { 'past_simple' => 'went' },
+        'meaning' => 'gaan'
+      }
+    ])
+
+    @library.import_verb_table_dataset('en', data_dir: @data_dir)
+
+    assert_equal [french_table.language, 'en'], @library.verb_tables.map(&:language)
+    assert_same french_verb, french_table.verbs.first
+    assert_equal 'vais', french_table.verbs.first.forms['present_je']
+  end
+
   def test_imports_new_verbs_as_unselected_and_is_idempotent
     write_dataset([
       {
