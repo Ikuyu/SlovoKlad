@@ -1799,7 +1799,7 @@ def handle_custom_verb_table_delete_confirmation(key)
     @last_focus = :table
     trigger_statusbar_message(AppConfig.settings.language_string(:custom_verb_table_deleted_message), type: :info)
     true
-  elsif key_str == 'n' || is_escape_key
+  elsif key_str == 'n'
     @awaiting_custom_verb_table_delete_confirmation = nil
     clear_command_mode_visuals
     @command_mode_visible = false
