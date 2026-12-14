@@ -80,6 +80,11 @@ module VerbTableDrillInputHandler
           selected_row: table_row,
           return_to_verb_table_drill: true
         })
+
+        # Match the regular Drill: keep study focus while the edit popup is
+        # active so table shortcuts cannot leak through behind the popup.
+        @active_focus = :study_focus_mode
+        @last_focus = :study_focus_mode
       end
       true
     when 'tab'
