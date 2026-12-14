@@ -149,6 +149,38 @@ module VerbTableDrillInputHandler
         end
       end
       true
+    when 'left'
+      table = @library&.selected_verb_table
+      columns = verb_table_drill_columns(table)
+      index = @verb_table_drill_current_idx
+      verb = rows[index]
+      eligible = verb_table_drill_eligible_keys(verb, index, table, columns)
+      current = verb_table_drill_cursor_key(
+        verb, index, table, columns,
+        Array(@verb_table_drill_revealed[index])
+      )
+      position = eligible.index(current)
+      if position && position.positive?
+        @verb_table_drill_cursor_keys[index] = eligible[position - 1]
+        SoundManager.play(:select)
+      end
+      true
+    when 'right'
+      table = @library&.selected_verb_table
+      columns = verb_table_drill_columns(table)
+      index = @verb_table_drill_current_idx
+      verb = rows[index]
+      eligible = verb_table_drill_eligible_keys(verb, index, table, columns)
+      current = verb_table_drill_cursor_key(
+        verb, index, table, columns,
+        Array(@verb_table_drill_revealed[index])
+      )
+      position = eligible.index(current)
+      if position && position < eligible.length - 1
+        @verb_table_drill_cursor_keys[index] = eligible[position + 1]
+        SoundManager.play(:select)
+      end
+      true
     when 'up', 'k'
       move_verb_table_drill_selection((@verb_table_drill_current_idx - 1) % rows.length)
       true
