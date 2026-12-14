@@ -172,14 +172,14 @@ class DeckContextGenerationServiceTest < Minitest::Test
     detector = Detector.new(['en'])
     generator = Object.new
     generator.define_singleton_method(:generate_many) do |language:, entries:|
-      entries.to_h { |entry| [entry[:id], 'Only four words in this.'] }
+      entries.to_h { |entry| [entry[:id], 'Only four words here.'] }
     end
     service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
 
     stats = service.generate_library(Library.new([Subject.new([Source.new([deck])])]))
 
     assert_equal 3, stats[:generation_failed]
-    assert_equal 3, stats[:generation_rejections]['too short (5 words)'], 'the supplied example actually has five words'
+    assert_equal 3, stats[:generation_rejections]['too short (4 words)']
   end
 
 end

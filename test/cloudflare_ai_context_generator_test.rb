@@ -42,11 +42,21 @@ class CloudflareAiContextGeneratorTest < Minitest::Test
     end
   end
 
-  def test_keeps_context_text_for_service_level_validation
-    generator = CloudflareAiContextGenerator.new(account_id: 'a', api_token: 'b')
-    assert_equal 'Too short sentence.', generator.send(:extract_model_text, {
-      'result' => { 'response' => '{"contexts":[{"id":"1","context":"Too short sentence."}]}' }
-    }).then { |text| generator.send(:parse_contexts, text).first['context'] }
+  def test_returns_short_context_text_for_service_level_validation
+    body = JSON.generate(result: { response: JSON.generate(contexts: [
+      { id: '1', context: 'Too short sentence.' }
+    ]) })
+    http = Object.new
+    http.define_singleton_method(:request) { |_request| response(200, body) }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(http) }) do
+      generator = CloudflareAiContextGenerator.new(account_id: 'a', api_token: 'b')
+      result = generator.generate_many(
+        language: 'en',
+        entries: [{ id: '1', term: 'cat', meaning: 'animal' }]
+      )
+      assert_equal 'Too short sentence.', result['1']
+    end
   end
 
   def test_reports_daily_quota_as_a_blocking_quota_error
