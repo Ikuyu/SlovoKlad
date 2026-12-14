@@ -258,9 +258,7 @@ class RatatuiRubyApp
     begin
       AppConfig.settings.last_opened_filename = filename
       AppConfig.settings.save if AppConfig.settings.respond_to?(:save)
-      CliHandler.send(:with_cli_spinner, 'Initializing default English verb table') do
-        @library.import_verb_table_dataset('en')
-      end
+      @library.import_verb_table_dataset('en')
       save_result = @library.save(filename)
       raise save_result if save_result.is_a?(StandardError)
     rescue StandardError => error
