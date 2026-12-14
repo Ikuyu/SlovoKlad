@@ -780,7 +780,7 @@ module CliHandler
     end
   end
 
-  private_class_method def self.prompt_google_translate_configuration(existing = {})
+  private_class_method def self.prompt_google_translate_configuration(existing = {}, selected_choice: nil)
     default_endpoint = GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT
     saved_endpoint = existing['endpoint'].to_s.strip
     custom_endpoint = saved_endpoint.empty? || saved_endpoint == default_endpoint ? nil : saved_endpoint
@@ -796,10 +796,13 @@ module CliHandler
                      else
                        '2'
                      end
-    print "Service [#{default_choice}]: "
-    $stdout.flush
-    choice = $stdin.gets.to_s.strip
-    choice = default_choice if choice.empty?
+    choice = selected_choice
+    unless choice
+      print "Service [#{default_choice}]: "
+      $stdout.flush
+      choice = $stdin.gets.to_s.strip
+      choice = default_choice if choice.empty?
+    end
 
     case choice
     when '1'
@@ -834,39 +837,60 @@ module CliHandler
   private_class_method def self.execute_service_configuration_action
     require_relative '../models/google_translate_verb_meaning_lookup'
     store = ProviderCredentialsStore.new
-    google_config = prompt_google_translate_configuration(store.read('google_translate'))
-    if google_config
-      store.write('google_translate', google_config)
-      puts 'Google Translate settings saved.'
-    else
-      puts 'Google Translate settings were not changed.'
-    end
+    google_config = store.read('google_translate')
+    cloudflare_config = store.read('cloudflare')
 
-    if prompt_yes_no('Configure Cloudflare AI credentials?', default: false)
-      account_id, api_token = prompt_cloudflare_credentials
+    puts 'Choose the service to configure:'
+    puts '  1) Google Cloud Translation API'
+    puts '  2) Google Translate public endpoint'
+    puts '  3) Custom Google Translate-compatible endpoint'
+    cloudflare_status = cloudflare_config['account_id'].to_s.empty? || cloudflare_config['api_token'].to_s.empty? ? 'not configured' : 'configured'
+    puts "  4) Cloudflare AI credentials (#{cloudflare_status})"
+    print 'Service [1-4]: '
+    $stdout.flush
+    choice = $stdin.gets.to_s.strip
+
+    if %w[1 2 3].include?(choice)
+      updated = prompt_google_translate_configuration(google_config, selected_choice: choice)
+      if updated
+        store.write('google_translate', updated)
+        puts 'Google Translate settings saved.'
+      else
+        puts 'Google Translate settings were not changed.'
+      end
+    elsif choice == '4'
+      account_id, api_token = prompt_cloudflare_credentials(cloudflare_config)
       if account_id && api_token
         store.write('cloudflare', account_id: account_id, api_token: api_token)
         puts 'Cloudflare AI credentials saved.'
       else
         puts 'Cloudflare AI credentials were not changed.'
       end
+    else
+      puts 'Invalid service selection; no settings were changed.'
     end
   end
 
-  private_class_method def self.prompt_cloudflare_credentials
-    puts 'Cloudflare AI service credentials are required for context generation.'
-    print 'Cloudflare Account ID: '
+  private_class_method def self.prompt_cloudflare_credentials(existing = {})
+    puts 'Cloudflare AI service credentials:'
+    current_account_id = existing['account_id'].to_s
+    puts "Current Account ID: #{current_account_id.empty? ? '(not set)' : current_account_id}"
+    print 'New Account ID (press Enter to keep current): '
     $stdout.flush
-    account_id = $stdin.gets.to_s.strip
+    entered_account_id = $stdin.gets.to_s.strip
+    account_id = entered_account_id.empty? ? current_account_id : entered_account_id
     return [nil, nil] if account_id.empty?
 
-    print 'Cloudflare API token: '
+    token_is_set = !existing['api_token'].to_s.empty?
+    puts "Current API token: #{token_is_set ? '•••••••• (saved)' : '(not set)'}"
+    print 'New API token (press Enter to keep current): '
     $stdout.flush
-    api_token = if $stdin.tty?
-                  $stdin.noecho(&:gets).to_s.strip.tap { puts }
-                else
-                  $stdin.gets.to_s.strip
-                end
+    entered_api_token = if $stdin.tty?
+                          $stdin.noecho(&:gets).to_s.strip.tap { puts }
+                        else
+                          $stdin.gets.to_s.strip
+                        end
+    api_token = entered_api_token.empty? ? existing['api_token'].to_s : entered_api_token
     return [nil, nil] if api_token.empty?
 
     [account_id, api_token]
