@@ -1559,6 +1559,7 @@ class PopupView
     readonly_fields.each_with_index do |field, index|
       render_readonly_form_field(frame, form_chunks[index], field)
     end
+    popup_data[:mouse_checkbox_regions] = []
     field_keys.each_with_index do |field_key, index|
       chunk_index = readonly_fields.length + index
       field = fields[field_key]
@@ -1581,14 +1582,8 @@ class PopupView
               { fg: settings.theme_item(:foreground), bg: settings.theme_item(:background) }
             end
     spans = [
-      RatatuiRuby::Text::Span.new(content: "[#{checked}] ", style: style),
-      RatatuiRuby::Text::Span.new(content: checkbox.label, style: {
-        fg: settings.theme_item(:foreground),
-        bg: settings.theme_item(:background),
-        modifiers: is_focused ? [] : []
-      })
+      RatatuiRuby::Text::Span.new(content: "[#{checked}] #{checkbox.label}", style: style)
     ]
-    popup_data[:mouse_checkbox_regions] ||= []
     popup_data[:mouse_checkbox_regions] << {
       key: field_key, x: chunk.x, y: chunk.y, width: chunk.width, height: chunk.height
     }
