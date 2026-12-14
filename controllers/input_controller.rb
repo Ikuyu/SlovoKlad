@@ -193,7 +193,9 @@ class RatatuiRubyApp
     table_context_menu = active_popup.is_a?(Hash) &&
                          active_popup[:type] == :context_menu &&
                          active_popup[:context_menu_source] == :table
-    return_to_verb_table = active_popup.is_a?(Hash) && active_popup[:return_to_verb_table] == true
+    return_to_verb_table = active_popup.is_a?(Hash) &&
+                          active_popup[:return_to_verb_table] == true &&
+                          active_popup[:return_to_verb_table_drill] != true
 
     # Onthoud exact welk paneel op de achtergrond actief was vòòr de wipe
     backup_origin = defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor ? @cockpit_panel_anchor : (origin_focus || :tree)
