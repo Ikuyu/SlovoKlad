@@ -164,4 +164,22 @@ class DeckContextGenerationServiceTest < Minitest::Test
     assert_equal 5, stats[:contexts_generated]
     assert_equal 0, stats[:generation_failed]
   end
+  def test_reports_word_count_reason_for_invalid_context
+    cards = %w[one two three].map.with_index do |term, index|
+      Card.new(index.to_s, term, 'meaning', nil)
+    end
+    deck = Deck.new(cards, 'en')
+    detector = Detector.new(['en'])
+    generator = Object.new
+    generator.define_singleton_method(:generate_many) do |language:, entries:|
+      entries.to_h { |entry| [entry[:id], 'Only four words in this.'] }
+    end
+    service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
+
+    stats = service.generate_library(Library.new([Subject.new([Source.new([deck])])]))
+
+    assert_equal 3, stats[:generation_failed]
+    assert_equal 3, stats[:generation_rejections]['too short (5 words)'], 'the supplied example actually has five words'
+  end
+
 end

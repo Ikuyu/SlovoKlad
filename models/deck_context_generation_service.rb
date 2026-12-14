@@ -26,6 +26,7 @@ class DeckContextGenerationService
       generation_failed: 0,
       generation_stopped: false,
       generation_errors: [],
+      generation_rejections: Hash.new(0),
       decks_skipped_after_quota: 0,
       quota_exhausted: false
     }
@@ -152,13 +153,17 @@ class DeckContextGenerationService
     end
 
     unresolved = []
+    rejection_reasons = Hash.new(0)
     Array(cards).each_with_index do |card, index|
       context = generated[index.to_s].to_s.strip
       if !present?(card.context) && valid_context?(context)
         card.context = context
         stats[:contexts_generated] += 1
       else
-        unresolved << card unless present?(card.context)
+        unless present?(card.context)
+          unresolved << card
+          rejection_reasons[context_rejection_reason(context)] += 1
+        end
       end
     end
 
@@ -167,8 +172,10 @@ class DeckContextGenerationService
         retry_generation << { deck: deck, entries: unresolved, language: language }
       else
         stats[:generation_failed] += unresolved.length
+        rejection_reasons.each { |reason, count| stats[:generation_rejections][reason] += count }
         if stats[:generation_errors].length < 3
-          stats[:generation_errors] << "AI returned no valid 5–10 word context for #{unresolved.length} item(s) in a batch."
+          reasons = rejection_reasons.sort.map { |reason, count| "#{count} #{reason}" }
+          stats[:generation_errors] << "AI contexts rejected: #{reasons.join(', ')}."
         end
       end
     end
@@ -177,6 +184,17 @@ class DeckContextGenerationService
   def valid_context?(context)
     words = context.to_s.scan(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/)
     !context.to_s.match?(/[\r\n]/) && words.length.between?(5, 10)
+  end
+
+  def context_rejection_reason(context)
+    return 'missing responses' if context.empty?
+    return 'multi-line responses' if context.match?(/[\r\n]/)
+
+    word_count = context.scan(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/).length
+    return "too short (#{word_count} words)" if word_count < 5
+    return "too long (#{word_count} words)" if word_count > 10
+
+    'otherwise invalid responses'
   end
 
   def present?(value)

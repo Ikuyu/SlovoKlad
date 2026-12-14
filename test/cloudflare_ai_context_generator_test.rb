@@ -42,11 +42,11 @@ class CloudflareAiContextGeneratorTest < Minitest::Test
     end
   end
 
-  def test_rejects_contexts_outside_the_required_word_count
+  def test_keeps_context_text_for_service_level_validation
     generator = CloudflareAiContextGenerator.new(account_id: 'a', api_token: 'b')
-    refute generator.send(:valid_context?, 'Too short sentence.')
-    assert generator.send(:valid_context?, 'This sentence has exactly five useful words.')
-    refute generator.send(:valid_context?, 'This sentence contains more than ten useful words for this particular example.')
+    assert_equal 'Too short sentence.', generator.send(:extract_model_text, {
+      'result' => { 'response' => '{"contexts":[{"id":"1","context":"Too short sentence."}]}' }
+    }).then { |text| generator.send(:parse_contexts, text).first['context'] }
   end
 
   def test_reports_daily_quota_as_a_blocking_quota_error

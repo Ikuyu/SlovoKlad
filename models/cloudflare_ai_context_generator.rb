@@ -47,13 +47,10 @@ class CloudflareAiContextGenerator
         id = item['id'].to_s
         context = item['context'].to_s.strip
         next unless batch.any? { |entry| entry[:id].to_s == id }
-        next unless valid_context?(context)
 
+        # Keep malformed/incorrect-length text so the service can report why
+        # individual entries were rejected instead of losing that information here.
         results[id] = context
-      end
-      if results.empty?
-        raise GenerationError,
-              "Cloudflare AI returned no usable 5–10 word contexts for a batch of #{batch.length} entries (#{response.length} context item(s) received)."
       end
     end
     results

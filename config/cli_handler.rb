@@ -736,16 +736,9 @@ module CliHandler
       end
     end
 
-    summary = [
-      "AI context generation finished: processed #{stats[:processed_decks]} deck(s)",
-      "skipped #{stats[:empty_decks_skipped]} empty deck(s)",
-      "could not determine language for #{stats[:language_undetermined]} deck(s)",
-      "generated #{stats[:contexts_generated]} context(s)",
-      "kept #{stats[:contexts_already_present]} existing context(s)",
-      "failed #{stats[:generation_failed]} context(s)",
-      "skipped #{stats[:decks_skipped_after_quota]} deck(s) after quota exhaustion"
-    ]
-    puts summary.join('; ') + '.'
+    puts "AI context generation finished: processed #{stats[:processed_decks]} deck(s); skipped #{stats[:empty_decks_skipped]} empty deck(s); could not determine language for #{stats[:language_undetermined]} deck(s)."
+    puts "Generated #{stats[:contexts_generated]} context(s); kept #{stats[:contexts_already_present]} existing context(s)."
+    puts "Failed #{stats[:generation_failed]} context(s); skipped #{stats[:decks_skipped_after_quota]} deck(s) after quota exhaustion."
     stats[:generation_errors].to_a.first(3).each do |message|
       warn "Generation error: #{message}"
     end
