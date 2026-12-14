@@ -434,6 +434,7 @@ module AppTranslations
            Shift+Home, Shift+End,
            Shift+PageUp, Shift+PageDown : Mark cards for bulk deletion
         Shift+Enter                     : Go to library
+        F9                              : Edit deck
         Shift+F10                       : Open contextmenu
         Space                           : (De)select card(s)
         A, +, F7, Alt+Enter             : Add card
