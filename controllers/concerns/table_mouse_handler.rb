@@ -150,13 +150,7 @@ module TableMouseHandler
     )
     language_field.text = deck.language_code.to_s
 
-    fields = {
-      language_code: language_field,
-      auto_fill_context: RatinCheckbox.new(
-        label: 'Generate context with AI',
-        checked: deck.auto_fill_context == true
-      )
-    }
+    fields = { language_code: language_field }
 
     @popup.show(title: 'Edit deck', type: :form, fields: fields) do |data|
       language_code = data[:language_code].to_s.strip.downcase
@@ -171,13 +165,11 @@ module TableMouseHandler
         next false
       end
 
-      deck.auto_fill_context = popup_case_sensitive_value(data[:auto_fill_context])
       @library_dirty = true
       @active_focus = :table
       @last_focus = :table
       true
     end
-    @popup.active_popup[:form_spacer_before] = [:auto_fill_context] if @popup.active_popup
     @active_focus = :popup
     true
   end
@@ -919,11 +911,14 @@ module TableMouseHandler
         :separator,
         settings.language_string(:table_context_speak),
         :separator,
-        settings.language_string(:table_context_study)
+        settings.language_string(:table_context_study),
+        :separator,
+        settings.language_string(:table_context_generate_contexts)
       ]
       @popup.active_popup[:actions] = [
         :undo, :redo, nil, :add, :edit, :delete,
-        :sort_submenu, nil, :search, :replace, nil, :play, nil, :study_submenu
+        :sort_submenu, nil, :search, :replace, nil, :play, nil, :study_submenu,
+        nil, :generate_contexts
       ]
     end
 

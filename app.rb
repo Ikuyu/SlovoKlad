@@ -6,6 +6,7 @@ require 'io/console'
 require 'yaml'
 require 'unicode/display_width'
 require_relative 'models/library'
+require_relative 'models/deck_context_generation_service'
 require_relative 'lib/library_history_manager'
 require_relative 'lib/rattree'
 require_relative 'config/software_cursor'
@@ -741,6 +742,110 @@ class RatatuiRubyApp
     @mouse_capture_enabled = true
   end
 
+  def start_deck_context_generation(deck = selected_library_deck)
+    return false unless deck
+    if @context_generation_thread&.alive? || @context_generation_pending
+      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_context_generation_running), type: :info)
+      return false
+    end
+
+    cards_snapshot = Array(deck.cards).map do |card|
+      copy = Card.new(card.term.to_s, card.context.to_s, card.meaning.to_s)
+      copy.id = card.id
+      copy
+    end
+    deck_snapshot = Struct.new(:id, :cards).new(deck.id, cards_snapshot)
+    source_snapshot = Struct.new(:decks).new([deck_snapshot])
+    subject_snapshot = Struct.new(:sources).new([source_snapshot])
+    library_snapshot = Struct.new(:subjects).new([subject_snapshot])
+
+    @context_generation_deck_id = deck.id
+    @context_generation_pending = true
+    @context_generation_mutex ||= Mutex.new
+    @context_generation_result = nil
+    @context_generation_thread = Thread.new do
+      begin
+        stats = DeckContextGenerationService.new.generate_library(library_snapshot)
+        contexts = cards_snapshot.each_with_object({}) do |card, result|
+          value = card.context.to_s.strip
+          result[card.id.to_s] = value unless value.empty?
+        end
+        payload = { contexts: contexts, stats: stats }
+      rescue StandardError => error
+        payload = { error: error }
+      end
+      @context_generation_mutex.synchronize { @context_generation_result = payload }
+    end
+
+    trigger_statusbar_message(
+      AppConfig.settings.language_string(:statusbar_context_generation_started),
+      type: :info,
+      expires: false
+    )
+    true
+  end
+
+  # Called by the UI event loop. The worker never mutates live cards or UI state.
+  def handle_deck_context_generation_completion
+    return unless @context_generation_pending && @context_generation_mutex
+
+    result = @context_generation_mutex.synchronize do
+      value = @context_generation_result
+      @context_generation_result = nil if value
+      value
+    end
+    return unless result
+
+    @context_generation_pending = false
+    @context_generation_thread = nil
+    deck = find_library_deck_by_id(@context_generation_deck_id)
+    @context_generation_deck_id = nil
+
+    if result[:error]
+      trigger_statusbar_message(
+        "#{AppConfig.settings.language_string(:statusbar_context_generation_failed)}: #{result[:error].message}",
+        type: :warning
+      )
+      return
+    end
+
+    applied = 0
+    if deck
+      contexts = result[:contexts] || {}
+      updates = Array(deck.cards).filter_map do |card|
+        context = contexts[card.id.to_s]
+        [card, context] if card.context.to_s.strip.empty? && context && !context.empty?
+      end
+      if updates.any?
+        save_global_transaction_snapshot({ type: :global_replace })
+        updates.each do |card, context|
+          card.context = context
+          applied += 1
+        end
+        @library_dirty = true
+        @active_cards_cache_node = nil
+        @active_cards_cache_cards = nil
+        @table_visual_cache = {}
+      end
+    end
+
+    message = AppConfig.settings.language_string(:statusbar_context_generation_completed)
+      .gsub('%{generated}', applied.to_s)
+      .gsub('%{failed}', result.dig(:stats, :generation_failed).to_i.to_s)
+      .gsub('%{language_undetermined}', result.dig(:stats, :language_undetermined).to_i.to_s)
+    trigger_statusbar_message(message, type: applied.positive? ? :info : :warning)
+  end
+
+  def find_library_deck_by_id(deck_id)
+    Array(@library&.subjects).each do |subject|
+      Array(subject.sources).each do |source|
+        deck = Array(source.decks).find { |item| item.id.to_s == deck_id.to_s }
+        return deck if deck
+      end
+    end
+    nil
+  end
+
   def run_event_loop(tui)
     loop do
       # A menu action can request quit without going through the key-event
@@ -761,6 +866,7 @@ class RatatuiRubyApp
       refresh_native_mouse_pointer
       handle_test_start_transition
       handle_rotation_indicator_tick
+      handle_deck_context_generation_completion
       handle_test_timer_tick
       handle_two_of_a_kind_pending_turn
       check_tree_long_press
@@ -1868,6 +1974,8 @@ class RatatuiRubyApp
                 trigger_context_menu_search_replace(false)
               when :replace
                 trigger_context_menu_search_replace(true)
+              when :generate_contexts
+                start_deck_context_generation unless popup[:verb_table_context]
               when :study
                 start_verb_table_drill(AppConfig.settings) if popup[:verb_table_context]
               when :play

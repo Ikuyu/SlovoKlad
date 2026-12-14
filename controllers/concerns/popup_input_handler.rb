@@ -660,6 +660,12 @@ module PopupInputHandler
           elsif popup[:context_menu_source] == :study_session
             @popup.close
             handle_study_session_exit(:escape, [], true)
+          elsif popup[:context_menu_source] == :table &&
+                !popup[:verb_table_context] && action == :generate_contexts
+            @popup.close
+            @active_focus = :table
+            @last_focus = :table
+            start_deck_context_generation
           elsif popup[:context_menu_source] == :verb_table_selector
             selected_index = popup[:selected_index].to_i
             language = popup[:verb_table_languages]&.[](selected_index)
