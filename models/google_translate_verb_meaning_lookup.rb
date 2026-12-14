@@ -29,11 +29,13 @@ class GoogleTranslateVerbMeaningLookup
   MIN_REQUEST_INTERVAL = 0.35
 
   def initialize(endpoint: ENDPOINT, batch_endpoint: BATCH_ENDPOINT, provider: :endpoint,
-                 api_key: nil, validator: CompositeVerbLemmaValidator.new,
+                 api_key: nil, batch_endpoint_for_single: false,
+                 validator: CompositeVerbLemmaValidator.new,
                  cache_path: File.join(Dir.home, '.cache', 'slovoklad', 'verb_meanings.json'),
                  fallback_provider: nil)
     @endpoint = endpoint
     @batch_endpoint = batch_endpoint
+    @batch_endpoint_for_single = batch_endpoint_for_single
     @provider = provider.to_s
     @api_key = api_key.to_s
     @validator = validator
@@ -469,7 +471,7 @@ class GoogleTranslateVerbMeaningLookup
   end
 
   def translate(source_language, source_text, target_language)
-    if @provider == 'cloud_api' || @batch_endpoint != BATCH_ENDPOINT
+    if @provider == 'cloud_api' || @batch_endpoint_for_single || @batch_endpoint != BATCH_ENDPOINT
       translated = translate_batch(source_language, [source_text], target_language).first
       cache_set(cache_key('translation', @provider, @batch_endpoint, source_language, source_text, target_language), translated)
       return translated

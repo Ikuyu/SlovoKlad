@@ -675,7 +675,8 @@ module CliHandler
         provider: google_config['mode'],
         api_key: google_config['api_key'],
         batch_endpoint: google_config['endpoint'].to_s.empty? ?
-          GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT : google_config['endpoint']
+          GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT : google_config['endpoint'],
+        batch_endpoint_for_single: true
       )
       results = with_cli_spinner("Translating #{tasks.length} missing meaning(s)") do
         lookup.lookup_many(tasks.map { |task| task[:request] })
