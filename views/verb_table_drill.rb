@@ -193,7 +193,7 @@ class RatatuiRubyApp
                           RatatuiRuby::Layout::Rect.new(divider_x, region.y + region.height, 1, 1))
     end
     # Keep column separators continuous; the active-cell highlight is
-    # confined to the prompt cell and does not colour the entire row.
+    # confined to the active answer cell and does not colour the entire row.
     if @show_table_dividers == true
       divider_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
       visible_rows.times do |screen_row|
