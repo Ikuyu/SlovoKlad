@@ -118,7 +118,7 @@ class RatatuiRubyApp
       revealed = Array(@verb_table_drill_revealed && @verb_table_drill_revealed[row_index])
       values = verb_table_drill_values(verb, table, columns)
       prompt_key = verb_table_drill_prompt_key(verb, row_index, settings.study_strategy)
-      cursor_key = verb_table_drill_next_reveal_key(
+      cursor_key = verb_table_drill_cursor_key(
         verb, row_index, table, columns, revealed, values
       )
       x = region.x + 1
@@ -272,6 +272,21 @@ class RatatuiRubyApp
     else
       :infinitive
     end
+  end
+
+  # Return the selected answer cell, preserving explicit mouse/keyboard navigation.
+  def verb_table_drill_cursor_key(verb, index, table, columns, revealed, values = nil)
+    values ||= verb_table_drill_values(verb, table, columns)
+    prompt_key = verb_table_drill_prompt_key(verb, index, AppConfig.settings.study_strategy)
+    eligible = columns.filter_map do |column|
+      key = column[:key]
+      key unless key == :infinitive || key == prompt_key || values[key].to_s.strip.empty?
+    end
+    cursors = (@verb_table_drill_cursor_keys ||= {})
+    current = cursors[index]
+    return current if eligible.include?(current)
+
+    cursors[index] = eligible.find { |key| !revealed.include?(key) } || eligible.first
   end
 
   # The cursor always marks the next populated answer cell that Enter/Space will reveal.
