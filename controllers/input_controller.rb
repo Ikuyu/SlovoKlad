@@ -513,6 +513,9 @@ class RatatuiRubyApp
     # Handle confirmation for deleting duplicate cards.
     return true if handle_bulk_dedup_confirmation(key)
 
+    # Handle confirmation for deleting a custom verb table.
+    return true if handle_custom_verb_table_delete_confirmation(key)
+
     # =========================================================================
     # VIM-STYLE OVERRIDE POORTWACHTER (DE VOORDEUR BRANDMUUR)
     # 👉 OPGELOST: Als de extensie-waarschuwing actief is, vangen we 'y' of 'n'
@@ -1771,6 +1774,43 @@ def handle_bulk_dedup_confirmation(key)
       trigger_statusbar_message("#{settings.language_string(:statusbar_remove_duplicates_from)} \"#{@awaiting_bulk_dedup_confirm_name}\"? (y/n)",
                                 type: :warning, expires: false)
     end
+    true
+  end
+end
+
+# Handle the y/n/Escape confirmation for deleting a custom verb table.
+def handle_custom_verb_table_delete_confirmation(key)
+  table_id = @awaiting_custom_verb_table_delete_confirmation
+  return nil unless table_id
+
+  key_str = key.to_s.strip.downcase
+  is_escape_key = key == :escape || %w[escape esc \\e].include?(key_str) || key == "\\e"
+
+  if key_str == 'y'
+    @awaiting_custom_verb_table_delete_confirmation = nil
+    @library.remove_verb_table(table_id)
+    @library_dirty = true
+    @table_state.select(0) if @table_state
+    invalidate_verb_table_presentation_caches
+    clear_command_mode_visuals
+    @command_mode_visible = false
+    @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+    @active_focus = :table
+    @last_focus = :table
+    trigger_statusbar_message(AppConfig.settings.language_string(:custom_verb_table_deleted_message), type: :info)
+    true
+  elsif key_str == 'n' || is_escape_key
+    @awaiting_custom_verb_table_delete_confirmation = nil
+    clear_command_mode_visuals
+    @command_mode_visible = false
+    @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+    @status_message = nil
+    @active_focus = :table
+    @last_focus = :table
+    true
+  else
+    prompt = AppConfig.settings.language_string(:custom_verb_table_delete_confirm_message)
+    trigger_statusbar_message("#{prompt} (y/n/Esc)", type: :warning, expires: false)
     true
   end
 end
