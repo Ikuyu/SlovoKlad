@@ -42,25 +42,38 @@ module TableMouseHandler
     # Always return focus to the verb table when the form is closed.
     @last_focus = :table
 
-    language_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_language_placeholder))
-    language_field.text = table&.language.to_s
-    columns_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_columns_placeholder))
+    language_placeholder = AppConfig.settings.language_string(:custom_verb_table_language_placeholder)
+    columns_placeholder = AppConfig.settings.language_string(:custom_verb_table_columns_placeholder)
     template = table && VerbLanguageTemplates.fetch(table.language)
-    default_columns = table&.custom ? table.form_columns : Array(template && template[:fields]).map { |field| field[:label] }
-    columns_field.text = default_columns.join(', ')
-    fields = { language: language_field }
-    fields[:columns] = columns_field if table.nil? || table.custom
-    if table && !table.custom
-      name_field = RatinField.new(placeholder: AppConfig.settings.language_string(:verb_table_name_placeholder))
-      name_field.text = table.name.to_s
-      fields[:name] = name_field
+    default_columns = if table&.custom
+                        table.form_columns
+                      else
+                        Array(template && template[:fields]).map { |field| field[:label] }
+                      end
+
+    fields = {}
+    readonly_fields = []
+    if table.nil? || table.custom
+      language_field = RatinField.new(placeholder: language_placeholder)
+      language_field.text = table&.language.to_s
+      columns_field = RatinField.new(placeholder: columns_placeholder)
+      columns_field.text = default_columns.join(', ')
+      fields[:language] = language_field
+      fields[:columns] = columns_field
+    else
+      readonly_fields = [
+        { label: language_placeholder, value: table.language },
+        { label: columns_placeholder, value: default_columns.join(', ') }
+      ]
     end
+
     if table
       delete_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_delete_placeholder))
       fields[:remove] = delete_field
     end
+
     @popup.show(title: AppConfig.settings.language_string(table ? :custom_verb_table_edit_title : :custom_verb_table_new_title),
-                type: :form, fields: fields) do |data|
+                type: :form, fields: fields, readonly_fields: readonly_fields) do |data|
       if table && data[:remove].to_s.strip.casecmp('DELETE').zero?
         @awaiting_custom_verb_table_delete_confirmation = table.id
         @active_focus = :command_mode
@@ -71,13 +84,11 @@ module TableMouseHandler
         next true
       end
 
-      language = data[:language].to_s.strip.downcase
-      columns = VerbTable.normalize_form_columns(data[:columns].to_s.split(','))
-      raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_required_error) if language.empty?
-
       if table
         if table.custom
-          raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_required_error) if columns.empty?
+          language = data[:language].to_s.strip.downcase
+          columns = VerbTable.normalize_form_columns(data[:columns].to_s.split(','))
+          raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_required_error) if language.empty? || columns.empty?
           raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_standard_language_error) if VerbLanguageTemplates.supported?(language)
           @library.verb_tables_for_language(language).each do |existing|
             next if existing.id == table.id
@@ -86,12 +97,13 @@ module TableMouseHandler
           table.language = language
           table.name = nil
           table.form_columns = columns
-        else
-          raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_standard_language_error) unless language == table.language
-          table.name = data[:name].to_s.strip.empty? ? nil : data[:name].to_s.strip
         end
+        # Imported tables expose their template language and columns as
+        # read-only information. Their structure is never changed here.
       else
-        raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_required_error) if columns.empty?
+        language = data[:language].to_s.strip.downcase
+        columns = VerbTable.normalize_form_columns(data[:columns].to_s.split(','))
+        raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_required_error) if language.empty? || columns.empty?
         if VerbLanguageTemplates.supported?(language)
           raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_standard_language_error)
         end
