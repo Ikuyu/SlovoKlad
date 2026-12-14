@@ -42,7 +42,12 @@ class DeckContextGenerationServiceTest < Minitest::Test
   def test_detects_language_from_terms_and_fills_only_empty_contexts
     existing = Card.new('1', 'bonjour', 'hello', 'Existing context stays untouched.')
     empty = Card.new('2', 'merci', 'thank you', nil)
-    deck = Deck.new([existing, empty], 'en')
+    extra = [
+      Card.new('3', 'maison', 'house', nil),
+      Card.new('4', 'livre', 'book', nil),
+      Card.new('5', 'chat', 'cat', nil)
+    ]
+    deck = Deck.new([existing, empty] + extra, 'en')
     detector = Detector.new(['fr'])
     generator = Generator.new
     service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
@@ -53,7 +58,7 @@ class DeckContextGenerationServiceTest < Minitest::Test
     assert_equal 'The learner uses this word in context.', empty.context
     assert_equal [['bonjour', 'merci']], detector.samples
     assert_equal 'fr', generator.calls.first.first
-    assert_equal 1, stats[:contexts_generated]
+    assert_equal 4, stats[:contexts_generated]
     assert_equal 1, stats[:contexts_already_present]
     assert_equal 1, stats[:processed_decks]
   end
@@ -93,8 +98,10 @@ class DeckContextGenerationServiceTest < Minitest::Test
   end
 
   def test_retries_temporary_generation_failure_after_initial_pass
-    card = Card.new('1', 'word', 'meaning', nil)
-    deck = Deck.new([card], 'en')
+    cards = %w[one two three four five].map.with_index do |term, index|
+      Card.new(index.to_s, term, 'meaning', nil)
+    end
+    deck = Deck.new(cards, 'en')
     detector = Detector.new(['en'])
     calls = 0
     generator = Object.new
@@ -109,7 +116,7 @@ class DeckContextGenerationServiceTest < Minitest::Test
     stats = service.generate_library(Library.new([Subject.new([Source.new([deck])])]))
 
     assert_equal 2, calls
-    assert_equal 1, stats[:contexts_generated]
+    assert_equal 5, stats[:contexts_generated]
     assert_equal 0, stats[:generation_failed]
   end
 end
