@@ -190,11 +190,11 @@ module TableMouseHandler
 
     unless VerbLanguageTemplates.supported?(normalized_language)
       @active_focus = :table
+      @last_focus = :table
       trigger_statusbar_message(
         AppConfig.settings.language_string(:verb_table_language_error),
         type: :warning
       ) if respond_to?(:trigger_statusbar_message)
-      @last_focus = :table
       return false
     end
 
