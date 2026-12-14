@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'cgi'
 require 'digest'
 require 'fileutils'
 require 'json'
@@ -9,10 +10,11 @@ require 'uri'
 require_relative 'mymemory_verb_meaning_lookup'
 require_relative 'composite_verb_lemma_validator'
 
-# Uses Google's undocumented consumer Translate endpoint. It needs no API key,
-# but Google may rate-limit or change it without notice.
+# Supports Google's public consumer endpoint and official Cloud Translation Basic API v2.
+# Custom endpoints must implement the consumer batch endpoint protocol.
 class GoogleTranslateVerbMeaningLookup
   GOOGLE_SOURCE_ID = 'google-translate-web-endpoint'
+  GOOGLE_CLOUD_SOURCE_ID = 'google-cloud-translation-api'
   WIKIDATA_SOURCE_ID = 'wikidata-verb-lemmas'
   WIKTIONARY_SOURCE_ID = 'wiktionary-verb-lemmas'
   MYMEMORY_SOURCE_ID = 'mymemory-translation-api'
@@ -26,10 +28,14 @@ class GoogleTranslateVerbMeaningLookup
   DEFAULT_CONCURRENCY = 1
   MIN_REQUEST_INTERVAL = 0.35
 
-  def initialize(endpoint: ENDPOINT, validator: CompositeVerbLemmaValidator.new,
+  def initialize(endpoint: ENDPOINT, batch_endpoint: BATCH_ENDPOINT, provider: :endpoint,
+                 api_key: nil, validator: CompositeVerbLemmaValidator.new,
                  cache_path: File.join(Dir.home, '.cache', 'slovoklad', 'verb_meanings.json'),
                  fallback_provider: nil)
     @endpoint = endpoint
+    @batch_endpoint = batch_endpoint
+    @provider = provider.to_s
+    @api_key = api_key.to_s
     @validator = validator
     @cache_path = cache_path
     @fallback_provider = fallback_provider || MyMemoryVerbMeaningLookup.new(
@@ -86,7 +92,7 @@ class GoogleTranslateVerbMeaningLookup
             end
             translated = cached_translation(source_language, source_text, target)
             translation = if translated
-                            { candidate: translated, source_id: GOOGLE_SOURCE_ID }
+                            { candidate: translated, source_id: translation_source_id }
                           else
                             translate_with_fallback(source_language, source_text, target)
                           end
@@ -99,7 +105,7 @@ class GoogleTranslateVerbMeaningLookup
               results[index] = {
                 candidate: translation[:candidate],
                 target: target,
-                translation_source_id: translation[:source_id] || GOOGLE_SOURCE_ID
+                translation_source_id: translation[:source_id] || translation_source_id
               }
             end
           rescue StandardError => e
@@ -184,6 +190,12 @@ class GoogleTranslateVerbMeaningLookup
         'provider' => 'Google',
         'url' => 'https://translate.google.com/'
       },
+      GOOGLE_CLOUD_SOURCE_ID => {
+        'id' => GOOGLE_CLOUD_SOURCE_ID,
+        'name' => 'Google Cloud Translation API v2',
+        'provider' => 'Google Cloud',
+        'url' => 'https://cloud.google.com/translate/docs/basic/translating-text'
+      },
       WIKIDATA_SOURCE_ID => {
         'id' => WIKIDATA_SOURCE_ID,
         'name' => 'Wikidata Lexemes',
@@ -225,7 +237,7 @@ class GoogleTranslateVerbMeaningLookup
   # A provider outage stops further Google batches for this run; workers then use
   # the existing fallback path instead of generating one request per remaining word.
   def pretranslate_batches(items)
-    return if items.length < 2
+    return if items.empty?
 
     grouped = Hash.new { |hash, key| hash[key] = [] }
     items.each_with_index do |request, index|
@@ -249,7 +261,7 @@ class GoogleTranslateVerbMeaningLookup
         begin
           translations = translate_batch(source_language, batch, target)
           batch.zip(translations).each do |source_text, translated|
-            cache_set(cache_key('translation', source_language, source_text, target), translated)
+            cache_set(cache_key('translation', @provider, @batch_endpoint, source_language, source_text, target), translated)
           end
         rescue LexicalValidationTemporaryError, Timeout::Error, SocketError, SystemCallError
           # translate_batch marks Google unavailable; remaining items use fallback.
@@ -279,18 +291,33 @@ class GoogleTranslateVerbMeaningLookup
   def translate_batch(source_language, source_texts, target_language)
     return [] if source_texts.empty?
 
-    uri = URI(BATCH_ENDPOINT)
-    params = [
-      ['client', 'dict-chrome-ex'],
-      ['sl', GOOGLE_LANGUAGE_CODES.fetch(source_language, source_language)],
-      ['tl', GOOGLE_LANGUAGE_CODES.fetch(target_language, target_language)]
-    ]
-    source_texts.each { |source_text| params << ['q', source_text] }
-    uri.query = URI.encode_www_form(params)
+    if @provider == 'cloud_api'
+      raise ArgumentError, 'A Google Cloud Translation API key is required.' if @api_key.strip.empty?
 
-    request = Net::HTTP::Get.new(uri)
-    request['Accept'] = 'application/json'
-    request['User-Agent'] = 'Mozilla/5.0 (compatible; SlovoKlad/1.0)'
+      uri = URI('https://translation.googleapis.com/language/translate/v2')
+      uri.query = URI.encode_www_form('key' => @api_key)
+      request = Net::HTTP::Post.new(uri)
+      request['Content-Type'] = 'application/json'
+      request['Accept'] = 'application/json'
+      request.body = JSON.generate(
+        q: source_texts,
+        source: GOOGLE_LANGUAGE_CODES.fetch(source_language, source_language),
+        target: GOOGLE_LANGUAGE_CODES.fetch(target_language, target_language),
+        format: 'text'
+      )
+    else
+      uri = URI(@batch_endpoint)
+      params = [
+        ['client', 'dict-chrome-ex'],
+        ['sl', GOOGLE_LANGUAGE_CODES.fetch(source_language, source_language)],
+        ['tl', GOOGLE_LANGUAGE_CODES.fetch(target_language, target_language)]
+      ]
+      source_texts.each { |source_text| params << ['q', source_text] }
+      uri.query = URI.encode_www_form(params)
+      request = Net::HTTP::Get.new(uri)
+      request['Accept'] = 'application/json'
+      request['User-Agent'] = 'Mozilla/5.0 (compatible; SlovoKlad/1.0)'
+    end
     wait_for_request_slot
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
                                open_timeout: 8, read_timeout: 30) { |http| http.request(request) }
@@ -308,7 +335,15 @@ class GoogleTranslateVerbMeaningLookup
       raise LexicalValidationTemporaryError, reason
     end
 
-    translations = parse_batch_translations(document, source_texts)
+    translations = if @provider == 'cloud_api'
+                      entries = document.dig('data', 'translations')
+                      unless entries.is_a?(Array) && entries.length == source_texts.length
+                        raise LexicalValidationTemporaryError, 'Google Cloud Translation API returned an unexpected response.'
+                      end
+                      entries.map { |entry| CGI.unescapeHTML(entry['translatedText'].to_s).strip }
+                    else
+                      parse_batch_translations(document, source_texts)
+                    end
     if translations.length != source_texts.length || translations.any? { |text| text.to_s.strip.empty? }
       reason = 'Google Translate batch response did not contain one translation per input; remaining words will be retried later.'
       block_google_provider(reason)
@@ -422,7 +457,7 @@ class GoogleTranslateVerbMeaningLookup
   end
 
   def cached_translation(source_language, source_text, target_language)
-    @cache_mutex.synchronize { @cache[cache_key('translation', source_language, source_text, target_language)] }
+    @cache_mutex.synchronize { @cache[cache_key('translation', @provider, @batch_endpoint, source_language, source_text, target_language)] }
   end
 
   def cache_value(key)
@@ -519,6 +554,10 @@ class GoogleTranslateVerbMeaningLookup
       end
       @last_request_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     end
+  end
+
+  def translation_source_id
+    @provider == 'cloud_api' ? GOOGLE_CLOUD_SOURCE_ID : GOOGLE_SOURCE_ID
   end
 
   def cache_key(*parts)

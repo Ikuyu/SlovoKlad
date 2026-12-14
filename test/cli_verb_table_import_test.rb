@@ -110,6 +110,16 @@ class CliVerbTableImportTest < Minitest::Test
   end
 
 
+  def test_configure_services_is_a_standalone_data_action
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--configure-services'])
+
+    assert_equal true, options[:configure_services]
+    assert CliHandler.send(:data_action_requested?, options)
+    assert_silent { CliHandler.send(:validate_data_action_target!, true, '', options) }
+  end
+
   def test_generate_context_option_is_an_ai_data_action
     options = CliHandler.send(:default_options)
     parser = CliHandler.send(:build_option_parser, options)

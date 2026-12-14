@@ -110,6 +110,7 @@ module CliHandler
       reset_verb_tables: false,
       fill_verb_meanings: nil,
       generate_context: false,
+      configure_services: false,
       apkg_path: nil,
       skip_startup: false,
       speech_command: nil,
@@ -152,6 +153,9 @@ module CliHandler
 
         #{@app_name} --generate-context FILE
             Use AI to generate missing 5–10 word example contexts for all decks.
+
+        #{@app_name} --configure-services
+            Configure Google Translate and Cloudflare service credentials.
 
       Options:
 
@@ -260,6 +264,10 @@ module CliHandler
         options[:generate_context] = true
       end
 
+      opts.on('--configure-services', 'Configure Google Translate and Cloudflare service credentials') do
+        options[:configure_services] = true
+      end
+
       opts.on('--import-apkg FILE', 'Import an Anki package (.apkg file)') do |file|
         options[:import_apkg] = true
         options[:apkg_path] = File.expand_path(file.to_s.strip.gsub(/["']/, ''), Dir.pwd)
@@ -322,7 +330,8 @@ module CliHandler
       options[:list_verb_tables] ||
       options[:reset_verb_tables] ||
       options[:fill_verb_meanings] ||
-      options[:generate_context]
+      options[:generate_context] ||
+      options[:configure_services]
   end
 
   private_class_method def self.validate_import_library_argument!(options, target_file)
@@ -343,7 +352,7 @@ module CliHandler
 
   # Stop with the existing error message if a data action has no target file.
   private_class_method def self.validate_data_action_target!(has_data_action, target_file, options = {})
-    return if options[:list_verb_tables]
+    return if options[:list_verb_tables] || options[:configure_services]
     return unless has_data_action && target_file.empty?
 
     warn "\e[31mError:\e[0m FILE argument is required when performing data actions."
@@ -434,6 +443,11 @@ module CliHandler
   private_class_method def self.execute_data_action(options, target_file)
     if options[:list_verb_tables]
       print_available_verb_table_datasets
+      return
+    end
+
+    if options[:configure_services]
+      execute_service_configuration_action
       return
     end
 
@@ -610,7 +624,6 @@ module CliHandler
     end
     require_relative '../models/composite_verb_lemma_validator'
     require_relative '../models/google_translate_verb_meaning_lookup'
-    lookup = GoogleTranslateVerbMeaningLookup.new
     filled = 0
     skipped = 0
     missing = []
@@ -648,6 +661,22 @@ module CliHandler
       end
     end
     unless tasks.empty?
+      store = ProviderCredentialsStore.new
+      google_config = store.read('google_translate')
+      if google_config['mode'].to_s.empty? ||
+         (google_config['mode'] == 'cloud_api' && google_config['api_key'].to_s.strip.empty?) ||
+         (google_config['mode'] == 'endpoint' && google_config['endpoint'].to_s.strip.empty?)
+        google_config = prompt_google_translate_configuration(google_config)
+        exit(1) unless google_config
+        store.write('google_translate', google_config)
+      end
+
+      lookup = GoogleTranslateVerbMeaningLookup.new(
+        provider: google_config['mode'],
+        api_key: google_config['api_key'],
+        batch_endpoint: google_config['endpoint'].to_s.empty? ?
+          GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT : google_config['endpoint']
+      )
       results = with_cli_spinner("Translating #{tasks.length} missing meaning(s)") do
         lookup.lookup_many(tasks.map { |task| task[:request] })
       end
@@ -747,6 +776,70 @@ module CliHandler
     end
     if stats[:quota_exhausted]
       warn 'Cloudflare AI daily quota was exhausted; remaining contexts were left unchanged.'
+    end
+  end
+
+  private_class_method def self.prompt_google_translate_configuration(existing = {})
+    puts 'Choose the translation service for verb meanings:'
+    puts '  1) Google Cloud Translation API (API key; Google Cloud billing required)'
+    puts '  2) Google Translate-compatible endpoint (no API key; may be rate-limited)'
+    default_choice = existing['mode'] == 'cloud_api' ? '1' : '2'
+    print "Service [#{default_choice}]: "
+    $stdout.flush
+    choice = $stdin.gets.to_s.strip
+    choice = default_choice if choice.empty?
+
+    case choice
+    when '1'
+      puts 'Google Cloud Translation API requires a Google Cloud project with billing enabled.'
+      print 'Google Cloud Translation API key: '
+      $stdout.flush
+      api_key = if $stdin.tty?
+                  $stdin.noecho(&:gets).to_s.strip.tap { puts }
+                else
+                  $stdin.gets.to_s.strip
+                end
+      return nil if api_key.empty?
+
+      { 'mode' => 'cloud_api', 'api_key' => api_key, 'endpoint' => '' }
+    when '2'
+      default_endpoint = GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT
+      puts "Default endpoint: #{default_endpoint}"
+      use_default = prompt_yes_no('Use this endpoint?', default: true)
+      endpoint = if use_default
+                   default_endpoint
+                 else
+                   print 'Google Translate-compatible batch endpoint URL: '
+                   $stdout.flush
+                   $stdin.gets.to_s.strip
+                 end
+      return nil unless endpoint.match?(/\\Ahttps?:\\/\\//i)
+
+      { 'mode' => 'endpoint', 'api_key' => '', 'endpoint' => endpoint }
+    else
+      puts 'Invalid service selection; configuration was not changed.'
+      nil
+    end
+  end
+
+  private_class_method def self.execute_service_configuration_action
+    store = ProviderCredentialsStore.new
+    google_config = prompt_google_translate_configuration(store.read('google_translate'))
+    if google_config
+      store.write('google_translate', google_config)
+      puts 'Google Translate settings saved.'
+    else
+      puts 'Google Translate settings were not changed.'
+    end
+
+    if prompt_yes_no('Configure Cloudflare AI credentials?', default: false)
+      account_id, api_token = prompt_cloudflare_credentials
+      if account_id && api_token
+        store.write('cloudflare', account_id: account_id, api_token: api_token)
+        puts 'Cloudflare AI credentials saved.'
+      else
+        puts 'Cloudflare AI credentials were not changed.'
+      end
     end
   end
 
