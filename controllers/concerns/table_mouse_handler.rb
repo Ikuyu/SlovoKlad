@@ -1,8 +1,11 @@
 module TableMouseHandler
   def show_verb_table_selector_popup(x, y)
+    available_languages = Array(@library&.verb_tables).reject(&:custom).map do |table|
+      table.language.to_s.strip.downcase
+    end.uniq
     templates = VerbLanguageTemplates.supported_languages.filter_map do |language|
       template = VerbLanguageTemplates.fetch(language)
-      [language, template] if template
+      [language, template] if template && available_languages.include?(language)
     end
     labels = templates.map do |language, template|
       template[:code].upcase
