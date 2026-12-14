@@ -56,8 +56,15 @@ module TableMouseHandler
     language_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_language_placeholder))
     language_field.text = table&.language.to_s
     columns_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_columns_placeholder))
-    columns_field.text = table&.form_columns.to_a.join(', ')
+    template = table && VerbLanguageTemplates.fetch(table.language)
+    default_columns = table&.custom ? table.form_columns : Array(template && template[:fields]).map { |field| field[:label] }
+    columns_field.text = default_columns.join(', ')
     fields = { language: language_field, columns: columns_field }
+    if table && !table.custom
+      name_field = RatinField.new(placeholder: 'Table name (optional)')
+      name_field.text = table.name.to_s
+      fields[:name] = name_field
+    end
     if table
       delete_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_delete_placeholder))
       fields[:remove] = delete_field
@@ -76,23 +83,28 @@ module TableMouseHandler
 
       language = data[:language].to_s.strip.downcase
       columns = VerbTable.normalize_form_columns(data[:columns].to_s.split(','))
-      raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_required_error) if language.empty? || columns.empty?
-      if VerbLanguageTemplates.supported?(language)
-        raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_standard_language_error)
-      end
+      raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_required_error) if language.empty?
 
       if table
-        raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_edit_only_error) unless table.custom
-
-        @library.verb_tables_for_language(language).each do |existing|
-          next if existing.id == table.id
-
-          raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_duplicate_language_error)
+        if table.custom
+          raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_required_error) if columns.empty?
+          raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_standard_language_error) if VerbLanguageTemplates.supported?(language)
+          @library.verb_tables_for_language(language).each do |existing|
+            next if existing.id == table.id
+            raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_duplicate_language_error)
+          end
+          table.language = language
+          table.name = nil
+          table.form_columns = columns
+        else
+          raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_standard_language_error) unless language == table.language
+          table.name = data[:name].to_s.strip.empty? ? nil : data[:name].to_s.strip
         end
-        table.language = language
-        table.name = nil
-        table.form_columns = columns
       else
+        raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_required_error) if columns.empty?
+        if VerbLanguageTemplates.supported?(language)
+          raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_standard_language_error)
+        end
         created = @library.create_verb_table(language: language, custom: true, form_columns: columns,
                                               select: true)
         @library.select_verb_table(created.id)
