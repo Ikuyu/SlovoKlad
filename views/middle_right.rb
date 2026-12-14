@@ -74,7 +74,7 @@ def draw_middle_right_region(tui, frame, region)
   if @verb_table_view_active
     active_verb_table = @library&.selected_verb_table
     @verb_table_close_mouse_region = { x: region.x + region.width - 3, y: region.y, width: 1, height: 1 }
-    if active_verb_table&.custom
+    if active_verb_table
       @verb_table_settings_mouse_region = { x: region.x + region.width - 7, y: region.y, width: 1, height: 1 }
       controls = RatatuiRuby::Text::Line.new(spans: [
         tui.span(' '),
