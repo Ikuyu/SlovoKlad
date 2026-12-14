@@ -163,6 +163,7 @@ module TableMouseHandler
       begin
         deck.language_code = ISO6391.normalize(language_code)
       rescue ArgumentError
+        @active_focus = :popup
         trigger_statusbar_message(
           'Enter a valid two-letter ISO 639-1 language code for the terms.',
           type: :warning
@@ -188,11 +189,11 @@ module TableMouseHandler
     normalized_language = language.to_s.strip.downcase
 
     unless VerbLanguageTemplates.supported?(normalized_language)
+      @active_focus = :table
       trigger_statusbar_message(
         AppConfig.settings.language_string(:verb_table_language_error),
         type: :warning
       ) if respond_to?(:trigger_statusbar_message)
-      @active_focus = :table
       @last_focus = :table
       return false
     end
