@@ -1784,7 +1784,7 @@ def handle_custom_verb_table_delete_confirmation(key)
   return nil unless table_id
 
   key_str = key.to_s.strip.downcase
-  is_escape_key = key == :escape || %w[escape esc \\e].include?(key_str) || key == "\\e"
+  is_escape_key = key == :escape || %w[escape esc \e].include?(key_str) || key == "\e"
 
   if key_str == 'y'
     @awaiting_custom_verb_table_delete_confirmation = nil
