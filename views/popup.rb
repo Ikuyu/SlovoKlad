@@ -1569,14 +1569,10 @@ class PopupView
 
   def self.render_readonly_form_field(frame, chunk, field)
     settings = AppConfig.settings
-    label = field[:label].to_s
     value = field[:value].to_s
     line = RatatuiRuby::Text::Line.new(spans: [
-      RatatuiRuby::Text::Span.new(content: "#{label}: ", style: {
-        fg: settings.theme_item(:foreground), bg: settings.theme_item(:background), modifiers: [:dim]
-      }),
       RatatuiRuby::Text::Span.new(content: value, style: {
-        fg: settings.theme_item(:foreground), bg: settings.theme_item(:background), modifiers: []
+        fg: settings.theme_item(:foreground), bg: settings.theme_item(:background), modifiers: [:dim]
       })
     ])
     frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: line, wrap: false), chunk)
