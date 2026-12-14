@@ -782,8 +782,8 @@ class RatatuiRubyApp
   def show_cloudflare_credentials_popup
     @last_focus = :table
     fields = {
-      account_id: RatinField.new(placeholder: 'Enter your Cloudflare Account ID'),
-      api_token: RatinField.new(placeholder: 'Enter your Cloudflare API token')
+      account_id: RatinField.new(placeholder: 'Cloudflare Account ID'),
+      api_token: RatinField.new(placeholder: 'Cloudflare API token')
     }
     fields[:api_token].secret = true
     @popup.show(title: AppConfig.settings.language_string(:cloudflare_credentials_title), type: :form, fields: fields) do |data|
