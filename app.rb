@@ -83,6 +83,7 @@ class RatatuiRubyApp
 
     @library = load_library
     initialize_empty_library if @library.subjects.nil? || @library.subjects.empty?
+    initialize_default_verb_table_if_needed
 
     @tree_state = RatatuiRuby::ListState.new(0)
     @tree = RatTree.new(@library)
@@ -243,6 +244,26 @@ class RatatuiRubyApp
   rescue StandardError => e
     @library_load_error = { filename: last_file, error: e }
     Library.new
+  end
+
+  def initialize_default_verb_table_if_needed
+    return unless Array(@library.verb_tables).empty?
+    return if @library_load_error
+
+    filename = AppConfig.settings.last_opened_filename
+    if filename.nil? || filename.to_s.strip.empty?
+      filename = "#{@app_name.to_s.downcase}.json"
+    end
+
+    begin
+      CliHandler.send(:with_cli_spinner, 'Initializing default English verb table') do
+        @library.import_verb_table_dataset('en')
+      end
+      save_result = @library.save(filename)
+      raise save_result if save_result.is_a?(StandardError)
+    rescue StandardError => error
+      warn "\e[31mError initializing default English verb table:\e[0m #{error.message}"
+    end
   end
 
   def show_library_load_warning
