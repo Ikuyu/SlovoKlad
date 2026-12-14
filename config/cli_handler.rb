@@ -865,9 +865,9 @@ module CliHandler
         puts 'Google Translate settings were not changed.'
       end
     elsif choice == '4'
-      account_id, api_token = prompt_cloudflare_credentials(cloudflare_config)
-      if account_id && api_token
-        store.write('cloudflare', account_id: account_id, api_token: api_token)
+      account_id, api_token, changed = prompt_cloudflare_credentials(cloudflare_config)
+      if changed
+        store.write('cloudflare', account_id: account_id.to_s, api_token: api_token.to_s)
         puts 'Cloudflare AI credentials saved.'
       else
         puts 'Cloudflare AI credentials were not changed.'
@@ -879,9 +879,9 @@ module CliHandler
 
   private_class_method def self.prompt_cloudflare_credentials(existing = {})
     puts 'Cloudflare AI service credentials:'
-    account_id, = prompt_saved_credential('Cloudflare Account ID', existing['account_id'])
-    api_token, = prompt_saved_credential('Cloudflare API token', existing['api_token'], secret: true)
-    [account_id, api_token]
+    account_id, account_changed = prompt_saved_credential('Cloudflare Account ID', existing['account_id'])
+    api_token, token_changed = prompt_saved_credential('Cloudflare API token', existing['api_token'], secret: true)
+    [account_id, api_token, account_changed || token_changed]
   end
 
   private_class_method def self.prompt_saved_credential(label, current_value, secret: false)
