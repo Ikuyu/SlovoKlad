@@ -28,6 +28,7 @@ module VerbTableDrillInputHandler
     @verb_table_drill_current_idx = 0
     @verb_table_drill_scroll = 0
     @verb_table_drill_revealed = {}
+    @verb_table_drill_cursor_keys = {}
     # Initialize the session with the same immediate-start lifecycle as the
     # regular Drill (no quiz countdown or difficulty-selection phase).
     @test_awaiting_difficulty = false
@@ -96,11 +97,13 @@ module VerbTableDrillInputHandler
       revealed = (@verb_table_drill_revealed[@verb_table_drill_current_idx] ||= [])
       current_verb = rows[@verb_table_drill_current_idx]
       values = verb_table_drill_values(current_verb, table, columns)
-      cursor_key = verb_table_drill_next_reveal_key(
+      cursor_key = verb_table_drill_cursor_key(
         current_verb, @verb_table_drill_current_idx, table, columns, revealed, values
       )
-      if cursor_key
+      if cursor_key && !revealed.include?(cursor_key)
         revealed << cursor_key
+        SoundManager.play(:select)
+      elsif cursor_key
         SoundManager.play(:select)
       else
         # Once the last column is visible, another Enter/Space advances to the
@@ -149,6 +152,11 @@ module VerbTableDrillInputHandler
   def remove_current_verb_table_drill_row
     removed_index = @verb_table_drill_current_idx.to_i
     @verb_table_drill_rows.delete_at(removed_index)
+    @verb_table_drill_cursor_keys = (@verb_table_drill_cursor_keys || {}).each_with_object({}) do |(index, key), shifted|
+      next if index == removed_index
+
+      shifted[index > removed_index ? index - 1 : index] = key
+    end
     @verb_table_drill_revealed = (@verb_table_drill_revealed || {}).each_with_object({}) do |(index, revealed), shifted|
       next if index == removed_index
 
@@ -172,6 +180,8 @@ module VerbTableDrillInputHandler
     if next_index != current_index
       @verb_table_drill_revealed ||= {}
       @verb_table_drill_revealed.delete(current_index)
+      @verb_table_drill_cursor_keys ||= {}
+      @verb_table_drill_cursor_keys.delete(current_index)
       @verb_table_drill_current_idx = next_index
     end
   end
