@@ -1158,6 +1158,7 @@ module TableInputHandler
     end
     # Preserve the Verb Drill destination when Escape closes this edit popup.
     @popup.active_popup[:return_to_verb_table_drill] = true if return_to_drill && @popup.active_popup
+    @popup.active_popup[:return_to_verb_table] = true if @popup.active_popup
     mark_popup_for_input_indicators
     @active_focus = :popup
     true
