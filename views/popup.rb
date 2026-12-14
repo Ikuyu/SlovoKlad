@@ -1554,8 +1554,8 @@ class PopupView
     constraints = []
     readonly_fields.each { constraints << RatatuiRuby::Layout::Constraint.length(1) }
     field_keys.each do |field_key|
-      constraints << RatatuiRuby::Layout::Constraint.length(1)
       constraints << RatatuiRuby::Layout::Constraint.length(1) if spacer_before.include?(field_key)
+      constraints << RatatuiRuby::Layout::Constraint.length(1)
     end
     constraints << RatatuiRuby::Layout::Constraint.length(1)
     constraints << RatatuiRuby::Layout::Constraint.length(1)
@@ -1567,6 +1567,7 @@ class PopupView
     popup_data[:mouse_checkbox_regions] = []
     chunk_index = readonly_fields.length
     field_keys.each do |field_key|
+      chunk_index += 1 if spacer_before.include?(field_key)
       field = fields[field_key]
       if field.respond_to?(:checked?)
         render_form_checkbox(frame, form_chunks[chunk_index], field, field_key == focus, field_key, popup_data)
@@ -1575,7 +1576,6 @@ class PopupView
                                   field_key, popup_data)
       end
       chunk_index += 1
-      chunk_index += 1 if spacer_before.include?(field_key)
     end
     form_chunks.last
   end
