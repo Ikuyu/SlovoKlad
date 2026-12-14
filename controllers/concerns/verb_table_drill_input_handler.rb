@@ -95,14 +95,12 @@ module VerbTableDrillInputHandler
       columns = verb_table_drill_columns(table)
       revealed = (@verb_table_drill_revealed[@verb_table_drill_current_idx] ||= [])
       current_verb = rows[@verb_table_drill_current_idx]
-      prompt_key = verb_table_drill_prompt_key(current_verb, @verb_table_drill_current_idx, AppConfig.settings.study_strategy)
       values = verb_table_drill_values(current_verb, table, columns)
-      next_column = columns.find do |column|
-        key = column[:key]
-        key != prompt_key && !revealed.include?(key) && !values[key].to_s.strip.empty?
-      end
-      if next_column
-        revealed << next_column[:key]
+      cursor_key = verb_table_drill_next_reveal_key(
+        current_verb, @verb_table_drill_current_idx, table, columns, revealed, values
+      )
+      if cursor_key
+        revealed << cursor_key
         SoundManager.play(:select)
       else
         # Once the last column is visible, another Enter/Space advances to the
