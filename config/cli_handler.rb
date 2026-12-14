@@ -803,9 +803,10 @@ module CliHandler
 
       { 'mode' => 'cloud_api', 'api_key' => api_key, 'endpoint' => '' }
     when '2'
-      default_endpoint = GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT
-      puts "Default endpoint: #{default_endpoint}"
-      use_default = prompt_yes_no('Use this endpoint?', default: true)
+      default_endpoint = existing['endpoint'].to_s.strip
+      default_endpoint = GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT if default_endpoint.empty?
+      puts "Current endpoint: #{default_endpoint}"
+      use_default = prompt_yes_no('Keep this endpoint?', default: true)
       endpoint = if use_default
                    default_endpoint
                  else
@@ -813,7 +814,7 @@ module CliHandler
                    $stdout.flush
                    $stdin.gets.to_s.strip
                  end
-      return nil unless endpoint.match?(/\\Ahttps?:\\/\\//i)
+      return nil unless endpoint.match?(/\Ahttps?:\/\//i)
 
       { 'mode' => 'endpoint', 'api_key' => '', 'endpoint' => endpoint }
     else
@@ -823,6 +824,7 @@ module CliHandler
   end
 
   private_class_method def self.execute_service_configuration_action
+    require_relative '../models/google_translate_verb_meaning_lookup'
     store = ProviderCredentialsStore.new
     google_config = prompt_google_translate_configuration(store.read('google_translate'))
     if google_config
