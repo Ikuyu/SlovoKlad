@@ -204,7 +204,6 @@ class DeckContextGenerationServiceTest < Minitest::Test
     assert_equal 0, stats[:generation_failed]
   end
 
-end
 
   def test_overwrites_existing_contexts_only_when_requested
     cards = [
@@ -242,3 +241,5 @@ end
     assert_equal 1, stats[:contexts_already_present]
     assert_equal 0, stats[:contexts_overwritten]
   end
+
+end

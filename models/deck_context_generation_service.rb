@@ -172,7 +172,7 @@ class DeckContextGenerationService
         card.context = context
         stats[:contexts_generated] += 1
       else
-        unless present?(card.context)
+        if overwrite_existing || !present?(card.context)
           unresolved << card
           rejection_reasons[context_rejection_reason(context)] += 1
         end
