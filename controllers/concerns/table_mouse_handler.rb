@@ -128,6 +128,9 @@ module TableMouseHandler
       trigger_statusbar_message(error.message, type: :warning) if respond_to?(:trigger_statusbar_message)
       false
     end
+    if table && @popup.active_popup
+      @popup.active_popup[:return_to_verb_table] = true
+    end
     @active_focus = :popup
     true
   end
@@ -173,6 +176,7 @@ module TableMouseHandler
       @last_focus = :table
       true
     end
+    @popup.active_popup[:form_spacer_before] = [:auto_fill_context] if @popup.active_popup
     @active_focus = :popup
     true
   end
