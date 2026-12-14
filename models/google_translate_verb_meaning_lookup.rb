@@ -237,7 +237,7 @@ class GoogleTranslateVerbMeaningLookup
   # A provider outage stops further Google batches for this run; workers then use
   # the existing fallback path instead of generating one request per remaining word.
   def pretranslate_batches(items)
-    return if items.empty?
+    return if items.length < 2
 
     grouped = Hash.new { |hash, key| hash[key] = [] }
     items.each_with_index do |request, index|
@@ -433,7 +433,7 @@ class GoogleTranslateVerbMeaningLookup
   def translate_with_fallback(source_language, source_text, target_language)
     unless provider_blocked?
       begin
-        return { candidate: translate(source_language, source_text, target_language), source_id: GOOGLE_SOURCE_ID }
+        return { candidate: translate(source_language, source_text, target_language), source_id: translation_source_id }
       rescue LexicalValidationTemporaryError, Timeout::Error, SocketError, SystemCallError => google_error
         fallback = @fallback_provider.translate_only(
           language: source_language,
@@ -469,6 +469,10 @@ class GoogleTranslateVerbMeaningLookup
   end
 
   def translate(source_language, source_text, target_language)
+    if @provider == 'cloud_api' || @batch_endpoint != BATCH_ENDPOINT
+      return translate_batch(source_language, [source_text], target_language).first
+    end
+
     uri = URI(@endpoint)
     uri.query = URI.encode_www_form(
       'client' => 'gtx',
@@ -519,7 +523,7 @@ class GoogleTranslateVerbMeaningLookup
       end
       raise LexicalValidationTemporaryError, reason
     end
-    cache_set(cache_key('translation', source_language, source_text, target_language), translated)
+    cache_set(cache_key('translation', @provider, @batch_endpoint, source_language, source_text, target_language), translated)
     translated
   end
 
