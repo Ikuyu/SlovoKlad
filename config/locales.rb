@@ -989,6 +989,7 @@ module AppTranslations
            Shift+Home, Shift+End,
            Shift+PageUp, Shift+PageDown : Markeer kaarten voor bulk verwijdering
         Shift+Enter                     : Naar bibliotheek
+        F9                              : Kaartenbak bewerken
         Shift+F10                       : Open contextmenu
         Space                           : Kaart(en) (de)selecteren
         A, +, F7, Alt+Enter             : Kaart toevoegen
