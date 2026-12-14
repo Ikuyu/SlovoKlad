@@ -2,6 +2,7 @@
 
 require_relative 'google_translate_deck_language_detector'
 require_relative 'cloudflare_ai_context_generator'
+require_relative 'language_detection_error'
 
 # Coordinates language detection and AI context generation without coupling
 # the workflow to either provider implementation.
@@ -37,6 +38,11 @@ class DeckContextGenerationService
       end
 
       stats[:contexts_already_present] += cards.count { |card| present?(card.context) }
+      if cards.all? { |card| present?(card.context) }
+        stats[:processed_decks] += 1
+        next
+      end
+
       language, transient_failure = detect_deck_language(cards)
       if language
         stats[:processed_decks] += 1
@@ -88,7 +94,7 @@ class DeckContextGenerationService
       begin
         language = @language_detector.detect_language(terms: terms)
         return [language, transient_failure] if language
-      rescue GoogleTranslateDeckLanguageDetector::DetectionError => e
+      rescue LanguageDetectionError => e
         raise unless e.retryable
 
         transient_failure = true
@@ -116,7 +122,7 @@ class DeckContextGenerationService
 
     begin
       generated = @context_generator.generate_many(language: language, entries: entries)
-    rescue CloudflareAiContextGenerator::GenerationError => e
+    rescue ContextGenerationError => e
       if e.quota_exhausted
         stats[:quota_exhausted] = true
       elsif e.retryable && retry_generation

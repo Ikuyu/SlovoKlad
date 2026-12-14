@@ -3,6 +3,7 @@
 require 'json'
 require 'net/http'
 require 'uri'
+require_relative 'language_detection_error'
 
 # Detects the language of a short batch of terms through Google's public
 # consumer Translate endpoint. The deck's stored language_code is not consulted.
@@ -12,14 +13,7 @@ class GoogleTranslateDeckLanguageDetector
   OPEN_TIMEOUT = 8
   READ_TIMEOUT = 20
 
-  class DetectionError < StandardError
-    attr_reader :retryable
-
-    def initialize(message, retryable: false)
-      super(message)
-      @retryable = retryable
-    end
-  end
+  class DetectionError < LanguageDetectionError; end
 
   def initialize(endpoint: ENDPOINT)
     @endpoint = endpoint

@@ -3,6 +3,7 @@
 require 'json'
 require 'net/http'
 require 'uri'
+require_relative 'context_generation_error'
 
 # Cloudflare Workers AI adapter for generating short example contexts.
 # The deck-processing workflow is deliberately kept outside this provider.
@@ -13,16 +14,7 @@ class CloudflareAiContextGenerator
   OPEN_TIMEOUT = 10
   READ_TIMEOUT = 90
 
-  class GenerationError < StandardError
-    attr_reader :retryable, :quota_exhausted, :http_status
-
-    def initialize(message, retryable: false, quota_exhausted: false, http_status: nil)
-      super(message)
-      @retryable = retryable
-      @quota_exhausted = quota_exhausted
-      @http_status = http_status
-    end
-  end
+  class GenerationError < ContextGenerationError; end
 
   def initialize(account_id: ENV['CLOUDFLARE_ACCOUNT_ID'],
                  api_token: ENV['CLOUDFLARE_API_TOKEN'],
