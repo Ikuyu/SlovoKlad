@@ -103,9 +103,8 @@ class CloudflareAiContextGenerator
     document = JSON.parse(response.body.to_s)
     unless response.is_a?(Net::HTTPSuccess)
       message = extract_error_message(document, response.body)
-      quota = response.code.to_i == 429 ||
-              message.match?(/quota|daily neuron|rate.?limit|too many requests/i)
-      retryable = quota || response.code.to_i >= 500
+      quota = message.match?(/daily.{0,40}(?:neuron|quota|limit)|(?:quota|neuron).{0,40}(?:exhaust|exceed|limit)|exceeded.{0,30}(?:daily )?allocation/i)
+      retryable = quota || response.code.to_i == 429 || response.code.to_i >= 500
       raise GenerationError.new(
         "Cloudflare AI request failed (HTTP #{response.code}): #{message}",
         retryable: retryable,
