@@ -181,7 +181,7 @@ module CliHandler
         options[:no_mouse] = true
       end
 
-      opts.on('--no-sounds', 'Disable all sounds at startup for this session') do
+      opts.on('--no-sounds', 'Disable non-essential sounds for this session') do
         options[:no_sounds] = true
       end
 
