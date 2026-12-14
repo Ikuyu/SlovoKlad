@@ -149,7 +149,7 @@ module VerbTableDrillInputHandler
         end
       end
       true
-    when 'left'
+    when 'left', 'right'
       table = @library&.selected_verb_table
       columns = verb_table_drill_columns(table)
       index = @verb_table_drill_current_idx
@@ -160,25 +160,35 @@ module VerbTableDrillInputHandler
         Array(@verb_table_drill_revealed[index])
       )
       position = eligible.index(current)
-      if position && position.positive?
-        @verb_table_drill_cursor_keys[index] = eligible[position - 1]
+      direction = normalized == 'left' ? -1 : 1
+      target_key = if position
+                     eligible[position + direction]
+                   end
+
+      if target_key
+        @verb_table_drill_cursor_keys[index] = target_key
         SoundManager.play(:select)
-      end
-      true
-    when 'right'
-      table = @library&.selected_verb_table
-      columns = verb_table_drill_columns(table)
-      index = @verb_table_drill_current_idx
-      verb = rows[index]
-      eligible = verb_table_drill_eligible_keys(verb, index, table, columns)
-      current = verb_table_drill_cursor_key(
-        verb, index, table, columns,
-        Array(@verb_table_drill_revealed[index])
-      )
-      position = eligible.index(current)
-      if position && position < eligible.length - 1
-        @verb_table_drill_cursor_keys[index] = eligible[position + 1]
-        SoundManager.play(:select)
+      else
+        # Crossing a row boundary wraps through the drill rows, skipping any
+        # rows that have no populated answer cells.
+        1.upto(rows.length - 1) do |offset|
+          candidate_index = (index + (direction * offset)) % rows.length
+          candidate_keys = verb_table_drill_eligible_keys(
+            rows[candidate_index], candidate_index, table, columns
+          )
+          next if candidate_keys.empty?
+
+          move_verb_table_drill_selection(candidate_index)
+          @verb_table_drill_cursor_keys[candidate_index] =
+            direction.positive? ? candidate_keys.first : candidate_keys.last
+          if candidate_index < @verb_table_drill_scroll
+            @verb_table_drill_scroll = candidate_index
+          elsif candidate_index >= @verb_table_drill_scroll + [@verb_table_drill_visible_rows.to_i, 1].max
+            @verb_table_drill_scroll = candidate_index - [@verb_table_drill_visible_rows.to_i, 1].max + 1
+          end
+          SoundManager.play(:select)
+          break
+        end
       end
       true
     when 'up', 'k'
