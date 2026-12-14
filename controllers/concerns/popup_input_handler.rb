@@ -184,6 +184,7 @@ module PopupInputHandler
     # FIX SEARCH/REPLACE POPUP: If the search field is empty, show a warning
     # and pass 'next false' so the popup remains open.
     if query_text.empty?
+      @active_focus = :popup
       warn_for_empty_search_query(query_text)
 
       @active_focus = :popup
@@ -225,6 +226,7 @@ module PopupInputHandler
       sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
       @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
     rescue RegexpError => e
+      @active_focus = :popup
       trigger_statusbar_message(
         "#{settings.language_string(:statusbar_invalid_regex)}: #{e.message}",
         type: :warning
@@ -371,7 +373,6 @@ module PopupInputHandler
   end
 
   def handle_tree_search_no_result(is_replace_trigger, origin_focus, remembered_tree_path)
-    notify_search_replace_no_result
     @tree_search_matches = nil
     @tree_search_current_idx = nil
     @last_tree_search_query = nil
@@ -380,6 +381,7 @@ module PopupInputHandler
     @last_focus = :tree
     @tree.selected_path = remembered_tree_path
     @interactively_replacing = false
+    notify_search_replace_no_result
   end
 
   def process_table_search_replace_submission(query_text, replace_text, is_replace_trigger, is_case_checked,
@@ -521,7 +523,6 @@ module PopupInputHandler
   end
 
   def handle_table_search_no_result(is_replace_trigger)
-    notify_search_replace_no_result
     @search_matches = nil
     @search_current_match_idx = nil
     @last_search_query = nil
@@ -530,6 +531,7 @@ module PopupInputHandler
     @last_focus = :table
     @interactively_replacing = false
     @replace_action_performed = false
+    notify_search_replace_no_result
   end
 
   private
