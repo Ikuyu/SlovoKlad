@@ -519,7 +519,7 @@ module TableInputHandler
     case key
     when 'f9', :f9
       selected_table = @library&.selected_verb_table
-      return false unless selected_table&.custom
+      return false unless selected_table
 
       show_custom_verb_table_popup(table: selected_table)
       true
