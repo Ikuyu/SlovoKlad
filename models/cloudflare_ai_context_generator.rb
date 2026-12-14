@@ -68,9 +68,9 @@ class CloudflareAiContextGenerator
       "Write every sentence in the language identified by ISO 639-1 code: #{language}.",
       'Use the supplied meaning to choose the intended sense of each term.',
       'Each context must be exactly one short sentence containing its term; inflected forms are allowed.',
-      'Each sentence must contain 5 to 10 words; aim for 7 or 8 words so it safely meets the minimum.',
-      'Count words separated by spaces, not characters or punctuation. Include natural articles, pronouns, and prepositions where the language requires them.',
-      'Never return a fragment or a sentence with fewer than 5 words, even if the sentence seems complete.'
+      'Each sentence must contain 3 to 5 words; aim for 4 or 5 words.',
+      'Count words separated by spaces, not characters or punctuation.',
+      'Never return a fragment or a sentence with fewer than 3 words, even if it seems complete.',
       'Do not translate the term, explain it, or add any commentary.',
       'Return only valid JSON in this exact shape: {"contexts":[{"id":"...","context":"..."}]}.',
       'Return one context for every supplied id, and do not invent or change ids.'
@@ -154,6 +154,6 @@ class CloudflareAiContextGenerator
     return false if context.empty? || context.match?(/[\r\n]/)
 
     words = context.scan(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/)
-    words.length.between?(5, 10)
+    words.length.between?(3, 5)
   end
 end

@@ -34,7 +34,7 @@ class DeckContextGenerationServiceTest < Minitest::Test
     def generate_many(language:, entries:)
       @calls << [language, entries]
       entries.to_h do |entry|
-        [entry[:id], 'The learner uses this word in context.']
+        [entry[:id], 'The learner uses this word.']
       end
     end
   end
@@ -55,7 +55,7 @@ class DeckContextGenerationServiceTest < Minitest::Test
     stats = service.generate_library(Library.new([Subject.new([Source.new([deck])])]))
 
     assert_equal 'Existing context stays untouched.', existing.context
-    assert_equal 'The learner uses this word in context.', empty.context
+    assert_equal 'The learner uses this word.', empty.context
     assert_equal [%w[bonjour merci maison livre chat]], detector.samples
     assert_equal 'fr', generator.calls.first.first
     assert_equal 4, stats[:contexts_generated]
@@ -154,7 +154,7 @@ class DeckContextGenerationServiceTest < Minitest::Test
       calls += 1
       raise CloudflareAiContextGenerator::GenerationError.new('temporary', retryable: true) if calls == 1
 
-      entries.to_h { |entry| [entry[:id], 'The learner uses this word in context.'] }
+      entries.to_h { |entry| [entry[:id], 'The learner uses it.'] }
     end
     service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
 
@@ -172,14 +172,14 @@ class DeckContextGenerationServiceTest < Minitest::Test
     detector = Detector.new(['en'])
     generator = Object.new
     generator.define_singleton_method(:generate_many) do |language:, entries:|
-      entries.to_h { |entry| [entry[:id], 'Only four words here.'] }
+      entries.to_h { |entry| [entry[:id], 'Only two words.'] }
     end
     service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
 
     stats = service.generate_library(Library.new([Subject.new([Source.new([deck])])]))
 
     assert_equal 3, stats[:generation_failed]
-    assert_equal 3, stats[:generation_rejections]['too short (4 words)']
+    assert_equal 3, stats[:generation_rejections]['too short (2 words)']
   end
 
   def test_retries_rejected_contexts_twice_before_counting_them_as_failed

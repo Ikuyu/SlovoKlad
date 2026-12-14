@@ -193,7 +193,7 @@ class DeckContextGenerationService
 
   def valid_context?(context)
     words = context.to_s.scan(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/)
-    !context.to_s.match?(/[\r\n]/) && words.length.between?(5, 10)
+    !context.to_s.match?(/[\r\n]/) && words.length.between?(3, 5)
   end
 
   def context_rejection_reason(context)
@@ -201,8 +201,8 @@ class DeckContextGenerationService
     return 'multi-line responses' if context.match?(/[\r\n]/)
 
     word_count = context.scan(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/).length
-    return "too short (#{word_count} words)" if word_count < 5
-    return "too long (#{word_count} words)" if word_count > 10
+    return "too short (#{word_count} words)" if word_count < 3
+    return "too long (#{word_count} words)" if word_count > 5
 
     'otherwise invalid responses'
   end
