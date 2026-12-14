@@ -760,6 +760,7 @@ class RatatuiRubyApp
     library_snapshot = Struct.new(:subjects).new([subject_snapshot])
 
     @context_generation_deck_id = deck.id
+    @context_generation_target_path = deck_tree_path(deck)
     @context_generation_pending = true
     @context_generation_mutex ||= Mutex.new
     @context_generation_result = nil
@@ -800,6 +801,7 @@ class RatatuiRubyApp
     @context_generation_thread = nil
     deck = find_library_deck_by_id(@context_generation_deck_id)
     @context_generation_deck_id = nil
+    @context_generation_target_path = nil
 
     if result[:error]
       trigger_statusbar_message(
@@ -817,7 +819,8 @@ class RatatuiRubyApp
         [card, context] if card.context.to_s.strip.empty? && context && !context.empty?
       end
       if updates.any?
-        save_global_transaction_snapshot({ type: :global_replace })
+        allow_snapshot!
+        save_history_snapshot(target: { type: :tree, path: @context_generation_target_path })
         updates.each do |card, context|
           card.context = context
           applied += 1
@@ -844,6 +847,17 @@ class RatatuiRubyApp
       end
     end
     nil
+  end
+
+  def deck_tree_path(deck)
+    Array(@library&.subjects).each do |subject|
+      Array(subject.sources).each do |source|
+        next unless Array(source.decks).any? { |item| item.id.to_s == deck.id.to_s }
+
+        return [subject.id.to_s, source.id.to_s, deck.id.to_s]
+      end
+    end
+    []
   end
 
   def run_event_loop(tui)
