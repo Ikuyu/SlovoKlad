@@ -736,7 +736,7 @@ module AppTranslations
       table_context_replace: 'Vervangen',
       table_context_speak: 'Uitspreken',
       table_context_study: 'Studeren',
-      table_context_generate_contexts: 'Contexten genereren',
+      table_context_generate_contexts: 'Context genereren',
       cloudflare_credentials_title: 'Cloudflare AI-servicegegevens',
       statusbar_context_generation_started: 'Contexten worden op de achtergrond gegenereerd…',
       statusbar_context_generation_running: 'Contextgeneratie is al bezig.',
