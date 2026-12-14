@@ -1,17 +1,7 @@
 module TableMouseHandler
   def show_verb_table_selector_popup(x, y)
-    available_languages = Array(@library&.verb_tables).reject(&:custom).map do |table|
-      table.language.to_s.strip.downcase
-    end.uniq
-    templates = VerbLanguageTemplates.supported_languages.filter_map do |language|
-      template = VerbLanguageTemplates.fetch(language)
-      [language, template] if template && available_languages.include?(language)
-    end
-    labels = templates.map do |language, template|
-      template[:code].upcase
-    end
-    custom_tables = Array(@library&.verb_tables).select(&:custom)
-    labels.concat(custom_tables.map { |table| table.language.to_s.upcase })
+    tables = Array(@library&.verb_tables)
+    labels = tables.map { |table| table.language.to_s.strip.upcase }
     labels << '+'
 
     current_table = @library&.selected_verb_table
@@ -19,19 +9,15 @@ module TableMouseHandler
     @popup.show(title: '', type: :context_menu, alignment: :left) { true }
     popup = @popup.active_popup
     popup[:items] = labels
-    popup[:actions] = Array.new(templates.length, :verb_table_template_select)
-    popup[:verb_table_languages] = templates.map(&:first) + Array.new(custom_tables.length) + [nil]
-    popup[:verb_table_table_ids] = Array.new(templates.length) + custom_tables.map(&:id) + [nil]
+    popup[:actions] = Array.new(tables.length, :verb_table_template_select)
+    popup[:verb_table_languages] = Array.new(tables.length) + [nil]
+    popup[:verb_table_table_ids] = tables.map(&:id) + [nil]
     popup[:context_menu_source] = :verb_table_selector
     popup[:disabled_actions] = []
     popup[:submenu_items] = []
     popup[:submenu_options] = []
     popup[:submenu_actions] = []
-    popup[:selected_index] = if current_table&.custom
-                               templates.length + custom_tables.index { |table| table.id == current_table.id }.to_i
-                             else
-                               templates.index { |language, _template| language.to_s == current_table&.language.to_s } || 0
-                             end
+    popup[:selected_index] = tables.index { |table| table.id == current_table&.id } || 0
     popup[:x] = x
     # Open below the title bar so the menu border does not cover the panel title.
     popup[:y] = y + 1
