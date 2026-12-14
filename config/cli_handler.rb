@@ -781,10 +781,21 @@ module CliHandler
   end
 
   private_class_method def self.prompt_google_translate_configuration(existing = {})
+    default_endpoint = GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT
+    saved_endpoint = existing['endpoint'].to_s.strip
+    custom_endpoint = saved_endpoint.empty? || saved_endpoint == default_endpoint ? nil : saved_endpoint
+
     puts 'Choose the translation service for verb meanings:'
     puts '  1) Google Cloud Translation API (API key; Google Cloud billing required)'
-    puts '  2) Google Translate-compatible endpoint (no API key; may be rate-limited)'
-    default_choice = existing['mode'] == 'cloud_api' ? '1' : '2'
+    puts "  2) Google Translate public endpoint (#{default_endpoint})"
+    puts '  3) Custom Google Translate-compatible endpoint'
+    default_choice = if existing['mode'] == 'cloud_api'
+                       '1'
+                     elsif custom_endpoint
+                       '3'
+                     else
+                       '2'
+                     end
     print "Service [#{default_choice}]: "
     $stdout.flush
     choice = $stdin.gets.to_s.strip
@@ -804,17 +815,13 @@ module CliHandler
 
       { 'mode' => 'cloud_api', 'api_key' => api_key, 'endpoint' => '' }
     when '2'
-      default_endpoint = existing['endpoint'].to_s.strip
-      default_endpoint = GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT if default_endpoint.empty?
-      puts "Current endpoint: #{default_endpoint}"
-      use_default = prompt_yes_no('Keep this endpoint?', default: true)
-      endpoint = if use_default
-                   default_endpoint
-                 else
-                   print 'Google Translate-compatible batch endpoint URL: '
-                   $stdout.flush
-                   $stdin.gets.to_s.strip
-                 end
+      { 'mode' => 'endpoint', 'api_key' => '', 'endpoint' => default_endpoint }
+    when '3'
+      puts "Current custom endpoint: #{custom_endpoint}" if custom_endpoint
+      print 'Google Translate-compatible batch endpoint URL: '
+      $stdout.flush
+      endpoint = $stdin.gets.to_s.strip
+      endpoint = custom_endpoint if endpoint.empty? && custom_endpoint
       return nil unless endpoint.match?(/\Ahttps?:\/\//i)
 
       { 'mode' => 'endpoint', 'api_key' => '', 'endpoint' => endpoint }
