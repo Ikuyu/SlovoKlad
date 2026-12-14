@@ -115,7 +115,7 @@ class CloudflareAiContextGenerator
 
     parse_contexts(extract_model_text(document))
   rescue JSON::ParserError => e
-    raise GenerationError.new("Cloudflare AI returned invalid JSON: #{e.message}", retryable: true)
+    raise GenerationError.new("Cloudflare AI returned an invalid response: #{e.message}. Generation stopped to avoid repeating the same failed request.", retryable: false)
   rescue Net::OpenTimeout, Net::ReadTimeout, SocketError, SystemCallError => e
     raise GenerationError.new("Cloudflare AI network error: #{e.message}", retryable: true)
   end
