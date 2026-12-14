@@ -117,14 +117,9 @@ class RatatuiRubyApp
 
       revealed = Array(@verb_table_drill_revealed && @verb_table_drill_revealed[row_index])
       values = verb_table_drill_values(verb, table, columns)
-      prompt_key = verb_table_drill_prompt_key(verb, row_index, settings.study_strategy)
-      cursor_key = columns.find do |candidate|
-        key = candidate[:key]
-        key != :infinitive &&
-          key != prompt_key &&
-          !revealed.include?(key) &&
-          !values[key].to_s.strip.empty?
-      end&.dig(:key)
+      cursor_key = verb_table_drill_next_reveal_key(
+        verb, row_index, table, columns, revealed, values
+      )
       x = region.x + 1
       columns.each_with_index do |column, ci|
         column_key = column[:key]
@@ -276,6 +271,17 @@ class RatatuiRubyApp
     else
       :infinitive
     end
+  end
+
+  # The cursor always marks the next populated answer cell that Enter/Space will reveal.
+  def verb_table_drill_next_reveal_key(verb, index, table, columns, revealed, values = nil)
+    values ||= verb_table_drill_values(verb, table, columns)
+    prompt_key = verb_table_drill_prompt_key(verb, index, AppConfig.settings.study_strategy)
+    columns.find do |column|
+      key = column[:key]
+      key != :infinitive && key != prompt_key &&
+        !revealed.include?(key) && !values[key].to_s.strip.empty?
+    end&.dig(:key)
   end
 
   def verb_table_drill_columns(table)
