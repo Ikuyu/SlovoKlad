@@ -1784,6 +1784,7 @@ def handle_custom_verb_table_delete_confirmation(key)
   return nil unless table_id
 
   key_str = key.to_s.strip.downcase
+  is_escape_key = key == :escape || key == "\e" || %w[escape esc \\e].include?(key_str)
 
   if key_str == 'y'
     @awaiting_custom_verb_table_delete_confirmation = nil
@@ -1798,7 +1799,7 @@ def handle_custom_verb_table_delete_confirmation(key)
     @last_focus = :table
     trigger_statusbar_message(AppConfig.settings.language_string(:custom_verb_table_deleted_message), type: :info)
     true
-  elsif key_str == 'n'
+  elsif key_str == 'n' || is_escape_key
     @awaiting_custom_verb_table_delete_confirmation = nil
     clear_command_mode_visuals
     @command_mode_visible = false
