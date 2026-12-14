@@ -24,7 +24,7 @@ module CliHandler
       warn "\e[31mError:\e[0m --reset-verb-tables cannot be combined with --import-verb-tables."
       exit(1)
     end
-    if options[:verb_table_language] != 'en' && !options[:import_verb_tables]
+    if options[:verb_table_language_set] && !options[:import_verb_tables]
       warn "\e[31mError:\e[0m --language can only be used with --import-verb-tables."
       exit(1)
     end
@@ -103,6 +103,7 @@ module CliHandler
       import_apkg: false,
       import_verb_tables: false,
       verb_table_language: 'en',
+      verb_table_language_set: false,
       reset_verb_tables: false,
       fill_verb_meanings: nil,
       apkg_path: nil,
@@ -227,6 +228,7 @@ module CliHandler
 
       opts.on('--language LANG', 'Language dataset to import with --import-verb-tables (e.g. en, de, fr)') do |language|
         options[:verb_table_language] = language.to_s.strip.downcase
+        options[:verb_table_language_set] = true
       end
 
       opts.on('--reset-verb-tables', 'Delete all verb tables from FILE') do
