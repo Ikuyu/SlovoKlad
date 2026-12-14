@@ -62,7 +62,7 @@ module TableMouseHandler
     fields = { language: language_field }
     fields[:columns] = columns_field if table.nil? || table.custom
     if table && !table.custom
-      name_field = RatinField.new(placeholder: 'Table name (optional)')
+      name_field = RatinField.new(placeholder: AppConfig.settings.language_string(:verb_table_name_placeholder))
       name_field.text = table.name.to_s
       fields[:name] = name_field
     end
