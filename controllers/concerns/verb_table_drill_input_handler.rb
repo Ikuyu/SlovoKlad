@@ -104,15 +104,49 @@ module VerbTableDrillInputHandler
         revealed << cursor_key
         SoundManager.play(:select)
       elsif cursor_key
+        # The selected answer is already visible: move to the next populated
+        # answer cell without revealing it yet.
+        eligible = verb_table_drill_eligible_keys(current_verb, @verb_table_drill_current_idx, table, columns)
+        current_position = eligible.index(cursor_key)
+        next_key = current_position && eligible[current_position + 1]
+        if next_key
+          @verb_table_drill_cursor_keys[@verb_table_drill_current_idx] = next_key
+        else
+          # End of this row: find the first available answer cell on a later
+          # row, wrapping at the end and skipping rows without answer cells.
+          next_index = nil
+          next_row_key = nil
+          1.upto(rows.length - 1) do |offset|
+            candidate_index = (@verb_table_drill_current_idx + offset) % rows.length
+            candidate_verb = rows[candidate_index]
+            candidate_keys = verb_table_drill_eligible_keys(candidate_verb, candidate_index, table, columns)
+            unless candidate_keys.empty?
+              next_index = candidate_index
+              next_row_key = candidate_keys.first
+              break
+            end
+          end
+          if next_index
+            move_verb_table_drill_selection(next_index)
+            @verb_table_drill_cursor_keys[next_index] = next_row_key
+            @verb_table_drill_scroll = 0 if next_index.zero?
+          end
+        end
         SoundManager.play(:select)
       else
-        # Once the last column is visible, another Enter/Space advances to the
-        # next row, wrapping from the final row back to the first. Moving clears
-        # the previous row's revealed cells; only Tab removes a row.
-        next_index = (@verb_table_drill_current_idx + 1) % rows.length
-        move_verb_table_drill_selection(next_index)
-        @verb_table_drill_scroll = 0 if next_index.zero?
-
+        # Rows without answer cells are skipped; the selection wraps at the end.
+        next_index = nil
+        1.upto(rows.length - 1) do |offset|
+          candidate_index = (@verb_table_drill_current_idx + offset) % rows.length
+          unless verb_table_drill_eligible_keys(rows[candidate_index], candidate_index, table, columns).empty?
+            next_index = candidate_index
+            break
+          end
+        end
+        if next_index
+          move_verb_table_drill_selection(next_index)
+          @verb_table_drill_scroll = 0 if next_index.zero?
+        end
       end
       true
     when 'up', 'k'
