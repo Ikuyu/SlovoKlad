@@ -81,7 +81,9 @@ module TableMouseHandler
         @popup.active_popup[:custom_verb_table_delete_confirmation] = true
         @active_focus = :popup
         @last_focus = :table
-        next true
+        # Keep the newly opened confirmation popup alive; PopupManager#submit
+        # closes the active popup unless the callback explicitly returns false.
+        next false
       end
 
       language = data[:language].to_s.strip.downcase
