@@ -1810,7 +1810,7 @@ def handle_custom_verb_table_delete_confirmation(key)
     true
   else
     prompt = AppConfig.settings.language_string(:custom_verb_table_delete_confirm_message)
-    trigger_statusbar_message("#{prompt} (y/n/Esc)", type: :warning, expires: false)
+    trigger_statusbar_message("#{prompt} (y/n)", type: :warning, expires: false)
     true
   end
 end
