@@ -1353,8 +1353,9 @@ class PopupView
     has_name_field       = field_keys.include?(:name)
 
     readonly_fields = Array(popup_data[:readonly_fields])
+    form_spacer_count = Array(popup_data[:form_spacer_before]).length
     popup_height = calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field,
-                                               readonly_fields.length)
+                                               readonly_fields.length + form_spacer_count)
     popup_area = calculate_centered_rect(frame.area, 70, popup_height)
 
     set_popup_mouse_close_region(popup_data, popup_area)
@@ -1549,8 +1550,12 @@ class PopupView
 
   def self.render_standard_form(frame, content_area, fields, field_keys, focus, active_text, popup_data)
     readonly_fields = Array(popup_data[:readonly_fields])
-    constraints = (readonly_fields.length + field_keys.length).times.map do
-      RatatuiRuby::Layout::Constraint.length(1)
+    spacer_before = Array(popup_data[:form_spacer_before])
+    constraints = []
+    readonly_fields.each { constraints << RatatuiRuby::Layout::Constraint.length(1) }
+    field_keys.each do |field_key|
+      constraints << RatatuiRuby::Layout::Constraint.length(1)
+      constraints << RatatuiRuby::Layout::Constraint.length(1) if spacer_before.include?(field_key)
     end
     constraints << RatatuiRuby::Layout::Constraint.length(1)
     constraints << RatatuiRuby::Layout::Constraint.length(1)
@@ -1560,8 +1565,8 @@ class PopupView
       render_readonly_form_field(frame, form_chunks[index], field)
     end
     popup_data[:mouse_checkbox_regions] = []
-    field_keys.each_with_index do |field_key, index|
-      chunk_index = readonly_fields.length + index
+    chunk_index = readonly_fields.length
+    field_keys.each do |field_key|
       field = fields[field_key]
       if field.respond_to?(:checked?)
         render_form_checkbox(frame, form_chunks[chunk_index], field, field_key == focus, field_key, popup_data)
@@ -1569,6 +1574,8 @@ class PopupView
         render_single_input_field(frame, form_chunks[chunk_index], field, field_key == focus,
                                   field_key, popup_data)
       end
+      chunk_index += 1
+      chunk_index += 1 if spacer_before.include?(field_key)
     end
     form_chunks.last
   end
