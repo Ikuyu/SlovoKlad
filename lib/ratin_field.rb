@@ -2381,7 +2381,7 @@ class RatinField
     end
 
     layout.each do |item|
-      cluster = item[:char].to_s
+      cluster = @secret ? '•' : item[:char].to_s
 
       style = { fg: act_fg }
 

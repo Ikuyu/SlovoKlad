@@ -701,17 +701,6 @@ module CliHandler
     require_relative '../models/cloudflare_ai_context_generator'
     require_relative '../models/deck_context_generation_service'
 
-    credentials = ProviderCredentialsStore.new.read('cloudflare')
-    account_id = ENV['CLOUDFLARE_ACCOUNT_ID'].to_s.strip.empty? ? credentials['account_id'] : ENV['CLOUDFLARE_ACCOUNT_ID']
-    api_token = ENV['CLOUDFLARE_API_TOKEN'].to_s.strip.empty? ? credentials['api_token'] : ENV['CLOUDFLARE_API_TOKEN']
-
-    if account_id.to_s.strip.empty? || api_token.to_s.strip.empty?
-      account_id, api_token = prompt_cloudflare_credentials
-      exit(1) unless account_id && api_token
-      ProviderCredentialsStore.new.write('cloudflare', account_id: account_id, api_token: api_token)
-    end
-
-    generator = CloudflareAiContextGenerator.new(account_id: account_id, api_token: api_token)
     needs_generation = Array(db.subjects).any? do |subject|
       Array(subject.sources).any? do |source|
         Array(source.decks).any? do |deck|
@@ -719,11 +708,21 @@ module CliHandler
         end
       end
     end
-    if needs_generation && !generator.configured?
-      warn "\e[31mError:\e[0m AI context generation requires CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN."
-      exit(1)
+    unless needs_generation
+      puts 'AI context generation finished: no missing contexts found.'
+      return
     end
 
+    credentials = ProviderCredentialsStore.new.read('cloudflare')
+    account_id = ENV['CLOUDFLARE_ACCOUNT_ID'].to_s.strip.empty? ? credentials['account_id'] : ENV['CLOUDFLARE_ACCOUNT_ID']
+    api_token = ENV['CLOUDFLARE_API_TOKEN'].to_s.strip.empty? ? credentials['api_token'] : ENV['CLOUDFLARE_API_TOKEN']
+    if account_id.to_s.strip.empty? || api_token.to_s.strip.empty?
+      account_id, api_token = prompt_cloudflare_credentials
+      exit(1) unless account_id && api_token
+      ProviderCredentialsStore.new.write('cloudflare', account_id: account_id, api_token: api_token)
+    end
+
+    generator = CloudflareAiContextGenerator.new(account_id: account_id, api_token: api_token)
     service = DeckContextGenerationService.new(context_generator: generator)
     stats = with_cli_spinner('Generating missing contexts with AI') do
       service.generate_library(db)

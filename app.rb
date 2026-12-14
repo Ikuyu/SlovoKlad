@@ -758,7 +758,6 @@ class RatatuiRubyApp
   end
 
   def show_cloudflare_credentials_popup
-    settings = AppConfig.settings
     @last_focus = :table
     fields = {
       account_id: RatinField.new(placeholder: 'Enter your Cloudflare Account ID'),
@@ -773,14 +772,16 @@ class RatatuiRubyApp
         next false
       end
 
-      ProviderCredentialsStore.new.write('cloudflare', account_id: account_id, api_token: api_token)
+      begin
+        ProviderCredentialsStore.new.write('cloudflare', account_id: account_id, api_token: api_token)
+      rescue StandardError => error
+        trigger_statusbar_message("Could not save Cloudflare credentials: #{error.message}", type: :warning)
+        next false
+      end
       @active_focus = :table
       @last_focus = :table
       start_deck_context_generation
       true
-    rescue StandardError => error
-      trigger_statusbar_message("Could not save Cloudflare credentials: #{error.message}", type: :warning)
-      false
     end
     @active_focus = :popup
     @popup.active_popup[:form_focus] = :account_id

@@ -14,6 +14,8 @@ class ProviderCredentialsStore
 
   def read(provider)
     data = load_data
+    return {} unless data.is_a?(Hash)
+
     values = data[provider.to_s]
     values.is_a?(Hash) ? values.transform_keys(&:to_s) : {}
   end
