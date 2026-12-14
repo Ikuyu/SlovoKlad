@@ -97,6 +97,25 @@ class DeckContextGenerationServiceTest < Minitest::Test
     assert_empty generator.calls
   end
 
+
+  def test_permanent_language_detection_error_skips_only_that_deck
+    cards = %w[one two three].map.with_index do |term, index|
+      Card.new(index.to_s, term, 'meaning', nil)
+    end
+    deck = Deck.new(cards, 'en')
+    detector = Object.new
+    detector.define_singleton_method(:detect_language) do |terms:|
+      raise LanguageDetectionError, 'Unsupported response.'
+    end
+    generator = Generator.new
+    service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
+
+    stats = service.generate_library(Library.new([Subject.new([Source.new([deck])])]))
+
+    assert_equal 1, stats[:language_undetermined]
+    assert_empty generator.calls
+  end
+
   def test_retries_temporary_generation_failure_after_initial_pass
     cards = %w[one two three four five].map.with_index do |term, index|
       Card.new(index.to_s, term, 'meaning', nil)

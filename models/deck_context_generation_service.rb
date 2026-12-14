@@ -95,7 +95,7 @@ class DeckContextGenerationService
         language = @language_detector.detect_language(terms: terms)
         return [language, transient_failure] if language
       rescue LanguageDetectionError => e
-        raise unless e.retryable
+        return [nil, transient_failure] unless e.retryable
 
         transient_failure = true
       end
