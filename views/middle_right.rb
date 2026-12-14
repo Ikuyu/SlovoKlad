@@ -78,7 +78,7 @@ def draw_middle_right_region(tui, frame, region)
       @verb_table_settings_mouse_region = { x: region.x + region.width - 7, y: region.y, width: 1, height: 1 }
       controls = RatatuiRuby::Text::Line.new(spans: [
         tui.span(' '),
-        tui.span('⚙︎', tui.style(fg: settings.theme_item(:window_title))),
+        tui.span('⚙︎', tui.style(fg: settings.theme_item(:window_border))),
         tui.span(' | ', tui.style(fg: settings.theme_item(:window_title))),
         tui.span('×', tui.style(fg: settings.theme_item(:window_border))),
         tui.span(' ')
@@ -104,7 +104,7 @@ def draw_middle_right_region(tui, frame, region)
       @deck_settings_mouse_region = { x: region.x + region.width - 3, y: region.y, width: 1, height: 1 }
       deck_controls = RatatuiRuby::Text::Line.new(spans: [
         tui.span(' '),
-        tui.span('⚙︎', tui.style(fg: settings.theme_item(:window_title))),
+        tui.span('⚙︎', tui.style(fg: settings.theme_item(:window_border))),
         tui.span(' ')
       ])
       deck_controls_area = RatatuiRuby::Layout::Rect.new(region.x + region.width - 4, region.y, 3, 1)
