@@ -65,12 +65,22 @@ module TableMouseHandler
     @popup.show(title: AppConfig.settings.language_string(table ? :custom_verb_table_edit_title : :custom_verb_table_new_title),
                 type: :form, fields: fields) do |data|
       if table && data[:remove].to_s.strip.casecmp('DELETE').zero?
-        @library.remove_verb_table(table.id)
-        @library_dirty = true
-        @table_state.select(0) if @table_state
-        @active_focus = :table
+        @popup.show(
+          title: AppConfig.settings.language_string(:custom_verb_table_delete_confirm_title),
+          message: AppConfig.settings.language_string(:custom_verb_table_delete_confirm_message),
+          type: :confirm
+        ) do
+          @library.remove_verb_table(table.id)
+          @library_dirty = true
+          @table_state.select(0) if @table_state
+          @active_focus = :table
+          @last_focus = :table
+          invalidate_verb_table_presentation_caches
+          true
+        end
+        @popup.active_popup[:custom_verb_table_delete_confirmation] = true
+        @active_focus = :popup
         @last_focus = :table
-        invalidate_verb_table_presentation_caches
         next true
       end
 
