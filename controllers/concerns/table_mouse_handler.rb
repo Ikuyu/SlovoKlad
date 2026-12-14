@@ -59,7 +59,8 @@ module TableMouseHandler
     template = table && VerbLanguageTemplates.fetch(table.language)
     default_columns = table&.custom ? table.form_columns : Array(template && template[:fields]).map { |field| field[:label] }
     columns_field.text = default_columns.join(', ')
-    fields = { language: language_field, columns: columns_field }
+    fields = { language: language_field }
+    fields[:columns] = columns_field if table.nil? || table.custom
     if table && !table.custom
       name_field = RatinField.new(placeholder: 'Table name (optional)')
       name_field.text = table.name.to_s
