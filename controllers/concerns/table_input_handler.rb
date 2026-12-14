@@ -518,10 +518,16 @@ module TableInputHandler
   def dispatch_table_input_key(key, focus_on_enter, context)
     case key
     when 'f9', :f9
-      selected_table = @library&.selected_verb_table
-      return false unless selected_table
+      if @verb_table_view_active
+        selected_table = @library&.selected_verb_table
+        return false unless selected_table
 
-      show_custom_verb_table_popup(table: selected_table)
+        show_custom_verb_table_popup(table: selected_table)
+      else
+        return false unless @active_focus == :table && selected_library_deck
+
+        show_deck_settings_popup
+      end
       true
     when 'A'
       handle_table_select_all_visible(context)
