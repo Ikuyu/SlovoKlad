@@ -1087,9 +1087,9 @@ module TableInputHandler
       infinitive = verb_form_data_value(form_data, :infinitive)
       meaning = verb_form_data_value(form_data, :meaning)
       if infinitive.empty? || meaning.empty?
-        trigger_statusbar_message('Infinitive and meaning are required.', type: :warning)
-        mark_popup_for_input_indicators
         @active_focus = :popup
+        mark_popup_for_input_indicators
+        trigger_statusbar_message('Infinitive and meaning are required.', type: :warning)
         next false
       end
 
@@ -1098,9 +1098,9 @@ module TableInputHandler
         field = missing_fields.first
         message = Array(field[:options]).empty? ? "Required field: #{field[:label]}." :
                   "Choose one of the listed options for #{field[:label]}."
-        trigger_statusbar_message(message, type: :warning)
-        mark_popup_for_input_indicators
         @active_focus = :popup
+        mark_popup_for_input_indicators
+        trigger_statusbar_message(message, type: :warning)
         next false
       end
       allow_snapshot! if respond_to?(:allow_snapshot!)
@@ -1134,9 +1134,9 @@ module TableInputHandler
       infinitive = verb_form_data_value(form_data, :infinitive)
       meaning = verb_form_data_value(form_data, :meaning)
       if infinitive.empty? || meaning.empty?
-        trigger_statusbar_message('Infinitive and meaning are required.', type: :warning)
-        mark_popup_for_input_indicators
         @active_focus = :popup
+        mark_popup_for_input_indicators
+        trigger_statusbar_message('Infinitive and meaning are required.', type: :warning)
         next false
       end
 
@@ -1145,9 +1145,9 @@ module TableInputHandler
         field = missing_fields.first
         message = Array(field[:options]).empty? ? "Required field: #{field[:label]}." :
                   "Choose one of the listed options for #{field[:label]}."
-        trigger_statusbar_message(message, type: :warning)
-        mark_popup_for_input_indicators
         @active_focus = :popup
+        mark_popup_for_input_indicators
+        trigger_statusbar_message(message, type: :warning)
         next false
       end
       allow_snapshot! if respond_to?(:allow_snapshot!)
@@ -1232,9 +1232,9 @@ module TableInputHandler
       context_str = form_data[:context].respond_to?(:text) ? form_data[:context].text.to_s.strip : form_data[:context].to_s.strip
 
       if term_str.empty? || meaning_str.empty?
-        trigger_statusbar_message("#{AppConfig.settings.language_string(:statusbar_form_error)}: #{AppConfig.settings.language_string(:statusbar_term_meaning_required)}.", type: :warning)
-        mark_popup_for_input_indicators
         @active_focus = :popup
+        mark_popup_for_input_indicators
+        trigger_statusbar_message("#{AppConfig.settings.language_string(:statusbar_form_error)}: #{AppConfig.settings.language_string(:statusbar_term_meaning_required)}.", type: :warning)
 
         next false # 🔒 HOUDT DE POPUP STRIKT OPEN EN VOORKOMT DOORLEKKEN
       end
@@ -1384,8 +1384,8 @@ module TableInputHandler
     meaning_valid = !edit_meaning_str.empty?
 
     if !term_valid || !meaning_valid
-      trigger_statusbar_message("#{settings.language_string(:statusbar_form_error)}: #{settings.language_string(:statusbar_term_meaning_required)}.", type: :warning)
       @active_focus = :popup
+      trigger_statusbar_message("#{settings.language_string(:statusbar_form_error)}: #{settings.language_string(:statusbar_term_meaning_required)}.", type: :warning)
       return false # 🔒 Vertelt het codeblok om open te blijven via next false
     end
 
