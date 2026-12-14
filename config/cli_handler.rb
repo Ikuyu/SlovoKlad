@@ -842,7 +842,7 @@ module CliHandler
 
     puts 'Choose the service to configure:'
     puts '  1) Google Cloud Translation API'
-    puts '  2) Google Translate public endpoint'
+    puts '  2) Google Translate public (default) endpoint'
     puts '  3) Custom Google Translate-compatible endpoint'
     cloudflare_status = cloudflare_config['account_id'].to_s.empty? || cloudflare_config['api_token'].to_s.empty? ? 'not configured' : 'configured'
     puts "  4) Cloudflare AI credentials (#{cloudflare_status})"
