@@ -113,7 +113,16 @@ class RatatuiRubyApp
                        alternate_table_row_background(bg, settings.theme_item(:foreground)) : nil
       row_bg = alternate_bg || bg
       row_fg = settings.theme_item(:foreground)
-      next unless verb
+      unless verb
+        # Preserve alternating row shading even when a drill slot has no verb data.
+        if alternate_bg
+          frame.render_widget(
+            tui.paragraph(text: ' ' * region.width, style: tui.style(fg: row_fg, bg: alternate_bg)),
+            RatatuiRuby::Layout::Rect.new(region.x, y, region.width, 1)
+          )
+        end
+        next
+      end
 
       revealed = Array(@verb_table_drill_revealed && @verb_table_drill_revealed[row_index])
       values = verb_table_drill_values(verb, table, columns)
