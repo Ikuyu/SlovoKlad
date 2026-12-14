@@ -118,13 +118,13 @@ class RatatuiRubyApp
       revealed = Array(@verb_table_drill_revealed && @verb_table_drill_revealed[row_index])
       values = verb_table_drill_values(verb, table, columns)
       prompt_key = verb_table_drill_prompt_key(verb, row_index, settings.study_strategy)
-      cursor_key = if prompt_key != :infinitive && !values[prompt_key].to_s.strip.empty?
-                     prompt_key
-                   else
-                     columns.find do |candidate|
-                       candidate[:key] != :infinitive && !values[candidate[:key]].to_s.strip.empty?
-                     end&.dig(:key)
-                   end
+      cursor_key = columns.find do |candidate|
+        key = candidate[:key]
+        key != :infinitive &&
+          key != prompt_key &&
+          !revealed.include?(key) &&
+          !values[key].to_s.strip.empty?
+      end&.dig(:key)
       x = region.x + 1
       columns.each_with_index do |column, ci|
         column_key = column[:key]
