@@ -37,6 +37,8 @@ class CloudflareAiContextGeneratorTest < Minitest::Test
       assert_includes captured.path, '/accounts/account/ai/run/'
       payload = JSON.parse(captured.body)
       assert_includes payload['messages'][0]['content'], '5 to 10 words'
+      assert_equal({ 'enable_thinking' => false }, payload['chat_template_kwargs'])
+      assert_equal({ 'type' => 'json_object' }, payload['response_format'])
     end
   end
 

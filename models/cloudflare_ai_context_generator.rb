@@ -83,7 +83,11 @@ class CloudflareAiContextGenerator
         { role: 'user', content: JSON.generate(cards) }
       ],
       max_completion_tokens: [entries.length * 45, 256].max,
-      temperature: 0.4
+      temperature: 0.4,
+      # GLM-4.7-Flash enables reasoning by default. Disable it so the
+      # completion budget is spent on the requested learner contexts.
+      chat_template_kwargs: { enable_thinking: false },
+      response_format: { type: 'json_object' }
     }
 
     request = Net::HTTP::Post.new(uri)
@@ -127,6 +131,12 @@ class CloudflareAiContextGenerator
 
   def parse_contexts(text)
     cleaned = text.to_s.strip
+    if cleaned.empty?
+      raise GenerationError.new(
+        'Cloudflare AI returned an empty completion. Check model output settings and completion limits.',
+        retryable: true
+      )
+    end
     cleaned = cleaned.sub(/\A\x60{3}(?:json)?\s*/i, '').sub(/\s*\x60{3}\z/, '')
     document = JSON.parse(cleaned)
     contexts = document.is_a?(Hash) ? document['contexts'] : nil
