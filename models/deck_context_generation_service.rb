@@ -1,0 +1,158 @@
+# frozen_string_literal: true
+
+require_relative 'google_translate_deck_language_detector'
+require_relative 'cloudflare_ai_context_generator'
+
+# Coordinates language detection and AI context generation without coupling
+# the workflow to either provider implementation.
+class DeckContextGenerationService
+  BATCH_SIZE = 10
+  LANGUAGE_SAMPLE_SIZE = 5
+
+  def initialize(language_detector: GoogleTranslateDeckLanguageDetector.new,
+                 context_generator: CloudflareAiContextGenerator.new)
+    @language_detector = language_detector
+    @context_generator = context_generator
+  end
+
+  def generate_library(library)
+    stats = {
+      processed_decks: 0,
+      empty_decks_skipped: 0,
+      language_undetermined: 0,
+      contexts_generated: 0,
+      contexts_already_present: 0,
+      generation_failed: 0,
+      decks_skipped_after_quota: 0,
+      quota_exhausted: false
+    }
+    retry_detection = []
+    retry_generation = []
+
+    each_deck(library) do |deck|
+      cards = Array(deck.cards)
+      if cards.empty?
+        stats[:empty_decks_skipped] += 1
+        next
+      end
+
+      stats[:contexts_already_present] += cards.count { |card| present?(card.context) }
+      language, transient_failure = detect_deck_language(cards)
+      if language
+        stats[:processed_decks] += 1
+        generate_for_deck(deck, language, stats, retry_generation)
+      elsif transient_failure
+        retry_detection << deck
+      else
+        stats[:language_undetermined] += 1
+      end
+    end
+
+    # Retry temporary detection failures after the first pass, not immediately.
+    retry_detection.each do |deck|
+      language, = detect_deck_language(Array(deck.cards))
+      if language
+        stats[:processed_decks] += 1
+        generate_for_deck(deck, language, stats, retry_generation)
+      else
+        stats[:language_undetermined] += 1
+      end
+    end
+
+    # Retry temporary generation failures after all decks have been visited.
+    retry_generation.each do |item|
+      break if stats[:quota_exhausted]
+
+      generate_batch(item[:deck], item[:entries], item[:language], stats, nil)
+    end
+
+    stats
+  end
+
+  private
+
+  def each_deck(library)
+    Array(library.subjects).each do |subject|
+      Array(subject.sources).each do |source|
+        Array(source.decks).each { |deck| yield deck }
+      end
+    end
+  end
+
+  def detect_deck_language(cards)
+    transient_failure = false
+    Array(cards).each_slice(LANGUAGE_SAMPLE_SIZE) do |batch|
+      terms = batch.map { |card| card.term.to_s }.reject { |term| term.strip.empty? }
+      next if terms.length < GoogleTranslateDeckLanguageDetector::MIN_TERMS
+
+      begin
+        language = @language_detector.detect_language(terms: terms)
+        return [language, transient_failure] if language
+      rescue GoogleTranslateDeckLanguageDetector::DetectionError => e
+        raise unless e.retryable
+
+        transient_failure = true
+      end
+    end
+    [nil, transient_failure]
+  end
+
+  def generate_for_deck(deck, language, stats, retry_generation)
+    missing = Array(deck.cards).reject { |card| present?(card.context) }
+    missing.each_slice(BATCH_SIZE) do |batch|
+      if stats[:quota_exhausted]
+        stats[:decks_skipped_after_quota] += 1
+        break
+      end
+
+      generate_batch(deck, batch, language, stats, retry_generation)
+    end
+  end
+
+  def generate_batch(deck, cards, language, stats, retry_generation)
+    entries = Array(cards).each_with_index.map do |card, index|
+      { id: index.to_s, term: card.term.to_s, meaning: card.meaning.to_s }
+    end
+
+    begin
+      generated = @context_generator.generate_many(language: language, entries: entries)
+    rescue CloudflareAiContextGenerator::GenerationError => e
+      if e.quota_exhausted
+        stats[:quota_exhausted] = true
+      elsif e.retryable && retry_generation
+        retry_generation << { deck: deck, entries: cards, language: language }
+      else
+        stats[:generation_failed] += cards.length
+      end
+      return
+    end
+
+    unresolved = []
+    Array(cards).each_with_index do |card, index|
+      context = generated[index.to_s].to_s.strip
+      if !present?(card.context) && valid_context?(context)
+        card.context = context
+        stats[:contexts_generated] += 1
+      else
+        unresolved << card unless present?(card.context)
+      end
+    end
+
+    if unresolved.any?
+      if retry_generation
+        retry_generation << { deck: deck, entries: unresolved, language: language }
+      else
+        stats[:generation_failed] += unresolved.length
+      end
+    end
+  end
+
+  def valid_context?(context)
+    words = context.to_s.scan(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/)
+    !context.to_s.match?(/[\r\n]/) && words.length.between?(5, 10)
+  end
+
+  def present?(value)
+    !value.to_s.strip.empty?
+  end
+end
