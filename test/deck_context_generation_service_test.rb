@@ -182,4 +182,26 @@ class DeckContextGenerationServiceTest < Minitest::Test
     assert_equal 3, stats[:generation_rejections]['too short (4 words)']
   end
 
+  def test_retries_rejected_contexts_twice_before_counting_them_as_failed
+    cards = %w[one two three four five].map.with_index do |term, index|
+      Card.new(index.to_s, term, 'meaning', nil)
+    end
+    deck = Deck.new(cards, 'en')
+    detector = Detector.new(['en'])
+    calls = 0
+    generator = Object.new
+    generator.define_singleton_method(:generate_many) do |language:, entries:|
+      calls += 1
+      text = calls < 3 ? 'Only four words here.' : 'The learner uses this word in context.'
+      entries.to_h { |entry| [entry[:id], text] }
+    end
+    service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
+
+    stats = service.generate_library(Library.new([Subject.new([Source.new([deck])])]))
+
+    assert_equal 3, calls
+    assert_equal 5, stats[:contexts_generated]
+    assert_equal 0, stats[:generation_failed]
+  end
+
 end
