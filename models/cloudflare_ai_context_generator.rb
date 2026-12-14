@@ -133,8 +133,8 @@ class CloudflareAiContextGenerator
     cleaned = text.to_s.strip
     if cleaned.empty?
       raise GenerationError.new(
-        'Cloudflare AI returned an empty completion. Check model output settings and completion limits.',
-        retryable: true
+        'Cloudflare AI returned an empty completion. Generation stopped to avoid repeating the same failed request.',
+        retryable: false
       )
     end
     cleaned = cleaned.sub(/\A\x60{3}(?:json)?\s*/i, '').sub(/\s*\x60{3}\z/, '')

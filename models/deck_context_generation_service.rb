@@ -24,6 +24,7 @@ class DeckContextGenerationService
       contexts_generated: 0,
       contexts_already_present: 0,
       generation_failed: 0,
+      generation_stopped: false,
       generation_errors: [],
       decks_skipped_after_quota: 0,
       quota_exhausted: false
@@ -32,6 +33,8 @@ class DeckContextGenerationService
     retry_generation = []
 
     each_deck(library) do |deck|
+      next if stats[:generation_stopped]
+
       cards = Array(deck.cards)
       if cards.empty?
         stats[:empty_decks_skipped] += 1
@@ -43,7 +46,9 @@ class DeckContextGenerationService
         stats[:processed_decks] += 1
         next
       end
-      if stats[:quota_exhausted]
+      if stats[:generation_stopped]
+        next
+      elsif stats[:quota_exhausted]
         stats[:decks_skipped_after_quota] += 1
         next
       end
@@ -61,6 +66,8 @@ class DeckContextGenerationService
 
     # Retry temporary detection failures after the first pass, not immediately.
     retry_detection.each do |deck|
+      break if stats[:generation_stopped]
+
       if stats[:quota_exhausted]
         stats[:decks_skipped_after_quota] += 1
         next
@@ -77,7 +84,7 @@ class DeckContextGenerationService
 
     # Retry temporary generation failures after all decks have been visited.
     retry_generation.each do |item|
-      break if stats[:quota_exhausted]
+      break if stats[:quota_exhausted] || stats[:generation_stopped]
 
       generate_batch(item[:deck], item[:entries], item[:language], stats, nil)
     end
@@ -116,7 +123,7 @@ class DeckContextGenerationService
   def generate_for_deck(deck, language, stats, retry_generation)
     missing = Array(deck.cards).reject { |card| present?(card.context) }
     missing.each_slice(BATCH_SIZE) do |batch|
-      break if stats[:quota_exhausted]
+      break if stats[:quota_exhausted] || stats[:generation_stopped]
 
       generate_batch(deck, batch, language, stats, retry_generation)
     end
@@ -139,6 +146,7 @@ class DeckContextGenerationService
         retry_generation << { deck: deck, entries: cards, language: language }
       else
         stats[:generation_failed] += cards.length
+        stats[:generation_stopped] = true
       end
       return
     end
