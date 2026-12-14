@@ -722,7 +722,7 @@ module PopupInputHandler
         @statusbar_field.is_focused = true if defined?(@statusbar_field) && @statusbar_field
 
         @focus_before_help = nil if defined?(@focus_before_help)
-      elsif popup_type == :study_session_help
+      elsif popup_type == :study_session_help || (popup && popup[:return_to_verb_table_drill] == true)
         @active_focus = :study_focus_mode
         @last_focus = :study_focus_mode
       elsif @verb_table_view_active == true && !is_context_menu
