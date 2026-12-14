@@ -856,7 +856,14 @@ module CliHandler
       puts '  5) Exit'
       print 'Service [1-5]: '
       $stdout.flush
-      input = $stdin.gets
+      input = if $stdin.tty?
+                 $stdin.getch.tap do |key|
+                   print key
+                   puts
+                 end
+               else
+                 $stdin.gets
+               end
       unless input
         puts 'Input closed; leaving service configuration.'
         return
