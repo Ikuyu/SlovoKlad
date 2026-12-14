@@ -161,8 +161,9 @@ module VerbTableDrillInputHandler
       )
       position = eligible.index(current)
       direction = normalized == 'left' ? -1 : 1
-      target_key = if position
-                     eligible[position + direction]
+      target_position = position && position + direction
+      target_key = if target_position && target_position >= 0 && target_position < eligible.length
+                     eligible[target_position]
                    end
 
       if target_key
