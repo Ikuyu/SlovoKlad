@@ -155,6 +155,9 @@ class DeckContextGenerationService
         retry_generation << { deck: deck, entries: unresolved, language: language }
       else
         stats[:generation_failed] += unresolved.length
+        if stats[:generation_errors].length < 3
+          stats[:generation_errors] << "AI returned no valid 5–10 word context for #{unresolved.length} item(s) in a batch."
+        end
       end
     end
   end
