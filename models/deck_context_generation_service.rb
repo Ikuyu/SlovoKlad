@@ -42,6 +42,10 @@ class DeckContextGenerationService
         stats[:processed_decks] += 1
         next
       end
+      if stats[:quota_exhausted]
+        stats[:decks_skipped_after_quota] += 1
+        next
+      end
 
       language, transient_failure = detect_deck_language(cards)
       if language
@@ -56,6 +60,11 @@ class DeckContextGenerationService
 
     # Retry temporary detection failures after the first pass, not immediately.
     retry_detection.each do |deck|
+      if stats[:quota_exhausted]
+        stats[:decks_skipped_after_quota] += 1
+        next
+      end
+
       language, = detect_deck_language(Array(deck.cards))
       if language
         stats[:processed_decks] += 1
@@ -106,10 +115,7 @@ class DeckContextGenerationService
   def generate_for_deck(deck, language, stats, retry_generation)
     missing = Array(deck.cards).reject { |card| present?(card.context) }
     missing.each_slice(BATCH_SIZE) do |batch|
-      if stats[:quota_exhausted]
-        stats[:decks_skipped_after_quota] += 1
-        break
-      end
+      break if stats[:quota_exhausted]
 
       generate_batch(deck, batch, language, stats, retry_generation)
     end

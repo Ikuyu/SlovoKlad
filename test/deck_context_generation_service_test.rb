@@ -98,6 +98,32 @@ class DeckContextGenerationServiceTest < Minitest::Test
   end
 
 
+
+  def test_daily_quota_stops_generation_for_later_decks
+    make_cards = lambda do |prefix|
+      %w[one two three four five].map.with_index do |term, index|
+        Card.new("#{prefix}-#{index}", term, 'meaning', nil)
+      end
+    end
+    decks = [Deck.new(make_cards.call('a'), 'en'), Deck.new(make_cards.call('b'), 'en')]
+    detector = Detector.new(['en', 'en'])
+    calls = 0
+    generator = Object.new
+    generator.define_singleton_method(:generate_many) do |language:, entries:|
+      calls += 1
+      raise CloudflareAiContextGenerator::GenerationError.new(
+        'Daily neuron quota exhausted.', retryable: true, quota_exhausted: true
+      )
+    end
+    service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
+
+    stats = service.generate_library(Library.new([Subject.new([Source.new(decks)])]))
+
+    assert_equal 1, calls
+    assert_equal true, stats[:quota_exhausted]
+    assert_equal 1, stats[:decks_skipped_after_quota]
+  end
+
   def test_permanent_language_detection_error_skips_only_that_deck
     cards = %w[one two three].map.with_index do |term, index|
       Card.new(index.to_s, term, 'meaning', nil)
