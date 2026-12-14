@@ -336,7 +336,7 @@ class GoogleTranslateVerbMeaningLookup
     end
 
     translations = if @provider == 'cloud_api'
-                      entries = document.dig('data', 'translations')
+                      entries = document.is_a?(Hash) ? document.dig('data', 'translations') : nil
                       unless entries.is_a?(Array) && entries.length == source_texts.length
                         raise LexicalValidationTemporaryError, 'Google Cloud Translation API returned an unexpected response.'
                       end
@@ -470,7 +470,9 @@ class GoogleTranslateVerbMeaningLookup
 
   def translate(source_language, source_text, target_language)
     if @provider == 'cloud_api' || @batch_endpoint != BATCH_ENDPOINT
-      return translate_batch(source_language, [source_text], target_language).first
+      translated = translate_batch(source_language, [source_text], target_language).first
+      cache_set(cache_key('translation', @provider, @batch_endpoint, source_language, source_text, target_language), translated)
+      return translated
     end
 
     uri = URI(@endpoint)
