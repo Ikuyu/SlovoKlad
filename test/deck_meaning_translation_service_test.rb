@@ -1,0 +1,101 @@
+# frozen_string_literal: true
+
+require 'minitest/autorun'
+require_relative '../models/deck_meaning_translation_service'
+
+class DeckMeaningTranslationServiceTest < Minitest::Test
+  Card = Struct.new(:term, :meaning)
+  Deck = Struct.new(:cards)
+  Source = Struct.new(:decks)
+  Subject = Struct.new(:sources)
+  Library = Struct.new(:subjects)
+
+  class StubService < DeckMeaningTranslationService
+    attr_reader :samples, :targets
+
+    def initialize
+      super
+      @samples = []
+      @targets = []
+    end
+
+    private
+
+    def detect_language(text)
+      @samples << text
+      text == 'hola' ? 'es' : 'fr'
+    end
+
+    def translate(term, target)
+      @targets << [term, target]
+      "translated #{term}"
+    end
+  end
+
+  def build_library(cards)
+    Library.new([Subject.new([Source.new([Deck.new(cards)])])])
+  end
+
+  def test_detects_target_language_from_five_existing_meanings_and_fills_only_blanks
+    cards = [
+      Card.new('bonjour', 'un'),
+      Card.new('merci', 'deux'),
+      Card.new('maison', 'trois'),
+      Card.new('livre', 'quatre'),
+      Card.new('soleil', 'hola'),
+      Card.new('eau', 'six'),
+      Card.new('arbre', ''),
+      Card.new('fleur', '   ')
+    ]
+    service = StubService.new
+
+    stats = service.fill_library(build_library(cards))
+
+    assert_equal %w[un deux trois quatre hola], service.samples
+    assert_equal [['arbre', 'fr'], ['fleur', 'fr']], service.targets
+    assert_equal 'six', cards[5].meaning
+    assert_equal 'translated arbre', cards[6].meaning
+    assert_equal 'translated fleur', cards[7].meaning
+    assert_equal 2, stats[:translated]
+    assert_equal 'fr', stats[:target_language]
+  end
+
+  def test_stops_before_translation_when_no_existing_meanings_can_be_sampled
+    cards = [Card.new('hello', ''), Card.new('world', nil)]
+
+    error = assert_raises(DeckMeaningTranslationService::TranslationError) do
+      StubService.new.fill_library(build_library(cards))
+    end
+
+    assert_match(/No existing meanings/, error.message)
+    assert_equal ['', nil], cards.map(&:meaning)
+  end
+
+  def test_returns_without_language_detection_when_every_meaning_is_filled
+    cards = [Card.new('hello', 'hallo')]
+    service = StubService.new
+
+    stats = service.fill_library(build_library(cards))
+
+    assert_empty service.samples
+    assert_equal 0, stats[:translated]
+    assert_equal 1, stats[:skipped]
+  end
+
+  def test_continues_after_an_individual_translation_error
+    cards = [Card.new('known', 'bonjour'), Card.new('first', ''), Card.new('second', '')]
+    service = StubService.new
+    service.define_singleton_method(:translate) do |term, target|
+      raise DeckMeaningTranslationService::TranslationError, 'temporary network error' if term == 'first'
+
+      "translated #{term} to #{target}"
+    end
+
+    stats = service.fill_library(build_library(cards))
+
+    assert_equal '', cards[1].meaning
+    assert_equal 'translated second to fr', cards[2].meaning
+    assert_equal 1, stats[:failed]
+    assert_equal 1, stats[:translated]
+  end
+end
