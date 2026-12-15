@@ -1651,9 +1651,8 @@ class PopupView
     area = RatatuiRuby::Layout::Rect.new(x, y, width, height)
     block = RatatuiRuby::Widgets::Block.new(
       border_style: {
-        fg: settings.theme_item(:window_border),
-        bg: settings.theme_item(:background),
-        modifiers: [:reversed]
+        fg: settings.theme_item(:studysessions_context),
+        bg: settings.theme_item(:background)
       },
       style: { bg: settings.theme_item(:background) },
       borders: [:all],
@@ -1662,9 +1661,8 @@ class PopupView
     lines = tooltip_text.map do |content|
       RatatuiRuby::Text::Line.new(spans: [
         RatatuiRuby::Text::Span.new(content: content, style: {
-          fg: settings.theme_item(:window_border),
-          bg: settings.theme_item(:background),
-          modifiers: [:reversed]
+          fg: settings.theme_item(:studysessions_context),
+          bg: settings.theme_item(:background)
         })
       ])
     end
