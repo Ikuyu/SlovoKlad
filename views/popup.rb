@@ -1662,7 +1662,7 @@ class PopupView
     lines = tooltip_text.map do |content|
       RatatuiRuby::Text::Line.new(spans: [
         RatatuiRuby::Text::Span.new(content: content, style: {
-          fg: settings.theme_item(:foreground),
+          fg: settings.theme_item(:window_border),
           bg: settings.theme_item(:background),
           modifiers: [:reversed]
         })
