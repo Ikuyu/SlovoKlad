@@ -561,7 +561,8 @@ class PopupView
       titles: titles,
       title_style: {
         fg: AppConfig.settings.theme_item(:window_title),
-        bg: AppConfig.settings.theme_item(:background)
+        bg: AppConfig.settings.theme_item(:background),
+        modifiers: popup_data[:title_bold] ? [:bold] : []
       },
       border_style: {
         fg: AppConfig.settings.theme_item(:window_border),
@@ -1574,18 +1575,24 @@ class PopupView
       chunk_index += 1 if spacer_before.include?(field_key)
       field = fields[field_key]
       if field_labels.key?(field_key)
-        render_form_field_label(frame, form_chunks[chunk_index], field_labels[field_key])
+        render_form_field_label(frame, indent_form_chunk(form_chunks[chunk_index]), field_labels[field_key])
         chunk_index += 1
       end
       if field.respond_to?(:checked?)
         render_form_checkbox(frame, form_chunks[chunk_index], field, field_key == focus, field_key, popup_data)
       else
-        render_single_input_field(frame, form_chunks[chunk_index], field, field_key == focus,
+        input_chunk = field_labels.key?(field_key) ? indent_form_chunk(form_chunks[chunk_index]) : form_chunks[chunk_index]
+        render_single_input_field(frame, input_chunk, field, field_key == focus,
                                   field_key, popup_data)
       end
       chunk_index += 1
     end
     form_chunks.last
+  end
+
+  def self.indent_form_chunk(chunk, indentation = 3)
+    width = [chunk.width - indentation, 0].max
+    RatatuiRuby::Layout::Rect.new(chunk.x + indentation, chunk.y, width, chunk.height)
   end
 
   def self.render_form_field_label(frame, chunk, label)
