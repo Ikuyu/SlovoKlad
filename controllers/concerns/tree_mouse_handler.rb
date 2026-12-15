@@ -373,17 +373,16 @@ module TreeMouseHandler
       context_items << :separator
       context_actions << nil
     end
-    context_items << settings.language_string(:tree_context_generate_contexts)
-    context_actions << :generate_tree_contexts
-
     unless node[:type] == :deck
-      # Keep the generation action in its own section, separate from the
-      # node-specific Expand/Collapse action below it.
-      context_items << :separator
-      context_actions << nil
       context_items << (node_expanded ? 'Collapse' : 'Expand')
       context_actions << :toggle_expand
+      context_items << :separator
+      context_actions << nil
     end
+
+    # Keep Generate contexts as the final item, matching the other context menus.
+    context_items << settings.language_string(:tree_context_generate_contexts)
+    context_actions << :generate_tree_contexts
 
     @popup.active_popup[:context_menu_source] = :tree
     @popup.active_popup[:items] = context_items
