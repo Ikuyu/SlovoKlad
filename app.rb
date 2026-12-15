@@ -948,6 +948,10 @@ class RatatuiRubyApp
       return false
     end
 
+    selected_deck = selected_library_deck
+    return false unless selected_deck
+
+    snapshot_decks = {}
     snapshot_subjects = Array(@library.subjects).map do |subject|
       sources = Array(subject.sources).map do |source|
         decks = Array(source.decks).map do |deck|
@@ -956,7 +960,9 @@ class RatatuiRubyApp
             copy.id = card.id
             copy
           end
-          Struct.new(:cards).new(cards)
+          snapshot_deck = Struct.new(:cards).new(cards)
+          snapshot_decks[deck.id.to_s] = snapshot_deck
+          snapshot_deck
         end
         Struct.new(:decks).new(decks)
       end
@@ -975,7 +981,8 @@ class RatatuiRubyApp
     @meaning_fill_result = nil
     @meaning_fill_thread = Thread.new do
       begin
-        stats = service.fill_library(library_snapshot)
+        target_deck = snapshot_decks[selected_deck.id.to_s]
+        stats = service.fill_library(library_snapshot, target_decks: [target_deck])
         meanings = {}
         snapshot_subjects.each do |subject|
           Array(subject.sources).each do |source|
