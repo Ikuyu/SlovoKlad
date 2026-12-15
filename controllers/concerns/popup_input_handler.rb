@@ -1388,7 +1388,7 @@ module PopupInputHandler
       true
     when 'enter', "\r", "\n"
       if current_key == :cloudflare_info
-        popup[:cloudflare_tooltip_visible] = true
+        popup[:cloudflare_tooltip_visible] = !popup[:cloudflare_tooltip_visible]
         return true
       end
       @popup.submit(fields.transform_values(&:get_text)) if @popup.respond_to?(:submit)
