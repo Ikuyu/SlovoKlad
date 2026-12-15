@@ -789,7 +789,14 @@ class RatatuiRubyApp
   end
 
   def show_cloudflare_credentials_popup(generate_after_save: true)
-    @last_focus = :table
+    unless generate_after_save
+      return_focus = [@menu_origin_focus, @cockpit_panel_anchor, @last_focus].find do |focus|
+        %i[tree table].include?(focus)
+      end || :tree
+      @last_focus = return_focus
+    else
+      @last_focus = :table
+    end
     fields = {
       account_id: RatinField.new(placeholder: 'Cloudflare Account ID'),
       api_token: RatinField.new(placeholder: 'Cloudflare API token')
@@ -816,12 +823,12 @@ class RatatuiRubyApp
         trigger_statusbar_message("Could not save Cloudflare credentials: #{error.message}", type: :warning)
         next false
       end
-      @active_focus = :table
-      @last_focus = :table
+      @active_focus = generate_after_save ? :table : @last_focus
+      @last_focus = @active_focus
       if generate_after_save
         start_deck_context_generation
       else
-        trigger_statusbar_message('Cloudflare AI credentials saved.', type: :info)
+        trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_cloudflare_credentials_saved), type: :info)
       end
       true
     end

@@ -177,7 +177,9 @@ module AppTranslations
       table_context_speak: 'Speak',
       table_context_study: 'Study',
       table_context_generate_contexts: 'Generate contexts',
-      cloudflare_credentials_title: 'Cloudflare AI service credentials',
+      cloudflare_credentials_title: 'Cloudflare AI-servicegegevens',
+      statusbar_cloudflare_credentials_saved: 'Cloudflare AI-gegevens opgeslagen.',
+      statusbar_cloudflare_credentials_saved: 'Cloudflare AI credentials saved.',
       statusbar_context_generation_started: 'Generating contexts in the background…',
       statusbar_context_generation_min_cards: 'At least 3 cards are required to generate contexts.',
       statusbar_context_generation_running: 'Context generation is already running.',
@@ -913,6 +915,7 @@ module AppTranslations
         Bij meervoudsvormen voeg je een -s toe.
 
         :?                  : Toon help
+        :settings            : Cloudflare AI-gegevens instellen
         :reset              : Reset geselecteerde kaartenbak
         :dedup              : Dubbele kaarten verwijderen
         :sounds             : Zet niet-essentiële geluiden aan/uit
