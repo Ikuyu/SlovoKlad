@@ -140,9 +140,6 @@ module CliHandler
         #{@app_name} [FILE]
             Open a library file.
 
-        #{@app_name} --import-apkg APKG_FILE FILE
-            Import an Anki package (.apkg) directly into FILE, rebuilding hierarchies.
-
         #{@app_name} --import-verb-tables [--language LANG] FILE
             Import one bundled verb-table dataset into FILE.
             --language selects the dataset language; omit it for English (en).
