@@ -351,7 +351,7 @@ module AppTranslations
         For plural forms, append -s.
 
         :?                  : Show help
-        :settings            : Manage credentials
+        :credentials        : Manage credentials
         :reset              : Reset selected deck
         :dedup              : Remove duplicate cards
         :sounds             : Toggle non-essential sounds
@@ -915,7 +915,7 @@ module AppTranslations
         Bij meervoudsvormen voeg je een -s toe.
 
         :?                  : Toon help
-        :settings            : Toegangsgegevens beheren
+        :credentials        : Toegangsgegevens beheren
         :reset              : Reset geselecteerde kaartenbak
         :dedup              : Dubbele kaarten verwijderen
         :sounds             : Zet niet-essentiële geluiden aan/uit
