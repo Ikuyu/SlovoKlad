@@ -1993,7 +1993,7 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
     true
   elsif is_escape_trigger
     SoundManager.play(:switch)
-    trigger_rotation_indicator
+    trigger_spinner
     @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
     @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
     @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
