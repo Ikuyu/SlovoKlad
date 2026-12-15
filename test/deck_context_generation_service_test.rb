@@ -264,4 +264,20 @@ class DeckContextGenerationServiceTest < Minitest::Test
     assert_equal 0, stats[:language_undetermined]
   end
 
+  def test_does_not_attempt_automatic_detection_with_fewer_than_five_terms
+    cards = %w[one two three four].map.with_index do |term, index|
+      Card.new(index.to_s, term, 'meaning', nil)
+    end
+    deck = Deck.new(cards, nil)
+    detector = Detector.new(['en'])
+    generator = Generator.new
+    service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
+
+    stats = service.generate_library(Library.new([Subject.new([Source.new([deck])])]))
+
+    assert_empty detector.samples
+    assert_empty generator.calls
+    assert_equal 1, stats[:language_undetermined]
+  end
+
 end
