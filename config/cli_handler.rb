@@ -778,9 +778,12 @@ module CliHandler
       end
     end
 
-    puts "AI context generation finished: processed #{stats[:processed_decks]} deck(s); skipped #{stats[:empty_decks_skipped]} empty deck(s); could not determine language for #{stats[:language_undetermined]} deck(s)."
-    puts "Generated #{stats[:contexts_generated]} context(s); overwrote #{stats[:contexts_overwritten]} existing context(s); kept #{stats[:contexts_already_present]} existing context(s)."
-    puts "Failed #{stats[:generation_failed]} context(s); skipped #{stats[:decks_skipped_after_quota]} deck(s) after quota exhaustion."
+    count_label = lambda do |count, singular, plural|
+      "#{count} #{count == 1 ? singular : plural}"
+    end
+    puts "AI context generation finished: processed #{count_label.call(stats[:processed_decks], 'deck', 'decks')}; skipped #{count_label.call(stats[:empty_decks_skipped], 'empty deck', 'empty decks')}; could not determine language for #{count_label.call(stats[:language_undetermined], 'deck', 'decks')}."
+    puts "Generated #{count_label.call(stats[:contexts_generated], 'context', 'contexts')}; overwrote #{count_label.call(stats[:contexts_overwritten], 'existing context', 'existing contexts')}; kept #{count_label.call(stats[:contexts_already_present], 'existing context', 'existing contexts')}."
+    puts "Failed #{count_label.call(stats[:generation_failed], 'context', 'contexts')}; skipped #{count_label.call(stats[:decks_skipped_after_quota], 'deck', 'decks')} after quota exhaustion."
     stats[:generation_errors].to_a.first(3).each do |message|
       warn "Generation error: #{message}"
     end
