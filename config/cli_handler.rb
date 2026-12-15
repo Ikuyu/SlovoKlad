@@ -82,8 +82,6 @@ module CliHandler
       warn "\e[31mError:\e[0m --fill-and-import requires a TERMS_FILE (one term per line) followed by the library FILE."
       exit(1)
     end
-      exit(1)
-    end
 
     # Determine whether a data action was requested and check for the required filename.
     has_data_action = data_action_requested?(options)
