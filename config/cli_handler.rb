@@ -779,12 +779,21 @@ module CliHandler
       end
     end
 
-    count_label = lambda do |count, singular, plural|
-      "#{count} #{count == 1 ? singular : plural}"
-    end
-    puts "AI context generation finished: processed #{count_label.call(stats[:processed_decks], 'deck', 'decks')}; skipped #{count_label.call(stats[:empty_decks_skipped], 'empty deck', 'empty decks')}; could not determine language for #{count_label.call(stats[:language_undetermined], 'deck', 'decks')}."
-    puts "Generated #{count_label.call(stats[:contexts_generated], 'context', 'contexts')}; overwrote #{count_label.call(stats[:contexts_overwritten], 'existing context', 'existing contexts')}; kept #{count_label.call(stats[:contexts_already_present], 'existing context', 'existing contexts')}."
-    puts "Failed #{count_label.call(stats[:generation_failed], 'context', 'contexts')}; skipped #{count_label.call(stats[:decks_skipped_after_quota], 'deck', 'decks')} after quota exhaustion."
+    puts 'AI CONTEXT GENERATION — RESULTS'
+    puts
+    puts 'DECKS'
+    puts format('  %-34s %8d', 'Processed', stats[:processed_decks])
+    puts format('  %-34s %8d', 'Empty', stats[:empty_decks_skipped])
+    puts format('  %-34s %8d', 'Language undetermined', stats[:language_undetermined])
+    puts
+    puts 'CONTEXTS'
+    puts format('  %-34s %8d', 'Generated', stats[:contexts_generated])
+    puts format('  %-34s %8d', 'Overwritten', stats[:contexts_overwritten])
+    puts format('  %-34s %8d', 'Kept existing', stats[:contexts_already_present])
+    puts format('  %-34s %8d', 'Failed', stats[:generation_failed])
+    puts
+    puts 'OTHER'
+    puts format('  %-34s %8d', 'Decks skipped (quota)', stats[:decks_skipped_after_quota])
     stats[:generation_errors].to_a.first(3).each do |message|
       warn "Generation error: #{message}"
     end
