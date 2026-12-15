@@ -635,12 +635,6 @@ module PopupInputHandler
                 handle_table_sorting(submenu_action)
                 @active_focus = :table
                 @last_focus = :table
-              elsif selected_parent_action == :enrich_submenu
-                if submenu_action == :generate_contexts
-                  request_deck_context_generation
-                elsif submenu_action == :fill_meanings
-                  start_deck_meaning_fill
-                end
               else
                 process_key_input(submenu_action, ['alt'])
               end
@@ -659,7 +653,7 @@ module PopupInputHandler
         else
           action = popup[:actions][popup[:selected_index].to_i]
 
-          if %i[study_submenu sort_submenu enrich_submenu].include?(action)
+          if %i[study_submenu sort_submenu].include?(action)
             configure_context_menu_submenu(popup, action)
           elsif popup[:context_menu_source] == :form
             perform_form_context_menu_action(action)
@@ -1514,13 +1508,6 @@ module PopupInputHandler
           ]
           popup[:submenu_actions] = %w[1 2 3 4]
         end
-
-      when :enrich_submenu
-        popup[:submenu_items] = [
-          settings.language_string(:table_context_generate_contexts),
-          settings.language_string(:table_context_fill_meanings)
-        ]
-        popup[:submenu_actions] = %i[generate_contexts fill_meanings]
 
       when :study_submenu
         popup[:submenu_items] = [
