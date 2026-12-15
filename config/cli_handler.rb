@@ -136,18 +136,12 @@ module CliHandler
     banner_text = <<~HEREDOC
       #{@app_name} [OPTIONS] [FILE]
 
-      Usage:
+      Examples:
         #{@app_name} [FILE]
             Open a library file.
 
         #{@app_name} --import-apkg APKG_FILE FILE
             Import an Anki package (.apkg) directly into FILE, rebuilding hierarchies.
-
-        #{@app_name} --reset-verb-tables FILE
-            Delete all verb tables from FILE.
-
-        #{@app_name} --list-verb-tables
-            List the bundled verb-table datasets available for import.
 
         #{@app_name} --import-verb-tables [--language LANG] FILE
             Import one bundled verb-table dataset into FILE.
@@ -170,12 +164,6 @@ module CliHandler
 
         #{@app_name} --fill-verb-meanings LANG FILE
             Fill missing verb meanings in the target language LANG.
-
-        #{@app_name} --generate-context FILE
-            Use AI to generate 3–10 word example contexts for all decks.
-
-        #{@app_name} --configure-services
-            Configure Google Translate and Cloudflare service credentials.
 
       Options:
 
