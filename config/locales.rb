@@ -189,6 +189,7 @@ module AppTranslations
       statusbar_context_generation_completed: 'Context generation finished: %{generated} added, %{failed} failed, %{language_undetermined} languages undetermined.',
       statusbar_context_generation_failed: 'Context generation failed',
       statusbar_nothing_to_do: 'Nothing to do.',
+       statusbar_fill_meanings_requires_verb_table: 'This command only works when the verb table is visible.',
       statusbar_verb_meaning_fill_started: 'Filling missing verb meanings in the background…',
       statusbar_verb_meaning_fill_completed: 'Verb meanings filled: %{filled} added, %{failed} not confirmed.',
       statusbar_verb_meaning_fill_failed: 'Filling verb meanings failed',
@@ -377,6 +378,7 @@ module AppTranslations
         :search             : Search
         :replace            : Replace
         :generate-contexts  : Generate contexts
+        :fill-meanings      : Fill meanings (verbs table only)
         :add-node           : Add item to the library
         :rename-node        : Rename item in the library
         :delete-nodes       : Delete node(s) from the library
@@ -764,6 +766,7 @@ module AppTranslations
       statusbar_context_generation_completed: 'Contextgeneratie voltooid: %{generated} toegevoegd, %{failed} mislukt, %{language_undetermined} talen niet vastgesteld.',
       statusbar_context_generation_failed: 'Contextgeneratie mislukt',
       statusbar_nothing_to_do: 'Niets te doen.',
+       statusbar_fill_meanings_requires_verb_table: 'Dit commando werkt alleen wanneer de werkwoordentabel zichtbaar is.',
       statusbar_verb_meaning_fill_started: 'Ontbrekende werkwoordbetekenissen worden op de achtergrond ingevuld…',
       statusbar_verb_meaning_fill_completed: 'Werkwoordbetekenissen ingevuld: %{filled} toegevoegd, %{failed} niet bevestigd.',
       statusbar_verb_meaning_fill_failed: 'Invullen van werkwoordbetekenissen mislukt',
@@ -952,6 +955,7 @@ module AppTranslations
         :search             : Zoeken
         :replace            : Vervangen
         :generate-contexts  : Contexten genereren
+        :fill-meanings      : Betekenissen invullen (alleen werkwoordentabel)
         :add-node           : Item aan de bibliotheek toevoegen
         :rename-node        : Item in de bibliotheek hernoemen
         :delete-nodes       : Items(s) uit de bibliotheek verwijderen
