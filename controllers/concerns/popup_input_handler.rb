@@ -1034,6 +1034,7 @@ module PopupInputHandler
     popup = @popup.active_popup
     fields = popup[:fields] || {}
     field_keys = fields.keys
+    field_keys << :cloudflare_info if popup[:form_heading] == 'Cloudflare'
     popup[:form_focus] ||= field_keys.first
     current_key = popup[:form_focus]
     current_field = fields[current_key]
@@ -1068,6 +1069,7 @@ module PopupInputHandler
 
     result = handle_form_primary_key(key, key_down, mods, popup, fields, field_keys, current_key)
     return result unless result == :continue
+    return true if current_key == :cloudflare_info
 
     # FIX PART 1: Als het een pure letter/karakter is (lengte 1, zoals J of K),
     # is het GEEN systeem- of navigatietoets, maar pure tekst.
@@ -1385,6 +1387,10 @@ module PopupInputHandler
       cycle_form_field(popup, fields, field_keys, current_key, -1)
       true
     when 'enter', "\r", "\n"
+      if current_key == :cloudflare_info
+        popup[:cloudflare_tooltip_visible] = true
+        return true
+      end
       @popup.submit(fields.transform_values(&:get_text)) if @popup.respond_to?(:submit)
       if !@popup.active? && @verb_table_view_active == true
         @active_focus = :table
@@ -1392,7 +1398,12 @@ module PopupInputHandler
       end
       true
     when 'esc', "\e", 'escape'
-      :continue
+      if popup[:cloudflare_tooltip_visible]
+        popup[:cloudflare_tooltip_visible] = false
+        true
+      else
+        :continue
+      end
     else
       :continue
     end
@@ -1404,6 +1415,7 @@ module PopupInputHandler
     current_index = field_keys.index(current_key) || 0
     new_index = (current_index + direction) % field_keys.length
     popup[:form_focus] = field_keys[new_index]
+    popup[:cloudflare_tooltip_visible] = false unless popup[:form_focus] == :cloudflare_info
     new_field = fields[popup[:form_focus]]
     new_field.cursor_index = new_field.text.length if new_field
     true
