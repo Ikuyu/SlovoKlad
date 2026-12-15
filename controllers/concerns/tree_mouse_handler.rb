@@ -371,9 +371,12 @@ module TreeMouseHandler
     end
 
     # Keep Generate contexts as a standalone action immediately below Study,
-    # matching the deck-table context-menu layout.
-    context_items << :separator
-    context_actions << nil
+    # matching the deck-table context-menu layout. Non-deck menus already end
+    # with a separator after Search/Replace.
+    if node[:type] == :deck
+      context_items << :separator
+      context_actions << nil
+    end
     context_items << settings.language_string(:tree_context_generate_contexts)
     context_actions << :generate_tree_contexts
 
