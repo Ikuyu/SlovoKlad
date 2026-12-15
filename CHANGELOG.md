@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.13.0 - 2026-12-15
+
+- **Generate Context:** Add online AI-assisted generation of example contexts for vocabulary decks, with automatic language detection, progress and completion feedback, and protection against overwriting existing contexts.
+- **Service credentials:** Add secure local storage and validation for Cloudflare Workers AI credentials, plus configuration through the interface and CLI.
+- **Verb tables:** Expand language-aware verb-table importing, dataset selection, and missing-meaning completion; add CLI options for listing and importing datasets.
+- **Verb practice:** Improve verb-table drill interactions, keyboard navigation, popup focus handling, and table selection.
+- **CLI and reliability:** Improve command aliases, terminal input handling, translation provider configuration, and error recovery.
+- **Testing:** Add automated coverage for context generation, language detection, credential validation, and verb-table workflows.
+
 ## v0.12.0 - 2026-12-14
 
 - **Verb tables:** Add verb-table functionality for studying and practising verb conjugations.
