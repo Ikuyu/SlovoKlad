@@ -1894,7 +1894,7 @@ class RatatuiRubyApp
           popup[:selected_index] = index
           selected_action = actions[index]
 
-          if %i[sort_submenu study_submenu].include?(selected_action)
+          if %i[sort_submenu study_submenu enrich_submenu].include?(selected_action)
             configure_context_menu_submenu(popup, selected_action)
           else
             popup[:submenu_items] = []
@@ -2156,6 +2156,12 @@ class RatatuiRubyApp
               handle_table_sorting(submenu_action)
             elsif popup[:actions][popup[:selected_index]] == :study_submenu
               process_key_input(submenu_action, ['alt'])
+            elsif popup[:actions][popup[:selected_index]] == :enrich_submenu
+              if submenu_action == :generate_contexts
+                request_deck_context_generation
+              elsif submenu_action == :fill_meanings
+                start_deck_meaning_fill
+              end
             end
 
           elsif x >= x0 && x < x0 + width - 1 &&
@@ -2165,7 +2171,7 @@ class RatatuiRubyApp
             selected_action = popup[:actions][index]
             popup[:selected_index] = index
 
-            if %i[sort_submenu study_submenu].include?(selected_action)
+            if %i[sort_submenu study_submenu enrich_submenu].include?(selected_action)
               configure_context_menu_submenu(popup, selected_action)
               return false
             end
