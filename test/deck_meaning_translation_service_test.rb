@@ -61,7 +61,7 @@ class DeckMeaningTranslationServiceTest < Minitest::Test
   end
 
   def test_requires_at_least_three_existing_meanings_for_language_detection
-    cards = [Card.new('hello', 'hallo'), Card.new('world', 'wereld')]
+    cards = [Card.new('hello', 'hallo'), Card.new('world', 'wereld'), Card.new('term', '')]
 
     error = assert_raises(DeckMeaningTranslationService::TranslationError) do
       StubService.new.fill_library(build_library(cards))
@@ -93,7 +93,7 @@ class DeckMeaningTranslationServiceTest < Minitest::Test
   end
 
   def test_continues_after_an_individual_translation_error
-    cards = [Card.new('known', 'bonjour'), Card.new('first', ''), Card.new('second', '')]
+    cards = [Card.new('known', 'bonjour'), Card.new('known2', 'merci'), Card.new('known3', 'maison'), Card.new('first', ''), Card.new('second', '')]
     service = StubService.new
     service.define_singleton_method(:translate) do |term, target|
       raise DeckMeaningTranslationService::TranslationError, 'temporary network error' if term == 'first'
