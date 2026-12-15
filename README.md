@@ -61,8 +61,8 @@ bundle exec ruby app.rb --fill-meanings path/to/library.json
 
 The same action is available as **Fill meanings** in a deck's context menu.
 Google Translate determines the target language by checking up to five existing
-meanings from across the library. If no target language can be identified, the
-action stops without changing the library. Missing terms are translated directly
+meanings from across the library (at least three are required). If no target
+language can be identified, the action stops without changing the library. Missing terms are translated directly
 without dictionary validation; existing meanings are never overwritten. The
 command can use the configured Google Cloud Translation API, or the public Google
 Translate endpoint by default. Temporary failures are skipped so other terms can
