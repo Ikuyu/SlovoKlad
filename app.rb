@@ -948,14 +948,12 @@ class RatatuiRubyApp
       return false
     end
 
-    cards_by_id = {}
     snapshot_subjects = Array(@library.subjects).map do |subject|
       sources = Array(subject.sources).map do |source|
         decks = Array(source.decks).map do |deck|
           cards = Array(deck.cards).map do |card|
             copy = Card.new(card.term.to_s, card.context.to_s, card.meaning.to_s)
             copy.id = card.id
-            cards_by_id[copy.id.to_s] = card
             copy
           end
           Struct.new(:cards).new(cards)
@@ -1024,23 +1022,27 @@ class RatatuiRubyApp
       return
     end
 
-    applied = 0
+    updates = []
     Array(@library.subjects).each do |subject|
       Array(subject.sources).each do |source|
         Array(source.decks).each do |deck|
           Array(deck.cards).each do |card|
             translated = result.dig(:meanings, card.id.to_s)
-            next unless card.meaning.to_s.strip.empty? && translated && !translated.empty?
-
-            card.meaning = translated
-            applied += 1
+            updates << [card, translated] if card.meaning.to_s.strip.empty? && translated && !translated.empty?
           end
         end
       end
     end
-    if applied.positive?
+    applied = 0
+    if updates.any?
       allow_snapshot!
       save_history_snapshot(target: { type: :tree, path: @tree&.selected_path })
+      updates.each do |card, translated|
+        next unless card.meaning.to_s.strip.empty?
+
+        card.meaning = translated
+        applied += 1
+      end
       @library_dirty = true
       @active_cards_cache_node = nil
       @active_cards_cache_cards = nil
