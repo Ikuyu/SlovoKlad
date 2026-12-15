@@ -316,7 +316,7 @@ class Settings
     )
 
     @sounds = valid_boolean((loaded_data.key?(:sounds) ? loaded_data[:sounds] : loaded_data[:beeps]), true)
-    @spinner_enabled = valid_boolean(loaded_data.key?(:spinner_enabled) ? loaded_data[:spinner_enabled] : loaded_data[:spinner_enabled], true)
+    @spinner_enabled = valid_boolean(loaded_data.key?(:spinner_enabled) ? loaded_data[:spinner_enabled] : loaded_data[:rotation_indicator_enabled], true)
     @alternate_rows_enabled = valid_boolean(loaded_data[:alternate_rows_enabled], true)
     @table_dividers_enabled = valid_boolean(loaded_data[:table_dividers_enabled], true)
     @mouse_focus_on_hover = valid_boolean(loaded_data[:mouse_focus_on_hover], AppConfig::SETTINGS[:mouse_focus_on_hover])
