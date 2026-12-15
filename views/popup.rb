@@ -1599,7 +1599,7 @@ class PopupView
     settings = AppConfig.settings
     line = RatatuiRuby::Text::Line.new(spans: [
       RatatuiRuby::Text::Span.new(content: heading.to_s, style: {
-        fg: settings.theme_item(:window_title),
+        fg: :white,
         bg: settings.theme_item(:background),
         modifiers: [:bold]
       })
