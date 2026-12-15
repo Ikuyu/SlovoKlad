@@ -1944,9 +1944,13 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
 
       @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
 
-      @active_focus = @verb_table_view_active == true ? :table : (@menu_origin_focus || :tree)
-      @last_focus = @active_focus
-      @menu_origin_focus = nil
+      # A command may open a popup (for example :credentials). Keep the
+      # popup's focus instead of restoring the command line's previous panel.
+      unless @popup&.active?
+        @active_focus = @verb_table_view_active == true ? :table : (@menu_origin_focus || :tree)
+        @last_focus = @active_focus
+        @menu_origin_focus = nil
+      end
     end
 
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
