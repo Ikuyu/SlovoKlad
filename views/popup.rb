@@ -1622,8 +1622,7 @@ class PopupView
     return unless region
 
     tooltip_text = [
-      'NL: Voor AI-contexten is een Cloudflare Worker nodig.',
-      'EN: A Cloudflare Worker is needed for AI contexts.'
+      AppConfig.settings.language_string(:cloudflare_worker_tooltip)
     ]
     width = [tooltip_text.map { |line| Unicode::DisplayWidth.of(line) }.max + 2, 1].max
     width = [width, frame.area.width - 2].min
