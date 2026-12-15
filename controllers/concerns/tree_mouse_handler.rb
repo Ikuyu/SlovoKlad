@@ -364,6 +364,9 @@ module TreeMouseHandler
       nil
     ]
 
+    context_items << settings.language_string(:tree_context_generate_contexts)
+    context_actions << :generate_tree_contexts
+
     if node[:type] == :deck
       context_items << settings.language_string(:tree_context_study)
       context_actions << :study_submenu
