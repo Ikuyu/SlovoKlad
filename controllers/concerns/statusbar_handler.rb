@@ -28,7 +28,7 @@ module StatusbarInputHandler
     argument = cmd_parts[1..].join(' ').strip
 
     case action
-    when 'settings', 'preferences', 'pre', 'prefs', 'set', 'configure-services'
+    when 'credentials', 'settings', 'preferences', 'pre', 'prefs', 'set', 'configure-services'
       @command_mode_visible = false
       @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
       @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
