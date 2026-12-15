@@ -373,7 +373,7 @@ class RatatuiRubyApp
       draw_animating &&
       @two_of_a_kind_draw_animation_player == :user
 
-    rotation_symbol = active_bar_rotation_indicator_symbol(force: true)
+    rotation_symbol = active_bar_spinner_symbol(force: true)
 
     # Always render the regular score and hand headers.
     frame.render_widget(
