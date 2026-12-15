@@ -18,7 +18,7 @@ class DeckMeaningTranslationService
   def initialize(provider: 'endpoint', api_key: nil, endpoint: nil)
     @provider = provider.to_s
     @api_key = api_key.to_s
-    @endpoint = endpoint.to_s.empty? ? DEFAULT_ENDPOINT : endpoint.to_s
+    @endpoint = DEFAULT_ENDPOINT
     @last_request_at = nil
   end
 
@@ -27,6 +27,9 @@ class DeckMeaningTranslationService
       Array(subject.sources).flat_map { |source| Array(source.decks) }
     end
     cards = decks.flat_map { |deck| Array(deck.cards) }
+    tasks = cards.select { |card| card.meaning.to_s.strip.empty? }
+    return { target_language: nil, translated: 0, skipped: cards.length, failed: 0, quota_exhausted: false } if tasks.empty?
+
     examples = cards.filter_map do |card|
       value = card.meaning.to_s.strip
       value unless value.empty?
@@ -44,7 +47,6 @@ class DeckMeaningTranslationService
     target_language = detected.tally.max_by { |_language, count| count }&.first
     raise TranslationError, 'Google Translate could not determine the target language from the existing meanings.' unless target_language
 
-    tasks = cards.select { |card| card.meaning.to_s.strip.empty? }
     stats = { target_language: target_language, translated: 0, skipped: cards.length - tasks.length,
               failed: 0, quota_exhausted: false }
     tasks.each_with_index do |card, index|
