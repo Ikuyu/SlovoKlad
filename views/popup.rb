@@ -1614,7 +1614,7 @@ class PopupView
       popup_data[:mouse_form_heading_region] = {
         x: chunk.x + heading_width + 1,
         y: chunk.y,
-        width: Unicode::DisplayWidth.of(info_symbol),
+        width: [Unicode::DisplayWidth.of(info_symbol), 2].max,
         height: 1
       }
       spans << RatatuiRuby::Text::Span.new(content: ' ', style: heading_style)
