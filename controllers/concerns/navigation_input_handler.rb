@@ -198,6 +198,7 @@ module NavigationInputHandler
       @statusbar_saved_tree_selection ||= @statusbar_saved_tree_selection_backup
       @statusbar_saved_table_selection ||= @statusbar_saved_table_selection_backup
 
+      @command_mode_origin_focus = @active_focus
       @menu_origin_focus = @active_focus
       @cockpit_panel_anchor = @active_focus
       @active_focus = :command_mode

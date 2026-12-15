@@ -1324,11 +1324,8 @@ module SearchInputHandler
     if @global_search_matches.any?
       jump_to_global_search_match(0)
     else
-      trigger_statusbar_message(
-        "#{AppConfig.settings.language_string(:statusbar_search_error)}: #{AppConfig.settings.language_string(:statusbar_no_results_found)}.",
-        type: :info
-      )
       @global_search_active = false
+      notify_search_replace_no_result(@global_search_query, false)
     end
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
   rescue RegexSafety::OperationTimeout, Regexp::TimeoutError

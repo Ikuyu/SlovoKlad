@@ -18,7 +18,8 @@ class VerbTableDataGeneratorTest < Minitest::Test
     verb = VerbTableDataGenerator.generate(input: jsonl_file(record), language: 'en').first
     assert_equal 'go', verb['infinitive']
     assert_equal({ 'past_simple' => 'went', 'past_participle' => 'gone' }, verb['forms'])
-    assert_equal '', verb['meaning']
+    refute verb.key?('meaning')
+    refute verb.key?('meanings')
     assert_equal false, verb['study']
     assert_equal 'extended', verb['list_group']
   end

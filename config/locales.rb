@@ -5,6 +5,7 @@ module AppTranslations
       menu_app_name: '%<app_name>s',
       menu_help: 'Help',
       sub_menu_about: 'About',
+      sub_menu_credentials: 'Credentials',
       sub_menu_quit: 'Quit',
       sub_menu_visit_website: 'Visit website',
       sub_menu_compose_support_email: 'Compose support email',
@@ -165,6 +166,7 @@ module AppTranslations
       tree_context_study: 'Study',
       tree_context_search: 'Search',
       tree_context_replace: 'Replace',
+      tree_context_generate_contexts: 'Generate contexts',
       table_context_undo: 'Undo',
       table_context_redo: 'Redo',
       table_context_add: 'Add',
@@ -175,6 +177,23 @@ module AppTranslations
       table_context_replace: 'Replace',
       table_context_speak: 'Speak',
       table_context_study: 'Study',
+      table_context_generate_contexts: 'Generate contexts',
+      table_context_fill_meanings: 'Fill meanings',
+      context_generation_language_title: 'Language',
+      context_generation_language_placeholder: 'Language code (e.g. nl)',
+      statusbar_context_generation_invalid_language: 'Enter a supported ISO 639-1 language code (e.g. nl).',
+      cloudflare_credentials_title: 'Credentials',
+      statusbar_cloudflare_credentials_saved: 'Cloudflare AI credentials saved.',
+      statusbar_context_generation_started: 'Generating contexts in the background…',
+      statusbar_context_generation_running: 'Context generation is already running.',
+      statusbar_context_generation_completed: 'Context generation finished: %{generated} added, %{failed} failed, %{language_undetermined} languages undetermined.',
+      statusbar_context_generation_failed: 'Context generation failed',
+      statusbar_nothing_to_do: 'Nothing to do.',
+       statusbar_fill_meanings_requires_verb_table: 'This command only works when the verb table is visible.',
+      statusbar_verb_meaning_fill_started: 'Filling missing verb meanings in the background…',
+      statusbar_verb_meaning_fill_completed: 'Verb meanings filled: %{filled} added, %{failed} not confirmed.',
+      statusbar_verb_meaning_fill_failed: 'Filling verb meanings failed',
+      statusbar_verb_meaning_language_undetermined: 'Could not determine the language of the existing meanings. Add at least five meanings or try again.',
       form_context_cut: 'Cut',
       form_context_copy: 'Copy',
       form_context_paste: 'Paste',
@@ -199,6 +218,8 @@ module AppTranslations
       search_ignore_accents: 'Ignore accents',
       statusbar_no_query_specified: 'no query specified',
       statusbar_no_results_found: 'no results found',
+      statusbar_search_term_not_found: 'No matches for',
+      statusbar_replace_term_not_found: 'Nothing to replace for',
       alert_title: 'Alert',
       alert_library_not_loaded: 'Library not loaded',
       alert_library_file_not_found: 'File not found',
@@ -341,6 +362,7 @@ module AppTranslations
         For plural forms, append -s.
 
         :?                  : Show help
+        :credentials        : Manage credentials
         :reset              : Reset selected deck
         :dedup              : Remove duplicate cards
         :sounds             : Toggle non-essential sounds
@@ -357,6 +379,8 @@ module AppTranslations
         :theme [theme]      : Set theme
         :search             : Search
         :replace            : Replace
+        :generate-contexts  : Generate contexts
+        :fill-meanings      : Fill meanings (verbs table only)
         :add-node           : Add item to the library
         :rename-node        : Rename item in the library
         :delete-nodes       : Delete node(s) from the library
@@ -559,6 +583,7 @@ module AppTranslations
       menu_app_name: '%<app_name>s',
       menu_help: 'Help',
       sub_menu_about: 'Over',
+      sub_menu_credentials: 'Toegangsgegevens',
       sub_menu_quit: 'Afsluiten',
       sub_menu_visit_website: 'Bezoek website',
       sub_menu_compose_support_email: 'Supportmail schrijven',
@@ -720,6 +745,7 @@ module AppTranslations
       tree_context_study: 'Studeren',
       tree_context_search: 'Zoeken',
       tree_context_replace: 'Vervangen',
+      tree_context_generate_contexts: 'Contexten genereren',
       table_context_undo: 'Herstel',
       table_context_redo: 'Herstel ongedaan maken',
       table_context_add: 'Toevoegen',
@@ -730,6 +756,23 @@ module AppTranslations
       table_context_replace: 'Vervangen',
       table_context_speak: 'Uitspreken',
       table_context_study: 'Studeren',
+      table_context_generate_contexts: 'Contexten genereren',
+      table_context_fill_meanings: 'Betekenissen invullen',
+      context_generation_language_title: 'Taal',
+      context_generation_language_placeholder: 'Taalcode (bijv. nl)',
+      statusbar_context_generation_invalid_language: 'Voer een geldige ISO 639-1-taalcode in (bijv. nl).',
+      cloudflare_credentials_title: 'Toegangsgegevens',
+      statusbar_cloudflare_credentials_saved: 'Cloudflare AI-gegevens opgeslagen.',
+      statusbar_context_generation_started: 'Contexten worden op de achtergrond vertaald…',
+      statusbar_context_generation_running: 'Contextgeneratie is al bezig.',
+      statusbar_context_generation_completed: 'Contextgeneratie voltooid: %{generated} toegevoegd, %{failed} mislukt, %{language_undetermined} talen niet vastgesteld.',
+      statusbar_context_generation_failed: 'Contextgeneratie mislukt',
+      statusbar_nothing_to_do: 'Niets te doen.',
+       statusbar_fill_meanings_requires_verb_table: 'Dit commando werkt alleen wanneer de werkwoordentabel zichtbaar is.',
+      statusbar_verb_meaning_fill_started: 'Ontbrekende werkwoordbetekenissen worden op de achtergrond ingevuld…',
+      statusbar_verb_meaning_fill_completed: 'Werkwoordbetekenissen ingevuld: %{filled} toegevoegd, %{failed} niet bevestigd.',
+      statusbar_verb_meaning_fill_failed: 'Invullen van werkwoordbetekenissen mislukt',
+      statusbar_verb_meaning_language_undetermined: 'De taal van de bestaande betekenissen kon niet worden vastgesteld. Voeg minstens vijf betekenissen toe of probeer het opnieuw.',
       form_context_cut: 'Knippen',
       form_context_copy: 'Kopiëren',
       form_context_paste: 'Plakken',
@@ -754,6 +797,8 @@ module AppTranslations
       search_ignore_accents: 'Accenten negeren',
       statusbar_no_query_specified: 'geen zoekopdracht vermeld',
       statusbar_no_results_found: 'geen resultaten gevonden',
+      statusbar_search_term_not_found: 'Geen resultaten voor',
+      statusbar_replace_term_not_found: 'Niets te vervangen voor',
       alert_title: 'Waarschuwing',
       alert_library_not_loaded: 'Bibliotheek niet geladen',
       alert_library_file_not_found: 'Bestand niet gevonden',
@@ -896,6 +941,7 @@ module AppTranslations
         Bij meervoudsvormen voeg je een -s toe.
 
         :?                  : Toon help
+        :credentials        : Toegangsgegevens beheren
         :reset              : Reset geselecteerde kaartenbak
         :dedup              : Dubbele kaarten verwijderen
         :sounds             : Zet niet-essentiële geluiden aan/uit
@@ -912,6 +958,8 @@ module AppTranslations
         :theme [theme]      : Thema instellen
         :search             : Zoeken
         :replace            : Vervangen
+        :generate-contexts  : Contexten genereren
+        :fill-meanings      : Betekenissen invullen (alleen werkwoordentabel)
         :add-node           : Item aan de bibliotheek toevoegen
         :rename-node        : Item in de bibliotheek hernoemen
         :delete-nodes       : Items(s) uit de bibliotheek verwijderen

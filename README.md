@@ -50,7 +50,6 @@ are saved; uncertain candidates remain unfilled. Existing meanings are never
 overwritten.
 Translations and positive lexical checks are cached under
 `~/.cache/slovoklad/verb_meanings.json`.
-
 Google's consumer endpoints are undocumented and may rate-limit or change without
 notice. Batch requests reduce the number of HTTP calls; they do not guarantee
 availability or bypass provider limits. MyMemory has a limited anonymous daily quota, which may also be exhausted.

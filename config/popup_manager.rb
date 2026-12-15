@@ -8,12 +8,13 @@ class PopupManager
   end
 
   # Activeer pop-up (type can be :info, :confirm, or :form)
-  def show(title:, message: nil, type: :info, fields: nil, alignment: :center, scroll_y: 0, &block)
+  def show(title:, message: nil, type: :info, fields: nil, readonly_fields: nil, alignment: :center, scroll_y: 0, &block)
     @active_popup = {
       title: title,
       message: message,
       type: type,
       fields: fields,       # Expected: Hash van invoervelden
+      readonly_fields: readonly_fields || [],
       alignment: alignment, # Toegevoegd voor uitlijning
       scroll_y: scroll_y    # Toegevoegd voor scroll-positie tracking
     }

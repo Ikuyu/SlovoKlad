@@ -10,11 +10,7 @@ The curated starter datasets are stored in `initial/`:
 - `initial/ru.json`: 110 common Russian verbs selected for learner courses and textbooks.
 - `initial/he.json`: 85 common Modern Hebrew verbs selected for learner courses and ulpan study.
 
-They contain language-specific principal forms, stable dataset IDs, and per-language source manifests. Each file declares the language of its bundled meanings in `meaning_language` (Dutch for English and German; English for the other five datasets). In a saved library, meanings are stored by
-learner language (for example `meanings.nl` or `meanings.de`), so one verb can have
-a different translation for each learner's native language. Older `meaning` strings
-remain readable as Dutch (`nl`) meanings. See [the initial dataset notes](initial/README.md)
-for attribution and licensing details.
+They contain only language-specific principal forms, stable dataset IDs, and per-language source manifests. No meanings or target-language translations are included. After importing, users can enter meanings manually or use **Fill meanings** to look up missing meanings online. See [the initial dataset notes](initial/README.md) for attribution and licensing details.
 
 The Hebrew dataset stores unpointed Modern Hebrew forms: present third-person masculine and feminine singular, past third-person masculine and feminine singular, and future first-person singular. The verb להיות has no ordinary present-tense form, so its present fields are omitted.
 
@@ -29,10 +25,7 @@ all verb tables in an existing library, run:
 bundle exec ruby app.rb --import-verb-tables path/to/library.json
 ```
 
-The import uses the meanings already bundled with each dataset. Meanings are
-stored by learner language (for example `meanings.nl` or `meanings.de`).
-Online lookup can fill missing meanings for existing infinitives; see
-“Fill missing meanings online” below. Meanings can also be added or edited manually.
+Imported verbs have empty meaning fields. Users can add meanings manually or use **Fill meanings** after import; see “Fill missing meanings online” below.
 
 To remove all verb tables and their contents while preserving the library's other vocabulary, run:
 

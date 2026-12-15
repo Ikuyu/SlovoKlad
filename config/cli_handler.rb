@@ -5,7 +5,9 @@ require 'optparse'
 require 'shellwords'
 require 'yaml'
 require 'ffi'
+require_relative 'verb_language_templates'
 require_relative '../lib/ratin_field'
+require_relative '../models/provider_credentials_store'
 
 module CliHandler
   def self.options
@@ -22,6 +24,10 @@ module CliHandler
     parse_cli_arguments!(parser)
     if options[:reset_verb_tables] && options[:import_verb_tables]
       warn "\e[31mError:\e[0m --reset-verb-tables cannot be combined with --import-verb-tables."
+      exit(1)
+    end
+    if options[:verb_table_language_set] && !options[:import_verb_tables]
+      warn "\e[31mError:\e[0m --language can only be used with --import-verb-tables."
       exit(1)
     end
     # A persistent worker receives each utterance as a JSON line on stdin.
@@ -70,7 +76,7 @@ module CliHandler
 
     # Determine whether a data action was requested and check for the required filename.
     has_data_action = data_action_requested?(options)
-    validate_data_action_target!(has_data_action, target_file)
+    validate_data_action_target!(has_data_action, target_file, options)
 
     validate_import_library_argument!(options, target_file) unless options[:import_apkg]
 
@@ -98,8 +104,13 @@ module CliHandler
       import_to_deck: nil,
       import_apkg: false,
       import_verb_tables: false,
+      list_verb_tables: false,
+      verb_table_language: 'en',
+      verb_table_language_set: false,
       reset_verb_tables: false,
       fill_verb_meanings: nil,
+      generate_context: false,
+      configure_services: false,
       apkg_path: nil,
       skip_startup: false,
       speech_command: nil,
@@ -125,6 +136,16 @@ module CliHandler
         #{@app_name} --reset-verb-tables FILE
             Delete all verb tables from FILE.
 
+        #{@app_name} --list-verb-tables
+            List the bundled verb-table datasets available for import.
+
+        #{@app_name} --import-verb-tables [--language LANG] FILE
+            Import one bundled verb-table dataset into FILE.
+            --language must be used together with --import-verb-tables.
+            If --language is omitted, English (en) is imported.
+            Use --list-verb-tables to see the available language codes.
+            There is no 'all' option; import each language separately.
+
         #{@app_name} --import CSV... FILE
             Import CSV files into a new Source in FILE.
 
@@ -134,13 +155,19 @@ module CliHandler
         #{@app_name} --import-to-deck INDEX CSV... FILE
             Import CSV files into an existing Deck in FILE.
 
+        #{@app_name} --generate-context FILE
+            Use AI to generate 3–10 word example contexts for all decks.
+
+        #{@app_name} --configure-services
+            Configure Google Translate and Cloudflare service credentials.
+
       Options:
 
     HEREDOC
 
     OptionParser.new do |opts|
       opts.banner = banner_text
-      opts.summary_width = 28
+      opts.summary_width = 29
 
       opts.on('-v', '--version', 'Show version and website information') do
         puts "#{@app_name} v#{@app_version}"
@@ -216,8 +243,17 @@ module CliHandler
         options[:import_to_deck] = index.to_s.strip
       end
 
-      opts.on('--import-verb-tables', 'Load bundled initial datasets as verb tables') do
+      opts.on('--list-verb-tables', 'List available bundled verb-table datasets') do
+        options[:list_verb_tables] = true
+      end
+
+      opts.on('--import-verb-tables', 'Import one bundled verb-table dataset (default: English)') do
         options[:import_verb_tables] = true
+      end
+
+      opts.on('--language LANG', 'Dataset language for --import-verb-tables (e.g. ru); omit for English') do |language|
+        options[:verb_table_language] = language.to_s.strip.downcase
+        options[:verb_table_language_set] = true
       end
 
       opts.on('--reset-verb-tables', 'Delete all verb tables from FILE') do
@@ -226,6 +262,14 @@ module CliHandler
 
       opts.on('--fill-verb-meanings LANG', 'Translate missing verb meanings online (e.g. nl)') do |lang|
         options[:fill_verb_meanings] = lang.to_s.strip.downcase
+      end
+
+      opts.on('--generate-context', 'Use AI to generate 3–10 word example contexts') do
+        options[:generate_context] = true
+      end
+
+      opts.on('--configure-services', 'Configure Google Translate and Cloudflare service credentials') do
+        options[:configure_services] = true
       end
 
       opts.on('--import-apkg FILE', 'Import an Anki package (.apkg file)') do |file|
@@ -287,8 +331,11 @@ module CliHandler
       options[:import_to_deck] ||
       options[:import_apkg] ||
       options[:import_verb_tables] ||
+      options[:list_verb_tables] ||
       options[:reset_verb_tables] ||
-      options[:fill_verb_meanings]
+      options[:fill_verb_meanings] ||
+      options[:generate_context] ||
+      options[:configure_services]
   end
 
   private_class_method def self.validate_import_library_argument!(options, target_file)
@@ -308,7 +355,8 @@ module CliHandler
   end
 
   # Stop with the existing error message if a data action has no target file.
-  private_class_method def self.validate_data_action_target!(has_data_action, target_file)
+  private_class_method def self.validate_data_action_target!(has_data_action, target_file, options = {})
+    return if options[:list_verb_tables] || options[:configure_services]
     return unless has_data_action && target_file.empty?
 
     warn "\e[31mError:\e[0m FILE argument is required when performing data actions."
@@ -397,6 +445,16 @@ module CliHandler
   end
 
   private_class_method def self.execute_data_action(options, target_file)
+    if options[:list_verb_tables]
+      print_available_verb_table_datasets
+      return
+    end
+
+    if options[:configure_services]
+      execute_service_configuration_action
+      return
+    end
+
     db = prepare_data_action_library(options, target_file)
 
     if options[:reset_verb_tables]
@@ -407,14 +465,19 @@ module CliHandler
     # When both options are supplied, import the starter tables first so the
     # meaning lookup has existing infinitives to process.
     if options[:import_verb_tables]
-      execute_verb_table_import_action(db, target_file)
-      unless options[:fill_verb_meanings]
+      execute_verb_table_import_action(db, target_file, options[:verb_table_language])
+      unless options[:fill_verb_meanings] || options[:generate_context]
         exit(0)
       end
     end
 
     if options[:fill_verb_meanings]
       execute_verb_meaning_fill_action(db, target_file, options[:fill_verb_meanings])
+      exit(0)
+    end
+
+    if options[:generate_context]
+      execute_context_generation_action(db, target_file)
       exit(0)
     end
 
@@ -534,11 +597,14 @@ module CliHandler
     return yield unless $stderr.tty? && ENV['TERM'] != 'dumb'
 
     frames = %w[⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏]
+    spinner_color = ENV['NO_COLOR'] ? '' : "\e[36m"
+    color_reset = spinner_color.empty? ? '' : "\e[39m"
     running = true
     spinner = Thread.new do
       index = 0
       while running
-        $stderr.write("\r#{frames[index % frames.length]} #{message}")
+        frame = frames[index % frames.length]
+        $stderr.write("\r#{spinner_color}#{frame}#{color_reset} #{message}")
         $stderr.flush
         index += 1
         sleep 0.1
@@ -562,7 +628,6 @@ module CliHandler
     end
     require_relative '../models/composite_verb_lemma_validator'
     require_relative '../models/google_translate_verb_meaning_lookup'
-    lookup = GoogleTranslateVerbMeaningLookup.new
     filled = 0
     skipped = 0
     missing = []
@@ -600,6 +665,23 @@ module CliHandler
       end
     end
     unless tasks.empty?
+      store = ProviderCredentialsStore.new
+      google_config = store.read('google_translate')
+      if google_config['mode'].to_s.empty? ||
+         (google_config['mode'] == 'cloud_api' && google_config['api_key'].to_s.strip.empty?) ||
+         (google_config['mode'] == 'endpoint' && google_config['endpoint'].to_s.strip.empty?)
+        google_config = prompt_google_translate_configuration(google_config)
+        exit(1) unless google_config
+        store.write('google_translate', google_config)
+      end
+
+      lookup = GoogleTranslateVerbMeaningLookup.new(
+        provider: google_config['mode'],
+        api_key: google_config['api_key'],
+        batch_endpoint: google_config['endpoint'].to_s.empty? ?
+          GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT : google_config['endpoint'],
+        batch_endpoint_for_single: true
+      )
       results = with_cli_spinner("Translating #{tasks.length} missing meaning(s)") do
         lookup.lookup_many(tasks.map { |task| task[:request] })
       end
@@ -652,6 +734,241 @@ module CliHandler
       puts "Retry reason (#{count} word(s)): #{reason}"
     end
   end
+  private_class_method def self.execute_context_generation_action(db, target_file)
+    require_relative '../models/cloudflare_ai_context_generator'
+    require_relative '../models/deck_context_generation_service'
+
+    cards = Array(db.subjects).flat_map do |subject|
+      Array(subject.sources).flat_map do |source|
+        Array(source.decks).flat_map { |deck| Array(deck.cards) }
+      end
+    end
+    existing_count = cards.count { |card| !card.context.to_s.strip.empty? }
+    missing_count = cards.length - existing_count
+    overwrite_existing = false
+
+    if existing_count.positive?
+      overwrite_existing = prompt_yes_no(
+        'Overwrite ALL existing contexts with newly generated ones?',
+        default: true
+      )
+    end
+
+    if missing_count.zero? && !overwrite_existing
+      puts 'AI context generation finished: no missing contexts found.'
+      return
+    end
+
+    credentials = ProviderCredentialsStore.new.read('cloudflare')
+    account_id = ENV['CLOUDFLARE_ACCOUNT_ID'].to_s.strip.empty? ? credentials['account_id'] : ENV['CLOUDFLARE_ACCOUNT_ID']
+    api_token = ENV['CLOUDFLARE_API_TOKEN'].to_s.strip.empty? ? credentials['api_token'] : ENV['CLOUDFLARE_API_TOKEN']
+    if account_id.to_s.strip.empty? || api_token.to_s.strip.empty?
+      account_id, api_token = prompt_cloudflare_credentials
+      exit(1) unless account_id && api_token
+      ProviderCredentialsStore.new.write('cloudflare', account_id: account_id, api_token: api_token)
+    end
+
+    generator = CloudflareAiContextGenerator.new(account_id: account_id, api_token: api_token)
+    service = DeckContextGenerationService.new(context_generator: generator)
+    puts 'Generating contexts with AI. This might take a while, especially for large decks.'
+    puts 'Please note: AI can make mistakes. Generated contexts may contain errors or be written in the wrong language.'
+    puts 'Review the results before using them.'
+    stats = with_cli_spinner('Generating contexts with AI') do
+      service.generate_library(db, overwrite_existing: overwrite_existing)
+    end
+
+    if stats[:contexts_generated].positive? || stats[:contexts_overwritten].positive?
+      save_result = db.save(target_file)
+      if save_result.is_a?(StandardError)
+        warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
+        exit(1)
+      end
+    end
+
+    puts 'AI CONTEXT GENERATION — RESULTS'
+    puts
+    puts 'DECKS'
+    puts format('  %-34s %8d', 'Generated', stats[:processed_decks])
+    puts format('  %-34s %8d', 'Empty', stats[:empty_decks_skipped])
+    puts format('  %-34s %8d', 'Language undetermined', stats[:language_undetermined])
+    puts
+    puts 'CONTEXTS'
+    puts format('  %-34s %8d', 'Generated', stats[:contexts_generated])
+    puts format('  %-34s %8d', 'Overwritten', stats[:contexts_overwritten])
+    puts format('  %-34s %8d', 'Kept existing', stats[:contexts_already_present])
+    failure_reasons = stats[:generation_errors].to_a.first(3).map do |message|
+      message.to_s
+             .sub(/\\AAI contexts rejected:\\s*/i, '')
+             .gsub(/(\d+) too short(?: \(\d+ words?\))?/i, '\\1 < 3 words')
+    end
+    failed_label = failure_reasons.empty? ? 'Failed' : "Failed (#{failure_reasons.join('; ')})"
+    puts format('  %-34s %8d', failed_label, stats[:generation_failed])
+    puts
+    puts 'OTHER'
+    puts format('  %-34s %8d', 'Decks skipped (quota)', stats[:decks_skipped_after_quota])
+    if stats[:quota_exhausted]
+      warn 'Cloudflare AI daily quota was exhausted; remaining contexts were left unchanged.'
+    end
+  end
+
+  private_class_method def self.prompt_google_translate_configuration(existing = {}, selected_choice: nil)
+    default_endpoint = GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT
+    saved_endpoint = existing['endpoint'].to_s.strip
+    custom_endpoint = saved_endpoint.empty? || saved_endpoint == default_endpoint ? nil : saved_endpoint
+
+    puts 'Choose the translation service for verb meanings:'
+    puts '  1) Google Cloud Translation API (API key; Google Cloud billing required)'
+    puts "  2) Google Translate public endpoint (#{default_endpoint})"
+    puts '  3) Custom Google Translate-compatible endpoint'
+    default_choice = if existing['mode'] == 'cloud_api'
+                       '1'
+                     elsif custom_endpoint
+                       '3'
+                     else
+                       '2'
+                     end
+    choice = selected_choice
+    unless choice
+      print "Service [#{default_choice}]: "
+      $stdout.flush
+      choice = $stdin.gets.to_s.strip
+      choice = default_choice if choice.empty?
+    end
+
+    case choice
+    when '1'
+      puts 'Google Cloud Translation API requires a Google Cloud project with billing enabled.'
+      api_key, changed = prompt_saved_credential('Google Cloud Translation API key', existing['api_key'], secret: true)
+      return nil if !changed && api_key.to_s.empty?
+
+      { 'mode' => 'cloud_api', 'api_key' => api_key.to_s, 'endpoint' => '' }
+    when '2'
+      { 'mode' => 'endpoint', 'api_key' => '', 'endpoint' => default_endpoint }
+    when '3'
+      endpoint = custom_endpoint
+      if endpoint
+        puts "Current custom endpoint: #{endpoint}"
+        unless prompt_yes_no('Keep existing endpoint?', default: true)
+          print 'New Google Translate-compatible batch endpoint URL (leave empty to remove): '
+          $stdout.flush
+          entered = $stdin.gets.to_s.strip
+          if entered.empty?
+            endpoint = nil if prompt_yes_no('Remove saved custom endpoint?', default: false)
+          else
+            endpoint = entered
+          end
+        end
+      else
+        print 'Google Translate-compatible batch endpoint URL: '
+        $stdout.flush
+        endpoint = $stdin.gets.to_s.strip
+      end
+      return nil if endpoint && !endpoint.match?(/\Ahttps?:\/\//i)
+
+      { 'mode' => endpoint ? 'endpoint' : '', 'api_key' => '', 'endpoint' => endpoint.to_s }
+    else
+      puts 'Invalid service selection; configuration was not changed.'
+      nil
+    end
+  end
+
+  private_class_method def self.execute_service_configuration_action
+    require_relative '../models/google_translate_verb_meaning_lookup'
+    store = ProviderCredentialsStore.new
+    google_config = store.read('google_translate')
+    cloudflare_config = store.read('cloudflare')
+
+    puts 'Choose the service to configure:'
+    puts '  1) Google Cloud Translation API'
+    puts '  2) Google Translate public (default) endpoint'
+    puts '  3) Custom Google Translate-compatible endpoint'
+    puts '  4) Cloudflare AI credentials'
+    puts '  5) Exit'
+
+    choice = nil
+    loop do
+      print 'Service [1-5]: '
+      $stdout.flush
+      input = if $stdin.tty?
+                 $stdin.getch.tap do |key|
+                   print key
+                   puts
+                 end
+               else
+                 $stdin.gets
+               end
+      unless input
+        puts 'Input closed; leaving service configuration.'
+        return
+      end
+
+      choice = input.strip
+      break if %w[1 2 3 4 5].include?(choice)
+
+      puts 'Invalid selection. Please choose a number between 1 and 5.'
+    end
+
+    if choice == '5'
+      puts 'Leaving service configuration; no settings were changed.'
+      return
+    elsif %w[1 2 3].include?(choice)
+      updated = prompt_google_translate_configuration(google_config, selected_choice: choice)
+      if updated
+        store.write('google_translate', updated)
+        puts 'Google Translate settings saved.'
+      else
+        puts 'Google Translate settings were not changed.'
+      end
+    elsif choice == '4'
+      account_id, api_token, changed = prompt_cloudflare_credentials(cloudflare_config)
+      if changed
+        store.write('cloudflare', account_id: account_id.to_s, api_token: api_token.to_s)
+        puts 'Cloudflare AI credentials saved.'
+      else
+        puts 'Cloudflare AI credentials were not changed.'
+      end
+    else
+      puts 'Invalid service selection; no settings were changed.'
+    end
+  end
+
+  private_class_method def self.prompt_cloudflare_credentials(existing = {})
+    puts 'Cloudflare AI service credentials:'
+    account_id, account_changed = prompt_saved_credential('Cloudflare Account ID', existing['account_id'])
+    api_token, token_changed = prompt_saved_credential('Cloudflare API token', existing['api_token'], secret: true)
+    [account_id, api_token, account_changed || token_changed]
+  end
+
+  private_class_method def self.prompt_saved_credential(label, current_value, secret: false)
+    current_value = current_value.to_s
+    if current_value.empty?
+      print "#{label}: "
+      $stdout.flush
+      value = read_credential_input(secret: secret)
+      return [value.empty? ? nil : value, !value.empty?]
+    end
+
+    puts "#{label}: #{secret ? '•••••••• (saved)' : current_value}"
+    return [current_value, false] if prompt_yes_no('Keep existing value?', default: true)
+
+    print "New #{label} (leave empty to remove): "
+    $stdout.flush
+    value = read_credential_input(secret: secret)
+    return [value, true] unless value.empty?
+
+    return [current_value, false] unless prompt_yes_no("Remove saved #{label}?", default: false)
+
+    [nil, true]
+  end
+
+  private_class_method def self.read_credential_input(secret: false)
+    if secret && $stdin.tty?
+      $stdin.noecho(&:gets).to_s.strip.tap { puts }
+    else
+      $stdin.gets.to_s.strip
+    end
+  end
+
   private_class_method def self.save_unconfirmed_verb_meaning_diagnostics(entries, path: File.join(Dir.home, '.cache', 'slovoklad', 'unconfirmed_verb_meanings.json'))
     return nil if entries.empty?
 
@@ -664,22 +981,30 @@ module CliHandler
     nil
   end
 
-  private_class_method def self.execute_verb_table_import_action(db, target_file)
-    has_existing_verb_data = db.verb_tables.any? do |table|
-      !Array(table.verbs).empty?
-    end
+  private_class_method def self.print_available_verb_table_datasets
+    puts 'Available verb-table datasets:'
+    VerbLanguageTemplates.supported_languages.each do |language|
+      template = VerbLanguageTemplates.fetch(language)
+      next unless template
 
-    if has_existing_verb_data && !confirm_verb_table_replacement
-      puts "\e[33mCancelled:\e[0m The library was left unchanged."
-      return
+      puts format('  %-3s %s', language, template[:language_name])
+    end
+  end
+
+  private_class_method def self.execute_verb_table_import_action(db, target_file, language = 'en')
+    normalized_language = language.to_s.strip.downcase
+    unless VerbLanguageTemplates.supported?(normalized_language)
+      supported = VerbLanguageTemplates.supported_languages.join(', ')
+      warn "\e[31mError:\e[0m Unsupported verb-table language: #{normalized_language.inspect}. Supported languages: #{supported}."
+      exit(1)
     end
 
     begin
-      imported_count = with_cli_spinner("Importing verb tables") do
-        db.replace_verb_tables_from_datasets
+      table, changed_count, created = with_cli_spinner("Importing #{normalized_language} verb table") do
+        db.import_verb_table_dataset(normalized_language)
       end
     rescue StandardError => e
-      warn "\e[31mError importing verb tables:\e[0m #{e.message}"
+      warn "\e[31mError importing #{normalized_language} verb table:\e[0m #{e.message}"
       exit(1)
     end
 
@@ -689,7 +1014,8 @@ module CliHandler
       exit(1)
     end
 
-    puts "\e[32mSuccess:\e[0m Loaded #{imported_count} verbs from the bundled datasets."
+    action = created ? 'Created' : 'Updated'
+    puts "\e[32mSuccess:\e[0m #{action} #{normalized_language} verb table; #{changed_count} dataset item(s) added or completed (#{Array(table.verbs).length} verbs total)."
   end
 
   private_class_method def self.execute_apkg_import_action(options, db, target_file)

@@ -8,6 +8,19 @@ require_relative '../models/verb_table_data_importer'
 
 class VerbTableDataImportHarness
   include VerbTableDataImporter
+
+  attr_reader :verb_tables, :selected_verb_table_id
+
+  def create_verb_table(language:, select: false)
+    table = VerbTable.new(language: language)
+    (@verb_tables ||= []) << table
+    @selected_verb_table_id = table.id if select || @selected_verb_table_id.nil?
+    table
+  end
+
+  def select_verb_table(table_id)
+    @selected_verb_table_id = table_id
+  end
 end
 
 class LibraryVerbDatasetImportTest < Minitest::Test
@@ -32,6 +45,48 @@ class LibraryVerbDatasetImportTest < Minitest::Test
         'verbs' => verbs
       )
     )
+  end
+
+  def test_language_import_creates_and_selects_only_the_requested_table
+    write_dataset([
+      {
+        'infinitive' => 'go',
+        'forms' => { 'past_simple' => 'went' },
+        'meaning' => 'gaan'
+      }
+    ])
+
+    table, changed, created = @library.import_verb_table_dataset('en', data_dir: @data_dir)
+
+    assert_equal 'en', table.language
+    assert_equal 1, changed
+    assert_equal true, created
+    assert_equal [table], @library.verb_tables
+    assert_equal table.id, @library.selected_verb_table_id
+
+    table, changed, created = @library.import_verb_table_dataset('en', data_dir: @data_dir)
+    assert_equal 0, changed
+    assert_equal false, created
+    assert_equal 1, @library.verb_tables.length
+  end
+
+  def test_language_import_leaves_other_language_tables_untouched
+    french_table = @library.create_verb_table(language: 'fr')
+    french_verb = Verb.new(infinitive: 'aller', forms: { 'present_je' => 'vais' })
+    french_table.add_verb(french_verb)
+    write_dataset([
+      {
+        'infinitive' => 'go',
+        'forms' => { 'past_simple' => 'went' },
+        'meaning' => 'gaan'
+      }
+    ])
+
+    @library.import_verb_table_dataset('en', data_dir: @data_dir)
+
+    assert_equal [french_table.language, 'en'], @library.verb_tables.map(&:language)
+    assert_same french_verb, french_table.verbs.first
+    assert_equal 'vais', french_table.verbs.first.forms['present_je']
   end
 
   def test_imports_new_verbs_as_unselected_and_is_idempotent
@@ -220,18 +275,8 @@ class LibraryVerbDatasetImportTest < Minitest::Test
     assert_equal %w[en de ru fr es it he], tables.map(&:language)
     assert_equal [109, 133, 110, 100, 109, 100, 85], tables.map { |table| table.verbs.length }
     assert tables.all? { |table| table.sources.any? }
-    assert tables.all? { |table| table.verbs.any? { |verb| verb.meanings.values.any? { |meaning| !meaning.strip.empty? } || !verb.meaning.strip.empty? } }
+    assert tables.all? { |table| table.verbs.all? { |verb| verb.meanings.values.all?(&:empty?) && verb.meaning.empty? } }
     assert tables.all? { |table| table.verbs.all? { |verb| !verb.source_ids.empty? } }
-
-    english_be = tables.find { |table| table.language == 'en' }.verbs.find { |verb| verb.infinitive == 'be' }
-    german_sein = tables.find { |table| table.language == 'de' }.verbs.find { |verb| verb.infinitive == 'sein' }
-    russian_byt = tables.find { |table| table.language == 'ru' }.verbs.find { |verb| verb.infinitive == 'быть' }
-    hebrew_lehiyot = tables.find { |table| table.language == 'he' }.verbs.find { |verb| verb.infinitive == 'להיות' }
-
-    assert_equal 'zijn', english_be.meanings['nl']
-    assert_equal 'zijn', german_sein.meanings['nl']
-    assert_includes russian_byt.meanings['nl'], 'zijn'
-    assert_equal '', hebrew_lehiyot.meanings['nl']
   end
 
   def test_missing_dataset_is_a_no_op

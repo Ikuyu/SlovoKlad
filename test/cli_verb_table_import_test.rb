@@ -9,6 +9,8 @@ $LOADED_FEATURES << 'ffi'
 $LOADED_FEATURES << 'ffi.rb'
 $LOADED_FEATURES << File.expand_path('../lib/ratin_field.rb', __dir__)
 require_relative '../config/cli_handler'
+require_relative '../models/provider_credentials_store'
+require_relative '../models/google_translate_verb_meaning_lookup'
 
 class CliVerbTableImportTest < Minitest::Test
   def with_confirmation_input(input)
@@ -58,6 +60,47 @@ class CliVerbTableImportTest < Minitest::Test
 
 
 
+  def test_list_verb_tables_option_is_a_standalone_data_action
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--list-verb-tables'])
+
+    assert_equal true, options[:list_verb_tables]
+    assert CliHandler.send(:data_action_requested?, options)
+    assert_silent do
+      CliHandler.send(:validate_data_action_target!, true, '', options)
+    end
+  end
+
+  def test_list_verb_tables_prints_supported_codes_and_language_names
+    original_stdout = $stdout
+    output = StringIO.new
+    $stdout = output
+
+    CliHandler.send(:print_available_verb_table_datasets)
+
+    assert_includes output.string, 'en  English'
+    assert_includes output.string, 'de  Deutsch'
+    assert_includes output.string, 'he  עברית'
+  ensure
+    $stdout = original_stdout
+  end
+
+  def test_import_verb_table_language_defaults_to_english_and_can_be_selected
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--import-verb-tables'])
+
+    assert_equal 'en', options[:verb_table_language]
+
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--language', 'DE', '--import-verb-tables'])
+
+    assert_equal 'de', options[:verb_table_language]
+    assert_equal true, options[:import_verb_tables]
+  end
+
   def test_fill_verb_meanings_option_selects_online_lookup_action
     options = CliHandler.send(:default_options)
     parser = CliHandler.send(:build_option_parser, options)
@@ -65,6 +108,73 @@ class CliVerbTableImportTest < Minitest::Test
 
     assert_equal 'nl', options[:fill_verb_meanings]
     assert CliHandler.send(:data_action_requested?, options)
+  end
+
+
+  def test_configure_services_is_a_standalone_data_action
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--configure-services'])
+
+    assert_equal true, options[:configure_services]
+    assert CliHandler.send(:data_action_requested?, options)
+    assert_silent { CliHandler.send(:validate_data_action_target!, true, '', options) }
+  end
+
+  def test_generate_context_option_is_an_ai_data_action
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--generate-context'])
+
+    assert_equal true, options[:generate_context]
+    assert CliHandler.send(:data_action_requested?, options)
+    assert_includes parser.to_s, 'Use AI to generate 3–10 word example contexts'
+
+    legacy_options = CliHandler.send(:default_options)
+    legacy_parser = CliHandler.send(:build_option_parser, legacy_options)
+    assert_raises(OptionParser::InvalidOption) { legacy_parser.parse!(['--generate-contexts']) }
+  end
+
+  def test_google_translate_configuration_defaults_to_the_public_endpoint
+    config, output = with_confirmation_input("\n\n") do
+      CliHandler.send(:prompt_google_translate_configuration)
+    end
+
+    assert_equal 'endpoint', config['mode']
+    assert_equal GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT, config['endpoint']
+    assert_includes output, 'Google Translate-compatible endpoint'
+  end
+
+  def test_google_translate_configuration_accepts_a_cloud_api_key
+    config, output = with_confirmation_input("1\ncloud-api-key\n") do
+      CliHandler.send(:prompt_google_translate_configuration)
+    end
+
+    assert_equal 'cloud_api', config['mode']
+    assert_equal 'cloud-api-key', config['api_key']
+    assert_includes output, 'billing enabled'
+  end
+
+  def test_google_translate_configuration_can_change_the_endpoint
+    config, = with_confirmation_input("3\nhttps://translate.example.test/batch\n") do
+      CliHandler.send(:prompt_google_translate_configuration)
+    end
+
+    assert_equal 'https://translate.example.test/batch', config['endpoint']
+  end
+
+  def test_provider_credentials_are_saved_per_service_with_private_file_permissions
+    Dir.mktmpdir('slovoklad-credentials') do |directory|
+      store = ProviderCredentialsStore.new(directory: directory)
+      store.write('cloudflare', account_id: 'account-123', api_token: 'secret-token')
+      store.write('google_cloud', project_id: 'project-456', api_key: 'google-secret')
+
+      assert_equal({ 'account_id' => 'account-123', 'api_token' => 'secret-token' }, store.read('cloudflare'))
+      assert_equal({ 'project_id' => 'project-456', 'api_key' => 'google-secret' }, store.read('google_cloud'))
+      unless RUBY_PLATFORM.match?(/mswin|mingw|cygwin/i)
+        assert_equal 0o600, File.stat(File.join(directory, ProviderCredentialsStore::FILE_NAME)).mode & 0o777
+      end
+    end
   end
 
   def test_reset_verb_tables_option_selects_reset_action

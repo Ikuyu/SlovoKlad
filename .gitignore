@@ -8,6 +8,11 @@ todo.txt
 niqquds_test.rb
 languages.json
 /.zed/
+
+# Local provider credentials (Cloudflare, Google Cloud, and future services)
+.slovoklad-credentials.yml
+.slovoklad-credentials.yml.tmp.*
+
 /audio/unused/
 /dist/
 slovoklad

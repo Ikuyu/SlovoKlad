@@ -93,7 +93,19 @@ module VerbTableDataImporter
   # Merge packaged language data into a table without replacing user edits.
   # This is intentionally idempotent so newer bundled datasets can add entries
   # on a later launch while preserving meanings, study flags, and custom forms.
-  def seed_verb_table_data(table, data_dir: File.expand_path('../data/verb_tables', __dir__))
+  def import_verb_table_dataset(language, data_dir: File.expand_path('../data/verb_tables/initial', __dir__))
+    normalized_language = language.to_s.strip.downcase
+    raise ArgumentError, "Unsupported verb-table language: #{normalized_language}" unless VerbLanguageTemplates.supported?(normalized_language)
+
+    table = Array(@verb_tables).find { |item| item.language.to_s.strip.downcase == normalized_language }
+    created = table.nil?
+    table ||= create_verb_table(language: normalized_language, select: false)
+    changed = seed_verb_table_data(table, data_dir: data_dir)
+    select_verb_table(table.id)
+    [table, changed, created]
+  end
+
+  def seed_verb_table_data(table, data_dir: File.expand_path('../data/verb_tables/initial', __dir__))
     raise ArgumentError, 'Expected a VerbTable instance.' unless table.is_a?(VerbTable)
   
     language = table.language.to_s.strip.downcase

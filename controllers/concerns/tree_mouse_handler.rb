@@ -312,15 +312,12 @@ module TreeMouseHandler
     @context_menu_node = node
     node_expanded = node[:type] != :deck && @tree.expanded?(node[:path])
 
-    multi_selection = @selected_tree_paths || []
-    node_is_selected = multi_selection.include?(node[:path])
-
-    unless node_is_selected
-      @tree_state.select(index)
-      @tree_state.selected = index if @tree_state.respond_to?(:selected=)
-      @tree.selected_path = node[:path]
-      @selected_tree_type = node[:type]
-    end
+    # Like the table context menu, set the cursor/context target without
+    # adding an unselected item to the existing multi-selection.
+    @tree_state.select(index)
+    @tree_state.selected = index if @tree_state.respond_to?(:selected=)
+    @tree.selected_path = node[:path]
+    @selected_tree_type = node[:type]
 
     close_command_mode_for_mouse(:tree)
 
@@ -369,10 +366,23 @@ module TreeMouseHandler
       context_actions << :study_submenu
     end
 
+    # Keep Generate contexts as a standalone action immediately below Study,
+    # matching the deck-table context-menu layout. Non-deck menus already end
+    # with a separator after Search/Replace.
+    if node[:type] == :deck
+      context_items << :separator
+      context_actions << nil
+    end
     unless node[:type] == :deck
       context_items << (node_expanded ? 'Collapse' : 'Expand')
       context_actions << :toggle_expand
+      context_items << :separator
+      context_actions << nil
     end
+
+    # Keep Generate contexts as the final item, matching the other context menus.
+    context_items << settings.language_string(:tree_context_generate_contexts)
+    context_actions << :generate_tree_contexts
 
     @popup.active_popup[:context_menu_source] = :tree
     @popup.active_popup[:items] = context_items

@@ -193,6 +193,9 @@ class RatatuiRubyApp
     table_context_menu = active_popup.is_a?(Hash) &&
                          active_popup[:type] == :context_menu &&
                          active_popup[:context_menu_source] == :table
+    return_to_verb_table = active_popup.is_a?(Hash) &&
+                          active_popup[:return_to_verb_table] == true &&
+                          active_popup[:return_to_verb_table_drill] != true
 
     # Onthoud exact welk paneel op de achtergrond actief was vòòr de wipe
     backup_origin = defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor ? @cockpit_panel_anchor : (origin_focus || :tree)
@@ -206,7 +209,14 @@ class RatatuiRubyApp
 
     handle_popup_input(key, modifiers)
 
-    if table_context_menu
+    if return_to_verb_table
+      @active_focus = :table
+      @last_focus = :table
+      @cockpit_panel_anchor = nil
+      @menu_origin_focus = nil
+      @menu_dropdown_open = false
+      @active_submenu_idx = 0
+    elsif table_context_menu
       # The popup handler closes the menu, but this outer Escape pipeline
       # must also preserve the panel that owned the context menu.
       @active_focus = :table
@@ -1784,7 +1794,7 @@ def handle_custom_verb_table_delete_confirmation(key)
   return nil unless table_id
 
   key_str = key.to_s.strip.downcase
-  is_escape_key = key == :escape || %w[escape esc \e].include?(key_str) || key == "\e"
+  is_escape_key = key == :escape || key == "\e" || %w[escape esc \\e].include?(key_str)
 
   if key_str == 'y'
     @awaiting_custom_verb_table_delete_confirmation = nil
@@ -1934,9 +1944,13 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
 
       @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
 
-      @active_focus = @verb_table_view_active == true ? :table : (@menu_origin_focus || :tree)
-      @last_focus = @active_focus
-      @menu_origin_focus = nil
+      # A command may open a popup (for example :credentials). Keep the
+      # popup's focus instead of restoring the command line's previous panel.
+      unless @popup&.active?
+        @active_focus = @verb_table_view_active == true ? :table : (@menu_origin_focus || :tree)
+        @last_focus = @active_focus
+        @menu_origin_focus = nil
+      end
     end
 
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)

@@ -136,6 +136,37 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     end
   end
 
+  def test_cloud_translation_api_sends_batched_post_and_reads_translations
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      '{"data":{"translations":[{"translatedText":"werken"},{"translatedText":"gaan"}]}}'
+    end
+    fake_http = Object.new
+    captured_request = nil
+    fake_http.define_singleton_method(:request) do |request|
+      captured_request = request
+      response
+    end
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      lookup = GoogleTranslateVerbMeaningLookup.new(
+        provider: :cloud_api,
+        api_key: 'test-key',
+        validator: AcceptLemma.new,
+        cache_path: File.join(@directory, 'cloud-api-cache.json')
+      )
+      translated = lookup.send(:translate_batch, 'en', %w[work go], 'nl')
+
+      assert_equal %w[werken gaan], translated
+      assert_equal 'POST', captured_request.method
+      assert_equal 'test-key', URI.decode_www_form(URI(captured_request.path).query).to_h['key']
+      payload = JSON.parse(captured_request.body)
+      assert_equal %w[work go], payload['q']
+      assert_equal 'en', payload['source']
+      assert_equal 'nl', payload['target']
+    end
+  end
+
   def test_prefers_verb_dictionary_translation_over_default_noun_translation
     document = [
       [['dryck', 'drink', nil, nil, 1]],

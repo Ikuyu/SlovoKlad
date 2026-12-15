@@ -3,12 +3,12 @@ require_relative '../../lib/ratin_checkbox'
 module PopupInputHandler
   public
 
-  def notify_search_replace_no_result
+  def notify_search_replace_no_result(query_text = nil, is_replace = false)
     settings = AppConfig.settings
-    trigger_statusbar_message(
-      "#{settings.language_string(:statusbar_search_error)}: #{settings.language_string(:statusbar_no_results_found)}.",
-      type: :info
-    )
+    message_key = is_replace ? :statusbar_replace_term_not_found : :statusbar_search_term_not_found
+    message = settings.language_string(message_key)
+    message = "#{message}: “#{query_text}”." unless query_text.to_s.empty?
+    trigger_statusbar_message(message, type: :info)
   end
 
   def wipe_all_search_artifacts
@@ -184,6 +184,7 @@ module PopupInputHandler
     # FIX SEARCH/REPLACE POPUP: If the search field is empty, show a warning
     # and pass 'next false' so the popup remains open.
     if query_text.empty?
+      @active_focus = :popup
       warn_for_empty_search_query(query_text)
 
       @active_focus = :popup
@@ -225,6 +226,7 @@ module PopupInputHandler
       sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
       @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
     rescue RegexpError => e
+      @active_focus = :popup
       trigger_statusbar_message(
         "#{settings.language_string(:statusbar_invalid_regex)}: #{e.message}",
         type: :warning
@@ -371,7 +373,7 @@ module PopupInputHandler
   end
 
   def handle_tree_search_no_result(is_replace_trigger, origin_focus, remembered_tree_path)
-    notify_search_replace_no_result
+    query_text = @last_tree_search_query
     @tree_search_matches = nil
     @tree_search_current_idx = nil
     @last_tree_search_query = nil
@@ -380,6 +382,7 @@ module PopupInputHandler
     @last_focus = :tree
     @tree.selected_path = remembered_tree_path
     @interactively_replacing = false
+    notify_search_replace_no_result(query_text, is_replace_trigger)
   end
 
   def process_table_search_replace_submission(query_text, replace_text, is_replace_trigger, is_case_checked,
@@ -521,7 +524,7 @@ module PopupInputHandler
   end
 
   def handle_table_search_no_result(is_replace_trigger)
-    notify_search_replace_no_result
+    query_text = @last_search_query
     @search_matches = nil
     @search_current_match_idx = nil
     @last_search_query = nil
@@ -530,6 +533,7 @@ module PopupInputHandler
     @last_focus = :table
     @interactively_replacing = false
     @replace_action_performed = false
+    notify_search_replace_no_result(query_text, is_replace_trigger)
   end
 
   private
@@ -628,7 +632,8 @@ module PopupInputHandler
               @active_focus = :table
               @last_focus = :table
 
-              if popup[:actions][popup[:selected_index].to_i] == :sort_submenu
+              selected_parent_action = popup[:actions][popup[:selected_index].to_i]
+              if selected_parent_action == :sort_submenu
                 handle_table_sorting(submenu_action)
                 @active_focus = :table
                 @last_focus = :table
@@ -658,6 +663,17 @@ module PopupInputHandler
           elsif popup[:context_menu_source] == :study_session
             @popup.close
             handle_study_session_exit(:escape, [], true)
+          elsif popup[:context_menu_source] == :tree && action == :generate_tree_contexts
+            @popup.close
+            @active_focus = :tree
+            @last_focus = :tree
+            request_tree_context_generation
+          elsif popup[:context_menu_source] == :table &&
+                !popup[:verb_table_context] && action == :generate_contexts
+            @popup.close
+            @active_focus = :table
+            @last_focus = :table
+            request_deck_context_generation
           elsif popup[:context_menu_source] == :verb_table_selector
             selected_index = popup[:selected_index].to_i
             language = popup[:verb_table_languages]&.[](selected_index)
@@ -669,6 +685,11 @@ module PopupInputHandler
             @active_focus = :table
             @last_focus = :table
             start_verb_table_drill(AppConfig.settings)
+          elsif popup[:context_menu_source] == :table && popup[:verb_table_context] && action == :fill_verb_meanings
+            @popup.close
+            @active_focus = :table
+            @last_focus = :table
+            request_verb_table_meaning_fill
           else
             @popup.close
             @active_focus = popup[:context_menu_source] == :table ? :table : :tree
@@ -1019,8 +1040,29 @@ module PopupInputHandler
 
     focus_form_fields(fields, current_key)
     mods = normalize_form_modifiers(modifiers)
-    key_str = key.to_s.strip.sub(/\A:/, '')
-    key_down = key_str.downcase
+    raw_key_str = key.to_s
+    # Ratatui key events may stringify printable keys as Char('n') rather
+    # than "n". Normalize those wrappers before shortcut matching.
+    char_match = raw_key_str.match(/\A(?:Char|char)\(['"](.?)['"]\)\z/)
+    key_token = char_match ? char_match[1] : raw_key_str.strip.sub(/\A:/, '')
+    # Terminals may report Ctrl+N/Ctrl+P as control bytes rather than a
+    # printable character plus a modifier. Normalize both representations.
+    key_down = if ["\t", "shift+tab", "shift_tab"].include?(raw_key_str.downcase) ||
+                  key_token.casecmp('tab').zero?
+                 'tab'
+               elsif ["\e[Z", "\e[z"].include?(raw_key_str) ||
+                     %w[backtab back_tab shift+backtab shift_backtab].include?(key_token.downcase)
+                 'backtab'
+               elsif raw_key_str == "\x0e"
+                 'n'
+               elsif raw_key_str == "\x10"
+                 'p'
+               else
+                 key_token.downcase
+               end
+    mods[:shift] = true if %w[backtab shift+tab shift_tab].include?(raw_key_str.downcase) ||
+                           %w[shift+backtab shift_backtab].include?(key_token.downcase)
+    mods[:ctrl] = true if ["\x0e", "\x10"].include?(raw_key_str)
 
     return true if alt_enter_key?(key_down, mods)
 
@@ -1030,7 +1072,7 @@ module PopupInputHandler
     # FIX PART 1: Als het een pure letter/karakter is (lengte 1, zoals J of K),
     # is het GEEN systeem- of navigatietoets, maar pure tekst.
     # We onderscheppen hem hier direct om Emacs-gijzeling te voorkomen.
-    if key_str.length == 1 && !mods[:ctrl] && !mods[:alt] && current_field
+    if key_token.length == 1 && !mods[:ctrl] && !mods[:alt] && current_field
       # Vertaal de toets naar het exacte karakter (Shift zorgt al voor de hoofdletter J/K in key_str)
       # We poetsen 'shift' uit de modifiers zodat de interne engine niet denkt dat het een macro is!
       clean_mods = Array(modifiers).map { |m| m.to_s.downcase }
@@ -1039,7 +1081,7 @@ module PopupInputHandler
       # Probeer de toets eerst op de gestandaardiseerde TUI-manier aan tebieden
       if current_field.respond_to?(:handle_key)
         # Sommige RatinFields willen net als de statusbalk het 'Char(...)' formaat:
-        current_field.handle_key("Char('#{key_str}')", clean_mods)
+        current_field.handle_key("Char('#{key_token}')", clean_mods)
         return true
       end
     end

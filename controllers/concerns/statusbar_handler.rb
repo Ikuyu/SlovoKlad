@@ -28,6 +28,13 @@ module StatusbarInputHandler
     argument = cmd_parts[1..].join(' ').strip
 
     case action
+    when 'credentials', 'cr', 'cre', 'cred'
+      @command_mode_visible = false
+      @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+      @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
+      @statusbar_field.cursor_index = 0 if defined?(@statusbar_field) && @statusbar_field.respond_to?(:cursor_index=)
+      @menu_dropdown_open = false
+      show_cloudflare_credentials_popup(generate_after_save: false)
     when 'switch-workspace', 'sw'
       toggle_main_view
       clear_command_mode_visuals if respond_to?(:clear_command_mode_visuals, true)
@@ -38,6 +45,28 @@ module StatusbarInputHandler
       @last_focus = target_focus
     when 'verbs', 'vs'
       activate_verb_table_view
+    when 'fill-meanings', 'fm'
+      unless @verb_table_view_active && @library&.selected_verb_table
+        trigger_statusbar_message(settings.language_string(:statusbar_fill_meanings_requires_verb_table), type: :warning)
+        return false
+      else
+        request_verb_table_meaning_fill
+      end
+    when 'generate-contexts', 'gc'
+      origin_focus = @command_mode_origin_focus || @menu_origin_focus || @cockpit_panel_anchor || @last_focus
+      @command_mode_origin_focus = nil
+      origin_focus = :table if origin_focus == :replace_mode
+      origin_focus = :tree unless %i[tree table].include?(origin_focus)
+
+      if origin_focus == :tree
+        saved_paths = Array(@statusbar_saved_tree_selection)
+        @selected_tree_paths = saved_paths unless saved_paths.empty?
+        request_tree_context_generation
+      elsif @verb_table_view_active
+        trigger_statusbar_message(settings.language_string(:statusbar_nothing_to_do), type: :info)
+      else
+        request_deck_context_generation
+      end
     when 'verbs-drill', 'vd'
       return false unless prepare_verb_table_command_action
 

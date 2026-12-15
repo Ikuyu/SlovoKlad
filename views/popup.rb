@@ -1351,8 +1351,12 @@ class PopupView
     is_search_or_replace = field_keys.include?(:query)
     has_replace          = field_keys.include?(:replace)
     has_name_field       = field_keys.include?(:name)
+    has_language_field   = field_keys.include?(:language)
 
-    popup_height = calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field)
+    readonly_fields = Array(popup_data[:readonly_fields])
+    form_spacer_count = Array(popup_data[:form_spacer_before]).length
+    popup_height = calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field,
+                                               readonly_fields.length + form_spacer_count, has_language_field)
     popup_area = calculate_centered_rect(frame.area, 70, popup_height)
 
     set_popup_mouse_close_region(popup_data, popup_area)
@@ -1376,12 +1380,14 @@ class PopupView
     render_form_popup_hint(frame, hint_chunk)
   end
 
-  def self.calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field)
+  def self.calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field,
+                                       readonly_fields_count = 0, has_language_field = false)
     if is_search_or_replace
       has_replace ? 8 : 7
-    elsif has_name_field
+    elsif readonly_fields_count.positive?
+      [field_keys.length + readonly_fields_count + 4, 6].max
+    elsif has_name_field || has_language_field
       # Reserve exactly one row per field, one spacer, one hint, and borders.
-      # A single-field rename popup therefore needs five rows, not seven.
       [field_keys.length + 4, 5].max
     else
       # Reserve one row per field, one spacer row, one hint row, and borders.
@@ -1543,15 +1549,71 @@ class PopupView
   end
 
   def self.render_standard_form(frame, content_area, fields, field_keys, focus, active_text, popup_data)
-    constraints = field_keys.map { RatatuiRuby::Layout::Constraint.length(1) }
+    readonly_fields = Array(popup_data[:readonly_fields])
+    spacer_before = Array(popup_data[:form_spacer_before])
+    constraints = []
+    readonly_fields.each { constraints << RatatuiRuby::Layout::Constraint.length(1) }
+    field_keys.each do |field_key|
+      constraints << RatatuiRuby::Layout::Constraint.length(1) if spacer_before.include?(field_key)
+      constraints << RatatuiRuby::Layout::Constraint.length(1)
+    end
     constraints << RatatuiRuby::Layout::Constraint.length(1)
     constraints << RatatuiRuby::Layout::Constraint.length(1)
 
     form_chunks = RatatuiRuby::Layout::Layout.split(content_area, direction: :vertical, constraints: constraints)
-    field_keys.each_with_index do |field_key, index|
-      render_single_input_field(frame, form_chunks[index], fields[field_key], field_key == focus, field_key, popup_data)
+    readonly_fields.each_with_index do |field, index|
+      render_readonly_form_field(frame, form_chunks[index], field)
+    end
+    popup_data[:mouse_checkbox_regions] = []
+    chunk_index = readonly_fields.length
+    field_keys.each do |field_key|
+      chunk_index += 1 if spacer_before.include?(field_key)
+      field = fields[field_key]
+      if field.respond_to?(:checked?)
+        render_form_checkbox(frame, form_chunks[chunk_index], field, field_key == focus, field_key, popup_data)
+      else
+        render_single_input_field(frame, form_chunks[chunk_index], field, field_key == focus,
+                                  field_key, popup_data)
+      end
+      chunk_index += 1
     end
     form_chunks.last
+  end
+
+  def self.render_form_checkbox(frame, chunk, checkbox, is_focused, field_key, popup_data)
+    settings = AppConfig.settings
+    checked = checkbox.checked? ? 'x' : ' '
+    checkbox_style = if is_focused
+                       { fg: settings.theme_item(:cursor_text), bg: settings.theme_item(:cursor_color) }
+                     else
+                       { fg: settings.theme_item(:foreground), bg: settings.theme_item(:background) }
+                     end
+    label_style = {
+      fg: settings.theme_item(:foreground),
+      bg: settings.theme_item(:background)
+    }
+    spans = [
+      RatatuiRuby::Text::Span.new(content: "[#{checked}]", style: checkbox_style),
+      RatatuiRuby::Text::Span.new(content: " #{checkbox.label}", style: label_style)
+    ]
+    popup_data[:mouse_checkbox_regions] << {
+      key: field_key, x: chunk.x, y: chunk.y, width: 3, height: chunk.height
+    }
+    frame.render_widget(
+      RatatuiRuby::Widgets::Paragraph.new(text: RatatuiRuby::Text::Line.new(spans), alignment: :left),
+      chunk
+    )
+  end
+
+  def self.render_readonly_form_field(frame, chunk, field)
+    settings = AppConfig.settings
+    value = field[:value].to_s
+    line = RatatuiRuby::Text::Line.new(spans: [
+      RatatuiRuby::Text::Span.new(content: value, style: {
+        fg: settings.theme_item(:foreground), bg: settings.theme_item(:background), modifiers: [:dim]
+      })
+    ])
+    frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: line, wrap: false), chunk)
   end
 
   def self.render_form_popup_hint(frame, hint_chunk)

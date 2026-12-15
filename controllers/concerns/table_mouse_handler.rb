@@ -1,14 +1,7 @@
 module TableMouseHandler
   def show_verb_table_selector_popup(x, y)
-    templates = VerbLanguageTemplates.supported_languages.filter_map do |language|
-      template = VerbLanguageTemplates.fetch(language)
-      [language, template] if template
-    end
-    labels = templates.map do |language, template|
-      template[:code].upcase
-    end
-    custom_tables = Array(@library&.verb_tables).select(&:custom)
-    labels.concat(custom_tables.map { |table| table.language.to_s.upcase })
+    tables = Array(@library&.verb_tables)
+    labels = tables.map { |table| table.language.to_s.strip.upcase }
     labels << '+'
 
     current_table = @library&.selected_verb_table
@@ -16,19 +9,15 @@ module TableMouseHandler
     @popup.show(title: '', type: :context_menu, alignment: :left) { true }
     popup = @popup.active_popup
     popup[:items] = labels
-    popup[:actions] = Array.new(templates.length, :verb_table_template_select)
-    popup[:verb_table_languages] = templates.map(&:first) + Array.new(custom_tables.length) + [nil]
-    popup[:verb_table_table_ids] = Array.new(templates.length) + custom_tables.map(&:id) + [nil]
+    popup[:actions] = Array.new(tables.length, :verb_table_template_select)
+    popup[:verb_table_languages] = Array.new(tables.length) + [nil]
+    popup[:verb_table_table_ids] = tables.map(&:id) + [nil]
     popup[:context_menu_source] = :verb_table_selector
     popup[:disabled_actions] = []
     popup[:submenu_items] = []
     popup[:submenu_options] = []
     popup[:submenu_actions] = []
-    popup[:selected_index] = if current_table&.custom
-                               templates.length + custom_tables.index { |table| table.id == current_table.id }.to_i
-                             else
-                               templates.index { |language, _template| language.to_s == current_table&.language.to_s } || 0
-                             end
+    popup[:selected_index] = tables.index { |table| table.id == current_table&.id } || 0
     popup[:x] = x
     # Open below the title bar so the menu border does not cover the panel title.
     popup[:y] = y + 1
@@ -53,46 +42,71 @@ module TableMouseHandler
     # Always return focus to the verb table when the form is closed.
     @last_focus = :table
 
-    language_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_language_placeholder))
-    language_field.text = table&.language.to_s
-    columns_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_columns_placeholder))
-    columns_field.text = table&.form_columns.to_a.join(', ')
-    fields = { language: language_field, columns: columns_field }
+    language_placeholder = AppConfig.settings.language_string(:custom_verb_table_language_placeholder)
+    columns_placeholder = AppConfig.settings.language_string(:custom_verb_table_columns_placeholder)
+    template = table && VerbLanguageTemplates.fetch(table.language)
+    default_columns = if table&.custom
+                        table.form_columns
+                      else
+                        Array(template && template[:fields]).map { |field| field[:label] }
+                      end
+
+    fields = {}
+    readonly_fields = []
+    if table.nil? || table.custom
+      language_field = RatinField.new(placeholder: language_placeholder)
+      language_field.text = table&.language.to_s
+      columns_field = RatinField.new(placeholder: columns_placeholder)
+      columns_field.text = default_columns.join(', ')
+      fields[:language] = language_field
+      fields[:columns] = columns_field
+    else
+      readonly_fields = [
+        { label: language_placeholder, value: table.language },
+        { label: columns_placeholder, value: default_columns.join(', ') }
+      ]
+    end
+
     if table
       delete_field = RatinField.new(placeholder: AppConfig.settings.language_string(:custom_verb_table_delete_placeholder))
       fields[:remove] = delete_field
     end
+
     @popup.show(title: AppConfig.settings.language_string(table ? :custom_verb_table_edit_title : :custom_verb_table_new_title),
-                type: :form, fields: fields) do |data|
+                type: :form, fields: fields, readonly_fields: readonly_fields) do |data|
       if table && data[:remove].to_s.strip.casecmp('DELETE').zero?
         @awaiting_custom_verb_table_delete_confirmation = table.id
         @active_focus = :command_mode
         @last_focus = :table
         @command_mode_visible = true
         prompt = AppConfig.settings.language_string(:custom_verb_table_delete_confirm_message)
-        trigger_statusbar_message("#{prompt} (y/n/Esc)", type: :warning, expires: false)
+        trigger_statusbar_message("#{prompt} (y/n)", type: :warning, expires: false)
         next true
       end
 
-      language = data[:language].to_s.strip.downcase
-      columns = VerbTable.normalize_form_columns(data[:columns].to_s.split(','))
-      raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_required_error) if language.empty? || columns.empty?
-      if VerbLanguageTemplates.supported?(language)
-        raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_standard_language_error)
-      end
-
       if table
-        raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_edit_only_error) unless table.custom
-
-        @library.verb_tables_for_language(language).each do |existing|
-          next if existing.id == table.id
-
-          raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_duplicate_language_error)
+        if table.custom
+          language = data[:language].to_s.strip.downcase
+          columns = VerbTable.normalize_form_columns(data[:columns].to_s.split(','))
+          raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_required_error) if language.empty? || columns.empty?
+          raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_standard_language_error) if VerbLanguageTemplates.supported?(language)
+          @library.verb_tables_for_language(language).each do |existing|
+            next if existing.id == table.id
+            raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_duplicate_language_error)
+          end
+          table.language = language
+          table.name = nil
+          table.form_columns = columns
         end
-        table.language = language
-        table.name = nil
-        table.form_columns = columns
+        # Imported tables expose their template language and columns as
+        # read-only information. Their structure is never changed here.
       else
+        language = data[:language].to_s.strip.downcase
+        columns = VerbTable.normalize_form_columns(data[:columns].to_s.split(','))
+        raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_required_error) if language.empty? || columns.empty?
+        if VerbLanguageTemplates.supported?(language)
+          raise ArgumentError, AppConfig.settings.language_string(:custom_verb_table_standard_language_error)
+        end
         created = @library.create_verb_table(language: language, custom: true, form_columns: columns,
                                               select: true)
         @library.select_verb_table(created.id)
@@ -114,8 +128,17 @@ module TableMouseHandler
       trigger_statusbar_message(error.message, type: :warning) if respond_to?(:trigger_statusbar_message)
       false
     end
+    if table && @popup.active_popup
+      @popup.active_popup[:return_to_verb_table] = true
+    end
     @active_focus = :popup
     true
+  end
+
+  def selected_library_deck
+    @library&.subjects&.[](@current_subject_idx || 0)
+            &.sources&.[](@current_source_idx || 0)
+            &.decks&.[](@current_deck_idx || 0)
   end
 
   def apply_selected_verb_table_language(language)
@@ -125,12 +148,12 @@ module TableMouseHandler
     normalized_language = language.to_s.strip.downcase
 
     unless VerbLanguageTemplates.supported?(normalized_language)
+      @active_focus = :table
+      @last_focus = :table
       trigger_statusbar_message(
         AppConfig.settings.language_string(:verb_table_language_error),
         type: :warning
       ) if respond_to?(:trigger_statusbar_message)
-      @active_focus = :table
-      @last_focus = :table
       return false
     end
 
@@ -197,7 +220,7 @@ module TableMouseHandler
 
     close_tree_context_menu_for_panel_click(:table)
 
-    settings_region = @verb_table_settings_mouse_region
+     settings_region = @verb_table_settings_mouse_region
     if @verb_table_view_active && settings_region &&
        x >= settings_region[:x] && x < settings_region[:x] + settings_region[:width] &&
        y >= settings_region[:y] && y < settings_region[:y] + settings_region[:height]
@@ -824,11 +847,14 @@ module TableMouseHandler
         :separator,
         settings.language_string(:table_context_speak),
         :separator,
-        settings.language_string(:study_verb_drill_title)
+        settings.language_string(:study_verb_drill_title),
+        :separator,
+        settings.language_string(:table_context_fill_meanings)
       ]
       @popup.active_popup[:actions] = [
         :undo, :redo, nil, :add, :edit, :delete,
-        :sort_submenu, nil, :search, :replace, nil, :play, nil, :study
+        :sort_submenu, nil, :search, :replace, nil, :play, nil, :study,
+        nil, :fill_verb_meanings
       ]
       @popup.active_popup[:verb_table_context] = true
     else
@@ -846,11 +872,14 @@ module TableMouseHandler
         :separator,
         settings.language_string(:table_context_speak),
         :separator,
-        settings.language_string(:table_context_study)
+        settings.language_string(:table_context_study),
+        :separator,
+        settings.language_string(:table_context_generate_contexts)
       ]
       @popup.active_popup[:actions] = [
         :undo, :redo, nil, :add, :edit, :delete,
-        :sort_submenu, nil, :search, :replace, nil, :play, nil, :study_submenu
+        :sort_submenu, nil, :search, :replace, nil, :play, nil, :study_submenu,
+        nil, :generate_contexts
       ]
     end
 
