@@ -1403,7 +1403,8 @@ class PopupView
       title: " #{popup_data[:title]} ",
       title_style: {
         fg: AppConfig.settings.theme_item(:window_title),
-        bg: AppConfig.settings.theme_item(:background)
+        bg: AppConfig.settings.theme_item(:background),
+        modifiers: popup_data[:title_bold] ? [:bold] : []
       },
       border_style: {
         fg: AppConfig.settings.theme_item(:window_border),
