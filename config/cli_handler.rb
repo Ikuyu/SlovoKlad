@@ -745,8 +745,8 @@ module CliHandler
 
     if existing_count.positive?
       overwrite_existing = prompt_yes_no(
-        'Overwrite existing contexts with newly generated ones?',
-        default: false
+        'Overwrite ALL existing contexts with newly generated ones?',
+        default: true
       )
     end
 
