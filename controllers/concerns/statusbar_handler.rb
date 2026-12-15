@@ -126,7 +126,7 @@ module StatusbarInputHandler
       replace_via_command
     when 'sound', 'sounds', 'so'
       toggle_sounds_via_command
-    when 'spinner', 'sp', 'spinner', 'ri'
+    when 'spinner', 'sp', 'rotation-indicator', 'ri'
       toggle_spinner_via_command
     when 'hover-focus', 'hf'
       toggle_mouse_focus_on_hover_via_command
