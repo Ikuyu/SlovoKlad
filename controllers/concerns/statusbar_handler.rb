@@ -67,7 +67,7 @@ module StatusbarInputHandler
       else
         request_deck_context_generation
       end
-    when 'verbs-drill', 'vd'
+    when 'verbs-drill', 'dv'
       return false unless prepare_verb_table_command_action
 
       start_verb_table_drill(settings)
@@ -75,7 +75,7 @@ module StatusbarInputHandler
       add_verb_via_command
     when 'edit-verb', 'ev'
       edit_verb_via_command
-    when 'delete-verbs', 'dv'
+    when 'delete-verbs'
       delete_verb_via_command
     when 'an', 'add-nodes'
       add_tree_node_via_command
