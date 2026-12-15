@@ -652,7 +652,7 @@ module PopupInputHandler
         else
           action = popup[:actions][popup[:selected_index].to_i]
 
-          if %i[study_submenu sort_submenu].include?(action)
+          if %i[study_submenu sort_submenu enrich_submenu].include?(action)
             configure_context_menu_submenu(popup, action)
           elsif popup[:context_menu_source] == :form
             perform_form_context_menu_action(action)
