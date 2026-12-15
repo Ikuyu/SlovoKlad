@@ -51,7 +51,6 @@
         "present_first_person_singular": "sono",
         "past_participle": "stato"
       },
-      "meaning": "zijn",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -59,11 +58,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:essere",
-      "meanings": {
-        "en": "to be",
-        "nl": "zijn"
-      }
+      "dataset_id": "it:essere"
     },
     {
       "infinitive": "avere",
@@ -71,7 +66,6 @@
         "present_first_person_singular": "ho",
         "past_participle": "avuto"
       },
-      "meaning": "hebben",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -79,11 +73,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:avere",
-      "meanings": {
-        "en": "to have",
-        "nl": "hebben"
-      }
+      "dataset_id": "it:avere"
     },
     {
       "infinitive": "fare",
@@ -91,18 +81,13 @@
         "present_first_person_singular": "faccio",
         "past_participle": "fatto"
       },
-      "meaning": "doen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:fare",
-      "meanings": {
-        "en": "to do; to make",
-        "nl": "doen"
-      }
+      "dataset_id": "it:fare"
     },
     {
       "infinitive": "andare",
@@ -110,7 +95,6 @@
         "present_first_person_singular": "vado",
         "past_participle": "andato"
       },
-      "meaning": "[[zichtbaar]] [[maken]]; aantonen; aanwezig zijn; behoren; beslaan; bezetten; bijwonen; creperen; de pijp aan Maarten geven; demonstreren; doen; doodgaan; eindigen; etaleren; exhiberen; expireren; functioneren; gaan; gebeuren; heengaan; horen; inslapen; insluimeren; kapotgaan; nokken; occuperen; omkomen; ontslapen; ophouden; optreden; overkomen; overlijden; passen; peigeren; plaatsvinden; redden; sluiten; sterven; stilleggen; stoppen; thuishoren; uitscheiden; uitstallen; vergaan; verplaatsen; verrekken; verscheiden; versmachten; voordoen; voorkomen; voorvallen; werken; zin hebben; zitten",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -118,11 +102,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:andare",
-      "meanings": {
-        "en": "to go",
-        "nl": "[[zichtbaar]] [[maken]]; aantonen; aanwezig zijn; behoren; beslaan; bezetten; bijwonen; creperen; de pijp aan Maarten geven; demonstreren; doen; doodgaan; eindigen; etaleren; exhiberen; expireren; functioneren; gaan; gebeuren; heengaan; horen; inslapen; insluimeren; kapotgaan; nokken; occuperen; omkomen; ontslapen; ophouden; optreden; overkomen; overlijden; passen; peigeren; plaatsvinden; redden; sluiten; sterven; stilleggen; stoppen; thuishoren; uitscheiden; uitstallen; vergaan; verplaatsen; verrekken; verscheiden; versmachten; voordoen; voorkomen; voorvallen; werken; zin hebben; zitten"
-      }
+      "dataset_id": "it:andare"
     },
     {
       "infinitive": "dire",
@@ -130,7 +110,6 @@
         "present_first_person_singular": "dico",
         "past_participle": "detto"
       },
-      "meaning": "zeggen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -138,11 +117,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:dire",
-      "meanings": {
-        "en": "to say; to tell",
-        "nl": "zeggen"
-      }
+      "dataset_id": "it:dire"
     },
     {
       "infinitive": "stare",
@@ -150,7 +125,6 @@
         "present_first_person_singular": "sto",
         "past_participle": "stato"
       },
-      "meaning": "blijven; zijn",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -158,11 +132,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:stare",
-      "meanings": {
-        "en": "to stay; to be",
-        "nl": "blijven; zijn"
-      }
+      "dataset_id": "it:stare"
     },
     {
       "infinitive": "potere",
@@ -170,7 +140,6 @@
         "present_first_person_singular": "posso",
         "past_participle": "potuto"
       },
-      "meaning": "kunnen; steriliseren; vermogen; wecken; weten",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -178,11 +147,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:potere",
-      "meanings": {
-        "en": "can; to be able to",
-        "nl": "kunnen; steriliseren; vermogen; wecken; weten"
-      }
+      "dataset_id": "it:potere"
     },
     {
       "infinitive": "sapere",
@@ -190,7 +155,6 @@
         "present_first_person_singular": "so",
         "past_participle": "saputo"
       },
-      "meaning": "weten",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -198,11 +162,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:sapere",
-      "meanings": {
-        "en": "to know; to know how",
-        "nl": "weten"
-      }
+      "dataset_id": "it:sapere"
     },
     {
       "infinitive": "volere",
@@ -210,18 +170,13 @@
         "present_first_person_singular": "voglio",
         "past_participle": "voluto"
       },
-      "meaning": "aanmerken; achten; beschouwen; bevinden; houden; oordelen; schatten; toelaten; verlangen; wens; wensen; willen; zien",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:volere",
-      "meanings": {
-        "en": "to want",
-        "nl": "aanmerken; achten; beschouwen; bevinden; houden; oordelen; schatten; toelaten; verlangen; wens; wensen; willen; zien"
-      }
+      "dataset_id": "it:volere"
     },
     {
       "infinitive": "dovere",
@@ -229,18 +184,13 @@
         "present_first_person_singular": "devo",
         "past_participle": "dovuto"
       },
-      "meaning": "dienen; hebben; moeten; schuldig zijn; willen; zullen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:dovere",
-      "meanings": {
-        "en": "must; to have to",
-        "nl": "dienen; hebben; moeten; schuldig zijn; willen; zullen"
-      }
+      "dataset_id": "it:dovere"
     },
     {
       "infinitive": "vedere",
@@ -248,7 +198,6 @@
         "present_first_person_singular": "vedo",
         "past_participle": "visto"
       },
-      "meaning": "zien",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -256,11 +205,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:vedere",
-      "meanings": {
-        "en": "to see",
-        "nl": "zien"
-      }
+      "dataset_id": "it:vedere"
     },
     {
       "infinitive": "pensare",
@@ -268,7 +213,6 @@
         "present_first_person_singular": "penso",
         "past_participle": "pensato"
       },
-      "meaning": "denken",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -276,11 +220,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:pensare",
-      "meanings": {
-        "en": "to think",
-        "nl": "denken"
-      }
+      "dataset_id": "it:pensare"
     },
     {
       "infinitive": "venire",
@@ -288,7 +228,6 @@
         "present_first_person_singular": "vengo",
         "past_participle": "venuto"
       },
-      "meaning": "komen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -296,11 +235,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:venire",
-      "meanings": {
-        "en": "to come",
-        "nl": "komen"
-      }
+      "dataset_id": "it:venire"
     },
     {
       "infinitive": "parlare",
@@ -308,7 +243,6 @@
         "present_first_person_singular": "parlo",
         "past_participle": "parlato"
       },
-      "meaning": "spreken",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -316,11 +250,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:parlare",
-      "meanings": {
-        "en": "to speak; to talk",
-        "nl": "spreken"
-      }
+      "dataset_id": "it:parlare"
     },
     {
       "infinitive": "prendere",
@@ -328,7 +258,6 @@
         "present_first_person_singular": "prendo",
         "past_participle": "preso"
       },
-      "meaning": "grijpen; nemen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -336,11 +265,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:prendere",
-      "meanings": {
-        "en": "to take; to catch",
-        "nl": "grijpen; nemen"
-      }
+      "dataset_id": "it:prendere"
     },
     {
       "infinitive": "sentire",
@@ -348,7 +273,6 @@
         "present_first_person_singular": "sento",
         "past_participle": "sentito"
       },
-      "meaning": "horen; proeven; voelen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -356,11 +280,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:sentire",
-      "meanings": {
-        "en": "to hear; to feel",
-        "nl": "horen; proeven; voelen"
-      }
+      "dataset_id": "it:sentire"
     },
     {
       "infinitive": "credere",
@@ -368,18 +288,13 @@
         "present_first_person_singular": "credo",
         "past_participle": "creduto"
       },
-      "meaning": "geloven",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:credere",
-      "meanings": {
-        "en": "to believe",
-        "nl": "geloven"
-      }
+      "dataset_id": "it:credere"
     },
     {
       "infinitive": "trovare",
@@ -387,7 +302,6 @@
         "present_first_person_singular": "trovo",
         "past_participle": "trovato"
       },
-      "meaning": "vinden",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -395,11 +309,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:trovare",
-      "meanings": {
-        "en": "to find",
-        "nl": "vinden"
-      }
+      "dataset_id": "it:trovare"
     },
     {
       "infinitive": "lasciare",
@@ -407,7 +317,6 @@
         "present_first_person_singular": "lascio",
         "past_participle": "lasciato"
       },
-      "meaning": "nalaten",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -415,11 +324,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:lasciare",
-      "meanings": {
-        "en": "to leave; to let",
-        "nl": "nalaten"
-      }
+      "dataset_id": "it:lasciare"
     },
     {
       "infinitive": "capire",
@@ -427,7 +332,6 @@
         "present_first_person_singular": "capisco",
         "past_participle": "capito"
       },
-      "meaning": "weten",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -435,11 +339,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:capire",
-      "meanings": {
-        "en": "to understand",
-        "nl": "weten"
-      }
+      "dataset_id": "it:capire"
     },
     {
       "infinitive": "chiamare",
@@ -447,18 +347,13 @@
         "present_first_person_singular": "chiamo",
         "past_participle": "chiamato"
       },
-      "meaning": "aanbellen; aanschellen; bellen; roepen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:chiamare",
-      "meanings": {
-        "en": "to call",
-        "nl": "aanbellen; aanschellen; bellen; roepen"
-      }
+      "dataset_id": "it:chiamare"
     },
     {
       "infinitive": "dare",
@@ -466,7 +361,6 @@
         "present_first_person_singular": "do",
         "past_participle": "dato"
       },
-      "meaning": "aftreden; communiceren; delen; geven; houden; mededelen; opgeven; overbrengen; toebrengen; toedienen; uitdelen; verdelen; voeren",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -474,11 +368,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:dare",
-      "meanings": {
-        "en": "to give",
-        "nl": "aftreden; communiceren; delen; geven; houden; mededelen; opgeven; overbrengen; toebrengen; toedienen; uitdelen; verdelen; voeren"
-      }
+      "dataset_id": "it:dare"
     },
     {
       "infinitive": "aspettare",
@@ -486,18 +376,13 @@
         "present_first_person_singular": "aspetto",
         "past_participle": "aspettato"
       },
-      "meaning": "wachten",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:aspettare",
-      "meanings": {
-        "en": "to wait; to expect",
-        "nl": "wachten"
-      }
+      "dataset_id": "it:aspettare"
     },
     {
       "infinitive": "guardare",
@@ -505,7 +390,6 @@
         "present_first_person_singular": "guardo",
         "past_participle": "guardato"
       },
-      "meaning": "aandacht besteden aan; aftasten; analyseren; behandelen; bekommeren om; bewaren; blikken; examineren; in de gaten houden; keuren; kijken; loeken; naspeuren; onderzoeken; speuren; toekijken; toezien; verzekeren; vorsen; zorgen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -513,11 +397,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:guardare",
-      "meanings": {
-        "en": "to look at; to watch",
-        "nl": "aandacht besteden aan; aftasten; analyseren; behandelen; bekommeren om; bewaren; blikken; examineren; in de gaten houden; keuren; kijken; loeken; naspeuren; onderzoeken; speuren; toekijken; toezien; verzekeren; vorsen; zorgen"
-      }
+      "dataset_id": "it:guardare"
     },
     {
       "infinitive": "mettere",
@@ -525,7 +405,6 @@
         "present_first_person_singular": "metto",
         "past_participle": "messo"
       },
-      "meaning": "doen; opzetten; plaatsen; zetten",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -533,11 +412,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:mettere",
-      "meanings": {
-        "en": "to put; to place",
-        "nl": "doen; opzetten; plaatsen; zetten"
-      }
+      "dataset_id": "it:mettere"
     },
     {
       "infinitive": "cercare",
@@ -545,7 +420,6 @@
         "present_first_person_singular": "cerco",
         "past_participle": "cercato"
       },
-      "meaning": "zoeken",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -553,11 +427,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:cercare",
-      "meanings": {
-        "en": "to look for; to try",
-        "nl": "zoeken"
-      }
+      "dataset_id": "it:cercare"
     },
     {
       "infinitive": "sembrare",
@@ -565,18 +435,13 @@
         "present_first_person_singular": "sembro",
         "past_participle": "sembrato"
       },
-      "meaning": "lijken; schijnen; voorkomen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:sembrare",
-      "meanings": {
-        "en": "to seem; to look",
-        "nl": "lijken; schijnen; voorkomen"
-      }
+      "dataset_id": "it:sembrare"
     },
     {
       "infinitive": "tornare",
@@ -584,7 +449,6 @@
         "present_first_person_singular": "torno",
         "past_participle": "tornato"
       },
-      "meaning": "terugkomen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -592,11 +456,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:tornare",
-      "meanings": {
-        "en": "to return; to come back",
-        "nl": "terugkomen"
-      }
+      "dataset_id": "it:tornare"
     },
     {
       "infinitive": "morire",
@@ -604,7 +464,6 @@
         "present_first_person_singular": "muoio",
         "past_participle": "morto"
       },
-      "meaning": "creperen; de pijp aan Maarten geven; doezelen; doodgaan; eindigen; expireren; heengaan; inslapen; insluimeren; kapotgaan; nokken; omkomen; ontslapen; ophouden; overlijden; peigeren; sterven; stilleggen; stoppen; uitscheiden; uitsterven; vergaan; verrekken; verscheiden; versmachten; vervagen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -612,11 +471,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:morire",
-      "meanings": {
-        "en": "to die",
-        "nl": "creperen; de pijp aan Maarten geven; doezelen; doodgaan; eindigen; expireren; heengaan; inslapen; insluimeren; kapotgaan; nokken; omkomen; ontslapen; ophouden; overlijden; peigeren; sterven; stilleggen; stoppen; uitscheiden; uitsterven; vergaan; verrekken; verscheiden; versmachten; vervagen"
-      }
+      "dataset_id": "it:morire"
     },
     {
       "infinitive": "chiedere",
@@ -624,7 +479,6 @@
         "present_first_person_singular": "chiedo",
         "past_participle": "chiesto"
       },
-      "meaning": "aannemen; afvragen; navragen; vooropstellen; vragen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -632,11 +486,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:chiedere",
-      "meanings": {
-        "en": "to ask; to ask for",
-        "nl": "aannemen; afvragen; navragen; vooropstellen; vragen"
-      }
+      "dataset_id": "it:chiedere"
     },
     {
       "infinitive": "portare",
@@ -644,7 +494,6 @@
         "present_first_person_singular": "porto",
         "past_participle": "portato"
       },
-      "meaning": "brengen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -652,11 +501,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:portare",
-      "meanings": {
-        "en": "to bring; to carry; to wear",
-        "nl": "brengen"
-      }
+      "dataset_id": "it:portare"
     },
     {
       "infinitive": "arrivare",
@@ -664,15 +509,10 @@
         "present_first_person_singular": "arrivo",
         "past_participle": "arrivato"
       },
-      "meaning": "",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11"
       ],
-      "dataset_id": "it:arrivare",
-      "meanings": {
-        "en": "to arrive",
-        "nl": ""
-      }
+      "dataset_id": "it:arrivare"
     },
     {
       "infinitive": "conoscere",
@@ -680,7 +520,6 @@
         "present_first_person_singular": "conosco",
         "past_participle": "conosciuto"
       },
-      "meaning": "kennen; weten",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -688,11 +527,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:conoscere",
-      "meanings": {
-        "en": "to know; to meet",
-        "nl": "kennen; weten"
-      }
+      "dataset_id": "it:conoscere"
     },
     {
       "infinitive": "riuscire",
@@ -700,18 +535,13 @@
         "present_first_person_singular": "riesco",
         "past_participle": "riuscito"
       },
-      "meaning": "bestaan; gaan; gelukken; lukken; plaatsvinden; slagen; wezen; worden; zijn",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:riuscire",
-      "meanings": {
-        "en": "to manage; to succeed",
-        "nl": "bestaan; gaan; gelukken; lukken; plaatsvinden; slagen; wezen; worden; zijn"
-      }
+      "dataset_id": "it:riuscire"
     },
     {
       "infinitive": "finire",
@@ -719,7 +549,6 @@
         "present_first_person_singular": "finisco",
         "past_participle": "finito"
       },
-      "meaning": "eindigen; stoppen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -727,11 +556,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:finire",
-      "meanings": {
-        "en": "to finish; to end",
-        "nl": "eindigen; stoppen"
-      }
+      "dataset_id": "it:finire"
     },
     {
       "infinitive": "tenere",
@@ -739,7 +564,6 @@
         "present_first_person_singular": "tengo",
         "past_participle": "tenuto"
       },
-      "meaning": "houden",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -747,11 +571,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:tenere",
-      "meanings": {
-        "en": "to hold; to keep",
-        "nl": "houden"
-      }
+      "dataset_id": "it:tenere"
     },
     {
       "infinitive": "ricordare",
@@ -759,7 +579,6 @@
         "present_first_person_singular": "ricordo",
         "past_participle": "ricordato"
       },
-      "meaning": "aangeven; bijblijven; doen denken; eraan denken; erkennen; gedenken; herinneren; noemen; onthouden; refereren; reproduceren; te binnen schieten; terughalen; terugverwijzen; terugwijzen; verwijzen; zich herinneren",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -767,11 +586,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:ricordare",
-      "meanings": {
-        "en": "to remember; to remind",
-        "nl": "aangeven; bijblijven; doen denken; eraan denken; erkennen; gedenken; herinneren; noemen; onthouden; refereren; reproduceren; te binnen schieten; terughalen; terugverwijzen; terugwijzen; verwijzen; zich herinneren"
-      }
+      "dataset_id": "it:ricordare"
     },
     {
       "infinitive": "aiutare",
@@ -779,18 +594,13 @@
         "present_first_person_singular": "aiuto",
         "past_participle": "aiutato"
       },
-      "meaning": "helpen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:aiutare",
-      "meanings": {
-        "en": "to help",
-        "nl": "helpen"
-      }
+      "dataset_id": "it:aiutare"
     },
     {
       "infinitive": "servire",
@@ -798,18 +608,13 @@
         "present_first_person_singular": "servo",
         "past_participle": "servito"
       },
-      "meaning": "dienen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:servire",
-      "meanings": {
-        "en": "to serve; to be useful",
-        "nl": "dienen"
-      }
+      "dataset_id": "it:servire"
     },
     {
       "infinitive": "perdere",
@@ -817,18 +622,13 @@
         "present_first_person_singular": "perdo",
         "past_participle": "perso"
       },
-      "meaning": "verliezen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:perdere",
-      "meanings": {
-        "en": "to lose; to miss",
-        "nl": "verliezen"
-      }
+      "dataset_id": "it:perdere"
     },
     {
       "infinitive": "uscire",
@@ -836,7 +636,6 @@
         "present_first_person_singular": "esco",
         "past_participle": "uscito"
       },
-      "meaning": "bekomen; flirten; goed groeien; leiden; resulteren; uitdraaien; uitgaan; uitkomen; uitlopen; uitmonden; uitpakken; uitvallen; vallen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -844,11 +643,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:uscire",
-      "meanings": {
-        "en": "to go out; to leave",
-        "nl": "bekomen; flirten; goed groeien; leiden; resulteren; uitdraaien; uitgaan; uitkomen; uitlopen; uitmonden; uitpakken; uitvallen; vallen"
-      }
+      "dataset_id": "it:uscire"
     },
     {
       "infinitive": "entrare",
@@ -856,7 +651,6 @@
         "present_first_person_singular": "entro",
         "past_participle": "entrato"
       },
-      "meaning": "aansluiten; binnendringen; binnengaan; harmoniëren; ingaan; opstappen; toetreden; verenigen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -864,11 +658,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:entrare",
-      "meanings": {
-        "en": "to enter; to go in",
-        "nl": "aansluiten; binnendringen; binnengaan; harmoniëren; ingaan; opstappen; toetreden; verenigen"
-      }
+      "dataset_id": "it:entrare"
     },
     {
       "infinitive": "ascoltare",
@@ -876,18 +666,13 @@
         "present_first_person_singular": "ascolto",
         "past_participle": "ascoltato"
       },
-      "meaning": "horen; luisteren; toehoren",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:ascoltare",
-      "meanings": {
-        "en": "to listen",
-        "nl": "horen; luisteren; toehoren"
-      }
+      "dataset_id": "it:ascoltare"
     },
     {
       "infinitive": "provare",
@@ -895,7 +680,6 @@
         "present_first_person_singular": "provo",
         "past_participle": "provato"
       },
-      "meaning": "proberen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -903,11 +687,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:provare",
-      "meanings": {
-        "en": "to try; to try on",
-        "nl": "proberen"
-      }
+      "dataset_id": "it:provare"
     },
     {
       "infinitive": "lavorare",
@@ -915,7 +695,6 @@
         "present_first_person_singular": "lavoro",
         "past_participle": "lavorato"
       },
-      "meaning": "werken",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -923,11 +702,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:lavorare",
-      "meanings": {
-        "en": "to work",
-        "nl": "werken"
-      }
+      "dataset_id": "it:lavorare"
     },
     {
       "infinitive": "usare",
@@ -935,7 +710,6 @@
         "present_first_person_singular": "uso",
         "past_participle": "usato"
       },
-      "meaning": "aanwenden; benutten; bezigen; gebruiken; hanteren; nemen; pakken; toepassen; utiliseren; verwerken",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -943,11 +717,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:usare",
-      "meanings": {
-        "en": "to use",
-        "nl": "aanwenden; benutten; bezigen; gebruiken; hanteren; nemen; pakken; toepassen; utiliseren; verwerken"
-      }
+      "dataset_id": "it:usare"
     },
     {
       "infinitive": "amare",
@@ -955,7 +725,6 @@
         "present_first_person_singular": "amo",
         "past_participle": "amato"
       },
-      "meaning": "aanbidden; adoreren; believen; blieven; gek zijn op; geven; hechten; houden; houden van; moeten; mogen; vereren; vrijen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -963,11 +732,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:amare",
-      "meanings": {
-        "en": "to love",
-        "nl": "aanbidden; adoreren; believen; blieven; gek zijn op; geven; hechten; houden; houden van; moeten; mogen; vereren; vrijen"
-      }
+      "dataset_id": "it:amare"
     },
     {
       "infinitive": "diventare",
@@ -975,18 +740,13 @@
         "present_first_person_singular": "divento",
         "past_participle": "diventato"
       },
-      "meaning": "gaan; geraken; komen; raken; treden; vallen; worden",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:diventare",
-      "meanings": {
-        "en": "to become",
-        "nl": "gaan; geraken; komen; raken; treden; vallen; worden"
-      }
+      "dataset_id": "it:diventare"
     },
     {
       "infinitive": "passare",
@@ -994,7 +754,6 @@
         "present_first_person_singular": "passo",
         "past_participle": "passato"
       },
-      "meaning": "voorbijgaan",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1002,11 +761,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:passare",
-      "meanings": {
-        "en": "to pass; to spend time",
-        "nl": "voorbijgaan"
-      }
+      "dataset_id": "it:passare"
     },
     {
       "infinitive": "rimanere",
@@ -1014,7 +769,6 @@
         "present_first_person_singular": "rimango",
         "past_participle": "rimasto"
       },
-      "meaning": "blijven",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1022,11 +776,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:rimanere",
-      "meanings": {
-        "en": "to stay; to remain",
-        "nl": "blijven"
-      }
+      "dataset_id": "it:rimanere"
     },
     {
       "infinitive": "mangiare",
@@ -1034,7 +784,6 @@
         "present_first_person_singular": "mangio",
         "past_participle": "mangiato"
       },
-      "meaning": "eten; maaltijden; tafelen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1042,11 +791,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:mangiare",
-      "meanings": {
-        "en": "to eat",
-        "nl": "eten; maaltijden; tafelen"
-      }
+      "dataset_id": "it:mangiare"
     },
     {
       "infinitive": "mandare",
@@ -1054,18 +799,13 @@
         "present_first_person_singular": "mando",
         "past_participle": "mandato"
       },
-      "meaning": "opsturen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:mandare",
-      "meanings": {
-        "en": "to send",
-        "nl": "opsturen"
-      }
+      "dataset_id": "it:mandare"
     },
     {
       "infinitive": "aprire",
@@ -1073,7 +813,6 @@
         "present_first_person_singular": "apro",
         "past_participle": "aperto"
       },
-      "meaning": "aanvoeren; aanzetten; beginnen; een aanvang nemen; inhuldigen; initiëren; inschakelen; intreden; inwijden; inzetten; leiden; ontgrendelen; ontsluiten; ontvouwen; opendoen; openen; openmaken; openstellen; openvouwen; openzetten; uitklappen; uitvouwen; vooroplopen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1081,11 +820,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:aprire",
-      "meanings": {
-        "en": "to open",
-        "nl": "aanvoeren; aanzetten; beginnen; een aanvang nemen; inhuldigen; initiëren; inschakelen; intreden; inwijden; inzetten; leiden; ontgrendelen; ontsluiten; ontvouwen; opendoen; openen; openmaken; openstellen; openvouwen; openzetten; uitklappen; uitvouwen; vooroplopen"
-      }
+      "dataset_id": "it:aprire"
     },
     {
       "infinitive": "smettere",
@@ -1093,7 +828,6 @@
         "present_first_person_singular": "smetto",
         "past_participle": "smesso"
       },
-      "meaning": "eindigen; stoppen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1101,11 +835,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:smettere",
-      "meanings": {
-        "en": "to stop; to quit",
-        "nl": "eindigen; stoppen"
-      }
+      "dataset_id": "it:smettere"
     },
     {
       "infinitive": "restare",
@@ -1113,7 +843,6 @@
         "present_first_person_singular": "resto",
         "past_participle": "restato"
       },
-      "meaning": "blijven",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1121,11 +850,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:restare",
-      "meanings": {
-        "en": "to stay; to remain",
-        "nl": "blijven"
-      }
+      "dataset_id": "it:restare"
     },
     {
       "infinitive": "cambiare",
@@ -1133,7 +858,6 @@
         "present_first_person_singular": "cambio",
         "past_participle": "cambiato"
       },
-      "meaning": "omzetten; variëren; veranderen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1141,11 +865,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:cambiare",
-      "meanings": {
-        "en": "to change",
-        "nl": "omzetten; variëren; veranderen"
-      }
+      "dataset_id": "it:cambiare"
     },
     {
       "infinitive": "sperare",
@@ -1153,7 +873,6 @@
         "present_first_person_singular": "spero",
         "past_participle": "sperato"
       },
-      "meaning": "hopen; wens; wensen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1161,11 +880,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:sperare",
-      "meanings": {
-        "en": "to hope",
-        "nl": "hopen; wens; wensen"
-      }
+      "dataset_id": "it:sperare"
     },
     {
       "infinitive": "continuare",
@@ -1173,7 +888,6 @@
         "present_first_person_singular": "continuo",
         "past_participle": "continuato"
       },
-      "meaning": "bestendigen; blijven; consolideren; houden; stabiliseren",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1181,11 +895,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:continuare",
-      "meanings": {
-        "en": "to continue",
-        "nl": "bestendigen; blijven; consolideren; houden; stabiliseren"
-      }
+      "dataset_id": "it:continuare"
     },
     {
       "infinitive": "scoprire",
@@ -1193,18 +903,13 @@
         "present_first_person_singular": "scopro",
         "past_participle": "scoperto"
       },
-      "meaning": "ontdekken",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:scoprire",
-      "meanings": {
-        "en": "to discover; to find out",
-        "nl": "ontdekken"
-      }
+      "dataset_id": "it:scoprire"
     },
     {
       "infinitive": "vivere",
@@ -1212,7 +917,6 @@
         "present_first_person_singular": "vivo",
         "past_participle": "vissuto"
       },
-      "meaning": "leven; overleven; voortbestaan",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1220,11 +924,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:vivere",
-      "meanings": {
-        "en": "to live",
-        "nl": "leven; overleven; voortbestaan"
-      }
+      "dataset_id": "it:vivere"
     },
     {
       "infinitive": "iniziare",
@@ -1232,18 +932,13 @@
         "present_first_person_singular": "inizio",
         "past_participle": "iniziato"
       },
-      "meaning": "beginnen; inzetten",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:iniziare",
-      "meanings": {
-        "en": "to begin; to start",
-        "nl": "beginnen; inzetten"
-      }
+      "dataset_id": "it:iniziare"
     },
     {
       "infinitive": "scrivere",
@@ -1251,7 +946,6 @@
         "present_first_person_singular": "scrivo",
         "past_participle": "scritto"
       },
-      "meaning": "schrijven",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1259,11 +953,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:scrivere",
-      "meanings": {
-        "en": "to write",
-        "nl": "schrijven"
-      }
+      "dataset_id": "it:scrivere"
     },
     {
       "infinitive": "bere",
@@ -1271,7 +961,6 @@
         "present_first_person_singular": "bevo",
         "past_participle": "bevuto"
       },
-      "meaning": "drinken; inslikken; slikken",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1279,11 +968,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:bere",
-      "meanings": {
-        "en": "to drink",
-        "nl": "drinken; inslikken; slikken"
-      }
+      "dataset_id": "it:bere"
     },
     {
       "infinitive": "fermare",
@@ -1291,7 +976,6 @@
         "present_first_person_singular": "fermo",
         "past_participle": "fermato"
       },
-      "meaning": "aanhankelijk; houden; keren; stilzetten; stoppen; tegenhouden",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1299,11 +983,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:fermare",
-      "meanings": {
-        "en": "to stop",
-        "nl": "aanhankelijk; houden; keren; stilzetten; stoppen; tegenhouden"
-      }
+      "dataset_id": "it:fermare"
     },
     {
       "infinitive": "chiudere",
@@ -1311,7 +991,6 @@
         "present_first_person_singular": "chiudo",
         "past_participle": "chiuso"
       },
-      "meaning": "afsluiten; sluiten; uitzetten",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1319,11 +998,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:chiudere",
-      "meanings": {
-        "en": "to close; to shut",
-        "nl": "afsluiten; sluiten; uitzetten"
-      }
+      "dataset_id": "it:chiudere"
     },
     {
       "infinitive": "pagare",
@@ -1331,7 +1006,6 @@
         "present_first_person_singular": "pago",
         "past_participle": "pagato"
       },
-      "meaning": "aflossen; belonen; betalen; bloeden; boeten; boeten voor; dokken; inlossen; lappen; lonen; neerleggen; neertellen; renderen; schokken; terugbetalen; vergelden",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1339,11 +1013,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:pagare",
-      "meanings": {
-        "en": "to pay",
-        "nl": "aflossen; belonen; betalen; bloeden; boeten; boeten voor; dokken; inlossen; lappen; lonen; neerleggen; neertellen; renderen; schokken; terugbetalen; vergelden"
-      }
+      "dataset_id": "it:pagare"
     },
     {
       "infinitive": "dormire",
@@ -1351,7 +1021,6 @@
         "present_first_person_singular": "dormo",
         "past_participle": "dormito"
       },
-      "meaning": "bronzen; keveren; knorren; maffen; meuren; pitten; rusten; slapen; snurken",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1359,11 +1028,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:dormire",
-      "meanings": {
-        "en": "to sleep",
-        "nl": "bronzen; keveren; knorren; maffen; meuren; pitten; rusten; slapen; snurken"
-      }
+      "dataset_id": "it:dormire"
     },
     {
       "infinitive": "salvare",
@@ -1371,7 +1036,6 @@
         "present_first_person_singular": "salvo",
         "past_participle": "salvato"
       },
-      "meaning": "behouden; bevrijden; redden; verlossen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1379,11 +1043,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:salvare",
-      "meanings": {
-        "en": "to save; to rescue",
-        "nl": "behouden; bevrijden; redden; verlossen"
-      }
+      "dataset_id": "it:salvare"
     },
     {
       "infinitive": "controllare",
@@ -1391,18 +1051,13 @@
         "present_first_person_singular": "controllo",
         "past_participle": "controllato"
       },
-      "meaning": "overzien; toezien",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:controllare",
-      "meanings": {
-        "en": "to check; to control",
-        "nl": "overzien; toezien"
-      }
+      "dataset_id": "it:controllare"
     },
     {
       "infinitive": "sbagliare",
@@ -1410,18 +1065,13 @@
         "present_first_person_singular": "sbaglio",
         "past_participle": "sbagliato"
       },
-      "meaning": "missen; struikelen; uitglijden",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:sbagliare",
-      "meanings": {
-        "en": "to make a mistake",
-        "nl": "missen; struikelen; uitglijden"
-      }
+      "dataset_id": "it:sbagliare"
     },
     {
       "infinitive": "dimenticare",
@@ -1429,7 +1079,6 @@
         "present_first_person_singular": "dimentico",
         "past_participle": "dimenticato"
       },
-      "meaning": "vergeten",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1437,11 +1086,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:dimenticare",
-      "meanings": {
-        "en": "to forget",
-        "nl": "vergeten"
-      }
+      "dataset_id": "it:dimenticare"
     },
     {
       "infinitive": "immaginare",
@@ -1449,7 +1094,6 @@
         "present_first_person_singular": "immagino",
         "past_participle": "immaginato"
       },
-      "meaning": "veronderstellen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1457,11 +1101,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:immaginare",
-      "meanings": {
-        "en": "to imagine",
-        "nl": "veronderstellen"
-      }
+      "dataset_id": "it:immaginare"
     },
     {
       "infinitive": "rispondere",
@@ -1469,7 +1109,6 @@
         "present_first_person_singular": "rispondo",
         "past_participle": "risposto"
       },
-      "meaning": "antwoorden; reageren",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1477,11 +1116,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:rispondere",
-      "meanings": {
-        "en": "to answer; to reply",
-        "nl": "antwoorden; reageren"
-      }
+      "dataset_id": "it:rispondere"
     },
     {
       "infinitive": "incontrare",
@@ -1489,7 +1124,6 @@
         "present_first_person_singular": "incontro",
         "past_participle": "incontrato"
       },
-      "meaning": "ontmoeten; tegenkomen; treffen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1497,11 +1131,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:incontrare",
-      "meanings": {
-        "en": "to meet",
-        "nl": "ontmoeten; tegenkomen; treffen"
-      }
+      "dataset_id": "it:incontrare"
     },
     {
       "infinitive": "decidere",
@@ -1509,7 +1139,6 @@
         "present_first_person_singular": "decido",
         "past_participle": "deciso"
       },
-      "meaning": "beslissen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1517,11 +1146,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:decidere",
-      "meanings": {
-        "en": "to decide",
-        "nl": "beslissen"
-      }
+      "dataset_id": "it:decidere"
     },
     {
       "infinitive": "comprare",
@@ -1529,7 +1154,6 @@
         "present_first_person_singular": "compro",
         "past_participle": "comprato"
       },
-      "meaning": "aankopen; kopen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1537,11 +1161,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:comprare",
-      "meanings": {
-        "en": "to buy",
-        "nl": "aankopen; kopen"
-      }
+      "dataset_id": "it:comprare"
     },
     {
       "infinitive": "cominciare",
@@ -1549,18 +1169,13 @@
         "present_first_person_singular": "comincio",
         "past_participle": "cominciato"
       },
-      "meaning": "beginnen; inzetten",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:cominciare",
-      "meanings": {
-        "en": "to begin; to start",
-        "nl": "beginnen; inzetten"
-      }
+      "dataset_id": "it:cominciare"
     },
     {
       "infinitive": "nascondere",
@@ -1568,18 +1183,13 @@
         "present_first_person_singular": "nascondo",
         "past_participle": "nascosto"
       },
-      "meaning": "schuilen; verbergen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:nascondere",
-      "meanings": {
-        "en": "to hide",
-        "nl": "schuilen; verbergen"
-      }
+      "dataset_id": "it:nascondere"
     },
     {
       "infinitive": "seguire",
@@ -1587,7 +1197,6 @@
         "present_first_person_singular": "seguo",
         "past_participle": "seguito"
       },
-      "meaning": "volgen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1595,11 +1204,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:seguire",
-      "meanings": {
-        "en": "to follow",
-        "nl": "volgen"
-      }
+      "dataset_id": "it:seguire"
     },
     {
       "infinitive": "giocare",
@@ -1607,7 +1212,6 @@
         "present_first_person_singular": "gioco",
         "past_participle": "giocato"
       },
-      "meaning": "spelen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1615,11 +1219,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:giocare",
-      "meanings": {
-        "en": "to play",
-        "nl": "spelen"
-      }
+      "dataset_id": "it:giocare"
     },
     {
       "infinitive": "vincere",
@@ -1627,7 +1227,6 @@
         "present_first_person_singular": "vinco",
         "past_participle": "vinto"
       },
-      "meaning": "overwinnen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1635,11 +1234,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:vincere",
-      "meanings": {
-        "en": "to win",
-        "nl": "overwinnen"
-      }
+      "dataset_id": "it:vincere"
     },
     {
       "infinitive": "ricevere",
@@ -1647,7 +1242,6 @@
         "present_first_person_singular": "ricevo",
         "past_participle": "ricevuto"
       },
-      "meaning": "ontvangen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1655,11 +1249,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:ricevere",
-      "meanings": {
-        "en": "to receive",
-        "nl": "ontvangen"
-      }
+      "dataset_id": "it:ricevere"
     },
     {
       "infinitive": "leggere",
@@ -1667,7 +1257,6 @@
         "present_first_person_singular": "leggo",
         "past_participle": "letto"
       },
-      "meaning": "lezen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1675,11 +1264,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:leggere",
-      "meanings": {
-        "en": "to read",
-        "nl": "lezen"
-      }
+      "dataset_id": "it:leggere"
     },
     {
       "infinitive": "studiare",
@@ -1687,18 +1272,13 @@
         "present_first_person_singular": "studio",
         "past_participle": "studiato"
       },
-      "meaning": "analyseren; bestuderen; nadenken; onderzoeken; overdenken; overpeinzen; overwegen; uitspitten",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:studiare",
-      "meanings": {
-        "en": "to study",
-        "nl": "analyseren; bestuderen; nadenken; onderzoeken; overdenken; overpeinzen; overwegen; uitspitten"
-      }
+      "dataset_id": "it:studiare"
     },
     {
       "infinitive": "vendere",
@@ -1706,7 +1286,6 @@
         "present_first_person_singular": "vendo",
         "past_participle": "venduto"
       },
-      "meaning": "slijten; verhandelen; verkopen; verlinken; verraden",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1714,11 +1293,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:vendere",
-      "meanings": {
-        "en": "to sell",
-        "nl": "slijten; verhandelen; verkopen; verlinken; verraden"
-      }
+      "dataset_id": "it:vendere"
     },
     {
       "infinitive": "correre",
@@ -1726,7 +1301,6 @@
         "present_first_person_singular": "corro",
         "past_participle": "corso"
       },
-      "meaning": "afjakkeren; afraffelen; afraggen; aframmelen; afroffelen; bespoedigen; draven; galopperen; haasten; hardlopen; hollen; jachten; jagen; opschieten; rennen; verhaasten; vlotten; voortjagen; voortmaken; zich haasten",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1734,11 +1308,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:correre",
-      "meanings": {
-        "en": "to run",
-        "nl": "afjakkeren; afraffelen; afraggen; aframmelen; afroffelen; bespoedigen; draven; galopperen; haasten; hardlopen; hollen; jachten; jagen; opschieten; rennen; verhaasten; vlotten; voortjagen; voortmaken; zich haasten"
-      }
+      "dataset_id": "it:correre"
     },
     {
       "infinitive": "viaggiare",
@@ -1746,18 +1316,13 @@
         "present_first_person_singular": "viaggio",
         "past_participle": "viaggiato"
       },
-      "meaning": "reis; reizen; trekken",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:viaggiare",
-      "meanings": {
-        "en": "to travel",
-        "nl": "reis; reizen; trekken"
-      }
+      "dataset_id": "it:viaggiare"
     },
     {
       "infinitive": "abitare",
@@ -1765,18 +1330,13 @@
         "present_first_person_singular": "abito",
         "past_participle": "abitato"
       },
-      "meaning": "bevolken",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:abitare",
-      "meanings": {
-        "en": "to live; to reside",
-        "nl": "bevolken"
-      }
+      "dataset_id": "it:abitare"
     },
     {
       "infinitive": "svegliarsi",
@@ -1784,18 +1344,13 @@
         "present_first_person_singular": "mi sveglio",
         "past_participle": "svegliato"
       },
-      "meaning": "oproepen; wakker maken; wekken",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:svegliarsi",
-      "meanings": {
-        "en": "to wake up",
-        "nl": "oproepen; wakker maken; wekken"
-      }
+      "dataset_id": "it:svegliarsi"
     },
     {
       "infinitive": "alzarsi",
@@ -1803,7 +1358,6 @@
         "present_first_person_singular": "mi alzo",
         "past_participle": "alzato"
       },
-      "meaning": "klimmen; omhoogkomen; opkomen; oplopen; opstaan; optrekken; stijgen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1811,11 +1365,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:alzarsi",
-      "meanings": {
-        "en": "to get up",
-        "nl": "klimmen; omhoogkomen; opkomen; oplopen; opstaan; optrekken; stijgen"
-      }
+      "dataset_id": "it:alzarsi"
     },
     {
       "infinitive": "lavarsi",
@@ -1823,18 +1373,13 @@
         "present_first_person_singular": "mi lavo",
         "past_participle": "lavato"
       },
-      "meaning": "reinigen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:lavarsi",
-      "meanings": {
-        "en": "to wash oneself",
-        "nl": "reinigen"
-      }
+      "dataset_id": "it:lavarsi"
     },
     {
       "infinitive": "pulire",
@@ -1842,7 +1387,6 @@
         "present_first_person_singular": "pulisco",
         "past_participle": "pulito"
       },
-      "meaning": "zuiveren",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1850,11 +1394,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:pulire",
-      "meanings": {
-        "en": "to clean",
-        "nl": "zuiveren"
-      }
+      "dataset_id": "it:pulire"
     },
     {
       "infinitive": "preparare",
@@ -1862,18 +1402,13 @@
         "present_first_person_singular": "preparo",
         "past_participle": "preparato"
       },
-      "meaning": "bereiden; klaarmaken",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:preparare",
-      "meanings": {
-        "en": "to prepare",
-        "nl": "bereiden; klaarmaken"
-      }
+      "dataset_id": "it:preparare"
     },
     {
       "infinitive": "cucinare",
@@ -1881,18 +1416,13 @@
         "present_first_person_singular": "cucino",
         "past_participle": "cucinato"
       },
-      "meaning": "bereiden; brouwen; klaarmaken; koken; toebereiden",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:cucinare",
-      "meanings": {
-        "en": "to cook",
-        "nl": "bereiden; brouwen; klaarmaken; koken; toebereiden"
-      }
+      "dataset_id": "it:cucinare"
     },
     {
       "infinitive": "imparare",
@@ -1900,18 +1430,13 @@
         "present_first_person_singular": "imparo",
         "past_participle": "imparato"
       },
-      "meaning": "leren",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:imparare",
-      "meanings": {
-        "en": "to learn",
-        "nl": "leren"
-      }
+      "dataset_id": "it:imparare"
     },
     {
       "infinitive": "telefonare",
@@ -1919,18 +1444,13 @@
         "present_first_person_singular": "telefono",
         "past_participle": "telefonato"
       },
-      "meaning": "aanbellen; aanschellen; bellen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:telefonare",
-      "meanings": {
-        "en": "to telephone; to call",
-        "nl": "aanbellen; aanschellen; bellen"
-      }
+      "dataset_id": "it:telefonare"
     },
     {
       "infinitive": "spiegare",
@@ -1938,7 +1458,6 @@
         "present_first_person_singular": "spiego",
         "past_participle": "spiegato"
       },
-      "meaning": "ontvouwen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1946,11 +1465,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:spiegare",
-      "meanings": {
-        "en": "to explain",
-        "nl": "ontvouwen"
-      }
+      "dataset_id": "it:spiegare"
     },
     {
       "infinitive": "nuotare",
@@ -1958,7 +1473,6 @@
         "present_first_person_singular": "nuoto",
         "past_participle": "nuotato"
       },
-      "meaning": "afzwemmen; drijven; vlotten",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
@@ -1966,11 +1480,7 @@
         "cygnet-omw-iwn",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:nuotare",
-      "meanings": {
-        "en": "to swim",
-        "nl": "afzwemmen; drijven; vlotten"
-      }
+      "dataset_id": "it:nuotare"
     },
     {
       "infinitive": "insegnare",
@@ -1978,18 +1488,13 @@
         "present_first_person_singular": "insegno",
         "past_participle": "insegnato"
       },
-      "meaning": "aanleren; bijbrengen; doceren; leren; lesgeven; onderrichten; onderwijzen; opleiden; scholen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:insegnare",
-      "meanings": {
-        "en": "to teach",
-        "nl": "aanleren; bijbrengen; doceren; leren; lesgeven; onderrichten; onderwijzen; opleiden; scholen"
-      }
+      "dataset_id": "it:insegnare"
     },
     {
       "infinitive": "preferire",
@@ -1997,25 +1502,13 @@
         "present_first_person_singular": "preferisco",
         "past_participle": "preferito"
       },
-      "meaning": "verkiezen",
       "source_ids": [
         "verbavia-it-frequency-2026-11-11",
         "cygnet-odwn-nl",
         "cygnet-omw-it",
         "cygnet-pwn"
       ],
-      "dataset_id": "it:preferire",
-      "meanings": {
-        "en": "to prefer",
-        "nl": "verkiezen"
-      }
+      "dataset_id": "it:preferire"
     }
-  ],
-  "meaning_language": "nl",
-  "meaning_lookup": {
-    "provider": "Cygnet",
-    "release": "2026.12.05",
-    "url": "https://github.com/omwn/cygnet/releases/tag/2026.12.05",
-    "method": "shared VERB synset; both entries VERB; rank-0 lemma forms; Wiktionary/Kaikki provenance rejected; unique most-supported target lemma"
-  }
+  ]
 }
