@@ -109,7 +109,6 @@ module CliHandler
       verb_table_language_set: false,
       reset_verb_tables: false,
       fill_verb_meanings: nil,
-      fill_meanings: false,
       generate_context: false,
       configure_services: false,
       apkg_path: nil,
@@ -154,9 +153,6 @@ module CliHandler
 
         #{@app_name} --generate-context FILE
             Use AI to generate 3–10 word example contexts for all decks.
-
-        #{@app_name} --fill-meanings FILE
-            Translate missing term meanings online.
 
         #{@app_name} --configure-services
             Configure Google Translate and Cloudflare service credentials.
@@ -260,10 +256,6 @@ module CliHandler
         options[:reset_verb_tables] = true
       end
 
-      opts.on('--fill-meanings', 'Translate missing term meanings online') do
-        options[:fill_meanings] = true
-      end
-
       opts.on('--fill-verb-meanings LANG', 'Translate missing verb meanings online (e.g. nl)') do |lang|
         options[:fill_verb_meanings] = lang.to_s.strip.downcase
       end
@@ -338,7 +330,6 @@ module CliHandler
       options[:list_verb_tables] ||
       options[:reset_verb_tables] ||
       options[:fill_verb_meanings] ||
-      options[:fill_meanings] ||
       options[:generate_context] ||
       options[:configure_services]
   end
@@ -471,18 +462,13 @@ module CliHandler
     # meaning lookup has existing infinitives to process.
     if options[:import_verb_tables]
       execute_verb_table_import_action(db, target_file, options[:verb_table_language])
-      unless options[:fill_verb_meanings] || options[:fill_meanings] || options[:generate_context]
+      unless options[:fill_verb_meanings] || options[:generate_context]
         exit(0)
       end
     end
 
     if options[:fill_verb_meanings]
       execute_verb_meaning_fill_action(db, target_file, options[:fill_verb_meanings])
-      exit(0)
-    end
-
-    if options[:fill_meanings]
-      execute_deck_meaning_fill_action(db, target_file)
       exit(0)
     end
 
@@ -629,36 +615,6 @@ module CliHandler
       $stderr.write("\r\e[2K")
       $stderr.flush
     end
-  end
-
-  private_class_method def self.execute_deck_meaning_fill_action(db, target_file)
-    require_relative '../models/deck_meaning_translation_service'
-    config = ProviderCredentialsStore.new.read('google_translate')
-    provider = config['mode'].to_s == 'cloud_api' && !config['api_key'].to_s.strip.empty? ? 'cloud_api' : 'endpoint'
-    service = DeckMeaningTranslationService.new(
-      provider: provider,
-      api_key: config['api_key']
-    )
-    stats = with_cli_spinner('Translating missing deck meanings') do
-      service.fill_library(db)
-    end
-    if stats[:target_language].nil? && stats[:translated].zero? && stats[:failed].zero?
-      puts 'No missing meanings found.'
-      return
-    end
-    saved = db.save(target_file)
-    if saved.is_a?(StandardError)
-      warn "Error writing \"#{File.basename(target_file)}\": #{saved.message}"
-      exit(1)
-    end
-    puts "Target language: #{stats[:target_language]}"
-    puts "Meanings translated: #{stats[:translated]}"
-    puts "Already filled or skipped: #{stats[:skipped]}"
-    puts "Failed: #{stats[:failed]}"
-    warn 'Google Translate quota was reached; remaining terms were left unchanged.' if stats[:quota_exhausted]
-  rescue DeckMeaningTranslationService::TranslationError => e
-    warn "Error: #{e.message}"
-    exit(1)
   end
 
   private_class_method def self.execute_verb_meaning_fill_action(db, target_file, meaning_language)
