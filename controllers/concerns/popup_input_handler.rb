@@ -704,6 +704,10 @@ module PopupInputHandler
     # =========================================================================
     if is_escape
       popup = @popup.active_popup if @popup.respond_to?(:active_popup)
+      if popup && popup[:cloudflare_tooltip_visible]
+        popup[:cloudflare_tooltip_visible] = false
+        return true
+      end
       context_menu_source = if popup && popup[:form_context_menu]
                                :form
                              elsif popup && popup[:type] == :context_menu
