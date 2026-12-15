@@ -1228,7 +1228,7 @@ class RatatuiRubyApp
     end
     @popup.active_popup[:field_labels] = {
       account_id: '♙:',
-      api_token: '*:'
+      api_token: '•:'
     }
     @popup.active_popup[:form_heading] = 'Cloudflare'
     @active_focus = :popup
