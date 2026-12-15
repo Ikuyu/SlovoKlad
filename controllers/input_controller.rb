@@ -444,15 +444,30 @@ class RatatuiRubyApp
 
     settings = AppConfig.settings
 
-    # Form focus navigation must take precedence over global shortcuts and
-    # focus restoration. In particular, closing a tooltip must not disable
-    # Tab/Backtab while its parent form remains open.
+    # Form navigation and transient tooltip dismissal must take precedence
+    # over global shortcuts and popup/menu focus restoration.
     if @popup&.active? && @popup.active_popup &&
        @popup.active_popup[:type] == :form
+      active_form_popup = @popup.active_popup
       raw_form_key = key.to_s.strip.downcase.sub(/\\A:/, '')
+      form_key_token = raw_form_key.match(/\\A(?:char|keycode)\\(['"](.?)['"]\\)\\z/)&.[](1) || raw_form_key
       form_tab_key = ["\\t", 'tab', 'backtab', 'back_tab', "\\e[z", "\\e[Z"].include?(raw_form_key)
       form_tab_key ||= raw_form_key.match?(/\\A(?:char|keycode)\\(['"](?:\\\\t|tab)['"]\\)\\z/)
-      if form_tab_key
+      form_ctrl_navigation_key =
+        (has_ctrl_check && %w[n p].include?(form_key_token)) ||
+        ["\\x0e", "\\x10"].include?(key.to_s)
+      form_tooltip_escape = active_form_popup[:cloudflare_tooltip_visible] &&
+                            (key == :escape || %w[escape esc \\e].include?(raw_form_key))
+
+      # Consume Escape here, before the general popup Escape pipeline can
+      # close the menu-bar submenu that originally opened this form.
+      if form_tooltip_escape
+        active_form_popup[:cloudflare_tooltip_visible] = false
+        @active_focus = :popup
+        return true
+      end
+
+      if form_tab_key || form_ctrl_navigation_key
         return handle_popup_input(key, modifiers)
       end
     end
