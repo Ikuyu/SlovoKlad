@@ -27,11 +27,11 @@ module CliHandler
       exit(1)
     end
     if options[:verb_table_language_set] && !options[:import_verb_tables] && !options[:fill_and_import_to_deck]
-      warn "\e[31mError:\e[0m --language can only be used with --import-verb-tables or --fill-and-import-to-deck."
+      warn "\e[31mError:\e[0m --language can only be used with --import-verb-tables or --fill-and-import."
       exit(1)
     end
     if options[:fill_and_import_to_deck] && !options[:verb_table_language_set]
-      warn "\e[31mError:\e[0m --fill-and-import-to-deck requires --language LANG."
+      warn "\e[31mError:\e[0m --fill-and-import requires --language LANG."
       exit(1)
     end
     # A persistent worker receives each utterance as a JSON line on stdin.
@@ -79,7 +79,7 @@ module CliHandler
     target_file, options[:csv_files] = extract_target_file_and_csv_files(ARGV)
 
     if options[:fill_and_import_to_deck] && options[:csv_files].length != 1
-      warn "\e[31mError:\e[0m --fill-and-import-to-deck requires exactly one TERMS_FILE followed by the library FILE."
+      warn "\e[31mError:\e[0m --fill-and-import requires exactly one TERMS_FILE followed by the library FILE."
       exit(1)
     end
 
@@ -165,7 +165,7 @@ module CliHandler
         #{@app_name} --import-to-deck INDEX CSV... FILE
             Import CSV files into an existing Deck in FILE.
 
-        #{@app_name} --fill-and-import-to-deck INDEX TERMS_FILE --language LANG LIBRARY_FILE
+        #{@app_name} --fill-and-import INDEX TERMS_FILE --language LANG LIBRARY_FILE
             Fetch meanings for terms in a text file and import them into an existing Deck.
             Provide one term per line and specify the desired target language with --language.
 
@@ -257,7 +257,7 @@ module CliHandler
         options[:import_to_deck] = index.to_s.strip
       end
 
-      opts.on('--fill-and-import-to-deck INDEX', 'Fetch meanings and import terms into an existing Deck') do |index|
+      opts.on('--fill-and-import INDEX', 'Fetch meanings and import terms into an existing Deck') do |index|
         options[:fill_and_import_to_deck] = index.to_s.strip
       end
 
@@ -269,7 +269,7 @@ module CliHandler
         options[:import_verb_tables] = true
       end
 
-      opts.on('--language LANG', 'Target language for --fill-and-import-to-deck; dataset language for --import-verb-tables') do |language|
+      opts.on('--language LANG', 'Target language for --fill-and-import; dataset language for --import-verb-tables') do |language|
         options[:verb_table_language] = language.to_s.strip.downcase
         options[:verb_table_language_set] = true
       end
