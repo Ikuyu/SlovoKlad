@@ -5,8 +5,6 @@ def draw_middle_right_region(tui, frame, region)
                        (defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?)
   is_statusbar_search = defined?(@search_replace_origin_mode) && @search_replace_origin_mode == :command_mode
   is_command_mode     = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || defined?(@command_mode_visible) && @command_mode_visible
-  has_active_error_alert = defined?(@status_message) && !@status_message.nil?
-
   table_context_menu_open =
     defined?(@popup) && @popup&.active? &&
     @popup.active_popup[:type] == :context_menu &&
@@ -122,7 +120,7 @@ def draw_middle_right_region(tui, frame, region)
 
   bg_color = settings.theme_item(:background)
 
-  style_junction = if (popup_is_displayed && !table_context_menu_open) || is_command_mode || has_active_error_alert
+  style_junction = if (popup_is_displayed && !table_context_menu_open) || is_command_mode
                      { fg: settings.theme_item(:foreground), bg: bg_color, modifiers: [:dim] }
                    else
                      { fg: table_has_actual_focus ? settings.theme_item(:window_border) : settings.theme_item(:foreground), bg: bg_color,
