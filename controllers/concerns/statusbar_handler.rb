@@ -1008,15 +1008,20 @@ module StatusbarInputHandler
                       end
     selected_object_ids = selected_before.map { |node| node[:object].object_id }.uniq
 
-    if @selected_tree_paths && @selected_tree_paths.any? && respond_to?(:handle_selected_tree_multi_delete, true)
-      handle_selected_tree_multi_delete(settings)
-    elsif @selected_tree_paths && @selected_tree_paths.any? && respond_to?(:handle_tree_multi_delete, true)
-      handle_tree_multi_delete(settings)
-    elsif respond_to?(:handle_tree_input, true)
-      handle_tree_input(:delete,
-                        []) || handle_tree_input('delete',
-                                                 []) || handle_tree_input('backspace',
-                                                                          []) || handle_tree_input('d', [])
+    @suppress_deletion_confirmation = true
+    begin
+      if @selected_tree_paths && @selected_tree_paths.any? && respond_to?(:handle_selected_tree_multi_delete, true)
+        handle_selected_tree_multi_delete(settings)
+      elsif @selected_tree_paths && @selected_tree_paths.any? && respond_to?(:handle_tree_multi_delete, true)
+        handle_tree_multi_delete(settings)
+      elsif respond_to?(:handle_tree_input, true)
+        handle_tree_input(:delete,
+                          []) || handle_tree_input('delete',
+                                                   []) || handle_tree_input('backspace',
+                                                                            []) || handle_tree_input('d', [])
+      end
+    ensure
+      @suppress_deletion_confirmation = false
     end
 
     visible_after = @tree.respond_to?(:visible_nodes) ? @tree.visible_nodes : []
