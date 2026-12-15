@@ -775,8 +775,16 @@ class RatatuiRubyApp
     return false unless table
     return false if @verb_meaning_fill_pending || @verb_meaning_fill_thread&.alive?
 
+    selected_rows = Array(@selected_table_rows).uniq.sort
+    target_verbs = if selected_rows.any?
+                     selected_rows.filter_map { |index| Array(table.verbs)[index] }
+                   else
+                     Array(table.verbs)
+                   end
+    return false if target_verbs.empty?
+
     meaning_language = table.meaning_language.to_s.strip.downcase
-    has_missing_meaning = Array(table.verbs).any? do |verb|
+    has_missing_meaning = target_verbs.any? do |verb|
       if meaning_language.empty?
         verb.meaning.to_s.strip.empty? && verb.meanings.values.none? { |value| !value.to_s.strip.empty? }
       else
@@ -788,7 +796,7 @@ class RatatuiRubyApp
       return false
     end
 
-    existing_meanings = Array(table.verbs).filter_map do |verb|
+    existing_meanings = target_verbs.filter_map do |verb|
       value = if meaning_language.empty?
                 verb.meaning.to_s.strip.empty? ? verb.meanings.values.first : verb.meaning
               else
@@ -815,7 +823,7 @@ class RatatuiRubyApp
         end
         @active_focus = :table
         @last_focus = :table
-        start_verb_table_meaning_fill(table, target_language: language)
+        start_verb_table_meaning_fill(table, target_language: language, verbs: target_verbs)
         true
       end
       @active_focus = :popup
@@ -823,11 +831,12 @@ class RatatuiRubyApp
       return true
     end
 
-    start_verb_table_meaning_fill(table)
+    start_verb_table_meaning_fill(table, verbs: target_verbs)
   end
 
-  def start_verb_table_meaning_fill(table, target_language: nil)
-    copies = Array(table.verbs).map do |verb|
+  def start_verb_table_meaning_fill(table, target_language: nil, verbs: Array(table.verbs))
+    target_ids = Array(verbs).map { |verb| verb.id.to_s }
+    copies = Array(verbs).map do |verb|
       Verb.new(infinitive: verb.infinitive.to_s, forms: verb.forms.dup, meaning: verb.meaning.to_s,
                meanings: verb.meanings.dup, study: verb.study, id: verb.id,
                dataset_id: verb.dataset_id, source_ids: Array(verb.source_ids).dup)
@@ -837,6 +846,7 @@ class RatatuiRubyApp
                              meaning_language: table.meaning_language, custom: table.custom,
                              form_columns: table.form_columns)
     @verb_meaning_fill_table_id = table.id
+    @verb_meaning_fill_target_ids = target_ids
     @verb_meaning_fill_pending = true
     @verb_meaning_fill_mutex ||= Mutex.new
     @verb_meaning_fill_result = nil
@@ -871,6 +881,8 @@ class RatatuiRubyApp
     @verb_meaning_fill_thread = nil
     table = @library&.find_verb_table(@verb_meaning_fill_table_id)
     @verb_meaning_fill_table_id = nil
+    target_ids = Array(@verb_meaning_fill_target_ids)
+    @verb_meaning_fill_target_ids = nil
 
     if result[:error]
       trigger_statusbar_message(
@@ -896,7 +908,8 @@ class RatatuiRubyApp
         allow_snapshot!
         save_history_snapshot
       end
-      live_by_id = Array(table.verbs).to_h { |verb| [verb.id.to_s, verb] }
+      live_by_id = Array(table.verbs).select { |verb| target_ids.include?(verb.id.to_s) }
+                                       .to_h { |verb| [verb.id.to_s, verb] }
       Array(updates.verbs).each do |updated|
         live = live_by_id[updated.id.to_s]
         next unless live
