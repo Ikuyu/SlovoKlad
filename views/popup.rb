@@ -1591,10 +1591,9 @@ class PopupView
   def self.render_form_field_label(frame, chunk, label)
     settings = AppConfig.settings
     line = RatatuiRuby::Text::Line.new(spans: [
-      RatatuiRuby::Text::Span.new(content: label.to_s, style: {
+      RatatuiRuby::Text::Span.new(content: "#{label}:", style: {
         fg: settings.theme_item(:foreground),
-        bg: settings.theme_item(:background),
-        modifiers: [:bold]
+        bg: settings.theme_item(:background)
       })
     ])
     frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: line, wrap: false), chunk)
