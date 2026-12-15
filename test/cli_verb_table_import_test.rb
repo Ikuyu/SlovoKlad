@@ -181,7 +181,9 @@ class CliVerbTableImportTest < Minitest::Test
 
       assert_equal({ 'account_id' => 'account-123', 'api_token' => 'secret-token' }, store.read('cloudflare'))
       assert_equal({ 'project_id' => 'project-456', 'api_key' => 'google-secret' }, store.read('google_cloud'))
-      assert_equal 0o600, File.stat(File.join(directory, ProviderCredentialsStore::FILE_NAME)).mode & 0o777
+      unless RUBY_PLATFORM.match?(/mswin|mingw|cygwin/i)
+        assert_equal 0o600, File.stat(File.join(directory, ProviderCredentialsStore::FILE_NAME)).mode & 0o777
+      end
     end
   end
 
