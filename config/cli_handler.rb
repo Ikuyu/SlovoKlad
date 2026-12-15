@@ -78,8 +78,10 @@ module CliHandler
 
     target_file, options[:csv_files] = extract_target_file_and_csv_files(ARGV)
 
-    if options[:fill_and_import_to_deck] && (options[:fill_and_import_terms_file].to_s.empty? || !options[:csv_files].empty?)
-      warn "\e[31mError:\e[0m --fill-and-import requires INDEX, TERMS_FILE, --language LANG, and a library FILE."
+    if options[:fill_and_import_to_deck] && options[:csv_files].length != 1
+      warn "\e[31mError:\e[0m --fill-and-import requires a TERMS_FILE (one term per line) followed by the library FILE."
+      exit(1)
+    end
       exit(1)
     end
 
@@ -119,7 +121,6 @@ module CliHandler
       reset_verb_tables: false,
       fill_verb_meanings: nil,
       fill_and_import_to_deck: nil,
-      fill_and_import_terms_file: nil,
       generate_context: false,
       configure_services: false,
       apkg_path: nil,
@@ -259,9 +260,8 @@ module CliHandler
         options[:import_to_deck] = index.to_s.strip
       end
 
-      opts.on('--fill-and-import INDEX TERMS_FILE', 'Import terms from TERMS_FILE (one per line) into Deck INDEX; --language LANG required') do |index, terms_file|
+      opts.on('--fill-and-import INDEX', 'Translate terms and import them into Deck INDEX; requires TERMS_FILE and --language LANG') do |index|
         options[:fill_and_import_to_deck] = index.to_s.strip
-        options[:fill_and_import_terms_file] = terms_file.to_s.strip
       end
 
       opts.on('--list-verb-tables', 'List available bundled verb-table datasets') do
@@ -498,7 +498,7 @@ module CliHandler
     end
 
     if options[:fill_and_import_to_deck]
-      execute_fill_and_import_to_deck_action(db, target_file, options[:fill_and_import_to_deck], options[:fill_and_import_terms_file], options[:verb_table_language])
+      execute_fill_and_import_to_deck_action(db, target_file, options[:fill_and_import_to_deck], options[:csv_files].first, options[:verb_table_language])
       exit(0)
     end
 
