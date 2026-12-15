@@ -165,8 +165,11 @@ module CliHandler
             Import CSV files into an existing Deck in FILE.
 
         #{@app_name} --fill-and-import INDEX TERMS_FILE --language LANG LIBRARY_FILE
-            Fetch meanings for terms in a text file and import them into an existing Deck.
-            Provide one term per line and specify the desired target language with --language.
+            Translate terms from a text file (one term per line) into LANG and import them into Deck INDEX.
+            --language LANG specifies the target language.
+
+        #{@app_name} --fill-verb-meanings LANG FILE
+            Fill missing verb meanings in the target language LANG.
 
         #{@app_name} --generate-context FILE
             Use AI to generate 3–10 word example contexts for all decks.
@@ -276,7 +279,7 @@ module CliHandler
         options[:reset_verb_tables] = true
       end
 
-      opts.on('--fill-verb-meanings LANG', 'Translate missing verb meanings online (e.g. nl)') do |lang|
+      opts.on('--fill-verb-meanings LANG', 'Fill missing verb meanings in target language LANG (e.g. nl)') do |lang|
         options[:fill_verb_meanings] = lang.to_s.strip.downcase
       end
 
