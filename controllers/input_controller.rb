@@ -458,6 +458,8 @@ class RatatuiRubyApp
         ["\x0e", "\x10"].include?(key.to_s)
       form_tooltip_escape = active_form_popup[:cloudflare_tooltip_visible] &&
                             (key == :escape || %w[escape esc \e].include?(raw_form_key))
+      form_tooltip_enter = active_form_popup[:form_focus] == :cloudflare_info &&
+                           (key == :enter || raw_form_key == 'enter' || ["\r", "\n"].include?(key.to_s))
 
       # Consume Escape here, before the general popup Escape pipeline can
       # close the menu-bar submenu that originally opened this form.
@@ -465,6 +467,12 @@ class RatatuiRubyApp
         active_form_popup[:cloudflare_tooltip_visible] = false
         @active_focus = :popup
         return true
+      end
+
+      # Enter on the info icon toggles its tooltip; keep it out of the generic
+      # popup-submit route so focus remains on the icon after closing it.
+      if form_tooltip_enter
+        return handle_popup_input(key, modifiers)
       end
 
       if form_tab_key || form_ctrl_navigation_key
