@@ -406,9 +406,6 @@ class RatatuiRubyApp
     background = settings.theme_item(:background)
     foreground = settings.theme_item(:foreground)
 
-    has_active_error_alert =
-      defined?(@status_message) && !@status_message.nil?
-
     popup_is_active =
       (defined?(@popup) && @popup &&
         @popup.respond_to?(:active?) && @popup.active?) ||
@@ -422,7 +419,6 @@ class RatatuiRubyApp
     is_tree_focused =
       tree_context_menu_open ||
       (
-        !has_active_error_alert &&
         !popup_is_active &&
         (
           is_tree_visually_active ||
@@ -438,7 +434,6 @@ class RatatuiRubyApp
     end
 
     is_overlay_active =
-      has_active_error_alert ||
       (popup_is_active && !tree_context_menu_open) ||
       (%i[popup menu command_mode].include?(@active_focus) && !tree_context_menu_open) ||
       %i[help about form].include?(active_popup_type)
