@@ -367,7 +367,7 @@ module AppTranslations
         :reset              : Reset selected deck
         :dedup              : Remove duplicate cards
         :sounds             : Toggle non-essential sounds
-        :spinner : Toggle spinner
+        :spinner            : Toggle spinner
         :hover-focus        : Toggle focus follows mouse
         :switch-workspace   : Switch workspace
         :langs              : Show available languages
@@ -947,7 +947,7 @@ module AppTranslations
         :reset              : Reset geselecteerde kaartenbak
         :dedup              : Dubbele kaarten verwijderen
         :sounds             : Zet niet-essentiële geluiden aan/uit
-        :spinner : Zet spinner aan/uit
+        :spinner            : Zet spinner aan/uit
         :hover-focus        : Zet focus volgen bij muisbeweging aan/uit
         :switch-workspace   : Wissel werkruimte
         :langs              : Toon beschikbare talen
