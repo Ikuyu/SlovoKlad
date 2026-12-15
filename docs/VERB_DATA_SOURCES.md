@@ -1,8 +1,7 @@
 # Verb-table data sources and attribution
 
-This document describes the curated starter datasets staged in
-`data/verb_tables/initial/` and the Cygnet-based process used to add verified
-target-language verb lemmas.
+This document describes the curated, meaning-free starter datasets staged in
+`data/verb_tables/initial/` and their form sources.
 
 ## Current starter datasets
 
@@ -36,10 +35,10 @@ and irregular verbs. These references are recorded as verification sources,
 not as grants of redistribution rights; no redistribution licence for their
 tables has been established. The German entries are curated for SlovoKlad rather than copied as a complete source table.
 
-Some verbs have meaning-dependent or regional alternatives. Where useful,
-the dataset retains common alternatives separated by ` / `. Before a public
-release, review individual variants and obtain any permissions required for
-the chosen source material.
+Some verbs have regional or form variants. Where useful, the dataset retains
+common alternatives separated by ` / `. Before a public release, review
+individual variants and obtain any permissions required for the chosen source
+material.
 
 ## Data structure and provenance
 
