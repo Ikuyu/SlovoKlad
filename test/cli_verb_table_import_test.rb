@@ -138,7 +138,7 @@ class CliVerbTableImportTest < Minitest::Test
 
     assert_equal true, options[:generate_context]
     assert CliHandler.send(:data_action_requested?, options)
-    assert_includes parser.to_s, 'Use AI to generate missing 5–10 word example contexts'
+    assert_includes parser.to_s, 'Use AI to generate 3–10 word example contexts'
 
     legacy_options = CliHandler.send(:default_options)
     legacy_parser = CliHandler.send(:build_option_parser, legacy_options)
@@ -166,7 +166,7 @@ class CliVerbTableImportTest < Minitest::Test
   end
 
   def test_google_translate_configuration_can_change_the_endpoint
-    config, = with_confirmation_input("2\nn\nhttps://translate.example.test/batch\n") do
+    config, = with_confirmation_input("3\nhttps://translate.example.test/batch\n") do
       CliHandler.send(:prompt_google_translate_configuration)
     end
 
