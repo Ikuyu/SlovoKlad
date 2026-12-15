@@ -105,7 +105,7 @@ def draw_middle_right_region(tui, frame, region)
   render_table_divider(tui, frame, divider_region,
                        table_has_actual_focus ? settings.theme_item(:window_border) : settings.theme_item(:foreground))
 
-remove early divider overlay  render_table_data(
+  render_table_data(
     tui,
     frame,
     data_region,
