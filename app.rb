@@ -7,6 +7,7 @@ require 'yaml'
 require 'unicode/display_width'
 require_relative 'models/library'
 require_relative 'models/deck_context_generation_service'
+require_relative 'models/verb_table_meaning_fill_service'
 require_relative 'models/cloudflare_ai_context_generator'
 require_relative 'models/provider_credentials_store'
 require_relative 'lib/library_history_manager'
@@ -769,6 +770,128 @@ class RatatuiRubyApp
     deck && Array(deck.cards).any? { |card| card.context.to_s.strip.empty? }
   end
 
+  def request_verb_table_meaning_fill
+    table = @library&.selected_verb_table
+    return false unless table
+    return false if @verb_meaning_fill_pending || @verb_meaning_fill_thread&.alive?
+
+    existing_meanings = Array(table.verbs).flat_map do |verb|
+      verb.meanings.values + [verb.meaning]
+    end.map { |value| value.to_s.strip }.reject(&:empty?).uniq
+
+    if existing_meanings.length < GoogleTranslateDeckLanguageDetector::MIN_TERMS
+      field = RatinField.new(placeholder: AppConfig.settings.language_string(:context_generation_language_placeholder))
+      @popup.show(
+        title: AppConfig.settings.language_string(:context_generation_language_title),
+        type: :form,
+        fields: { language: field }
+      ) do |data|
+        language = popup_field_text(data[:language]).strip.downcase
+        unless valid_context_generation_language_code?(language)
+          trigger_statusbar_message(
+            AppConfig.settings.language_string(:statusbar_context_generation_invalid_language),
+            type: :warning
+          )
+          next false
+        end
+        start_verb_table_meaning_fill(table, target_language: language)
+        true
+      end
+      @active_focus = :popup
+      @popup.active_popup[:form_focus] = :language
+      return true
+    end
+
+    start_verb_table_meaning_fill(table)
+  end
+
+  def start_verb_table_meaning_fill(table, target_language: nil)
+    copies = Array(table.verbs).map do |verb|
+      Verb.new(infinitive: verb.infinitive.to_s, forms: verb.forms.dup, meaning: verb.meaning.to_s,
+               meanings: verb.meanings.dup, study: verb.study, id: verb.id,
+               dataset_id: verb.dataset_id, source_ids: Array(verb.source_ids).dup)
+    end
+    snapshot = VerbTable.new(language: table.language, name: table.name, verbs: copies, id: table.id,
+                             sources: Marshal.load(Marshal.dump(Array(table.sources))),
+                             meaning_language: table.meaning_language, custom: table.custom,
+                             form_columns: table.form_columns)
+    @verb_meaning_fill_table_id = table.id
+    @verb_meaning_fill_pending = true
+    @verb_meaning_fill_mutex ||= Mutex.new
+    @verb_meaning_fill_result = nil
+    @verb_meaning_fill_thread = Thread.new do
+      begin
+        stats = VerbTableMeaningFillService.new.fill(snapshot, target_language: target_language)
+        payload = { table: snapshot, stats: stats }
+      rescue StandardError => error
+        payload = { error: error }
+      end
+      @verb_meaning_fill_mutex.synchronize { @verb_meaning_fill_result = payload }
+    end
+    trigger_statusbar_message(
+      AppConfig.settings.language_string(:statusbar_verb_meaning_fill_started),
+      type: :info,
+      expires: false
+    )
+    true
+  end
+
+  def handle_verb_table_meaning_fill_completion
+    return unless @verb_meaning_fill_pending && @verb_meaning_fill_mutex
+
+    result = @verb_meaning_fill_mutex.synchronize do
+      value = @verb_meaning_fill_result
+      @verb_meaning_fill_result = nil if value
+      value
+    end
+    return unless result
+
+    @verb_meaning_fill_pending = false
+    @verb_meaning_fill_thread = nil
+    table = @library&.find_verb_table(@verb_meaning_fill_table_id)
+    @verb_meaning_fill_table_id = nil
+
+    if result[:error]
+      trigger_statusbar_message(
+        "#{AppConfig.settings.language_string(:statusbar_verb_meaning_fill_failed)}: #{result[:error].message}",
+        type: :warning
+      )
+      return
+    end
+
+    stats = result[:stats] || {}
+    if stats[:language_undetermined]
+      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_verb_meaning_language_undetermined), type: :warning)
+      return
+    end
+
+    if table
+      updates = result[:table]
+      live_by_id = Array(table.verbs).to_h { |verb| [verb.id.to_s, verb] }
+      Array(updates.verbs).each do |updated|
+        live = live_by_id[updated.id.to_s]
+        next unless live
+        updated.meanings.each do |code, meaning|
+          live.set_meaning(code, meaning) if live.meaning_for(code).to_s.strip.empty? && !meaning.to_s.strip.empty?
+        end
+        live.source_ids = (Array(live.source_ids) + Array(updated.source_ids)).uniq
+      end
+      table.sources = (Array(table.sources) + Array(updates.sources)).uniq { |source| source['id'] }
+      table.meaning_language = updates.meaning_language
+      if stats[:filled].to_i.positive?
+        allow_snapshot!
+        save_history_snapshot
+        @library_dirty = true
+        @table_visual_cache = {}
+      end
+    end
+
+    message = AppConfig.settings.language_string(:statusbar_verb_meaning_fill_completed)
+      .gsub('%{filled}', stats[:filled].to_i.to_s)
+      .gsub('%{failed}', stats[:failed].to_i.to_s)
+    trigger_statusbar_message(message, type: :info)
+  end
+
   def request_deck_context_generation
     deck = selected_library_deck
     return false unless deck
@@ -1013,6 +1136,7 @@ class RatatuiRubyApp
       handle_test_start_transition
       handle_rotation_indicator_tick
       handle_deck_context_generation_completion
+      handle_verb_table_meaning_fill_completion
       handle_test_timer_tick
       handle_two_of_a_kind_pending_turn
       check_tree_long_press
@@ -2124,6 +2248,8 @@ class RatatuiRubyApp
                 request_deck_context_generation unless popup[:verb_table_context]
               when :study
                 start_verb_table_drill(AppConfig.settings) if popup[:verb_table_context]
+              when :fill_verb_meanings
+                request_verb_table_meaning_fill if popup[:verb_table_context]
               when :play
                 if popup[:verb_table_context]
                   table = @library&.selected_verb_table
