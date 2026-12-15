@@ -1182,13 +1182,13 @@ class RatatuiRubyApp
     # keep them unchanged or edit either value.
     saved_credentials = ProviderCredentialsStore.new.read('cloudflare')
     fields = {
-      account_id: RatinField.new(placeholder: 'Cloudflare Account ID'),
-      api_token: RatinField.new(placeholder: 'Cloudflare API token')
+      account_id: RatinField.new(placeholder: 'Account ID'),
+      api_token: RatinField.new(placeholder: 'API token')
     }
     fields[:account_id].text = saved_credentials['account_id'].to_s
     fields[:api_token].text = saved_credentials['api_token'].to_s
     fields[:api_token].secret = true
-    @popup.show(title: AppConfig.settings.language_string(:cloudflare_credentials_title), type: :form, fields: fields) do |data|
+    @popup.show(title: 'Cloudflare', type: :form, fields: fields) do |data|
       account_id = data[:account_id].to_s.strip
       api_token = data[:api_token].to_s.strip
       if account_id.empty? || api_token.empty?
@@ -1227,10 +1227,9 @@ class RatatuiRubyApp
       true
     end
     @popup.active_popup[:field_labels] = {
-      account_id: 'Cloudflare Account ID',
-      api_token: 'Cloudflare API token'
+      account_id: 'Account ID',
+      api_token: 'API token'
     }
-    @popup.active_popup[:title_bold] = true
     @active_focus = :popup
     @popup.active_popup[:form_focus] = :account_id
     true
