@@ -2358,6 +2358,22 @@ class RatatuiRubyApp
         return false
       end
 
+      # Every active exercise owns mouse input, even if a previous panel
+      # interaction left focus on the Tree or Table. Restore study focus before
+      # any underlying panel can receive the click.
+      if @current_study_mode && !(@popup&.active?)
+        @active_focus = :study_focus_mode
+        @last_focus = :study_focus_mode
+
+        if @test_finished_waiting == true
+          handle_study_session_exit('enter', [], false)
+        elsif @current_study_mode == :drill
+          handle_mouse_drill_click(x, y)
+        end
+
+        return false
+      end
+
       if @active_focus != :study_focus_mode &&
          !@current_study_mode &&
          !(@popup&.active? && @popup.active_popup[:type] == :context_menu) &&
