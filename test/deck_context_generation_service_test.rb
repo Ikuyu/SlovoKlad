@@ -280,4 +280,30 @@ class DeckContextGenerationServiceTest < Minitest::Test
     assert_equal 1, stats[:language_undetermined]
   end
 
+  def test_generates_contexts_for_multiple_decks_using_one_explicit_target_language
+    first_cards = [Card.new('1', 'hello', 'hallo', nil), Card.new('2', 'world', 'wereld', nil)]
+    second_cards = [Card.new('3', 'goodbye', 'tot ziens', nil)]
+    first_deck = Deck.new(first_cards, 'en')
+    second_deck = Deck.new(second_cards, 'nl')
+    detector = Detector.new([])
+    generator = Generator.new
+    service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
+    library = Library.new([
+      Subject.new([
+        Source.new([first_deck]),
+        Source.new([second_deck])
+      ])
+    ])
+
+    stats = service.generate_library(library, target_language: 'nl')
+
+    assert_empty detector.samples
+    assert_equal 2, generator.calls.length
+    assert generator.calls.all? { |language, _entries| language == 'nl' }
+    assert_equal 3, stats[:contexts_generated]
+    assert_equal 2, stats[:processed_decks]
+    assert_equal 'The learner uses this word.', first_cards.first.context
+    assert_equal 'The learner uses this word.', second_cards.first.context
+  end
+
 end
