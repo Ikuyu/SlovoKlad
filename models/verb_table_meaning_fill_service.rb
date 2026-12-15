@@ -14,8 +14,11 @@ class VerbTableMeaningFillService
   def fill(table, target_language: nil)
     meaning_language = table.meaning_language.to_s.strip.downcase
     meanings = Array(table.verbs).filter_map do |verb|
-      value = meaning_language.empty? ? verb.meaning : verb.meaning_for(meaning_language)
-      value = verb.meanings.values.first if value.to_s.strip.empty?
+      value = if meaning_language.empty?
+                verb.meaning.to_s.strip.empty? ? verb.meanings.values.first : verb.meaning
+              else
+                verb.meaning_for(meaning_language)
+              end
       text = value.to_s.strip
       text unless text.empty?
     end.uniq
