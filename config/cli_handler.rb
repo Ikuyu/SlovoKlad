@@ -260,12 +260,12 @@ module CliHandler
         options[:reset_verb_tables] = true
       end
 
-      opts.on('--fill-verb-meanings LANG', 'Translate missing verb meanings online (e.g. nl)') do |lang|
-        options[:fill_verb_meanings] = lang.to_s.strip.downcase
-      end
-
       opts.on('--fill-meanings', 'Translate missing term meanings online') do
         options[:fill_meanings] = true
+      end
+
+      opts.on('--fill-verb-meanings LANG', 'Translate missing verb meanings online (e.g. nl)') do |lang|
+        options[:fill_verb_meanings] = lang.to_s.strip.downcase
       end
 
       opts.on('--generate-context', 'Use AI to generate 3–10 word example contexts') do
