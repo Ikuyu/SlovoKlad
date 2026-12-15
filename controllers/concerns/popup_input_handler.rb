@@ -1028,14 +1028,18 @@ module PopupInputHandler
     focus_form_fields(fields, current_key)
     mods = normalize_form_modifiers(modifiers)
     raw_key_str = key.to_s
-    key_str = if raw_key_str == "\t"
-                'tab'
-              elsif ["\e[Z", "\e[z"].include?(raw_key_str)
-                'backtab'
-              else
-                raw_key_str.strip.sub(/\A:/, '')
-              end
-    key_down = key_str.downcase
+    # Ratatui key events may stringify printable keys as Char('n') rather
+    # than "n". Normalize those wrappers before shortcut matching.
+    char_match = raw_key_str.match(/\A(?:Char|char)\(['"](.?)['"]\)\z/)
+    key_token = char_match ? char_match[1] : raw_key_str.strip.sub(/\A:/, '')
+    key_down = if raw_key_str == "\t" || key_token.casecmp('tab').zero?
+                 'tab'
+               elsif ["\e[Z", "\e[z"].include?(raw_key_str) ||
+                     %w[backtab back_tab].include?(key_token.downcase)
+                 'backtab'
+               else
+                 key_token.downcase
+               end
 
     return true if alt_enter_key?(key_down, mods)
 
