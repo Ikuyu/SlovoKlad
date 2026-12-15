@@ -25,14 +25,13 @@ class GoogleTranslateDeckLanguageDetectorTest < Minitest::Test
     end
   end
 
-  def test_does_not_guess_from_fewer_than_three_terms
+  def test_does_not_guess_from_fewer_than_five_terms
     http = Object.new
     http.define_singleton_method(:get) { |_path| flunk 'No HTTP request should be made' }
 
     Net::HTTP.stub(:start, ->(*) { flunk 'No HTTP request should be made' }) do
       detector = GoogleTranslateDeckLanguageDetector.new
-      assert_nil detector.detect_language(terms: %w[ja]
-      )
+      assert_nil detector.detect_language(terms: %w[one two three four])
     end
   end
 
