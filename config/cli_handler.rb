@@ -159,9 +159,6 @@ module CliHandler
             Translate terms from a text file (one term per line) into LANG and import them into Deck INDEX.
             --language LANG specifies the target language.
 
-        #{@app_name} --fill-verb-meanings LANG FILE
-            Fill missing verb meanings in the target language LANG.
-
       Options:
 
     HEREDOC
@@ -264,7 +261,7 @@ module CliHandler
         options[:reset_verb_tables] = true
       end
 
-      opts.on('--fill-verb-meanings LANG', 'Fill missing verb meanings; LANG is the target language (e.g. nl)') do |lang|
+      opts.on('--fill-verb-meanings LANG', 'Fill missing verb meanings in FILE; LANG is the target language (e.g. nl)') do |lang|
         options[:fill_verb_meanings] = lang.to_s.strip.downcase
       end
 
