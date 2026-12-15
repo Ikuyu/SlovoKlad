@@ -53,7 +53,8 @@ module StatusbarInputHandler
         request_verb_table_meaning_fill
       end
     when 'generate-contexts', 'gc'
-      origin_focus = @menu_origin_focus || @cockpit_panel_anchor || @last_focus
+      origin_focus = @command_mode_origin_focus || @menu_origin_focus || @cockpit_panel_anchor || @last_focus
+      @command_mode_origin_focus = nil
       origin_focus = :table if origin_focus == :replace_mode
       origin_focus = :tree unless %i[tree table].include?(origin_focus)
 
