@@ -23,7 +23,7 @@ class MenuBarView
       {
         menu_app_name => [
           settings.language_string(:sub_menu_about),
-          settings.language_string(:sub_menu_settings),
+          settings.language_string(:sub_menu_credentials),
           settings.language_string(:sub_menu_quit)
         ],
         settings.language_string(:menu_help) => [

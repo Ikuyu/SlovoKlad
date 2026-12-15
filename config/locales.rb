@@ -5,7 +5,7 @@ module AppTranslations
       menu_app_name: '%<app_name>s',
       menu_help: 'Help',
       sub_menu_about: 'About',
-      sub_menu_settings: 'Settings',
+      sub_menu_credentials: 'Credentials',
       sub_menu_quit: 'Quit',
       sub_menu_visit_website: 'Visit website',
       sub_menu_compose_support_email: 'Compose support email',
@@ -351,7 +351,7 @@ module AppTranslations
         For plural forms, append -s.
 
         :?                  : Show help
-        :settings            : Configure Cloudflare AI credentials
+        :settings            : Manage Cloudflare AI credentials
         :reset              : Reset selected deck
         :dedup              : Remove duplicate cards
         :sounds             : Toggle non-essential sounds
@@ -570,7 +570,7 @@ module AppTranslations
       menu_app_name: '%<app_name>s',
       menu_help: 'Help',
       sub_menu_about: 'Over',
-      sub_menu_settings: 'Instellingen',
+      sub_menu_credentials: 'Credentials',
       sub_menu_quit: 'Afsluiten',
       sub_menu_visit_website: 'Bezoek website',
       sub_menu_compose_support_email: 'Supportmail schrijven',
@@ -915,7 +915,7 @@ module AppTranslations
         Bij meervoudsvormen voeg je een -s toe.
 
         :?                  : Toon help
-        :settings            : Cloudflare AI-gegevens instellen
+        :settings            : Cloudflare AI-toegangsgegevens beheren
         :reset              : Reset geselecteerde kaartenbak
         :dedup              : Dubbele kaarten verwijderen
         :sounds             : Zet niet-essentiële geluiden aan/uit
