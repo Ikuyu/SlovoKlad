@@ -965,7 +965,7 @@ class RatatuiRubyApp
     library_snapshot = Struct.new(:subjects).new(snapshot_subjects)
 
     config = ProviderCredentialsStore.new.read('google_translate')
-    provider = config['mode'].to_s == 'cloud_api' ? 'cloud_api' : 'endpoint'
+    provider = config['mode'].to_s == 'cloud_api' && !config['api_key'].to_s.strip.empty? ? 'cloud_api' : 'endpoint'
     service = DeckMeaningTranslationService.new(
       provider: provider,
       api_key: config['api_key']
