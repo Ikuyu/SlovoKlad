@@ -1619,7 +1619,11 @@ class PopupView
       }
       spans << RatatuiRuby::Text::Span.new(content: ' ', style: heading_style)
       info_style = if popup_data[:form_focus] == :cloudflare_info
-                      heading_style.merge(fg: settings.theme_item(:background), bg: :white)
+                      {
+                        fg: settings.theme_item(:cursor_text),
+                        bg: settings.theme_item(:cursor_color),
+                        modifiers: []
+                      }
                     else
                       heading_style
                     end
