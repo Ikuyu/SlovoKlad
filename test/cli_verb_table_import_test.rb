@@ -315,20 +315,22 @@ class CliVerbTableImportTest < Minitest::Test
       output = StringIO.new
       $stderr = output
 
-      error = assert_raises(SystemExit) do
-        CliHandler.send(
-          :execute_fill_and_import_to_deck_action,
-          Object.new,
-          'library.json',
-          { index: '1', file: terms_path },
-          'nl'
-        )
-      end
+      begin
+        error = assert_raises(SystemExit) do
+          CliHandler.send(
+            :execute_fill_and_import_to_deck_action,
+            Object.new,
+            'library.json',
+            { index: '1', file: terms_path },
+            'nl'
+          )
+        end
 
-      assert_equal 1, error.status
-      assert_includes output.string, 'At least 5 terms are required'
-    ensure
-      $stderr = original_stderr
+        assert_equal 1, error.status
+        assert_includes output.string, 'At least 5 terms are required'
+      ensure
+        $stderr = original_stderr
+      end
     end
   end
 
