@@ -54,7 +54,7 @@ end
 
 class RatatuiRubyApp
   EVENT_WAIT_TIMEOUT = 3600.0
-  ROTATION_INDICATOR_DURATION = 0.5
+  SPINNER_DURATION = 0.5
   VIEW_SWITCH_ANIMATION_DURATION = 0.24
 
   include LibraryHistoryManager
@@ -376,9 +376,9 @@ class RatatuiRubyApp
     @software_cursor = SoftwareCursor.new
 
     @animation_tick = 0
-    @rotation_indicator_countdown = 0
-    @rotation_indicator_expires_at = nil
-    @rotation_indicator_sound_at = nil
+    @spinner_countdown = 0
+    @spinner_expires_at = nil
+    @spinner_sound_at = nil
 
     @test_starting = false
     @test_start_sound = nil
@@ -589,25 +589,25 @@ class RatatuiRubyApp
 
   # CENTRAL AUTOMATIC TIMER TICK (ACTIVE):
   # This method is called on every iteration of the run_event_loop.
-  # It keeps the rotation indicator counting down smoothly.
+  # It keeps the spinner counting down smoothly.
 
-  def handle_rotation_indicator_tick
-    return unless @rotation_indicator_expires_at
+  def handle_spinner_tick
+    return unless @spinner_expires_at
 
     now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     @animation_tick = (now * 16).to_i
 
-    if @rotation_indicator_sound_at && now >= @rotation_indicator_sound_at
-      SoundManager.play(:switch) if @rotation_indicator_play_sound
-      @rotation_indicator_sound_at = nil
+    if @spinner_sound_at && now >= @spinner_sound_at
+      SoundManager.play(:switch) if @spinner_play_sound
+      @spinner_sound_at = nil
     end
 
-    if now >= @rotation_indicator_expires_at
-      @rotation_indicator_countdown = 0
-      @rotation_indicator_expires_at = nil
-      @rotation_indicator_sound_at = nil
+    if now >= @spinner_expires_at
+      @spinner_countdown = 0
+      @spinner_expires_at = nil
+      @spinner_sound_at = nil
     else
-      @rotation_indicator_countdown = 1
+      @spinner_countdown = 1
     end
   end
 
@@ -637,24 +637,24 @@ class RatatuiRubyApp
   end
 
   # Central timing for every keyboard and mouse panel switch.
-  def trigger_rotation_indicator(play_sound: false)
-    return unless AppConfig.settings.rotation_indicator_enabled
+  def trigger_spinner(play_sound: false)
+    return unless AppConfig.settings.spinner_enabled
 
     now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    @rotation_indicator_expires_at = now + ROTATION_INDICATOR_DURATION
-    @rotation_indicator_sound_at = now + (ROTATION_INDICATOR_DURATION / 2.0)
-    @rotation_indicator_play_sound = play_sound
-    @rotation_indicator_countdown = 1
+    @spinner_expires_at = now + SPINNER_DURATION
+    @spinner_sound_at = now + (SPINNER_DURATION / 2.0)
+    @spinner_play_sound = play_sound
+    @spinner_countdown = 1
     @animation_tick = (now * 16).to_i
   end
 
   # CONDITIONAL MENU BAR ROTATION INDICATOR:
   # Return the active character while the timer is running, or a blank space.
-  def active_bar_rotation_indicator_symbol(force: false)
-    return ' ' unless AppConfig.settings.rotation_indicator_enabled
+  def active_bar_spinner_symbol(force: false)
+    return ' ' unless AppConfig.settings.spinner_enabled
 
-    if !force && (!defined?(@rotation_indicator_countdown) ||
-                    @rotation_indicator_countdown.to_i <= 0)
+    if !force && (!defined?(@spinner_countdown) ||
+                    @spinner_countdown.to_i <= 0)
       return ' '
     end
 
@@ -1394,7 +1394,7 @@ class RatatuiRubyApp
 
       refresh_native_mouse_pointer
       handle_test_start_transition
-      handle_rotation_indicator_tick
+      handle_spinner_tick
       handle_deck_context_generation_completion
       handle_verb_table_meaning_fill_completion
       handle_test_timer_tick
@@ -1412,8 +1412,8 @@ class RatatuiRubyApp
       end
 
       # LIVE TIMER TICK:
-      # Force a live refresh while the rotation indicator is active so it animates smoothly.
-      if defined?(@rotation_indicator_countdown) && @rotation_indicator_countdown.to_i > 0
+      # Force a live refresh while the spinner is active so it animates smoothly.
+      if defined?(@spinner_countdown) && @spinner_countdown.to_i > 0
         # Keep the event loop running so it can advance the frames.
       end
 
@@ -1989,7 +1989,7 @@ class RatatuiRubyApp
     elsif @tree_drag_selecting || @table_drag_selecting
       tui.poll_event(timeout: 0.005)
     elsif is_input_active ||
-          (defined?(@rotation_indicator_countdown) && @rotation_indicator_countdown.to_i > 0) ||
+          (defined?(@spinner_countdown) && @spinner_countdown.to_i > 0) ||
           (@view_switch_animation_expires_at && Process.clock_gettime(Process::CLOCK_MONOTONIC) < @view_switch_animation_expires_at)
       # Poll at a 0.1-second fractional tick rate. This forces the loop to check
       # your SoftwareCursor monotonic clock continuously, rendering a perfectly
