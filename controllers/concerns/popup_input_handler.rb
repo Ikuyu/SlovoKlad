@@ -1032,14 +1032,24 @@ module PopupInputHandler
     # than "n". Normalize those wrappers before shortcut matching.
     char_match = raw_key_str.match(/\A(?:Char|char)\(['"](.?)['"]\)\z/)
     key_token = char_match ? char_match[1] : raw_key_str.strip.sub(/\A:/, '')
-    key_down = if raw_key_str == "\t" || key_token.casecmp('tab').zero?
+    # Terminals may report Ctrl+N/Ctrl+P as control bytes rather than a
+    # printable character plus a modifier. Normalize both representations.
+    key_down = if ["\t", "shift+tab", "shift_tab"].include?(raw_key_str.downcase) ||
+                  key_token.casecmp('tab').zero?
                  'tab'
                elsif ["\e[Z", "\e[z"].include?(raw_key_str) ||
-                     %w[backtab back_tab].include?(key_token.downcase)
+                     %w[backtab back_tab shift+backtab shift_backtab].include?(key_token.downcase)
                  'backtab'
+               elsif raw_key_str == "\x0e"
+                 'n'
+               elsif raw_key_str == "\x10"
+                 'p'
                else
                  key_token.downcase
                end
+    mods[:shift] = true if %w[backtab shift+tab shift_tab].include?(raw_key_str.downcase) ||
+                           %w[shift+backtab shift_backtab].include?(key_token.downcase)
+    mods[:ctrl] = true if ["\x0e", "\x10"].include?(raw_key_str)
 
     return true if alt_enter_key?(key_down, mods)
 
@@ -1058,7 +1068,7 @@ module PopupInputHandler
       # Probeer de toets eerst op de gestandaardiseerde TUI-manier aan tebieden
       if current_field.respond_to?(:handle_key)
         # Sommige RatinFields willen net als de statusbalk het 'Char(...)' formaat:
-        current_field.handle_key("Char('#{key_str}')", clean_mods)
+        current_field.handle_key("Char('#{key_token}')", clean_mods)
         return true
       end
     end
