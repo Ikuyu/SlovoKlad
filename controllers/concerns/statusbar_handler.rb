@@ -45,6 +45,13 @@ module StatusbarInputHandler
       @last_focus = target_focus
     when 'verbs', 'vs'
       activate_verb_table_view
+    when 'fill-meanings', 'fm'
+      unless @verb_table_view_active && @library&.selected_verb_table
+        trigger_statusbar_message(settings.language_string(:statusbar_fill_meanings_requires_verb_table), type: :warning)
+        next_command = false
+      else
+        request_verb_table_meaning_fill
+      end
     when 'generate-contexts', 'gc'
       origin_focus = @menu_origin_focus || @cockpit_panel_anchor || @last_focus
       origin_focus = :table if origin_focus == :replace_mode
