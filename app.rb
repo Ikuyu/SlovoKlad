@@ -2320,7 +2320,9 @@ class RatatuiRubyApp
 
       # Quiz uses the whole study canvas for answer reveal. Route its click
       # before tree/table hit-testing so the underlying panels cannot consume it.
-      if @active_focus == :study_focus_mode && @current_study_mode == :quiz
+      if @current_study_mode == :quiz
+        @active_focus = :study_focus_mode
+        @last_focus = :study_focus_mode
         handle_quiz_input('space')
         return false
       end
@@ -2664,6 +2666,15 @@ class RatatuiRubyApp
 
           @popup.close
           @context_menu_node = nil
+
+          # Quiz owns every left-click while active, regardless of which
+          # panel previously held focus or where the click lands.
+          if @current_study_mode == :quiz
+            @active_focus = :study_focus_mode
+            @last_focus = :study_focus_mode
+            handle_quiz_input('space')
+            return false
+          end
 
           # Play-memory's completed screen must close on a click before the
           # underlying Tree/Table hitboxes can consume the event.
