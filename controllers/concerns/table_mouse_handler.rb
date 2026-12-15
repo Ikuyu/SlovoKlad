@@ -871,12 +871,13 @@ module TableMouseHandler
         :separator,
         settings.language_string(:table_context_study),
         :separator,
-        settings.language_string(:table_context_generate_contexts)
+        settings.language_string(:table_context_generate_contexts),
+        settings.language_string(:table_context_fill_meanings)
       ]
       @popup.active_popup[:actions] = [
         :undo, :redo, nil, :add, :edit, :delete,
         :sort_submenu, nil, :search, :replace, nil, :play, nil, :study_submenu,
-        nil, :generate_contexts
+        nil, :generate_contexts, :fill_meanings
       ]
     end
 
