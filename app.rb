@@ -770,7 +770,16 @@ class RatatuiRubyApp
   end
 
   def request_deck_context_generation
-    return false unless selected_library_deck
+    deck = selected_library_deck
+    return false unless deck
+
+    if Array(deck.cards).length < 3
+      trigger_statusbar_message(
+        AppConfig.settings.language_string(:statusbar_context_generation_min_cards),
+        type: :warning
+      )
+      return false
+    end
 
     if cloudflare_credentials_configured? || !deck_context_generation_needed?
       start_deck_context_generation
