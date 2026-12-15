@@ -781,7 +781,7 @@ class RatatuiRubyApp
       type: :form,
       fields: { language: field }
     ) do |data|
-      language = data[:language].respond_to?(:text) ? data[:language].text.to_s.strip.downcase : data[:language].to_s.strip.downcase
+      language = popup_field_text(data[:language]).strip.downcase
       unless valid_context_generation_language_code?(language)
         trigger_statusbar_message(
           AppConfig.settings.language_string(:statusbar_context_generation_invalid_language),
