@@ -792,13 +792,12 @@ module CliHandler
     puts format('  %-34s %8d', 'Generated', stats[:contexts_generated])
     puts format('  %-34s %8d', 'Overwritten', stats[:contexts_overwritten])
     puts format('  %-34s %8d', 'Kept existing', stats[:contexts_already_present])
-    puts format('  %-34s %8d', 'Failed', stats[:generation_failed])
+    failure_reasons = stats[:generation_errors].to_a.first(3)
+    failed_label = ['Failed', *failure_reasons].join(' — ')
+    puts format('  %-34s %8d', failed_label, stats[:generation_failed])
     puts
     puts 'OTHER'
     puts format('  %-34s %8d', 'Decks skipped (quota)', stats[:decks_skipped_after_quota])
-    stats[:generation_errors].to_a.first(3).each do |message|
-      warn "Generation error: #{message}"
-    end
     if stats[:quota_exhausted]
       warn 'Cloudflare AI daily quota was exhausted; remaining contexts were left unchanged.'
     end
