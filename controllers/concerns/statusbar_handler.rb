@@ -126,8 +126,8 @@ module StatusbarInputHandler
       replace_via_command
     when 'sound', 'sounds', 'so'
       toggle_sounds_via_command
-    when 'rotation-indicator', 'ri'
-      toggle_rotation_indicator_via_command
+    when 'spinner', 'sp', 'rotation-indicator', 'ri'
+      toggle_spinner_via_command
     when 'hover-focus', 'hf'
       toggle_mouse_focus_on_hover_via_command
     when 'markers', 'ms', 'mas'
@@ -1869,26 +1869,26 @@ module StatusbarInputHandler
     @active_focus = @menu_origin_focus || :tree
   end
 
-  def toggle_rotation_indicator_via_command
+  def toggle_spinner_via_command
     return unless respond_to?(:trigger_statusbar_message)
 
     settings = AppConfig.settings
-    current_state = settings.respond_to?(:rotation_indicator_enabled) ? settings.rotation_indicator_enabled : true
+    current_state = settings.respond_to?(:spinner_enabled) ? settings.spinner_enabled : true
     target_state = !current_state
 
-    settings.rotation_indicator_enabled = target_state if settings.respond_to?(:rotation_indicator_enabled=)
+    settings.spinner_enabled = target_state if settings.respond_to?(:spinner_enabled=)
 
     if target_state
-      activate_rotation_indicator(play_sound: false)
+      activate_spinner(play_sound: false)
     else
-      @rotation_indicator_countdown = 0
-      @rotation_indicator_expires_at = nil
-      @rotation_indicator_sound_at = nil
+      @spinner_countdown = 0
+      @spinner_expires_at = nil
+      @spinner_sound_at = nil
     end
 
     settings.save if settings.respond_to?(:save)
 
-    state_label = target_state ? settings.language_string(:statusbar_rotation_indicator_on) : settings.language_string(:statusbar_rotation_indicator_off)
+    state_label = target_state ? settings.language_string(:statusbar_spinner_on) : settings.language_string(:statusbar_spinner_off)
     trigger_statusbar_message("#{state_label}.", type: :info)
 
     @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
