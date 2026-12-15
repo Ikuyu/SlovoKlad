@@ -920,6 +920,9 @@ class RatatuiRubyApp
   end
 
   def request_deck_context_generation
+    @context_generation_target_decks = nil
+    @context_generation_target_paths = nil
+    @context_generation_return_focus = nil
     deck = selected_library_deck
     return false unless deck
     return false if @context_generation_thread&.alive? || @context_generation_pending
