@@ -18,7 +18,6 @@ def draw_middle_right_region(tui, frame, region)
       !is_statusbar_search &&
       !popup_is_displayed &&
       !is_command_mode &&
-      !has_active_error_alert
     )
 
   menu_is_active = table_has_actual_focus
@@ -178,8 +177,7 @@ def render_permanent_table_dividers(tui, frame, data_region, widths)
   popup_menu = defined?(@popup) && @popup&.active? && @popup.active_popup[:type] == :context_menu && @popup.active_popup[:context_menu_source] == :table
   popup = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? && !popup_menu
   command = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || @command_mode_visible
-  error = defined?(@status_message) && !@status_message.nil?
-  focused = popup_menu || (((@active_focus.to_s == 'table') || (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) && !error && !popup && !command)
+  focused = popup_menu || (((@active_focus.to_s == 'table') || (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) && !popup && !command)
   style = { fg: AppConfig.settings.theme_item(focused ? :window_border : :foreground), modifiers: focused ? [] : [:dim] }
   x = data_region.x + 1 + widths[:checkbox] + 1
   if @verb_table_view_active
@@ -345,11 +343,9 @@ def render_table_header(tui, frame, region, widths, colors, settings)
 
   is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
   is_command_mode   = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || defined?(@command_mode_visible) && @command_mode_visible
-  has_error_alert   = defined?(@status_message) && !@status_message.nil?
-
   table_has_actual_focus = ((@active_focus.to_s == 'table') ||
                            (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) &&
-                           !is_popup_active && !is_command_mode && !has_error_alert
+                           !is_popup_active && !is_command_mode
   divider_style = tui.style(
     fg: table_has_actual_focus ? settings.theme_item(:window_border) : settings.theme_item(:foreground),
     modifiers: []
@@ -549,8 +545,7 @@ def render_verb_table_header(tui, frame, region, widths, colors, settings)
   dividers_on = @show_table_dividers == true
   popup = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
   command = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || @command_mode_visible
-  error = defined?(@status_message) && !@status_message.nil?
-  focused = ((@active_focus.to_s == 'table') || (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) && !popup && !command && !error
+  focused = ((@active_focus.to_s == 'table') || (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) && !popup && !command
   divider_style = tui.style(fg: focused ? settings.theme_item(:window_border) : settings.theme_item(:foreground), modifiers: [])
   triangle = @current_sort_dir == :asc ? '▲' : '▼'
   divider_indicator = @current_sort_dir == :asc ? '╿' : '╽'
@@ -641,11 +636,10 @@ def render_table_divider(tui, frame, region, color)
     @popup.active_popup[:context_menu_source] == :table
 
   is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? && !table_context_menu_open
-  has_active_error_alert = defined?(@status_message) && !@status_message.nil?
   table_has_focus = table_context_menu_open ||
                     (((@active_focus.to_s == 'table') ||
                       (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) &&
-                     !has_active_error_alert && !is_popup_active)
+                     !is_popup_active)
   divider_modifiers = table_has_focus ? [] : [:dim]
 
   frame.render_widget(
@@ -972,11 +966,6 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
         { fg: colors[:foreground], modifiers: [:dim] }
       end
 
-    if defined?(@status_message) && !@status_message.nil?
-      cell_style = cell_style.dup
-      cell_style[:modifiers] = Array(cell_style[:modifiers]) | [:dim]
-    end
-
     highlight_style = { fg: colors[:search_fg], bg: colors[:search_bg], modifiers: [] }
 
     # Sluis de universele boolean 3x door voor alle kolommen!
@@ -999,8 +988,6 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
 
   is_popup_active   = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
   is_command_mode   = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || defined?(@command_mode_visible) && @command_mode_visible
-  has_error_alert   = defined?(@status_message) && !@status_message.nil?
-
   table_context_menu_open =
     defined?(@popup) && @popup&.active? &&
     @popup.active_popup[:type] == :context_menu &&
@@ -1009,7 +996,7 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
   table_has_focus = table_context_menu_open ||
                     (((@active_focus.to_s == 'table') ||
                       (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) &&
-                     !is_popup_active && !is_command_mode && !has_error_alert)
+                     !is_popup_active && !is_command_mode)
 
   make_divider_line = lambda do
     if @show_table_dividers == true
