@@ -140,7 +140,11 @@ module CliHandler
             List the bundled verb-table datasets available for import.
 
         #{@app_name} --import-verb-tables [--language LANG] FILE
-            Import one bundled verb-table dataset (English by default).
+            Import one bundled verb-table dataset into FILE.
+            --language must be used together with --import-verb-tables.
+            If --language is omitted, English (en) is imported.
+            Use --list-verb-tables to see the available language codes.
+            There is no 'all' option; import each language separately.
 
         #{@app_name} --import CSV... FILE
             Import CSV files into a new Source in FILE.
@@ -243,11 +247,11 @@ module CliHandler
         options[:list_verb_tables] = true
       end
 
-      opts.on('--import-verb-tables', 'Import a bundled verb-table dataset (default: en)') do
+      opts.on('--import-verb-tables', 'Import one bundled verb-table dataset (default: English)') do
         options[:import_verb_tables] = true
       end
 
-      opts.on('--language LANG', 'Language dataset to import with --import-verb-tables (e.g. en, de, fr)') do |language|
+      opts.on('--language LANG', 'Dataset language for --import-verb-tables (e.g. ru); omit for English') do |language|
         options[:verb_table_language] = language.to_s.strip.downcase
         options[:verb_table_language_set] = true
       end
