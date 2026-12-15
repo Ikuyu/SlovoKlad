@@ -1188,7 +1188,7 @@ class RatatuiRubyApp
     fields[:account_id].text = saved_credentials['account_id'].to_s
     fields[:api_token].text = saved_credentials['api_token'].to_s
     fields[:api_token].secret = true
-    @popup.show(title: 'Cloudflare', type: :form, fields: fields) do |data|
+    @popup.show(title: 'Credentials', type: :form, fields: fields) do |data|
       account_id = data[:account_id].to_s.strip
       api_token = data[:api_token].to_s.strip
       if account_id.empty? || api_token.empty?
@@ -1230,6 +1230,7 @@ class RatatuiRubyApp
       account_id: 'Account ID',
       api_token: 'API token'
     }
+    @popup.active_popup[:form_heading] = 'Cloudflare'
     @active_focus = :popup
     @popup.active_popup[:form_focus] = :account_id
     true
