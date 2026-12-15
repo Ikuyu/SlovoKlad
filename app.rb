@@ -1048,6 +1048,10 @@ class RatatuiRubyApp
       @table_visual_cache = {}
     end
     stats = result[:stats] || {}
+    if stats[:target_language].nil? && stats[:translated].to_i.zero? && stats[:failed].to_i.zero?
+      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_meaning_fill_none), type: :info)
+      return
+    end
     message = AppConfig.settings.language_string(:statusbar_meaning_fill_completed)
       .gsub('%{translated}', applied.to_s)
       .gsub('%{failed}', stats[:failed].to_i.to_s)
