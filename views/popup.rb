@@ -1381,6 +1381,7 @@ class PopupView
         render_standard_form(frame, content_area, fields, field_keys, focus, active_text, popup_data)
       end
     render_form_popup_hint(frame, hint_chunk)
+    render_cloudflare_heading_tooltip(frame, popup_data) if popup_data[:cloudflare_tooltip_visible]
   end
 
   def self.calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field,
@@ -1572,7 +1573,7 @@ class PopupView
       render_readonly_form_field(frame, form_chunks[index], field)
     end
     popup_data[:mouse_checkbox_regions] = []
-    render_form_heading(frame, indent_form_chunk(form_chunks[readonly_fields.length]), popup_data[:form_heading]) if popup_data[:form_heading]
+    render_form_heading(frame, indent_form_chunk(form_chunks[readonly_fields.length]), popup_data[:form_heading], popup_data) if popup_data[:form_heading]
     chunk_index = readonly_fields.length + (popup_data[:form_heading] ? 2 : 0)
     field_keys.each do |field_key|
       chunk_index += 1 if spacer_before.include?(field_key)
@@ -1597,8 +1598,14 @@ class PopupView
     form_chunks.last
   end
 
-  def self.render_form_heading(frame, chunk, heading)
+  def self.render_form_heading(frame, chunk, heading, popup_data = nil)
     settings = AppConfig.settings
+    popup_data[:mouse_form_heading_region] = {
+      x: chunk.x,
+      y: chunk.y,
+      width: Unicode::DisplayWidth.of(heading.to_s),
+      height: 1
+    } if popup_data && heading.to_s == 'Cloudflare'
     line = RatatuiRuby::Text::Line.new(spans: [
       RatatuiRuby::Text::Span.new(content: heading.to_s, style: {
         fg: :white,
@@ -1607,6 +1614,42 @@ class PopupView
       })
     ])
     frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: line, wrap: false), chunk)
+  end
+
+  def self.render_cloudflare_heading_tooltip(frame, popup_data)
+    settings = AppConfig.settings
+    region = popup_data[:mouse_form_heading_region]
+    return unless region
+
+    tooltip_text = [
+      'NL: Voor AI-contexten is een Cloudflare Worker nodig.',
+      'EN: A Cloudflare Worker is needed for AI contexts.'
+    ]
+    width = [tooltip_text.map { |line| Unicode::DisplayWidth.of(line) }.max + 2, 1].max
+    width = [width, frame.area.width - 2].min
+    height = tooltip_text.length + 2
+    x = [[region[:x] + region[:width] + 1, frame.area.x].max, frame.area.x + frame.area.width - width].min
+    y = [[region[:y], frame.area.y].max, frame.area.y + frame.area.height - height].min
+    area = RatatuiRuby::Layout::Rect.new(x, y, width, height)
+    block = RatatuiRuby::Widgets::Block.new(
+      border_style: { fg: settings.theme_item(:window_border), bg: settings.theme_item(:background) },
+      style: { bg: settings.theme_item(:background) },
+      borders: [:all],
+      border_type: settings.corner
+    )
+    lines = tooltip_text.map do |content|
+      RatatuiRuby::Text::Line.new(spans: [
+        RatatuiRuby::Text::Span.new(content: content, style: {
+          fg: settings.theme_item(:foreground),
+          bg: settings.theme_item(:background)
+        })
+      ])
+    end
+    frame.render_widget(RatatuiRuby::Widgets::Clear.new, area)
+    frame.render_widget(
+      RatatuiRuby::Widgets::Paragraph.new(text: lines, block: block, wrap: false),
+      area
+    )
   end
 
   def self.indent_form_chunk(chunk, indentation = 0)
