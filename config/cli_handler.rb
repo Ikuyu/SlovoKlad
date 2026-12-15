@@ -833,11 +833,6 @@ module CliHandler
     retry_later = 0
     results.each_with_index do |result, index|
       term = terms_to_translate[index]
-      if existing_terms[term.downcase]
-        skipped_existing += 1
-        next
-      end
-
       meaning = result && result[:meaning].to_s.strip
       if meaning.empty?
         if result && result[:retryable]
