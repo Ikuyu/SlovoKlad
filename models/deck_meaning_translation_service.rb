@@ -36,6 +36,8 @@ class DeckMeaningTranslationService
       value unless value.empty?
     end.uniq.first(SAMPLE_SIZE)
 
+    raise TranslationError, 'No existing meanings are available to detect the target language.' if examples.empty?
+
     if examples.length < MIN_LANGUAGE_SAMPLE_SIZE
       raise TranslationError, "At least #{MIN_LANGUAGE_SAMPLE_SIZE} existing meanings are required to detect the target language."
     end
