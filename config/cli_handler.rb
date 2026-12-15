@@ -131,36 +131,6 @@ module CliHandler
     }
   end
 
-  # Wrap option descriptions to the current terminal width, keeping continuation
-  # lines aligned with the start of the description column.
-  private_class_method def self.wrap_cli_option_description(description, indent: 34)
-    terminal_width = begin
-      IO.console&.winsize&.last.to_i
-    rescue IOError, SystemCallError
-      0
-    end
-    terminal_width = 80 if terminal_width < 1
-
-    available_width = [terminal_width - indent, 1].max
-    words = description.to_s.split(/\s+/)
-    lines = []
-    current_line = +''
-
-    words.each do |word|
-      if current_line.empty?
-        current_line = word
-      elsif current_line.length + word.length + 1 <= available_width
-        current_line << " " << word
-      else
-        lines << current_line
-        current_line = word
-      end
-    end
-    lines << current_line unless current_line.empty?
-
-    lines.join("\n#{' ' * indent}")
-  end
-
   # Build the option parser from the metadata and shared options hash.
   private_class_method def self.build_option_parser(options)
     banner_text = <<~HEREDOC
@@ -195,6 +165,12 @@ module CliHandler
 
     OptionParser.new do |opts|
       opts.banner = banner_text
+      terminal_width = begin
+        $stdout.tty? ? $stdout.winsize.last : 80
+      rescue IOError, SystemCallError
+        80
+      end
+      opts.width = [terminal_width, 40].max
       opts.summary_width = 29
 
       opts.on('-v', '--version', 'Show version and website information') do
@@ -256,21 +232,21 @@ module CliHandler
         options[:tree] = true
       end
 
-      opts.on('-i', '--import', wrap_cli_option_description('Import CSV files into a new Subject/Source/Deck hierarchy. See Usage above.')) do
+      opts.on('-i', '--import', 'Import CSV files into a new Subject/Source/Deck hierarchy. See Usage above.') do
         options[:import] = true
       end
 
-      opts.on('--import-to INDEX', wrap_cli_option_description('Import CSV files into an existing Source. See Usage above.')) do |index|
+      opts.on('--import-to INDEX', 'Import CSV files into an existing Source. See Usage above.') do |index|
         options[:import] = true
         options[:import_to] = index.to_s.strip
       end
 
-      opts.on('--import-to-deck INDEX', wrap_cli_option_description('Import CSV files into an existing Deck. See Usage above.')) do |index|
+      opts.on('--import-to-deck INDEX', 'Import CSV files into an existing Deck. See Usage above.') do |index|
         options[:import] = true
         options[:import_to_deck] = index.to_s.strip
       end
 
-      opts.on('--fill-and-import INDEX', wrap_cli_option_description('Translate terms and import them into Deck INDEX. See Usage above.')) do |index|
+      opts.on('--fill-and-import INDEX', 'Translate terms and import them into Deck INDEX. See Usage above.') do |index|
         options[:fill_and_import_to_deck] = index.to_s.strip
       end
 
@@ -278,7 +254,7 @@ module CliHandler
         options[:list_verb_tables] = true
       end
 
-      opts.on('--import-verb-tables', wrap_cli_option_description('Import a bundled dataset; optionally select its language with --language (default: en). See Usage above.')) do
+      opts.on('--import-verb-tables', 'Import a bundled dataset; optionally select its language with --language (default: en). See Usage above.') do
         options[:import_verb_tables] = true
       end
 
