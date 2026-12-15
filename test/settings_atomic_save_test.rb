@@ -18,7 +18,7 @@ class SettingsAtomicSaveTest < Minitest::Test
     @settings.instance_variable_set(:@theme, :default)
     @settings.instance_variable_set(:@corner, :rounded)
     @settings.instance_variable_set(:@sounds, true)
-    @settings.instance_variable_set(:@rotation_indicator_enabled, true)
+    @settings.instance_variable_set(:@spinner_enabled, true)
     @settings.instance_variable_set(:@alternate_rows_enabled, true)
     @settings.instance_variable_set(:@mouse_focus_on_hover, false)
     @settings.instance_variable_set(:@last_opened_filename, nil)
