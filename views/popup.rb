@@ -1359,7 +1359,7 @@ class PopupView
     field_labels = popup_data[:field_labels] || {}
     popup_height = calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field,
                                                readonly_fields.length + form_spacer_count, has_language_field,
-                                               field_labels.length + (popup_data[:form_heading] ? 3 : 0))
+                                               field_labels.length + (popup_data[:form_heading] ? 4 : 0))
     popup_area = calculate_centered_rect(frame.area, 70, popup_height)
 
     set_popup_mouse_close_region(popup_data, popup_area)
@@ -1558,6 +1558,7 @@ class PopupView
     constraints = []
     constraints << RatatuiRuby::Layout::Constraint.length(1) if popup_data[:form_heading]
     constraints << RatatuiRuby::Layout::Constraint.length(1) if popup_data[:form_heading]
+    constraints << RatatuiRuby::Layout::Constraint.length(1) if popup_data[:form_heading]
     readonly_fields.each { constraints << RatatuiRuby::Layout::Constraint.length(1) }
     field_labels = popup_data[:field_labels] || {}
     field_keys.each do |field_key|
@@ -1574,8 +1575,8 @@ class PopupView
       render_readonly_form_field(frame, form_chunks[index], field)
     end
     popup_data[:mouse_checkbox_regions] = []
-    render_form_heading(frame, form_chunks[0], popup_data[:form_heading]) if popup_data[:form_heading]
-    chunk_index = readonly_fields.length + (popup_data[:form_heading] ? 2 : 0)
+    render_form_heading(frame, form_chunks[readonly_fields.length + 1], popup_data[:form_heading]) if popup_data[:form_heading]
+    chunk_index = readonly_fields.length + (popup_data[:form_heading] ? 3 : 0)
     field_keys.each do |field_key|
       chunk_index += 1 if spacer_before.include?(field_key)
       field = fields[field_key]
