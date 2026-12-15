@@ -22,7 +22,7 @@ class VerbTableMeaningFillService
 
       language = @language_detector.detect_language(terms: meanings.first(GoogleTranslateDeckLanguageDetector::MIN_TERMS)).to_s.strip.downcase
     end
-    return { language_undetermined: true, filled: 0, skipped: 0 } unless language.match?(/\\A[a-z]{2,3}\\z/)
+    return { language_undetermined: true, filled: 0, skipped: 0 } unless language.match?(/\A[a-z]{2,3}\z/)
 
     tasks = []
     skipped = 0
