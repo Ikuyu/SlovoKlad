@@ -59,8 +59,9 @@ To fill missing meanings for ordinary vocabulary cards in all decks, run:
 bundle exec ruby app.rb --fill-meanings path/to/library.json
 ```
 
-The same action is available as **Fill meanings** in a deck's context menu.
-Google Translate determines the target language by checking up to five existing
+The same action is available as **Fill meanings** in a deck's context menu; there it
+fills only the selected deck, while the CLI processes all decks. Google Translate
+determines the target language by checking up to five existing
 meanings from across the library (at least three are required). If no target
 language can be identified, the action stops without changing the library. Missing terms are translated directly
 without dictionary validation; existing meanings are never overwritten. The
