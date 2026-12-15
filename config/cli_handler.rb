@@ -151,8 +151,7 @@ module CliHandler
 
         #{@app_name} --import-verb-tables [--language LANG] FILE
             Import one bundled verb-table dataset into FILE.
-            --language must be used together with --import-verb-tables.
-            If --language is omitted, English (en) is imported.
+            --language selects the dataset language; omit it for English (en).
             Use --list-verb-tables to see the available language codes.
             There is no 'all' option; import each language separately.
 
@@ -217,7 +216,6 @@ module CliHandler
       opts.on('-s', '--skip-startup', 'Skip startup screen') do
         options[:skip_startup] = true
       end
-
       opts.on('--no-mouse', 'Disable mouse capture for this session') do
         options[:no_mouse] = true
       end
@@ -265,11 +263,11 @@ module CliHandler
         options[:list_verb_tables] = true
       end
 
-      opts.on('--import-verb-tables', 'Import one bundled verb-table dataset (default: English)') do
+      opts.on('--import-verb-tables', 'Import a bundled verb-table dataset; --language selects it (default: en)') do
         options[:import_verb_tables] = true
       end
 
-      opts.on('--language LANG', 'Target language for --fill-and-import; dataset language for --import-verb-tables') do |language|
+      opts.on('--language LANG', 'Target language for --fill-and-import; dataset language for --import-verb-tables (default: en)') do |language|
         options[:verb_table_language] = language.to_s.strip.downcase
         options[:verb_table_language_set] = true
       end
@@ -437,8 +435,7 @@ module CliHandler
   end
 
   # Prepare the library: load an existing file or create the import map.
-  private_class_method def self.prepare_data_action_library(options, target_file)
-    db = Library.new([])
+  private_class_method def self.prepare_data_action_library(options, target_file)    db = Library.new([])
 
     # UPDATED: Determine these values before the branches
     # so base_name is also available in the error message.
@@ -657,8 +654,7 @@ module CliHandler
     missing = []
     retry_later = []
     retry_reasons = Hash.new(0)
-    unconfirmed_diagnostics = []
-    tasks = []
+    unconfirmed_diagnostics = []    tasks = []
     tables = Array(db.verb_tables)
     total = tables.sum { |table| Array(table.verbs).length }
     if total.zero?
@@ -877,8 +873,7 @@ module CliHandler
       end
     end
     existing_count = cards.count { |card| !card.context.to_s.strip.empty? }
-    missing_count = cards.length - existing_count
-    overwrite_existing = false
+    missing_count = cards.length - existing_count    overwrite_existing = false
 
     if existing_count.positive?
       overwrite_existing = prompt_yes_no(
@@ -1097,8 +1092,7 @@ module CliHandler
   private_class_method def self.read_credential_input(secret: false)
     if secret && $stdin.tty?
       $stdin.noecho(&:gets).to_s.strip.tap { puts }
-    else
-      $stdin.gets.to_s.strip
+    else      $stdin.gets.to_s.strip
     end
   end
 
@@ -1317,8 +1311,7 @@ module CliHandler
 
     raw_csv_list.each do |path|
       matches = Dir.glob(path)
-      unmatched << path if matches.empty?
-      csv_list.concat(matches)
+      unmatched << path if matches.empty?      csv_list.concat(matches)
     end
 
     csv_list.uniq!
@@ -1537,8 +1530,7 @@ module CliHandler
     end
 
     if !any_deck_found || total_reset_cards.zero?
-      warn "\e[33mWarning:\e[0m Nothing to reset."
-    else
+      warn "\e[33mWarning:\e[0m Nothing to reset."    else
       db.save(target_file)
       puts "\e[32mSuccess:\e[0m Reset #{total_reset_cards} card(s)."
     end
