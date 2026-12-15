@@ -637,8 +637,7 @@ module CliHandler
     provider = config['mode'].to_s == 'cloud_api' ? 'cloud_api' : 'endpoint'
     service = DeckMeaningTranslationService.new(
       provider: provider,
-      api_key: config['api_key'],
-      endpoint: config['endpoint']
+      api_key: config['api_key']
     )
     stats = with_cli_spinner('Translating missing deck meanings') do
       service.fill_library(db)
