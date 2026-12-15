@@ -163,7 +163,7 @@ module CliHandler
 
     OptionParser.new do |opts|
       opts.banner = banner_text
-      opts.summary_width = 28
+      opts.summary_width = 29
 
       opts.on('-v', '--version', 'Show version and website information') do
         puts "#{@app_name} v#{@app_version}"
