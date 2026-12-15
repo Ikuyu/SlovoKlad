@@ -784,7 +784,7 @@ module CliHandler
     puts 'AI CONTEXT GENERATION — RESULTS'
     puts
     puts 'DECKS'
-    puts format('  %-34s %8d', 'Processed', stats[:processed_decks])
+    puts format('  %-34s %8d', 'Generated', stats[:processed_decks])
     puts format('  %-34s %8d', 'Empty', stats[:empty_decks_skipped])
     puts format('  %-34s %8d', 'Language undetermined', stats[:language_undetermined])
     puts
