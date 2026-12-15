@@ -806,10 +806,10 @@ module CliHandler
       batch_endpoint_for_single: true
     )
     requests = terms.map do |term|
-      { language: source_language, lemma: term, target_language: target_language }
+      { language: source_language, text: term, target_language: target_language }
     end
     results = with_cli_spinner("Fetching #{terms.length} meaning(s)") do
-      lookup.lookup_many(requests)
+      lookup.translate_texts(requests)
     end
 
     existing_terms = Array(target_deck.cards).map { |card| card.term.to_s.strip.downcase }.to_h { |term| [term, true] }
