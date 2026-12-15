@@ -661,6 +661,11 @@ module PopupInputHandler
           elsif popup[:context_menu_source] == :study_session
             @popup.close
             handle_study_session_exit(:escape, [], true)
+          elsif popup[:context_menu_source] == :tree && action == :generate_tree_contexts
+            @popup.close
+            @active_focus = :tree
+            @last_focus = :tree
+            request_tree_context_generation
           elsif popup[:context_menu_source] == :table &&
                 !popup[:verb_table_context] && action == :generate_contexts
             @popup.close
