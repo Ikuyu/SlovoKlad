@@ -105,9 +105,7 @@ def draw_middle_right_region(tui, frame, region)
   render_table_divider(tui, frame, divider_region,
                        table_has_actual_focus ? settings.theme_item(:window_border) : settings.theme_item(:foreground))
 
-  render_permanent_table_dividers(tui, frame, data_region, widths) if @show_table_dividers == true
-
-  render_table_data(
+remove early divider overlay  render_table_data(
     tui,
     frame,
     data_region,
@@ -184,18 +182,12 @@ def render_permanent_table_dividers(tui, frame, data_region, widths)
   focused = popup_menu || (((@active_focus.to_s == 'table') || (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) && !popup && !command)
   style = { fg: AppConfig.settings.theme_item(focused ? :window_border : :foreground), modifiers: focused ? [] : [:dim] }
   x = data_region.x + 1 + widths[:checkbox] + 1
-  if @verb_table_view_active
-    widths[:content_columns].each do |column_width|
-      data_region.height.to_i.times do |offset|
-        frame.render_widget(tui.paragraph(text: '│', style: style), RatatuiRuby::Layout::Rect.new(x, data_region.y + offset, 1, 1))
-      end
-      x += widths[:divider] + column_width
-    end
-  else
-    [x, x + widths[:term] + 3, x + widths[:term] + widths[:context] + 6].each do |position|
-      data_region.height.to_i.times do |offset|
-        frame.render_widget(tui.paragraph(text: '│', style: style), RatatuiRuby::Layout::Rect.new(position, data_region.y + offset, 1, 1))
-      end
+  [x, x + widths[:term] + 3, x + widths[:term] + widths[:context] + 6].each do |position|
+    data_region.height.to_i.times do |offset|
+      background = @table_row_backgrounds && @table_row_backgrounds[offset]
+      divider_style = style.merge(bg: background || AppConfig.settings.theme_item(:background))
+      frame.render_widget(tui.paragraph(text: '│', style: divider_style),
+                          RatatuiRuby::Layout::Rect.new(position, data_region.y + offset, 1, 1))
     end
   end
 end
@@ -706,6 +698,7 @@ def render_table_data(tui, frame, data_region, widths, colors, settings, outer_r
                               end)
 
       row_style = alternate_background ? { bg: alternate_background } : {}
+      @table_row_backgrounds << (row_style[:bg] || colors[:background])
       divider = @show_table_dividers == true ? ' │ ' : '   '
 
       if @verb_table_view_active
@@ -730,7 +723,20 @@ def render_table_data(tui, frame, data_region, widths, colors, settings, outer_r
   table_region, scrollbar_region =
     split_table_content_region(data_region, outer_region)
 
+  # Paint each complete row before the table widget. Cell/span backgrounds do not
+  # reliably cover unused cell padding, so this fills the gaps across the row.
+  @table_row_backgrounds.each_with_index do |row_background, screen_row|
+    next unless row_background
+
+    frame.render_widget(
+      tui.paragraph(text: ' ' * table_region.width,
+                    style: { fg: colors[:foreground], bg: row_background }),
+      RatatuiRuby::Layout::Rect.new(table_region.x, table_region.y + screen_row, table_region.width, 1)
+    )
+  end
+
   render_table_widget(tui, frame, table_region, widths, table_rows)
+  render_permanent_table_dividers(tui, frame, table_region, widths) if @show_table_dividers == true
 
   render_table_scrollbar(
     tui,
@@ -879,6 +885,7 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
                        (defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?)
 
   selected_rows = @selected_table_rows || []
+  @table_row_backgrounds = []
 
   lookup =
     if selected_rows.length > 16
@@ -943,6 +950,7 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
       alternate_background,
       hovered_row
     )
+    @table_row_backgrounds << (row_style[:bg] || colors[:background])
 
     is_popup_active = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?
     is_command_mode = defined?(@active_focus) && @active_focus == :command_mode
