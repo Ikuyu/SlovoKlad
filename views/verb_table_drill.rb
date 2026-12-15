@@ -132,33 +132,7 @@ class RatatuiRubyApp
       cursor_key = verb_table_drill_cursor_key(
         verb, row_index, table, columns, revealed, values
       )
-      x = region.x + 1
-      columns.each_with_index do |column, ci|
-        column_key = column[:key]
-        visible = revealed.include?(column_key) || column_key == prompt_key
-        value = values[column_key].to_s
-        left_pad = ci.zero? ? '' : ' '
-        right_pad = ci == columns.length - 1 ? '' : ' '
-        cell_width = [widths[ci] - left_pad.length - right_pad.length, 1].max
-        visible_value = if visible
-                          value
-                        elsif value.strip.empty?
-                          dash_width = Unicode::DisplayWidth.of('—')
-                          dash_padding = [cell_width - dash_width, 0].max
-                          (' ' * (dash_padding / 2)) + '—' + (' ' * (dash_padding - dash_padding / 2))
-                        else
-                          ''
-                        end
-        hover_x = @verb_table_drill_mouse_x
-        hover_y = @verb_table_drill_mouse_y
-        selected_cell = selected && column_key == cursor_key
-        hovered_hidden_cell =
-          !selected_cell && !visible && !value.strip.empty? &&
-          hover_y == y &&
-          hover_x &&
-          hover_x >= @verb_table_drill_column_regions[ci][:x] &&
-          hover_x < @verb_table_drill_column_regions[ci][:x] + @verb_table_drill_column_regions[ci][:width]
-        # Paint the complete row before its cells. This also covers the
+      # Paint the complete row before its cells. This also covers the
       # gaps between columns when vertical dividers are disabled.
       if alternate_bg
         frame.render_widget(
@@ -202,8 +176,6 @@ class RatatuiRubyApp
                   end
         cell_fg = selected_cell ? settings.theme_item(:selected_row_foreground) : row_fg
         cell_style = { fg: cell_fg, bg: cell_bg }
-        # Paint the complete cell first. Hidden cells have no text spans, so
-        # relying on span backgrounds would only colour the padding spaces.
         frame.render_widget(
           tui.paragraph(text: ' ' * widths[ci], style: tui.style(fg: cell_fg, bg: cell_bg)),
           RatatuiRuby::Layout::Rect.new(x, y, widths[ci], 1)
@@ -220,9 +192,7 @@ class RatatuiRubyApp
           RatatuiRuby::Layout::Rect.new(x, y, widths[ci], 1)
         )
         x += widths[ci]
-        if ci < columns.length - 1
-          x += 1
-        end
+        x += 1 if ci < columns.length - 1
       end
     end
 
