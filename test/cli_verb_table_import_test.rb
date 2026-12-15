@@ -101,6 +101,16 @@ class CliVerbTableImportTest < Minitest::Test
     assert_equal true, options[:import_verb_tables]
   end
 
+  def test_fill_meanings_option_selects_deck_translation_action
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    parser.parse!(['--fill-meanings'])
+
+    assert_equal true, options[:fill_meanings]
+    assert CliHandler.send(:data_action_requested?, options)
+    assert_includes parser.to_s, 'Translate missing term meanings online'
+  end
+
   def test_fill_verb_meanings_option_selects_online_lookup_action
     options = CliHandler.send(:default_options)
     parser = CliHandler.send(:build_option_parser, options)
