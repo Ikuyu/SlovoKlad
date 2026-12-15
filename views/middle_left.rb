@@ -986,7 +986,8 @@ class RatatuiRubyApp
             (!hide_tree_cursor || menu_from_tree || menu_from_table)
         end
 
-      is_hovered = !tree_context_menu_open && !table_context_menu_open &&
+      is_hovered = !popup_is_displayed &&
+                   !tree_context_menu_open && !table_context_menu_open &&
                    @active_focus.to_s != 'command_mode' &&
                    !@command_mode_visible &&
                    @mouse_hover_active &&
