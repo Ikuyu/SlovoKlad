@@ -4,21 +4,22 @@ require 'cgi'
 require 'json'
 require 'net/http'
 require 'uri'
+require_relative 'google_translate_deck_language_detector'
 
 # Fills empty deck-card meanings using Google Translate without lexical validation.
 # The same service is used by the CLI and the deck context menu.
 class DeckMeaningTranslationService
   SAMPLE_SIZE = 5
-  DEFAULT_ENDPOINT = 'https://translate.googleapis.com/translate_a/single'
+  MIN_LANGUAGE_SAMPLE_SIZE = GoogleTranslateDeckLanguageDetector::MIN_TERMS
   REQUEST_INTERVAL = 0.35
 
   class TranslationError < StandardError; end
   class QuotaError < TranslationError; end
 
-  def initialize(provider: 'endpoint', api_key: nil, endpoint: nil)
+  def initialize(provider: 'endpoint', api_key: nil, language_detector: GoogleTranslateDeckLanguageDetector.new)
     @provider = provider.to_s
     @api_key = api_key.to_s
-    @endpoint = DEFAULT_ENDPOINT
+    @language_detector = language_detector
     @last_request_at = nil
   end
 
@@ -35,19 +36,12 @@ class DeckMeaningTranslationService
       value unless value.empty?
     end.uniq.first(SAMPLE_SIZE)
 
-    raise TranslationError, 'No existing meanings are available to detect the target language.' if examples.empty?
-
-    detected = examples.filter_map do |example|
-      begin
-        detect_language(example)
-      rescue QuotaError
-        raise
-      rescue TranslationError
-        nil
-      end
+    if examples.length < MIN_LANGUAGE_SAMPLE_SIZE
+      raise TranslationError, "At least #{MIN_LANGUAGE_SAMPLE_SIZE} existing meanings are required to detect the target language."
     end
-    target_language = detected.tally.max_by { |_language, count| count }&.first
-    raise TranslationError, 'Google Translate could not determine the target language from the existing meanings.' unless target_language
+
+    target_language = detect_target_language(examples)
+    raise TranslationError, 'Google Translate could not determine the target language from the existing meanings.' if target_language.nil? || target_language.empty?
 
     stats = { target_language: target_language, translated: 0, skipped: cards.length - tasks.length,
               failed: 0, quota_exhausted: false }
@@ -77,16 +71,16 @@ class DeckMeaningTranslationService
 
   private
 
-  def detect_language(text)
-    if @provider == 'cloud_api'
-      response = cloud_translate(text, 'en')
-      code = response['detectedSourceLanguage'].to_s.downcase
-    else
-      document = google_request(text, 'en', 'auto')
-      code = document.is_a?(Array) ? document[2].to_s.downcase : ''
+  def detect_target_language(examples)
+    attempts = 0
+    @language_detector.detect_language(terms: examples)
+  rescue LanguageDetectionError => e
+    if e.retryable && attempts.zero?
+      attempts += 1
+      sleep(0.5)
+      retry
     end
-    code = code.split(/[-_]/).first.to_s
-    code.match?(/\A[a-z]{2,3}\z/) ? code : nil
+    raise TranslationError, e.message
   end
 
   def translate(text, target)
@@ -113,17 +107,6 @@ class DeckMeaningTranslationService
     raise TranslationError, 'Google Cloud Translation API returned an unexpected response.' unless translation.is_a?(Hash)
 
     translation
-  end
-
-  def google_request(text, target, source)
-    uri = URI(@endpoint)
-    uri.query = URI.encode_www_form(
-      'client' => 'gtx', 'sl' => source, 'tl' => target, 'dt' => 't', 'q' => text
-    )
-    request = Net::HTTP::Get.new(uri)
-    request['Accept'] = 'application/json'
-    request['User-Agent'] = 'Mozilla/5.0 (compatible; SlovoKlad/1.0)'
-    perform_request(uri, request)
   end
 
   def perform_request(uri, request)
