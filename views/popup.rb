@@ -657,7 +657,7 @@ class PopupView
                   }
                 end
 
-        has_submenu = %i[sort_submenu study_submenu].include?(actions[index])
+        has_submenu = %i[sort_submenu study_submenu enrich_submenu].include?(actions[index])
 
         row_content = if has_submenu
                         " #{item.to_s.ljust([inner.width - 3, 0].max)}> "
