@@ -84,7 +84,7 @@ class GoogleTranslateVerbMeaningLookup
           begin
             source_language = request.fetch(:language).to_s.strip.downcase
             target = request.fetch(:target_language).to_s.strip.downcase
-            source_text = request.fetch(:lemma).to_s
+            source_text = (request[:text] || request[:lemma]).to_s
             unless source_language.match?(/\A[a-z]{2,3}\z/) && target.match?(/\A[a-z]{2,3}\z/)
               raise ArgumentError, 'Source and target language codes must be 2 or 3 letters.'
             end
