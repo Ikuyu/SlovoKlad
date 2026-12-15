@@ -630,10 +630,17 @@ module PopupInputHandler
               @active_focus = :table
               @last_focus = :table
 
-              if popup[:actions][popup[:selected_index].to_i] == :sort_submenu
+              selected_parent_action = popup[:actions][popup[:selected_index].to_i]
+              if selected_parent_action == :sort_submenu
                 handle_table_sorting(submenu_action)
                 @active_focus = :table
                 @last_focus = :table
+              elsif selected_parent_action == :enrich_submenu
+                if submenu_action == :generate_contexts
+                  request_deck_context_generation
+                elsif submenu_action == :fill_meanings
+                  start_deck_meaning_fill
+                end
               else
                 process_key_input(submenu_action, ['alt'])
               end
