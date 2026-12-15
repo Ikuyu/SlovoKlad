@@ -334,6 +334,7 @@ module CliHandler
       options[:list_verb_tables] ||
       options[:reset_verb_tables] ||
       options[:fill_verb_meanings] ||
+      options[:fill_and_import_to_deck] ||
       options[:generate_context] ||
       options[:configure_services]
   end
@@ -473,6 +474,11 @@ module CliHandler
 
     if options[:fill_verb_meanings]
       execute_verb_meaning_fill_action(db, target_file, options[:fill_verb_meanings])
+      exit(0)
+    end
+
+    if options[:fill_and_import_to_deck]
+      execute_fill_and_import_to_deck_action(db, target_file, options[:fill_and_import_to_deck], options[:verb_table_language])
       exit(0)
     end
 
@@ -734,6 +740,104 @@ module CliHandler
       puts "Retry reason (#{count} word(s)): #{reason}"
     end
   end
+  private_class_method def self.execute_fill_and_import_to_deck_action(db, target_file, settings, target_language)
+    unless settings.is_a?(Hash) && settings[:index].to_s.match?(/\\A\\d+\\z/) && settings[:index].to_i.positive?
+      warn "\\e[31mError:\\e[0m A valid Deck index is required."
+      exit(1)
+    end
+
+    terms_path = File.expand_path(settings[:file].to_s, Dir.pwd)
+    unless File.file?(terms_path)
+      warn "\\e[31mError:\\e[0m Terms file not found: #{settings[:file]}"
+      exit(1)
+    end
+
+    terms = File.readlines(terms_path, encoding: 'UTF-8').map(&:strip).reject(&:empty?).uniq
+    if terms.length < 5
+      warn "\\e[31mError:\\e[0m At least 5 terms are required in the text file; found #{terms.length}. No meanings were fetched and the Deck was not changed."
+      exit(1)
+    end
+
+    unless target_language.to_s.match?(/\\A[a-z]{2,3}\\z/)
+      warn "\\e[31mError:\\e[0m A valid target language is required with --language (2- or 3-letter code)."
+      exit(1)
+    end
+
+    target_deck = resolve_import_target_deck(settings[:index], db)
+    require_relative '../models/google_translate_deck_language_detector'
+    require_relative '../models/google_translate_verb_meaning_lookup'
+
+    source_language = with_cli_spinner("Detecting source language") do
+      GoogleTranslateDeckLanguageDetector.new.detect_language(terms: terms)
+    end
+    unless source_language
+      warn "\\e[31mError:\\e[0m Could not reliably detect the source language. No meanings were fetched and the Deck was not changed."
+      exit(1)
+    end
+
+    store = ProviderCredentialsStore.new
+    google_config = store.read('google_translate')
+    if google_config['mode'].to_s.empty? ||
+       (google_config['mode'] == 'cloud_api' && google_config['api_key'].to_s.strip.empty?) ||
+       (google_config['mode'] == 'endpoint' && google_config['endpoint'].to_s.strip.empty?)
+      google_config = prompt_google_translate_configuration(google_config)
+      exit(1) unless google_config
+      store.write('google_translate', google_config)
+    end
+
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      provider: google_config['mode'],
+      api_key: google_config['api_key'],
+      batch_endpoint: google_config['endpoint'].to_s.empty? ?
+        GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT : google_config['endpoint'],
+      batch_endpoint_for_single: true
+    )
+    requests = terms.map do |term|
+      { language: source_language, lemma: term, target_language: target_language }
+    end
+    results = with_cli_spinner("Fetching #{terms.length} meaning(s)") do
+      lookup.lookup_many(requests)
+    end
+
+    existing_terms = Array(target_deck.cards).map { |card| card.term.to_s.strip.downcase }.to_h { |term| [term, true] }
+    imported = 0
+    skipped_existing = 0
+    missing = 0
+    retry_later = 0
+    results.each_with_index do |result, index|
+      term = terms[index]
+      if existing_terms[term.downcase]
+        skipped_existing += 1
+        next
+      end
+
+      meaning = result && result[:meaning].to_s.strip
+      if meaning.empty?
+        if result && result[:retryable]
+          retry_later += 1
+        else
+          missing += 1
+        end
+        next
+      end
+
+      target_deck.cards ||= []
+      target_deck.cards << Card.new(term, nil, meaning)
+      existing_terms[term.downcase] = true
+      imported += 1
+    end
+
+    if imported.positive?
+      save_result = db.save(target_file)
+      if save_result.is_a?(StandardError)
+        warn "\\e[31mError writing \\"#{File.basename(target_file)}\\":\\e[0m #{save_result.message}"
+        exit(1)
+      end
+    end
+
+    puts "Finished: imported #{imported}; already in Deck #{skipped_existing}; meaning unavailable #{missing}; retry later #{retry_later}."
+  end
+
   private_class_method def self.execute_context_generation_action(db, target_file)
     require_relative '../models/cloudflare_ai_context_generator'
     require_relative '../models/deck_context_generation_service'
