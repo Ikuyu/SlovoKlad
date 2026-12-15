@@ -890,6 +890,7 @@ module StatusbarInputHandler
     save_history_snapshot if respond_to?(:save_history_snapshot)
     verbs.delete_at(selected_index)
     @library_dirty = true
+    trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_one_verb_entry_deleted), type: :success) if respond_to?(:trigger_statusbar_message, true)
     @table_state.select(verbs.empty? ? nil : [selected_index, verbs.length - 1].min)
     @selected_table_rows = []
     @active_focus = :table
