@@ -333,6 +333,8 @@ class CliVerbTableImportTest < Minitest::Test
       assert_equal '', deck.cards.first.meaning
       refute save_called
       assert_includes output.string, 'new cards with meanings 0'
+      assert_includes output.string, 'Terms already in Deck: 5'
+      assert_includes output.string, 'New cards created with meanings: 0'
     end
   end
 
