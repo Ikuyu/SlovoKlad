@@ -777,8 +777,11 @@ module CliHandler
     end
 
     target_deck = resolve_import_target_deck(settings[:index], db)
-    existing_terms = Array(target_deck.cards).map { |card| card.term.to_s.strip.downcase }.to_h { |term| [term, true] }
-    terms_to_translate = terms.reject { |term| existing_terms[term.downcase] }
+    existing_cards = Array(target_deck.cards).to_h { |card| [card.term.to_s.strip.downcase, card] }
+    terms_to_translate = terms.reject do |term|
+      existing_card = existing_cards[term.downcase]
+      existing_card && !existing_card.meaning.to_s.strip.empty?
+    end
     if terms_to_translate.empty?
       puts "Finished: imported 0; already in Deck #{terms.length}; meaning unavailable 0; retry later 0."
       return
@@ -787,7 +790,7 @@ module CliHandler
     require_relative '../models/google_translate_verb_meaning_lookup'
 
     source_language = with_cli_spinner("Detecting source language") do
-      GoogleTranslateDeckLanguageDetector.new.detect_language(terms: terms)
+      GoogleTranslateDeckLanguageDetector.new.detect_language(terms: terms.first(10))
     end
     unless source_language
       warn "\e[31mError:\e[0m Could not reliably detect the source language. No meanings were fetched and the Deck was not changed."
@@ -819,7 +822,8 @@ module CliHandler
     end
 
     imported = 0
-    skipped_existing = 0
+    filled_existing = 0
+    skipped_existing = terms.length - terms_to_translate.length
     missing = 0
     retry_later = 0
     results.each_with_index do |result, index|
@@ -839,10 +843,17 @@ module CliHandler
         next
       end
 
-      target_deck.cards ||= []
-      target_deck.cards << Card.new(term, nil, meaning)
-      existing_terms[term.downcase] = true
-      imported += 1
+      if (existing_card = existing_cards[term.downcase])
+        # Never replace an existing meaning; only complete an empty field.
+        existing_card.meaning = meaning if existing_card.meaning.to_s.strip.empty?
+        filled_existing += 1
+      else
+        target_deck.cards ||= []
+        new_card = Card.new(term, nil, meaning)
+        target_deck.cards << new_card
+        existing_cards[term.downcase] = new_card
+        imported += 1
+      end
     end
 
     if imported.positive?
@@ -853,7 +864,7 @@ module CliHandler
       end
     end
 
-    puts "Finished: imported #{imported}; already in Deck #{skipped_existing}; meaning unavailable #{missing}; retry later #{retry_later}."
+    puts "Finished: imported #{imported}; filled existing cards #{filled_existing}; kept existing meanings #{skipped_existing}; meaning unavailable #{missing}; retry later #{retry_later}."
   end
 
   private_class_method def self.execute_context_generation_action(db, target_file)
