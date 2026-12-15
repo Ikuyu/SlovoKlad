@@ -261,7 +261,7 @@ module NavigationInputHandler
       true
 
     when 'i'
-      toggle_rotation_indicator
+      toggle_spinner
       true
 
     when 'H'
@@ -285,20 +285,20 @@ module NavigationInputHandler
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
   end
 
-  def toggle_rotation_indicator
+  def toggle_spinner
     settings = AppConfig.settings
 
-    settings.rotation_indicator_enabled = !settings.rotation_indicator_enabled
+    settings.spinner_enabled = !settings.spinner_enabled
 
-    if settings.rotation_indicator_enabled
-      activate_rotation_indicator(play_sound: false)
+    if settings.spinner_enabled
+      activate_spinner(play_sound: false)
     else
-      @rotation_indicator_countdown = 0
-      @rotation_indicator_expires_at = nil
-      @rotation_indicator_sound_at = nil
+      @spinner_countdown = 0
+      @spinner_expires_at = nil
+      @spinner_sound_at = nil
     end
 
-    SoundManager.play(settings.rotation_indicator_enabled ? :toggle : :off)
+    SoundManager.play(settings.spinner_enabled ? :toggle : :off)
     settings.save
 
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -661,10 +661,10 @@ module NavigationInputHandler
 
     # Pointer hover can cross panel boundaries repeatedly while the mouse moves.
     # Keep the rotation animation for deliberate keyboard navigation, not hover.
-    finalize_navigation_switch(focus_before_switch, play_rotation_indicator: false)
+    finalize_navigation_switch(focus_before_switch, play_spinner: false)
   end
 
-  def finalize_navigation_switch(focus_before_switch, play_rotation_indicator: true)
+  def finalize_navigation_switch(focus_before_switch, play_spinner: true)
     @last_focus = @active_focus
 
     context_menu_open = @active_focus == :popup &&
@@ -683,7 +683,7 @@ module NavigationInputHandler
     cleanup_table_search_on_navigation(focus_before_switch)
     cleanup_tree_search_on_navigation(focus_before_switch)
 
-    activate_rotation_indicator if play_rotation_indicator && focus_before_switch != @active_focus
+    activate_spinner if play_spinner && focus_before_switch != @active_focus
 
     @sort_indicator_visible = false if @active_focus == :table && focus_before_switch != :table
     @last_focus = @active_focus
@@ -718,9 +718,9 @@ module NavigationInputHandler
     @interactively_replacing = false if %i[table menu].include?(@active_focus)
   end
 
-  def activate_rotation_indicator(play_sound: true)
-    return unless AppConfig.settings.rotation_indicator_enabled
+  def activate_spinner(play_sound: true)
+    return unless AppConfig.settings.spinner_enabled
 
-    trigger_rotation_indicator(play_sound: play_sound)
+    trigger_spinner(play_sound: play_sound)
   end
 end
