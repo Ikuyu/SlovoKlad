@@ -249,7 +249,7 @@ class CliVerbTableImportTest < Minitest::Test
       parser.parse!(remaining)
 
       assert_equal true, options[:import_verb_tables]
-      assert_equal ['terms.txt', 'library.json'], remaining
+      assert_equal ['library.json'], remaining
     end
   end
 
