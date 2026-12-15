@@ -17,38 +17,6 @@
       "url": "https://www.pedagogie.ac-nice.fr/dsden06/mdll/wp-content/uploads/sites/11/2021/12/Le-verbe-avec-ses-marques-de-temps-et-ses-marques-de-personne.pdf",
       "license": "Used as a frequency-selection reference; no conjugation forms reproduced from this source.",
       "citation": "Nathalie Leblanc, Le verbe avec ses marques de temps et ses marques de personne (DSDEN 06, septembre 2021), p. 50."
-    },
-    {
-      "id": "cygnet-odwn-nl",
-      "name": "Open Dutch WordNet",
-      "version": "1.3.🦢",
-      "url": "http://wordpress.let.vupr.nl/odwn/",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "citation": "Open Dutch WordNet. Marten Postma and Emiel van Miltenburg and Roxane Segers and Anneleen Schoen and Piek Vossen, Proceedings of the Global WordNet Conference 2016, (2016)."
-    },
-    {
-      "id": "cygnet-omw-fr",
-      "name": "WOLF (Wordnet Libre du Français)",
-      "version": "2.0.🦢",
-      "url": "http://pauillac.inria.fr/~sagot/index.html#wolf",
-      "license": "http://www.cecill.info/licenses/Licence_CeCILL-C_V1-en.html",
-      "citation": "Benoit Sagot and Darla Fišer. 2008. Building a free French wordnet from multilingual resources, *E.L.R.A. (ELRA) (ed.), Proceedings of the Sixth International Language Resources and Evaluation (LREC 2008)*. Marrakech, Morocco."
-    },
-    {
-      "id": "cygnet-pwn",
-      "name": "Princeton WordNet",
-      "version": "3.0",
-      "url": "https://wordnet.princeton.edu/",
-      "license": "wordnet",
-      "citation": "Christiane Fellbaum (Ed.) 1998 WordNet: An electronic lexical database. MIT Press."
-    },
-    {
-      "id": "cygnet-tufs-fr",
-      "name": "TUFS Basic French Wordnet",
-      "version": "2026.04.06.🦢",
-      "url": "https://github.com/omwn/tufs/",
-      "license": "https://creativecommons.org/licenses/by/4.0/",
-      "citation": "Francis Bond, Hiroki Nomoto, Luís Morgado da Costa, and Arthur Bond. 2020. Linking the TUFS Basic Vocabulary to the Open Multilingual Wordnet. In Proceedings of the Twelfth Language Resources and Evaluation Conference, pages 3181–3188, Marseille, France. European Language Resources Association. https://aclanthology.org/2020.lrec-1.389/"
     }
   ],
   "verbs": [
@@ -60,11 +28,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:être"
     },
@@ -76,11 +40,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:avoir"
     },
@@ -92,11 +52,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:faire"
     },
@@ -108,11 +64,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:dire"
     },
@@ -124,10 +76,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:pouvoir"
     },
@@ -139,11 +88,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:aller"
     },
@@ -155,11 +100,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:voir"
     },
@@ -171,11 +112,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:vouloir"
     },
@@ -187,11 +124,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:venir"
     },
@@ -203,10 +136,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:devoir"
     },
@@ -218,11 +148,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:prendre"
     },
@@ -234,10 +160,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:trouver"
     },
@@ -249,10 +172,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:donner"
     },
@@ -264,11 +184,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:parler"
     },
@@ -280,11 +196,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:mettre"
     },
@@ -296,11 +208,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:savoir"
     },
@@ -312,11 +220,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:passer"
     },
@@ -328,11 +232,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:regarder"
     },
@@ -344,11 +244,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:aimer"
     },
@@ -360,10 +256,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:croire"
     },
@@ -375,11 +268,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:demander"
     },
@@ -391,10 +280,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:rester"
     },
@@ -406,11 +292,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:répondre"
     },
@@ -422,11 +304,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:entendre"
     },
@@ -438,10 +316,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:penser"
     },
@@ -453,11 +328,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:arriver"
     },
@@ -469,11 +340,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:connaître"
     },
@@ -485,11 +352,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:devenir"
     },
@@ -501,10 +364,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:sentir"
     },
@@ -516,10 +376,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:tenir"
     },
@@ -531,11 +388,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:comprendre"
     },
@@ -547,11 +400,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:rendre"
     },
@@ -563,11 +412,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:attendre"
     },
@@ -579,11 +424,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:sortir"
     },
@@ -595,10 +436,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:vivre"
     },
@@ -610,11 +448,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:entrer"
     },
@@ -626,10 +460,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:chercher"
     },
@@ -641,11 +472,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:marcher"
     },
@@ -657,11 +484,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:commencer"
     },
@@ -673,11 +496,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:perdre"
     },
@@ -689,10 +508,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:arrêter"
     },
@@ -704,10 +520,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:paraître"
     },
@@ -719,11 +532,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:monter"
     },
@@ -735,11 +544,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:ouvrir"
     },
@@ -751,10 +556,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:tomber"
     },
@@ -766,11 +568,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:montrer"
     },
@@ -782,10 +580,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:suivre"
     },
@@ -797,11 +592,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:écrire"
     },
@@ -813,11 +604,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:partir"
     },
@@ -829,10 +616,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:reprendre"
     },
@@ -844,10 +628,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:permettre"
     },
@@ -859,11 +640,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:descendre"
     },
@@ -875,10 +652,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:essayer"
     },
@@ -890,10 +664,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:compter"
     },
@@ -905,10 +676,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:occuper"
     },
@@ -920,10 +688,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:expliquer"
     },
@@ -935,11 +700,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:travailler"
     },
@@ -951,10 +712,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:frapper"
     },
@@ -966,10 +724,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:servir"
     },
@@ -981,11 +736,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:finir"
     },
@@ -997,10 +748,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:rire"
     },
@@ -1012,11 +760,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:crier"
     },
@@ -1028,11 +772,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:jouer"
     },
@@ -1044,11 +784,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:tourner"
     },
@@ -1060,10 +796,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:garder"
     },
@@ -1075,10 +808,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:reconnaître"
     },
@@ -1090,10 +820,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:quitter"
     },
@@ -1105,10 +832,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:envoyer"
     },
@@ -1120,10 +844,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:dormir"
     },
@@ -1135,11 +856,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:pousser"
     },
@@ -1151,11 +868,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:apprendre"
     },
@@ -1167,10 +880,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:tuer"
     },
@@ -1182,10 +892,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:retourner"
     },
@@ -1197,11 +904,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:rencontrer"
     },
@@ -1213,11 +916,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:lire"
     },
@@ -1229,10 +928,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:changer"
     },
@@ -1244,10 +940,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:continuer"
     },
@@ -1259,11 +952,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:oublier"
     },
@@ -1275,11 +964,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:lever"
     },
@@ -1291,11 +976,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:appeler"
     },
@@ -1307,11 +988,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:mourir"
     },
@@ -1323,10 +1000,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:recevoir"
     },
@@ -1338,11 +1012,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:ajouter"
     },
@@ -1354,10 +1024,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:agir"
     },
@@ -1369,10 +1036,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:retrouver"
     },
@@ -1384,10 +1048,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:offrir"
     },
@@ -1399,11 +1060,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:rentrer"
     },
@@ -1415,10 +1072,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:répéter"
     },
@@ -1430,10 +1084,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:payer"
     },
@@ -1445,10 +1096,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:apporter"
     },
@@ -1460,11 +1108,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:boire"
     },
@@ -1488,10 +1132,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:coucher"
     },
@@ -1503,11 +1144,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:raconter"
     },
@@ -1519,10 +1156,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:avancer"
     },
@@ -1534,11 +1168,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:traverser"
     },
@@ -1550,11 +1180,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:acheter"
     },
@@ -1566,11 +1192,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:manger"
     },
@@ -1582,10 +1204,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:choisir"
     },
@@ -1597,11 +1216,7 @@
       },
       "source_ids": [
         "conjugaison-app-fr-cc0-2026-08-05",
-        "eduscol-french-frequency-150-2021",
-        "cygnet-odwn-nl",
-        "cygnet-omw-fr",
-        "cygnet-pwn",
-        "cygnet-tufs-fr"
+        "eduscol-french-frequency-150-2021"
       ],
       "dataset_id": "fr:vendre"
     }
