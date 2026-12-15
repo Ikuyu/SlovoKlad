@@ -60,6 +60,25 @@ class DeckMeaningTranslationServiceTest < Minitest::Test
     assert_equal 'fr', stats[:target_language]
   end
 
+  def test_fills_only_target_decks_but_samples_meanings_from_the_whole_library
+    target_deck = Deck.new([Card.new('term to learn', '')])
+    reference_deck = Deck.new([
+      Card.new('sample one', 'meaning one'),
+      Card.new('sample two', 'meaning two'),
+      Card.new('sample three', 'meaning three'),
+      Card.new('untouched term', '')
+    ])
+    library = Library.new([Subject.new([Source.new([target_deck, reference_deck])])])
+    service = StubService.new
+
+    stats = service.fill_library(library, target_decks: [target_deck])
+
+    assert_equal %w[meaning-one meaning-two meaning-three], service.samples.map { |value| value.tr(' ', '-') }
+    assert_equal 'translated term to learn', target_deck.cards.first.meaning
+    assert_equal '', reference_deck.cards.last.meaning
+    assert_equal 1, stats[:translated]
+  end
+
   def test_requires_at_least_three_existing_meanings_for_language_detection
     cards = [Card.new('hello', 'hallo'), Card.new('world', 'wereld'), Card.new('term', '')]
 
