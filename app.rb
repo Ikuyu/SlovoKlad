@@ -1230,6 +1230,7 @@ class RatatuiRubyApp
       account_id: 'Cloudflare Account ID',
       api_token: 'Cloudflare API token'
     }
+    @popup.active_popup[:title_bold] = true
     @active_focus = :popup
     @popup.active_popup[:form_focus] = :account_id
     true
