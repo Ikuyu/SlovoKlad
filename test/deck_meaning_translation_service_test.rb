@@ -122,8 +122,8 @@ class DeckMeaningTranslationServiceTest < Minitest::Test
 
     stats = service.fill_library(build_library(cards))
 
-    assert_equal '', cards[1].meaning
-    assert_equal 'translated second to fr', cards[2].meaning
+    assert_equal '', cards[3].meaning
+    assert_equal 'translated second to fr', cards[4].meaning
     assert_equal 1, stats[:failed]
     assert_equal 1, stats[:translated]
   end
