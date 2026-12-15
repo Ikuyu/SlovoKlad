@@ -111,8 +111,8 @@ module AppTranslations
       statusbar_save_confirmation: 'Save anyway? (y/n)',
       statusbar_sounds_on: 'Sounds: on',
       statusbar_sounds_off: 'Sounds: off',
-      statusbar_rotation_indicator_on: 'Rotation indicator: on',
-      statusbar_rotation_indicator_off: 'Rotation indicator: off',
+      statusbar_spinner_on: 'Spinner: on',
+      statusbar_spinner_off: 'Spinner: off',
       statusbar_hover_focus_on: 'Hover focus: on',
       statusbar_hover_focus_off: 'Hover focus: off',
       statusbar_replace_with: 'Replace with',
@@ -347,7 +347,7 @@ module AppTranslations
         Shift+A : Toggle alternate rows colors
         C       : Toggle corner style (round/plain)
         Shift+H : Toggle focus follows mouse
-        I       : Toggle rotation indicator
+        I       : Toggle spinner
         S       : Cycle marker symbol
         T       : Next theme
         Shift+T : Previous theme
@@ -367,7 +367,7 @@ module AppTranslations
         :reset              : Reset selected deck
         :dedup              : Remove duplicate cards
         :sounds             : Toggle non-essential sounds
-        :rotation-indicator : Toggle rotation indicator
+        :spinner : Toggle spinner
         :hover-focus        : Toggle focus follows mouse
         :switch-workspace   : Switch workspace
         :langs              : Show available languages
@@ -691,8 +691,8 @@ module AppTranslations
       statusbar_save_confirmation: 'Toch opslaan? (y/n)',
       statusbar_sounds_on: 'Geluiden: aan',
       statusbar_sounds_off: 'Geluiden: uit',
-      statusbar_rotation_indicator_on: 'Rotatie-indicator: aan',
-      statusbar_rotation_indicator_off: 'Rotatie-indicator: uit',
+      statusbar_spinner_on: 'Spinner: aan',
+      statusbar_spinner_off: 'Spinner: uit',
       statusbar_hover_focus_on: 'Hoverfocus: aan',
       statusbar_hover_focus_off: 'Hoverfocus: uit',
       statusbar_replace_with: 'Vervangen door',
@@ -927,7 +927,7 @@ module AppTranslations
         Shift+A : Afwisselende rijkleuren aan/uit
         C       : Hoekstijl wisselen (afgerond/recht)
         Shift+H : Focus volgen bij muisbeweging aan/uit
-        I       : Rotatie-indicator aan/uit
+        I       : Spinner aan/uit
         S       : Volgend markeersymbool
         T       : Volgend thema
         Shift+T : Vorig thema
@@ -947,7 +947,7 @@ module AppTranslations
         :reset              : Reset geselecteerde kaartenbak
         :dedup              : Dubbele kaarten verwijderen
         :sounds             : Zet niet-essentiële geluiden aan/uit
-        :rotation-indicator : Zet rotatie-indicator aan/uit
+        :spinner : Zet spinner aan/uit
         :hover-focus        : Zet focus volgen bij muisbeweging aan/uit
         :switch-workspace   : Wissel werkruimte
         :langs              : Toon beschikbare talen
