@@ -26,8 +26,12 @@ module CliHandler
       warn "\e[31mError:\e[0m --reset-verb-tables cannot be combined with --import-verb-tables."
       exit(1)
     end
-    if options[:verb_table_language_set] && !options[:import_verb_tables]
-      warn "\e[31mError:\e[0m --language can only be used with --import-verb-tables."
+    if options[:verb_table_language_set] && !options[:import_verb_tables] && !options[:fill_and_import_to_deck]
+      warn "\e[31mError:\e[0m --language can only be used with --import-verb-tables or --fill-and-import-to-deck."
+      exit(1)
+    end
+    if options[:fill_and_import_to_deck] && !options[:verb_table_language_set]
+      warn "\e[31mError:\e[0m --fill-and-import-to-deck requires --language LANG."
       exit(1)
     end
     # A persistent worker receives each utterance as a JSON line on stdin.
@@ -74,6 +78,11 @@ module CliHandler
 
     target_file, options[:csv_files] = extract_target_file_and_csv_files(ARGV)
 
+    if options[:fill_and_import_to_deck] && options[:csv_files].length != 1
+      warn "\e[31mError:\e[0m --fill-and-import-to-deck requires exactly one TERMS_FILE followed by the library FILE."
+      exit(1)
+    end
+
     # Determine whether a data action was requested and check for the required filename.
     has_data_action = data_action_requested?(options)
     validate_data_action_target!(has_data_action, target_file, options)
@@ -109,6 +118,7 @@ module CliHandler
       verb_table_language_set: false,
       reset_verb_tables: false,
       fill_verb_meanings: nil,
+      fill_and_import_to_deck: nil,
       generate_context: false,
       configure_services: false,
       apkg_path: nil,
@@ -154,6 +164,10 @@ module CliHandler
 
         #{@app_name} --import-to-deck INDEX CSV... FILE
             Import CSV files into an existing Deck in FILE.
+
+        #{@app_name} --fill-and-import-to-deck INDEX TERMS_FILE --language LANG LIBRARY_FILE
+            Fetch meanings for terms in a text file and import them into an existing Deck.
+            Provide one term per line and specify the desired target language with --language.
 
         #{@app_name} --generate-context FILE
             Use AI to generate 3–10 word example contexts for all decks.
@@ -243,6 +257,10 @@ module CliHandler
         options[:import_to_deck] = index.to_s.strip
       end
 
+      opts.on('--fill-and-import-to-deck INDEX', 'Fetch meanings and import terms into an existing Deck') do |index|
+        options[:fill_and_import_to_deck] = index.to_s.strip
+      end
+
       opts.on('--list-verb-tables', 'List available bundled verb-table datasets') do
         options[:list_verb_tables] = true
       end
@@ -251,7 +269,7 @@ module CliHandler
         options[:import_verb_tables] = true
       end
 
-      opts.on('--language LANG', 'Dataset language for --import-verb-tables (e.g. ru); omit for English') do |language|
+      opts.on('--language LANG', 'Target language for --fill-and-import-to-deck; dataset language for --import-verb-tables') do |language|
         options[:verb_table_language] = language.to_s.strip.downcase
         options[:verb_table_language_set] = true
       end
@@ -334,6 +352,7 @@ module CliHandler
       options[:list_verb_tables] ||
       options[:reset_verb_tables] ||
       options[:fill_verb_meanings] ||
+      options[:fill_and_import_to_deck] ||
       options[:generate_context] ||
       options[:configure_services]
   end
@@ -473,6 +492,11 @@ module CliHandler
 
     if options[:fill_verb_meanings]
       execute_verb_meaning_fill_action(db, target_file, options[:fill_verb_meanings])
+      exit(0)
+    end
+
+    if options[:fill_and_import_to_deck]
+      execute_fill_and_import_to_deck_action(db, target_file, options[:fill_and_import_to_deck], options[:csv_files].first, options[:verb_table_language])
       exit(0)
     end
 
@@ -734,6 +758,115 @@ module CliHandler
       puts "Retry reason (#{count} word(s)): #{reason}"
     end
   end
+  private_class_method def self.execute_fill_and_import_to_deck_action(db, target_file, deck_index, terms_file, target_language)
+    unless deck_index.to_s.match?(/\A\d+\z/) && deck_index.to_i.positive?
+      warn "\e[31mError:\e[0m A valid Deck index is required."
+      exit(1)
+    end
+
+    terms_path = File.expand_path(terms_file.to_s, Dir.pwd)
+    unless File.file?(terms_path)
+      warn "\e[31mError:\e[0m Terms file not found: #{terms_file}"
+      exit(1)
+    end
+
+    terms = File.readlines(terms_path, encoding: 'UTF-8').map(&:strip).reject(&:empty?).uniq { |term| term.downcase }
+    if terms.length < 5
+      warn "\e[31mError:\e[0m At least 5 terms are required in the text file; found #{terms.length}. No meanings were fetched and the Deck was not changed."
+      exit(1)
+    end
+
+    unless target_language.to_s.match?(/\A[a-z]{2,3}\z/)
+      warn "\e[31mError:\e[0m A valid target language is required with --language (2- or 3-letter code)."
+      exit(1)
+    end
+
+    target_deck = resolve_import_target_deck(deck_index, db)
+    existing_cards = Array(target_deck.cards).to_h { |card| [card.term.to_s.strip.downcase, card] }
+    terms_to_translate = terms.reject do |term|
+      existing_card = existing_cards[term.downcase]
+      existing_card && !existing_card.meaning.to_s.strip.empty?
+    end
+    if terms_to_translate.empty?
+      puts "Finished: imported 0; already in Deck #{terms.length}; meaning unavailable 0; retry later 0."
+      return
+    end
+    require_relative '../models/google_translate_deck_language_detector'
+    require_relative '../models/google_translate_verb_meaning_lookup'
+
+    source_language = with_cli_spinner("Detecting source language") do
+      GoogleTranslateDeckLanguageDetector.new.detect_language(terms: terms.first(10))
+    end
+    unless source_language
+      warn "\e[31mError:\e[0m Could not reliably detect the source language. No meanings were fetched and the Deck was not changed."
+      exit(1)
+    end
+
+    store = ProviderCredentialsStore.new
+    google_config = store.read('google_translate')
+    if google_config['mode'].to_s.empty? ||
+       (google_config['mode'] == 'cloud_api' && google_config['api_key'].to_s.strip.empty?) ||
+       (google_config['mode'] == 'endpoint' && google_config['endpoint'].to_s.strip.empty?)
+      google_config = prompt_google_translate_configuration(google_config)
+      exit(1) unless google_config
+      store.write('google_translate', google_config)
+    end
+
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      provider: google_config['mode'],
+      api_key: google_config['api_key'],
+      batch_endpoint: google_config['endpoint'].to_s.empty? ?
+        GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT : google_config['endpoint'],
+      batch_endpoint_for_single: true
+    )
+    requests = terms_to_translate.map do |term|
+      { language: source_language, text: term, target_language: target_language }
+    end
+    results = with_cli_spinner("Fetching #{terms_to_translate.length} meaning(s)") do
+      lookup.translate_texts(requests)
+    end
+
+    imported = 0
+    filled_existing = 0
+    skipped_existing = terms.length - terms_to_translate.length
+    missing = 0
+    retry_later = 0
+    results.each_with_index do |result, index|
+      term = terms_to_translate[index]
+      meaning = result && result[:meaning].to_s.strip
+      if meaning.empty?
+        if result && result[:retryable]
+          retry_later += 1
+        else
+          missing += 1
+        end
+        next
+      end
+
+      if (existing_card = existing_cards[term.downcase])
+        # Never replace an existing meaning; only complete an empty field.
+        existing_card.meaning = meaning if existing_card.meaning.to_s.strip.empty?
+        filled_existing += 1
+      else
+        target_deck.cards ||= []
+        new_card = Card.new(term, nil, meaning)
+        target_deck.cards << new_card
+        existing_cards[term.downcase] = new_card
+        imported += 1
+      end
+    end
+
+    if imported.positive? || filled_existing.positive?
+      save_result = db.save(target_file)
+      if save_result.is_a?(StandardError)
+        warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
+        exit(1)
+      end
+    end
+
+    puts "Finished: imported #{imported}; filled existing cards #{filled_existing}; kept existing meanings #{skipped_existing}; meaning unavailable #{missing}; retry later #{retry_later}."
+  end
+
   private_class_method def self.execute_context_generation_action(db, target_file)
     require_relative '../models/cloudflare_ai_context_generator'
     require_relative '../models/deck_context_generation_service'
