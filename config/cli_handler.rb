@@ -195,11 +195,14 @@ module CliHandler
     OptionParser.new do |opts|
       opts.banner = banner_text
       terminal_width = begin
+        # Prefer the output stream: it reflects the terminal where help is printed.
+        output_width = $stdout.winsize.last if $stdout.tty?
         console_width = IO.console&.winsize&.last
-        console_width = $stdout.winsize.last if console_width.to_i < 1 && $stdout.tty?
-        console_width.to_i.positive? ? console_width.to_i : 80
+        detected_width = output_width.to_i.positive? ? output_width : console_width
+        detected_width = ENV['COLUMNS'].to_i if detected_width.to_i < 1
+        detected_width.to_i.positive? ? detected_width.to_i : 80
       rescue IOError, SystemCallError
-        80
+        ENV['COLUMNS'].to_i.positive? ? ENV['COLUMNS'].to_i : 80
       end
 
       summary_indent_width = 4
