@@ -36,6 +36,14 @@ The lists are compact learner references, not exhaustive dictionaries. The bundl
 
 The bundled datasets are imported locally. Missing target-language verb
 meanings can be filled for an existing library with `--fill-verb-meanings LANG`.
+Here, `LANG` is the target language code (for example, `nl`); the source
+language is read from each verb table.
+
+To translate a list of general terms and import them into an existing Deck,
+use `--fill-and-import INDEX TERMS_FILE --language LANG LIBRARY_FILE`.
+The text file must contain at least five terms, with one term per line.
+The `--language LANG` option specifies the target language. Existing cards
+with meanings are preserved; cards with empty meanings can be filled.
 The command sends uncached exact source forms to Google's unofficial public
 Translate endpoint in batches of up to 50 forms per source/target-language pair
 (using repeated `q` parameters), then falls back to the anonymous MyMemory API
@@ -67,9 +75,11 @@ bundle exec ruby app.rb --import-verb-tables path/to/library.json
 The command asks for confirmation before rebuilding every verb table. Verbs you
 added yourself and manual changes to conjugated forms are lost, but existing
 meanings for verbs with matching infinitives are retained. Other library
-vocabulary is preserved. To remove all verb tables while preserving the rest
-of the library, use `--reset-verb-tables`; this requires explicit confirmation.
-The library filename can appear before or after the options.
+vocabulary is preserved. You can optionally select a dataset language with
+`--language LANG`; if omitted, English (`en`) is used. To remove all verb
+tables while preserving the rest of the library, use `--reset-verb-tables`;
+this requires explicit confirmation. The library filename can appear before
+or after the options.
 
 ## Screenshots
 
