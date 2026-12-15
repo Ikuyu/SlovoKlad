@@ -174,6 +174,10 @@ def draw_middle_right_region(tui, frame, region)
 end
 
 def render_permanent_table_dividers(tui, frame, data_region, widths)
+  # Verb-table rows render their dividers as styled cells so alternate row
+  # backgrounds continue beneath them. A second overlay would erase that fill.
+  return if @verb_table_view_active
+
   popup_menu = defined?(@popup) && @popup&.active? && @popup.active_popup[:type] == :context_menu && @popup.active_popup[:context_menu_source] == :table
   popup = defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active? && !popup_menu
   command = (defined?(@active_focus) && @active_focus.to_s == 'command_mode') || @command_mode_visible
