@@ -1,0 +1,93 @@
+# frozen_string_literal: true
+
+require 'minitest/autorun'
+require_relative '../models/verb_table_meaning_fill_service'
+require_relative '../models/verb_table'
+
+class VerbTableMeaningFillServiceTest < Minitest::Test
+  class Detector
+    attr_reader :terms
+
+    def detect_language(terms:)
+      @terms = terms
+      'nl'
+    end
+  end
+
+  class Lookup
+    attr_reader :requests
+
+    def initialize
+      @requests = []
+    end
+
+    def lookup_many(requests)
+      @requests = requests
+      requests.map { |request| { meaning: "betekenis #{request[:lemma]}", source_ids: ['test-source'] } }
+    end
+
+    def sources_for(_ids)
+      [{ 'id' => 'test-source' }]
+    end
+  end
+
+  def build_table(verbs)
+    VerbTable.new(language: 'en', verbs: verbs, sources: [])
+  end
+
+  def test_detects_language_from_five_existing_meanings_and_fills_only_missing_entries
+    verbs = 5.times.map do |index|
+      Verb.new(infinitive: "verb#{index}", meaning: "betekenis#{index}")
+    end
+    verbs << Verb.new(infinitive: 'missing')
+    table = build_table(verbs)
+    detector = Detector.new
+    lookup = Lookup.new
+
+    stats = VerbTableMeaningFillService.new(language_detector: detector, lookup: lookup).fill(table)
+
+    assert_equal 5, detector.terms.length
+    assert_equal 1, stats[:filled]
+    assert_equal 'nl', table.meaning_language
+    assert_equal 'betekenis missing', verbs.last.meaning_for('nl')
+    assert_equal 1, table.sources.length
+  end
+
+  def test_does_not_detect_language_with_fewer_than_five_meanings
+    table = build_table([Verb.new(infinitive: 'go', meaning: 'gaan')])
+    detector = Detector.new
+    lookup = Lookup.new
+
+    stats = VerbTableMeaningFillService.new(language_detector: detector, lookup: lookup).fill(table)
+
+    assert_equal true, stats[:language_undetermined]
+    assert_empty lookup.requests
+    assert_nil detector.terms
+  end
+
+  def test_uses_explicit_language_without_automatic_detection
+    table = build_table([Verb.new(infinitive: 'go')])
+    detector = Detector.new
+    lookup = Lookup.new
+
+    stats = VerbTableMeaningFillService.new(language_detector: detector, lookup: lookup)
+                                       .fill(table, target_language: 'fr')
+
+    assert_equal 1, stats[:filled]
+    assert_nil detector.terms
+    assert_equal 'fr', table.meaning_language
+  end
+
+  def test_never_overwrites_an_existing_meaning
+    verb = Verb.new(infinitive: 'go', meanings: { 'nl' => 'gaan' })
+    table = build_table([verb])
+    lookup = Lookup.new
+
+    stats = VerbTableMeaningFillService.new(language_detector: Detector.new, lookup: lookup)
+                                       .fill(table, target_language: 'nl')
+
+    assert_equal 1, stats[:skipped]
+    assert_empty lookup.requests
+    assert_equal 'gaan', verb.meaning_for('nl')
+  end
+end
