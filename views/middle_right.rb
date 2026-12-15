@@ -1110,7 +1110,7 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
   # DOORGEGEVEN: Nu sturen we de pure handgeschreven boolean mee naar de cel!
   cells << highlighted_table_cell(card.term, widths[:term], row_style, highlight_style, search_regex, selected_row,
                                   term_hw)
-  cells << RatatuiRuby::Widgets::Cell.new(content: make_divider_line.call)
+  cells << RatatuiRuby::Widgets::Cell.new(content: make_divider_line.call, style: row_style)
 
   context_text = if @verb_table_view_active
                     verb_table = @library&.selected_verb_table
@@ -1137,7 +1137,7 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
 
   cells << highlighted_table_cell(context_text, widths[:context], row_style, highlight_style, search_regex,
                                   selected_row, context_hw)
-  cells << RatatuiRuby::Widgets::Cell.new(content: make_divider_line.call)
+  cells << RatatuiRuby::Widgets::Cell.new(content: make_divider_line.call, style: row_style)
 
   meaning_text = if @verb_table_view_active && card.respond_to?(:meaning_for)
                    card.meaning_for(settings.language)
