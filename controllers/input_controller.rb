@@ -444,6 +444,19 @@ class RatatuiRubyApp
 
     settings = AppConfig.settings
 
+    # Form focus navigation must take precedence over global shortcuts and
+    # focus restoration. In particular, closing a tooltip must not disable
+    # Tab/Backtab while its parent form remains open.
+    if @popup&.active? && @popup.active_popup &&
+       @popup.active_popup[:type] == :form
+      raw_form_key = key.to_s.strip.downcase.sub(/\\A:/, '')
+      form_tab_key = ["\\t", 'tab', 'backtab', 'back_tab', "\\e[z", "\\e[Z"].include?(raw_form_key)
+      form_tab_key ||= raw_form_key.match?(/\\A(?:char|keycode)\\(['"](?:\\\\t|tab)['"]\\)\\z/)
+      if form_tab_key
+        return handle_popup_input(key, modifiers)
+      end
+    end
+
     if @status_message
       # In command mode dismiss the status message without letting the same
       # Enter keystroke submit the command underneath it. Other keys continue
