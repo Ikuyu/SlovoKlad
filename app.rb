@@ -772,20 +772,50 @@ class RatatuiRubyApp
   def request_deck_context_generation
     deck = selected_library_deck
     return false unless deck
+    return false if @context_generation_thread&.alive? || @context_generation_pending
 
-    if Array(deck.cards).length < 3
-      trigger_statusbar_message(
-        AppConfig.settings.language_string(:statusbar_context_generation_min_cards),
-        type: :warning
-      )
-      return false
-    end
+    language_placeholder = AppConfig.settings.language_string(:context_generation_language_placeholder)
+    field = RatinField.new(placeholder: language_placeholder)
+    @popup.show(
+      title: AppConfig.settings.language_string(:context_generation_language_title),
+      type: :form,
+      fields: { language: field }
+    ) do |data|
+      language = data[:language].respond_to?(:text) ? data[:language].text.to_s.strip.downcase : data[:language].to_s.strip.downcase
+      unless valid_context_generation_language_code?(language)
+        trigger_statusbar_message(
+          AppConfig.settings.language_string(:statusbar_context_generation_invalid_language),
+          type: :warning
+        )
+        next false
+      end
 
-    if cloudflare_credentials_configured? || !deck_context_generation_needed?
-      start_deck_context_generation
-    else
-      show_cloudflare_credentials_popup
+      @context_generation_language = language
+      @active_focus = :table
+      @last_focus = :table
+      if cloudflare_credentials_configured? || !deck_context_generation_needed?
+        start_deck_context_generation(deck, language: language)
+      else
+        show_cloudflare_credentials_popup
+      end
+      true
     end
+    @active_focus = :popup
+    @popup.active_popup[:form_focus] = :language
+    true
+  end
+
+  def valid_context_generation_language_code?(language)
+    supported_codes = %w[
+      aa ab ae af ak am an ar as av ay az ba be bg bh bi bm bn bo br bs ca ce ch co
+      cr cs cu cv cy da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl
+      gn gu gv ha he hi ho hr ht hu hy ia id ie ig ik io is it iu ja jv ka kg ki kk
+      kl km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mi mk ml mn mr ms
+      mt my na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi pl ps pt qu rm rn
+      ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti
+      tk tl tn to tr ts tt ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu
+    ]
+    supported_codes.include?(language.to_s.downcase)
   end
 
   def show_cloudflare_credentials_popup(generate_after_save: true)
@@ -831,7 +861,7 @@ class RatatuiRubyApp
       @active_focus = generate_after_save ? :table : @last_focus
       @last_focus = @active_focus
       if generate_after_save
-        start_deck_context_generation
+        start_deck_context_generation(selected_library_deck, language: @context_generation_language)
       else
         trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_cloudflare_credentials_saved), type: :info)
       end
@@ -842,7 +872,7 @@ class RatatuiRubyApp
     true
   end
 
-  def start_deck_context_generation(deck = selected_library_deck)
+  def start_deck_context_generation(deck = selected_library_deck, language: @context_generation_language)
     return false unless deck
     if @context_generation_thread&.alive? || @context_generation_pending
       trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_context_generation_running), type: :info)
@@ -868,7 +898,7 @@ class RatatuiRubyApp
       begin
         credentials = cloudflare_credentials
         generator = CloudflareAiContextGenerator.new(**credentials)
-        stats = DeckContextGenerationService.new(context_generator: generator).generate_library(library_snapshot)
+        stats = DeckContextGenerationService.new(context_generator: generator).generate_library(library_snapshot, target_language: language)
         contexts = cards_snapshot.each_with_object({}) do |card, result|
           value = card.context.to_s.strip
           result[card.id.to_s] = value unless value.empty?
