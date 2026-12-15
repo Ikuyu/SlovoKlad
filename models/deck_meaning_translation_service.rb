@@ -40,6 +40,8 @@ class DeckMeaningTranslationService
     detected = examples.filter_map do |example|
       begin
         detect_language(example)
+      rescue QuotaError
+        raise
       rescue TranslationError
         nil
       end
@@ -83,7 +85,7 @@ class DeckMeaningTranslationService
       document = google_request(text, 'en', 'auto')
       code = document.is_a?(Array) ? document[2].to_s.downcase : ''
     end
-    code.match?(/\\A[a-z]{2,3}\\z/) ? code : nil
+    code.match?(/\A[a-z]{2,3}\z/) ? code : nil
   end
 
   def translate(text, target)
