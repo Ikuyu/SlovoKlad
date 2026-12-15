@@ -282,7 +282,7 @@ class GoogleTranslateVerbMeaningLookup
     items.each_with_index do |request, index|
       source_language = request.fetch(:language).to_s.strip.downcase
       target = request.fetch(:target_language).to_s.strip.downcase
-      source_text = request.fetch(:lemma).to_s
+      source_text = (request[:text] || request[:lemma]).to_s
       next unless source_language.match?(/\A[a-z]{2,3}\z/) &&
                   target.match?(/\A[a-z]{2,3}\z/) && !source_text.strip.empty?
       next unless cached_translation(source_language, source_text, target).nil?
