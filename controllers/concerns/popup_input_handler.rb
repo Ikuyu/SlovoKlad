@@ -559,6 +559,21 @@ module PopupInputHandler
       nil
     end
 
+    # Route Tab navigation directly while a form popup is active. This keeps
+    # keyboard focus cycling reliable after transient overlays (such as the
+    # Cloudflare tooltip) have been dismissed.
+    if popup_type == :form && %w[tab backtab shift+tab shift_tab].include?(key_str)
+      popup = @popup.active_popup
+      fields = popup[:fields] || {}
+      field_keys = fields.keys
+      field_keys << :cloudflare_info if popup[:form_heading] == 'Cloudflare'
+      current_key = popup[:form_focus] || field_keys.first
+      reverse = %w[backtab shift+tab shift_tab].include?(key_str) ||
+                Array(modifiers).map { |mod| mod.to_s.downcase }.include?('shift')
+      cycle_form_field(popup, fields, field_keys, current_key, reverse ? -1 : 1)
+      return true
+    end
+
     if popup_type == :form && key_str == 'f10' &&
        Array(modifiers).map { |mod| mod.to_s.downcase }.include?('shift')
       return handle_form_popup_context_menu_keyboard
