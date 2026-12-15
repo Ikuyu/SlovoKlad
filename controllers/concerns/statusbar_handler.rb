@@ -47,6 +47,7 @@ module StatusbarInputHandler
       activate_verb_table_view
     when 'generate-contexts', 'gc'
       origin_focus = @menu_origin_focus || @cockpit_panel_anchor || @last_focus
+      origin_focus = :table if origin_focus == :replace_mode
       origin_focus = :tree unless %i[tree table].include?(origin_focus)
 
       if origin_focus == :tree
