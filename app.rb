@@ -658,7 +658,7 @@ class RatatuiRubyApp
       return ' '
     end
 
-    spin_chars = ['│', '/', '─', '\\']
+    spin_chars = %w[⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏]
 
     tick = if force
              (Process.clock_gettime(Process::CLOCK_MONOTONIC) * 16).to_i
