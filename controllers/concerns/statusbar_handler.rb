@@ -45,6 +45,17 @@ module StatusbarInputHandler
       @last_focus = target_focus
     when 'verbs', 'vs'
       activate_verb_table_view
+    when 'generate-contexts', 'gc'
+      origin_focus = @menu_origin_focus || @cockpit_panel_anchor || @last_focus
+      origin_focus = :tree unless %i[tree table].include?(origin_focus)
+
+      if origin_focus == :tree
+        saved_paths = Array(@statusbar_saved_tree_selection)
+        @selected_tree_paths = saved_paths unless saved_paths.empty?
+        request_tree_context_generation
+      else
+        request_deck_context_generation
+      end
     when 'verbs-drill', 'vd'
       return false unless prepare_verb_table_command_action
 
