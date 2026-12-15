@@ -17,7 +17,7 @@ class DeckContextGenerationService
     @context_generator = context_generator
   end
 
-  def generate_library(library, overwrite_existing: false)
+  def generate_library(library, overwrite_existing: false, target_language: nil)
     stats = {
       processed_decks: 0,
       empty_decks_skipped: 0,
@@ -56,14 +56,19 @@ class DeckContextGenerationService
         next
       end
 
-      language, transient_failure = detect_deck_language(cards)
-      if language
+      if target_language
         stats[:processed_decks] += 1
-        generate_for_deck(deck, language, stats, retry_generation, overwrite_existing: overwrite_existing)
-      elsif transient_failure
-        retry_detection << deck
+        generate_for_deck(deck, target_language, stats, retry_generation, overwrite_existing: overwrite_existing)
       else
-        stats[:language_undetermined] += 1
+        language, transient_failure = detect_deck_language(cards)
+        if language
+          stats[:processed_decks] += 1
+          generate_for_deck(deck, language, stats, retry_generation, overwrite_existing: overwrite_existing)
+        elsif transient_failure
+          retry_detection << deck
+        else
+          stats[:language_undetermined] += 1
+        end
       end
     end
 
