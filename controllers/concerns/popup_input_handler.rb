@@ -1508,6 +1508,13 @@ module PopupInputHandler
           popup[:submenu_actions] = %w[1 2 3 4]
         end
 
+      when :enrich_submenu
+        popup[:submenu_items] = [
+          settings.language_string(:table_context_generate_contexts),
+          settings.language_string(:table_context_fill_meanings)
+        ]
+        popup[:submenu_actions] = %i[generate_contexts fill_meanings]
+
       when :study_submenu
         popup[:submenu_items] = [
           settings.language_string(:study_drill_title),
