@@ -795,7 +795,7 @@ module CliHandler
     failure_reasons = stats[:generation_errors].to_a.first(3).map do |message|
       message.to_s
              .sub(/\\AAI contexts rejected:\\s*/i, '')
-             .gsub(/(\\d+ too short) \\(\\d+ words?\\)/i, '\\1')
+             .gsub(/(\d+) too short(?: \(\d+ words?\))?/i, '\\1 < 3 words')
     end
     failed_label = failure_reasons.empty? ? 'Failed' : "Failed (#{failure_reasons.join('; ')})"
     puts format('  %-34s %8d', failed_label, stats[:generation_failed])
