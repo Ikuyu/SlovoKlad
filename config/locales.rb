@@ -182,7 +182,7 @@ module AppTranslations
       statusbar_cloudflare_credentials_saved: 'Cloudflare AI credentials saved.',
       statusbar_meaning_fill_started: 'Translating missing meanings in the background…',
       statusbar_meaning_fill_running: 'Meaning translation is already running.',
-      statusbar_meaning_fill_none: 'No missing term meanings found.',
+      statusbar_meaning_fill_none: 'No missing meanings found.',
       statusbar_meaning_fill_failed: 'Meaning translation failed',
       statusbar_meaning_fill_completed: 'Meaning translation finished (%{language}): %{translated} added, %{failed} failed.',
       statusbar_context_generation_started: 'Generating contexts in the background…',
