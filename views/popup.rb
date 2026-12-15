@@ -1618,7 +1618,12 @@ class PopupView
         height: 1
       }
       spans << RatatuiRuby::Text::Span.new(content: ' ', style: heading_style)
-      spans << RatatuiRuby::Text::Span.new(content: info_symbol, style: heading_style)
+      info_style = if popup_data[:form_focus] == :cloudflare_info
+                      heading_style.merge(fg: settings.theme_item(:background), bg: :white)
+                    else
+                      heading_style
+                    end
+      spans << RatatuiRuby::Text::Span.new(content: info_symbol, style: info_style)
     end
     line = RatatuiRuby::Text::Line.new(spans: spans)
     frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: line, wrap: false), chunk)
