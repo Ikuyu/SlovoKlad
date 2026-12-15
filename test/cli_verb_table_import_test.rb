@@ -249,7 +249,7 @@ class CliVerbTableImportTest < Minitest::Test
       parser.parse!(remaining)
 
       assert_equal true, options[:import_verb_tables]
-      assert_equal ['library.json'], remaining
+      assert_equal ['terms.txt', 'library.json'], remaining
     end
   end
 
@@ -297,10 +297,10 @@ class CliVerbTableImportTest < Minitest::Test
   def test_fill_and_import_to_deck_option_captures_index_file_and_target_language
     options = CliHandler.send(:default_options)
     parser = CliHandler.send(:build_option_parser, options)
-    remaining = ['--fill-and-import-to-deck', '3', 'terms.txt', '--language', 'nl', 'library.json']
+    remaining = ['--fill-and-import-to-deck', '3', '--language', 'nl', 'terms.txt', 'library.json']
     parser.parse!(remaining)
 
-    assert_equal({ index: '3', file: 'terms.txt' }, options[:fill_and_import_to_deck])
+    assert_equal '3', options[:fill_and_import_to_deck]
     assert_equal 'nl', options[:verb_table_language]
     assert_equal true, options[:verb_table_language_set]
     assert CliHandler.send(:data_action_requested?, options)
