@@ -1659,7 +1659,8 @@ class PopupView
       RatatuiRuby::Text::Line.new(spans: [
         RatatuiRuby::Text::Span.new(content: content, style: {
           fg: settings.theme_item(:foreground),
-          bg: settings.theme_item(:background)
+          bg: settings.theme_item(:background),
+          modifiers: [:reversed]
         })
       ])
     end
