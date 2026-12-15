@@ -968,8 +968,7 @@ class RatatuiRubyApp
     provider = config['mode'].to_s == 'cloud_api' ? 'cloud_api' : 'endpoint'
     service = DeckMeaningTranslationService.new(
       provider: provider,
-      api_key: config['api_key'],
-      endpoint: config['endpoint']
+      api_key: config['api_key']
     )
     @meaning_fill_pending = true
     @meaning_fill_mutex ||= Mutex.new
