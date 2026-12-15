@@ -645,7 +645,7 @@ module CliHandler
     end
     saved = db.save(target_file)
     if saved.is_a?(StandardError)
-      warn "Error writing "#{File.basename(target_file)}": #{saved.message}"
+      warn "Error writing \"#{File.basename(target_file)}\": #{saved.message}"
       exit(1)
     end
     puts "Target language: #{stats[:target_language]}"
