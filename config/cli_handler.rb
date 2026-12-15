@@ -136,7 +136,7 @@ module CliHandler
     banner_text = <<~HEREDOC
       #{@app_name} [OPTIONS] [FILE]
 
-      Examples:
+      Usage:
         #{@app_name} [FILE]
             Open a library file.
 
