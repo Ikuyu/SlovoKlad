@@ -797,10 +797,15 @@ class RatatuiRubyApp
     else
       @last_focus = :table
     end
+    # Pre-fill credentials already stored for this workspace so the user can
+    # keep them unchanged or edit either value.
+    saved_credentials = ProviderCredentialsStore.new.read('cloudflare')
     fields = {
       account_id: RatinField.new(placeholder: 'Cloudflare Account ID'),
       api_token: RatinField.new(placeholder: 'Cloudflare API token')
     }
+    fields[:account_id].text = saved_credentials['account_id'].to_s
+    fields[:api_token].text = saved_credentials['api_token'].to_s
     fields[:api_token].secret = true
     @popup.show(title: AppConfig.settings.language_string(:cloudflare_credentials_title), type: :form, fields: fields) do |data|
       account_id = data[:account_id].to_s.strip
