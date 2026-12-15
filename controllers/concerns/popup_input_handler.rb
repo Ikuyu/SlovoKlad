@@ -1027,7 +1027,14 @@ module PopupInputHandler
 
     focus_form_fields(fields, current_key)
     mods = normalize_form_modifiers(modifiers)
-    key_str = key.to_s.strip.sub(/\A:/, '')
+    raw_key_str = key.to_s
+    key_str = if raw_key_str == "\t"
+                'tab'
+              elsif ["\e[Z", "\e[z"].include?(raw_key_str)
+                'backtab'
+              else
+                raw_key_str.strip.sub(/\A:/, '')
+              end
     key_down = key_str.downcase
 
     return true if alt_enter_key?(key_down, mods)
