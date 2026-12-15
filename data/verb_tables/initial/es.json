@@ -17,38 +17,6 @@
       "url": "https://verbavia.com/blog/most-common-spanish-verbs/",
       "license": "Used as a frequency-selection reference only; no conjugation tables or English definitions reproduced.",
       "citation": "Verbavia, The 100 most common Spanish verbs, in order (updated 11 November 2026); ranking based on Spanish film and television dialogue."
-    },
-    {
-      "id": "cygnet-odwn-nl",
-      "name": "Open Dutch WordNet",
-      "version": "1.3.🦢",
-      "url": "http://wordpress.let.vupr.nl/odwn/",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "citation": "Open Dutch WordNet. Marten Postma and Emiel van Miltenburg and Roxane Segers and Anneleen Schoen and Piek Vossen, Proceedings of the Global WordNet Conference 2016, (2016)."
-    },
-    {
-      "id": "cygnet-omw-es",
-      "name": "Multilingual Central Repository (Spanish)",
-      "version": "2.0.🦢",
-      "url": "https://adimen.si.ehu.es/web/MCR/",
-      "license": "https://creativecommons.org/licenses/by/3.0/",
-      "citation": "Aitor Gonzalez-Agirre, Egoitz Laparra and German Rigau. 2012. `Multilingual Central Repository version 3.0: upgrading a very large lexical knowledge base <http://adimen.si.ehu.es/web/sites/all/modules/pubdlcnt/pubdlcnt.php?file=http://adimen.si.ehu.es/~rigau/publications/gwc12-glr.pdf&nid=18>`_. In *Proceedings of the 6th Global WordNet Conference (GWC 2012)*. Matsue, Japan."
-    },
-    {
-      "id": "cygnet-pwn",
-      "name": "Princeton WordNet",
-      "version": "3.0",
-      "url": "https://wordnet.princeton.edu/",
-      "license": "wordnet",
-      "citation": "Christiane Fellbaum (Ed.) 1998 WordNet: An electronic lexical database. MIT Press."
-    },
-    {
-      "id": "cygnet-tufs-es",
-      "name": "TUFS Basic Spanish Wordnet",
-      "version": "2026.04.06.🦢",
-      "url": "https://github.com/omwn/tufs/",
-      "license": "https://creativecommons.org/licenses/by/4.0/",
-      "citation": "Francis Bond, Hiroki Nomoto, Luís Morgado da Costa, and Arthur Bond. 2020. Linking the TUFS Basic Vocabulary to the Open Multilingual Wordnet. In Proceedings of the Twelfth Language Resources and Evaluation Conference, pages 3181–3188, Marseille, France. European Language Resources Association. https://aclanthology.org/2020.lrec-1.389/"
     }
   ],
   "verbs": [
@@ -61,10 +29,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:ser"
     },
@@ -77,10 +42,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:estar"
     },
@@ -93,10 +55,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:haber"
     },
@@ -109,11 +68,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:tener"
     },
@@ -126,11 +81,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:ir"
     },
@@ -143,11 +94,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:poder"
     },
@@ -160,11 +107,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:hacer"
     },
@@ -177,11 +120,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:decir"
     },
@@ -194,11 +133,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:saber"
     },
@@ -211,11 +146,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:querer"
     },
@@ -228,11 +159,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:ver"
     },
@@ -245,10 +172,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:creer"
     },
@@ -261,10 +185,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:deber"
     },
@@ -277,10 +198,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:dar"
     },
@@ -293,11 +211,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:pasar"
     },
@@ -310,11 +224,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:hablar"
     },
@@ -327,11 +237,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:dejar"
     },
@@ -344,10 +250,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:sentir"
     },
@@ -360,10 +263,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:pensar"
     },
@@ -376,10 +276,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:esperar"
     },
@@ -392,10 +289,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:venir"
     },
@@ -408,10 +302,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:necesitar"
     },
@@ -424,10 +315,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:mirar"
     },
@@ -440,11 +328,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:volver"
     },
@@ -457,10 +341,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:parecer"
     },
@@ -473,11 +354,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:gustar"
     },
@@ -490,10 +367,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:llamar"
     },
@@ -506,11 +380,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:llevar"
     },
@@ -523,10 +393,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:encontrar"
     },
@@ -539,11 +406,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:salir"
     },
@@ -556,10 +419,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:tomar"
     },
@@ -572,11 +432,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:llegar"
     },
@@ -589,10 +445,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:seguir"
     },
@@ -605,10 +458,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:poner"
     },
@@ -621,11 +471,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:oír"
     },
@@ -638,10 +484,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:conocer"
     },
@@ -654,10 +497,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:entender"
     },
@@ -670,10 +510,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:quedar"
     },
@@ -686,11 +523,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:vivir"
     },
@@ -703,10 +536,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:buscar"
     },
@@ -719,11 +549,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:trabajar"
     },
@@ -736,10 +562,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:acabar"
     },
@@ -752,11 +575,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:morir"
     },
@@ -769,10 +588,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:tratar"
     },
@@ -785,10 +601,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:entrar"
     },
@@ -801,11 +614,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:empezar"
     },
@@ -818,10 +627,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:intentar"
     },
@@ -834,10 +640,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:perder"
     },
@@ -850,10 +653,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:ayudar"
     },
@@ -866,10 +666,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:pedir"
     },
@@ -882,10 +679,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:recordar"
     },
@@ -898,11 +692,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:preguntar"
     },
@@ -915,10 +705,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:escuchar"
     },
@@ -931,10 +718,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:usar"
     },
@@ -947,11 +731,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:comer"
     },
@@ -964,10 +744,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:conseguir"
     },
@@ -980,10 +757,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:traer"
     },
@@ -996,10 +770,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:terminar"
     },
@@ -1012,11 +783,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:jugar"
     },
@@ -1029,10 +796,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:dormir"
     },
@@ -1045,10 +809,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:cambiar"
     },
@@ -1061,11 +822,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:leer"
     },
@@ -1078,10 +835,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:sacar"
     },
@@ -1094,11 +848,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:abrir"
     },
@@ -1111,10 +861,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:recibir"
     },
@@ -1127,10 +874,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:pagar"
     },
@@ -1143,10 +887,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:ganar"
     },
@@ -1159,10 +900,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:mantener"
     },
@@ -1175,11 +913,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:comprar"
     },
@@ -1192,10 +926,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:caer"
     },
@@ -1208,10 +939,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:regresar"
     },
@@ -1224,10 +952,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:comenzar"
     },
@@ -1240,11 +965,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:correr"
     },
@@ -1257,11 +978,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:contar"
     },
@@ -1274,11 +991,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:escribir"
     },
@@ -1291,11 +1004,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:beber"
     },
@@ -1308,10 +1017,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:andar"
     },
@@ -1324,10 +1030,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:olvidar"
     },
@@ -1340,11 +1043,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:tocar"
     },
@@ -1357,11 +1056,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:subir"
     },
@@ -1374,10 +1069,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:aceptar"
     },
@@ -1390,10 +1082,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:imaginar"
     },
@@ -1406,11 +1095,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:enviar"
     },
@@ -1423,11 +1108,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:servir"
     },
@@ -1440,10 +1121,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:perdonar"
     },
@@ -1456,10 +1134,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:aprender"
     },
@@ -1472,10 +1147,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:estudiar"
     },
@@ -1488,11 +1160,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:viajar"
     },
@@ -1505,10 +1173,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:cocinar"
     },
@@ -1521,11 +1186,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:caminar"
     },
@@ -1538,10 +1199,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:bailar"
     },
@@ -1554,11 +1212,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:cantar"
     },
@@ -1571,11 +1225,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:limpiar"
     },
@@ -1588,11 +1238,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:cerrar"
     },
@@ -1605,10 +1251,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:despertar"
     },
@@ -1621,11 +1264,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:sentarse"
     },
@@ -1638,11 +1277,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:levantarse"
     },
@@ -1655,11 +1290,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:acostarse"
     },
@@ -1672,10 +1303,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:vestir"
     },
@@ -1688,10 +1316,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:conducir"
     },
@@ -1704,10 +1329,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:elegir"
     },
@@ -1720,10 +1342,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:repetir"
     },
@@ -1736,10 +1355,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:preferir"
     },
@@ -1752,10 +1368,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:ofrecer"
     },
@@ -1768,10 +1381,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:explicar"
     },
@@ -1784,10 +1394,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:mostrar"
     },
@@ -1800,11 +1407,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn",
-        "cygnet-tufs-es"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:añadir"
     },
@@ -1817,10 +1420,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:compartir"
     },
@@ -1833,10 +1433,7 @@
       },
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
-        "verbavia-es-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-es",
-        "cygnet-pwn"
+        "verbavia-es-frequency-2026-11-11"
       ],
       "dataset_id": "es:organizar"
     }
