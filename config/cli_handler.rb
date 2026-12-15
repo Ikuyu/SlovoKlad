@@ -765,7 +765,7 @@ module CliHandler
       exit(1)
     end
 
-    terms = File.readlines(terms_path, encoding: 'UTF-8').map(&:strip).reject(&:empty?).uniq
+    terms = File.readlines(terms_path, encoding: 'UTF-8').map(&:strip).reject(&:empty?).uniq { |term| term.downcase }
     if terms.length < 5
       warn "\e[31mError:\e[0m At least 5 terms are required in the text file; found #{terms.length}. No meanings were fetched and the Deck was not changed."
       exit(1)
@@ -777,6 +777,12 @@ module CliHandler
     end
 
     target_deck = resolve_import_target_deck(settings[:index], db)
+    existing_terms = Array(target_deck.cards).map { |card| card.term.to_s.strip.downcase }.to_h { |term| [term, true] }
+    terms_to_translate = terms.reject { |term| existing_terms[term.downcase] }
+    if terms_to_translate.empty?
+      puts "Finished: imported 0; already in Deck #{terms.length}; meaning unavailable 0; retry later 0."
+      return
+    end
     require_relative '../models/google_translate_deck_language_detector'
     require_relative '../models/google_translate_verb_meaning_lookup'
 
@@ -805,20 +811,19 @@ module CliHandler
         GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT : google_config['endpoint'],
       batch_endpoint_for_single: true
     )
-    requests = terms.map do |term|
+    requests = terms_to_translate.map do |term|
       { language: source_language, text: term, target_language: target_language }
     end
-    results = with_cli_spinner("Fetching #{terms.length} meaning(s)") do
+    results = with_cli_spinner("Fetching #{terms_to_translate.length} meaning(s)") do
       lookup.translate_texts(requests)
     end
 
-    existing_terms = Array(target_deck.cards).map { |card| card.term.to_s.strip.downcase }.to_h { |term| [term, true] }
     imported = 0
     skipped_existing = 0
     missing = 0
     retry_later = 0
     results.each_with_index do |result, index|
-      term = terms[index]
+      term = terms_to_translate[index]
       if existing_terms[term.downcase]
         skipped_existing += 1
         next
