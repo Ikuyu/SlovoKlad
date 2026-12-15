@@ -1578,7 +1578,7 @@ class PopupView
       chunk_index += 1 if spacer_before.include?(field_key)
       field = fields[field_key]
       if field_labels.key?(field_key)
-        label_width = field_labels.values.map { |label| Unicode::DisplayWidth.of(label.to_s) }.max + 1
+        label_width = field_labels.values.map { |label| Unicode::DisplayWidth.of(label.to_s) }.max
         row = indent_form_chunk(form_chunks[chunk_index])
         label_chunk = RatatuiRuby::Layout::Rect.new(row.x, row.y, label_width, row.height)
         input_chunk = RatatuiRuby::Layout::Rect.new(
