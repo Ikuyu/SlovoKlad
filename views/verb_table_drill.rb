@@ -158,6 +158,41 @@ class RatatuiRubyApp
           hover_x &&
           hover_x >= @verb_table_drill_column_regions[ci][:x] &&
           hover_x < @verb_table_drill_column_regions[ci][:x] + @verb_table_drill_column_regions[ci][:width]
+        # Paint the complete row before its cells. This also covers the
+      # gaps between columns when vertical dividers are disabled.
+      if alternate_bg
+        frame.render_widget(
+          tui.paragraph(text: ' ' * region.width, style: tui.style(fg: row_fg, bg: alternate_bg)),
+          RatatuiRuby::Layout::Rect.new(region.x, y, region.width, 1)
+        )
+      end
+
+      x = region.x + 1
+      columns.each_with_index do |column, ci|
+        column_key = column[:key]
+        visible = revealed.include?(column_key) || column_key == prompt_key
+        value = values[column_key].to_s
+        left_pad = ci.zero? ? '' : ' '
+        right_pad = ci == columns.length - 1 ? '' : ' '
+        cell_width = [widths[ci] - left_pad.length - right_pad.length, 1].max
+        visible_value = if visible
+                          value
+                        elsif value.strip.empty?
+                          dash_width = Unicode::DisplayWidth.of('—')
+                          dash_padding = [cell_width - dash_width, 0].max
+                          (' ' * (dash_padding / 2)) + '—' + (' ' * (dash_padding - dash_padding / 2))
+                        else
+                          ''
+                        end
+        hover_x = @verb_table_drill_mouse_x
+        hover_y = @verb_table_drill_mouse_y
+        selected_cell = selected && column_key == cursor_key
+        hovered_hidden_cell =
+          !selected_cell && !visible && !value.strip.empty? &&
+          hover_y == y &&
+          hover_x &&
+          hover_x >= @verb_table_drill_column_regions[ci][:x] &&
+          hover_x < @verb_table_drill_column_regions[ci][:x] + @verb_table_drill_column_regions[ci][:width]
         cell_bg = if selected_cell
                     settings.theme_item(:selected_row_background)
                   elsif hovered_hidden_cell
@@ -207,8 +242,14 @@ class RatatuiRubyApp
     # Keep column separators continuous; the active-cell highlight is
     # confined to the active answer cell and does not colour the entire row.
     if @show_table_dividers == true
-      divider_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
       visible_rows.times do |screen_row|
+        row_index = @verb_table_drill_scroll + screen_row
+        alternate_row = settings.alternate_rows_enabled && row_index.odd?
+        alternate_bg = alternate_row && respond_to?(:alternate_table_row_background, true) ?
+                         alternate_table_row_background(bg, settings.theme_item(:foreground)) : nil
+        selected_row = row_index == idx
+        divider_bg = selected_row ? settings.theme_item(:selected_row_background) : (alternate_bg || bg)
+        divider_style = tui.style(fg: settings.theme_item(:window_border), bg: divider_bg)
         y = data_y + screen_row
         divider_positions.each do |divider_x|
           frame.render_widget(tui.paragraph(text: '│', style: divider_style),
