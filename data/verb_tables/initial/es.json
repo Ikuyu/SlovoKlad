@@ -59,7 +59,6 @@
         "preterite_first_person_singular": "fui",
         "past_participle": "sido"
       },
-      "meaning": "bestaan; wezen; zijn",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -67,11 +66,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:ser",
-      "meanings": {
-        "en": "to be",
-        "nl": "bestaan; wezen; zijn"
-      }
+      "dataset_id": "es:ser"
     },
     {
       "infinitive": "estar",
@@ -80,7 +75,6 @@
         "preterite_first_person_singular": "estuve",
         "past_participle": "estado"
       },
-      "meaning": "wezen; zijn",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -88,11 +82,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:estar",
-      "meanings": {
-        "en": "to be; to be located",
-        "nl": "wezen; zijn"
-      }
+      "dataset_id": "es:estar"
     },
     {
       "infinitive": "haber",
@@ -101,7 +91,6 @@
         "preterite_first_person_singular": "hube",
         "past_participle": "habido"
       },
-      "meaning": "wezen; zijn",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -109,11 +98,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:haber",
-      "meanings": {
-        "en": "to have (auxiliary); there to be",
-        "nl": "wezen; zijn"
-      }
+      "dataset_id": "es:haber"
     },
     {
       "infinitive": "tener",
@@ -122,7 +107,6 @@
         "preterite_first_person_singular": "tuve",
         "past_participle": "tenido"
       },
-      "meaning": "hebben",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -131,11 +115,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:tener",
-      "meanings": {
-        "en": "to have",
-        "nl": "hebben"
-      }
+      "dataset_id": "es:tener"
     },
     {
       "infinitive": "ir",
@@ -144,7 +124,6 @@
         "preterite_first_person_singular": "fui",
         "past_participle": "ido"
       },
-      "meaning": "gaan",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -153,11 +132,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:ir",
-      "meanings": {
-        "en": "to go",
-        "nl": "gaan"
-      }
+      "dataset_id": "es:ir"
     },
     {
       "infinitive": "poder",
@@ -166,7 +141,6 @@
         "preterite_first_person_singular": "pude",
         "past_participle": "podido"
       },
-      "meaning": "kunnen; ontslaan; steriliseren; vermogen; wecken; weten; wippen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -175,11 +149,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:poder",
-      "meanings": {
-        "en": "can; to be able to",
-        "nl": "kunnen; ontslaan; steriliseren; vermogen; wecken; weten; wippen"
-      }
+      "dataset_id": "es:poder"
     },
     {
       "infinitive": "hacer",
@@ -188,7 +158,6 @@
         "preterite_first_person_singular": "hice",
         "past_participle": "hecho"
       },
-      "meaning": "doen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -197,11 +166,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:hacer",
-      "meanings": {
-        "en": "to do; to make",
-        "nl": "doen"
-      }
+      "dataset_id": "es:hacer"
     },
     {
       "infinitive": "decir",
@@ -210,7 +175,6 @@
         "preterite_first_person_singular": "dije",
         "past_participle": "dicho"
       },
-      "meaning": "aanvoeren; bedoelen; bevelen; beweren; instrueren; intenderen; luiden; mededelen; meedelen; opgeven; opzeggen; pretenderen; staan; stellen; van plan zijn; waarschuwen; willen; zeggen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -219,11 +183,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:decir",
-      "meanings": {
-        "en": "to say; to tell",
-        "nl": "aanvoeren; bedoelen; bevelen; beweren; instrueren; intenderen; luiden; mededelen; meedelen; opgeven; opzeggen; pretenderen; staan; stellen; van plan zijn; waarschuwen; willen; zeggen"
-      }
+      "dataset_id": "es:decir"
     },
     {
       "infinitive": "saber",
@@ -232,7 +192,6 @@
         "preterite_first_person_singular": "supe",
         "past_participle": "sabido"
       },
-      "meaning": "kennen; weten",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -241,11 +200,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:saber",
-      "meanings": {
-        "en": "to know; to know how",
-        "nl": "kennen; weten"
-      }
+      "dataset_id": "es:saber"
     },
     {
       "infinitive": "querer",
@@ -254,7 +209,6 @@
         "preterite_first_person_singular": "quise",
         "past_participle": "querido"
       },
-      "meaning": "willen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -263,11 +217,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:querer",
-      "meanings": {
-        "en": "to want; to love",
-        "nl": "willen"
-      }
+      "dataset_id": "es:querer"
     },
     {
       "infinitive": "ver",
@@ -276,7 +226,6 @@
         "preterite_first_person_singular": "vi",
         "past_participle": "visto"
       },
-      "meaning": "aanschouwen; beschouwen; zien",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -285,11 +234,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:ver",
-      "meanings": {
-        "en": "to see; to watch",
-        "nl": "aanschouwen; beschouwen; zien"
-      }
+      "dataset_id": "es:ver"
     },
     {
       "infinitive": "creer",
@@ -298,7 +243,6 @@
         "preterite_first_person_singular": "creí",
         "past_participle": "creído"
       },
-      "meaning": "denken; geloven",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -306,11 +250,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:creer",
-      "meanings": {
-        "en": "to believe; to think",
-        "nl": "denken; geloven"
-      }
+      "dataset_id": "es:creer"
     },
     {
       "infinitive": "deber",
@@ -319,7 +259,6 @@
         "preterite_first_person_singular": "debí",
         "past_participle": "debido"
       },
-      "meaning": "schuldig zijn",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -327,11 +266,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:deber",
-      "meanings": {
-        "en": "must; to owe",
-        "nl": "schuldig zijn"
-      }
+      "dataset_id": "es:deber"
     },
     {
       "infinitive": "dar",
@@ -340,7 +275,6 @@
         "preterite_first_person_singular": "di",
         "past_participle": "dado"
       },
-      "meaning": "treffen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -348,11 +282,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:dar",
-      "meanings": {
-        "en": "to give",
-        "nl": "treffen"
-      }
+      "dataset_id": "es:dar"
     },
     {
       "infinitive": "pasar",
@@ -361,7 +291,6 @@
         "preterite_first_person_singular": "pasé",
         "past_participle": "pasado"
       },
-      "meaning": "gebeuren; passeren; plaatsvinden; voorbijgaan",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -370,11 +299,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:pasar",
-      "meanings": {
-        "en": "to pass; to happen; to spend",
-        "nl": "gebeuren; passeren; plaatsvinden; voorbijgaan"
-      }
+      "dataset_id": "es:pasar"
     },
     {
       "infinitive": "hablar",
@@ -383,7 +308,6 @@
         "preterite_first_person_singular": "hablé",
         "past_participle": "hablado"
       },
-      "meaning": "spreken",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -392,11 +316,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:hablar",
-      "meanings": {
-        "en": "to speak; to talk",
-        "nl": "spreken"
-      }
+      "dataset_id": "es:hablar"
     },
     {
       "infinitive": "dejar",
@@ -405,7 +325,6 @@
         "preterite_first_person_singular": "dejé",
         "past_participle": "dejado"
       },
-      "meaning": "nalaten",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -414,11 +333,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:dejar",
-      "meanings": {
-        "en": "to leave; to let; to allow",
-        "nl": "nalaten"
-      }
+      "dataset_id": "es:dejar"
     },
     {
       "infinitive": "sentir",
@@ -427,7 +342,6 @@
         "preterite_first_person_singular": "sentí",
         "past_participle": "sentido"
       },
-      "meaning": "voelen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -435,11 +349,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:sentir",
-      "meanings": {
-        "en": "to feel; to regret",
-        "nl": "voelen"
-      }
+      "dataset_id": "es:sentir"
     },
     {
       "infinitive": "pensar",
@@ -448,7 +358,6 @@
         "preterite_first_person_singular": "pensé",
         "past_participle": "pensado"
       },
-      "meaning": "denken",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -456,11 +365,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:pensar",
-      "meanings": {
-        "en": "to think",
-        "nl": "denken"
-      }
+      "dataset_id": "es:pensar"
     },
     {
       "infinitive": "esperar",
@@ -469,7 +374,6 @@
         "preterite_first_person_singular": "esperé",
         "past_participle": "esperado"
       },
-      "meaning": "wachten",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -477,11 +381,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:esperar",
-      "meanings": {
-        "en": "to wait; to hope",
-        "nl": "wachten"
-      }
+      "dataset_id": "es:esperar"
     },
     {
       "infinitive": "venir",
@@ -490,7 +390,6 @@
         "preterite_first_person_singular": "vine",
         "past_participle": "venido"
       },
-      "meaning": "komen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -498,11 +397,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:venir",
-      "meanings": {
-        "en": "to come",
-        "nl": "komen"
-      }
+      "dataset_id": "es:venir"
     },
     {
       "infinitive": "necesitar",
@@ -511,7 +406,6 @@
         "preterite_first_person_singular": "necesité",
         "past_participle": "necesitado"
       },
-      "meaning": "behoeven; dienen; hebben; hoeven; moeten; willen; zullen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -519,11 +413,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:necesitar",
-      "meanings": {
-        "en": "to need",
-        "nl": "behoeven; dienen; hebben; hoeven; moeten; willen; zullen"
-      }
+      "dataset_id": "es:necesitar"
     },
     {
       "infinitive": "mirar",
@@ -532,7 +422,6 @@
         "preterite_first_person_singular": "miré",
         "past_participle": "mirado"
       },
-      "meaning": "beschouwen; zien",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -540,11 +429,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:mirar",
-      "meanings": {
-        "en": "to look at; to watch",
-        "nl": "beschouwen; zien"
-      }
+      "dataset_id": "es:mirar"
     },
     {
       "infinitive": "volver",
@@ -553,7 +438,6 @@
         "preterite_first_person_singular": "volví",
         "past_participle": "vuelto"
       },
-      "meaning": "terugkomen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -562,11 +446,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:volver",
-      "meanings": {
-        "en": "to return; to come back",
-        "nl": "terugkomen"
-      }
+      "dataset_id": "es:volver"
     },
     {
       "infinitive": "parecer",
@@ -575,7 +455,6 @@
         "preterite_first_person_singular": "parecí",
         "past_participle": "parecido"
       },
-      "meaning": "lijken; schijnen; voorkomen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -583,11 +462,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:parecer",
-      "meanings": {
-        "en": "to seem; to appear",
-        "nl": "lijken; schijnen; voorkomen"
-      }
+      "dataset_id": "es:parecer"
     },
     {
       "infinitive": "gustar",
@@ -596,7 +471,6 @@
         "preterite_first_person_singular": "gusté",
         "past_participle": "gustado"
       },
-      "meaning": "houden van",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -605,11 +479,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:gustar",
-      "meanings": {
-        "en": "to please; to be liked",
-        "nl": "houden van"
-      }
+      "dataset_id": "es:gustar"
     },
     {
       "infinitive": "llamar",
@@ -618,7 +488,6 @@
         "preterite_first_person_singular": "llamé",
         "past_participle": "llamado"
       },
-      "meaning": "aanbellen; aanschellen; bekloppen; bellen; gillen; goochelen; kloppen; krijsen; oproepen; schreeuw; schreeuwen; toespreken; toveren; zwarte magie beoefenen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -626,11 +495,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:llamar",
-      "meanings": {
-        "en": "to call; to name",
-        "nl": "aanbellen; aanschellen; bekloppen; bellen; gillen; goochelen; kloppen; krijsen; oproepen; schreeuw; schreeuwen; toespreken; toveren; zwarte magie beoefenen"
-      }
+      "dataset_id": "es:llamar"
     },
     {
       "infinitive": "llevar",
@@ -639,7 +504,6 @@
         "preterite_first_person_singular": "llevé",
         "past_participle": "llevado"
       },
-      "meaning": "dragen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -648,11 +512,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:llevar",
-      "meanings": {
-        "en": "to carry; to take; to wear",
-        "nl": "dragen"
-      }
+      "dataset_id": "es:llevar"
     },
     {
       "infinitive": "encontrar",
@@ -661,7 +521,6 @@
         "preterite_first_person_singular": "encontré",
         "past_participle": "encontrado"
       },
-      "meaning": "aantreffen; vinden",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -669,11 +528,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:encontrar",
-      "meanings": {
-        "en": "to find; to meet",
-        "nl": "aantreffen; vinden"
-      }
+      "dataset_id": "es:encontrar"
     },
     {
       "infinitive": "salir",
@@ -682,7 +537,6 @@
         "preterite_first_person_singular": "salí",
         "past_participle": "salido"
       },
-      "meaning": "uitkomen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -691,11 +545,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:salir",
-      "meanings": {
-        "en": "to leave; to go out",
-        "nl": "uitkomen"
-      }
+      "dataset_id": "es:salir"
     },
     {
       "infinitive": "tomar",
@@ -704,7 +554,6 @@
         "preterite_first_person_singular": "tomé",
         "past_participle": "tomado"
       },
-      "meaning": "nemen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -712,11 +561,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:tomar",
-      "meanings": {
-        "en": "to take; to drink",
-        "nl": "nemen"
-      }
+      "dataset_id": "es:tomar"
     },
     {
       "infinitive": "llegar",
@@ -725,7 +570,6 @@
         "preterite_first_person_singular": "llegué",
         "past_participle": "llegado"
       },
-      "meaning": "komen; opstappen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -734,11 +578,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:llegar",
-      "meanings": {
-        "en": "to arrive",
-        "nl": "komen; opstappen"
-      }
+      "dataset_id": "es:llegar"
     },
     {
       "infinitive": "seguir",
@@ -747,7 +587,6 @@
         "preterite_first_person_singular": "seguí",
         "past_participle": "seguido"
       },
-      "meaning": "blijven",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -755,11 +594,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:seguir",
-      "meanings": {
-        "en": "to follow; to continue",
-        "nl": "blijven"
-      }
+      "dataset_id": "es:seguir"
     },
     {
       "infinitive": "poner",
@@ -768,7 +603,6 @@
         "preterite_first_person_singular": "puse",
         "past_participle": "puesto"
       },
-      "meaning": "zetten",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -776,11 +610,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:poner",
-      "meanings": {
-        "en": "to put; to place",
-        "nl": "zetten"
-      }
+      "dataset_id": "es:poner"
     },
     {
       "infinitive": "oír",
@@ -789,7 +619,6 @@
         "preterite_first_person_singular": "oí",
         "past_participle": "oído"
       },
-      "meaning": "horen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -798,11 +627,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:oír",
-      "meanings": {
-        "en": "to hear",
-        "nl": "horen"
-      }
+      "dataset_id": "es:oír"
     },
     {
       "infinitive": "conocer",
@@ -811,7 +636,6 @@
         "preterite_first_person_singular": "conocí",
         "past_participle": "conocido"
       },
-      "meaning": "kennen; weten",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -819,11 +643,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:conocer",
-      "meanings": {
-        "en": "to know; to meet",
-        "nl": "kennen; weten"
-      }
+      "dataset_id": "es:conocer"
     },
     {
       "infinitive": "entender",
@@ -832,7 +652,6 @@
         "preterite_first_person_singular": "entendí",
         "past_participle": "entendido"
       },
-      "meaning": "begrijpen; snappen; verstaan; weten",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -840,11 +659,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:entender",
-      "meanings": {
-        "en": "to understand",
-        "nl": "begrijpen; snappen; verstaan; weten"
-      }
+      "dataset_id": "es:entender"
     },
     {
       "infinitive": "quedar",
@@ -853,7 +668,6 @@
         "preterite_first_person_singular": "quedé",
         "past_participle": "quedado"
       },
-      "meaning": "blijven",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -861,11 +675,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:quedar",
-      "meanings": {
-        "en": "to stay; to remain; to arrange to meet",
-        "nl": "blijven"
-      }
+      "dataset_id": "es:quedar"
     },
     {
       "infinitive": "vivir",
@@ -874,7 +684,6 @@
         "preterite_first_person_singular": "viví",
         "past_participle": "vivido"
       },
-      "meaning": "leven; overleven; voortbestaan",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -883,11 +692,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:vivir",
-      "meanings": {
-        "en": "to live",
-        "nl": "leven; overleven; voortbestaan"
-      }
+      "dataset_id": "es:vivir"
     },
     {
       "infinitive": "buscar",
@@ -896,7 +701,6 @@
         "preterite_first_person_singular": "busqué",
         "past_participle": "buscado"
       },
-      "meaning": "zoeken",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -904,11 +708,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:buscar",
-      "meanings": {
-        "en": "to look for; to search",
-        "nl": "zoeken"
-      }
+      "dataset_id": "es:buscar"
     },
     {
       "infinitive": "trabajar",
@@ -917,7 +717,6 @@
         "preterite_first_person_singular": "trabajé",
         "past_participle": "trabajado"
       },
-      "meaning": "werken",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -926,11 +725,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:trabajar",
-      "meanings": {
-        "en": "to work",
-        "nl": "werken"
-      }
+      "dataset_id": "es:trabajar"
     },
     {
       "infinitive": "acabar",
@@ -939,7 +734,6 @@
         "preterite_first_person_singular": "acabé",
         "past_participle": "acabado"
       },
-      "meaning": "afronden",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -947,11 +741,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:acabar",
-      "meanings": {
-        "en": "to finish; to end",
-        "nl": "afronden"
-      }
+      "dataset_id": "es:acabar"
     },
     {
       "infinitive": "morir",
@@ -960,7 +750,6 @@
         "preterite_first_person_singular": "morí",
         "past_participle": "muerto"
       },
-      "meaning": "overlijden",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -969,11 +758,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:morir",
-      "meanings": {
-        "en": "to die",
-        "nl": "overlijden"
-      }
+      "dataset_id": "es:morir"
     },
     {
       "infinitive": "tratar",
@@ -982,7 +767,6 @@
         "preterite_first_person_singular": "traté",
         "past_participle": "tratado"
       },
-      "meaning": "proberen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -990,11 +774,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:tratar",
-      "meanings": {
-        "en": "to treat; to deal with; to try",
-        "nl": "proberen"
-      }
+      "dataset_id": "es:tratar"
     },
     {
       "infinitive": "entrar",
@@ -1003,7 +783,6 @@
         "preterite_first_person_singular": "entré",
         "past_participle": "entrado"
       },
-      "meaning": "aanmelden; opstappen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1011,11 +790,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:entrar",
-      "meanings": {
-        "en": "to enter; to go in",
-        "nl": "aanmelden; opstappen"
-      }
+      "dataset_id": "es:entrar"
     },
     {
       "infinitive": "empezar",
@@ -1024,7 +799,6 @@
         "preterite_first_person_singular": "empecé",
         "past_participle": "empezado"
       },
-      "meaning": "beginnen; inzetten",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1033,11 +807,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:empezar",
-      "meanings": {
-        "en": "to start; to begin",
-        "nl": "beginnen; inzetten"
-      }
+      "dataset_id": "es:empezar"
     },
     {
       "infinitive": "intentar",
@@ -1046,7 +816,6 @@
         "preterite_first_person_singular": "intenté",
         "past_participle": "intentado"
       },
-      "meaning": "bedoelen; beogen; beproeven; intenderen; menen; ondernemen; pogen; proberen; trachten; zien",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1054,11 +823,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:intentar",
-      "meanings": {
-        "en": "to try; to attempt",
-        "nl": "bedoelen; beogen; beproeven; intenderen; menen; ondernemen; pogen; proberen; trachten; zien"
-      }
+      "dataset_id": "es:intentar"
     },
     {
       "infinitive": "perder",
@@ -1067,7 +832,6 @@
         "preterite_first_person_singular": "perdí",
         "past_participle": "perdido"
       },
-      "meaning": "verliezen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1075,11 +839,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:perder",
-      "meanings": {
-        "en": "to lose; to miss",
-        "nl": "verliezen"
-      }
+      "dataset_id": "es:perder"
     },
     {
       "infinitive": "ayudar",
@@ -1088,7 +848,6 @@
         "preterite_first_person_singular": "ayudé",
         "past_participle": "ayudado"
       },
-      "meaning": "helpen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1096,11 +855,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:ayudar",
-      "meanings": {
-        "en": "to help",
-        "nl": "helpen"
-      }
+      "dataset_id": "es:ayudar"
     },
     {
       "infinitive": "pedir",
@@ -1109,7 +864,6 @@
         "preterite_first_person_singular": "pedí",
         "past_participle": "pedido"
       },
-      "meaning": "vragen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1117,11 +871,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:pedir",
-      "meanings": {
-        "en": "to ask for; to order",
-        "nl": "vragen"
-      }
+      "dataset_id": "es:pedir"
     },
     {
       "infinitive": "recordar",
@@ -1130,7 +880,6 @@
         "preterite_first_person_singular": "recordé",
         "past_participle": "recordado"
       },
-      "meaning": "gedenken; onthouden",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1138,11 +887,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:recordar",
-      "meanings": {
-        "en": "to remember",
-        "nl": "gedenken; onthouden"
-      }
+      "dataset_id": "es:recordar"
     },
     {
       "infinitive": "preguntar",
@@ -1151,7 +896,6 @@
         "preterite_first_person_singular": "pregunté",
         "past_participle": "preguntado"
       },
-      "meaning": "afvragen; bestuderen; betwijfelen; bevragen; dartelen; dollen; in vraag stellen; informeren; luisteren; navragen; onderzoeken; queryen; raggen; ravotten; robbedoezen; rollebollen; rondhuppelen; rondspringen; steigeren; stoeien; toehoren; vragen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1160,11 +904,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:preguntar",
-      "meanings": {
-        "en": "to ask; to ask a question",
-        "nl": "afvragen; bestuderen; betwijfelen; bevragen; dartelen; dollen; in vraag stellen; informeren; luisteren; navragen; onderzoeken; queryen; raggen; ravotten; robbedoezen; rollebollen; rondhuppelen; rondspringen; steigeren; stoeien; toehoren; vragen"
-      }
+      "dataset_id": "es:preguntar"
     },
     {
       "infinitive": "escuchar",
@@ -1173,7 +913,6 @@
         "preterite_first_person_singular": "escuché",
         "past_participle": "escuchado"
       },
-      "meaning": "afluisteren; luisteren; luistervinken; meeluisteren; opvangen; toehoren",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1181,11 +920,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:escuchar",
-      "meanings": {
-        "en": "to listen; to hear",
-        "nl": "afluisteren; luisteren; luistervinken; meeluisteren; opvangen; toehoren"
-      }
+      "dataset_id": "es:escuchar"
     },
     {
       "infinitive": "usar",
@@ -1194,7 +929,6 @@
         "preterite_first_person_singular": "usé",
         "past_participle": "usado"
       },
-      "meaning": "aanwenden; benutten; bezigen; gebruiken; hanteren; nemen; pakken; toepassen; utiliseren; verwerken",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1202,11 +936,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:usar",
-      "meanings": {
-        "en": "to use; to wear",
-        "nl": "aanwenden; benutten; bezigen; gebruiken; hanteren; nemen; pakken; toepassen; utiliseren; verwerken"
-      }
+      "dataset_id": "es:usar"
     },
     {
       "infinitive": "comer",
@@ -1215,7 +945,6 @@
         "preterite_first_person_singular": "comí",
         "past_participle": "comido"
       },
-      "meaning": "eten; maaltijden; tafelen; verbruiken",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1224,11 +953,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:comer",
-      "meanings": {
-        "en": "to eat",
-        "nl": "eten; maaltijden; tafelen; verbruiken"
-      }
+      "dataset_id": "es:comer"
     },
     {
       "infinitive": "conseguir",
@@ -1237,7 +962,6 @@
         "preterite_first_person_singular": "conseguí",
         "past_participle": "conseguido"
       },
-      "meaning": "bereiken; gaan; gelukken; halen; komen; lukken; realiseren; slagen; verkrijgen; verwerven; volbrengen; winnen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1245,11 +969,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:conseguir",
-      "meanings": {
-        "en": "to get; to obtain",
-        "nl": "bereiken; gaan; gelukken; halen; komen; lukken; realiseren; slagen; verkrijgen; verwerven; volbrengen; winnen"
-      }
+      "dataset_id": "es:conseguir"
     },
     {
       "infinitive": "traer",
@@ -1258,7 +978,6 @@
         "preterite_first_person_singular": "traje",
         "past_participle": "traído"
       },
-      "meaning": "aanrichten; brengen; goochelen; halen; heffen; opheffen; oproepen; optillen; tillen; toveren; zwarte magie beoefenen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1266,11 +985,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:traer",
-      "meanings": {
-        "en": "to bring",
-        "nl": "aanrichten; brengen; goochelen; halen; heffen; opheffen; oproepen; optillen; tillen; toveren; zwarte magie beoefenen"
-      }
+      "dataset_id": "es:traer"
     },
     {
       "infinitive": "terminar",
@@ -1279,7 +994,6 @@
         "preterite_first_person_singular": "terminé",
         "past_participle": "terminado"
       },
-      "meaning": "afronden; eindigen; sluiten; stoppen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1287,11 +1001,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:terminar",
-      "meanings": {
-        "en": "to finish; to end",
-        "nl": "afronden; eindigen; sluiten; stoppen"
-      }
+      "dataset_id": "es:terminar"
     },
     {
       "infinitive": "jugar",
@@ -1300,7 +1010,6 @@
         "preterite_first_person_singular": "jugué",
         "past_participle": "jugado"
       },
-      "meaning": "spelen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1309,11 +1018,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:jugar",
-      "meanings": {
-        "en": "to play",
-        "nl": "spelen"
-      }
+      "dataset_id": "es:jugar"
     },
     {
       "infinitive": "dormir",
@@ -1322,7 +1027,6 @@
         "preterite_first_person_singular": "dormí",
         "past_participle": "dormido"
       },
-      "meaning": "rusten",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1330,11 +1034,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:dormir",
-      "meanings": {
-        "en": "to sleep",
-        "nl": "rusten"
-      }
+      "dataset_id": "es:dormir"
     },
     {
       "infinitive": "cambiar",
@@ -1343,7 +1043,6 @@
         "preterite_first_person_singular": "cambié",
         "past_participle": "cambiado"
       },
-      "meaning": "variëren",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1351,11 +1050,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:cambiar",
-      "meanings": {
-        "en": "to change",
-        "nl": "variëren"
-      }
+      "dataset_id": "es:cambiar"
     },
     {
       "infinitive": "leer",
@@ -1364,7 +1059,6 @@
         "preterite_first_person_singular": "leí",
         "past_participle": "leído"
       },
-      "meaning": "lezen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1373,11 +1067,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:leer",
-      "meanings": {
-        "en": "to read",
-        "nl": "lezen"
-      }
+      "dataset_id": "es:leer"
     },
     {
       "infinitive": "sacar",
@@ -1386,7 +1076,6 @@
         "preterite_first_person_singular": "saqué",
         "past_participle": "sacado"
       },
-      "meaning": "afpeuteren; behalen; boeken; halen; hobbelen; loten; optrekken; pinnen; publiceren; trekken; uitgaan; uitgeven; uitspitten; verwijderen; wegdoen; weghalen; wegjagen; wegnemen; zich terugtrekken",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1394,11 +1083,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:sacar",
-      "meanings": {
-        "en": "to take out; to get",
-        "nl": "afpeuteren; behalen; boeken; halen; hobbelen; loten; optrekken; pinnen; publiceren; trekken; uitgaan; uitgeven; uitspitten; verwijderen; wegdoen; weghalen; wegjagen; wegnemen; zich terugtrekken"
-      }
+      "dataset_id": "es:sacar"
     },
     {
       "infinitive": "abrir",
@@ -1407,7 +1092,6 @@
         "preterite_first_person_singular": "abrí",
         "past_participle": "abierto"
       },
-      "meaning": "ontsluiten; openen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1416,11 +1100,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:abrir",
-      "meanings": {
-        "en": "to open",
-        "nl": "ontsluiten; openen"
-      }
+      "dataset_id": "es:abrir"
     },
     {
       "infinitive": "recibir",
@@ -1429,7 +1109,6 @@
         "preterite_first_person_singular": "recibí",
         "past_participle": "recibido"
       },
-      "meaning": "ontvangen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1437,11 +1116,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:recibir",
-      "meanings": {
-        "en": "to receive",
-        "nl": "ontvangen"
-      }
+      "dataset_id": "es:recibir"
     },
     {
       "infinitive": "pagar",
@@ -1450,7 +1125,6 @@
         "preterite_first_person_singular": "pagué",
         "past_participle": "pagado"
       },
-      "meaning": "betalen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1458,11 +1132,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:pagar",
-      "meanings": {
-        "en": "to pay",
-        "nl": "betalen"
-      }
+      "dataset_id": "es:pagar"
     },
     {
       "infinitive": "ganar",
@@ -1471,7 +1141,6 @@
         "preterite_first_person_singular": "gané",
         "past_participle": "ganado"
       },
-      "meaning": "winnen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1479,11 +1148,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:ganar",
-      "meanings": {
-        "en": "to win; to earn",
-        "nl": "winnen"
-      }
+      "dataset_id": "es:ganar"
     },
     {
       "infinitive": "mantener",
@@ -1492,7 +1157,6 @@
         "preterite_first_person_singular": "mantuve",
         "past_participle": "mantenido"
       },
-      "meaning": "bijhouden; handhaven; houden",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1500,11 +1164,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:mantener",
-      "meanings": {
-        "en": "to keep; to maintain",
-        "nl": "bijhouden; handhaven; houden"
-      }
+      "dataset_id": "es:mantener"
     },
     {
       "infinitive": "comprar",
@@ -1513,7 +1173,6 @@
         "preterite_first_person_singular": "compré",
         "past_participle": "comprado"
       },
-      "meaning": "aankopen; kopen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1522,11 +1181,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:comprar",
-      "meanings": {
-        "en": "to buy",
-        "nl": "aankopen; kopen"
-      }
+      "dataset_id": "es:comprar"
     },
     {
       "infinitive": "caer",
@@ -1535,7 +1190,6 @@
         "preterite_first_person_singular": "caí",
         "past_participle": "caído"
       },
-      "meaning": "vallen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1543,11 +1197,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:caer",
-      "meanings": {
-        "en": "to fall",
-        "nl": "vallen"
-      }
+      "dataset_id": "es:caer"
     },
     {
       "infinitive": "regresar",
@@ -1556,7 +1206,6 @@
         "preterite_first_person_singular": "regresé",
         "past_participle": "regresado"
       },
-      "meaning": "terugkomen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1564,11 +1213,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:regresar",
-      "meanings": {
-        "en": "to return",
-        "nl": "terugkomen"
-      }
+      "dataset_id": "es:regresar"
     },
     {
       "infinitive": "comenzar",
@@ -1577,7 +1222,6 @@
         "preterite_first_person_singular": "comencé",
         "past_participle": "comenzado"
       },
-      "meaning": "beginnen; inzetten",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1585,11 +1229,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:comenzar",
-      "meanings": {
-        "en": "to begin",
-        "nl": "beginnen; inzetten"
-      }
+      "dataset_id": "es:comenzar"
     },
     {
       "infinitive": "correr",
@@ -1598,7 +1238,6 @@
         "preterite_first_person_singular": "corrí",
         "past_participle": "corrido"
       },
-      "meaning": "afjakkeren; afraffelen; afraggen; aframmelen; afroffelen; draven; galopperen; hardlopen; hollen; rennen; stromen; uitvoeren; vluchten; weglopen; zich drukken; zich haasten; zijn plicht ontlopen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1607,11 +1246,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:correr",
-      "meanings": {
-        "en": "to run",
-        "nl": "afjakkeren; afraffelen; afraggen; aframmelen; afroffelen; draven; galopperen; hardlopen; hollen; rennen; stromen; uitvoeren; vluchten; weglopen; zich drukken; zich haasten; zijn plicht ontlopen"
-      }
+      "dataset_id": "es:correr"
     },
     {
       "infinitive": "contar",
@@ -1620,7 +1255,6 @@
         "preterite_first_person_singular": "conté",
         "past_participle": "contado"
       },
-      "meaning": "rekenen; tellen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1629,11 +1263,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:contar",
-      "meanings": {
-        "en": "to count; to tell",
-        "nl": "rekenen; tellen"
-      }
+      "dataset_id": "es:contar"
     },
     {
       "infinitive": "escribir",
@@ -1642,7 +1272,6 @@
         "preterite_first_person_singular": "escribí",
         "past_participle": "escrito"
       },
-      "meaning": "schrijven",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1651,11 +1280,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:escribir",
-      "meanings": {
-        "en": "to write",
-        "nl": "schrijven"
-      }
+      "dataset_id": "es:escribir"
     },
     {
       "infinitive": "beber",
@@ -1664,7 +1289,6 @@
         "preterite_first_person_singular": "bebí",
         "past_participle": "bebido"
       },
-      "meaning": "aanstoten; drinken; klinken; proosten; toasten; toosten",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1673,11 +1297,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:beber",
-      "meanings": {
-        "en": "to drink",
-        "nl": "aanstoten; drinken; klinken; proosten; toasten; toosten"
-      }
+      "dataset_id": "es:beber"
     },
     {
       "infinitive": "andar",
@@ -1686,7 +1306,6 @@
         "preterite_first_person_singular": "anduve",
         "past_participle": "andado"
       },
-      "meaning": "redden; wandelen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1694,11 +1313,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:andar",
-      "meanings": {
-        "en": "to walk; to go",
-        "nl": "redden; wandelen"
-      }
+      "dataset_id": "es:andar"
     },
     {
       "infinitive": "olvidar",
@@ -1707,7 +1322,6 @@
         "preterite_first_person_singular": "olvidé",
         "past_participle": "olvidado"
       },
-      "meaning": "vergeten",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1715,11 +1329,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:olvidar",
-      "meanings": {
-        "en": "to forget",
-        "nl": "vergeten"
-      }
+      "dataset_id": "es:olvidar"
     },
     {
       "infinitive": "tocar",
@@ -1728,7 +1338,6 @@
         "preterite_first_person_singular": "toqué",
         "past_participle": "tocado"
       },
-      "meaning": "spelen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1737,11 +1346,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:tocar",
-      "meanings": {
-        "en": "to touch; to play (an instrument)",
-        "nl": "spelen"
-      }
+      "dataset_id": "es:tocar"
     },
     {
       "infinitive": "subir",
@@ -1750,7 +1355,6 @@
         "preterite_first_person_singular": "subí",
         "past_participle": "subido"
       },
-      "meaning": "klimmen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1759,11 +1363,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:subir",
-      "meanings": {
-        "en": "to go up; to climb",
-        "nl": "klimmen"
-      }
+      "dataset_id": "es:subir"
     },
     {
       "infinitive": "aceptar",
@@ -1772,7 +1372,6 @@
         "preterite_first_person_singular": "acepté",
         "past_participle": "aceptado"
       },
-      "meaning": "accepteren",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1780,11 +1379,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:aceptar",
-      "meanings": {
-        "en": "to accept",
-        "nl": "accepteren"
-      }
+      "dataset_id": "es:aceptar"
     },
     {
       "infinitive": "imaginar",
@@ -1793,7 +1388,6 @@
         "preterite_first_person_singular": "imaginé",
         "past_participle": "imaginado"
       },
-      "meaning": "veronderstellen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1801,11 +1395,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:imaginar",
-      "meanings": {
-        "en": "to imagine",
-        "nl": "veronderstellen"
-      }
+      "dataset_id": "es:imaginar"
     },
     {
       "infinitive": "enviar",
@@ -1814,7 +1404,6 @@
         "preterite_first_person_singular": "envié",
         "past_participle": "enviado"
       },
-      "meaning": "opsturen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1823,11 +1412,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:enviar",
-      "meanings": {
-        "en": "to send",
-        "nl": "opsturen"
-      }
+      "dataset_id": "es:enviar"
     },
     {
       "infinitive": "servir",
@@ -1836,7 +1421,6 @@
         "preterite_first_person_singular": "serví",
         "past_participle": "servido"
       },
-      "meaning": "dienen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1845,11 +1429,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:servir",
-      "meanings": {
-        "en": "to serve; to be useful",
-        "nl": "dienen"
-      }
+      "dataset_id": "es:servir"
     },
     {
       "infinitive": "perdonar",
@@ -1858,7 +1438,6 @@
         "preterite_first_person_singular": "perdoné",
         "past_participle": "perdonado"
       },
-      "meaning": "vergeven",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1866,11 +1445,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:perdonar",
-      "meanings": {
-        "en": "to forgive",
-        "nl": "vergeven"
-      }
+      "dataset_id": "es:perdonar"
     },
     {
       "infinitive": "aprender",
@@ -1879,7 +1454,6 @@
         "preterite_first_person_singular": "aprendí",
         "past_participle": "aprendido"
       },
-      "meaning": "leren",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1887,11 +1461,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:aprender",
-      "meanings": {
-        "en": "to learn",
-        "nl": "leren"
-      }
+      "dataset_id": "es:aprender"
     },
     {
       "infinitive": "estudiar",
@@ -1900,7 +1470,6 @@
         "preterite_first_person_singular": "estudié",
         "past_participle": "estudiado"
       },
-      "meaning": "analyseren; bestuderen; blokken; filosoferen; hengsten; mijmeren; nadenken; onderzoeken; overdenken; overpeinzen; overwegen; peinzen; pezen; pompen; studeren; uitspitten; vossen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1908,11 +1477,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:estudiar",
-      "meanings": {
-        "en": "to study",
-        "nl": "analyseren; bestuderen; blokken; filosoferen; hengsten; mijmeren; nadenken; onderzoeken; overdenken; overpeinzen; overwegen; peinzen; pezen; pompen; studeren; uitspitten; vossen"
-      }
+      "dataset_id": "es:estudiar"
     },
     {
       "infinitive": "viajar",
@@ -1921,7 +1486,6 @@
         "preterite_first_person_singular": "viajé",
         "past_participle": "viajado"
       },
-      "meaning": "gaan; redden; reis; reizen; trekken; verplaatsen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1930,11 +1494,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:viajar",
-      "meanings": {
-        "en": "to travel",
-        "nl": "gaan; redden; reis; reizen; trekken; verplaatsen"
-      }
+      "dataset_id": "es:viajar"
     },
     {
       "infinitive": "cocinar",
@@ -1943,7 +1503,6 @@
         "preterite_first_person_singular": "cociné",
         "past_participle": "cocinado"
       },
-      "meaning": "bereiden; brouwen; klaarmaken; koken; toebereiden",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1951,11 +1510,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:cocinar",
-      "meanings": {
-        "en": "to cook",
-        "nl": "bereiden; brouwen; klaarmaken; koken; toebereiden"
-      }
+      "dataset_id": "es:cocinar"
     },
     {
       "infinitive": "caminar",
@@ -1964,7 +1519,6 @@
         "preterite_first_person_singular": "caminé",
         "past_participle": "caminado"
       },
-      "meaning": "wandelen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1973,11 +1527,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:caminar",
-      "meanings": {
-        "en": "to walk",
-        "nl": "wandelen"
-      }
+      "dataset_id": "es:caminar"
     },
     {
       "infinitive": "bailar",
@@ -1986,7 +1536,6 @@
         "preterite_first_person_singular": "bailé",
         "past_participle": "bailado"
       },
-      "meaning": "blaasjes wijsmaken; dansen; misleiden",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -1994,11 +1543,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:bailar",
-      "meanings": {
-        "en": "to dance",
-        "nl": "blaasjes wijsmaken; dansen; misleiden"
-      }
+      "dataset_id": "es:bailar"
     },
     {
       "infinitive": "cantar",
@@ -2007,7 +1552,6 @@
         "preterite_first_person_singular": "canté",
         "past_participle": "cantado"
       },
-      "meaning": "zingen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2016,11 +1560,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:cantar",
-      "meanings": {
-        "en": "to sing",
-        "nl": "zingen"
-      }
+      "dataset_id": "es:cantar"
     },
     {
       "infinitive": "limpiar",
@@ -2029,7 +1569,6 @@
         "preterite_first_person_singular": "limpié",
         "past_participle": "limpiado"
       },
-      "meaning": "deblokkeren; poetsen; reinigen; uitmesten; vegen; wegwissen; wissen; zuiveren",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2038,11 +1577,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:limpiar",
-      "meanings": {
-        "en": "to clean",
-        "nl": "deblokkeren; poetsen; reinigen; uitmesten; vegen; wegwissen; wissen; zuiveren"
-      }
+      "dataset_id": "es:limpiar"
     },
     {
       "infinitive": "cerrar",
@@ -2051,7 +1586,6 @@
         "preterite_first_person_singular": "cerré",
         "past_participle": "cerrado"
       },
-      "meaning": "sluiten",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2060,11 +1594,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:cerrar",
-      "meanings": {
-        "en": "to close",
-        "nl": "sluiten"
-      }
+      "dataset_id": "es:cerrar"
     },
     {
       "infinitive": "despertar",
@@ -2073,7 +1603,6 @@
         "preterite_first_person_singular": "desperté",
         "past_participle": "despertado"
       },
-      "meaning": "oproepen; wekken",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2081,11 +1610,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:despertar",
-      "meanings": {
-        "en": "to wake up; to awaken",
-        "nl": "oproepen; wekken"
-      }
+      "dataset_id": "es:despertar"
     },
     {
       "infinitive": "sentarse",
@@ -2094,7 +1619,6 @@
         "preterite_first_person_singular": "me senté",
         "past_participle": "sentado"
       },
-      "meaning": "neerzitten; zetelen; zitten",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2103,11 +1627,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:sentarse",
-      "meanings": {
-        "en": "to sit down",
-        "nl": "neerzitten; zetelen; zitten"
-      }
+      "dataset_id": "es:sentarse"
     },
     {
       "infinitive": "levantarse",
@@ -2116,7 +1636,6 @@
         "preterite_first_person_singular": "me levanté",
         "past_participle": "levantado"
       },
-      "meaning": "[[overeind]] [[springen]]; de kat sturen; hergebruiken; herrijzen; opstaan; staan; stellen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2125,11 +1644,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:levantarse",
-      "meanings": {
-        "en": "to get up",
-        "nl": "[[overeind]] [[springen]]; de kat sturen; hergebruiken; herrijzen; opstaan; staan; stellen"
-      }
+      "dataset_id": "es:levantarse"
     },
     {
       "infinitive": "acostarse",
@@ -2138,7 +1653,6 @@
         "preterite_first_person_singular": "me acosté",
         "past_participle": "acostado"
       },
-      "meaning": "batsen; bedvogelen; bibberen; bonken; bonzen; coïteren; de liefde bedrijven; flensen; fleppen; fokken; gaan liggen; ketsen; kezen; kieren; knarren; naaien; naar bed gaan met; neervlijen; neuken; palen; poepen; rammen; rampetampen; rollebollen; seks hebben; seksen; slapen; slapen met; soppen; vozen; vrijen; wippen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2147,11 +1661,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:acostarse",
-      "meanings": {
-        "en": "to go to bed; to lie down",
-        "nl": "batsen; bedvogelen; bibberen; bonken; bonzen; coïteren; de liefde bedrijven; flensen; fleppen; fokken; gaan liggen; ketsen; kezen; kieren; knarren; naaien; naar bed gaan met; neervlijen; neuken; palen; poepen; rammen; rampetampen; rollebollen; seks hebben; seksen; slapen; slapen met; soppen; vozen; vrijen; wippen"
-      }
+      "dataset_id": "es:acostarse"
     },
     {
       "infinitive": "vestir",
@@ -2160,7 +1670,6 @@
         "preterite_first_person_singular": "vestí",
         "past_participle": "vestido"
       },
-      "meaning": "kleden",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2168,11 +1677,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:vestir",
-      "meanings": {
-        "en": "to dress; to clothe",
-        "nl": "kleden"
-      }
+      "dataset_id": "es:vestir"
     },
     {
       "infinitive": "conducir",
@@ -2181,7 +1686,6 @@
         "preterite_first_person_singular": "conduje",
         "past_participle": "conducido"
       },
-      "meaning": "voeren",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2189,11 +1693,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:conducir",
-      "meanings": {
-        "en": "to drive",
-        "nl": "voeren"
-      }
+      "dataset_id": "es:conducir"
     },
     {
       "infinitive": "elegir",
@@ -2202,7 +1702,6 @@
         "preterite_first_person_singular": "elegí",
         "past_participle": "elegido"
       },
-      "meaning": "kiezen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2210,11 +1709,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:elegir",
-      "meanings": {
-        "en": "to choose",
-        "nl": "kiezen"
-      }
+      "dataset_id": "es:elegir"
     },
     {
       "infinitive": "repetir",
@@ -2223,7 +1718,6 @@
         "preterite_first_person_singular": "repetí",
         "past_participle": "repetido"
       },
-      "meaning": "herhalen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2231,11 +1725,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:repetir",
-      "meanings": {
-        "en": "to repeat",
-        "nl": "herhalen"
-      }
+      "dataset_id": "es:repetir"
     },
     {
       "infinitive": "preferir",
@@ -2244,7 +1734,6 @@
         "preterite_first_person_singular": "preferí",
         "past_participle": "preferido"
       },
-      "meaning": "sieren; verkiezen; voorkeur geven; voortrekken",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2252,11 +1741,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:preferir",
-      "meanings": {
-        "en": "to prefer",
-        "nl": "sieren; verkiezen; voorkeur geven; voortrekken"
-      }
+      "dataset_id": "es:preferir"
     },
     {
       "infinitive": "ofrecer",
@@ -2265,7 +1750,6 @@
         "preterite_first_person_singular": "ofrecí",
         "past_participle": "ofrecido"
       },
-      "meaning": "aanbieden; bieden",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2273,11 +1757,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:ofrecer",
-      "meanings": {
-        "en": "to offer",
-        "nl": "aanbieden; bieden"
-      }
+      "dataset_id": "es:ofrecer"
     },
     {
       "infinitive": "explicar",
@@ -2286,7 +1766,6 @@
         "preterite_first_person_singular": "expliqué",
         "past_participle": "explicado"
       },
-      "meaning": "verklaren",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2294,11 +1773,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:explicar",
-      "meanings": {
-        "en": "to explain",
-        "nl": "verklaren"
-      }
+      "dataset_id": "es:explicar"
     },
     {
       "infinitive": "mostrar",
@@ -2307,7 +1782,6 @@
         "preterite_first_person_singular": "mostré",
         "past_participle": "mostrado"
       },
-      "meaning": "aantonen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2315,11 +1789,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:mostrar",
-      "meanings": {
-        "en": "to show",
-        "nl": "aantonen"
-      }
+      "dataset_id": "es:mostrar"
     },
     {
       "infinitive": "añadir",
@@ -2328,7 +1798,6 @@
         "preterite_first_person_singular": "añadí",
         "past_participle": "añadido"
       },
-      "meaning": "optellen; toevoegen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2337,11 +1806,7 @@
         "cygnet-pwn",
         "cygnet-tufs-es"
       ],
-      "dataset_id": "es:añadir",
-      "meanings": {
-        "en": "to add",
-        "nl": "optellen; toevoegen"
-      }
+      "dataset_id": "es:añadir"
     },
     {
       "infinitive": "compartir",
@@ -2350,7 +1815,6 @@
         "preterite_first_person_singular": "compartí",
         "past_participle": "compartido"
       },
-      "meaning": "delen",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2358,11 +1822,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:compartir",
-      "meanings": {
-        "en": "to share",
-        "nl": "delen"
-      }
+      "dataset_id": "es:compartir"
     },
     {
       "infinitive": "organizar",
@@ -2371,7 +1831,6 @@
         "preterite_first_person_singular": "organicé",
         "past_participle": "organizado"
       },
-      "meaning": "organiseren; uitgaan",
       "source_ids": [
         "wordkers-es-cc-by-4-2026-11-28",
         "verbavia-es-frequency-2026-11-11",
@@ -2379,18 +1838,7 @@
         "cygnet-omw-es",
         "cygnet-pwn"
       ],
-      "dataset_id": "es:organizar",
-      "meanings": {
-        "en": "to organize",
-        "nl": "organiseren; uitgaan"
-      }
+      "dataset_id": "es:organizar"
     }
-  ],
-  "meaning_language": "nl",
-  "meaning_lookup": {
-    "provider": "Cygnet",
-    "release": "2026.12.05",
-    "url": "https://github.com/omwn/cygnet/releases/tag/2026.12.05",
-    "method": "shared VERB synset; both entries VERB; rank-0 lemma forms; Wiktionary/Kaikki provenance rejected; unique most-supported target lemma"
-  }
+  ]
 }
