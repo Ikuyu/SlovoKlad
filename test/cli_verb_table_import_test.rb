@@ -294,4 +294,42 @@ class CliVerbTableImportTest < Minitest::Test
 
     assert_equal false, result
   end
+  def test_fill_and_import_to_deck_option_captures_index_file_and_target_language
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    remaining = ['--fill-and-import-to-deck', '3', 'terms.txt', '--language', 'nl', 'library.json']
+    parser.parse!(remaining)
+
+    assert_equal({ index: '3', file: 'terms.txt' }, options[:fill_and_import_to_deck])
+    assert_equal 'nl', options[:verb_table_language]
+    assert_equal true, options[:verb_table_language_set]
+    assert CliHandler.send(:data_action_requested?, options)
+    assert_equal ['library.json'], remaining
+  end
+
+  def test_fill_and_import_to_deck_rejects_fewer_than_five_terms_before_lookup
+    Dir.mktmpdir('slovoklad-terms') do |directory|
+      terms_path = File.join(directory, 'terms.txt')
+      File.write(terms_path, "one\ntwo\nthree\nfour\n", encoding: 'UTF-8')
+      original_stderr = $stderr
+      output = StringIO.new
+      $stderr = output
+
+      error = assert_raises(SystemExit) do
+        CliHandler.send(
+          :execute_fill_and_import_to_deck_action,
+          Object.new,
+          'library.json',
+          { index: '1', file: terms_path },
+          'nl'
+        )
+      end
+
+      assert_equal 1, error.status
+      assert_includes output.string, 'At least 5 terms are required'
+    ensure
+      $stderr = original_stderr
+    end
+  end
+
 end
