@@ -102,6 +102,9 @@ jobs:
       - name: Run deck meaning translation service tests
         run: ruby -Itest test/deck_meaning_translation_service_test.rb
 
+      - name: Run Google Translate deck language detector tests
+        run: ruby -Itest test/google_translate_deck_language_detector_test.rb
+
       - name: Check study view syntax
         run: |
           ruby -c views/quiz.rb
