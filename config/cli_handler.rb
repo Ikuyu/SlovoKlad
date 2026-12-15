@@ -204,7 +204,7 @@ module CliHandler
 
       summary_indent_width = 4
       minimum_description_width = 12
-      minimum_option_width = ['--import-to INDEX', '--import-to-deck INDEX', '--fill-and-import INDEX', '--import-verb-tables'].map(&:length).max + 1
+      minimum_option_width = ['--import-to INDEX', '--import-to-deck INDEX', '--fill-and-import INDEX', '--import-verb-tables', '--speech-command COMMAND', '--fill-verb-meanings LANG'].map(&:length).max + 1
       summary_width = [[terminal_width - summary_indent_width - minimum_description_width - 1, 29].min, minimum_option_width].max
 
       opts.summary_indent = ' ' * summary_indent_width
