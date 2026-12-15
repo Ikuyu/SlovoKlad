@@ -678,6 +678,11 @@ module PopupInputHandler
             @active_focus = :table
             @last_focus = :table
             start_verb_table_drill(AppConfig.settings)
+          elsif popup[:context_menu_source] == :table && popup[:verb_table_context] && action == :fill_verb_meanings
+            @popup.close
+            @active_focus = :table
+            @last_focus = :table
+            request_verb_table_meaning_fill
           else
             @popup.close
             @active_focus = popup[:context_menu_source] == :table ? :table : :tree
