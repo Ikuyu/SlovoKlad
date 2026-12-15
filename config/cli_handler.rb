@@ -754,25 +754,25 @@ module CliHandler
     end
   end
   private_class_method def self.execute_fill_and_import_to_deck_action(db, target_file, settings, target_language)
-    unless settings.is_a?(Hash) && settings[:index].to_s.match?(/\\A\\d+\\z/) && settings[:index].to_i.positive?
-      warn "\\e[31mError:\\e[0m A valid Deck index is required."
+    unless settings.is_a?(Hash) && settings[:index].to_s.match?(/\A\d+\z/) && settings[:index].to_i.positive?
+      warn "\e[31mError:\e[0m A valid Deck index is required."
       exit(1)
     end
 
     terms_path = File.expand_path(settings[:file].to_s, Dir.pwd)
     unless File.file?(terms_path)
-      warn "\\e[31mError:\\e[0m Terms file not found: #{settings[:file]}"
+      warn "\e[31mError:\e[0m Terms file not found: #{settings[:file]}"
       exit(1)
     end
 
     terms = File.readlines(terms_path, encoding: 'UTF-8').map(&:strip).reject(&:empty?).uniq
     if terms.length < 5
-      warn "\\e[31mError:\\e[0m At least 5 terms are required in the text file; found #{terms.length}. No meanings were fetched and the Deck was not changed."
+      warn "\e[31mError:\e[0m At least 5 terms are required in the text file; found #{terms.length}. No meanings were fetched and the Deck was not changed."
       exit(1)
     end
 
-    unless target_language.to_s.match?(/\\A[a-z]{2,3}\\z/)
-      warn "\\e[31mError:\\e[0m A valid target language is required with --language (2- or 3-letter code)."
+    unless target_language.to_s.match?(/\A[a-z]{2,3}\z/)
+      warn "\e[31mError:\e[0m A valid target language is required with --language (2- or 3-letter code)."
       exit(1)
     end
 
@@ -784,7 +784,7 @@ module CliHandler
       GoogleTranslateDeckLanguageDetector.new.detect_language(terms: terms)
     end
     unless source_language
-      warn "\\e[31mError:\\e[0m Could not reliably detect the source language. No meanings were fetched and the Deck was not changed."
+      warn "\e[31mError:\e[0m Could not reliably detect the source language. No meanings were fetched and the Deck was not changed."
       exit(1)
     end
 
@@ -843,7 +843,7 @@ module CliHandler
     if imported.positive?
       save_result = db.save(target_file)
       if save_result.is_a?(StandardError)
-        warn "\\e[31mError writing \\"#{File.basename(target_file)}\\":\\e[0m #{save_result.message}"
+        warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
         exit(1)
       end
     end
