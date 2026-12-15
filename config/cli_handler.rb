@@ -258,7 +258,7 @@ module CliHandler
         options[:import_to_deck] = index.to_s.strip
       end
 
-      opts.on('--fill-and-import INDEX', 'Translate TERMS_FILE into LANG and import into Deck INDEX') do |index|
+      opts.on('--fill-and-import INDEX', 'Translate TERMS_FILE into LANG (--language required) and import into Deck INDEX') do |index|
         options[:fill_and_import_to_deck] = index.to_s.strip
       end
 
@@ -266,7 +266,7 @@ module CliHandler
         options[:list_verb_tables] = true
       end
 
-      opts.on('--import-verb-tables', 'Import a bundled verb-table dataset (--language optional; default: en)') do
+      opts.on('--import-verb-tables', 'Import a bundled dataset; optionally select its language with --language (default: en)') do
         options[:import_verb_tables] = true
       end
 
