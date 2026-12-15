@@ -17,38 +17,6 @@
       "url": "https://englishcue.app/datasets/english-verb-forms",
       "license": "CC BY 4.0",
       "citation": "EnglishCue (2026). English verb forms dataset. https://englishcue.app/datasets/english-verb-forms. Licensed under CC BY 4.0."
-    },
-    {
-      "id": "cygnet-odwn-nl",
-      "name": "Open Dutch WordNet",
-      "version": "1.3.🦢",
-      "url": "http://wordpress.let.vupr.nl/odwn/",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "citation": "Open Dutch WordNet. Marten Postma and Emiel van Miltenburg and Roxane Segers and Anneleen Schoen and Piek Vossen, Proceedings of the Global WordNet Conference 2016, (2016)."
-    },
-    {
-      "id": "cygnet-oewn",
-      "name": "Open English Wordnet",
-      "version": "2025+.🦢",
-      "url": "https://github.com/globalwordnet/english-wordnet",
-      "license": "https://creativecommons.org/licenses/by/4.0",
-      "citation": "Open English Wordnet; Cygnet 2026.12.05."
-    },
-    {
-      "id": "cygnet-pwn",
-      "name": "Princeton WordNet",
-      "version": "3.0",
-      "url": "https://wordnet.princeton.edu/",
-      "license": "wordnet",
-      "citation": "Christiane Fellbaum (Ed.) 1998 WordNet: An electronic lexical database. MIT Press."
-    },
-    {
-      "id": "cygnet-tufs-en",
-      "name": "TUFS Basic English Wordnet",
-      "version": "2026.04.06.🦢",
-      "url": "https://github.com/omwn/tufs/",
-      "license": "https://creativecommons.org/licenses/by/4.0/",
-      "citation": "Francis Bond, Hiroki Nomoto, Luís Morgado da Costa, and Arthur Bond. 2020. Linking the TUFS Basic Vocabulary to the Open Multilingual Wordnet. In Proceedings of the Twelfth Language Resources and Evaluation Conference, pages 3181–3188, Marseille, France. European Language Resources Association. https://aclanthology.org/2020.lrec-1.389/"
     }
   ],
   "verbs": [
@@ -60,10 +28,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:be"
     },
@@ -75,10 +40,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:let"
     },
@@ -90,10 +52,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:set"
     },
@@ -105,11 +64,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:read"
     },
@@ -121,10 +76,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:cut"
     },
@@ -136,10 +88,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:hit"
     },
@@ -151,10 +100,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:put"
     },
@@ -166,10 +112,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:cost"
     },
@@ -181,10 +124,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:hurt"
     },
@@ -196,10 +136,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:quit"
     },
@@ -211,10 +148,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:shut"
     },
@@ -226,10 +160,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:split"
     },
@@ -241,10 +172,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:spread"
     },
@@ -256,10 +184,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:upset"
     },
@@ -271,10 +196,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:have"
     },
@@ -286,11 +208,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:say"
     },
@@ -302,10 +220,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:make"
     },
@@ -317,10 +232,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:think"
     },
@@ -332,10 +244,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:find"
     },
@@ -347,10 +256,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:tell"
     },
@@ -362,10 +268,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:feel"
     },
@@ -377,10 +280,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:leave"
     },
@@ -392,10 +292,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:mean"
     },
@@ -407,10 +304,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:keep"
     },
@@ -422,10 +316,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:hear"
     },
@@ -437,10 +328,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:hold"
     },
@@ -452,10 +340,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:bring"
     },
@@ -467,10 +352,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:sit"
     },
@@ -482,11 +364,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:stand"
     },
@@ -498,10 +376,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:lose"
     },
@@ -513,10 +388,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:pay"
     },
@@ -528,10 +400,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:meet"
     },
@@ -543,10 +412,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:lead"
     },
@@ -558,10 +424,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:understand"
     },
@@ -573,10 +436,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:spend"
     },
@@ -588,10 +448,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:win"
     },
@@ -603,11 +460,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:buy"
     },
@@ -619,10 +472,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:send"
     },
@@ -634,10 +484,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:build"
     },
@@ -649,11 +496,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:sell"
     },
@@ -665,10 +508,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:catch"
     },
@@ -680,11 +520,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:teach"
     },
@@ -696,10 +532,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:sleep"
     },
@@ -711,10 +544,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:bend"
     },
@@ -726,10 +556,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:deal"
     },
@@ -741,10 +568,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:dig"
     },
@@ -756,10 +580,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:feed"
     },
@@ -771,10 +592,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:fight"
     },
@@ -786,10 +604,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:hang"
     },
@@ -801,10 +616,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:lay"
     },
@@ -816,11 +628,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:lend"
     },
@@ -832,10 +640,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:shine"
     },
@@ -847,10 +652,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:shoot"
     },
@@ -862,10 +664,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:slide"
     },
@@ -877,10 +676,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:stick"
     },
@@ -904,10 +700,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:come"
     },
@@ -919,11 +712,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:run"
     },
@@ -935,11 +724,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:become"
     },
@@ -951,10 +736,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:overcome"
     },
@@ -966,11 +748,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:do"
     },
@@ -982,10 +760,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:get"
     },
@@ -997,11 +772,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:go"
     },
@@ -1013,10 +784,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:know"
     },
@@ -1028,10 +796,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:take"
     },
@@ -1043,10 +808,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:see"
     },
@@ -1058,10 +820,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:give"
     },
@@ -1073,11 +832,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:begin"
     },
@@ -1089,10 +844,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:show"
     },
@@ -1104,11 +856,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:write"
     },
@@ -1120,11 +868,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:speak"
     },
@@ -1136,10 +880,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:grow"
     },
@@ -1151,10 +892,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:fall"
     },
@@ -1166,10 +904,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:break"
     },
@@ -1181,11 +916,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:eat"
     },
@@ -1197,10 +928,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:draw"
     },
@@ -1212,10 +940,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:choose"
     },
@@ -1227,10 +952,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:forget"
     },
@@ -1242,10 +964,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:fly"
     },
@@ -1257,10 +976,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:drive"
     },
@@ -1272,10 +988,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:wear"
     },
@@ -1287,11 +1000,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:drink"
     },
@@ -1303,11 +1012,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:sing"
     },
@@ -1319,11 +1024,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn",
-        "cygnet-tufs-en"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:swim"
     },
@@ -1335,10 +1036,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:bear"
     },
@@ -1350,10 +1048,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:beat"
     },
@@ -1365,10 +1060,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:bite"
     },
@@ -1380,10 +1072,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:blow"
     },
@@ -1395,10 +1084,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:forgive"
     },
@@ -1410,10 +1096,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:freeze"
     },
@@ -1425,10 +1108,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:hide"
     },
@@ -1440,10 +1120,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:lie"
     },
@@ -1455,10 +1132,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:prove"
     },
@@ -1470,10 +1144,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:ride"
     },
@@ -1485,10 +1156,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:ring"
     },
@@ -1500,10 +1168,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:rise"
     },
@@ -1515,10 +1180,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:shake"
     },
@@ -1530,10 +1192,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:sink"
     },
@@ -1545,10 +1204,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:steal"
     },
@@ -1560,10 +1216,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:tear"
     },
@@ -1575,10 +1228,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:throw"
     },
@@ -1590,10 +1240,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:wake"
     },
@@ -1605,10 +1252,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:arise"
     },
@@ -1620,10 +1264,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:dive"
     },
@@ -1635,10 +1276,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:forbid"
     },
@@ -1650,10 +1288,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:mistake"
     },
@@ -1665,10 +1300,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:shrink"
     },
@@ -1680,10 +1312,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:swear"
     },
@@ -1695,10 +1324,7 @@
       },
       "source_ids": [
         "englishcue-irregular-verbs-list-2026",
-        "englishcue-verb-forms-dataset-2026",
-        "cygnet-odwn-nl",
-        "cygnet-oewn",
-        "cygnet-pwn"
+        "englishcue-verb-forms-dataset-2026"
       ],
       "dataset_id": "en:undo"
     }
