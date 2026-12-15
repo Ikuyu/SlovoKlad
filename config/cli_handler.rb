@@ -78,6 +78,11 @@ module CliHandler
 
     target_file, options[:csv_files] = extract_target_file_and_csv_files(ARGV)
 
+    if options[:fill_and_import_to_deck] && options[:csv_files].length != 1
+      warn "\e[31mError:\e[0m --fill-and-import-to-deck requires exactly one TERMS_FILE followed by the library FILE."
+      exit(1)
+    end
+
     # Determine whether a data action was requested and check for the required filename.
     has_data_action = data_action_requested?(options)
     validate_data_action_target!(has_data_action, target_file, options)
@@ -160,7 +165,7 @@ module CliHandler
         #{@app_name} --import-to-deck INDEX CSV... FILE
             Import CSV files into an existing Deck in FILE.
 
-        #{@app_name} --fill-and-import-to-deck INDEX TERMS_FILE --language LANG FILE
+        #{@app_name} --fill-and-import-to-deck INDEX TERMS_FILE --language LANG LIBRARY_FILE
             Fetch meanings for terms in a text file and import them into an existing Deck.
             Provide one term per line and specify the desired target language with --language.
 
@@ -252,8 +257,8 @@ module CliHandler
         options[:import_to_deck] = index.to_s.strip
       end
 
-      opts.on('--fill-and-import-to-deck INDEX TERMS_FILE', 'Fetch meanings and import terms into an existing Deck') do |index, file|
-        options[:fill_and_import_to_deck] = { index: index.to_s.strip, file: file.to_s.strip }
+      opts.on('--fill-and-import-to-deck INDEX', 'Fetch meanings and import terms into an existing Deck') do |index|
+        options[:fill_and_import_to_deck] = index.to_s.strip
       end
 
       opts.on('--list-verb-tables', 'List available bundled verb-table datasets') do
@@ -491,7 +496,7 @@ module CliHandler
     end
 
     if options[:fill_and_import_to_deck]
-      execute_fill_and_import_to_deck_action(db, target_file, options[:fill_and_import_to_deck], options[:verb_table_language])
+      execute_fill_and_import_to_deck_action(db, target_file, options[:fill_and_import_to_deck], options[:csv_files].first, options[:verb_table_language])
       exit(0)
     end
 
@@ -753,15 +758,15 @@ module CliHandler
       puts "Retry reason (#{count} word(s)): #{reason}"
     end
   end
-  private_class_method def self.execute_fill_and_import_to_deck_action(db, target_file, settings, target_language)
-    unless settings.is_a?(Hash) && settings[:index].to_s.match?(/\A\d+\z/) && settings[:index].to_i.positive?
+  private_class_method def self.execute_fill_and_import_to_deck_action(db, target_file, deck_index, terms_file, target_language)
+    unless deck_index.to_s.match?(/\A\d+\z/) && deck_index.to_i.positive?
       warn "\e[31mError:\e[0m A valid Deck index is required."
       exit(1)
     end
 
-    terms_path = File.expand_path(settings[:file].to_s, Dir.pwd)
+    terms_path = File.expand_path(terms_file.to_s, Dir.pwd)
     unless File.file?(terms_path)
-      warn "\e[31mError:\e[0m Terms file not found: #{settings[:file]}"
+      warn "\e[31mError:\e[0m Terms file not found: #{terms_file}"
       exit(1)
     end
 
@@ -776,7 +781,7 @@ module CliHandler
       exit(1)
     end
 
-    target_deck = resolve_import_target_deck(settings[:index], db)
+    target_deck = resolve_import_target_deck(deck_index, db)
     existing_cards = Array(target_deck.cards).to_h { |card| [card.term.to_s.strip.downcase, card] }
     terms_to_translate = terms.reject do |term|
       existing_card = existing_cards[term.downcase]
