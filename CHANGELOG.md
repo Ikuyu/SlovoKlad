@@ -2,7 +2,7 @@
 
 ## v0.13.0 - 2026-12-15
 
-- **Generate Context:** Add online AI-assisted generation of example contexts for vocabulary decks, with automatic language detection, progress and completion feedback, and protection against overwriting existing contexts.
+- **Generate Context:** Add online AI-assisted generation of example contexts for vocabulary decks. The deck context-menu action asks for a target language code; the CLI retains automatic language detection. Existing contexts are protected from accidental overwrites.
 - **Service credentials:** Add secure local storage and validation for Cloudflare Workers AI credentials, plus configuration through the interface and CLI.
 - **Verb tables:** Expand language-aware verb-table importing, dataset selection, and missing-meaning completion; add CLI options for listing and importing datasets.
 - **Verb practice:** Improve verb-table drill interactions, keyboard navigation, popup focus handling, and table selection.
