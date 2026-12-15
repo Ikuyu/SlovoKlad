@@ -67,7 +67,7 @@ module StatusbarInputHandler
       edit_table_card_via_command
     when 'dc', 'delete-cards'
       delete_table_cards_via_command
-    when 'sea', 'search'
+    when 'se', 'sea', 'search'
       search_via_command
     when 'i', 'im', 'import'
       file_import_via_command(argument)
@@ -112,7 +112,7 @@ module StatusbarInputHandler
       show_markers_via_command
     when 'marker', 'm', 'ma'
       set_marker_via_command(argument)
-    when 'corners', 'cos'
+    when 'corners', 'cs', 'cos'
       show_corners_via_command
     when 'corner', 'c', 'co'
       set_corner_via_command(argument)
@@ -164,7 +164,7 @@ module StatusbarInputHandler
         @active_focus = :command_mode
         return false
       end
-    when 'p', 'print'
+    when 'p', 'pr', 'print'
       print_via_command
     when 'pwd'
       pwd_via_command
