@@ -351,7 +351,7 @@ module AppTranslations
         For plural forms, append -s.
 
         :?                  : Show help
-        :settings            : Manage Cloudflare AI credentials
+        :settings            : Manage credentials
         :reset              : Reset selected deck
         :dedup              : Remove duplicate cards
         :sounds             : Toggle non-essential sounds
@@ -915,7 +915,7 @@ module AppTranslations
         Bij meervoudsvormen voeg je een -s toe.
 
         :?                  : Toon help
-        :settings            : Cloudflare AI-toegangsgegevens beheren
+        :settings            : Toegangsgegevens beheren
         :reset              : Reset geselecteerde kaartenbak
         :dedup              : Dubbele kaarten verwijderen
         :sounds             : Zet niet-essentiële geluiden aan/uit
