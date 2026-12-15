@@ -1622,7 +1622,7 @@ class PopupView
         bg: settings.theme_item(:background)
       })
     ])
-    frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: line, alignment: :right, wrap: false), chunk)
+    frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: line, alignment: :left, wrap: false), chunk)
   end
 
   def self.render_form_checkbox(frame, chunk, checkbox, is_focused, field_key, popup_data)
