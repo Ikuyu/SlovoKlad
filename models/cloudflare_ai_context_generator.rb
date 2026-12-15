@@ -29,6 +29,37 @@ class CloudflareAiContextGenerator
     !@account_id.empty? && !@api_token.empty?
   end
 
+  # Verify that the credentials can actually invoke the configured Workers AI model.
+  # This deliberately uses a tiny request and does not generate or save any deck data.
+  def validate_credentials!
+    raise GenerationError, 'Both Cloudflare Account ID and API token are required.' unless configured?
+
+    uri = URI("#{@endpoint}/accounts/#{URI.encode_www_form_component(@account_id)}/ai/run/#{@model}")
+    payload = {
+      messages: [{ role: 'user', content: 'Reply with OK.' }],
+      max_completion_tokens: 1,
+      chat_template_kwargs: { enable_thinking: false }
+    }
+    request = Net::HTTP::Post.new(uri)
+    request['Authorization'] = "Bearer #{@api_token}"
+    request['Content-Type'] = 'application/json'
+    request.body = JSON.generate(payload)
+
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
+                               open_timeout: 10, read_timeout: 20) { |http| http.request(request) }
+    return true if response.is_a?(Net::HTTPSuccess)
+
+    document = JSON.parse(response.body.to_s) rescue {}
+    message = extract_error_message(document, response.body)
+    raise GenerationError.new(
+      "Cloudflare credentials could not be verified (HTTP #{response.code}): #{message}",
+      retryable: response.code.to_i == 429 || response.code.to_i >= 500,
+      http_status: response.code.to_i
+    )
+  rescue Net::OpenTimeout, Net::ReadTimeout, SocketError, SystemCallError => e
+    raise GenerationError.new("Could not verify Cloudflare credentials: #{e.message}", retryable: true)
+  end
+
   # entries: [{ id:, term:, meaning: }]. Returns { id => context }.
   # Each request contains several cards to keep request overhead low.
   def generate_many(language:, entries:)

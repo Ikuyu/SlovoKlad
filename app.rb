@@ -804,6 +804,13 @@ class RatatuiRubyApp
       end
 
       begin
+        CloudflareAiContextGenerator.new(account_id: account_id, api_token: api_token).validate_credentials!
+      rescue StandardError => error
+        trigger_statusbar_message("Cloudflare credentials not accepted: #{error.message}", type: :warning)
+        next false
+      end
+
+      begin
         ProviderCredentialsStore.new.write('cloudflare', account_id: account_id, api_token: api_token)
       rescue StandardError => error
         trigger_statusbar_message("Could not save Cloudflare credentials: #{error.message}", type: :warning)
