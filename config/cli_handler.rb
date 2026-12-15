@@ -643,7 +643,7 @@ module CliHandler
       service.fill_library(db)
     end
     if stats[:target_language].nil? && stats[:translated].zero? && stats[:failed].zero?
-      puts 'No missing term meanings found.'
+      puts 'No missing meanings found.'
       return
     end
     saved = db.save(target_file)
