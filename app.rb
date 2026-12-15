@@ -937,6 +937,15 @@ class RatatuiRubyApp
     return false unless deck
     return false if @context_generation_thread&.alive? || @context_generation_pending
 
+    selected_rows = Array(@selected_table_rows).uniq.sort
+    target_cards = if selected_rows.any?
+                     selected_rows.filter_map { |index| Array(deck.cards)[index] }
+                   else
+                     Array(deck.cards)
+                   end
+    return false if target_cards.empty?
+
+    @context_generation_target_card_ids = target_cards.map { |card| card.id.to_s }
     @context_generation_target_decks = nil
     @context_generation_target_paths = nil
     @context_generation_return_focus = nil
@@ -960,8 +969,10 @@ class RatatuiRubyApp
       @context_generation_language = language
       @active_focus = :table
       @last_focus = :table
-      if cloudflare_credentials_configured? || !deck_context_generation_needed?
-        start_deck_context_generation(deck, language: language)
+      selected_ids = Array(@context_generation_target_card_ids)
+      cards = Array(deck.cards).select { |card| selected_ids.include?(card.id.to_s) }
+      if cloudflare_credentials_configured? || cards.none? { |card| card.context.to_s.strip.empty? }
+        start_deck_context_generation(deck, language: language, cards: cards)
       else
         show_cloudflare_credentials_popup
       end
@@ -1204,7 +1215,10 @@ class RatatuiRubyApp
         if Array(@context_generation_target_decks).any?
           start_tree_context_generation(@context_generation_target_decks, language: @context_generation_language)
         else
-          start_deck_context_generation(selected_library_deck, language: @context_generation_language)
+          target_ids = Array(@context_generation_target_card_ids)
+          deck = selected_library_deck
+          cards = Array(deck&.cards).select { |card| target_ids.include?(card.id.to_s) }
+          start_deck_context_generation(deck, language: @context_generation_language, cards: cards)
         end
         @context_generation_return_focus = nil
       else
@@ -1217,9 +1231,11 @@ class RatatuiRubyApp
     true
   end
 
-  def start_deck_context_generation(deck = selected_library_deck, language: @context_generation_language)
+  def start_deck_context_generation(deck = selected_library_deck, language: @context_generation_language, cards: nil)
     return false unless deck
-    unless deck_context_generation_needed?(deck)
+    cards = Array(cards || deck.cards)
+    @context_generation_target_card_ids = cards.map { |card| card.id.to_s }
+    unless cards.any? { |card| card.context.to_s.strip.empty? }
       trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_nothing_to_do), type: :info)
       return false
     end
@@ -1228,7 +1244,7 @@ class RatatuiRubyApp
       return false
     end
 
-    cards_snapshot = Array(deck.cards).map do |card|
+    cards_snapshot = cards.map do |card|
       copy = Card.new(card.term.to_s, card.context.to_s, card.meaning.to_s)
       copy.id = card.id
       copy
@@ -1239,6 +1255,7 @@ class RatatuiRubyApp
     library_snapshot = Struct.new(:subjects).new([subject_snapshot])
 
     @context_generation_deck_id = deck.id
+    @context_generation_target_card_ids = cards_snapshot.map { |card| card.id.to_s }
     @context_generation_target_path = deck_tree_path(deck)
     @context_generation_pending = true
     @context_generation_mutex ||= Mutex.new
@@ -1286,6 +1303,8 @@ class RatatuiRubyApp
     end
     deck = find_library_deck_by_id(@context_generation_deck_id)
     @context_generation_deck_id = nil
+    target_card_ids = Array(@context_generation_target_card_ids)
+    @context_generation_target_card_ids = nil
     @context_generation_target_path = nil
 
     if result[:error]
@@ -1305,7 +1324,7 @@ class RatatuiRubyApp
     applied = 0
     if deck
       contexts = result[:contexts] || {}
-      updates = Array(deck.cards).filter_map do |card|
+      updates = Array(deck.cards).select { |card| target_card_ids.include?(card.id.to_s) }.filter_map do |card|
         context = contexts[card.id.to_s]
         [card, context] if card.context.to_s.strip.empty? && context && !context.empty?
       end
