@@ -794,6 +794,8 @@ class RatatuiRubyApp
           )
           next false
         end
+        @active_focus = :table
+        @last_focus = :table
         start_verb_table_meaning_fill(table, target_language: language)
         true
       end
@@ -867,6 +869,10 @@ class RatatuiRubyApp
 
     if table
       updates = result[:table]
+      if stats[:filled].to_i.positive?
+        allow_snapshot!
+        save_history_snapshot
+      end
       live_by_id = Array(table.verbs).to_h { |verb| [verb.id.to_s, verb] }
       Array(updates.verbs).each do |updated|
         live = live_by_id[updated.id.to_s]
@@ -879,8 +885,6 @@ class RatatuiRubyApp
       table.sources = (Array(table.sources) + Array(updates.sources)).uniq { |source| source['id'] }
       table.meaning_language = updates.meaning_language
       if stats[:filled].to_i.positive?
-        allow_snapshot!
-        save_history_snapshot
         @library_dirty = true
         @table_visual_cache = {}
       end
