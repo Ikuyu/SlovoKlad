@@ -365,13 +365,17 @@ module TreeMouseHandler
       nil
     ]
 
-    context_items << settings.language_string(:tree_context_generate_contexts)
-    context_actions << :generate_tree_contexts
-
     if node[:type] == :deck
       context_items << settings.language_string(:tree_context_study)
       context_actions << :study_submenu
     end
+
+    # Keep Generate contexts as a standalone action immediately below Study,
+    # matching the deck-table context-menu layout.
+    context_items << :separator
+    context_actions << nil
+    context_items << settings.language_string(:tree_context_generate_contexts)
+    context_actions << :generate_tree_contexts
 
     unless node[:type] == :deck
       context_items << (node_expanded ? 'Collapse' : 'Expand')
