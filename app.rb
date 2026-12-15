@@ -955,6 +955,179 @@ class RatatuiRubyApp
     true
   end
 
+  # Resolve the current tree selection to unique decks. Selecting a container
+  # includes all of its descendants, even when the branch is collapsed.
+  def request_tree_context_generation
+    return false if @context_generation_thread&.alive? || @context_generation_pending
+
+    selected_paths = Array(@selected_tree_paths).dup
+    selected_paths = [@context_menu_node[:path]] if selected_paths.empty? && @context_menu_node
+    selected_paths = [@tree.selected_path] if selected_paths.empty? && @tree&.selected_path
+    nodes = Array(@tree&.all_nodes)
+    selected_nodes = selected_paths.filter_map { |path| nodes.find { |node| node[:path] == path } }
+    decks = selected_nodes.flat_map do |node|
+      case node[:type]
+      when :deck then [node[:object]]
+      when :source then Array(node[:object]&.decks)
+      when :subject then Array(node[:object]&.sources).flat_map { |source| Array(source.decks) }
+      else []
+      end
+    end.uniq(&:object_id)
+
+    if decks.empty?
+      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_nothing_to_do), type: :info)
+      return false
+    end
+    unless decks.any? { |deck| deck_context_generation_needed?(deck) }
+      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_nothing_to_do), type: :info)
+      return false
+    end
+
+    @context_generation_target_decks = decks
+    @context_generation_target_paths = selected_paths
+    @context_generation_return_focus = :tree
+    language_placeholder = AppConfig.settings.language_string(:context_generation_language_placeholder)
+    field = RatinField.new(placeholder: language_placeholder)
+    @popup.show(
+      title: AppConfig.settings.language_string(:context_generation_language_title),
+      type: :form,
+      fields: { language: field }
+    ) do |data|
+      language = popup_field_text(data[:language]).strip.downcase
+      unless valid_context_generation_language_code?(language)
+        trigger_statusbar_message(
+          AppConfig.settings.language_string(:statusbar_context_generation_invalid_language),
+          type: :warning
+        )
+        next false
+      end
+
+      @context_generation_language = language
+      @active_focus = :tree
+      @last_focus = :tree
+      if cloudflare_credentials_configured?
+        start_tree_context_generation(@context_generation_target_decks, language: language)
+      else
+        show_cloudflare_credentials_popup
+      end
+      true
+    end
+    @active_focus = :popup
+    @popup.active_popup[:form_focus] = :language
+    true
+  end
+
+  def start_tree_context_generation(decks, language:)
+    targets = Array(decks).uniq(&:object_id).select { |deck| deck_context_generation_needed?(deck) }
+    if targets.empty?
+      @context_generation_target_decks = nil
+      @context_generation_target_paths = nil
+      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_nothing_to_do), type: :info)
+      return false
+    end
+    if @context_generation_thread&.alive? || @context_generation_pending
+      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_context_generation_running), type: :info)
+      return false
+    end
+
+    cards_by_deck = {}
+    deck_snapshots = targets.map do |deck|
+      cards = Array(deck.cards).map do |card|
+        copy = Card.new(card.term.to_s, card.context.to_s, card.meaning.to_s)
+        copy.id = card.id
+        copy
+      end
+      cards_by_deck[deck.id.to_s] = cards
+      Struct.new(:id, :cards).new(deck.id, cards)
+    end
+    source_snapshot = Struct.new(:decks).new(deck_snapshots)
+    subject_snapshot = Struct.new(:sources).new([source_snapshot])
+    library_snapshot = Struct.new(:subjects).new([subject_snapshot])
+
+    @context_generation_deck_ids = targets.map { |deck| deck.id.to_s }
+    @context_generation_target_paths ||= targets.map { |deck| deck_tree_path(deck) }
+    @context_generation_target_decks = nil
+    @context_generation_pending = true
+    @context_generation_mutex ||= Mutex.new
+    @context_generation_result = nil
+    @context_generation_thread = Thread.new do
+      begin
+        credentials = cloudflare_credentials
+        generator = CloudflareAiContextGenerator.new(**credentials)
+        stats = DeckContextGenerationService.new(context_generator: generator)
+                                       .generate_library(library_snapshot, target_language: language)
+        contexts = cards_by_deck.each_with_object({}) do |(deck_id, cards), result|
+          result[deck_id] = cards.each_with_object({}) do |card, deck_result|
+            value = card.context.to_s.strip
+            deck_result[card.id.to_s] = value unless value.empty?
+          end
+        end
+        payload = { contexts_by_deck: contexts, stats: stats }
+      rescue StandardError => error
+        payload = { error: error }
+      end
+      @context_generation_mutex.synchronize { @context_generation_result = payload }
+    end
+
+    trigger_statusbar_message(
+      AppConfig.settings.language_string(:statusbar_context_generation_started),
+      type: :info,
+      expires: false
+    )
+    true
+  end
+
+  def apply_tree_context_generation_result(result)
+    deck_ids = Array(@context_generation_deck_ids)
+    target_paths = Array(@context_generation_target_paths)
+    @context_generation_deck_ids = nil
+    @context_generation_target_paths = nil
+
+    if result[:error]
+      trigger_statusbar_message(
+        "#{AppConfig.settings.language_string(:statusbar_context_generation_failed)}: #{result[:error].message}",
+        type: :warning
+      )
+      return
+    end
+
+    contexts_by_deck = result[:contexts_by_deck] || {}
+    updates = []
+    deck_ids.each do |deck_id|
+      deck = find_library_deck_by_id(deck_id)
+      next unless deck
+
+      card_contexts = contexts_by_deck[deck_id] || {}
+      Array(deck.cards).each do |card|
+        context = card_contexts[card.id.to_s]
+        updates << [card, context] if card.context.to_s.strip.empty? && context && !context.empty?
+      end
+    end
+
+    if updates.any?
+      allow_snapshot!
+      save_history_snapshot(target: { type: :tree, path: target_paths.first || [] })
+      updates.each { |card, context| card.context = context }
+      @library_dirty = true
+      @active_cards_cache_node = nil
+      @active_cards_cache_cards = nil
+      @table_visual_cache = {}
+    end
+
+    stats = result[:stats] || {}
+    if updates.empty? && stats[:contexts_already_present].to_i.positive? &&
+       stats[:generation_failed].to_i.zero? && stats[:language_undetermined].to_i.zero?
+      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_nothing_to_do), type: :info)
+      return
+    end
+
+    message = AppConfig.settings.language_string(:statusbar_context_generation_completed)
+      .gsub('%{generated}', updates.length.to_s)
+      .gsub('%{failed}', stats[:generation_failed].to_i.to_s)
+      .gsub('%{language_undetermined}', stats[:language_undetermined].to_i.to_s)
+    trigger_statusbar_message(message, type: :info)
+  end
+
   def valid_context_generation_language_code?(language)
     supported_codes = %w[
       aa ab ae af ak am an ar as av ay az ba be bg bh bi bm bn bo br bs ca ce ch co
@@ -1008,10 +1181,15 @@ class RatatuiRubyApp
         trigger_statusbar_message("Could not save Cloudflare credentials: #{error.message}", type: :warning)
         next false
       end
-      @active_focus = generate_after_save ? :table : @last_focus
+      @active_focus = generate_after_save ? (@context_generation_return_focus || :table) : @last_focus
       @last_focus = @active_focus
       if generate_after_save
-        start_deck_context_generation(selected_library_deck, language: @context_generation_language)
+        if Array(@context_generation_target_decks).any?
+          start_tree_context_generation(@context_generation_target_decks, language: @context_generation_language)
+        else
+          start_deck_context_generation(selected_library_deck, language: @context_generation_language)
+        end
+        @context_generation_return_focus = nil
       else
         trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_cloudflare_credentials_saved), type: :info)
       end
@@ -1085,6 +1263,10 @@ class RatatuiRubyApp
 
     @context_generation_pending = false
     @context_generation_thread = nil
+    if Array(@context_generation_deck_ids).any?
+      apply_tree_context_generation_result(result)
+      return
+    end
     deck = find_library_deck_by_id(@context_generation_deck_id)
     @context_generation_deck_id = nil
     @context_generation_target_path = nil
