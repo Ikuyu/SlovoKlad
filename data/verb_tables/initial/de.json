@@ -58,7 +58,6 @@
         "praeteritum": "backte / buk",
         "partizip_ii": "gebacken"
       },
-      "meaning": "bakken",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -66,10 +65,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:backen",
-      "meanings": {
-        "nl": "bakken"
-      }
+      "dataset_id": "de:backen"
     },
     {
       "infinitive": "befehlen",
@@ -77,7 +73,6 @@
         "praeteritum": "befahl",
         "partizip_ii": "befohlen"
       },
-      "meaning": "commanderen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -85,10 +80,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:befehlen",
-      "meanings": {
-        "nl": "commanderen"
-      }
+      "dataset_id": "de:befehlen"
     },
     {
       "infinitive": "beginnen",
@@ -96,7 +88,6 @@
         "praeteritum": "begann",
         "partizip_ii": "begonnen"
       },
-      "meaning": "beginnen; een aanvang nemen; intreden; inzetten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -105,10 +96,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:beginnen",
-      "meanings": {
-        "nl": "beginnen; een aanvang nemen; intreden; inzetten"
-      }
+      "dataset_id": "de:beginnen"
     },
     {
       "infinitive": "beißen",
@@ -116,15 +104,11 @@
         "praeteritum": "biss",
         "partizip_ii": "gebissen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:beißen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:beißen"
     },
     {
       "infinitive": "betrügen",
@@ -132,7 +116,6 @@
         "praeteritum": "betrog",
         "partizip_ii": "betrogen"
       },
-      "meaning": "foefelen; foezelen; knoeien; oplichten; sjoemelen; zwendelen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -140,10 +123,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:betrügen",
-      "meanings": {
-        "nl": "foefelen; foezelen; knoeien; oplichten; sjoemelen; zwendelen"
-      }
+      "dataset_id": "de:betrügen"
     },
     {
       "infinitive": "bewegen",
@@ -151,17 +131,13 @@
         "praeteritum": "bewog",
         "partizip_ii": "bewogen"
       },
-      "meaning": "draaien; frapperen; inboezemen; treffen",
       "source_ids": [
         "d-seite-strong-verbs-reference",
         "cygnet-odenet",
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:bewegen",
-      "meanings": {
-        "nl": "draaien; frapperen; inboezemen; treffen"
-      }
+      "dataset_id": "de:bewegen"
     },
     {
       "infinitive": "biegen",
@@ -169,7 +145,6 @@
         "praeteritum": "bog",
         "partizip_ii": "gebogen"
       },
-      "meaning": "kronkelen; samentrekken",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -178,10 +153,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:biegen",
-      "meanings": {
-        "nl": "kronkelen; samentrekken"
-      }
+      "dataset_id": "de:biegen"
     },
     {
       "infinitive": "bieten",
@@ -189,7 +161,6 @@
         "praeteritum": "bot",
         "partizip_ii": "geboten"
       },
-      "meaning": "bieden",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -197,10 +168,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:bieten",
-      "meanings": {
-        "nl": "bieden"
-      }
+      "dataset_id": "de:bieten"
     },
     {
       "infinitive": "binden",
@@ -208,7 +176,6 @@
         "praeteritum": "band",
         "partizip_ii": "gebunden"
       },
-      "meaning": "aaneensluiten; aansluiten; knopen; lassen; liëren; omwinden; passen; schakelen; stoppen; verbinden; voegen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -216,10 +183,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:binden",
-      "meanings": {
-        "nl": "aaneensluiten; aansluiten; knopen; lassen; liëren; omwinden; passen; schakelen; stoppen; verbinden; voegen"
-      }
+      "dataset_id": "de:binden"
     },
     {
       "infinitive": "bitten",
@@ -227,7 +191,6 @@
         "praeteritum": "bat",
         "partizip_ii": "gebeten"
       },
-      "meaning": "vragen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -235,10 +198,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:bitten",
-      "meanings": {
-        "nl": "vragen"
-      }
+      "dataset_id": "de:bitten"
     },
     {
       "infinitive": "blasen",
@@ -246,15 +206,11 @@
         "praeteritum": "blies",
         "partizip_ii": "geblasen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:blasen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:blasen"
     },
     {
       "infinitive": "bleiben",
@@ -262,7 +218,6 @@
         "praeteritum": "blieb",
         "partizip_ii": "geblieben"
       },
-      "meaning": "blijven",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -270,10 +225,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:bleiben",
-      "meanings": {
-        "nl": "blijven"
-      }
+      "dataset_id": "de:bleiben"
     },
     {
       "infinitive": "braten",
@@ -281,15 +233,11 @@
         "praeteritum": "briet",
         "partizip_ii": "gebraten"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:braten",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:braten"
     },
     {
       "infinitive": "brechen",
@@ -297,15 +245,11 @@
         "praeteritum": "brach",
         "partizip_ii": "gebrochen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:brechen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:brechen"
     },
     {
       "infinitive": "brennen",
@@ -313,7 +257,6 @@
         "praeteritum": "brannte",
         "partizip_ii": "gebrannt"
       },
-      "meaning": "branden; condenseren; fikken; neerslaan; oplaaien; opvlammen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -321,10 +264,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:brennen",
-      "meanings": {
-        "nl": "branden; condenseren; fikken; neerslaan; oplaaien; opvlammen"
-      }
+      "dataset_id": "de:brennen"
     },
     {
       "infinitive": "bringen",
@@ -332,7 +272,6 @@
         "praeteritum": "brachte",
         "partizip_ii": "gebracht"
       },
-      "meaning": "halen; printen; uitdraaien; uitprinten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -340,10 +279,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:bringen",
-      "meanings": {
-        "nl": "halen; printen; uitdraaien; uitprinten"
-      }
+      "dataset_id": "de:bringen"
     },
     {
       "infinitive": "denken",
@@ -351,7 +287,6 @@
         "praeteritum": "dachte",
         "partizip_ii": "gedacht"
       },
-      "meaning": "denken; inzien; menen; vinden; zien",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -359,10 +294,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:denken",
-      "meanings": {
-        "nl": "denken; inzien; menen; vinden; zien"
-      }
+      "dataset_id": "de:denken"
     },
     {
       "infinitive": "dürfen",
@@ -370,15 +302,11 @@
         "praeteritum": "durfte",
         "partizip_ii": "gedurft"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:dürfen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:dürfen"
     },
     {
       "infinitive": "empfangen",
@@ -386,15 +314,11 @@
         "praeteritum": "empfing",
         "partizip_ii": "empfangen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:empfangen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:empfangen"
     },
     {
       "infinitive": "empfehlen",
@@ -402,7 +326,6 @@
         "praeteritum": "empfahl",
         "partizip_ii": "empfohlen"
       },
-      "meaning": "aanbevelen; aanprijzen; aanraden; beoefenen; najagen; recommanderen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -410,10 +333,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:empfehlen",
-      "meanings": {
-        "nl": "aanbevelen; aanprijzen; aanraden; beoefenen; najagen; recommanderen"
-      }
+      "dataset_id": "de:empfehlen"
     },
     {
       "infinitive": "empfinden",
@@ -421,17 +341,13 @@
         "praeteritum": "empfand",
         "partizip_ii": "empfunden"
       },
-      "meaning": "percipiëren; registreren; waarnemen",
       "source_ids": [
         "d-seite-strong-verbs-reference",
         "cygnet-odenet",
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:empfinden",
-      "meanings": {
-        "nl": "percipiëren; registreren; waarnemen"
-      }
+      "dataset_id": "de:empfinden"
     },
     {
       "infinitive": "erschrecken",
@@ -439,7 +355,6 @@
         "praeteritum": "erschrak",
         "partizip_ii": "erschrocken"
       },
-      "meaning": "terroriseren; verschrikken",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -447,10 +362,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:erschrecken",
-      "meanings": {
-        "nl": "terroriseren; verschrikken"
-      }
+      "dataset_id": "de:erschrecken"
     },
     {
       "infinitive": "essen",
@@ -458,7 +370,6 @@
         "praeteritum": "aß",
         "partizip_ii": "gegessen"
       },
-      "meaning": "eten; maaltijden; tafelen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -467,10 +378,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:essen",
-      "meanings": {
-        "nl": "eten; maaltijden; tafelen"
-      }
+      "dataset_id": "de:essen"
     },
     {
       "infinitive": "fahren",
@@ -478,7 +386,6 @@
         "praeteritum": "fuhr",
         "partizip_ii": "gefahren"
       },
-      "meaning": "rondrijden",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -486,10 +393,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:fahren",
-      "meanings": {
-        "nl": "rondrijden"
-      }
+      "dataset_id": "de:fahren"
     },
     {
       "infinitive": "fallen",
@@ -497,7 +401,6 @@
         "praeteritum": "fiel",
         "partizip_ii": "gefallen"
       },
-      "meaning": "degenereren; inklinken; maken; verarmen; verslechteren",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -505,10 +408,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:fallen",
-      "meanings": {
-        "nl": "degenereren; inklinken; maken; verarmen; verslechteren"
-      }
+      "dataset_id": "de:fallen"
     },
     {
       "infinitive": "fangen",
@@ -516,15 +416,11 @@
         "praeteritum": "fing",
         "partizip_ii": "gefangen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:fangen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:fangen"
     },
     {
       "infinitive": "finden",
@@ -532,7 +428,6 @@
         "praeteritum": "fand",
         "partizip_ii": "gefunden"
       },
-      "meaning": "aanlopen; aantreffen; opdiepen; opduikelen; opduiken; stoten; stuiten; tegenkomen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -540,10 +435,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:finden",
-      "meanings": {
-        "nl": "aanlopen; aantreffen; opdiepen; opduikelen; opduiken; stoten; stuiten; tegenkomen"
-      }
+      "dataset_id": "de:finden"
     },
     {
       "infinitive": "fliegen",
@@ -551,15 +443,11 @@
         "praeteritum": "flog",
         "partizip_ii": "geflogen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:fliegen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:fliegen"
     },
     {
       "infinitive": "fliehen",
@@ -567,7 +455,6 @@
         "praeteritum": "floh",
         "partizip_ii": "geflohen"
       },
-      "meaning": "ontkomen; ontlopen; ontsnappen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -575,10 +462,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:fliehen",
-      "meanings": {
-        "nl": "ontkomen; ontlopen; ontsnappen"
-      }
+      "dataset_id": "de:fliehen"
     },
     {
       "infinitive": "fließen",
@@ -586,15 +470,11 @@
         "praeteritum": "floss",
         "partizip_ii": "geflossen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:fließen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:fließen"
     },
     {
       "infinitive": "fressen",
@@ -602,7 +482,6 @@
         "praeteritum": "fraß",
         "partizip_ii": "gefressen"
       },
-      "meaning": "bikken; consumeren; eten; maaltijden; nassen; nuttigen; tafelen; verbruiken",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -610,10 +489,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:fressen",
-      "meanings": {
-        "nl": "bikken; consumeren; eten; maaltijden; nassen; nuttigen; tafelen; verbruiken"
-      }
+      "dataset_id": "de:fressen"
     },
     {
       "infinitive": "frieren",
@@ -621,7 +497,6 @@
         "praeteritum": "fror",
         "partizip_ii": "gefroren"
       },
-      "meaning": "blauwbekken; kleumen; koukleumen; verkleumen; vernikkelen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -629,10 +504,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:frieren",
-      "meanings": {
-        "nl": "blauwbekken; kleumen; koukleumen; verkleumen; vernikkelen"
-      }
+      "dataset_id": "de:frieren"
     },
     {
       "infinitive": "geben",
@@ -640,7 +512,6 @@
         "praeteritum": "gab",
         "partizip_ii": "gegeben"
       },
-      "meaning": "bestaan; communiceren; delen; existeren; mededelen; toedelen; toestaan; verdelen; verlenen; wezen; zijn",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -649,10 +520,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:geben",
-      "meanings": {
-        "nl": "bestaan; communiceren; delen; existeren; mededelen; toedelen; toestaan; verdelen; verlenen; wezen; zijn"
-      }
+      "dataset_id": "de:geben"
     },
     {
       "infinitive": "gefallen",
@@ -660,7 +528,6 @@
         "praeteritum": "gefiel",
         "partizip_ii": "gefallen"
       },
-      "meaning": "houden van",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -669,10 +536,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:gefallen",
-      "meanings": {
-        "nl": "houden van"
-      }
+      "dataset_id": "de:gefallen"
     },
     {
       "infinitive": "gehen",
@@ -680,7 +544,6 @@
         "praeteritum": "ging",
         "partizip_ii": "gegangen"
       },
-      "meaning": "gaan",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -689,10 +552,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:gehen",
-      "meanings": {
-        "nl": "gaan"
-      }
+      "dataset_id": "de:gehen"
     },
     {
       "infinitive": "gelingen",
@@ -700,7 +560,6 @@
         "praeteritum": "gelang",
         "partizip_ii": "gelungen"
       },
-      "meaning": "functioneren; werken",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -708,10 +567,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:gelingen",
-      "meanings": {
-        "nl": "functioneren; werken"
-      }
+      "dataset_id": "de:gelingen"
     },
     {
       "infinitive": "gelten",
@@ -719,7 +575,6 @@
         "praeteritum": "galt",
         "partizip_ii": "gegolten"
       },
-      "meaning": "gelden; kloppen; opgaan; strekken; uitkomen; uitstrekken; valideren; vigeren",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -727,10 +582,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:gelten",
-      "meanings": {
-        "nl": "gelden; kloppen; opgaan; strekken; uitkomen; uitstrekken; valideren; vigeren"
-      }
+      "dataset_id": "de:gelten"
     },
     {
       "infinitive": "genießen",
@@ -738,15 +590,11 @@
         "praeteritum": "genoss",
         "partizip_ii": "genossen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:genießen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:genießen"
     },
     {
       "infinitive": "geschehen",
@@ -754,15 +602,11 @@
         "praeteritum": "geschah",
         "partizip_ii": "geschehen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:geschehen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:geschehen"
     },
     {
       "infinitive": "gewinnen",
@@ -770,7 +614,6 @@
         "praeteritum": "gewann",
         "partizip_ii": "gewonnen"
       },
-      "meaning": "triomferen; zegepralen; zegevieren",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -778,10 +621,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:gewinnen",
-      "meanings": {
-        "nl": "triomferen; zegepralen; zegevieren"
-      }
+      "dataset_id": "de:gewinnen"
     },
     {
       "infinitive": "gießen",
@@ -789,15 +629,11 @@
         "praeteritum": "goss",
         "partizip_ii": "gegossen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:gießen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:gießen"
     },
     {
       "infinitive": "gleichen",
@@ -805,17 +641,13 @@
         "praeteritum": "glich",
         "partizip_ii": "geglichen"
       },
-      "meaning": "aarden; coïncideren; gelijken; lijken; lijken op; neigen; samenvallen; trekken",
       "source_ids": [
         "d-seite-strong-verbs-reference",
         "cygnet-odenet",
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:gleichen",
-      "meanings": {
-        "nl": "aarden; coïncideren; gelijken; lijken; lijken op; neigen; samenvallen; trekken"
-      }
+      "dataset_id": "de:gleichen"
     },
     {
       "infinitive": "graben",
@@ -823,15 +655,11 @@
         "praeteritum": "grub",
         "partizip_ii": "gegraben"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:graben",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:graben"
     },
     {
       "infinitive": "greifen",
@@ -839,7 +667,6 @@
         "praeteritum": "griff",
         "partizip_ii": "gegriffen"
       },
-      "meaning": "grijpen; instellen; institueren; oprichten; stichten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -847,10 +674,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:greifen",
-      "meanings": {
-        "nl": "grijpen; instellen; institueren; oprichten; stichten"
-      }
+      "dataset_id": "de:greifen"
     },
     {
       "infinitive": "haben",
@@ -858,15 +682,11 @@
         "praeteritum": "hatte",
         "partizip_ii": "gehabt"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:haben",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:haben"
     },
     {
       "infinitive": "halten",
@@ -874,7 +694,6 @@
         "praeteritum": "hielt",
         "partizip_ii": "gehalten"
       },
-      "meaning": "houden; voeren",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -882,10 +701,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:halten",
-      "meanings": {
-        "nl": "houden; voeren"
-      }
+      "dataset_id": "de:halten"
     },
     {
       "infinitive": "hängen",
@@ -893,7 +709,6 @@
         "praeteritum": "hing",
         "partizip_ii": "gehangen"
       },
-      "meaning": "hangen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -902,10 +717,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:hängen",
-      "meanings": {
-        "nl": "hangen"
-      }
+      "dataset_id": "de:hängen"
     },
     {
       "infinitive": "heben",
@@ -913,7 +725,6 @@
         "praeteritum": "hob",
         "partizip_ii": "gehoben"
       },
-      "meaning": "hijsen; ophijsen; opsjorren",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -921,10 +732,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:heben",
-      "meanings": {
-        "nl": "hijsen; ophijsen; opsjorren"
-      }
+      "dataset_id": "de:heben"
     },
     {
       "infinitive": "heißen",
@@ -932,15 +740,11 @@
         "praeteritum": "hieß",
         "partizip_ii": "geheißen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:heißen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:heißen"
     },
     {
       "infinitive": "helfen",
@@ -948,7 +752,6 @@
         "praeteritum": "half",
         "partizip_ii": "geholfen"
       },
-      "meaning": "helpen; uithalen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -956,10 +759,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:helfen",
-      "meanings": {
-        "nl": "helpen; uithalen"
-      }
+      "dataset_id": "de:helfen"
     },
     {
       "infinitive": "kennen",
@@ -967,7 +767,6 @@
         "praeteritum": "kannte",
         "partizip_ii": "gekannt"
       },
-      "meaning": "weten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -975,10 +774,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:kennen",
-      "meanings": {
-        "nl": "weten"
-      }
+      "dataset_id": "de:kennen"
     },
     {
       "infinitive": "klingen",
@@ -986,15 +782,11 @@
         "praeteritum": "klang",
         "partizip_ii": "geklungen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:klingen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:klingen"
     },
     {
       "infinitive": "kommen",
@@ -1002,7 +794,6 @@
         "praeteritum": "kam",
         "partizip_ii": "gekommen"
       },
-      "meaning": "komen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1010,10 +801,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:kommen",
-      "meanings": {
-        "nl": "komen"
-      }
+      "dataset_id": "de:kommen"
     },
     {
       "infinitive": "können",
@@ -1021,14 +809,10 @@
         "praeteritum": "konnte",
         "partizip_ii": "gekonnt"
       },
-      "meaning": "",
       "source_ids": [
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:können",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:können"
     },
     {
       "infinitive": "laden",
@@ -1036,7 +820,6 @@
         "praeteritum": "lud",
         "partizip_ii": "geladen"
       },
-      "meaning": "dagen; dagvaarden; indagen; laden",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1044,10 +827,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:laden",
-      "meanings": {
-        "nl": "dagen; dagvaarden; indagen; laden"
-      }
+      "dataset_id": "de:laden"
     },
     {
       "infinitive": "lassen",
@@ -1055,7 +835,6 @@
         "praeteritum": "ließ",
         "partizip_ii": "gelassen"
       },
-      "meaning": "toelaten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1063,10 +842,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:lassen",
-      "meanings": {
-        "nl": "toelaten"
-      }
+      "dataset_id": "de:lassen"
     },
     {
       "infinitive": "laufen",
@@ -1074,7 +850,6 @@
         "praeteritum": "lief",
         "partizip_ii": "gelaufen"
       },
-      "meaning": "dartelen; dollen; raggen; ravotten; robbedoezen; rollebollen; rondhuppelen; rondspringen; steigeren; stoeien; stromen; wandelen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1083,10 +858,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:laufen",
-      "meanings": {
-        "nl": "dartelen; dollen; raggen; ravotten; robbedoezen; rollebollen; rondhuppelen; rondspringen; steigeren; stoeien; stromen; wandelen"
-      }
+      "dataset_id": "de:laufen"
     },
     {
       "infinitive": "leiden",
@@ -1094,7 +866,6 @@
         "praeteritum": "litt",
         "partizip_ii": "gelitten"
       },
-      "meaning": "krijgen; lijden; mankeren; rouwen; sukkelen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1102,10 +873,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:leiden",
-      "meanings": {
-        "nl": "krijgen; lijden; mankeren; rouwen; sukkelen"
-      }
+      "dataset_id": "de:leiden"
     },
     {
       "infinitive": "leihen",
@@ -1113,7 +881,6 @@
         "praeteritum": "lieh",
         "partizip_ii": "geliehen"
       },
-      "meaning": "lenen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1122,10 +889,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:leihen",
-      "meanings": {
-        "nl": "lenen"
-      }
+      "dataset_id": "de:leihen"
     },
     {
       "infinitive": "lesen",
@@ -1133,7 +897,6 @@
         "praeteritum": "las",
         "partizip_ii": "gelesen"
       },
-      "meaning": "lezen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1142,10 +905,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:lesen",
-      "meanings": {
-        "nl": "lezen"
-      }
+      "dataset_id": "de:lesen"
     },
     {
       "infinitive": "liegen",
@@ -1153,7 +913,6 @@
         "praeteritum": "lag",
         "partizip_ii": "gelegen"
       },
-      "meaning": "liggen; rusten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1161,10 +920,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:liegen",
-      "meanings": {
-        "nl": "liggen; rusten"
-      }
+      "dataset_id": "de:liegen"
     },
     {
       "infinitive": "lügen",
@@ -1172,15 +928,11 @@
         "praeteritum": "log",
         "partizip_ii": "gelogen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:lügen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:lügen"
     },
     {
       "infinitive": "meiden",
@@ -1188,7 +940,6 @@
         "praeteritum": "mied",
         "partizip_ii": "gemieden"
       },
-      "meaning": "mijden; ontwijken; vermijden",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1196,10 +947,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:meiden",
-      "meanings": {
-        "nl": "mijden; ontwijken; vermijden"
-      }
+      "dataset_id": "de:meiden"
     },
     {
       "infinitive": "messen",
@@ -1207,15 +955,11 @@
         "praeteritum": "maß",
         "partizip_ii": "gemessen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:messen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:messen"
     },
     {
       "infinitive": "misslingen",
@@ -1223,14 +967,10 @@
         "praeteritum": "misslang",
         "partizip_ii": "misslungen"
       },
-      "meaning": "",
       "source_ids": [
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:misslingen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:misslingen"
     },
     {
       "infinitive": "mögen",
@@ -1238,7 +978,6 @@
         "praeteritum": "mochte",
         "partizip_ii": "gemocht"
       },
-      "meaning": "houden van",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1247,10 +986,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:mögen",
-      "meanings": {
-        "nl": "houden van"
-      }
+      "dataset_id": "de:mögen"
     },
     {
       "infinitive": "müssen",
@@ -1258,15 +994,11 @@
         "praeteritum": "musste",
         "partizip_ii": "gemusst"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:müssen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:müssen"
     },
     {
       "infinitive": "nehmen",
@@ -1274,15 +1006,11 @@
         "praeteritum": "nahm",
         "partizip_ii": "genommen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:nehmen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:nehmen"
     },
     {
       "infinitive": "nennen",
@@ -1290,15 +1018,11 @@
         "praeteritum": "nannte",
         "partizip_ii": "genannt"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:nennen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:nennen"
     },
     {
       "infinitive": "pfeifen",
@@ -1306,15 +1030,11 @@
         "praeteritum": "pfiff",
         "partizip_ii": "gepfiffen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:pfeifen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:pfeifen"
     },
     {
       "infinitive": "raten",
@@ -1322,7 +1042,6 @@
         "praeteritum": "riet",
         "partizip_ii": "geraten"
       },
-      "meaning": "aanbevelen; aanprijzen; aanraden; recommanderen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1330,10 +1049,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:raten",
-      "meanings": {
-        "nl": "aanbevelen; aanprijzen; aanraden; recommanderen"
-      }
+      "dataset_id": "de:raten"
     },
     {
       "infinitive": "reiben",
@@ -1341,15 +1057,11 @@
         "praeteritum": "rieb",
         "partizip_ii": "gerieben"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:reiben",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:reiben"
     },
     {
       "infinitive": "reißen",
@@ -1357,15 +1069,11 @@
         "praeteritum": "riss",
         "partizip_ii": "gerissen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:reißen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:reißen"
     },
     {
       "infinitive": "rennen",
@@ -1373,7 +1081,6 @@
         "praeteritum": "rannte",
         "partizip_ii": "gerannt"
       },
-      "meaning": "draven; galopperen; hardlopen; hollen; rennen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1382,10 +1089,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:rennen",
-      "meanings": {
-        "nl": "draven; galopperen; hardlopen; hollen; rennen"
-      }
+      "dataset_id": "de:rennen"
     },
     {
       "infinitive": "riechen",
@@ -1393,15 +1097,11 @@
         "praeteritum": "roch",
         "partizip_ii": "gerochen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:riechen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:riechen"
     },
     {
       "infinitive": "rufen",
@@ -1409,7 +1109,6 @@
         "praeteritum": "rief",
         "partizip_ii": "gerufen"
       },
-      "meaning": "janken; roepen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1417,10 +1116,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:rufen",
-      "meanings": {
-        "nl": "janken; roepen"
-      }
+      "dataset_id": "de:rufen"
     },
     {
       "infinitive": "schaffen",
@@ -1428,7 +1124,6 @@
         "praeteritum": "schuf",
         "partizip_ii": "geschaffen"
       },
-      "meaning": "afmaken; bevestigen; doden; doen; killen; koud maken; liquideren; mollen; om het leven brengen; om zeep helpen; ombrengen; omleggen; omstuwen; oprichten; paaien; vermoorden; verrichten; werken; zaaien",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1436,10 +1131,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:schaffen",
-      "meanings": {
-        "nl": "afmaken; bevestigen; doden; doen; killen; koud maken; liquideren; mollen; om het leven brengen; om zeep helpen; ombrengen; omleggen; omstuwen; oprichten; paaien; vermoorden; verrichten; werken; zaaien"
-      }
+      "dataset_id": "de:schaffen"
     },
     {
       "infinitive": "scheiden",
@@ -1447,14 +1139,10 @@
         "praeteritum": "schied",
         "partizip_ii": "geschieden"
       },
-      "meaning": "",
       "source_ids": [
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:scheiden",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:scheiden"
     },
     {
       "infinitive": "scheinen",
@@ -1462,7 +1150,6 @@
         "praeteritum": "schien",
         "partizip_ii": "geschienen"
       },
-      "meaning": "oppoetsen; poetsen; schijnen; slijpen; stralen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1470,10 +1157,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:scheinen",
-      "meanings": {
-        "nl": "oppoetsen; poetsen; schijnen; slijpen; stralen"
-      }
+      "dataset_id": "de:scheinen"
     },
     {
       "infinitive": "schieben",
@@ -1481,7 +1165,6 @@
         "praeteritum": "schob",
         "partizip_ii": "geschoben"
       },
-      "meaning": "aanhouden; induwen; inschuiven; opschuiven; temporiseren; uitstellen; verschuiven; vertragen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1489,10 +1172,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:schieben",
-      "meanings": {
-        "nl": "aanhouden; induwen; inschuiven; opschuiven; temporiseren; uitstellen; verschuiven; vertragen"
-      }
+      "dataset_id": "de:schieben"
     },
     {
       "infinitive": "schießen",
@@ -1500,15 +1180,11 @@
         "praeteritum": "schoss",
         "partizip_ii": "geschossen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:schießen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:schießen"
     },
     {
       "infinitive": "schlafen",
@@ -1516,7 +1192,6 @@
         "praeteritum": "schlief",
         "partizip_ii": "geschlafen"
       },
-      "meaning": "rusten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1525,10 +1200,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:schlafen",
-      "meanings": {
-        "nl": "rusten"
-      }
+      "dataset_id": "de:schlafen"
     },
     {
       "infinitive": "schlagen",
@@ -1536,7 +1208,6 @@
         "praeteritum": "schlug",
         "partizip_ii": "geschlagen"
       },
-      "meaning": "slaan",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1544,10 +1215,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:schlagen",
-      "meanings": {
-        "nl": "slaan"
-      }
+      "dataset_id": "de:schlagen"
     },
     {
       "infinitive": "schleichen",
@@ -1555,17 +1223,13 @@
         "praeteritum": "schlich",
         "partizip_ii": "geschlichen"
       },
-      "meaning": "sluipen",
       "source_ids": [
         "d-seite-strong-verbs-reference",
         "cygnet-odenet",
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:schleichen",
-      "meanings": {
-        "nl": "sluipen"
-      }
+      "dataset_id": "de:schleichen"
     },
     {
       "infinitive": "schließen",
@@ -1573,15 +1237,11 @@
         "praeteritum": "schloss",
         "partizip_ii": "geschlossen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:schließen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:schließen"
     },
     {
       "infinitive": "schmelzen",
@@ -1589,17 +1249,13 @@
         "praeteritum": "schmolz",
         "partizip_ii": "geschmolzen"
       },
-      "meaning": "kneder; vormer",
       "source_ids": [
         "d-seite-strong-verbs-reference",
         "cygnet-odenet",
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:schmelzen",
-      "meanings": {
-        "nl": "kneder; vormer"
-      }
+      "dataset_id": "de:schmelzen"
     },
     {
       "infinitive": "schneiden",
@@ -1607,15 +1263,11 @@
         "praeteritum": "schnitt",
         "partizip_ii": "geschnitten"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:schneiden",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:schneiden"
     },
     {
       "infinitive": "schreiben",
@@ -1623,7 +1275,6 @@
         "praeteritum": "schrieb",
         "partizip_ii": "geschrieben"
       },
-      "meaning": "schrijven",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1632,10 +1283,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:schreiben",
-      "meanings": {
-        "nl": "schrijven"
-      }
+      "dataset_id": "de:schreiben"
     },
     {
       "infinitive": "schreien",
@@ -1643,7 +1291,6 @@
         "praeteritum": "schrie",
         "partizip_ii": "geschrien"
       },
-      "meaning": "brullen; dreinen; flauw doen; janken; kreunen; roepen; schreeuwen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1651,10 +1298,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:schreien",
-      "meanings": {
-        "nl": "brullen; dreinen; flauw doen; janken; kreunen; roepen; schreeuwen"
-      }
+      "dataset_id": "de:schreien"
     },
     {
       "infinitive": "schweigen",
@@ -1662,15 +1306,11 @@
         "praeteritum": "schwieg",
         "partizip_ii": "geschwiegen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:schweigen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:schweigen"
     },
     {
       "infinitive": "schwellen",
@@ -1678,14 +1318,10 @@
         "praeteritum": "schwoll",
         "partizip_ii": "geschwollen"
       },
-      "meaning": "",
       "source_ids": [
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:schwellen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:schwellen"
     },
     {
       "infinitive": "schwimmen",
@@ -1693,7 +1329,6 @@
         "praeteritum": "schwamm",
         "partizip_ii": "geschwommen"
       },
-      "meaning": "afzwemmen; roeien",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1702,10 +1337,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:schwimmen",
-      "meanings": {
-        "nl": "afzwemmen; roeien"
-      }
+      "dataset_id": "de:schwimmen"
     },
     {
       "infinitive": "schwingen",
@@ -1713,17 +1345,13 @@
         "praeteritum": "schwang",
         "partizip_ii": "geschwungen"
       },
-      "meaning": "bengelen; bungelen; heupwiegen; zwieren",
       "source_ids": [
         "d-seite-strong-verbs-reference",
         "cygnet-odenet",
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:schwingen",
-      "meanings": {
-        "nl": "bengelen; bungelen; heupwiegen; zwieren"
-      }
+      "dataset_id": "de:schwingen"
     },
     {
       "infinitive": "schwören",
@@ -1731,17 +1359,13 @@
         "praeteritum": "schwor",
         "partizip_ii": "geschworen"
       },
-      "meaning": "affirmeren; beamen; bekrachtigen; bevestigen; erkennen",
       "source_ids": [
         "d-seite-strong-verbs-reference",
         "cygnet-odenet",
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:schwören",
-      "meanings": {
-        "nl": "affirmeren; beamen; bekrachtigen; bevestigen; erkennen"
-      }
+      "dataset_id": "de:schwören"
     },
     {
       "infinitive": "sehen",
@@ -1749,15 +1373,11 @@
         "praeteritum": "sah",
         "partizip_ii": "gesehen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:sehen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:sehen"
     },
     {
       "infinitive": "sein",
@@ -1765,7 +1385,6 @@
         "praeteritum": "war",
         "partizip_ii": "gewesen"
       },
-      "meaning": "zijn",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1773,10 +1392,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:sein",
-      "meanings": {
-        "nl": "zijn"
-      }
+      "dataset_id": "de:sein"
     },
     {
       "infinitive": "senden",
@@ -1784,7 +1400,6 @@
         "praeteritum": "sandte / sendete",
         "partizip_ii": "gesandt / gesendet"
       },
-      "meaning": "afsturen; insturen; inzenden; opsturen; overbrengen; sturen; verzenden; zenden",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1792,10 +1407,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:senden",
-      "meanings": {
-        "nl": "afsturen; insturen; inzenden; opsturen; overbrengen; sturen; verzenden; zenden"
-      }
+      "dataset_id": "de:senden"
     },
     {
       "infinitive": "singen",
@@ -1803,7 +1415,6 @@
         "praeteritum": "sang",
         "partizip_ii": "gesungen"
       },
-      "meaning": "croonen; neurien; ontboezemen; zingen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1812,10 +1423,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:singen",
-      "meanings": {
-        "nl": "croonen; neurien; ontboezemen; zingen"
-      }
+      "dataset_id": "de:singen"
     },
     {
       "infinitive": "sinken",
@@ -1823,7 +1431,6 @@
         "praeteritum": "sank",
         "partizip_ii": "gesunken"
       },
-      "meaning": "achteruitgaan; achteruithobbelen; achteruitmarcheren; afglijden; onderdompelen; ondergaan; opdragen; zetten; zinken",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1831,10 +1438,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:sinken",
-      "meanings": {
-        "nl": "achteruitgaan; achteruithobbelen; achteruitmarcheren; afglijden; onderdompelen; ondergaan; opdragen; zetten; zinken"
-      }
+      "dataset_id": "de:sinken"
     },
     {
       "infinitive": "sitzen",
@@ -1842,7 +1446,6 @@
         "praeteritum": "saß",
         "partizip_ii": "gesessen"
       },
-      "meaning": "babysitten; haalde door; haalden door; treffen; uitwissen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1850,10 +1453,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:sitzen",
-      "meanings": {
-        "nl": "babysitten; haalde door; haalden door; treffen; uitwissen"
-      }
+      "dataset_id": "de:sitzen"
     },
     {
       "infinitive": "sollen",
@@ -1861,15 +1461,11 @@
         "praeteritum": "sollte",
         "partizip_ii": "gesollt"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:sollen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:sollen"
     },
     {
       "infinitive": "sprechen",
@@ -1877,7 +1473,6 @@
         "praeteritum": "sprach",
         "partizip_ii": "gesprochen"
       },
-      "meaning": "spreken",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1886,10 +1481,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:sprechen",
-      "meanings": {
-        "nl": "spreken"
-      }
+      "dataset_id": "de:sprechen"
     },
     {
       "infinitive": "springen",
@@ -1897,15 +1489,11 @@
         "praeteritum": "sprang",
         "partizip_ii": "gesprungen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:springen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:springen"
     },
     {
       "infinitive": "stechen",
@@ -1913,17 +1501,13 @@
         "praeteritum": "stach",
         "partizip_ii": "gestochen"
       },
-      "meaning": "priemen; prikken; steken",
       "source_ids": [
         "d-seite-strong-verbs-reference",
         "cygnet-odenet",
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:stechen",
-      "meanings": {
-        "nl": "priemen; prikken; steken"
-      }
+      "dataset_id": "de:stechen"
     },
     {
       "infinitive": "stecken",
@@ -1931,17 +1515,13 @@
         "praeteritum": "stak / steckte",
         "partizip_ii": "gesteckt"
       },
-      "meaning": "schenken",
       "source_ids": [
         "d-seite-strong-verbs-reference",
         "cygnet-odenet",
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:stecken",
-      "meanings": {
-        "nl": "schenken"
-      }
+      "dataset_id": "de:stecken"
     },
     {
       "infinitive": "stehen",
@@ -1949,7 +1529,6 @@
         "praeteritum": "stand",
         "partizip_ii": "gestanden"
       },
-      "meaning": "de kat sturen; spelen; staan; stellen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1957,10 +1536,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:stehen",
-      "meanings": {
-        "nl": "de kat sturen; spelen; staan; stellen"
-      }
+      "dataset_id": "de:stehen"
     },
     {
       "infinitive": "stehlen",
@@ -1968,7 +1544,6 @@
         "praeteritum": "stahl",
         "partizip_ii": "gestohlen"
       },
-      "meaning": "ontvreemden; ontwenden; stelen; verdonkeremanen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -1976,10 +1551,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:stehlen",
-      "meanings": {
-        "nl": "ontvreemden; ontwenden; stelen; verdonkeremanen"
-      }
+      "dataset_id": "de:stehlen"
     },
     {
       "infinitive": "steigen",
@@ -1987,15 +1559,11 @@
         "praeteritum": "stieg",
         "partizip_ii": "gestiegen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:steigen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:steigen"
     },
     {
       "infinitive": "sterben",
@@ -2003,7 +1571,6 @@
         "praeteritum": "starb",
         "partizip_ii": "gestorben"
       },
-      "meaning": "afslaan; afspringen; het laten afweten; overlijden",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -2012,10 +1579,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:sterben",
-      "meanings": {
-        "nl": "afslaan; afspringen; het laten afweten; overlijden"
-      }
+      "dataset_id": "de:sterben"
     },
     {
       "infinitive": "streichen",
@@ -2023,17 +1587,13 @@
         "praeteritum": "strich",
         "partizip_ii": "gestrichen"
       },
-      "meaning": "aaien; dartelen; dollen; kozen; liefkozen; minnekozen; raggen; ravotten; robbedoezen; rollebollen; rondhuppelen; rondspringen; schrappen; steigeren; stoeien; strelen; uitsluiten; vrijen",
       "source_ids": [
         "d-seite-strong-verbs-reference",
         "cygnet-odenet",
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:streichen",
-      "meanings": {
-        "nl": "aaien; dartelen; dollen; kozen; liefkozen; minnekozen; raggen; ravotten; robbedoezen; rollebollen; rondhuppelen; rondspringen; schrappen; steigeren; stoeien; strelen; uitsluiten; vrijen"
-      }
+      "dataset_id": "de:streichen"
     },
     {
       "infinitive": "streiten",
@@ -2041,7 +1601,6 @@
         "praeteritum": "stritt",
         "partizip_ii": "gestritten"
       },
-      "meaning": "kampen; knokken; matten; strijden; vechten; worstelen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -2049,10 +1608,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:streiten",
-      "meanings": {
-        "nl": "kampen; knokken; matten; strijden; vechten; worstelen"
-      }
+      "dataset_id": "de:streiten"
     },
     {
       "infinitive": "tragen",
@@ -2060,7 +1616,6 @@
         "praeteritum": "trug",
         "partizip_ii": "getragen"
       },
-      "meaning": "stikken",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -2069,10 +1624,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:tragen",
-      "meanings": {
-        "nl": "stikken"
-      }
+      "dataset_id": "de:tragen"
     },
     {
       "infinitive": "treffen",
@@ -2080,7 +1632,6 @@
         "praeteritum": "traf",
         "partizip_ii": "getroffen"
       },
-      "meaning": "treffen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -2089,10 +1640,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:treffen",
-      "meanings": {
-        "nl": "treffen"
-      }
+      "dataset_id": "de:treffen"
     },
     {
       "infinitive": "treiben",
@@ -2100,7 +1648,6 @@
         "praeteritum": "trieb",
         "partizip_ii": "getrieben"
       },
-      "meaning": "botten; kiemen; ontkiemen; punten; schieten; uitbotten; uitlopen; uitschieten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -2108,10 +1655,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:treiben",
-      "meanings": {
-        "nl": "botten; kiemen; ontkiemen; punten; schieten; uitbotten; uitlopen; uitschieten"
-      }
+      "dataset_id": "de:treiben"
     },
     {
       "infinitive": "treten",
@@ -2119,15 +1663,11 @@
         "praeteritum": "trat",
         "partizip_ii": "getreten"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:treten",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:treten"
     },
     {
       "infinitive": "trinken",
@@ -2135,7 +1675,6 @@
         "praeteritum": "trank",
         "partizip_ii": "getrunken"
       },
-      "meaning": "drinken",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -2143,10 +1682,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:trinken",
-      "meanings": {
-        "nl": "drinken"
-      }
+      "dataset_id": "de:trinken"
     },
     {
       "infinitive": "tun",
@@ -2154,7 +1690,6 @@
         "praeteritum": "tat",
         "partizip_ii": "getan"
       },
-      "meaning": "brengen; doen; neerzetten; plaatsen; stellen; uitvoeren; zetten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -2163,10 +1698,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:tun",
-      "meanings": {
-        "nl": "brengen; doen; neerzetten; plaatsen; stellen; uitvoeren; zetten"
-      }
+      "dataset_id": "de:tun"
     },
     {
       "infinitive": "verderben",
@@ -2174,17 +1706,13 @@
         "praeteritum": "verdarb",
         "partizip_ii": "verdorben"
       },
-      "meaning": "bederven; defloreren; ontluisteren; ontmaagden; ontsieren; pest",
       "source_ids": [
         "d-seite-strong-verbs-reference",
         "cygnet-odenet",
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:verderben",
-      "meanings": {
-        "nl": "bederven; defloreren; ontluisteren; ontmaagden; ontsieren; pest"
-      }
+      "dataset_id": "de:verderben"
     },
     {
       "infinitive": "vergessen",
@@ -2192,7 +1720,6 @@
         "praeteritum": "vergaß",
         "partizip_ii": "vergessen"
       },
-      "meaning": "vergeten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -2200,10 +1727,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:vergessen",
-      "meanings": {
-        "nl": "vergeten"
-      }
+      "dataset_id": "de:vergessen"
     },
     {
       "infinitive": "verlieren",
@@ -2211,7 +1735,6 @@
         "praeteritum": "verlor",
         "partizip_ii": "verloren"
       },
-      "meaning": "vervlakken; vervliegen; wegmaken; zoekmaken",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -2219,10 +1742,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:verlieren",
-      "meanings": {
-        "nl": "vervlakken; vervliegen; wegmaken; zoekmaken"
-      }
+      "dataset_id": "de:verlieren"
     },
     {
       "infinitive": "verschwinden",
@@ -2230,17 +1750,13 @@
         "praeteritum": "verschwand",
         "partizip_ii": "verschwunden"
       },
-      "meaning": "verdwijnen",
       "source_ids": [
         "d-seite-strong-verbs-reference",
         "cygnet-odenet",
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:verschwinden",
-      "meanings": {
-        "nl": "verdwijnen"
-      }
+      "dataset_id": "de:verschwinden"
     },
     {
       "infinitive": "verzeihen",
@@ -2248,14 +1764,10 @@
         "praeteritum": "verzieh",
         "partizip_ii": "verziehen"
       },
-      "meaning": "",
       "source_ids": [
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:verzeihen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:verzeihen"
     },
     {
       "infinitive": "wachsen",
@@ -2263,15 +1775,11 @@
         "praeteritum": "wuchs",
         "partizip_ii": "gewachsen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:wachsen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:wachsen"
     },
     {
       "infinitive": "waschen",
@@ -2279,7 +1787,6 @@
         "praeteritum": "wusch",
         "partizip_ii": "gewaschen"
       },
-      "meaning": "schoonwassen; wassen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -2288,10 +1795,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:waschen",
-      "meanings": {
-        "nl": "schoonwassen; wassen"
-      }
+      "dataset_id": "de:waschen"
     },
     {
       "infinitive": "weisen",
@@ -2299,14 +1803,10 @@
         "praeteritum": "wies",
         "partizip_ii": "gewiesen"
       },
-      "meaning": "",
       "source_ids": [
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:weisen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:weisen"
     },
     {
       "infinitive": "wenden",
@@ -2314,17 +1814,13 @@
         "praeteritum": "wandte / wendete",
         "partizip_ii": "gewandt / gewendet"
       },
-      "meaning": "spinnen",
       "source_ids": [
         "d-seite-strong-verbs-reference",
         "cygnet-odenet",
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:wenden",
-      "meanings": {
-        "nl": "spinnen"
-      }
+      "dataset_id": "de:wenden"
     },
     {
       "infinitive": "werben",
@@ -2332,17 +1828,13 @@
         "praeteritum": "warb",
         "partizip_ii": "geworben"
       },
-      "meaning": "aankondigen; adverteren; afficheren; annonceren; promoten; promoveren; pushen; tippelen",
       "source_ids": [
         "d-seite-strong-verbs-reference",
         "cygnet-odenet",
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:werben",
-      "meanings": {
-        "nl": "aankondigen; adverteren; afficheren; annonceren; promoten; promoveren; pushen; tippelen"
-      }
+      "dataset_id": "de:werben"
     },
     {
       "infinitive": "werden",
@@ -2350,7 +1842,6 @@
         "praeteritum": "wurde",
         "partizip_ii": "geworden"
       },
-      "meaning": "worden",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -2359,10 +1850,7 @@
         "cygnet-pwn",
         "cygnet-tufs-de"
       ],
-      "dataset_id": "de:werden",
-      "meanings": {
-        "nl": "worden"
-      }
+      "dataset_id": "de:werden"
     },
     {
       "infinitive": "werfen",
@@ -2370,7 +1858,6 @@
         "praeteritum": "warf",
         "partizip_ii": "geworfen"
       },
-      "meaning": "casten; gooien; neergooien",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -2378,10 +1865,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:werfen",
-      "meanings": {
-        "nl": "casten; gooien; neergooien"
-      }
+      "dataset_id": "de:werfen"
     },
     {
       "infinitive": "wissen",
@@ -2389,7 +1873,6 @@
         "praeteritum": "wusste",
         "partizip_ii": "gewusst"
       },
-      "meaning": "begrijpen; bevatten; doorhebben; doorzien; erkennen; snappen; vatten; verstaan; volgen; weten",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -2397,10 +1880,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:wissen",
-      "meanings": {
-        "nl": "begrijpen; bevatten; doorhebben; doorzien; erkennen; snappen; vatten; verstaan; volgen; weten"
-      }
+      "dataset_id": "de:wissen"
     },
     {
       "infinitive": "wollen",
@@ -2408,14 +1888,10 @@
         "praeteritum": "wollte",
         "partizip_ii": "gewollt"
       },
-      "meaning": "",
       "source_ids": [
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:wollen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:wollen"
     },
     {
       "infinitive": "ziehen",
@@ -2423,7 +1899,6 @@
         "praeteritum": "zog",
         "partizip_ii": "gezogen"
       },
-      "meaning": "dartelen; dollen; krioelen; raggen; ravotten; robbedoezen; rollebollen; rondhuppelen; rondspringen; steigeren; sterven; stikken; stoeien; wemelen",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference",
@@ -2431,10 +1906,7 @@
         "cygnet-odwn-nl",
         "cygnet-pwn"
       ],
-      "dataset_id": "de:ziehen",
-      "meanings": {
-        "nl": "dartelen; dollen; krioelen; raggen; ravotten; robbedoezen; rollebollen; rondhuppelen; rondspringen; steigeren; sterven; stikken; stoeien; wemelen"
-      }
+      "dataset_id": "de:ziehen"
     },
     {
       "infinitive": "zwingen",
@@ -2442,22 +1914,11 @@
         "praeteritum": "zwang",
         "partizip_ii": "gezwungen"
       },
-      "meaning": "",
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
         "d-seite-strong-verbs-reference"
       ],
-      "dataset_id": "de:zwingen",
-      "meanings": {
-        "nl": ""
-      }
+      "dataset_id": "de:zwingen"
     }
-  ],
-  "meaning_language": "nl",
-  "meaning_lookup": {
-    "provider": "Cygnet",
-    "release": "2026.12.05",
-    "url": "https://github.com/omwn/cygnet/releases/tag/2026.12.05",
-    "method": "shared VERB synset; both entries VERB; rank-0 lemma forms; Wiktionary/Kaikki provenance rejected; unique most-supported target lemma"
-  }
+  ]
 }
