@@ -785,8 +785,11 @@ module CliHandler
     existing_cards = Array(target_deck.cards).to_h { |card| [card.term.to_s.strip.downcase, card] }
     # This workflow is additive only: never translate into or modify an existing card.
     terms_to_translate = terms.reject { |term| existing_cards.key?(term.downcase) }
+    already_in_deck = terms.length - terms_to_translate.length
     if terms_to_translate.empty?
-      puts "Finished: new cards with meanings 0."
+      puts "Finished:"
+      puts "- Terms already in Deck: #{already_in_deck}"
+      puts "- New cards created with meanings: 0"
       return
     end
     require_relative '../models/google_translate_deck_language_detector'
@@ -853,10 +856,11 @@ module CliHandler
       end
     end
 
-    summary = ["Finished: new cards with meanings #{imported}."]
-    summary << "Meanings unavailable: #{missing}." if missing.positive?
-    summary << "Retry later: #{retry_later}." if retry_later.positive?
-    puts summary.join("\\n")
+    puts "Finished:"
+    puts "- Terms already in Deck: #{already_in_deck}"
+    puts "- New cards created with meanings: #{imported}"
+    puts "- Meanings unavailable: #{missing}" if missing.positive?
+    puts "- Retry later: #{retry_later}" if retry_later.positive?
   end
 
   private_class_method def self.execute_context_generation_action(db, target_file)
