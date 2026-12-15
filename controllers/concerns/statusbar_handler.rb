@@ -1035,7 +1035,11 @@ module StatusbarInputHandler
     # Force the selection back into the table panel's active array.
     @selected_table_rows = active_table_selection if active_table_selection && active_table_selection.any?
 
-    handle_card_deletion('backspace', false) if respond_to?(:handle_card_deletion, true)
+    selected_count = active_table_selection&.length || 1
+    deleted = handle_card_deletion('backspace', false) if respond_to?(:handle_card_deletion, true)
+    if deleted && selected_count == 1 && respond_to?(:trigger_statusbar_message, true)
+      trigger_statusbar_message(settings.language_string(:statusbar_one_card_deleted), type: :success)
+    end
 
     @statusbar_saved_table_selection = nil
     @statusbar_saved_table_selection_backup = nil
