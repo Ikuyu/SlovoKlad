@@ -776,6 +776,18 @@ class RatatuiRubyApp
     return false if @verb_meaning_fill_pending || @verb_meaning_fill_thread&.alive?
 
     meaning_language = table.meaning_language.to_s.strip.downcase
+    has_missing_meaning = Array(table.verbs).any? do |verb|
+      if meaning_language.empty?
+        verb.meaning.to_s.strip.empty? && verb.meanings.values.none? { |value| !value.to_s.strip.empty? }
+      else
+        verb.meaning_for(meaning_language).to_s.strip.empty?
+      end
+    end
+    unless has_missing_meaning
+      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_nothing_to_do), type: :info)
+      return false
+    end
+
     existing_meanings = Array(table.verbs).filter_map do |verb|
       value = if meaning_language.empty?
                 verb.meaning.to_s.strip.empty? ? verb.meanings.values.first : verb.meaning
@@ -869,6 +881,10 @@ class RatatuiRubyApp
     end
 
     stats = result[:stats] || {}
+    if stats[:nothing_to_do]
+      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_nothing_to_do), type: :info)
+      return
+    end
     if stats[:language_undetermined]
       trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_verb_meaning_language_undetermined), type: :warning)
       return
@@ -1008,6 +1024,10 @@ class RatatuiRubyApp
 
   def start_deck_context_generation(deck = selected_library_deck, language: @context_generation_language)
     return false unless deck
+    unless deck_context_generation_needed?(deck)
+      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_nothing_to_do), type: :info)
+      return false
+    end
     if @context_generation_thread&.alive? || @context_generation_pending
       trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_context_generation_running), type: :info)
       return false
@@ -1074,6 +1094,12 @@ class RatatuiRubyApp
         "#{AppConfig.settings.language_string(:statusbar_context_generation_failed)}: #{result[:error].message}",
         type: :warning
       )
+      return
+    end
+
+    stats = result[:stats] || {}
+    if deck && Array(deck.cards).none? { |card| card.context.to_s.strip.empty? }
+      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_nothing_to_do), type: :info)
       return
     end
 
