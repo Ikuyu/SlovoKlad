@@ -258,7 +258,7 @@ module CliHandler
         options[:import_to_deck] = index.to_s.strip
       end
 
-      opts.on('--fill-and-import INDEX', 'Translate terms from a text file (one per line); --language required') do |index|
+      opts.on('--fill-and-import INDEX', 'Translate and import required TERMS_FILE (one term per line); --language LANG required') do |index|
         options[:fill_and_import_to_deck] = index.to_s.strip
       end
 
@@ -275,7 +275,7 @@ module CliHandler
         options[:verb_table_language_set] = true
       end
 
-      opts.on('--reset-verb-tables', 'Delete all verb tables from FILE') do
+      opts.on('--reset-verb-tables', 'Delete all verb tables from the library FILE') do
         options[:reset_verb_tables] = true
       end
 
@@ -291,7 +291,7 @@ module CliHandler
         options[:configure_services] = true
       end
 
-      opts.on('--import-apkg FILE', 'Import an Anki package (.apkg file)') do |file|
+      opts.on('--import-apkg APKG_FILE', 'Import this Anki package into the library FILE') do |file|
         options[:import_apkg] = true
         options[:apkg_path] = File.expand_path(file.to_s.strip.gsub(/["']/, ''), Dir.pwd)
       end
