@@ -162,31 +162,43 @@ module CliHandler
 
   # Build the option parser from the metadata and shared options hash.
   private_class_method def self.build_option_parser(options)
+    terminal_width = begin
+      # Prefer the output stream: it reflects the terminal where help is printed.
+      output_width = $stdout.winsize.last if $stdout.tty?
+      console_width = IO.console&.winsize&.last
+      detected_width = output_width.to_i.positive? ? output_width : console_width
+      detected_width = ENV['COLUMNS'].to_i if detected_width.to_i < 1
+      detected_width.to_i.positive? ? detected_width.to_i : 80
+    rescue IOError, SystemCallError
+      ENV['COLUMNS'].to_i.positive? ? ENV['COLUMNS'].to_i : 80
+    end
+
+    usage_indent = 12
     banner_text = <<~HEREDOC
       #{@app_name} [OPTIONS] [FILE]
 
       Usage:
         #{@app_name} [FILE]
-            Open a library file.
+      #{' ' * usage_indent}#{wrap_cli_option_description('Open a library file.', terminal_width, indent: usage_indent)}
 
         #{@app_name} --import-verb-tables [--language LANG] FILE
-            Import one bundled verb-table dataset into FILE.
-            --language selects the dataset language; omit it for English (en).
-            Use --list-verb-tables to see the available language codes.
-            There is no 'all' option; import each language separately.
+      #{' ' * usage_indent}#{wrap_cli_option_description('Import one bundled verb-table dataset into FILE.', terminal_width, indent: usage_indent)}
+      #{' ' * usage_indent}#{wrap_cli_option_description('--language selects the dataset language; omit it for English (en).', terminal_width, indent: usage_indent)}
+      #{' ' * usage_indent}#{wrap_cli_option_description('Use --list-verb-tables to see the available language codes.', terminal_width, indent: usage_indent)}
+      #{' ' * usage_indent}#{wrap_cli_option_description("There is no 'all' option; import each language separately.", terminal_width, indent: usage_indent)}
 
         #{@app_name} --import CSV... FILE
-            Import CSV files into a new Source in FILE.
+      #{' ' * usage_indent}#{wrap_cli_option_description('Import CSV files into a new Source in FILE.', terminal_width, indent: usage_indent)}
 
         #{@app_name} --import-to INDEX CSV... FILE
-            Import CSV files into an existing Source in FILE.
+      #{' ' * usage_indent}#{wrap_cli_option_description('Import CSV files into an existing Source in FILE.', terminal_width, indent: usage_indent)}
 
         #{@app_name} --import-to-deck INDEX CSV... FILE
-            Import CSV files into an existing Deck in FILE.
+      #{' ' * usage_indent}#{wrap_cli_option_description('Import CSV files into an existing Deck in FILE.', terminal_width, indent: usage_indent)}
 
         #{@app_name} --fill-and-import INDEX TERMS_FILE --language LANG LIBRARY_FILE
-            Translate terms from a text file (one term per line) into LANG and import them into Deck INDEX.
-            --language LANG specifies the target language.
+      #{' ' * usage_indent}#{wrap_cli_option_description('Translate terms from a text file (one term per line) into LANG and import them into Deck INDEX.', terminal_width, indent: usage_indent)}
+      #{' ' * usage_indent}#{wrap_cli_option_description('--language LANG specifies the target language.', terminal_width, indent: usage_indent)}
 
       Options:
 
@@ -194,16 +206,7 @@ module CliHandler
 
     OptionParser.new do |opts|
       opts.banner = banner_text
-      terminal_width = begin
-        # Prefer the output stream: it reflects the terminal where help is printed.
-        output_width = $stdout.winsize.last if $stdout.tty?
-        console_width = IO.console&.winsize&.last
-        detected_width = output_width.to_i.positive? ? output_width : console_width
-        detected_width = ENV['COLUMNS'].to_i if detected_width.to_i < 1
-        detected_width.to_i.positive? ? detected_width.to_i : 80
-      rescue IOError, SystemCallError
-        ENV['COLUMNS'].to_i.positive? ? ENV['COLUMNS'].to_i : 80
-      end
+
 
       summary_indent_width = 4
       minimum_description_width = 12
