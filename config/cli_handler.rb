@@ -196,12 +196,9 @@ module CliHandler
         80
       end
 
-      # Reserve at least 20 columns for descriptions when possible. On narrow
-      # terminals, reduce the option column so descriptions can wrap usefully.
-      summary_indent = ' ' * 4
-      opts.summary_indent = summary_indent
-      opts.summary_width = [[terminal_width - summary_indent.length - 1 - 20, 1].max, 29].min
-      description_indent = summary_indent.length + opts.summary_width + 1
+      opts.summary_indent = ' ' * 4
+      opts.summary_width = 29
+      description_indent = 34
 
       opts.on('-v', '--version', 'Show version and website information') do
         puts "#{@app_name} v#{@app_version}"
