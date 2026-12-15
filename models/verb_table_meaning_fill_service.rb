@@ -41,6 +41,8 @@ class VerbTableMeaningFillService
       tasks << { verb: verb, request: { language: table.language, lemma: verb.infinitive, target_language: language } }
     end
 
+    return { language: language, filled: 0, skipped: skipped, failed: 0, nothing_to_do: true } if tasks.empty?
+
     results = @lookup.lookup_many(tasks.map { |task| task[:request] })
     filled = 0
     tasks.each_with_index do |task, index|
