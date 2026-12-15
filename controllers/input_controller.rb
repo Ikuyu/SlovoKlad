@@ -553,6 +553,18 @@ class RatatuiRubyApp
     # Afhandeling van het afsluiten van een actieve leersessie.
     return true if handle_study_session_exit(key, modifiers, is_escape_action)
 
+    # An active study session owns keyboard input. Recover its focus before
+    # command-mode, global-shortcut, navigation, or table handlers can see a key.
+    # Popups are handled separately and retain their own focus.
+    study_session_active = %i[
+      drill verb_table_drill quiz multiple_choice memory two_of_a_kind
+    ].include?(@current_study_mode)
+    if study_session_active && %i[tree table replace_mode].include?(@active_focus) &&
+       !(@popup&.active?)
+      @active_focus = :study_focus_mode
+      @last_focus = :study_focus_mode
+    end
+
     # Afhandeling van de bevestiging voor een bulk-reset.
     return true if handle_bulk_reset_confirmation(key)
 
