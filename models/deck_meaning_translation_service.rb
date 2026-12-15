@@ -73,14 +73,16 @@ class DeckMeaningTranslationService
 
   def detect_target_language(examples)
     attempts = 0
-    @language_detector.detect_language(terms: examples)
-  rescue LanguageDetectionError => e
-    if e.retryable && attempts.zero?
-      attempts += 1
-      sleep(0.5)
-      retry
+    begin
+      @language_detector.detect_language(terms: examples)
+    rescue LanguageDetectionError => e
+      if e.retryable && attempts.zero?
+        attempts += 1
+        sleep(0.5)
+        retry
+      end
+      raise TranslationError, e.message
     end
-    raise TranslationError, e.message
   end
 
   def translate(text, target)
@@ -109,6 +111,17 @@ class DeckMeaningTranslationService
     translation
   end
 
+  def google_request(text, target, source)
+    uri = URI('https://translate.googleapis.com/translate_a/single')
+    uri.query = URI.encode_www_form(
+      'client' => 'gtx', 'sl' => source, 'tl' => target, 'dt' => 't', 'q' => text
+    )
+    request = Net::HTTP::Get.new(uri)
+    request['Accept'] = 'application/json'
+    request['User-Agent'] = 'Mozilla/5.0 (compatible; SlovoKlad/1.0)'
+    perform_request(uri, request)
+  end
+
   def perform_request(uri, request)
     if @last_request_at
       wait = REQUEST_INTERVAL - (Process.clock_gettime(Process::CLOCK_MONOTONIC) - @last_request_at)
@@ -117,8 +130,11 @@ class DeckMeaningTranslationService
     @last_request_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
                                open_timeout: 8, read_timeout: 30) { |http| http.request(request) }
-    raise QuotaError, 'Google Translate quota or rate limit was reached (HTTP 429).' if response.code.to_i == 429
     unless response.is_a?(Net::HTTPSuccess)
+      body = response.body.to_s
+      if response.code.to_i == 429 || body.match?(/quota|rate.?limit|daily.?limit/i)
+        raise QuotaError, "Google Translate quota or rate limit was reached (HTTP #{response.code})."
+      end
       raise TranslationError, "Google Translate request failed (HTTP #{response.code})."
     end
 
