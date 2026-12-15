@@ -312,16 +312,12 @@ module TreeMouseHandler
     @context_menu_node = node
     node_expanded = node[:type] != :deck && @tree.expanded?(node[:path])
 
-    multi_selection = @selected_tree_paths || []
-    node_is_selected = multi_selection.include?(node[:path])
-
-    unless node_is_selected
-      @selected_tree_paths = [node[:path]]
-      @tree_state.select(index)
-      @tree_state.selected = index if @tree_state.respond_to?(:selected=)
-      @tree.selected_path = node[:path]
-      @selected_tree_type = node[:type]
-    end
+    # Like the table context menu, set the cursor/context target without
+    # adding an unselected item to the existing multi-selection.
+    @tree_state.select(index)
+    @tree_state.selected = index if @tree_state.respond_to?(:selected=)
+    @tree.selected_path = node[:path]
+    @selected_tree_type = node[:type]
 
     close_command_mode_for_mouse(:tree)
 
