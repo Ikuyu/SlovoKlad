@@ -142,7 +142,7 @@ module CliHandler
     terminal_width = 80 if terminal_width < 1
 
     available_width = [terminal_width - indent, 1].max
-    words = description.to_s.split(/\\s+/)
+    words = description.to_s.split(/\s+/)
     lines = []
     current_line = +''
 
@@ -158,7 +158,7 @@ module CliHandler
     end
     lines << current_line unless current_line.empty?
 
-    lines.join("\\n#{' ' * indent}")
+    lines.join("\n#{' ' * indent}")
   end
 
   # Build the option parser from the metadata and shared options hash.
