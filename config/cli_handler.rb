@@ -133,7 +133,7 @@ module CliHandler
 
   # Wrap option descriptions to the current terminal width, keeping continuation
   # lines aligned with the start of the description column.
-  private_class_method def self.wrap_cli_option_description(description, indent: 31)
+  private_class_method def self.wrap_cli_option_description(description, indent: 34)
     terminal_width = begin
       IO.console&.winsize&.last.to_i
     rescue IOError, SystemCallError
