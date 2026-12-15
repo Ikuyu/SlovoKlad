@@ -53,6 +53,8 @@ module StatusbarInputHandler
         saved_paths = Array(@statusbar_saved_tree_selection)
         @selected_tree_paths = saved_paths unless saved_paths.empty?
         request_tree_context_generation
+      elsif @verb_table_view_active
+        trigger_statusbar_message(settings.language_string(:statusbar_nothing_to_do), type: :info)
       else
         request_deck_context_generation
       end
