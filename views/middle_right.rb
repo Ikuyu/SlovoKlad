@@ -1064,11 +1064,14 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
                   end
     divider_cell = lambda do
       if @show_table_dividers == true
-        RatatuiRuby::Widgets::Cell.new(content: RatatuiRuby::Text::Line.new(spans: [
-          RatatuiRuby::Text::Span.new(content: ' ', style: row_style),
-          RatatuiRuby::Text::Span.new(content: '│', style: { fg: table_has_focus ? settings.theme_item(:window_border) : settings.theme_item(:foreground), bg: row_style[:bg], modifiers: table_has_focus ? [] : [:dim] }),
-          RatatuiRuby::Text::Span.new(content: ' ', style: row_style)
-        ]))
+        RatatuiRuby::Widgets::Cell.new(
+          content: RatatuiRuby::Text::Line.new(spans: [
+            RatatuiRuby::Text::Span.new(content: ' ', style: row_style),
+            RatatuiRuby::Text::Span.new(content: '│', style: { fg: table_has_focus ? settings.theme_item(:window_border) : settings.theme_item(:foreground), bg: row_style[:bg], modifiers: table_has_focus ? [] : [:dim] }),
+            RatatuiRuby::Text::Span.new(content: ' ', style: row_style)
+          ]),
+          style: row_style
+        )
       else
         RatatuiRuby::Widgets::Cell.new(content: '   ')
       end
