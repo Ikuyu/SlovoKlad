@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.13.1 - 2026-12-15
+
+- **CLI term import:** Add `--fill-and-import` to translate terms from a text file into a chosen target language and add them as new cards to an existing Deck. Existing cards are skipped and never modified; at least five unique terms are required.
+- **CLI reporting:** Show how many terms already existed in the Deck and how many new cards received meanings, with separate counts for unavailable meanings and retryable failures.
+
 ## v0.13.0 - 2026-12-15
 
 - **Generate Context:** Add online AI-assisted generation of example contexts from the tree context menu. A deck targets itself, a source targets all its decks, a subject targets all decks in its sources, and multi-selection combines the selected items without duplicates. One target-language prompt applies to the whole selection; the deck-table action and CLI remain available. Existing contexts are protected from accidental overwrites.

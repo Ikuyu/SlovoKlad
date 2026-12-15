@@ -294,4 +294,75 @@ class CliVerbTableImportTest < Minitest::Test
 
     assert_equal false, result
   end
+  def test_fill_and_import_to_deck_option_captures_index_file_and_target_language
+    options = CliHandler.send(:default_options)
+    parser = CliHandler.send(:build_option_parser, options)
+    remaining = ['--fill-and-import', '3', 'terms.txt', '--language', 'nl', 'library.json']
+    parser.parse!(remaining)
+
+    assert_equal '3', options[:fill_and_import_to_deck]
+    assert_equal 'nl', options[:verb_table_language]
+    assert_equal true, options[:verb_table_language_set]
+    assert CliHandler.send(:data_action_requested?, options)
+    assert_equal ['terms.txt', 'library.json'], remaining
+  end
+
+  def test_fill_and_import_skips_all_existing_cards_without_modifying_empty_meanings
+    Dir.mktmpdir('slovoklad-existing-terms') do |directory|
+      terms_path = File.join(directory, 'terms.txt')
+      terms = %w[one two three four five]
+      File.write(terms_path, terms.join("\n"), encoding: 'UTF-8')
+      existing_cards = terms.map { |term| Struct.new(:term, :meaning).new(term, term == 'one' ? '' : "meaning of #{term}") }
+      deck = Struct.new(:cards).new(existing_cards)
+      db = Object.new
+      save_called = false
+      db.define_singleton_method(:save) { |_path| save_called = true }
+
+      original_stdout = $stdout
+      output = StringIO.new
+      $stdout = output
+      begin
+        CliHandler.stub(:resolve_import_target_deck, deck) do
+          CliHandler.send(:execute_fill_and_import_to_deck_action, db, 'library.json', '1', terms_path, 'nl')
+        end
+      ensure
+        $stdout = original_stdout
+      end
+
+      assert_equal 5, deck.cards.length
+      assert_equal '', deck.cards.first.meaning
+      refute save_called
+      assert_includes output.string, 'Terms already in Deck: 5'
+      assert_includes output.string, 'New cards created with meanings: 0'
+    end
+  end
+
+  def test_fill_and_import_to_deck_rejects_fewer_than_five_terms_before_lookup
+    Dir.mktmpdir('slovoklad-terms') do |directory|
+      terms_path = File.join(directory, 'terms.txt')
+      File.write(terms_path, "one\ntwo\nthree\nfour\n", encoding: 'UTF-8')
+      original_stderr = $stderr
+      output = StringIO.new
+      $stderr = output
+
+      begin
+        error = assert_raises(SystemExit) do
+          CliHandler.send(
+            :execute_fill_and_import_to_deck_action,
+            Object.new,
+            'library.json',
+            '1',
+            terms_path,
+            'nl'
+          )
+        end
+
+        assert_equal 1, error.status
+        assert_includes output.string, 'At least 5 terms are required'
+      ensure
+        $stderr = original_stderr
+      end
+    end
+  end
+
 end

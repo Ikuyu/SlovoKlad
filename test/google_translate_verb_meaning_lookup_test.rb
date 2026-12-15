@@ -47,6 +47,18 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     FileUtils.remove_entry(@directory)
   end
 
+
+  def test_translates_general_text_without_verb_lemma_validation
+    results = @lookup.translate_texts([
+      { language: 'en', text: 'book', target_language: 'nl' },
+      { language: 'en', text: 'beautiful', target_language: 'nl' }
+    ])
+
+    assert_equal ['translation of book', 'translation of beautiful'], results.map { |result| result[:meaning] }
+    assert_empty @validator.checked
+    assert_equal ['google-translate-web-endpoint'], results.first[:source_ids]
+  end
+
   def test_uses_exact_source_form_and_checks_target_lemma
     result = @lookup.lookup(language: 'he', lemma: 'הוא כתב', target_language: 'nl')
 
