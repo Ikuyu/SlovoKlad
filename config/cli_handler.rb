@@ -196,9 +196,13 @@ module CliHandler
         80
       end
 
-      opts.summary_indent = ' ' * 4
-      opts.summary_width = 29
-      description_indent = 34
+      summary_indent_width = 4
+      minimum_description_width = 16
+      summary_width = [[terminal_width - summary_indent_width - minimum_description_width - 1, 1].max, 29].min
+
+      opts.summary_indent = ' ' * summary_indent_width
+      opts.summary_width = summary_width
+      description_indent = summary_indent_width + summary_width + 1
 
       opts.on('-v', '--version', 'Show version and website information') do
         puts "#{@app_name} v#{@app_version}"
