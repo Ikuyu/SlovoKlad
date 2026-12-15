@@ -28,6 +28,13 @@ module StatusbarInputHandler
     argument = cmd_parts[1..].join(' ').strip
 
     case action
+    when 'settings', 'preferences', 'pr', 'pre', 'prefs', 'se', 'set', 'configure-services', 'cs'
+      @command_mode_visible = false
+      @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+      @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
+      @statusbar_field.cursor_index = 0 if defined?(@statusbar_field) && @statusbar_field.respond_to?(:cursor_index=)
+      @menu_dropdown_open = false
+      show_cloudflare_credentials_popup(generate_after_save: false)
     when 'switch-workspace', 'sw'
       toggle_main_view
       clear_command_mode_visuals if respond_to?(:clear_command_mode_visuals, true)
@@ -60,7 +67,7 @@ module StatusbarInputHandler
       edit_table_card_via_command
     when 'dc', 'delete-cards'
       delete_table_cards_via_command
-    when 'se', 'sea', 'search'
+    when 'sea', 'search'
       search_via_command
     when 'i', 'im', 'import'
       file_import_via_command(argument)
@@ -105,7 +112,7 @@ module StatusbarInputHandler
       show_markers_via_command
     when 'marker', 'm', 'ma'
       set_marker_via_command(argument)
-    when 'corners', 'cs', 'cos'
+    when 'corners', 'cos'
       show_corners_via_command
     when 'corner', 'c', 'co'
       set_corner_via_command(argument)
@@ -157,7 +164,7 @@ module StatusbarInputHandler
         @active_focus = :command_mode
         return false
       end
-    when 'p', 'pr', 'print'
+    when 'p', 'print'
       print_via_command
     when 'pwd'
       pwd_via_command

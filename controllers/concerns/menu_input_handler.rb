@@ -159,6 +159,11 @@ def execute_menu_action(action_sym)
     show_about_popup
     @active_focus = :popup
 
+  when :settings
+    @menu_dropdown_open = true if defined?(@menu_dropdown_open)
+    show_cloudflare_credentials_popup(generate_after_save: false)
+    @active_focus = :popup
+
   when :quit
     quit_via_command
     if @active_focus == :command_mode

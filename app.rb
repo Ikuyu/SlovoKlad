@@ -788,7 +788,7 @@ class RatatuiRubyApp
     end
   end
 
-  def show_cloudflare_credentials_popup
+  def show_cloudflare_credentials_popup(generate_after_save: true)
     @last_focus = :table
     fields = {
       account_id: RatinField.new(placeholder: 'Cloudflare Account ID'),
@@ -818,7 +818,11 @@ class RatatuiRubyApp
       end
       @active_focus = :table
       @last_focus = :table
-      start_deck_context_generation
+      if generate_after_save
+        start_deck_context_generation
+      else
+        trigger_statusbar_message('Cloudflare AI credentials saved.', type: :info)
+      end
       true
     end
     @active_focus = :popup
