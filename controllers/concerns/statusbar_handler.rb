@@ -890,7 +890,7 @@ module StatusbarInputHandler
     save_history_snapshot if respond_to?(:save_history_snapshot)
     verbs.delete_at(selected_index)
     @library_dirty = true
-    trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_one_verb_entry_deleted), type: :success) if respond_to?(:trigger_statusbar_message, true)
+    trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_one_verb_entry_deleted), type: :info) if respond_to?(:trigger_statusbar_message, true)
     @table_state.select(verbs.empty? ? nil : [selected_index, verbs.length - 1].min)
     @selected_table_rows = []
     @active_focus = :table
@@ -1038,7 +1038,7 @@ module StatusbarInputHandler
     selected_count = active_table_selection&.length || 1
     deleted = handle_card_deletion('backspace', false) if respond_to?(:handle_card_deletion, true)
     if deleted && selected_count == 1 && respond_to?(:trigger_statusbar_message, true)
-      trigger_statusbar_message(settings.language_string(:statusbar_one_card_deleted), type: :success)
+      trigger_statusbar_message(settings.language_string(:statusbar_one_card_deleted), type: :info)
     end
 
     @statusbar_saved_table_selection = nil
