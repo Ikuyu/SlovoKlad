@@ -1049,7 +1049,7 @@ module PopupInputHandler
     # FIX PART 1: Als het een pure letter/karakter is (lengte 1, zoals J of K),
     # is het GEEN systeem- of navigatietoets, maar pure tekst.
     # We onderscheppen hem hier direct om Emacs-gijzeling te voorkomen.
-    if key_str.length == 1 && !mods[:ctrl] && !mods[:alt] && current_field
+    if key_token.length == 1 && !mods[:ctrl] && !mods[:alt] && current_field
       # Vertaal de toets naar het exacte karakter (Shift zorgt al voor de hoofdletter J/K in key_str)
       # We poetsen 'shift' uit de modifiers zodat de interne engine niet denkt dat het een macro is!
       clean_mods = Array(modifiers).map { |m| m.to_s.downcase }
