@@ -1359,7 +1359,7 @@ class PopupView
     field_labels = popup_data[:field_labels] || {}
     popup_height = calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field,
                                                readonly_fields.length + form_spacer_count, has_language_field,
-                                               field_labels.length + (popup_data[:form_heading] ? 4 : 0))
+                                               field_labels.length + (popup_data[:form_heading] ? 3 : 0))
     popup_area = calculate_centered_rect(frame.area, 70, popup_height)
 
     set_popup_mouse_close_region(popup_data, popup_area)
@@ -1568,7 +1568,6 @@ class PopupView
     end
     constraints << RatatuiRuby::Layout::Constraint.length(1)
     constraints << RatatuiRuby::Layout::Constraint.length(1)
-    constraints << RatatuiRuby::Layout::Constraint.length(1) if popup_data[:form_heading]
 
     form_chunks = RatatuiRuby::Layout::Layout.split(content_area, direction: :vertical, constraints: constraints)
     readonly_fields.each_with_index do |field, index|
