@@ -766,7 +766,9 @@ module CliHandler
 
     generator = CloudflareAiContextGenerator.new(account_id: account_id, api_token: api_token)
     service = DeckContextGenerationService.new(context_generator: generator)
-    puts 'Generating contexts with AI. This might take a while...'
+    puts 'Generating contexts with AI. This might take a while, especially for large decks.'
+    puts 'Please note: AI can make mistakes. Generated contexts may contain errors or be written in the wrong language.'
+    puts 'Please review the results.'
     stats = with_cli_spinner('Generating contexts with AI') do
       service.generate_library(db, overwrite_existing: overwrite_existing)
     end
