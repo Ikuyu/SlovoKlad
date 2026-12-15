@@ -258,7 +258,7 @@ module CliHandler
         options[:import_to_deck] = index.to_s.strip
       end
 
-      opts.on('--fill-and-import INDEX', 'Fetch meanings and import terms into an existing Deck') do |index|
+      opts.on('--fill-and-import INDEX', 'Translate TERMS_FILE into LANG and import into Deck INDEX') do |index|
         options[:fill_and_import_to_deck] = index.to_s.strip
       end
 
@@ -266,11 +266,11 @@ module CliHandler
         options[:list_verb_tables] = true
       end
 
-      opts.on('--import-verb-tables', 'Import a bundled verb-table dataset; --language selects it (default: en)') do
+      opts.on('--import-verb-tables', 'Import a bundled verb-table dataset (--language optional; default: en)') do
         options[:import_verb_tables] = true
       end
 
-      opts.on('--language LANG', 'Target language for --fill-and-import; dataset language for --import-verb-tables (default: en)') do |language|
+      opts.on('--language LANG', 'Target language for --fill-and-import; dataset language for --import-verb-tables') do |language|
         options[:verb_table_language] = language.to_s.strip.downcase
         options[:verb_table_language_set] = true
       end
@@ -279,7 +279,7 @@ module CliHandler
         options[:reset_verb_tables] = true
       end
 
-      opts.on('--fill-verb-meanings LANG', 'Fill missing verb meanings in target language LANG (e.g. nl)') do |lang|
+      opts.on('--fill-verb-meanings LANG', 'Fill missing verb meanings; LANG is the target language (e.g. nl)') do |lang|
         options[:fill_verb_meanings] = lang.to_s.strip.downcase
       end
 
