@@ -706,6 +706,7 @@ module PopupInputHandler
       popup = @popup.active_popup if @popup.respond_to?(:active_popup)
       if popup && popup[:cloudflare_tooltip_visible]
         popup[:cloudflare_tooltip_visible] = false
+        @active_focus = :popup
         return true
       end
       context_menu_source = if popup && popup[:form_context_menu]
@@ -1393,6 +1394,7 @@ module PopupInputHandler
     when 'enter', "\r", "\n"
       if current_key == :cloudflare_info
         popup[:cloudflare_tooltip_visible] = !popup[:cloudflare_tooltip_visible]
+        @active_focus = :popup
         return true
       end
       @popup.submit(fields.transform_values(&:get_text)) if @popup.respond_to?(:submit)
