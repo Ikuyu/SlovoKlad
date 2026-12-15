@@ -78,6 +78,19 @@ class VerbTableMeaningFillServiceTest < Minitest::Test
     assert_equal 'fr', table.meaning_language
   end
 
+  def test_reports_nothing_to_do_when_all_meanings_are_already_filled
+    verb = Verb.new(infinitive: 'go', meanings: { 'nl' => 'gaan' })
+    table = build_table([verb])
+    lookup = Lookup.new
+
+    stats = VerbTableMeaningFillService.new(language_detector: Detector.new, lookup: lookup)
+                                       .fill(table, target_language: 'nl')
+
+    assert_equal true, stats[:nothing_to_do]
+    assert_equal 1, stats[:skipped]
+    assert_empty lookup.requests
+  end
+
   def test_never_overwrites_an_existing_meaning
     verb = Verb.new(infinitive: 'go', meanings: { 'nl' => 'gaan' })
     table = build_table([verb])
