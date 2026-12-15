@@ -133,7 +133,7 @@ module CliHandler
 
   # Wrap long option descriptions using the active output terminal width.
   # Continuation lines align with the description column in OptionParser.
-  private_class_method def self.wrap_cli_option_description(description, terminal_width, indent: 32)
+  private_class_method def self.wrap_cli_option_description(description, terminal_width, indent: 34)
     available_width = [terminal_width - indent, 1].max
     words = description.to_s.split(/\s+/)
     lines = []
