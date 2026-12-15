@@ -26,8 +26,12 @@ module CliHandler
       warn "\e[31mError:\e[0m --reset-verb-tables cannot be combined with --import-verb-tables."
       exit(1)
     end
-    if options[:verb_table_language_set] && !options[:import_verb_tables]
-      warn "\e[31mError:\e[0m --language can only be used with --import-verb-tables."
+    if options[:verb_table_language_set] && !options[:import_verb_tables] && !options[:fill_and_import_to_deck]
+      warn "\e[31mError:\e[0m --language can only be used with --import-verb-tables or --fill-and-import-to-deck."
+      exit(1)
+    end
+    if options[:fill_and_import_to_deck] && !options[:verb_table_language_set]
+      warn "\e[31mError:\e[0m --fill-and-import-to-deck requires --language LANG."
       exit(1)
     end
     # A persistent worker receives each utterance as a JSON line on stdin.
@@ -109,6 +113,7 @@ module CliHandler
       verb_table_language_set: false,
       reset_verb_tables: false,
       fill_verb_meanings: nil,
+      fill_and_import_to_deck: nil,
       generate_context: false,
       configure_services: false,
       apkg_path: nil,
@@ -154,6 +159,10 @@ module CliHandler
 
         #{@app_name} --import-to-deck INDEX CSV... FILE
             Import CSV files into an existing Deck in FILE.
+
+        #{@app_name} --fill-and-import-to-deck INDEX TERMS_FILE --language LANG FILE
+            Fetch meanings for terms in a text file and import them into an existing Deck.
+            Provide one term per line and specify the desired target language with --language.
 
         #{@app_name} --generate-context FILE
             Use AI to generate 3–10 word example contexts for all decks.
@@ -241,6 +250,10 @@ module CliHandler
       opts.on('--import-to-deck INDEX', 'Import CSV files into an existing Deck') do |index|
         options[:import] = true
         options[:import_to_deck] = index.to_s.strip
+      end
+
+      opts.on('--fill-and-import-to-deck INDEX TERMS_FILE', 'Fetch meanings and import terms into an existing Deck') do |index, file|
+        options[:fill_and_import_to_deck] = { index: index.to_s.strip, file: file.to_s.strip }
       end
 
       opts.on('--list-verb-tables', 'List available bundled verb-table datasets') do
