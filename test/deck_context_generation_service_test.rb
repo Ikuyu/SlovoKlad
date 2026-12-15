@@ -242,4 +242,26 @@ class DeckContextGenerationServiceTest < Minitest::Test
     assert_equal 0, stats[:contexts_overwritten]
   end
 
+  def test_uses_explicit_target_language_without_detecting_from_card_terms
+    cards = [
+      Card.new('1', 'one', 'meaning', nil),
+      Card.new('2', 'two', 'meaning', nil)
+    ]
+    deck = Deck.new(cards, nil)
+    detector = Detector.new([])
+    generator = Generator.new
+    service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
+
+    stats = service.generate_library(
+      Library.new([Subject.new([Source.new([deck])])]),
+      target_language: 'nl'
+    )
+
+    assert_empty detector.samples
+    assert_equal 'nl', generator.calls.first.first
+    assert_equal 2, stats[:contexts_generated]
+    assert_equal 1, stats[:processed_decks]
+    assert_equal 0, stats[:language_undetermined]
+  end
+
 end
