@@ -1601,7 +1601,7 @@ class PopupView
   def self.render_form_heading(frame, chunk, heading, popup_data = nil)
     settings = AppConfig.settings
     heading_style = {
-      fg: :white,
+      fg: settings.theme_item(:foreground),
       bg: settings.theme_item(:background),
       modifiers: [:bold]
     }
