@@ -1182,8 +1182,8 @@ class RatatuiRubyApp
     # keep them unchanged or edit either value.
     saved_credentials = ProviderCredentialsStore.new.read('cloudflare')
     fields = {
-      account_id: RatinField.new(placeholder: ''),
-      api_token: RatinField.new(placeholder: '')
+      account_id: RatinField.new(placeholder: 'Account ID'),
+      api_token: RatinField.new(placeholder: 'API token')
     }
     fields[:account_id].text = saved_credentials['account_id'].to_s
     fields[:api_token].text = saved_credentials['api_token'].to_s
