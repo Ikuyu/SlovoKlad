@@ -2960,6 +2960,17 @@ class RatatuiRubyApp
 
     in { type: :mouse, kind: 'scroll_up', x:, y: }
       @mouse_hover_active = false
+      if @current_study_mode && !(@popup&.active?)
+        @active_focus = :study_focus_mode
+        @last_focus = :study_focus_mode
+        case @current_study_mode
+        when :verb_table_drill then handle_mouse_verb_table_drill_scroll(x, y, :up)
+        when :drill then handle_mouse_drill_scroll(x, y, :up)
+        when :two_of_a_kind then handle_mouse_two_of_a_kind_scroll(x, y, :up)
+        when :memory then handle_mouse_play_memory_scroll(x, y, :up)
+        end
+        return false
+      end
       handled = handle_mouse_tree_scroll(x, y, :up)
       handled ||= handle_mouse_table_scroll(x, y, :up)
       handled ||= handle_mouse_verb_table_drill_scroll(x, y, :up)
@@ -2970,6 +2981,17 @@ class RatatuiRubyApp
 
     in { type: :mouse, kind: 'scroll_down', x:, y: }
       @mouse_hover_active = false
+      if @current_study_mode && !(@popup&.active?)
+        @active_focus = :study_focus_mode
+        @last_focus = :study_focus_mode
+        case @current_study_mode
+        when :verb_table_drill then handle_mouse_verb_table_drill_scroll(x, y, :down)
+        when :drill then handle_mouse_drill_scroll(x, y, :down)
+        when :two_of_a_kind then handle_mouse_two_of_a_kind_scroll(x, y, :down)
+        when :memory then handle_mouse_play_memory_scroll(x, y, :down)
+        end
+        return false
+      end
       handled = handle_mouse_tree_scroll(x, y, :down)
       handled ||= handle_mouse_table_scroll(x, y, :down)
       handled ||= handle_mouse_verb_table_drill_scroll(x, y, :down)
@@ -2984,8 +3006,11 @@ class RatatuiRubyApp
   end
 
   def handle_study_session_middle_click(x, y)
-    return false unless @active_focus == :study_focus_mode
     return false if @popup&.active?
+    return false unless @current_study_mode
+
+    @active_focus = :study_focus_mode
+    @last_focus = :study_focus_mode
 
     case @current_study_mode
     when :drill
