@@ -1436,15 +1436,15 @@ module TableInputHandler
 
   def handle_verb_table_deletion(key, has_alt)
     key_str = key.to_s.strip.downcase
-    return false if has_alt || !(['backspace', 'f8', '-', "\\x7f", '127'].include?(key_str) || key == :backspace)
+    return false if has_alt || !(%w[backspace f8 - 127].include?(key_str) || key_str == "\x7f" || key == :backspace)
 
     table = @library&.selected_verb_table
     verbs = Array(table&.verbs)
     return false unless table && !verbs.empty?
 
     selected_index = @table_state&.selected
-    multi_select = (key == :backspace || %w[backspace \\x7f 127].include?(key_str)) &&
-                   Array(@selected_table_rows).any?
+    is_backspace = key == :backspace || %w[backspace 127].include?(key_str) || key_str == "\x7f"
+    multi_select = is_backspace && Array(@selected_table_rows).any?
     indices = if multi_select
                 Array(@selected_table_rows).select { |i| i.is_a?(Integer) && i >= 0 && i < verbs.length }.uniq
               else
