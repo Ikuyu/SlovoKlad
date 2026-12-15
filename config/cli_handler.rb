@@ -226,21 +226,21 @@ module CliHandler
         options[:tree] = true
       end
 
-      opts.on('-i', '--import', 'Import CSV files into a new Subject/Source/Deck hierarchy') do
+      opts.on('-i', '--import', 'Import CSV files into a new Subject/Source/Deck hierarchy. See Usage above.') do
         options[:import] = true
       end
 
-      opts.on('--import-to INDEX', 'Import CSV files into an existing Source') do |index|
+      opts.on('--import-to INDEX', 'Import CSV files into an existing Source. See Usage above.') do |index|
         options[:import] = true
         options[:import_to] = index.to_s.strip
       end
 
-      opts.on('--import-to-deck INDEX', 'Import CSV files into an existing Deck') do |index|
+      opts.on('--import-to-deck INDEX', 'Import CSV files into an existing Deck. See Usage above.') do |index|
         options[:import] = true
         options[:import_to_deck] = index.to_s.strip
       end
 
-      opts.on('--fill-and-import INDEX', 'Translate terms and import them into Deck INDEX') do |index|
+      opts.on('--fill-and-import INDEX', 'Translate terms and import them into Deck INDEX. See Usage above.') do |index|
         options[:fill_and_import_to_deck] = index.to_s.strip
       end
 
@@ -248,7 +248,7 @@ module CliHandler
         options[:list_verb_tables] = true
       end
 
-      opts.on('--import-verb-tables', 'Import a bundled dataset; optionally select its language with --language (default: en)') do
+      opts.on('--import-verb-tables', 'Import a bundled dataset; optionally select its language with --language (default: en). See Usage above.') do
         options[:import_verb_tables] = true
       end
 
