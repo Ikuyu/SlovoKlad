@@ -642,6 +642,10 @@ module CliHandler
     stats = with_cli_spinner('Translating missing deck meanings') do
       service.fill_library(db)
     end
+    if stats[:target_language].nil? && stats[:translated].zero? && stats[:failed].zero?
+      puts 'No missing term meanings found.'
+      return
+    end
     saved = db.save(target_file)
     if saved.is_a?(StandardError)
       warn "Error writing \"#{File.basename(target_file)}\": #{saved.message}"
