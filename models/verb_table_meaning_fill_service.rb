@@ -1,0 +1,54 @@
+# frozen_string_literal: true
+
+require_relative 'google_translate_deck_language_detector'
+require_relative 'google_translate_verb_meaning_lookup'
+
+# Fills missing meanings in one verb table without replacing existing entries.
+class VerbTableMeaningFillService
+  def initialize(language_detector: GoogleTranslateDeckLanguageDetector.new,
+                 lookup: GoogleTranslateVerbMeaningLookup.new)
+    @language_detector = language_detector
+    @lookup = lookup
+  end
+
+  def fill(table, target_language: nil)
+    meanings = Array(table.verbs).flat_map do |verb|
+      verb.meanings.values + [verb.meaning]
+    end.map { |value| value.to_s.strip }.reject(&:empty?).uniq
+
+    language = target_language.to_s.strip.downcase
+    if language.empty?
+      return { language_undetermined: true, filled: 0, skipped: 0 } if meanings.length < GoogleTranslateDeckLanguageDetector::MIN_TERMS
+
+      language = @language_detector.detect_language(terms: meanings.first(GoogleTranslateDeckLanguageDetector::MIN_TERMS)).to_s.strip.downcase
+    end
+    return { language_undetermined: true, filled: 0, skipped: 0 } unless language.match?(/\\A[a-z]{2,3}\\z/)
+
+    tasks = []
+    skipped = 0
+    Array(table.verbs).each do |verb|
+      if !verb.meaning_for(language).to_s.strip.empty?
+        skipped += 1
+        next
+      end
+      tasks << { verb: verb, request: { language: table.language, lemma: verb.infinitive, target_language: language } }
+    end
+
+    results = @lookup.lookup_many(tasks.map { |task| task[:request] })
+    filled = 0
+    tasks.each_with_index do |task, index|
+      result = results[index] || {}
+      next if result[:meaning].to_s.strip.empty?
+
+      verb = task[:verb]
+      verb.set_meaning(language, result[:meaning])
+      verb.source_ids = (Array(verb.source_ids) + Array(result[:source_ids])).uniq
+      @lookup.sources_for(result[:source_ids]).each do |source|
+        table.sources << source unless Array(table.sources).any? { |item| item['id'] == source['id'] }
+      end
+      filled += 1
+    end
+    table.meaning_language = language
+    { language: language, filled: filled, skipped: skipped, failed: tasks.length - filled }
+  end
+end
