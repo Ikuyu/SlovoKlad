@@ -17,38 +17,6 @@
       "url": "https://d-seite.de/grammatik/ab_pdf/starke_verben.pdf",
       "license": "Reference consulted for form verification; redistribution license not established.",
       "citation": "D-Seite, Wichtige starke und unregelmäßige Verben."
-    },
-    {
-      "id": "cygnet-odenet",
-      "name": "Offenes Deutsches WordNet",
-      "version": "1.4.🦢",
-      "url": "https://ikum.mediencampus.h-da.de/projekt/open-de-wordnet-initiative/",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "citation": "Melanie Siegel and Francis Bond (2021), OdeNet: Compiling a    German Wordnet from other Resources, *11th International Global Wordnet Conference (GWC2021)*"
-    },
-    {
-      "id": "cygnet-odwn-nl",
-      "name": "Open Dutch WordNet",
-      "version": "1.3.🦢",
-      "url": "http://wordpress.let.vupr.nl/odwn/",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "citation": "Open Dutch WordNet. Marten Postma and Emiel van Miltenburg and Roxane Segers and Anneleen Schoen and Piek Vossen, Proceedings of the Global WordNet Conference 2016, (2016)."
-    },
-    {
-      "id": "cygnet-pwn",
-      "name": "Princeton WordNet",
-      "version": "3.0",
-      "url": "https://wordnet.princeton.edu/",
-      "license": "wordnet",
-      "citation": "Christiane Fellbaum (Ed.) 1998 WordNet: An electronic lexical database. MIT Press."
-    },
-    {
-      "id": "cygnet-tufs-de",
-      "name": "TUFS Basic German Wordnet",
-      "version": "2026.04.06.🦢",
-      "url": "https://github.com/omwn/tufs/",
-      "license": "https://creativecommons.org/licenses/by/4.0/",
-      "citation": "Francis Bond, Hiroki Nomoto, Luís Morgado da Costa, and Arthur Bond. 2020. Linking the TUFS Basic Vocabulary to the Open Multilingual Wordnet. In Proceedings of the Twelfth Language Resources and Evaluation Conference, pages 3181–3188, Marseille, France. European Language Resources Association. https://aclanthology.org/2020.lrec-1.389/"
     }
   ],
   "verbs": [
@@ -60,10 +28,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:backen"
     },
@@ -75,10 +40,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:befehlen"
     },
@@ -90,11 +52,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:beginnen"
     },
@@ -118,10 +76,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:betrügen"
     },
@@ -132,10 +87,7 @@
         "partizip_ii": "bewogen"
       },
       "source_ids": [
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:bewegen"
     },
@@ -147,11 +99,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:biegen"
     },
@@ -163,10 +111,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:bieten"
     },
@@ -178,10 +123,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:binden"
     },
@@ -193,10 +135,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:bitten"
     },
@@ -220,10 +159,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:bleiben"
     },
@@ -259,10 +195,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:brennen"
     },
@@ -274,10 +207,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:bringen"
     },
@@ -289,10 +219,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:denken"
     },
@@ -328,10 +255,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:empfehlen"
     },
@@ -342,10 +266,7 @@
         "partizip_ii": "empfunden"
       },
       "source_ids": [
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:empfinden"
     },
@@ -357,10 +278,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:erschrecken"
     },
@@ -372,11 +290,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:essen"
     },
@@ -388,10 +302,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:fahren"
     },
@@ -403,10 +314,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:fallen"
     },
@@ -430,10 +338,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:finden"
     },
@@ -457,10 +362,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:fliehen"
     },
@@ -484,10 +386,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:fressen"
     },
@@ -499,10 +398,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:frieren"
     },
@@ -514,11 +410,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:geben"
     },
@@ -530,11 +422,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:gefallen"
     },
@@ -546,11 +434,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:gehen"
     },
@@ -562,10 +446,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:gelingen"
     },
@@ -577,10 +458,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:gelten"
     },
@@ -616,10 +494,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:gewinnen"
     },
@@ -642,10 +517,7 @@
         "partizip_ii": "geglichen"
       },
       "source_ids": [
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:gleichen"
     },
@@ -669,10 +541,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:greifen"
     },
@@ -696,10 +565,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:halten"
     },
@@ -711,11 +577,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:hängen"
     },
@@ -727,10 +589,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:heben"
     },
@@ -754,10 +613,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:helfen"
     },
@@ -769,10 +625,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:kennen"
     },
@@ -796,10 +649,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:kommen"
     },
@@ -822,10 +672,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:laden"
     },
@@ -837,10 +684,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:lassen"
     },
@@ -852,11 +696,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:laufen"
     },
@@ -868,10 +708,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:leiden"
     },
@@ -883,11 +720,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:leihen"
     },
@@ -899,11 +732,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:lesen"
     },
@@ -915,10 +744,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:liegen"
     },
@@ -942,10 +768,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:meiden"
     },
@@ -980,11 +803,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:mögen"
     },
@@ -1044,10 +863,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:raten"
     },
@@ -1083,11 +899,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:rennen"
     },
@@ -1111,10 +923,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:rufen"
     },
@@ -1126,10 +935,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:schaffen"
     },
@@ -1152,10 +958,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:scheinen"
     },
@@ -1167,10 +970,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:schieben"
     },
@@ -1194,11 +994,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:schlafen"
     },
@@ -1210,10 +1006,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:schlagen"
     },
@@ -1224,10 +1017,7 @@
         "partizip_ii": "geschlichen"
       },
       "source_ids": [
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:schleichen"
     },
@@ -1250,10 +1040,7 @@
         "partizip_ii": "geschmolzen"
       },
       "source_ids": [
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:schmelzen"
     },
@@ -1277,11 +1064,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:schreiben"
     },
@@ -1293,10 +1076,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:schreien"
     },
@@ -1331,11 +1111,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:schwimmen"
     },
@@ -1346,10 +1122,7 @@
         "partizip_ii": "geschwungen"
       },
       "source_ids": [
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:schwingen"
     },
@@ -1360,10 +1133,7 @@
         "partizip_ii": "geschworen"
       },
       "source_ids": [
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:schwören"
     },
@@ -1387,10 +1157,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:sein"
     },
@@ -1402,10 +1169,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:senden"
     },
@@ -1417,11 +1181,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:singen"
     },
@@ -1433,10 +1193,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:sinken"
     },
@@ -1448,10 +1205,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:sitzen"
     },
@@ -1475,11 +1229,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:sprechen"
     },
@@ -1502,10 +1252,7 @@
         "partizip_ii": "gestochen"
       },
       "source_ids": [
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:stechen"
     },
@@ -1516,10 +1263,7 @@
         "partizip_ii": "gesteckt"
       },
       "source_ids": [
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:stecken"
     },
@@ -1531,10 +1275,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:stehen"
     },
@@ -1546,10 +1287,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:stehlen"
     },
@@ -1573,11 +1311,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:sterben"
     },
@@ -1588,10 +1322,7 @@
         "partizip_ii": "gestrichen"
       },
       "source_ids": [
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:streichen"
     },
@@ -1603,10 +1334,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:streiten"
     },
@@ -1618,11 +1346,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:tragen"
     },
@@ -1634,11 +1358,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:treffen"
     },
@@ -1650,10 +1370,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:treiben"
     },
@@ -1677,10 +1394,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:trinken"
     },
@@ -1692,11 +1406,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:tun"
     },
@@ -1707,10 +1417,7 @@
         "partizip_ii": "verdorben"
       },
       "source_ids": [
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:verderben"
     },
@@ -1722,10 +1429,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:vergessen"
     },
@@ -1737,10 +1441,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:verlieren"
     },
@@ -1751,10 +1452,7 @@
         "partizip_ii": "verschwunden"
       },
       "source_ids": [
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:verschwinden"
     },
@@ -1789,11 +1487,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:waschen"
     },
@@ -1815,10 +1509,7 @@
         "partizip_ii": "gewandt / gewendet"
       },
       "source_ids": [
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:wenden"
     },
@@ -1829,10 +1520,7 @@
         "partizip_ii": "geworben"
       },
       "source_ids": [
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:werben"
     },
@@ -1844,11 +1532,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn",
-        "cygnet-tufs-de"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:werden"
     },
@@ -1860,10 +1544,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:werfen"
     },
@@ -1875,10 +1556,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:wissen"
     },
@@ -1901,10 +1579,7 @@
       },
       "source_ids": [
         "deutsch-mit-anna-strong-verbs-2024",
-        "d-seite-strong-verbs-reference",
-        "cygnet-odenet",
-        "cygnet-odwn-nl",
-        "cygnet-pwn"
+        "d-seite-strong-verbs-reference"
       ],
       "dataset_id": "de:ziehen"
     },
