@@ -743,6 +743,14 @@ module TreeInputHandler
     return true if active_node.nil?
 
     deleted_node_type = active_node[:type]
+    selected_before = if Array(@selected_tree_paths).any?
+                        visible_nodes_list.select do |node|
+                          @selected_tree_paths.include?(node[:path]) && node[:object]
+                        end
+                      else
+                        [active_node].select { |node| node[:object] }
+                      end
+    selected_object_ids = selected_before.map { |node| node[:object].object_id }.uniq
 
     # Ignore stale multi-selection paths: nothing valid can be deleted.
     if @selected_tree_paths && @selected_tree_paths.any?
@@ -779,6 +787,15 @@ module TreeInputHandler
     )
 
     @library_dirty = true
+
+    remaining_object_ids = @library.subjects.flat_map do |subject|
+      [subject.object_id] + subject.sources.flat_map do |source|
+        [source.object_id] + source.decks.map(&:object_id)
+      end
+    end
+    deleted_count = (selected_object_ids - remaining_object_ids).length
+    show_deletion_confirmation(:node, deleted_count) if deleted_count.positive? &&
+                                                         respond_to?(:show_deletion_confirmation, true)
 
     @selected_tree_paths = []
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
