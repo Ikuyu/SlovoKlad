@@ -301,10 +301,11 @@ class CliVerbTableImportTest < Minitest::Test
     parser.parse!(remaining)
 
     assert_equal '3', options[:fill_and_import_to_deck]
+    assert_equal 'terms.txt', options[:fill_and_import_terms_file]
     assert_equal 'nl', options[:verb_table_language]
     assert_equal true, options[:verb_table_language_set]
     assert CliHandler.send(:data_action_requested?, options)
-    assert_equal ['terms.txt', 'library.json'], remaining
+    assert_equal ['library.json'], remaining
   end
 
   def test_fill_and_import_to_deck_rejects_fewer_than_five_terms_before_lookup
