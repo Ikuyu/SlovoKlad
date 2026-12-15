@@ -792,8 +792,12 @@ module CliHandler
     puts format('  %-34s %8d', 'Generated', stats[:contexts_generated])
     puts format('  %-34s %8d', 'Overwritten', stats[:contexts_overwritten])
     puts format('  %-34s %8d', 'Kept existing', stats[:contexts_already_present])
-    failure_reasons = stats[:generation_errors].to_a.first(3)
-    failed_label = ['Failed', *failure_reasons].join(' — ')
+    failure_reasons = stats[:generation_errors].to_a.first(3).map do |message|
+      message.to_s
+             .sub(/\\AAI contexts rejected:\\s*/i, '')
+             .gsub(/(\\d+ too short) \\(\\d+ words?\\)/i, '\\1')
+    end
+    failed_label = failure_reasons.empty? ? 'Failed' : "Failed (#{failure_reasons.join('; ')})"
     puts format('  %-34s %8d', failed_label, stats[:generation_failed])
     puts
     puts 'OTHER'
