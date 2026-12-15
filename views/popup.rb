@@ -1358,7 +1358,7 @@ class PopupView
     form_spacer_count = Array(popup_data[:form_spacer_before]).length
     field_labels = popup_data[:field_labels] || {}
     popup_height = calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field,
-                                               readonly_fields.length + form_spacer_count, has_language_field,
+                                               readonly_fields.length + form_spacer_count + field_labels.length, has_language_field,
                                                (popup_data[:form_heading] ? 2 : 0))
     popup_area = calculate_centered_rect(frame.area, 70, popup_height)
 
@@ -1563,6 +1563,7 @@ class PopupView
     field_keys.each do |field_key|
       constraints << RatatuiRuby::Layout::Constraint.length(1) if spacer_before.include?(field_key)
       constraints << RatatuiRuby::Layout::Constraint.length(1)
+      constraints << RatatuiRuby::Layout::Constraint.length(1) if field_labels.key?(field_key)
     end
     constraints << RatatuiRuby::Layout::Constraint.length(1)
     constraints << RatatuiRuby::Layout::Constraint.length(1)
@@ -1578,14 +1579,11 @@ class PopupView
       chunk_index += 1 if spacer_before.include?(field_key)
       field = fields[field_key]
       if field_labels.key?(field_key)
-        label_width = field_labels.values.map { |label| Unicode::DisplayWidth.of(label.to_s) }.max + 1
-        row = indent_form_chunk(form_chunks[chunk_index])
-        label_chunk = RatatuiRuby::Layout::Rect.new(row.x, row.y, label_width, row.height)
-        input_chunk = RatatuiRuby::Layout::Rect.new(
-          row.x + label_width + 1, row.y, [row.width - label_width - 1, 0].max, row.height
-        )
-        render_form_field_label(frame, label_chunk, field_labels[field_key], label_width)
-        render_single_input_field(frame, input_chunk, field, field_key == focus, field_key, popup_data)
+        label_row = indent_form_chunk(form_chunks[chunk_index])
+        input_row = indent_form_chunk(form_chunks[chunk_index + 1])
+        render_form_field_label(frame, label_row, field_labels[field_key])
+        render_single_input_field(frame, input_row, field, field_key == focus, field_key, popup_data)
+        chunk_index += 1
       elsif field.respond_to?(:checked?)
         render_form_checkbox(frame, form_chunks[chunk_index], field, field_key == focus, field_key, popup_data)
       else
@@ -1614,7 +1612,7 @@ class PopupView
     RatatuiRuby::Layout::Rect.new(chunk.x + indentation, chunk.y, width, chunk.height)
   end
 
-  def self.render_form_field_label(frame, chunk, label, width)
+  def self.render_form_field_label(frame, chunk, label)
     settings = AppConfig.settings
     line = RatatuiRuby::Text::Line.new(spans: [
       RatatuiRuby::Text::Span.new(content: label.to_s, style: {
@@ -1622,7 +1620,7 @@ class PopupView
         bg: settings.theme_item(:background)
       })
     ])
-    frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: line, alignment: :right, wrap: false), chunk)
+    frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: line, alignment: :left, wrap: false), chunk)
   end
 
   def self.render_form_checkbox(frame, chunk, checkbox, is_focused, field_key, popup_data)
