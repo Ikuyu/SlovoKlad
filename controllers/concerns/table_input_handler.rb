@@ -1472,6 +1472,8 @@ module TableInputHandler
           when [:card, false] then :statusbar_multiple_cards_deleted
           when [:verb_entry, true] then :statusbar_one_verb_entry_deleted
           when [:verb_entry, false] then :statusbar_multiple_verb_entries_deleted
+          when [:node, true] then :statusbar_one_node_deleted
+          when [:node, false] then :statusbar_multiple_nodes_deleted
           end
     message = settings.language_string(key).gsub('%{count}', count.to_s)
     trigger_statusbar_message(message, type: :info) if respond_to?(:trigger_statusbar_message, true)
