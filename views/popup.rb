@@ -1600,19 +1600,27 @@ class PopupView
 
   def self.render_form_heading(frame, chunk, heading, popup_data = nil)
     settings = AppConfig.settings
-    popup_data[:mouse_form_heading_region] = {
-      x: chunk.x,
-      y: chunk.y,
-      width: Unicode::DisplayWidth.of(heading.to_s),
-      height: 1
-    } if popup_data && heading.to_s == 'Cloudflare'
-    line = RatatuiRuby::Text::Line.new(spans: [
-      RatatuiRuby::Text::Span.new(content: heading.to_s, style: {
-        fg: :white,
-        bg: settings.theme_item(:background),
-        modifiers: [:bold]
-      })
-    ])
+    heading_style = {
+      fg: :white,
+      bg: settings.theme_item(:background),
+      modifiers: [:bold]
+    }
+    spans = [
+      RatatuiRuby::Text::Span.new(content: heading.to_s, style: heading_style)
+    ]
+    if popup_data && heading.to_s == 'Cloudflare'
+      info_symbol = 'ⓘ'
+      heading_width = Unicode::DisplayWidth.of(heading.to_s)
+      popup_data[:mouse_form_heading_region] = {
+        x: chunk.x + heading_width + 1,
+        y: chunk.y,
+        width: Unicode::DisplayWidth.of(info_symbol),
+        height: 1
+      }
+      spans << RatatuiRuby::Text::Span.new(content: ' ', style: heading_style)
+      spans << RatatuiRuby::Text::Span.new(content: info_symbol, style: heading_style)
+    end
+    line = RatatuiRuby::Text::Line.new(spans: spans)
     frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: line, wrap: false), chunk)
   end
 
