@@ -258,7 +258,7 @@ module CliHandler
         options[:import_to_deck] = index.to_s.strip
       end
 
-      opts.on('--fill-and-import INDEX', 'Translate TERMS_FILE into LANG (--language required) and import into Deck INDEX') do |index|
+      opts.on('--fill-and-import INDEX', 'Translate terms from a text file (one per line); --language required') do |index|
         options[:fill_and_import_to_deck] = index.to_s.strip
       end
 
