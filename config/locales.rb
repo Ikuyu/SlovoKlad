@@ -570,7 +570,7 @@ module AppTranslations
       menu_app_name: '%<app_name>s',
       menu_help: 'Help',
       sub_menu_about: 'Over',
-      sub_menu_credentials: 'Credentials',
+      sub_menu_credentials: 'Toegangsgegevens',
       sub_menu_quit: 'Afsluiten',
       sub_menu_visit_website: 'Bezoek website',
       sub_menu_compose_support_email: 'Supportmail schrijven',
