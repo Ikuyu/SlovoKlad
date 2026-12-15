@@ -974,6 +974,10 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
         { fg: colors[:foreground], modifiers: [:dim] }
       end
 
+    # Cell styles override row styles in Ratatui. Carry the row background
+    # into every cell so alternate-row fills continue behind text and dividers.
+    cell_style[:bg] = row_style[:bg] if row_style.key?(:bg)
+
     highlight_style = { fg: colors[:search_fg], bg: colors[:search_bg], modifiers: [] }
 
     # Sluis de universele boolean 3x door voor alle kolommen!
@@ -1077,7 +1081,7 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
       end
     end
     rtl_table = table&.language.to_s == 'he'
-    cells = [RatatuiRuby::Widgets::Cell.new(content: checkbox_line), divider_cell.call]
+    cells = [RatatuiRuby::Widgets::Cell.new(content: checkbox_line, style: row_style), divider_cell.call]
     cells << highlighted_table_cell(card.term, widths[:term], row_style, highlight_style, search_regex, selected_row, term_hw, rtl_table)
     definitions.each_with_index do |definition, index|
       cells << divider_cell.call
@@ -1100,8 +1104,8 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
   safe_meaning_width = [widths[:meaning] - 2, 12].max
 
   cells = []
-  cells << RatatuiRuby::Widgets::Cell.new(content: checkbox_line)
-  cells << RatatuiRuby::Widgets::Cell.new(content: make_divider_line.call)
+  cells << RatatuiRuby::Widgets::Cell.new(content: checkbox_line, style: row_style)
+  cells << RatatuiRuby::Widgets::Cell.new(content: make_divider_line.call, style: row_style)
 
   # DOORGEGEVEN: Nu sturen we de pure handgeschreven boolean mee naar de cel!
   cells << highlighted_table_cell(card.term, widths[:term], row_style, highlight_style, search_regex, selected_row,
@@ -1369,7 +1373,7 @@ def highlighted_table_cell(raw_text, max_width, base_style, highlight_style, sea
     spans: protected_spans
   )
 
-  RatatuiRuby::Widgets::Cell.new(content: line)
+  RatatuiRuby::Widgets::Cell.new(content: line, style: base_style)
 rescue Regexp::TimeoutError
   notify_regex_timeout
   highlighted_table_cell(raw_text, max_width, base_style, highlight_style, nil, is_row_selected, is_handwritten, force_right_align, center_align)
