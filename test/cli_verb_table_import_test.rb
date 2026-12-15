@@ -297,7 +297,7 @@ class CliVerbTableImportTest < Minitest::Test
   def test_fill_and_import_to_deck_option_captures_index_file_and_target_language
     options = CliHandler.send(:default_options)
     parser = CliHandler.send(:build_option_parser, options)
-    remaining = ['--fill-and-import-to-deck', '3', 'terms.txt', '--language', 'nl', 'library.json']
+    remaining = ['--fill-and-import', '3', 'terms.txt', '--language', 'nl', 'library.json']
     parser.parse!(remaining)
 
     assert_equal '3', options[:fill_and_import_to_deck]
