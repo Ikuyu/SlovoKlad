@@ -118,22 +118,22 @@ class MenuBarView
           { x: shared_indicator_x, y: shared_indicator_y, width: 1, height: 1 }
         )
 
-        rotation_indicator_char = if app.respond_to?(:active_bar_rotation_indicator_symbol)
-                                    app.active_bar_rotation_indicator_symbol
+        spinner_char = if app.respond_to?(:active_bar_spinner_symbol)
+                                    app.active_bar_spinner_symbol
                                   end
-        rotation_indicator_active = rotation_indicator_char &&
-                                    rotation_indicator_char != ' ' &&
-                                    rotation_indicator_char != ''
+        spinner_active = spinner_char &&
+                                    spinner_char != ' ' &&
+                                    spinner_char != ''
 
-        if rotation_indicator_active
-          rotation_indicator_style = tui.style(
+        if spinner_active
+          spinner_style = tui.style(
             fg: AppConfig.settings.theme_item(:window_border),
             bg: AppConfig.settings.theme_item(:background),
             modifiers: [:bold]
           )
 
           frame.render_widget(
-            tui.paragraph(text: rotation_indicator_char.to_s, style: rotation_indicator_style),
+            tui.paragraph(text: spinner_char.to_s, style: spinner_style),
             RatatuiRuby::Layout::Rect.new(shared_indicator_x, shared_indicator_y, 1, 1)
           )
         else
