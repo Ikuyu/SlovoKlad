@@ -17,7 +17,7 @@ def draw_middle_right_region(tui, frame, region)
        (@active_focus.to_s == 'replace_mode' && @last_focus.to_s == 'table')) &&
       !is_statusbar_search &&
       !popup_is_displayed &&
-      !is_command_mode &&
+      !is_command_mode
     )
 
   menu_is_active = table_has_actual_focus
