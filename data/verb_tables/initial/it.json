@@ -10,38 +10,6 @@
       "url": "https://verbavia.com/blog/most-common-italian-verbs/",
       "license": "Used as a frequency-selection reference only; no conjugation tables or English definitions reproduced.",
       "citation": "Verbavia, The 100 most common Italian verbs, in order (updated 11 November 2026); ranked from Italian film and television dialogue."
-    },
-    {
-      "id": "cygnet-odwn-nl",
-      "name": "Open Dutch WordNet",
-      "version": "1.3.🦢",
-      "url": "http://wordpress.let.vupr.nl/odwn/",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "citation": "Open Dutch WordNet. Marten Postma and Emiel van Miltenburg and Roxane Segers and Anneleen Schoen and Piek Vossen, Proceedings of the Global WordNet Conference 2016, (2016)."
-    },
-    {
-      "id": "cygnet-omw-it",
-      "name": "MultiWordNet (Italian)",
-      "version": "2.0.🦢",
-      "url": "https://multiwordnet.fbk.eu/english/home.php",
-      "license": "https://creativecommons.org/licenses/by/3.0/",
-      "citation": "Emanuele Pianta, Luisa Bentivogli and Christian Girardi. 2002. *MultiWordNet: Developing an Aligned Multilingual Database*. In *Proceedings of the First International Conference on Global WordNet*. Mysore, India. January 21-25, 2002. pp 293-302."
-    },
-    {
-      "id": "cygnet-omw-iwn",
-      "name": "ItalWordNet",
-      "version": "2.0.🦢",
-      "url": "http://www.ilc.cnr.it/en/content/italwordnet",
-      "license": "http://opendefinition.org/licenses/odc-by/",
-      "citation": "Antonio Toral, Stefania Bracal, Monica Monachini and Claudia Soria. 2010. *Rejuvenating the Italian WordNet: upgrading, standardising, extending*. In *Proceedings of the 5th International Conference of the Global WordNet Association (GWC-2010)*. Mumbai."
-    },
-    {
-      "id": "cygnet-pwn",
-      "name": "Princeton WordNet",
-      "version": "3.0",
-      "url": "https://wordnet.princeton.edu/",
-      "license": "wordnet",
-      "citation": "Christiane Fellbaum (Ed.) 1998 WordNet: An electronic lexical database. MIT Press."
     }
   ],
   "verbs": [
@@ -52,11 +20,7 @@
         "past_participle": "stato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:essere"
     },
@@ -67,11 +31,7 @@
         "past_participle": "avuto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:avere"
     },
@@ -82,10 +42,7 @@
         "past_participle": "fatto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:fare"
     },
@@ -96,11 +53,7 @@
         "past_participle": "andato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:andare"
     },
@@ -111,11 +64,7 @@
         "past_participle": "detto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:dire"
     },
@@ -126,11 +75,7 @@
         "past_participle": "stato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:stare"
     },
@@ -141,11 +86,7 @@
         "past_participle": "potuto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:potere"
     },
@@ -156,11 +97,7 @@
         "past_participle": "saputo"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:sapere"
     },
@@ -171,10 +108,7 @@
         "past_participle": "voluto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:volere"
     },
@@ -185,10 +119,7 @@
         "past_participle": "dovuto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:dovere"
     },
@@ -199,11 +130,7 @@
         "past_participle": "visto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:vedere"
     },
@@ -214,11 +141,7 @@
         "past_participle": "pensato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:pensare"
     },
@@ -229,11 +152,7 @@
         "past_participle": "venuto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:venire"
     },
@@ -244,11 +163,7 @@
         "past_participle": "parlato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:parlare"
     },
@@ -259,11 +174,7 @@
         "past_participle": "preso"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:prendere"
     },
@@ -274,11 +185,7 @@
         "past_participle": "sentito"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:sentire"
     },
@@ -289,10 +196,7 @@
         "past_participle": "creduto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:credere"
     },
@@ -303,11 +207,7 @@
         "past_participle": "trovato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:trovare"
     },
@@ -318,11 +218,7 @@
         "past_participle": "lasciato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:lasciare"
     },
@@ -333,11 +229,7 @@
         "past_participle": "capito"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:capire"
     },
@@ -348,10 +240,7 @@
         "past_participle": "chiamato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:chiamare"
     },
@@ -362,11 +251,7 @@
         "past_participle": "dato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:dare"
     },
@@ -377,10 +262,7 @@
         "past_participle": "aspettato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:aspettare"
     },
@@ -391,11 +273,7 @@
         "past_participle": "guardato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:guardare"
     },
@@ -406,11 +284,7 @@
         "past_participle": "messo"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:mettere"
     },
@@ -421,11 +295,7 @@
         "past_participle": "cercato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:cercare"
     },
@@ -436,10 +306,7 @@
         "past_participle": "sembrato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:sembrare"
     },
@@ -450,11 +317,7 @@
         "past_participle": "tornato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:tornare"
     },
@@ -465,11 +328,7 @@
         "past_participle": "morto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:morire"
     },
@@ -480,11 +339,7 @@
         "past_participle": "chiesto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:chiedere"
     },
@@ -495,11 +350,7 @@
         "past_participle": "portato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:portare"
     },
@@ -521,11 +372,7 @@
         "past_participle": "conosciuto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:conoscere"
     },
@@ -536,10 +383,7 @@
         "past_participle": "riuscito"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:riuscire"
     },
@@ -550,11 +394,7 @@
         "past_participle": "finito"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:finire"
     },
@@ -565,11 +405,7 @@
         "past_participle": "tenuto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:tenere"
     },
@@ -580,11 +416,7 @@
         "past_participle": "ricordato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:ricordare"
     },
@@ -595,10 +427,7 @@
         "past_participle": "aiutato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:aiutare"
     },
@@ -609,10 +438,7 @@
         "past_participle": "servito"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:servire"
     },
@@ -623,10 +449,7 @@
         "past_participle": "perso"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:perdere"
     },
@@ -637,11 +460,7 @@
         "past_participle": "uscito"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:uscire"
     },
@@ -652,11 +471,7 @@
         "past_participle": "entrato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:entrare"
     },
@@ -667,10 +482,7 @@
         "past_participle": "ascoltato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:ascoltare"
     },
@@ -681,11 +493,7 @@
         "past_participle": "provato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:provare"
     },
@@ -696,11 +504,7 @@
         "past_participle": "lavorato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:lavorare"
     },
@@ -711,11 +515,7 @@
         "past_participle": "usato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:usare"
     },
@@ -726,11 +526,7 @@
         "past_participle": "amato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:amare"
     },
@@ -741,10 +537,7 @@
         "past_participle": "diventato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:diventare"
     },
@@ -755,11 +548,7 @@
         "past_participle": "passato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:passare"
     },
@@ -770,11 +559,7 @@
         "past_participle": "rimasto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:rimanere"
     },
@@ -785,11 +570,7 @@
         "past_participle": "mangiato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:mangiare"
     },
@@ -800,10 +581,7 @@
         "past_participle": "mandato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:mandare"
     },
@@ -814,11 +592,7 @@
         "past_participle": "aperto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:aprire"
     },
@@ -829,11 +603,7 @@
         "past_participle": "smesso"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:smettere"
     },
@@ -844,11 +614,7 @@
         "past_participle": "restato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:restare"
     },
@@ -859,11 +625,7 @@
         "past_participle": "cambiato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:cambiare"
     },
@@ -874,11 +636,7 @@
         "past_participle": "sperato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:sperare"
     },
@@ -889,11 +647,7 @@
         "past_participle": "continuato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:continuare"
     },
@@ -904,10 +658,7 @@
         "past_participle": "scoperto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:scoprire"
     },
@@ -918,11 +669,7 @@
         "past_participle": "vissuto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:vivere"
     },
@@ -933,10 +680,7 @@
         "past_participle": "iniziato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:iniziare"
     },
@@ -947,11 +691,7 @@
         "past_participle": "scritto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:scrivere"
     },
@@ -962,11 +702,7 @@
         "past_participle": "bevuto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:bere"
     },
@@ -977,11 +713,7 @@
         "past_participle": "fermato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:fermare"
     },
@@ -992,11 +724,7 @@
         "past_participle": "chiuso"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:chiudere"
     },
@@ -1007,11 +735,7 @@
         "past_participle": "pagato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:pagare"
     },
@@ -1022,11 +746,7 @@
         "past_participle": "dormito"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:dormire"
     },
@@ -1037,11 +757,7 @@
         "past_participle": "salvato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:salvare"
     },
@@ -1052,10 +768,7 @@
         "past_participle": "controllato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:controllare"
     },
@@ -1066,10 +779,7 @@
         "past_participle": "sbagliato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:sbagliare"
     },
@@ -1080,11 +790,7 @@
         "past_participle": "dimenticato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:dimenticare"
     },
@@ -1095,11 +801,7 @@
         "past_participle": "immaginato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:immaginare"
     },
@@ -1110,11 +812,7 @@
         "past_participle": "risposto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:rispondere"
     },
@@ -1125,11 +823,7 @@
         "past_participle": "incontrato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:incontrare"
     },
@@ -1140,11 +834,7 @@
         "past_participle": "deciso"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:decidere"
     },
@@ -1155,11 +845,7 @@
         "past_participle": "comprato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:comprare"
     },
@@ -1170,10 +856,7 @@
         "past_participle": "cominciato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:cominciare"
     },
@@ -1184,10 +867,7 @@
         "past_participle": "nascosto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:nascondere"
     },
@@ -1198,11 +878,7 @@
         "past_participle": "seguito"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:seguire"
     },
@@ -1213,11 +889,7 @@
         "past_participle": "giocato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:giocare"
     },
@@ -1228,11 +900,7 @@
         "past_participle": "vinto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:vincere"
     },
@@ -1243,11 +911,7 @@
         "past_participle": "ricevuto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:ricevere"
     },
@@ -1258,11 +922,7 @@
         "past_participle": "letto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:leggere"
     },
@@ -1273,10 +933,7 @@
         "past_participle": "studiato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:studiare"
     },
@@ -1287,11 +944,7 @@
         "past_participle": "venduto"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:vendere"
     },
@@ -1302,11 +955,7 @@
         "past_participle": "corso"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:correre"
     },
@@ -1317,10 +966,7 @@
         "past_participle": "viaggiato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:viaggiare"
     },
@@ -1331,10 +977,7 @@
         "past_participle": "abitato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:abitare"
     },
@@ -1345,10 +988,7 @@
         "past_participle": "svegliato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:svegliarsi"
     },
@@ -1359,11 +999,7 @@
         "past_participle": "alzato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:alzarsi"
     },
@@ -1374,10 +1010,7 @@
         "past_participle": "lavato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:lavarsi"
     },
@@ -1388,11 +1021,7 @@
         "past_participle": "pulito"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:pulire"
     },
@@ -1403,10 +1032,7 @@
         "past_participle": "preparato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:preparare"
     },
@@ -1417,10 +1043,7 @@
         "past_participle": "cucinato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:cucinare"
     },
@@ -1431,10 +1054,7 @@
         "past_participle": "imparato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:imparare"
     },
@@ -1445,10 +1065,7 @@
         "past_participle": "telefonato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:telefonare"
     },
@@ -1459,11 +1076,7 @@
         "past_participle": "spiegato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:spiegare"
     },
@@ -1474,11 +1087,7 @@
         "past_participle": "nuotato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-omw-iwn",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:nuotare"
     },
@@ -1489,10 +1098,7 @@
         "past_participle": "insegnato"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:insegnare"
     },
@@ -1503,10 +1109,7 @@
         "past_participle": "preferito"
       },
       "source_ids": [
-        "verbavia-it-frequency-2026-11-11",
-        "cygnet-odwn-nl",
-        "cygnet-omw-it",
-        "cygnet-pwn"
+        "verbavia-it-frequency-2026-11-11"
       ],
       "dataset_id": "it:preferire"
     }
