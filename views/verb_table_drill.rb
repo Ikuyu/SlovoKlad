@@ -217,8 +217,7 @@ class RatatuiRubyApp
         alternate_row = settings.alternate_rows_enabled && row_index.odd?
         alternate_bg = alternate_row && respond_to?(:alternate_table_row_background, true) ?
                          alternate_table_row_background(bg, settings.theme_item(:foreground)) : nil
-        selected_row = row_index == idx
-        divider_bg = selected_row ? settings.theme_item(:selected_row_background) : (alternate_bg || bg)
+        divider_bg = alternate_bg || bg
         divider_style = tui.style(fg: settings.theme_item(:window_border), bg: divider_bg)
         y = data_y + screen_row
         divider_positions.each do |divider_x|
