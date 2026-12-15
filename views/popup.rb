@@ -1627,7 +1627,9 @@ class PopupView
                     else
                       heading_style
                     end
-      spans << RatatuiRuby::Text::Span.new(content: info_symbol, style: info_style)
+      info_width = Unicode::DisplayWidth.of(info_symbol)
+      info_content = info_symbol + (' ' * [2 - info_width, 0].max)
+      spans << RatatuiRuby::Text::Span.new(content: info_content, style: info_style)
     end
     line = RatatuiRuby::Text::Line.new(spans: spans)
     frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: line, wrap: false), chunk)
