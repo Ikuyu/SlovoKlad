@@ -48,7 +48,7 @@ module StatusbarInputHandler
     when 'fill-meanings', 'fm'
       unless @verb_table_view_active && @library&.selected_verb_table
         trigger_statusbar_message(settings.language_string(:statusbar_fill_meanings_requires_verb_table), type: :warning)
-        next_command = false
+        return false
       else
         request_verb_table_meaning_fill
       end
