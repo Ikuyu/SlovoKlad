@@ -1075,7 +1075,12 @@ module StatusbarInputHandler
     selected_count = requested_indices.compact.uniq.count do |index|
       index.is_a?(Integer) && cards && index >= 0 && index < cards.length
     end
-    deleted = handle_card_deletion('backspace', false) if respond_to?(:handle_card_deletion, true)
+    @suppress_deletion_confirmation = true
+    deleted = begin
+      handle_card_deletion('backspace', false) if respond_to?(:handle_card_deletion, true)
+    ensure
+      @suppress_deletion_confirmation = false
+    end
     if deleted && selected_count.positive? && respond_to?(:trigger_statusbar_message, true)
       message_key = selected_count == 1 ? :statusbar_one_card_deleted : :statusbar_multiple_cards_deleted
       message = settings.language_string(message_key).gsub('%{count}', selected_count.to_s)
