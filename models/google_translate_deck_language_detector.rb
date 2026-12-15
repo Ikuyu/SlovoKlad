@@ -9,7 +9,7 @@ require_relative 'language_detection_error'
 # consumer Translate endpoint. The deck's stored language_code is not consulted.
 class GoogleTranslateDeckLanguageDetector
   ENDPOINT = 'https://translate.googleapis.com/translate_a/t'
-  MIN_TERMS = 3
+  MIN_TERMS = 5
   OPEN_TIMEOUT = 8
   READ_TIMEOUT = 20
 
