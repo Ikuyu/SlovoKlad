@@ -23,15 +23,17 @@ class DeckMeaningTranslationService
     @last_request_at = nil
   end
 
-  def fill_library(library, on_progress: nil)
-    decks = Array(library.subjects).flat_map do |subject|
+  def fill_library(library, target_decks: nil, on_progress: nil)
+    library_decks = Array(library.subjects).flat_map do |subject|
       Array(subject.sources).flat_map { |source| Array(source.decks) }
     end
+    decks = target_decks.nil? ? library_decks : Array(target_decks)
     cards = decks.flat_map { |deck| Array(deck.cards) }
+    library_cards = library_decks.flat_map { |deck| Array(deck.cards) }
     tasks = cards.select { |card| card.meaning.to_s.strip.empty? }
     return { target_language: nil, translated: 0, skipped: cards.length, failed: 0, quota_exhausted: false } if tasks.empty?
 
-    examples = cards.filter_map do |card|
+    examples = library_cards.filter_map do |card|
       value = card.meaning.to_s.strip
       value unless value.empty?
     end.uniq.first(SAMPLE_SIZE)
