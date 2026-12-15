@@ -783,12 +783,10 @@ module CliHandler
 
     target_deck = resolve_import_target_deck(deck_index, db)
     existing_cards = Array(target_deck.cards).to_h { |card| [card.term.to_s.strip.downcase, card] }
-    terms_to_translate = terms.reject do |term|
-      existing_card = existing_cards[term.downcase]
-      existing_card && !existing_card.meaning.to_s.strip.empty?
-    end
+    # This workflow is additive only: never translate into or modify an existing card.
+    terms_to_translate = terms.reject { |term| existing_cards.key?(term.downcase) }
     if terms_to_translate.empty?
-      puts "Finished: imported 0; already in Deck #{terms.length}; meaning unavailable 0; retry later 0."
+      puts "Finished: new cards with meanings 0."
       return
     end
     require_relative '../models/google_translate_deck_language_detector'
@@ -827,8 +825,6 @@ module CliHandler
     end
 
     imported = 0
-    filled_existing = 0
-    skipped_existing = terms.length - terms_to_translate.length
     missing = 0
     retry_later = 0
     results.each_with_index do |result, index|
@@ -843,20 +839,13 @@ module CliHandler
         next
       end
 
-      if (existing_card = existing_cards[term.downcase])
-        # Never replace an existing meaning; only complete an empty field.
-        existing_card.meaning = meaning if existing_card.meaning.to_s.strip.empty?
-        filled_existing += 1
-      else
-        target_deck.cards ||= []
-        new_card = Card.new(term, nil, meaning)
-        target_deck.cards << new_card
-        existing_cards[term.downcase] = new_card
-        imported += 1
-      end
+      # Existing terms were filtered out before translation; only append new cards.
+      target_deck.cards ||= []
+      target_deck.cards << Card.new(term, nil, meaning)
+      imported += 1
     end
 
-    if imported.positive? || filled_existing.positive?
+    if imported.positive?
       save_result = db.save(target_file)
       if save_result.is_a?(StandardError)
         warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
@@ -864,7 +853,10 @@ module CliHandler
       end
     end
 
-    puts "Finished: imported #{imported}; filled existing cards #{filled_existing}; kept existing meanings #{skipped_existing}; meaning unavailable #{missing}; retry later #{retry_later}."
+    summary = ["Finished: new cards with meanings #{imported}."]
+    summary << "Meanings unavailable: #{missing}." if missing.positive?
+    summary << "Retry later: #{retry_later}." if retry_later.positive?
+    puts summary.join("\\n")
   end
 
   private_class_method def self.execute_context_generation_action(db, target_file)
