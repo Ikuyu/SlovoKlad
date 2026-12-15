@@ -135,7 +135,13 @@ module CliHandler
   # Continuation lines align with the description column in OptionParser.
   private_class_method def self.wrap_cli_option_description(description, terminal_width, indent:)
     available_width = [terminal_width - indent, 1].max
-    words = description.to_s.split(/\s+/)
+    words = description.to_s.split(/\s+/).flat_map do |word|
+      if word.length > available_width
+        word.each_char.each_slice(available_width).map(&:join)
+      else
+        [word]
+      end
+    end
     lines = []
     current_line = +''
 
@@ -197,8 +203,9 @@ module CliHandler
       end
 
       summary_indent_width = 4
-      minimum_description_width = 16
-      summary_width = [[terminal_width - summary_indent_width - minimum_description_width - 1, 1].max, 29].min
+      minimum_description_width = 12
+      minimum_option_width = ['--import-to INDEX', '--import-to-deck INDEX', '--fill-and-import INDEX', '--import-verb-tables'].map(&:length).max + 1
+      summary_width = [[terminal_width - summary_indent_width - minimum_description_width - 1, 29].min, minimum_option_width].max
 
       opts.summary_indent = ' ' * summary_indent_width
       opts.summary_width = summary_width
