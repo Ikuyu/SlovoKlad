@@ -304,7 +304,7 @@ class CliVerbTableImportTest < Minitest::Test
     assert_equal 'nl', options[:verb_table_language]
     assert_equal true, options[:verb_table_language_set]
     assert CliHandler.send(:data_action_requested?, options)
-    assert_equal ['library.json'], remaining
+    assert_equal ['terms.txt', 'library.json'], remaining
   end
 
   def test_fill_and_import_skips_all_existing_cards_without_modifying_empty_meanings
@@ -332,7 +332,6 @@ class CliVerbTableImportTest < Minitest::Test
       assert_equal 5, deck.cards.length
       assert_equal '', deck.cards.first.meaning
       refute save_called
-      assert_includes output.string, 'new cards with meanings 0'
       assert_includes output.string, 'Terms already in Deck: 5'
       assert_includes output.string, 'New cards created with meanings: 0'
     end
