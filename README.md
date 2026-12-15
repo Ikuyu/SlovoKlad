@@ -51,6 +51,23 @@ overwritten.
 Translations and positive lexical checks are cached under
 `~/.cache/slovoklad/verb_meanings.json`.
 
+
+
+To fill missing meanings for ordinary vocabulary cards in all decks, run:
+
+```bash
+bundle exec ruby app.rb --fill-meanings path/to/library.json
+```
+
+The same action is available as **Fill meanings** in a deck's context menu.
+Google Translate determines the target language by checking up to five existing
+meanings from across the library. If no target language can be identified, the
+action stops without changing the library. Missing terms are translated directly
+without dictionary validation; existing meanings are never overwritten. The
+command can use the configured Google Cloud Translation API, or the public Google
+Translate endpoint by default. Temporary failures are skipped so other terms can
+still be processed; a provider rate limit stops the remaining requests.
+
 Google's consumer endpoints are undocumented and may rate-limit or change without
 notice. Batch requests reduce the number of HTTP calls; they do not guarantee
 availability or bypass provider limits. MyMemory has a limited anonymous daily quota, which may also be exhausted.
