@@ -1351,11 +1351,12 @@ class PopupView
     is_search_or_replace = field_keys.include?(:query)
     has_replace          = field_keys.include?(:replace)
     has_name_field       = field_keys.include?(:name)
+    has_language_field   = field_keys.include?(:language)
 
     readonly_fields = Array(popup_data[:readonly_fields])
     form_spacer_count = Array(popup_data[:form_spacer_before]).length
     popup_height = calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field,
-                                               readonly_fields.length + form_spacer_count)
+                                               readonly_fields.length + form_spacer_count, has_language_field)
     popup_area = calculate_centered_rect(frame.area, 70, popup_height)
 
     set_popup_mouse_close_region(popup_data, popup_area)
@@ -1380,14 +1381,13 @@ class PopupView
   end
 
   def self.calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field,
-                                       readonly_fields_count = 0)
+                                       readonly_fields_count = 0, has_language_field = false)
     if is_search_or_replace
       has_replace ? 8 : 7
     elsif readonly_fields_count.positive?
       [field_keys.length + readonly_fields_count + 4, 6].max
-    elsif has_name_field
+    elsif has_name_field || has_language_field
       # Reserve exactly one row per field, one spacer, one hint, and borders.
-      # A single-field rename popup therefore needs five rows, not seven.
       [field_keys.length + 4, 5].max
     else
       # Reserve one row per field, one spacer row, one hint row, and borders.
