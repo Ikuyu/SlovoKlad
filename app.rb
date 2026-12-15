@@ -2105,7 +2105,7 @@ class RatatuiRubyApp
       %w[move moved].include?(kind) &&
       @popup&.active? &&
       @popup.active_popup[:type] == :context_menu &&
-      @popup.active_popup[:context_menu_source] == :table
+      %i[table tree].include?(@popup.active_popup[:context_menu_source])
 
       popup = @popup.active_popup
       items = popup[:items] || []
@@ -2586,6 +2586,8 @@ class RatatuiRubyApp
               handle_undo_redo_shortcuts('z', true, false)
             when :redo
               handle_undo_redo_shortcuts('y', true, false)
+            when :generate_tree_contexts
+              request_tree_context_generation
             when :toggle_expand
               @selected_tree_paths = []
               selected_index = @tree.visible_nodes.index do |item|
