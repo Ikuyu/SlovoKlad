@@ -249,7 +249,7 @@ class CliVerbTableImportTest < Minitest::Test
       parser.parse!(remaining)
 
       assert_equal true, options[:import_verb_tables]
-      assert_equal ['terms.txt', 'library.json'], remaining
+      assert_equal ['library.json'], remaining
     end
   end
 
@@ -311,7 +311,7 @@ class CliVerbTableImportTest < Minitest::Test
     Dir.mktmpdir('slovoklad-existing-terms') do |directory|
       terms_path = File.join(directory, 'terms.txt')
       terms = %w[one two three four five]
-      File.write(terms_path, terms.join("\\n"), encoding: 'UTF-8')
+      File.write(terms_path, terms.join("\n"), encoding: 'UTF-8')
       existing_cards = terms.map { |term| Struct.new(:term, :meaning).new(term, term == 'one' ? '' : "meaning of #{term}") }
       deck = Struct.new(:cards).new(existing_cards)
       db = Object.new
