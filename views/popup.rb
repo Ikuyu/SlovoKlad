@@ -1650,7 +1650,11 @@ class PopupView
     y = [[region[:y], frame.area.y].max, frame.area.y + frame.area.height - height].min
     area = RatatuiRuby::Layout::Rect.new(x, y, width, height)
     block = RatatuiRuby::Widgets::Block.new(
-      border_style: { fg: settings.theme_item(:window_border), bg: settings.theme_item(:background) },
+      border_style: {
+        fg: settings.theme_item(:window_border),
+        bg: settings.theme_item(:background),
+        modifiers: [:reversed]
+      },
       style: { bg: settings.theme_item(:background) },
       borders: [:all],
       border_type: settings.corner
