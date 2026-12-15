@@ -264,7 +264,7 @@ module CliHandler
         options[:import_verb_tables] = true
       end
 
-      opts.on('--language LANG', 'Dataset language for --import-verb-tables (e.g. ru); omit for English') do |language|
+      opts.on('--language LANG', 'Target language for --fill-and-import-to-deck; dataset language for --import-verb-tables') do |language|
         options[:verb_table_language] = language.to_s.strip.downcase
         options[:verb_table_language_set] = true
       end
