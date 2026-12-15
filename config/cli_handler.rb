@@ -211,13 +211,13 @@ module CliHandler
       opts.summary_width = summary_width
       description_indent = summary_indent_width + summary_width + 1
 
-      opts.on('-v', '--version', 'Show version and website information') do
+      opts.on('-v', '--version', wrap_cli_option_description('Show version and website information', terminal_width, indent: description_indent)) do
         puts "#{@app_name} v#{@app_version}"
         puts "Website: https://github.com/Ikuyu/#{@app_name}"
         exit(0)
       end
 
-      opts.on('-a', '--about', 'Show application and author information') do
+      opts.on('-a', '--about', wrap_cli_option_description('Show application and author information', terminal_width, indent: description_indent)) do
         puts <<~ABOUT
           #{@app_name} – TUI dashboard study aid
           Version #{@app_version}
@@ -242,31 +242,31 @@ module CliHandler
         exit(0)
       end
 
-      opts.on('-s', '--skip-startup', 'Skip startup screen') do
+      opts.on('-s', '--skip-startup', wrap_cli_option_description('Skip startup screen', terminal_width, indent: description_indent)) do
         options[:skip_startup] = true
       end
-      opts.on('--no-mouse', 'Disable mouse capture for this session') do
+      opts.on('--no-mouse', wrap_cli_option_description('Disable mouse capture for this session', terminal_width, indent: description_indent)) do
         options[:no_mouse] = true
       end
 
-      opts.on('--no-sounds', 'Disable non-essential sounds for this session') do
+      opts.on('--no-sounds', wrap_cli_option_description('Disable non-essential sounds for this session', terminal_width, indent: description_indent)) do
         options[:no_sounds] = true
       end
 
       opts.on('--speech-command COMMAND',
-              'Speech command using {text}, or persistent:COMMAND for a JSON-lines worker') do |command|
+              wrap_cli_option_description('Speech command using {text}, or persistent:COMMAND for a JSON-lines worker', terminal_width, indent: description_indent)) do |command|
         options[:speech_command] = command
       end
 
-      opts.on('--speech-voice VOICE', 'Name of the voice to use') do |voice|
+      opts.on('--speech-voice VOICE', wrap_cli_option_description('Name of the voice to use', terminal_width, indent: description_indent)) do |voice|
         options[:speech_voice] = voice
       end
 
-      opts.on('--speech-lang LANG', 'Speech language code (e.g. ru, en, nl)') do |lang|
+      opts.on('--speech-lang LANG', wrap_cli_option_description('Speech language code (e.g. ru, en, nl)', terminal_width, indent: description_indent)) do |lang|
         options[:speech_lang] = lang
       end
 
-      opts.on('-t', '--tree', 'Print the library tree with Source and Deck indices') do
+      opts.on('-t', '--tree', wrap_cli_option_description('Print the library tree with Source and Deck indices', terminal_width, indent: description_indent)) do
         options[:tree] = true
       end
 
@@ -288,7 +288,7 @@ module CliHandler
         options[:fill_and_import_to_deck] = index.to_s.strip
       end
 
-      opts.on('--list-verb-tables', 'List available bundled verb-table datasets') do
+      opts.on('--list-verb-tables', wrap_cli_option_description('List available bundled verb-table datasets', terminal_width, indent: description_indent)) do
         options[:list_verb_tables] = true
       end
 
@@ -296,41 +296,41 @@ module CliHandler
         options[:import_verb_tables] = true
       end
 
-      opts.on('--language LANG', 'Target language for --fill-and-import; dataset language for --import-verb-tables') do |language|
+      opts.on('--language LANG', wrap_cli_option_description('Target language for --fill-and-import; dataset language for --import-verb-tables', terminal_width, indent: description_indent)) do |language|
         options[:verb_table_language] = language.to_s.strip.downcase
         options[:verb_table_language_set] = true
       end
 
-      opts.on('--reset-verb-tables', 'Delete all verb tables from the library FILE') do
+      opts.on('--reset-verb-tables', wrap_cli_option_description('Delete all verb tables from the library FILE', terminal_width, indent: description_indent)) do
         options[:reset_verb_tables] = true
       end
 
-      opts.on('--fill-verb-meanings LANG', 'Fill missing verb meanings in FILE; LANG is the target language (e.g. nl)') do |lang|
+      opts.on('--fill-verb-meanings LANG', wrap_cli_option_description('Fill missing verb meanings in FILE; LANG is the target language (e.g. nl)', terminal_width, indent: description_indent)) do |lang|
         options[:fill_verb_meanings] = lang.to_s.strip.downcase
       end
 
-      opts.on('--generate-context', 'Use AI to generate 3–10 word example contexts') do
+      opts.on('--generate-context', wrap_cli_option_description('Use AI to generate 3–10 word example contexts', terminal_width, indent: description_indent)) do
         options[:generate_context] = true
       end
 
-      opts.on('--configure-services', 'Configure Google Translate and Cloudflare service credentials') do
+      opts.on('--configure-services', wrap_cli_option_description('Configure Google Translate and Cloudflare service credentials', terminal_width, indent: description_indent)) do
         options[:configure_services] = true
       end
 
-      opts.on('--import-apkg APKG_FILE', 'Import this Anki package into the library FILE') do |file|
+      opts.on('--import-apkg APKG_FILE', wrap_cli_option_description('Import this Anki package into the library FILE', terminal_width, indent: description_indent)) do |file|
         options[:import_apkg] = true
         options[:apkg_path] = File.expand_path(file.to_s.strip.gsub(/["']/, ''), Dir.pwd)
       end
 
-      opts.on('-e', '--export FORMAT', %w[csv xml], 'Export FILE as CSV or XML') do |format|
+      opts.on('-e', '--export FORMAT', %w[csv xml], wrap_cli_option_description('Export FILE as CSV or XML', terminal_width, indent: description_indent)) do |format|
         options[:export] = format.downcase
       end
 
-      opts.on('-r', '--reset', 'Reset FILE (cannot be undone)') do
+      opts.on('-r', '--reset', wrap_cli_option_description('Reset FILE (cannot be undone)', terminal_width, indent: description_indent)) do
         options[:reset] = true
       end
 
-      opts.on('-d', '--dedup', 'Remove duplicate entries from FILE (cannot be undone)') do
+      opts.on('-d', '--dedup', wrap_cli_option_description('Remove duplicate entries from FILE (cannot be undone)', terminal_width, indent: description_indent)) do
         options[:dedup] = true
       end
     end
