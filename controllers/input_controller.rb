@@ -2041,8 +2041,26 @@ def handle_global_input_shortcuts(key, modifiers, key_raw_check, has_ctrl_check,
                                   is_already_studying)
   return nil if key_raw_check.nil?
 
-  # F10 activates the menu bar and opens the verb-table language selector.
-  # Shift+F10 remains reserved for the focused item's context menu.
+  # F6 opens the verb-table language selector directly.
+  # F10 always activates the menu bar; Shift+F10 opens the context menu.
+  if key_raw_check == 'f6' && !has_shift_check && !has_ctrl_check && !has_alt_check && !popup_is_active &&
+     @verb_table_view_active == true
+    unless @active_focus == :menu
+      clear_panel_selections_for_menu_focus if respond_to?(:clear_panel_selections_for_menu_focus, true)
+      @menu_origin_focus = @active_focus
+      @cockpit_panel_anchor = @active_focus
+      close_command_mode_for_mouse(:menu) if respond_to?(:close_command_mode_for_mouse, true)
+    end
+
+    @active_focus = :menu
+    @last_focus = :menu
+    @menu_dropdown_open = false
+    @active_submenu_idx = 0
+    @active_menu_idx = MenuBarView.menu_data(self).length
+    handle_menu_input(:enter)
+    return true
+  end
+
   if key_raw_check == 'f10' && !has_shift_check && !has_ctrl_check && !has_alt_check && !popup_is_active
     unless @active_focus == :menu
       clear_panel_selections_for_menu_focus if respond_to?(:clear_panel_selections_for_menu_focus, true)
@@ -2055,13 +2073,7 @@ def handle_global_input_shortcuts(key, modifiers, key_raw_check, has_ctrl_check,
     @last_focus = :menu
     @menu_dropdown_open = false
     @active_submenu_idx = 0
-
-    if @verb_table_view_active == true
-      @active_menu_idx = MenuBarView.menu_data(self).length
-      handle_menu_input(:enter)
-    else
-      @active_menu_idx = 0
-    end
+    @active_menu_idx = 0
     return true
   end
 
