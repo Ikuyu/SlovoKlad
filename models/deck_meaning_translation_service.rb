@@ -85,6 +85,7 @@ class DeckMeaningTranslationService
       document = google_request(text, 'en', 'auto')
       code = document.is_a?(Array) ? document[2].to_s.downcase : ''
     end
+    code = code.split(/[-_]/).first.to_s
     code.match?(/\A[a-z]{2,3}\z/) ? code : nil
   end
 
