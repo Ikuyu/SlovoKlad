@@ -377,6 +377,10 @@ module TreeMouseHandler
     context_actions << :generate_tree_contexts
 
     unless node[:type] == :deck
+      # Keep the generation action in its own section, separate from the
+      # node-specific Expand/Collapse action below it.
+      context_items << :separator
+      context_actions << nil
       context_items << (node_expanded ? 'Collapse' : 'Expand')
       context_actions << :toggle_expand
     end
