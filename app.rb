@@ -2141,6 +2141,21 @@ class RatatuiRubyApp
     in { type: :mouse, kind:, x:, y: } if
       %w[move moved].include?(kind) &&
       @popup&.active? &&
+      @popup.active_popup[:type] == :form &&
+      @popup.active_popup[:form_heading] == 'Cloudflare'
+
+      popup = @popup.active_popup
+      region = popup[:mouse_form_heading_region]
+      popup[:cloudflare_tooltip_visible] = !!(
+        region &&
+        x >= region[:x] && x < region[:x] + region[:width] &&
+        y >= region[:y] && y < region[:y] + region[:height]
+      )
+      false
+
+    in { type: :mouse, kind:, x:, y: } if
+      %w[move moved].include?(kind) &&
+      @popup&.active? &&
       @popup.active_popup[:type] == :context_menu &&
       %i[table tree].include?(@popup.active_popup[:context_menu_source])
 
