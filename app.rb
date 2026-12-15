@@ -2318,6 +2318,14 @@ class RatatuiRubyApp
         return false
       end
 
+      # A running exercise must regain keyboard/mouse focus before its
+      # mode-specific click handler checks focus. Never steal input from a modal
+      # popup.
+      if @current_study_mode && !(@popup&.active?)
+        @active_focus = :study_focus_mode
+        @last_focus = :study_focus_mode
+      end
+
       # Quiz uses the whole study canvas for answer reveal. Route its click
       # before tree/table hit-testing so the underlying panels cannot consume it.
       if @current_study_mode == :quiz
