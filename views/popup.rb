@@ -1610,7 +1610,7 @@ class PopupView
     frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: line, wrap: false), chunk)
   end
 
-  def self.indent_form_chunk(chunk, indentation = 3)
+  def self.indent_form_chunk(chunk, indentation = 1)
     width = [chunk.width - indentation, 0].max
     RatatuiRuby::Layout::Rect.new(chunk.x + indentation, chunk.y, width, chunk.height)
   end
