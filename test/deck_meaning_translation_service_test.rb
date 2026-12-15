@@ -21,9 +21,9 @@ class DeckMeaningTranslationServiceTest < Minitest::Test
 
     private
 
-    def detect_language(text)
-      @samples << text
-      text == 'hola' ? 'es' : 'fr'
+    def detect_target_language(examples)
+      @samples.concat(examples)
+      'fr'
     end
 
     def translate(term, target)
@@ -58,6 +58,16 @@ class DeckMeaningTranslationServiceTest < Minitest::Test
     assert_equal 'translated fleur', cards[7].meaning
     assert_equal 2, stats[:translated]
     assert_equal 'fr', stats[:target_language]
+  end
+
+  def test_requires_at_least_three_existing_meanings_for_language_detection
+    cards = [Card.new('hello', 'hallo'), Card.new('world', 'wereld')]
+
+    error = assert_raises(DeckMeaningTranslationService::TranslationError) do
+      StubService.new.fill_library(build_library(cards))
+    end
+
+    assert_match(/At least 3 existing meanings/, error.message)
   end
 
   def test_stops_before_translation_when_no_existing_meanings_can_be_sampled
