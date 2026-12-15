@@ -9,7 +9,6 @@ require_relative 'models/library'
 require_relative 'models/deck_context_generation_service'
 require_relative 'models/cloudflare_ai_context_generator'
 require_relative 'models/provider_credentials_store'
-require_relative 'models/deck_meaning_translation_service'
 require_relative 'lib/library_history_manager'
 require_relative 'lib/rattree'
 require_relative 'config/software_cursor'
@@ -942,130 +941,6 @@ class RatatuiRubyApp
     trigger_statusbar_message(message, type: :info)
   end
 
-  def start_deck_meaning_fill
-    if @meaning_fill_thread&.alive? || @meaning_fill_pending
-      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_meaning_fill_running), type: :info)
-      return false
-    end
-
-    selected_deck = selected_library_deck
-    return false unless selected_deck
-
-    snapshot_decks = {}
-    snapshot_subjects = Array(@library.subjects).map do |subject|
-      sources = Array(subject.sources).map do |source|
-        decks = Array(source.decks).map do |deck|
-          cards = Array(deck.cards).map do |card|
-            copy = Card.new(card.term.to_s, card.context.to_s, card.meaning.to_s)
-            copy.id = card.id
-            copy
-          end
-          snapshot_deck = Struct.new(:cards).new(cards)
-          snapshot_decks[deck.id.to_s] = snapshot_deck
-          snapshot_deck
-        end
-        Struct.new(:decks).new(decks)
-      end
-      Struct.new(:sources).new(sources)
-    end
-    library_snapshot = Struct.new(:subjects).new(snapshot_subjects)
-
-    config = ProviderCredentialsStore.new.read('google_translate')
-    provider = config['mode'].to_s == 'cloud_api' && !config['api_key'].to_s.strip.empty? ? 'cloud_api' : 'endpoint'
-    service = DeckMeaningTranslationService.new(
-      provider: provider,
-      api_key: config['api_key']
-    )
-    @meaning_fill_pending = true
-    @meaning_fill_mutex ||= Mutex.new
-    @meaning_fill_result = nil
-    @meaning_fill_thread = Thread.new do
-      begin
-        target_deck = snapshot_decks[selected_deck.id.to_s]
-        stats = service.fill_library(library_snapshot, target_decks: [target_deck])
-        meanings = {}
-        snapshot_subjects.each do |subject|
-          Array(subject.sources).each do |source|
-            Array(source.decks).each do |deck|
-              Array(deck.cards).each do |card|
-                value = card.meaning.to_s.strip
-                meanings[card.id.to_s] = value unless value.empty?
-              end
-            end
-          end
-        end
-        payload = { stats: stats, meanings: meanings }
-      rescue StandardError => error
-        payload = { error: error }
-      end
-      @meaning_fill_mutex.synchronize { @meaning_fill_result = payload }
-    end
-    trigger_statusbar_message(
-      AppConfig.settings.language_string(:statusbar_meaning_fill_started),
-      type: :info,
-      expires: false
-    )
-    true
-  end
-
-  def handle_deck_meaning_fill_completion
-    return unless @meaning_fill_pending && @meaning_fill_mutex
-
-    result = @meaning_fill_mutex.synchronize do
-      value = @meaning_fill_result
-      @meaning_fill_result = nil if value
-      value
-    end
-    return unless result
-
-    @meaning_fill_pending = false
-    @meaning_fill_thread = nil
-    if result[:error]
-      trigger_statusbar_message(
-        "#{AppConfig.settings.language_string(:statusbar_meaning_fill_failed)}: #{result[:error].message}",
-        type: :warning
-      )
-      return
-    end
-
-    updates = []
-    Array(@library.subjects).each do |subject|
-      Array(subject.sources).each do |source|
-        Array(source.decks).each do |deck|
-          Array(deck.cards).each do |card|
-            translated = result.dig(:meanings, card.id.to_s)
-            updates << [card, translated] if card.meaning.to_s.strip.empty? && translated && !translated.empty?
-          end
-        end
-      end
-    end
-    applied = 0
-    if updates.any?
-      allow_snapshot!
-      save_history_snapshot(target: { type: :tree, path: @tree&.selected_path })
-      updates.each do |card, translated|
-        next unless card.meaning.to_s.strip.empty?
-
-        card.meaning = translated
-        applied += 1
-      end
-      @library_dirty = true
-      @active_cards_cache_node = nil
-      @active_cards_cache_cards = nil
-      @table_visual_cache = {}
-    end
-    stats = result[:stats] || {}
-    if stats[:target_language].nil? && stats[:translated].to_i.zero? && stats[:failed].to_i.zero?
-      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_meaning_fill_none), type: :info)
-      return
-    end
-    message = AppConfig.settings.language_string(:statusbar_meaning_fill_completed)
-      .gsub('%{translated}', applied.to_s)
-      .gsub('%{failed}', stats[:failed].to_i.to_s)
-      .gsub('%{language}', stats[:target_language].to_s)
-    trigger_statusbar_message(message, type: stats[:quota_exhausted] ? :warning : :info)
-  end
-
   def find_library_deck_by_id(deck_id)
     Array(@library&.subjects).each do |subject|
       Array(subject.sources).each do |source|
@@ -1108,7 +983,6 @@ class RatatuiRubyApp
       handle_test_start_transition
       handle_rotation_indicator_tick
       handle_deck_context_generation_completion
-      handle_deck_meaning_fill_completion
       handle_test_timer_tick
       handle_two_of_a_kind_pending_turn
       check_tree_long_press
@@ -1894,7 +1768,7 @@ class RatatuiRubyApp
           popup[:selected_index] = index
           selected_action = actions[index]
 
-          if %i[sort_submenu study_submenu enrich_submenu].include?(selected_action)
+          if %i[sort_submenu study_submenu].include?(selected_action)
             configure_context_menu_submenu(popup, selected_action)
           else
             popup[:submenu_items] = []
@@ -2156,12 +2030,6 @@ class RatatuiRubyApp
               handle_table_sorting(submenu_action)
             elsif popup[:actions][popup[:selected_index]] == :study_submenu
               process_key_input(submenu_action, ['alt'])
-            elsif popup[:actions][popup[:selected_index]] == :enrich_submenu
-              if submenu_action == :generate_contexts
-                request_deck_context_generation
-              elsif submenu_action == :fill_meanings
-                start_deck_meaning_fill
-              end
             end
 
           elsif x >= x0 && x < x0 + width - 1 &&
@@ -2224,8 +2092,6 @@ class RatatuiRubyApp
                 trigger_context_menu_search_replace(true)
               when :generate_contexts
                 request_deck_context_generation unless popup[:verb_table_context]
-              when :fill_meanings
-                start_deck_meaning_fill unless popup[:verb_table_context]
               when :study
                 start_verb_table_drill(AppConfig.settings) if popup[:verb_table_context]
               when :play
