@@ -1416,11 +1416,65 @@ module TableInputHandler
   end
 
   def handle_card_deletion(key, has_alt)
+    return handle_verb_table_deletion(key, has_alt) if @verb_table_view_active
+
     context = build_card_deletion_context(key, has_alt)
     return false unless context
-    return handle_multi_card_deletion(context) if context[:multi_select]
 
-    handle_single_card_deletion(context)
+    selected_count = if context[:multi_select]
+                       Array(@selected_table_rows).uniq.count do |index|
+                         index.is_a?(Integer) && index >= 0 && index < context[:cards_list].length
+                       end
+                     else
+                       row = @table_state&.selected
+                       row.is_a?(Integer) && row >= 0 && row < context[:cards_list].length ? 1 : 0
+                     end
+    deleted = context[:multi_select] ? handle_multi_card_deletion(context) : handle_single_card_deletion(context)
+    show_deletion_confirmation(:card, selected_count) if deleted && selected_count.positive?
+    deleted
+  end
+
+  def handle_verb_table_deletion(key, has_alt)
+    key_str = key.to_s.strip.downcase
+    return false if has_alt || !(['backspace', 'f8', '-', "\\x7f", '127'].include?(key_str) || key == :backspace)
+
+    table = @library&.selected_verb_table
+    verbs = Array(table&.verbs)
+    return false unless table && !verbs.empty?
+
+    selected_index = @table_state&.selected
+    multi_select = (key == :backspace || %w[backspace \\x7f 127].include?(key_str)) &&
+                   Array(@selected_table_rows).any?
+    indices = if multi_select
+                Array(@selected_table_rows).select { |i| i.is_a?(Integer) && i >= 0 && i < verbs.length }.uniq
+              else
+                selected_index.is_a?(Integer) && selected_index >= 0 && selected_index < verbs.length ? [selected_index] : []
+              end
+    return false if indices.empty?
+
+    allow_snapshot! if respond_to?(:allow_snapshot!)
+    save_history_snapshot if respond_to?(:save_history_snapshot)
+    indices.sort.reverse_each { |index| verbs.delete_at(index) }
+    @library_dirty = true
+    @table_state.select(verbs.empty? ? nil : [indices.min, verbs.length - 1].min) if @table_state
+    @selected_table_rows = []
+    show_deletion_confirmation(:verb_entry, indices.length)
+    true
+  end
+
+  def show_deletion_confirmation(kind, count)
+    return unless count.to_i.positive?
+    return if @suppress_deletion_confirmation
+
+    settings = AppConfig.settings
+    key = case [kind, count.to_i == 1]
+          when [:card, true] then :statusbar_one_card_deleted
+          when [:card, false] then :statusbar_multiple_cards_deleted
+          when [:verb_entry, true] then :statusbar_one_verb_entry_deleted
+          when [:verb_entry, false] then :statusbar_multiple_verb_entries_deleted
+          end
+    message = settings.language_string(key).gsub('%{count}', count.to_s)
+    trigger_statusbar_message(message, type: :info) if respond_to?(:trigger_statusbar_message, true)
   end
 
   def build_card_deletion_context(key, has_alt)
