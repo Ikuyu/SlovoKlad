@@ -886,12 +886,20 @@ module StatusbarInputHandler
       return false
     end
 
+    selected_indices = Array(@selected_table_rows).select do |index|
+      index.is_a?(Integer) && index >= 0 && index < verbs.length
+    end.uniq
+    selected_indices = [selected_index] if selected_indices.empty?
+    deleted_count = selected_indices.length
+
     allow_snapshot! if respond_to?(:allow_snapshot!)
     save_history_snapshot if respond_to?(:save_history_snapshot)
-    verbs.delete_at(selected_index)
+    selected_indices.sort.reverse_each { |index| verbs.delete_at(index) }
     @library_dirty = true
-    trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_one_verb_entry_deleted), type: :info) if respond_to?(:trigger_statusbar_message, true)
-    @table_state.select(verbs.empty? ? nil : [selected_index, verbs.length - 1].min)
+    message_key = deleted_count == 1 ? :statusbar_one_verb_entry_deleted : :statusbar_multiple_verb_entries_deleted
+    trigger_statusbar_message(AppConfig.settings.language_string(message_key), type: :info) if respond_to?(:trigger_statusbar_message, true)
+    remaining_index = selected_indices.min
+    @table_state.select(verbs.empty? ? nil : [remaining_index, verbs.length - 1].min)
     @selected_table_rows = []
     @active_focus = :table
     @last_focus = :table
