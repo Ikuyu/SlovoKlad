@@ -3,7 +3,7 @@
 ## v0.13.0 - 2026-12-15
 
 - **Generate Context:** Add online AI-assisted generation of example contexts for vocabulary decks, with automatic language detection, progress and completion feedback, and protection against overwriting existing contexts.
-- **Deck meanings:** Add `--fill-meanings` and a bilingual **Fill meanings / Betekenissen invullen** context-menu action. Google Translate detects the target language from up to five existing library meanings and fills only empty card meanings.
+- **Deck meanings:** Add `--fill-meanings` and a bilingual **Fill meanings / Betekenissen invullen** context-menu action. Google Translate detects the target language from up to five existing library meanings (at least three required); the context menu fills the selected deck, while the CLI processes all decks.
 - **Service credentials:** Add secure local storage and validation for Cloudflare Workers AI credentials, plus configuration through the interface and CLI.
 - **Verb tables:** Expand language-aware verb-table importing, dataset selection, and missing-meaning completion; add CLI options for listing and importing datasets.
 - **Verb practice:** Improve verb-table drill interactions, keyboard navigation, popup focus handling, and table selection.
