@@ -1652,9 +1652,13 @@ class PopupView
     block = RatatuiRuby::Widgets::Block.new(
       border_style: {
         fg: settings.theme_item(:studysessions_context),
-        bg: settings.theme_item(:background)
+        bg: settings.theme_item(:background),
+        modifiers: [:dim]
       },
-      style: { bg: settings.theme_item(:background) },
+      style: {
+        bg: settings.theme_item(:background),
+        modifiers: [:dim]
+      },
       borders: [:all],
       border_type: settings.corner
     )
@@ -1662,7 +1666,8 @@ class PopupView
       RatatuiRuby::Text::Line.new(spans: [
         RatatuiRuby::Text::Span.new(content: content, style: {
           fg: settings.theme_item(:studysessions_context),
-          bg: settings.theme_item(:background)
+          bg: settings.theme_item(:background),
+          modifiers: [:dim]
         })
       ])
     end
