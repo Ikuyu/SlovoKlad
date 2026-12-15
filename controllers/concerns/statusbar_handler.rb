@@ -897,7 +897,8 @@ module StatusbarInputHandler
     selected_indices.sort.reverse_each { |index| verbs.delete_at(index) }
     @library_dirty = true
     message_key = deleted_count == 1 ? :statusbar_one_verb_entry_deleted : :statusbar_multiple_verb_entries_deleted
-    trigger_statusbar_message(AppConfig.settings.language_string(message_key), type: :info) if respond_to?(:trigger_statusbar_message, true)
+    message = AppConfig.settings.language_string(message_key).gsub('%{count}', deleted_count.to_s)
+    trigger_statusbar_message(message, type: :info) if respond_to?(:trigger_statusbar_message, true)
     remaining_index = selected_indices.min
     @table_state.select(verbs.empty? ? nil : [remaining_index, verbs.length - 1].min)
     @selected_table_rows = []
@@ -1055,7 +1056,8 @@ module StatusbarInputHandler
     deleted = handle_card_deletion('backspace', false) if respond_to?(:handle_card_deletion, true)
     if deleted && selected_count.positive? && respond_to?(:trigger_statusbar_message, true)
       message_key = selected_count == 1 ? :statusbar_one_card_deleted : :statusbar_multiple_cards_deleted
-      trigger_statusbar_message(settings.language_string(message_key), type: :info)
+      message = settings.language_string(message_key).gsub('%{count}', selected_count.to_s)
+      trigger_statusbar_message(message, type: :info)
     end
 
     @statusbar_saved_table_selection = nil
