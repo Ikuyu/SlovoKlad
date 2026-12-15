@@ -995,6 +995,19 @@ module StatusbarInputHandler
     # Force the selection back into the tree panel's active array.
     @selected_tree_paths = active_tree_selection if active_tree_selection && active_tree_selection.any?
 
+    # Snapshot selected object identities so the confirmation is based on
+    # nodes that were actually removed, not merely on the requested selection.
+    visible_before = @tree.respond_to?(:visible_nodes) ? @tree.visible_nodes : []
+    selected_paths = Array(@selected_tree_paths).dup
+    selected_before = if selected_paths.any?
+                        visible_before.select { |node| selected_paths.include?(node[:path]) && node[:object] }
+                      else
+                        cursor = defined?(@tree_state) && @tree_state ? @tree_state.selected.to_i : 0
+                        node = visible_before[cursor]
+                        node && node[:object] ? [node] : []
+                      end
+    selected_object_ids = selected_before.map { |node| node[:object].object_id }.uniq
+
     if @selected_tree_paths && @selected_tree_paths.any? && respond_to?(:handle_selected_tree_multi_delete, true)
       handle_selected_tree_multi_delete(settings)
     elsif @selected_tree_paths && @selected_tree_paths.any? && respond_to?(:handle_tree_multi_delete, true)
@@ -1004,6 +1017,15 @@ module StatusbarInputHandler
                         []) || handle_tree_input('delete',
                                                  []) || handle_tree_input('backspace',
                                                                           []) || handle_tree_input('d', [])
+    end
+
+    visible_after = @tree.respond_to?(:visible_nodes) ? @tree.visible_nodes : []
+    remaining_object_ids = visible_after.filter_map { |node| node[:object]&.object_id }
+    deleted_count = (selected_object_ids - remaining_object_ids).length
+    if deleted_count.positive?
+      message_key = deleted_count == 1 ? :statusbar_one_node_deleted : :statusbar_multiple_nodes_deleted
+      message = settings.language_string(message_key).gsub('%{count}', deleted_count.to_s)
+      trigger_statusbar_message(message, type: :info) if respond_to?(:trigger_statusbar_message, true)
     end
 
     @selected_tree_paths = [] if defined?(@selected_tree_paths)
