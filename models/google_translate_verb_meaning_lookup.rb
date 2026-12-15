@@ -177,6 +177,43 @@ class GoogleTranslateVerbMeaningLookup
     results
   end
 
+  # Translate ordinary vocabulary without applying verb-lemma validation.
+  # Results use the same provider/cache/fallback pipeline as verb meanings.
+  def translate_texts(requests)
+    items = Array(requests)
+    pretranslate_batches(items) if items.length > 1
+
+    results = items.map do |request|
+      source_language = request.fetch(:language).to_s.strip.downcase
+      target = request.fetch(:target_language).to_s.strip.downcase
+      source_text = request.fetch(:text).to_s
+      begin
+        unless source_language.match?(/\A[a-z]{2,3}\z/) && target.match?(/\A[a-z]{2,3}\z/)
+          raise ArgumentError, 'Source and target language codes must be 2 or 3 letters.'
+        end
+        raise ArgumentError, 'Empty source text.' if source_text.strip.empty?
+
+        cached = cached_translation(source_language, source_text, target)
+        translation = if cached
+                        { candidate: cached, source_id: translation_source_id }
+                      else
+                        translate_with_fallback(source_language, source_text, target)
+                      end
+        if translation[:candidate].to_s.strip.empty?
+          { error: translation[:error] || 'No translation was returned.', retryable: translation[:retryable] == true }
+        else
+          { meaning: translation[:candidate].to_s.strip, source_ids: [translation[:source_id] || translation_source_id] }
+        end
+      rescue StandardError => e
+        retryable = e.is_a?(LexicalValidationTemporaryError) || e.is_a?(Timeout::Error) ||
+                    e.is_a?(SocketError) || e.is_a?(SystemCallError)
+        { error: e.message, retryable: retryable }
+      end
+    end
+    save_cache
+    results
+  end
+
   def lookup(language:, lemma:, target_language:)
     result = lookup_many([{ language: language, lemma: lemma, target_language: target_language }]).first || {}
     @last_error = result[:error]
