@@ -1355,8 +1355,10 @@ class PopupView
 
     readonly_fields = Array(popup_data[:readonly_fields])
     form_spacer_count = Array(popup_data[:form_spacer_before]).length
+    field_labels = popup_data[:field_labels] || {}
     popup_height = calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field,
-                                               readonly_fields.length + form_spacer_count, has_language_field)
+                                               readonly_fields.length + form_spacer_count, has_language_field,
+                                               field_labels.length)
     popup_area = calculate_centered_rect(frame.area, 70, popup_height)
 
     set_popup_mouse_close_region(popup_data, popup_area)
@@ -1381,17 +1383,17 @@ class PopupView
   end
 
   def self.calculate_form_popup_height(field_keys, is_search_or_replace, has_replace, has_name_field,
-                                       readonly_fields_count = 0, has_language_field = false)
+                                       readonly_fields_count = 0, has_language_field = false, field_labels_count = 0)
     if is_search_or_replace
       has_replace ? 8 : 7
     elsif readonly_fields_count.positive?
-      [field_keys.length + readonly_fields_count + 4, 6].max
+      [field_keys.length + readonly_fields_count + field_labels_count + 4, 6].max
     elsif has_name_field || has_language_field
       # Reserve exactly one row per field, one spacer, one hint, and borders.
-      [field_keys.length + 4, 5].max
+      [field_keys.length + field_labels_count + 4, 5].max
     else
-      # Reserve one row per field, one spacer row, one hint row, and borders.
-      [field_keys.length + 4, 6].max
+      # Reserve one row per field, optional labels, one spacer row, one hint row, and borders.
+      [field_keys.length + field_labels_count + 4, 6].max
     end
   end
 
@@ -1553,8 +1555,10 @@ class PopupView
     spacer_before = Array(popup_data[:form_spacer_before])
     constraints = []
     readonly_fields.each { constraints << RatatuiRuby::Layout::Constraint.length(1) }
+    field_labels = popup_data[:field_labels] || {}
     field_keys.each do |field_key|
       constraints << RatatuiRuby::Layout::Constraint.length(1) if spacer_before.include?(field_key)
+      constraints << RatatuiRuby::Layout::Constraint.length(1) if field_labels.key?(field_key)
       constraints << RatatuiRuby::Layout::Constraint.length(1)
     end
     constraints << RatatuiRuby::Layout::Constraint.length(1)
@@ -1569,6 +1573,10 @@ class PopupView
     field_keys.each do |field_key|
       chunk_index += 1 if spacer_before.include?(field_key)
       field = fields[field_key]
+      if field_labels.key?(field_key)
+        render_form_field_label(frame, form_chunks[chunk_index], field_labels[field_key])
+        chunk_index += 1
+      end
       if field.respond_to?(:checked?)
         render_form_checkbox(frame, form_chunks[chunk_index], field, field_key == focus, field_key, popup_data)
       else
@@ -1578,6 +1586,18 @@ class PopupView
       chunk_index += 1
     end
     form_chunks.last
+  end
+
+  def self.render_form_field_label(frame, chunk, label)
+    settings = AppConfig.settings
+    line = RatatuiRuby::Text::Line.new(spans: [
+      RatatuiRuby::Text::Span.new(content: label.to_s, style: {
+        fg: settings.theme_item(:foreground),
+        bg: settings.theme_item(:background),
+        modifiers: [:bold]
+      })
+    ])
+    frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: line, wrap: false), chunk)
   end
 
   def self.render_form_checkbox(frame, chunk, checkbox, is_focused, field_key, popup_data)
