@@ -316,6 +316,7 @@ module TreeMouseHandler
     node_is_selected = multi_selection.include?(node[:path])
 
     unless node_is_selected
+      @selected_tree_paths = [node[:path]]
       @tree_state.select(index)
       @tree_state.selected = index if @tree_state.respond_to?(:selected=)
       @tree.selected_path = node[:path]
