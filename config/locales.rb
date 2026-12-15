@@ -376,7 +376,7 @@ module AppTranslations
         :theme [theme]      : Set theme
         :search             : Search
         :replace            : Replace
-        :generate-contexts  : Generate contexts for the focused table or tree selection (alias: :gc)
+        :generate-contexts  : Generate contexts for the focused table or tree selection
         :add-node           : Add item to the library
         :rename-node        : Rename item in the library
         :delete-nodes       : Delete node(s) from the library
@@ -951,7 +951,7 @@ module AppTranslations
         :theme [theme]      : Thema instellen
         :search             : Zoeken
         :replace            : Vervangen
-        :generate-contexts  : Contexten genereren voor de actieve tabel of boomselectie (alias: :gc)
+        :generate-contexts  : Contexten genereren voor de actieve tabel of boomselectie
         :add-node           : Item aan de bibliotheek toevoegen
         :rename-node        : Item in de bibliotheek hernoemen
         :delete-nodes       : Items(s) uit de bibliotheek verwijderen
