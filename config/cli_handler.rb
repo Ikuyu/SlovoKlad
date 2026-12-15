@@ -654,7 +654,8 @@ module CliHandler
     missing = []
     retry_later = []
     retry_reasons = Hash.new(0)
-    unconfirmed_diagnostics = []    tasks = []
+    unconfirmed_diagnostics = []
+    tasks = []
     tables = Array(db.verb_tables)
     total = tables.sum { |table| Array(table.verbs).length }
     if total.zero?
@@ -873,7 +874,8 @@ module CliHandler
       end
     end
     existing_count = cards.count { |card| !card.context.to_s.strip.empty? }
-    missing_count = cards.length - existing_count    overwrite_existing = false
+    missing_count = cards.length - existing_count
+    overwrite_existing = false
 
     if existing_count.positive?
       overwrite_existing = prompt_yes_no(
