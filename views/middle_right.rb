@@ -871,6 +871,9 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
                0
              end
 
+  popup_is_displayed = (defined?(@active_focus) && @active_focus.to_s == 'popup') ||
+                       (defined?(@popup) && @popup && @popup.respond_to?(:active?) && @popup.active?)
+
   selected_rows = @selected_table_rows || []
 
   lookup =
