@@ -373,7 +373,7 @@ class RatatuiRubyApp
       draw_animating &&
       @two_of_a_kind_draw_animation_player == :user
 
-    rotation_symbol = active_bar_spinner_symbol(force: true)
+    spinner_symbol = active_bar_spinner_symbol(force: true)
 
     # Always render the regular score and hand headers.
     frame.render_widget(
@@ -394,7 +394,7 @@ class RatatuiRubyApp
     if computer_animating
       frame.render_widget(
         tui.paragraph(
-          text: rotation_symbol,
+          text: spinner_symbol,
           style: computer_header_style,
           alignment: :center
         ),
@@ -426,7 +426,7 @@ class RatatuiRubyApp
     if user_animating
       frame.render_widget(
         tui.paragraph(
-          text: rotation_symbol,
+          text: spinner_symbol,
           style: user_header_style,
           alignment: :center
         ),
