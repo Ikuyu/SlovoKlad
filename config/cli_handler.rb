@@ -210,8 +210,8 @@ module CliHandler
         puts <<~FORMATS
 
           Formats:
-              csv                          Comma-separated values
-              xml                          Extensible Markup Language
+              csv                           Comma-separated values
+              xml                           Extensible Markup Language
         FORMATS
         exit(0)
       end
