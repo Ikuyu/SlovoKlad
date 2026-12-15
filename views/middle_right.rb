@@ -917,6 +917,7 @@ def build_table_rows(tui, cards, offset, widths, colors, settings, search_regex,
     mouse_region = @table_rows_mouse_region
 
     hovered_row =
+      !popup_is_displayed &&
       !table_context_menu_open &&
       @active_focus.to_s != 'command_mode' &&
       !@command_mode_visible &&
