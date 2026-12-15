@@ -1574,7 +1574,7 @@ class PopupView
       render_readonly_form_field(frame, form_chunks[index], field)
     end
     popup_data[:mouse_checkbox_regions] = []
-    render_form_heading(frame, form_chunks[0], popup_data[:title]) if popup_data[:form_heading]
+    render_form_heading(frame, form_chunks[0], popup_data[:form_heading]) if popup_data[:form_heading]
     chunk_index = readonly_fields.length + (popup_data[:form_heading] ? 2 : 0)
     field_keys.each do |field_key|
       chunk_index += 1 if spacer_before.include?(field_key)
