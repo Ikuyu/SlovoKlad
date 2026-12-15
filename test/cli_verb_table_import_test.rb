@@ -304,7 +304,7 @@ class CliVerbTableImportTest < Minitest::Test
     assert_equal 'nl', options[:verb_table_language]
     assert_equal true, options[:verb_table_language_set]
     assert CliHandler.send(:data_action_requested?, options)
-    assert_equal ['library.json'], remaining
+    assert_equal ['terms.txt', 'library.json'], remaining
   end
 
   def test_fill_and_import_to_deck_rejects_fewer_than_five_terms_before_lookup
@@ -321,7 +321,8 @@ class CliVerbTableImportTest < Minitest::Test
             :execute_fill_and_import_to_deck_action,
             Object.new,
             'library.json',
-            { index: '1', file: terms_path },
+            '1',
+            terms_path,
             'nl'
           )
         end
