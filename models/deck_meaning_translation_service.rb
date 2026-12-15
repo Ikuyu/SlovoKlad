@@ -36,7 +36,7 @@ class DeckMeaningTranslationService
     examples = library_cards.filter_map do |card|
       value = card.meaning.to_s.strip
       value unless value.empty?
-    end.uniq.first(SAMPLE_SIZE)
+    end.first(SAMPLE_SIZE)
 
     raise TranslationError, 'No existing meanings are available to detect the target language.' if examples.empty?
 
