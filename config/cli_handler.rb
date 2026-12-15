@@ -856,7 +856,7 @@ module CliHandler
       end
     end
 
-    if imported.positive?
+    if imported.positive? || filled_existing.positive?
       save_result = db.save(target_file)
       if save_result.is_a?(StandardError)
         warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
