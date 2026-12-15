@@ -768,7 +768,7 @@ module CliHandler
     service = DeckContextGenerationService.new(context_generator: generator)
     puts 'Generating contexts with AI. This might take a while, especially for large decks.'
     puts 'Please note: AI can make mistakes. Generated contexts may contain errors or be written in the wrong language.'
-    puts 'Please review the results.'
+    puts 'Review the results before using them.'
     stats = with_cli_spinner('Generating contexts with AI') do
       service.generate_library(db, overwrite_existing: overwrite_existing)
     end
