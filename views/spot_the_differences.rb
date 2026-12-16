@@ -137,7 +137,8 @@ class RatatuiRubyApp
                   @spot_differences_mouse_x >= panel_x &&
                   @spot_differences_mouse_x < panel_x + panel_width
 
-        alternate_bg = if settings.alternate_rows_enabled && row_index.odd?
+        visual_row_index = y - (region.y + 2)
+        alternate_bg = if settings.alternate_rows_enabled && visual_row_index.odd?
                          alternate_table_row_background(bg, fg)
                        end
         cell_bg = if selected || cursor
