@@ -37,10 +37,17 @@ class PopupView
       return ["\u2066#{visual_text}\u2069"]
     end
 
-    # Only a colon surrounded by spaces acts as an indentation marker.
-    # Use the first such marker; other colons remain part of the text.
-    indentation_marker = row.index(' : ')
-    indent = indentation_marker ? indentation_marker + 3 : 0
+    # Wrapped bullet-list items align continuation lines with the
+    # first character after the "- " marker.
+    if row.lstrip.start_with?('-')
+      bullet_marker = row.index('-')
+      indent = bullet_marker + 2
+    else
+      # Only a colon surrounded by spaces acts as an indentation marker.
+      # Use the first such marker; other colons remain part of the text.
+      indentation_marker = row.index(' : ')
+      indent = indentation_marker ? indentation_marker + 3 : 0
+    end
 
     result = []
     remaining_clusters = clusters
