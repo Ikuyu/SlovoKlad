@@ -533,7 +533,7 @@ def draw_bottom_region(tui, frame, region)
                        @test_drill_timed == true
                       # Toon de aftellende timer in beide fasen.
                       @test_time_left || 0
-                    elsif %i[drill verb_table_drill spot_the_differences memory two_of_a_kind].include?(@current_study_mode)
+                    elsif %i[drill verb_table_drill memory two_of_a_kind].include?(@current_study_mode)
                       # Oplopende sessiestopwatch.
                       @test_drill_elapsed || 0
                     else
