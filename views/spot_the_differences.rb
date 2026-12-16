@@ -49,6 +49,20 @@ class RatatuiRubyApp
   def render_spot_the_differences_view(tui, frame, region)
     settings = AppConfig.settings
     pairs = Array(@spot_differences_pairs)
+
+    if @test_awaiting_difficulty
+      frame.render_widget(RatatuiRuby::Widgets::Clear.new, region) if defined?(RatatuiRuby::Widgets::Clear)
+      settings_bg = settings.theme_item(:background)
+      frame.render_widget(tui.block(style: { bg: settings_bg }, borders: [:none]), region)
+      lines = [
+        settings.language_string(:study_status_screen_spot_differences),
+        "#{pairs.length * 2} #{settings.language_string(:study_status_screen_verbs)}",
+        settings.language_string(:study_status_screen_start)
+      ]
+      render_test_status_screen(tui, frame, region, '⏱︎', lines)
+      return
+    end
+
     pair = pairs[@spot_differences_current_idx.to_i]
 
     unless pair
