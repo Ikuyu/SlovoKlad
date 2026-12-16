@@ -30,6 +30,9 @@ module ViewSwitchHandler
     current_mode = @verb_table_view_active ? :verbs : :deck
     target_mode = @verb_table_view_active ? :deck : :verbs
 
+    # The sort marker is transient: never carry it into a saved view snapshot.
+    @sort_indicator_visible = false if current_mode == :verbs
+
     @table_mode_state_snapshots[current_mode] = TABLE_MODE_STATE_IVARS.each_with_object({}) do |ivar, state|
       state[ivar] = instance_variable_get(ivar) if instance_variable_defined?(ivar)
     end
