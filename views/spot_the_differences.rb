@@ -167,7 +167,11 @@ class RatatuiRubyApp
         bg: bg,
         modifiers: passive_header ? [:dim] : []
       )
-      meaning_style = tui.style(fg: header_fg, bg: bg, modifiers: [:dim])
+      meaning_style = tui.style(
+        fg: header_fg,
+        bg: bg,
+        modifiers: passive_header ? [:dim] : []
+      )
       header_spans = [tui.span(title, title_style)]
       header_spans << tui.span(meaning_text, meaning_style) unless meaning_text.empty?
       header_line = RatatuiRuby::Text::Line.new(spans: header_spans)
