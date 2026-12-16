@@ -1560,7 +1560,8 @@ def handle_study_difficulty_input(key_raw_check, settings)
                              else
                                deck_start_length
                              end
-  @test_time_left = deck_start_length * secs_per_card
+  timer_units = @current_study_mode == :spot_the_differences ? @test_progressbar_total : deck_start_length
+  @test_time_left = timer_units * secs_per_card
 
   @test_timer_paused = false
   @test_time_was_up_notified = false
