@@ -164,7 +164,7 @@ module VerbTableDrillInputHandler
     { verb: verb, wrong_key: wrong_key, wrong_value: wrong_value }
   end
 
-  def handle_spot_the_differences_input(key, _modifiers = [])
+  def handle_spot_the_differences_input(key, modifiers = [])
     return true if @test_finished_waiting == true
 
     pairs = Array(@spot_differences_pairs)
@@ -172,6 +172,8 @@ module VerbTableDrillInputHandler
 
     raw = key.to_s.sub(/\A:/, '')
     normalized = raw.downcase
+    ctrl_pressed = Array(modifiers).any? { |modifier| %w[ctrl control].include?(modifier.to_s.downcase) }
+    normalized = { 'b' => 'left', 'f' => 'right' }[normalized] if ctrl_pressed
 
     # Keyboard navigation takes precedence over the last mouse position.
     # A subsequent mouse-move event will establish hover again.
