@@ -504,7 +504,8 @@ class PopupView
     rows.each_with_index do |row, index|
       wrapped_rows = wrap_popup_row(row, text_width, allow_ellipsis: false)
 
-      wrapped_rows.each do |wrapped_row|        visual_rows << {
+      wrapped_rows.each do |wrapped_row|
+        visual_rows << {
           text: wrapped_row,
           footer: index == rows.length - 1
         }
@@ -1004,6 +1005,7 @@ class PopupView
         )
 
         more_line = RatatuiRuby::Text::Line.new(spans: [more_span])
+
         more_region = RatatuiRuby::Layout::Rect.new(text_x, status_y, text_width, 1)
         frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: [more_line], alignment: :left, wrap: false),
                             more_region)
@@ -1502,7 +1504,8 @@ class PopupView
   def self.render_search_replace_checkboxes(frame, form_chunks, current_chunk_idx, fields, focus, active_text, popup_data)
     settings = AppConfig.settings
 
-    definitions = [      [:case_sensitive, settings.language_string(:search_case_sensitive)],
+    definitions = [
+      [:case_sensitive, settings.language_string(:search_case_sensitive)],
       [:regex, settings.language_string(:search_regex)],
       [:ignore_accents, settings.language_string(:search_ignore_accents)],
       [:global, settings.language_string(:search_all)]
@@ -1629,11 +1632,7 @@ class PopupView
                         modifiers: []
                       }
                     else
-                      {
-                        fg: settings.theme_item(:foreground),
-                        bg: settings.theme_item(:background),
-                        modifiers: []
-                      }
+                      heading_style
                     end
       info_width = Unicode::DisplayWidth.of(info_symbol)
       info_content = info_symbol + (' ' * [2 - info_width, 0].max)
@@ -2006,6 +2005,7 @@ class PopupView
           width: [Unicode::DisplayWidth.of(cluster), 1].max
         }
       end
+
       # The cells are already in FriBidi visual order; the cursor style stays
       # attached to the first logical letter (the rightmost Hebrew letter).
       cursor_index = first_character_index
