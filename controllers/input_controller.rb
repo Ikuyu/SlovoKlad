@@ -1096,8 +1096,7 @@ def handle_focus_specific_input(key, modifiers, key_raw_check, settings)
 
   case @active_focus
   when :study_focus_mode
-    if defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty && %i[quiz
-                                                                              multiple_choice].include?(@current_study_mode)
+    if defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty && %i[quiz multiple_choice spot_the_differences].include?(@current_study_mode)
       clean_key = key_raw_check.to_s.strip.downcase
       allowed_start_keys = %w[1 2 3 escape esc \e]
 
@@ -1401,7 +1400,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
 
     @test_current_idx  = 0
     @test_show_meaning = false
-    @quiz_has_started = false if %i[quiz multiple_choice].include?(@current_study_mode)
+    @quiz_has_started = false if %i[quiz multiple_choice spot_the_differences].include?(@current_study_mode)
 
     if @current_study_mode == :drill
       @test_awaiting_difficulty = false
@@ -1488,7 +1487,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
       return true
     end
 
-    if @current_study_mode == :quiz || @current_study_mode == :multiple_choice
+    if %i[quiz multiple_choice spot_the_differences].include?(@current_study_mode)
       @test_awaiting_difficulty = true
       @active_focus = :study_focus_mode
       @last_focus   = :study_focus_mode
@@ -1556,7 +1555,11 @@ def handle_study_difficulty_input(key_raw_check, settings)
 
   deck_start_length = @cards_to_test.length
 
-  @test_progressbar_total = deck_start_length
+  @test_progressbar_total = if @current_study_mode == :spot_the_differences
+                               Array(@spot_differences_pairs).length
+                             else
+                               deck_start_length
+                             end
   @test_time_left = deck_start_length * secs_per_card
 
   @test_timer_paused = false
