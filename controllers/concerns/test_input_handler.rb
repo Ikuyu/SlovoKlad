@@ -155,7 +155,7 @@ module TestInputHandler
 
     case @current_study_mode
 
-    when :drill, :verb_table_drill, :spot_the_differences, :memory, :two_of_a_kind
+    when :drill, :verb_table_drill, :memory, :two_of_a_kind
       @test_drill_elapsed ||= 0.0
       @test_drill_elapsed += elapsed_delta
 
