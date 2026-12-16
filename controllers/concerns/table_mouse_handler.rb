@@ -840,10 +840,9 @@ module TableMouseHandler
         settings.language_string(:table_context_add),
         settings.language_string(:table_context_rename),
         settings.language_string(:table_context_delete),
-        settings.language_string(:table_context_sort),
-        :separator,
         settings.language_string(:context_reset),
         settings.language_string(:context_dedup),
+        settings.language_string(:table_context_sort),
         :separator,
         settings.language_string(:table_context_search),
         settings.language_string(:table_context_replace),
@@ -856,7 +855,7 @@ module TableMouseHandler
       ]
       @popup.active_popup[:actions] = [
         :undo, :redo, nil, :add, :edit, :delete,
-        :sort_submenu, nil, :reset, :dedup, nil, :search, :replace, nil, :play, nil, :study,
+        :reset, :dedup, :sort_submenu, nil, :search, :replace, nil, :play, nil, :study,
         nil, :fill_verb_meanings
       ]
       @popup.active_popup[:verb_table_context] = true
@@ -868,10 +867,9 @@ module TableMouseHandler
         settings.language_string(:table_context_add),
         settings.language_string(:table_context_rename),
         settings.language_string(:table_context_delete),
-        settings.language_string(:table_context_sort),
-        :separator,
         settings.language_string(:context_reset),
         settings.language_string(:context_dedup),
+        settings.language_string(:table_context_sort),
         :separator,
         settings.language_string(:table_context_search),
         settings.language_string(:table_context_replace),
@@ -884,7 +882,7 @@ module TableMouseHandler
       ]
       @popup.active_popup[:actions] = [
         :undo, :redo, nil, :add, :edit, :delete,
-        :sort_submenu, nil, :reset, :dedup, nil, :search, :replace, nil, :play, nil, :study_submenu,
+        :reset, :dedup, :sort_submenu, nil, :search, :replace, nil, :play, nil, :study_submenu,
         nil, :generate_contexts
       ]
     end
