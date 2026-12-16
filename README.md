@@ -14,7 +14,7 @@
 
 - Organise vocabulary hierarchically in a tree and manage word lists in a table.
 - Add, edit, search, replace, and select vocabulary items.
-- Practise with several study modes: **Drill**, **Quiz**, **Multiple Choice**, **Play Memory**, and **Two of a Kind**.
+- Practise with several study modes: **Drill**, **Drill verbs**, **Spot the Differences**, **Quiz**, **Multiple Choice**, **Play Memory**, and **Two of a Kind**.
 - Use text-to-speech (TTS) with system voices or a local speech engine.
 - Work with right-to-left languages, including Arabic and Hebrew (see the limitations below).
 - Use keyboard shortcuts, mouse interaction, and built-in help.
@@ -155,6 +155,8 @@ For iTerm2 mouse context menus and modifier-click selection, enable **Right clic
 | Mode | Guide |
 |---|---|
 | Drill | [Drill guide](docs/DRILL.md) |
+| Drill verbs | [Verb Table Drill guide](docs/VERB_TABLE_DRILL.md) |
+| Spot the Differences | [Spot the Differences guide](docs/SPOT_THE_DIFFERENCES.md) |
 | Quiz | [Quiz guide](docs/QUIZ.md) |
 | Multiple Choice | [Multiple Choice guide](docs/MULTIPLE_CHOICE.md) |
 | Play Memory | [Play Memory guide](docs/PLAY_MEMORY.md) |
