@@ -213,6 +213,10 @@ module VerbTableDrillInputHandler
         )
         @spot_differences_selected = [nil, nil]
         @spot_differences_active_side = 0
+        @spot_differences_cursor_keys = pair.map do |side|
+          keys = spot_difference_available_form_keys(side[:verb], @library&.selected_verb_table)
+          keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
+        end
       end
     else
       @spot_differences_active_side = 1 - side_index
