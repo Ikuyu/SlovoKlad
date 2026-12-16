@@ -191,7 +191,8 @@ class RatatuiRubyApp
                   else
                     fg
                   end
-        cell_style = tui.style(
+        cell_style = tui.style(fg: cell_fg, bg: cell_bg)
+        text_style = tui.style(
           fg: cell_fg,
           bg: cell_bg,
           modifiers: wrong_selection ? [:crossed_out] : []
@@ -202,10 +203,11 @@ class RatatuiRubyApp
           RatatuiRuby::Layout::Rect.new(panel_x, y, panel_width, 1)
         )
         text = spot_differences_truncated_text(value, [panel_width - 2, 1].max)
+        text_spans = [tui.span(content: text, style: text_style)]
         frame.render_widget(
           tui.paragraph(
-            text: text,
-            style: cell_style,
+            text: [tui.line(spans: text_spans)],
+            style: { bg: cell_bg },
             alignment: side_index.zero? ? :right : :left,
             wrap: false
           ),
