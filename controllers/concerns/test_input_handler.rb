@@ -180,8 +180,8 @@ module TestInputHandler
         end
       end
 
-    when :quiz, :multiple_choice
-      # Quiz en Multiple Choice tellen af.
+    when :quiz, :multiple_choice, :spot_the_differences
+      # Quiz, Multiple Choice en Spot the Differences tellen af.
       unless @test_time_left.nil?
         @test_time_left = [@test_time_left.to_f - elapsed_delta, 0].max
 
