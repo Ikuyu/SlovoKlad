@@ -58,20 +58,36 @@ module VerbTableDrillInputHandler
       return true
     end
 
-    columns = verb_table_drill_columns(table).reject { |column| %i[infinitive meaning].include?(column[:key]) }
-    all_verbs = Array(table.verbs)
-    selected_verbs = all_verbs.select { |verb| verb.respond_to?(:study) && verb.study == true }
-    eligible = selected_verbs.filter_map do |verb|
-      options = spot_difference_wrong_options(verb, all_verbs, columns, table)
-      [verb, options] unless options.empty?
+    columns = verb_table_drill_columns(table)
+    conjugation_columns = columns.reject { |column| %w[infinitive meaning].include?(column[:key].to_s) }
+    if conjugation_columns.length < 2
+      trigger_statusbar_message(settings.language_string(:spot_differences_need_two_columns), type: :info)
+      return true
     end
 
-    pairs = eligible.shuffle.each_slice(2).filter_map do |left, right|
-      next unless left && right
+    selected_verbs = Array(table.verbs).select do |verb|
+      verb.respond_to?(:study) && verb.study == true
+    end
+    remaining = selected_verbs.shuffle
+    pairs = []
 
-      [
-        spot_difference_side(left[0], left[1].sample),
-        spot_difference_side(right[0], right[1].sample)
+    until remaining.length < 2
+      left_verb = remaining.shift
+      partner_index = remaining.index do |candidate|
+        !spot_difference_shared_form_keys(left_verb, candidate, conjugation_columns, table).empty?
+      end
+      next unless partner_index
+
+      right_verb = remaining.delete_at(partner_index)
+      shared_keys = spot_difference_shared_form_keys(left_verb, right_verb, conjugation_columns, table)
+      left_key = shared_keys.sample
+      right_key = shared_keys.sample
+      left_values = verb_table_drill_values(left_verb, table, conjugation_columns)
+      right_values = verb_table_drill_values(right_verb, table, conjugation_columns)
+
+      pairs << [
+        spot_difference_side(left_verb, left_key, right_values[left_key]),
+        spot_difference_side(right_verb, right_key, left_values[right_key])
       ]
     end
 
@@ -88,7 +104,7 @@ module VerbTableDrillInputHandler
       keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
     end
     @spot_differences_active_side = 0
-    @spot_differences_form_keys = columns.map { |column| column[:key] }
+    @spot_differences_form_keys = conjugation_columns.map { |column| column[:key] }
     @spot_differences_mouse_regions = []
     @test_awaiting_difficulty = false
     @test_starting = false
@@ -109,25 +125,23 @@ module VerbTableDrillInputHandler
     true
   end
 
-  def spot_difference_wrong_options(verb, all_verbs, columns, table)
-    correct_values = verb_table_drill_values(verb, table, columns)
-    columns.flat_map do |column|
+  # A pair is usable only when both verbs have different, populated values
+  # in at least one matching conjugation column.
+  def spot_difference_shared_form_keys(left_verb, right_verb, columns, table)
+    left_values = verb_table_drill_values(left_verb, table, columns)
+    right_values = verb_table_drill_values(right_verb, table, columns)
+    columns.filter_map do |column|
       key = column[:key]
-      correct = correct_values[key].to_s.strip
-      next [] if correct.empty?
-
-      alternatives = all_verbs.filter_map do |candidate|
-        next if candidate.equal?(verb)
-
-        value = verb_table_drill_values(candidate, table, columns)[key].to_s.strip
-        value unless value.empty? || value == correct
-      end.uniq
-      alternatives.map { |wrong_value| { key: key, value: wrong_value } }
+      left_value = left_values[key].to_s.strip
+      right_value = right_values[key].to_s.strip
+      key if !left_value.empty? && !right_value.empty? && left_value != right_value
     end
   end
 
   def spot_difference_available_form_keys(verb, table)
-    columns = verb_table_drill_columns(table).reject { |column| %i[infinitive meaning].include?(column[:key]) }
+    columns = verb_table_drill_columns(table).reject do |column|
+      %w[infinitive meaning].include?(column[:key].to_s)
+    end
     values = verb_table_drill_values(verb, table, columns)
     columns.filter_map do |column|
       key = column[:key]
@@ -135,8 +149,8 @@ module VerbTableDrillInputHandler
     end
   end
 
-  def spot_difference_side(verb, option)
-    { verb: verb, wrong_key: option[:key], wrong_value: option[:value] }
+  def spot_difference_side(verb, wrong_key, wrong_value)
+    { verb: verb, wrong_key: wrong_key, wrong_value: wrong_value }
   end
 
   def handle_spot_the_differences_input(key, _modifiers = [])
