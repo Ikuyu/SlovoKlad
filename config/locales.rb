@@ -254,6 +254,7 @@ module AppTranslations
       statusbar_study_two_of_a_kind_computer: 'Computer',
       study_status_screen_drill: 'DRILL',
       study_status_screen_verb_drill: 'DRILL VERBS',
+      study_status_screen_spot_differences: 'SPOT THE DIFFERENCES',
       study_status_screen_quiz: 'QUIZ',
       study_status_screen_multiple_choice: 'MULTIPLE CHOICE',
       study_status_screen_play_memory: 'MEMORY GAME',
@@ -279,6 +280,9 @@ module AppTranslations
       study_context_not_available: 'n/a',
       study_drill_title: 'Drill',
       study_verb_drill_title: 'Drill verbs',
+      study_spot_differences_title: 'Spot the Differences',
+      study_spot_differences_instruction: 'CLICK / ENTER = SELECT · TAB = LEARNED',
+      spot_differences_need_two_verbs: 'Select at least two Study verbs with populated forms',
       verb_drill_choose_direction: 'Choose recall prompt: 1 = Infinitive · 2 = Meaning',
       verb_drill_no_table: 'No verb table is selected',
       verb_drill_select_rows: 'Select one or more verb rows first',
@@ -517,7 +521,8 @@ module AppTranslations
         Number                          : Sort column
         D                               : Remove duplicates from selected verb(s)
         R                               : Reset selected verb(s)
-        Alt+1                           : Start a study session
+        Alt+1                           : Drill verbs
+        Alt+2                           : Spot the Differences
       TEXT
       help_study: <<~TEXT,
         D  = Drill
@@ -844,6 +849,7 @@ module AppTranslations
       study_status_screen_quiz: 'QUIZ',
       study_status_screen_drill: 'STAMPEN',
       study_status_screen_verb_drill: 'WERKWOORDEN STAMPEN',
+      study_status_screen_spot_differences: 'ZOEK DE VERSCHILLEN',
       study_status_screen_multiple_choice: 'MEERKEUZE VRAGEN',
       study_status_screen_play_memory: 'MEMORYSPEL',
       study_status_screen_play_two_of_a_kind: 'DUOSPEL',
@@ -868,6 +874,9 @@ module AppTranslations
       study_context_not_available: 'n.b.',
       study_drill_title: 'Stampen',
       study_verb_drill_title: 'Werkwoorden stampen',
+      study_spot_differences_title: 'Zoek de verschillen',
+      study_spot_differences_instruction: 'KLIK / ENTER = SELECTEREN · TAB = GELEERD',
+      spot_differences_need_two_verbs: 'Selecteer minstens twee werkwoorden met ingevulde vervoegingen',
       verb_drill_choose_direction: 'Kies de voorkant: 1 = Infinitief · 2 = Betekenis',
       verb_drill_no_table: 'Er is geen verb-table geselecteerd',
       verb_drill_select_rows: 'Selecteer eerst een of meer werkwoordregels',
@@ -1039,7 +1048,8 @@ module AppTranslations
         M                               : Wissel modus
         D                               : Dubbele kaarten uit geselecteerde kaartenbak(ken) verwijderen
         R                               : Geselecteerde kaartenbak(ken) resetten
-        Alt+1                           : Start een studiesessie met de geselecteerde kaartenbak
+        Alt+1                           : Werkwoorden stampen
+        Alt+2                           : Zoek de verschillen met de geselecteerde kaartenbak
       TEXT
       help_deck: <<~TEXT,
         Control+P, K, ↑                 : Rij omhoog
