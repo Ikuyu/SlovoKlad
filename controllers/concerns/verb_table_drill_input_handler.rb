@@ -249,6 +249,10 @@ module VerbTableDrillInputHandler
     return unless pair && [0, 1].include?(side_index) && form_key
 
     @spot_differences_selected ||= [nil, nil]
+    @spot_differences_cursor_keys ||= [nil, nil]
+    # Remember the exact row chosen on this side. This also covers mouse
+    # selections, so returning to this side restores the cursor to that row.
+    @spot_differences_cursor_keys[side_index] = form_key
     # A new attempt clears the visual feedback from the previous one.
     @spot_differences_wrong_selections = nil
     @spot_differences_selected[side_index] = form_key
