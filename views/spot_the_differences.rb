@@ -63,13 +63,36 @@ class RatatuiRubyApp
       return
     end
 
+    # Match the Quiz and Multiple Choice result screens. The timer can end
+    # the exercise while a pair is still active, so check failure before
+    # looking up the current pair.
+    if @test_time_was_up_notified == true
+      render_test_status_screen(
+        tui, frame, region, '✕',
+        [settings.language_string(:study_status_screen_spot_differences),
+         "#{settings.language_string(:study_status_screen_failed)}!",
+         settings.language_string(:study_status_screen_finished)]
+      )
+      return
+    end
+
+    if @test_finished_waiting == true
+      render_test_status_screen(
+        tui, frame, region, '✓',
+        [settings.language_string(:study_status_screen_spot_differences),
+         "#{settings.language_string(:study_status_screen_passed)}!",
+         settings.language_string(:study_status_screen_finished)]
+      )
+      return
+    end
+
     pair = pairs[@spot_differences_current_idx.to_i]
 
     unless pair
       render_test_status_screen(
         tui, frame, region, '✓',
         [settings.language_string(:study_status_screen_spot_differences),
-         settings.language_string(:study_status_screen_exercise_completed),
+         "#{settings.language_string(:study_status_screen_passed)}!",
          settings.language_string(:study_status_screen_finished)]
       )
       return
