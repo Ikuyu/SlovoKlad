@@ -2541,6 +2541,10 @@ class RatatuiRubyApp
                 else
                   handle_card_deletion(:backspace, false)
                 end
+              when :reset
+                perform_reset
+              when :dedup
+                perform_dedup
               when :search
                 trigger_context_menu_search_replace(false)
               when :replace
@@ -2656,6 +2660,10 @@ class RatatuiRubyApp
               trigger_rename_popup('R', selected_node)
             when :delete
               handle_tree_delete_key
+            when :reset
+              perform_reset
+            when :dedup
+              perform_dedup
             when :search
               trigger_context_menu_search_replace(false)
             when :replace
