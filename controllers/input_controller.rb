@@ -828,7 +828,7 @@ class RatatuiRubyApp
       spot_key = key.to_s.sub(/^:/, '').downcase
       spot_ctrl = Array(modifiers).any? { |modifier| %w[ctrl control].include?(modifier.to_s.downcase) }
       emacs_horizontal = spot_ctrl && %w[b f].include?(spot_key)
-      if %w[left right up down h j k l].include?(spot_key) || emacs_horizontal
+      if %w[left right up down h j k l home end g].include?(spot_key) || emacs_horizontal
         return handle_spot_the_differences_input(key, modifiers)
       end
     end
