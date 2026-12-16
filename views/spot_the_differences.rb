@@ -74,6 +74,24 @@ class RatatuiRubyApp
     right_width = [region.x + region.width - right_x, 1].max
     @spot_differences_mouse_regions = []
 
+    # Paint alternate rows across the complete two-panel area first,
+    # matching the deck drill. Panel content and selection states are drawn on top.
+    if settings.alternate_rows_enabled
+      visible_row_count = [region.height - 2, 0].max
+      visible_row_count.times do |row_index|
+        next unless row_index.odd?
+
+        alternate_bg = alternate_table_row_background(bg, fg)
+        next unless alternate_bg
+
+        y = region.y + 2 + row_index
+        frame.render_widget(
+          tui.paragraph(text: ' ' * region.width, style: { bg: alternate_bg }, wrap: false),
+          RatatuiRuby::Layout::Rect.new(region.x, y, region.width, 1)
+        )
+      end
+    end
+
     pair.each_with_index do |side, side_index|
       panel_x = side_index.zero? ? region.x : right_x
       panel_width = side_index.zero? ? left_width : right_width
@@ -173,33 +191,26 @@ class RatatuiRubyApp
     end
 
     divider_fg = settings.theme_item(:window_border)
-    region.height.times do |offset|
-      y = region.y + offset
-      row_index = y - (region.y + 2)
-      alternate_bg = if settings.alternate_rows_enabled && row_index >= 0 && row_index.odd?
-                       alternate_table_row_background(bg, fg)
-                     end
-      divider_bg = alternate_bg || bg
-      junction = if y == region.y + 1
-                   '┼'
-                 else
-                   '│'
-                 end
-      frame.render_widget(
-        tui.paragraph(text: junction, style: tui.style(fg: divider_fg, bg: divider_bg)),
-        RatatuiRuby::Layout::Rect.new(divider_x, y, 1, 1)
-      )
-    end
+    header_junction = @show_table_dividers == true ? '┼' : '─'
+    frame.render_widget(
+      tui.paragraph(text: header_junction, style: tui.style(fg: divider_fg, bg: bg)),
+      RatatuiRuby::Layout::Rect.new(divider_x, region.y + 1, 1, 1)
+    )
 
-    # Match the deck drill's junctions where the centre divider meets the
-    # surrounding panel boundaries.
-    frame.render_widget(
-      tui.paragraph(text: '┬', style: tui.style(fg: divider_fg, bg: bg)),
-      RatatuiRuby::Layout::Rect.new(divider_x, region.y - 1, 1, 1)
-    )
-    frame.render_widget(
-      tui.paragraph(text: '┴', style: tui.style(fg: divider_fg, bg: bg)),
-      RatatuiRuby::Layout::Rect.new(divider_x, region.y + region.height, 1, 1)
-    )
+    if @show_table_dividers == true
+      region.height.times do |offset|
+        y = region.y + offset
+        next if y == region.y + 1
+
+        visual_row_index = y - (region.y + 2)
+        alternate_bg = if settings.alternate_rows_enabled && visual_row_index >= 0 && visual_row_index.odd?
+                         alternate_table_row_background(bg, fg)
+                       end
+        frame.render_widget(
+          tui.paragraph(text: '│', style: tui.style(fg: divider_fg, bg: alternate_bg || bg)),
+          RatatuiRuby::Layout::Rect.new(divider_x, y, 1, 1)
+        )
+      end
+    end
   end
 end
