@@ -1032,7 +1032,7 @@ module TableInputHandler
     value.respond_to?(:text) ? value.text.to_s.strip : value.to_s.strip
   end
 
-  def collect_verb_form_values(table, form_data)
+  def collect_verb_form_values(table, form_data, require_all: false)
     template = VerbLanguageTemplates.fetch(table.language)
     definitions = if table.custom
                     table.form_columns.each_index.map { |index| { key: "custom_#{index}" } }
@@ -1042,7 +1042,10 @@ module TableInputHandler
     submitted_values = definitions.each_with_object({}) do |definition, result|
       result[definition[:key]] = verb_form_data_value(form_data, definition[:key].to_sym)
     end
-    return [submitted_values, []] if table.custom
+    if table.custom
+      missing = require_all ? definitions.select { |definition| submitted_values[definition[:key]].to_s.empty? } : []
+      return [submitted_values, missing]
+    end
 
     applicable_fields = template[:fields].select do |definition|
       conditions = definition[:applies_when]
@@ -1060,7 +1063,7 @@ module TableInputHandler
         !options.include?(values[definition[:key]])
     end
     missing = applicable_fields.select do |definition|
-      definition[:required] && values[definition[:key]].to_s.empty?
+      (require_all || definition[:required]) && values[definition[:key]].to_s.empty?
     end
     [values, missing + invalid]
   end
@@ -1078,7 +1081,7 @@ module TableInputHandler
         next false
       end
 
-      forms, missing_fields = collect_verb_form_values(table, form_data)
+      forms, missing_fields = collect_verb_form_values(table, form_data, require_all: true)
       unless missing_fields.empty?
         field = missing_fields.first
         message = Array(field[:options]).empty? ? "Required field: #{field[:label]}." :
