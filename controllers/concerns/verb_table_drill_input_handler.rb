@@ -216,8 +216,8 @@ module VerbTableDrillInputHandler
       @library_dirty = true
       @table_changed = true
       advance_spot_the_differences_pair
-    when 'left', 'right'
-      @spot_differences_active_side = normalized == 'left' ? 0 : 1
+    when 'left', 'h', 'right', 'l'
+      @spot_differences_active_side = %w[left h].include?(normalized) ? 0 : 1
       SoundManager.play(:select)
     when 'up', 'k', 'down', 'j'
       side_index = (@spot_differences_active_side || 0).to_i
