@@ -31,7 +31,7 @@ module VerbTableDrillInputHandler
     @verb_table_drill_cursor_keys = {}
     # Initialize the session with the same immediate-start lifecycle as the
     # regular Drill (no quiz countdown or difficulty-selection phase).
-    @test_awaiting_difficulty = false
+    @test_awaiting_difficulty = true
     @test_starting = false
     @test_finished_waiting = false
     @test_time_was_up_notified = false
