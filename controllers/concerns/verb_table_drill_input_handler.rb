@@ -174,7 +174,7 @@ module VerbTableDrillInputHandler
     normalized = raw.downcase
     modifier_names = Array(modifiers).map { |modifier| modifier.to_s.downcase }
     ctrl_pressed = modifier_names.any? { |modifier| %w[ctrl control].include?(modifier) }
-    shift_pressed = modifier_names.include?('shift')
+    shift_pressed = modifier_names.include?('shift') || raw == 'G'
     normalized = { 'b' => 'left', 'f' => 'right' }[normalized] if ctrl_pressed
 
     # Keyboard navigation takes precedence over the last mouse position.
