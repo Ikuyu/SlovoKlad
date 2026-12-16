@@ -1213,7 +1213,7 @@ end
 def handle_global_help_shortcut(key, modifiers, key_raw_check, has_ctrl_check, has_alt_check, popup_is_active)
   return nil unless %w[? f1].include?(key_raw_check) && !has_ctrl_check && !has_alt_check
 
-  study_modes = %i[drill verb_table_drill quiz multiple_choice memory two_of_a_kind]
+  study_modes = %i[drill verb_table_drill spot_the_differences quiz multiple_choice memory two_of_a_kind]
 
   if study_modes.include?(@current_study_mode)
     return true if popup_is_active
