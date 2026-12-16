@@ -98,6 +98,11 @@ class RatatuiRubyApp
                   end
         cell_fg = (selected || cursor) ? settings.theme_item(:selected_row_foreground) : fg
         cell_style = tui.style(fg: cell_fg, bg: cell_bg)
+        row_background_style = tui.style(fg: cell_fg, bg: cell_bg)
+        frame.render_widget(
+          tui.paragraph(text: ' ' * panel_width, style: row_background_style, wrap: false),
+          RatatuiRuby::Layout::Rect.new(panel_x, y, panel_width, 1)
+        )
         text = drill_visual_text_with_truncation(value, [panel_width - 2, 1].max)
         frame.render_widget(
           tui.paragraph(
