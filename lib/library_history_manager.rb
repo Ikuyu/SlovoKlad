@@ -109,6 +109,14 @@ module LibraryHistoryManager
       return { type: :tree, path: path.map(&:to_s) } if path && !path.empty?
     end
 
+    if @verb_table_view_active
+      table = @library.selected_verb_table
+      row = @table_state&.selected
+      verb = table&.verbs&.[](row) if row.is_a?(Integer)
+      return { type: :verb, table_id: table.id.to_s, id: verb.id.to_s } if table && verb
+      return { type: :verb_table, table_id: table.id.to_s } if table
+    end
+
     # TableState stores a row number. Convert that row to the card's persistent id.
     if @table_state
       row = @table_state.respond_to?(:selected) ? @table_state.selected : nil
@@ -123,39 +131,42 @@ module LibraryHistoryManager
   end
 
   def library_snapshot
-    @library.subjects.map do |sub|
-      {
-        id: sub.id,
-        name: sub.name,
-        sources: sub.sources.map do |source|
-          {
-            id: source.id,
-            name: source.name,
-            decks: source.decks.map do |deck|
-              {
-                id: deck.id,
-                name: deck.name,
-                language_code: deck.language_code,
-                auto_fill_context: deck.auto_fill_context,
-                cards: deck.cards.map do |card|
-                  {
-                    id: card.id,
-                    study: card.study,
-                    term: card.term,
-                    context: card.context,
-                    meaning: card.meaning,
-                    interval: card.interval,
-                    next_review_at: card.next_review_at
-                  }
-                end
-              }
-            end
-          }
-        end
-      }
-    end
+    {
+      subjects: @library.subjects.map do |sub|
+        {
+          id: sub.id,
+          name: sub.name,
+          sources: sub.sources.map do |source|
+            {
+              id: source.id,
+              name: source.name,
+              decks: source.decks.map do |deck|
+                {
+                  id: deck.id,
+                  name: deck.name,
+                  language_code: deck.language_code,
+                  auto_fill_context: deck.auto_fill_context,
+                  cards: deck.cards.map do |card|
+                    {
+                      id: card.id,
+                      study: card.study,
+                      term: card.term,
+                      context: card.context,
+                      meaning: card.meaning,
+                      interval: card.interval,
+                      next_review_at: card.next_review_at
+                    }
+                  end
+                }
+              end
+            }
+          end
+        }
+      end,
+      verb_tables: Array(@library.verb_tables).map(&:to_h),
+      selected_verb_table_id: @library.selected_verb_table_id
+    }
   end
-
   # Restore data while preserving the user's existing tree expansion state.
   # Only ancestors needed to reveal the history target are added afterwards.
   def realign_after_history(target)
@@ -189,6 +200,8 @@ module LibraryHistoryManager
       apply_tree_history_target(visible_tree_nodes, target_path)
     elsif target && target[:type] == :card
       apply_card_history_target(target[:id])
+    elsif target && %i[verb verb_table].include?(target[:type])
+      apply_verb_history_target(target)
     end
 
     sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
@@ -201,6 +214,8 @@ module LibraryHistoryManager
       apply_tree_history_target(final_target_path) if final_target_path
     elsif target && target[:type] == :card
       apply_card_history_target(target[:id])
+    elsif target && %i[verb verb_table].include?(target[:type])
+      apply_verb_history_target(target)
     end
   end
 
@@ -291,6 +306,21 @@ module LibraryHistoryManager
     @table_state.select(row) unless row.nil?
   end
 
+  def apply_verb_history_target(target)
+    table = @library.find_verb_table(target[:table_id])
+    return unless table
+
+    @library.selected_verb_table_id = table.id
+    @verb_table_view_active = true
+    return unless @table_state
+
+    row = if target[:type] == :verb && target[:id]
+            table.verbs.index { |verb| verb.id.to_s == target[:id].to_s }
+          end
+    row ||= 0 unless table.verbs.empty?
+    @table_state.select(row)
+  end
+
   def save_snapshot_to_stack(stack, target = current_history_target)
     entry = build_history_entry(target)
     return if stack.any? && stack.last[:snapshot] == entry[:snapshot]
@@ -299,9 +329,10 @@ module LibraryHistoryManager
   end
 
   def restore_snapshot(snapshot_data)
+    snapshot = snapshot_data.is_a?(Hash) ? snapshot_data : { subjects: snapshot_data }
     @library.subjects = []
 
-    snapshot_data.each do |sub_hash|
+    snapshot.fetch(:subjects, []).each do |sub_hash|
       subject = Subject.new(sub_hash[:name] || '')
       subject.id = sub_hash[:id] || subject.id
       subject.sources = []
@@ -332,6 +363,11 @@ module LibraryHistoryManager
         subject.sources << source
       end
       @library.subjects << subject
+    end
+
+    if snapshot.key?(:verb_tables)
+      @library.verb_tables = snapshot[:verb_tables].map { |table_data| VerbTable.from_h(table_data) }
+      @library.selected_verb_table_id = snapshot[:selected_verb_table_id]
     end
 
     @search_matches = nil
