@@ -531,6 +531,7 @@ module AppTranslations
         MC = Multiple Choice
         PM = Play Memory
         TK = Two of a Kind
+        Spot the Differences: Up/Down selects a form, Left/Right switches sides, Enter or click marks it, Tab marks both verbs learned.
         A study session is completed when all cards / verbs are:
         - memorized, without time pressure (D, DV);
         - have been tested within time (Q & MC); or
@@ -1125,6 +1126,7 @@ module AppTranslations
         MK = Meerkeuzevragen
         SM = Speel Memory
         SD = Speel Duo
+        Zoek de verschillen: Omhoog/Omlaag kiest een vorm, Links/Rechts wisselt van kant, Enter of klik markeert de fout, Tab markeert beide werkwoorden als geleerd.
         Een studiesessie met kaarten is voltooid als alle kaarten / werkwoorden:
         - uit het hoofd zijn geleerd, zonder tijdsdruk (S, WS);
         - zijn getest binnen de tijd (O & MK);
