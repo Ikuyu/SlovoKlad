@@ -200,11 +200,22 @@ class RatatuiRubyApp
       tui.paragraph(text: '┤', style: header_rule_style),
       RatatuiRuby::Layout::Rect.new(region.x + region.width, region.y + 1, 1, 1)
     )
-    header_junction = @show_table_dividers == true ? '┼' : '─'
-    frame.render_widget(
-      tui.paragraph(text: header_junction, style: tui.style(fg: divider_fg, bg: bg)),
-      RatatuiRuby::Layout::Rect.new(divider_x, region.y + 1, 1, 1)
-    )
+    top_junction, header_junction, bottom_junction = if @show_table_dividers == true
+                                                         ['┬', '┼', '┴']
+                                                       else
+                                                         ['─', '─', '─']
+                                                       end
+    junction_style = tui.style(fg: divider_fg, bg: bg)
+    [
+      [top_junction, region.y - 1],
+      [header_junction, region.y + 1],
+      [bottom_junction, region.y + region.height]
+    ].each do |symbol, y|
+      frame.render_widget(
+        tui.paragraph(text: symbol, style: junction_style),
+        RatatuiRuby::Layout::Rect.new(divider_x, y, 1, 1)
+      )
+    end
 
     if @show_table_dividers == true
       region.height.times do |offset|
