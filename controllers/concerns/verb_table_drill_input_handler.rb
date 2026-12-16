@@ -84,7 +84,8 @@ module VerbTableDrillInputHandler
     @spot_differences_current_idx = 0
     @spot_differences_selected = [nil, nil]
     @spot_differences_cursor_keys = pairs.first.map do |side|
-      @spot_differences_form_keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
+      keys = spot_difference_available_form_keys(side[:verb], table)
+      keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
     end
     @spot_differences_active_side = 0
     @spot_differences_form_keys = columns.map { |column| column[:key] }
@@ -125,6 +126,15 @@ module VerbTableDrillInputHandler
     end
   end
 
+  def spot_difference_available_form_keys(verb, table)
+    columns = verb_table_drill_columns(table).reject { |column| %i[infinitive meaning].include?(column[:key]) }
+    values = verb_table_drill_values(verb, table, columns)
+    columns.filter_map do |column|
+      key = column[:key]
+      key unless values[key].to_s.strip.empty?
+    end
+  end
+
   def spot_difference_side(verb, option)
     { verb: verb, wrong_key: option[:key], wrong_value: option[:value] }
   end
@@ -142,7 +152,8 @@ module VerbTableDrillInputHandler
 
     @spot_differences_selected ||= [nil, nil]
     @spot_differences_cursor_keys ||= pair.map do |side|
-      (@spot_differences_form_keys || []).find { |key| key != side[:wrong_key] } || side[:wrong_key]
+      keys = spot_difference_available_form_keys(side[:verb], @library&.selected_verb_table)
+      keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
     end
 
     case normalized
@@ -160,7 +171,7 @@ module VerbTableDrillInputHandler
       SoundManager.play(:select)
     when 'up', 'k', 'down', 'j'
       side_index = (@spot_differences_active_side || 0).to_i
-      keys = @spot_differences_form_keys || []
+      keys = spot_difference_available_form_keys(pair[side_index][:verb], @library&.selected_verb_table)
       current = keys.index(@spot_differences_cursor_keys[side_index]) || 0
       direction = %w[up k].include?(normalized) ? -1 : 1
       target = [[current + direction, 0].max, keys.length - 1].min
@@ -219,7 +230,8 @@ module VerbTableDrillInputHandler
     @spot_differences_selected = [nil, nil]
     @spot_differences_active_side = 0
     @spot_differences_cursor_keys = pair.map do |side|
-      (@spot_differences_form_keys || []).find { |key| key != side[:wrong_key] } || side[:wrong_key]
+      keys = spot_difference_available_form_keys(side[:verb], @library&.selected_verb_table)
+      keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
     end
     SoundManager.play(:select)
     @table_changed = true
