@@ -100,10 +100,8 @@ module VerbTableDrillInputHandler
     @spot_differences_current_idx = 0
     @spot_differences_selected = [nil, nil]
     @spot_differences_wrong_selections = nil
-    @spot_differences_cursor_keys = pairs.first.map do |side|
-      keys = spot_difference_available_form_keys(side[:verb], table)
-      keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
-    end
+    @spot_differences_cursor_keys = [nil, nil]
+    @spot_differences_cursor_frozen = false
     @spot_differences_active_side = 0
     @spot_differences_form_keys = conjugation_columns.map { |column| column[:key] }
     @spot_differences_mouse_regions = []
@@ -168,16 +166,14 @@ module VerbTableDrillInputHandler
     if %w[left right up down h j k l].include?(normalized)
       @spot_differences_mouse_x = nil
       @spot_differences_mouse_y = nil
+      @spot_differences_cursor_frozen = false
     end
 
     pair = pairs[@spot_differences_current_idx.to_i]
     return true unless pair
 
     @spot_differences_selected ||= [nil, nil]
-    @spot_differences_cursor_keys ||= pair.map do |side|
-      keys = spot_difference_available_form_keys(side[:verb], @library&.selected_verb_table)
-      keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
-    end
+    @spot_differences_cursor_keys ||= [nil, nil]
 
     case normalized
     when 'f5'
@@ -196,9 +192,14 @@ module VerbTableDrillInputHandler
     when 'up', 'k', 'down', 'j'
       side_index = (@spot_differences_active_side || 0).to_i
       keys = spot_difference_available_form_keys(pair[side_index][:verb], @library&.selected_verb_table)
-      current = keys.index(@spot_differences_cursor_keys[side_index]) || 0
       direction = %w[up k].include?(normalized) ? -1 : 1
-      target = [[current + direction, 0].max, keys.length - 1].min
+      current_key = @spot_differences_cursor_keys[side_index]
+      if current_key.nil?
+        target = direction.negative? ? keys.length - 1 : 0
+      else
+        current = keys.index(current_key) || 0
+        target = [[current + direction, 0].max, keys.length - 1].min
+      end
       @spot_differences_cursor_keys[side_index] = keys[target] if keys[target]
       SoundManager.play(:select)
     when 'enter', 'return', "\r", "\n", 'space', ' '
@@ -234,12 +235,10 @@ module VerbTableDrillInputHandler
         # Keep the two incorrect choices visibly crossed out for the next
         # attempt instead of interrupting the exercise with a status message.
         @spot_differences_wrong_selections = @spot_differences_selected.dup
+        @spot_differences_cursor_keys = @spot_differences_selected.dup
+        @spot_differences_active_side = side_index
         @spot_differences_selected = [nil, nil]
-        @spot_differences_active_side = 0
-        @spot_differences_cursor_keys = pair.map do |side|
-          keys = spot_difference_available_form_keys(side[:verb], @library&.selected_verb_table)
-          keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
-        end
+        @spot_differences_cursor_frozen = true
       end
     else
       @spot_differences_active_side = 1 - side_index
@@ -259,10 +258,8 @@ module VerbTableDrillInputHandler
     @spot_differences_selected = [nil, nil]
     @spot_differences_wrong_selections = nil
     @spot_differences_active_side = 0
-    @spot_differences_cursor_keys = pair.map do |side|
-      keys = spot_difference_available_form_keys(side[:verb], @library&.selected_verb_table)
-      keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
-    end
+    @spot_differences_cursor_keys = [nil, nil]
+    @spot_differences_cursor_frozen = false
     SoundManager.play(:select)
     @table_changed = true
   end
