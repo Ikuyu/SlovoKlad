@@ -2264,10 +2264,14 @@ def handle_verb_table_reset
   return false unless table
 
   verbs = Array(table.verbs)
-  saved_selection = if Array(@statusbar_saved_table_selection).any?
-                      @statusbar_saved_table_selection
-                    elsif Array(@statusbar_saved_table_selection_backup).any?
-                      @statusbar_saved_table_selection_backup
+  saved_selection = if @active_focus == :command_mode || @command_mode_visible
+                      if Array(@statusbar_saved_table_selection).any?
+                        @statusbar_saved_table_selection
+                      elsif Array(@statusbar_saved_table_selection_backup).any?
+                        @statusbar_saved_table_selection_backup
+                      else
+                        @selected_table_rows
+                      end
                     else
                       @selected_table_rows
                     end
@@ -2314,10 +2318,14 @@ def handle_verb_table_dedup
   return false unless table
 
   verbs = Array(table.verbs)
-  saved_selection = if Array(@statusbar_saved_table_selection).any?
-                      @statusbar_saved_table_selection
-                    elsif Array(@statusbar_saved_table_selection_backup).any?
-                      @statusbar_saved_table_selection_backup
+  saved_selection = if @active_focus == :command_mode || @command_mode_visible
+                      if Array(@statusbar_saved_table_selection).any?
+                        @statusbar_saved_table_selection
+                      elsif Array(@statusbar_saved_table_selection_backup).any?
+                        @statusbar_saved_table_selection_backup
+                      else
+                        @selected_table_rows
+                      end
                     else
                       @selected_table_rows
                     end
