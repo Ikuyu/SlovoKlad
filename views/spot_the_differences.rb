@@ -1,0 +1,113 @@
+# frozen_string_literal: true
+
+# Side-by-side verb comparison exercise. The injected errors exist only in
+# the temporary session data; the underlying verb table is never modified.
+class RatatuiRubyApp
+  private
+
+  def render_spot_the_differences_view(tui, frame, region)
+    settings = AppConfig.settings
+    pairs = Array(@spot_differences_pairs)
+    pair = pairs[@spot_differences_current_idx.to_i]
+
+    unless pair
+      render_test_status_screen(
+        tui, frame, region, '✓',
+        [settings.language_string(:study_status_screen_spot_differences),
+         settings.language_string(:study_status_screen_exercise_completed),
+         settings.language_string(:study_status_screen_finished)]
+      )
+      return
+    end
+
+    bg = settings.theme_item(:background)
+    fg = settings.theme_item(:foreground)
+    frame.render_widget(RatatuiRuby::Widgets::Clear.new, region) if defined?(RatatuiRuby::Widgets::Clear)
+    frame.render_widget(tui.block(style: { bg: bg }, borders: [:none]), region)
+
+    table = @library&.selected_verb_table
+    columns = verb_table_drill_columns(table).reject { |column| %i[infinitive meaning].include?(column[:key]) }
+    left_width = [region.width / 2, 1].max
+    divider_x = region.x + left_width
+    right_x = divider_x + 1
+    right_width = [region.x + region.width - right_x, 1].max
+    @spot_differences_mouse_regions = []
+
+    pair.each_with_index do |side, side_index|
+      panel_x = side_index.zero? ? region.x : right_x
+      panel_width = side_index.zero? ? left_width : right_width
+      verb = side[:verb]
+      values = verb_table_drill_values(verb, table, columns)
+      meaning_language = table.effective_meaning_language(settings.language)
+      meaning = verb.meaning_for(meaning_language).to_s
+
+      title = drill_visual_text_with_truncation(verb.infinitive.to_s, [panel_width - 2, 1].max)
+      title_style = tui.style(fg: settings.theme_item(:window_title), bg: bg, modifiers: [:bold])
+      frame.render_widget(
+        tui.paragraph(text: title, style: title_style, wrap: false),
+        RatatuiRuby::Layout::Rect.new(panel_x + 1, region.y, [panel_width - 2, 1].max, 1)
+      )
+
+      meaning_text = drill_visual_text_with_truncation(meaning, [panel_width - 2, 1].max)
+      meaning_style = tui.style(fg: fg, bg: bg, modifiers: [:dim])
+      frame.render_widget(
+        tui.paragraph(text: meaning_text, style: meaning_style, wrap: false),
+        RatatuiRuby::Layout::Rect.new(panel_x + 1, region.y + 1, [panel_width - 2, 1].max, 1)
+      )
+
+      rule_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
+      frame.render_widget(
+        tui.paragraph(text: '─' * [panel_width - 1, 1].max, style: rule_style),
+        RatatuiRuby::Layout::Rect.new(panel_x, region.y + 2, [panel_width, 1].max, 1)
+      )
+
+      form_rows = columns.filter_map do |column|
+        key = column[:key]
+        correct_value = values[key].to_s
+        next if correct_value.strip.empty?
+
+        displayed_value = key == side[:wrong_key] ? side[:wrong_value].to_s : correct_value
+        [key, column[:label].to_s, displayed_value]
+      end
+
+      form_rows.each_with_index do |(key, label, value), row_index|
+        y = region.y + 3 + row_index
+        next if y >= region.y + region.height
+
+        selected = @spot_differences_selected && @spot_differences_selected[side_index] == key
+        cursor = (@spot_differences_active_side || 0).to_i == side_index &&
+                 @spot_differences_cursor_keys &&
+                 @spot_differences_cursor_keys[side_index] == key
+        hovered = @spot_differences_mouse_x &&
+                  @spot_differences_mouse_y == y &&
+                  @spot_differences_mouse_x >= panel_x &&
+                  @spot_differences_mouse_x < panel_x + panel_width
+
+        cell_bg = if selected || cursor
+                    settings.theme_item(:selected_row_background)
+                  elsif hovered
+                    tree_hover_background(bg, fg)
+                  else
+                    bg
+                  end
+        cell_fg = (selected || cursor) ? settings.theme_item(:selected_row_foreground) : fg
+        cell_style = tui.style(fg: cell_fg, bg: cell_bg)
+        text = drill_visual_text_with_truncation("#{label}: #{value}", [panel_width - 2, 1].max)
+        frame.render_widget(
+          tui.paragraph(text: text, style: cell_style, wrap: false),
+          RatatuiRuby::Layout::Rect.new(panel_x + 1, y, [panel_width - 2, 1].max, 1)
+        )
+        @spot_differences_mouse_regions << {
+          x: panel_x, y: y, width: panel_width, height: 1,
+          side: side_index, key: key
+        }
+      end
+    end
+
+    divider_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
+    frame.render_widget(
+      tui.paragraph(text: '│', style: divider_style),
+      RatatuiRuby::Layout::Rect.new(divider_x, region.y, 1, region.height)
+    )
+  end
+end
