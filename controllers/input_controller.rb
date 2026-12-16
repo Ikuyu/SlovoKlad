@@ -2289,7 +2289,6 @@ def handle_verb_table_reset
     save_history_snapshot if respond_to?(:save_history_snapshot)
     target_verbs.each { |verb| verb.study = true if verb.respond_to?(:study) }
     @library_dirty = true
-    persist_verb_table_study_changes if respond_to?(:persist_verb_table_study_changes, true)
   end
 
   @selected_table_rows = [] if defined?(@selected_table_rows)
