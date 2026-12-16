@@ -222,7 +222,6 @@ module VerbTableDrillInputHandler
       advance_spot_the_differences_pair
     when 'left', 'h', 'right', 'l'
       @spot_differences_active_side = %w[left h].include?(normalized) ? 0 : 1
-      SoundManager.play(:select)
     when 'up', 'k', 'down', 'j', 'home', 'end', 'g'
       side_index = (@spot_differences_active_side || 0).to_i
       keys = spot_difference_available_form_keys(pair[side_index][:verb], @library&.selected_verb_table)
@@ -237,7 +236,6 @@ module VerbTableDrillInputHandler
                  [[current + direction, 0].max, keys.length - 1].min
                end
       @spot_differences_cursor_keys[side_index] = keys[target] if keys[target]
-      SoundManager.play(:select)
     when 'enter', 'return', "\r", "\n", 'space', ' '
       side_index = (@spot_differences_active_side || 0).to_i
       key_to_select = @spot_differences_cursor_keys[side_index]
