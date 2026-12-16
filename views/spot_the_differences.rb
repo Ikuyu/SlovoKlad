@@ -82,7 +82,8 @@ class RatatuiRubyApp
       meaning_language = table.effective_meaning_language(settings.language)
       meaning = verb.meaning_for(meaning_language).to_s
 
-      header_width = [panel_width - 2, 1].max
+      # Use the full panel width; the divider itself provides the edge boundary.
+      header_width = [panel_width, 1].max
       meaning_suffix = meaning.empty? ? '' : " (#{meaning})"
       meaning_budget = [Unicode::DisplayWidth.of(meaning_suffix), [header_width / 2, 1].max].min
       meaning_text = spot_differences_truncated_text(meaning_suffix, meaning_budget)
@@ -99,7 +100,7 @@ class RatatuiRubyApp
           alignment: side_index.zero? ? :right : :left,
           wrap: false
         ),
-        RatatuiRuby::Layout::Rect.new(panel_x + 1, region.y, header_width, 1)
+        RatatuiRuby::Layout::Rect.new(panel_x, region.y, header_width, 1)
       )
 
       rule_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
@@ -144,7 +145,7 @@ class RatatuiRubyApp
           tui.paragraph(text: ' ' * panel_width, style: row_background_style, wrap: false),
           RatatuiRuby::Layout::Rect.new(panel_x, y, panel_width, 1)
         )
-        text = spot_differences_truncated_text(value, [panel_width - 2, 1].max)
+        text = spot_differences_truncated_text(value, panel_width)
         frame.render_widget(
           tui.paragraph(
             text: text,
