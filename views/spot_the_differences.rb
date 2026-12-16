@@ -119,7 +119,7 @@ class RatatuiRubyApp
       remaining_width = [header_width - Unicode::DisplayWidth.of(title), 0].max
       meaning_budget = [Unicode::DisplayWidth.of(meaning_suffix), remaining_width].min
       meaning_text = meaning_budget.positive? ? spot_differences_truncated_text(meaning_suffix, meaning_budget) : ''
-      title_style = tui.style(fg: settings.theme_item(:window_title), bg: bg, modifiers: [:bold])
+      title_style = tui.style(fg: fg, bg: bg, modifiers: [:bold])
       meaning_style = tui.style(fg: fg, bg: bg, modifiers: [:dim])
       header_spans = [tui.span(title, title_style)]
       header_spans << tui.span(meaning_text, meaning_style) unless meaning_text.empty?
