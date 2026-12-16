@@ -346,7 +346,7 @@ module AppTranslations
       help_startup_screen: <<~TEXT,
         F       : Next font
         Shift+F : Previous font
-        R       : Reset logo
+        R       : Show logo
         T       : Next theme
         Shift+T : Previous theme
       TEXT
@@ -457,7 +457,7 @@ module AppTranslations
         D                               : Remove duplicates from selected deck(s)
         R                               : Reset selected deck(s)
         Alt+1, Alt+2, Alt+3,
-        Alt+4, Alt+5                    : Start a study session with the selected deck
+           Alt+4, Alt+5                 : Start a study session with the selected deck
       TEXT
       help_deck: <<~TEXT,
         Control+P, K, ↑                 : Row up
@@ -490,7 +490,7 @@ module AppTranslations
         D                               : Remove duplicates from selected deck(s)
         R                               : Reset selected deck(s)
         Alt+1, Alt+2, Alt+3,
-        Alt+4, Alt+5                    : Start a study session
+           Alt+4, Alt+5                 : Start a study session
       TEXT
       help_verbs: <<~TEXT,
         Control+P, K, ↑                 : Row up
@@ -946,7 +946,7 @@ module AppTranslations
       help_startup_screen: <<~TEXT,
         F       : Volgend font
         Shift+F : Vorig font
-        R       : Logo herstellen
+        R       : Logo tonen
         T       : Volgend thema
         Shift+T : Vorig thema
       TEXT
@@ -1057,7 +1057,7 @@ module AppTranslations
         D                               : Dubbele kaarten uit geselecteerde kaartenbak(ken) verwijderen
         R                               : Geselecteerde kaartenbak(ken) resetten
         Alt+1, Alt+2, Alt+3,
-        Alt+4, Alt+5                    : Start een studiesessie
+           Alt+4, Alt+5                 : Start een studiesessie
       TEXT
       help_deck: <<~TEXT,
         Control+P, K, ↑                 : Rij omhoog
@@ -1090,7 +1090,7 @@ module AppTranslations
         D                               : Dubbele kaarten uit geselecteerde kaartenbak(ken) verwijderen
         R                               : Geselecteerde kaartenbak(ken) resetten
         Alt+1, Alt+2, Alt+3,
-        Alt+4, Alt+5                    : Start een studiesessie
+           Alt+4, Alt+5                 : Start een studiesessie
       TEXT
       help_verbs: <<~TEXT,
         Control+P, K, ↑                 : Rij omhoog
