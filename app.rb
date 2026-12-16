@@ -1816,6 +1816,9 @@ class RatatuiRubyApp
     end
 
     if @verb_table_view_active
+      # The verb table occupies the full middle region; the Tree is hidden.
+      # Clear its previous hitbox so it cannot intercept clicks on the table.
+      @tree_mouse_region = nil
       draw_top_region(tui, frame, top_region)
       draw_middle_right_region(tui, frame, middle_region)
       return
