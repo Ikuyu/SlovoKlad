@@ -194,6 +194,21 @@ module VerbTableDrillInputHandler
     when 'f5'
       SoundManager.play(:toggle)
       test_toggle_pause if respond_to?(:test_toggle_pause)
+    when 'f2'
+      side_index = (@spot_differences_active_side || 0).to_i
+      current_verb = pair[side_index]&.[](:verb)
+      table = @library&.selected_verb_table
+      active_verbs = active_cards_for_table
+      table_row = active_verbs&.index { |verb| verb.equal?(current_verb) }
+      if table && !table_row.nil? && respond_to?(:handle_table_edit_verb, true)
+        handle_table_edit_verb({
+          verb_table: table,
+          selected_row: table_row,
+          return_to_spot_the_differences: true
+        })
+        @active_focus = :study_focus_mode
+        @last_focus = :study_focus_mode
+      end
     when 'tab'
       allow_snapshot! if respond_to?(:allow_snapshot!)
       save_history_snapshot if respond_to?(:save_history_snapshot)
