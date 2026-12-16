@@ -167,10 +167,11 @@ class RatatuiRubyApp
                          alternate_table_row_background(bg, fg)
                        end
         selected_bg = settings.theme_item(:selected_row_background)
-        cursor_bg = if side_index == 1
-                      tree_hover_background(settings.theme_item(:selection_background), fg)
+        second_choice = Array(@spot_differences_selected).any?
+        cursor_bg = if second_choice
+                      tree_hover_background(selected_bg, fg)
                     else
-                      settings.theme_item(:selection_background)
+                      selected_bg
                     end
         cell_bg = if selected
                     selected_bg
