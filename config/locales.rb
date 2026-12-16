@@ -457,7 +457,7 @@ module AppTranslations
         D                               : Remove duplicates from selected deck(s)
         R                               : Reset selected deck(s)
         Alt+1, Alt+2, Alt+3,
-        Alt+4, Alt+5                    : Start a study session with the selected deck
+           Alt+4, Alt+5                 : Start a study session with the selected deck
       TEXT
       help_deck: <<~TEXT,
         Control+P, K, ↑                 : Row up
@@ -490,7 +490,7 @@ module AppTranslations
         D                               : Remove duplicates from selected deck(s)
         R                               : Reset selected deck(s)
         Alt+1, Alt+2, Alt+3,
-        Alt+4, Alt+5                    : Start a study session
+           Alt+4, Alt+5                 : Start a study session
       TEXT
       help_verbs: <<~TEXT,
         Control+P, K, ↑                 : Row up
@@ -1057,7 +1057,7 @@ module AppTranslations
         D                               : Dubbele kaarten uit geselecteerde kaartenbak(ken) verwijderen
         R                               : Geselecteerde kaartenbak(ken) resetten
         Alt+1, Alt+2, Alt+3,
-        Alt+4, Alt+5                    : Start een studiesessie
+           Alt+4, Alt+5                 : Start een studiesessie
       TEXT
       help_deck: <<~TEXT,
         Control+P, K, ↑                 : Rij omhoog
@@ -1090,7 +1090,7 @@ module AppTranslations
         D                               : Dubbele kaarten uit geselecteerde kaartenbak(ken) verwijderen
         R                               : Geselecteerde kaartenbak(ken) resetten
         Alt+1, Alt+2, Alt+3,
-        Alt+4, Alt+5                    : Start een studiesessie
+           Alt+4, Alt+5                 : Start een studiesessie
       TEXT
       help_verbs: <<~TEXT,
         Control+P, K, ↑                 : Rij omhoog
