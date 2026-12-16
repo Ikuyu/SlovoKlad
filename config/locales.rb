@@ -1048,8 +1048,8 @@ module AppTranslations
         M                               : Wissel modus
         D                               : Dubbele kaarten uit geselecteerde kaartenbak(ken) verwijderen
         R                               : Geselecteerde kaartenbak(ken) resetten
-        Alt+1                           : Werkwoorden stampen
-        Alt+2                           : Zoek de verschillen met de geselecteerde kaartenbak
+        Alt+1, Alt+2, Alt+3,
+        Alt+4, Alt+5                    : Start een studiesessie
       TEXT
       help_deck: <<~TEXT,
         Control+P, K, ↑                 : Rij omhoog
@@ -1115,7 +1115,8 @@ module AppTranslations
         Cijfer                           : Kolom sorteren
         D                               : Dubbele werkwoorden uit geselecteerde werkwoord(ken) verwijderen
         R                               : Geselecteerde werkwoord(ken) resetten
-        Alt+1                           : Start een studiesessie
+        Alt+1                           : Werkwoorden stampen
+        Alt+2                           : Zoek de verschillen
       TEXT
       help_study: <<~TEXT,
         S  = Stampen
