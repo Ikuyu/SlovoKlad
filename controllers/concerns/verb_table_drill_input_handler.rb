@@ -165,6 +165,7 @@ module VerbTableDrillInputHandler
       save_history_snapshot if respond_to?(:save_history_snapshot)
       pair.each { |side| side[:verb].study = false }
       @library_dirty = true
+      @table_changed = true
       advance_spot_the_differences_pair
     when 'left', 'right'
       @spot_differences_active_side = normalized == 'left' ? 0 : 1
@@ -219,6 +220,7 @@ module VerbTableDrillInputHandler
   end
 
   def advance_spot_the_differences_pair
+    @table_changed = true
     @spot_differences_current_idx = @spot_differences_current_idx.to_i + 1
     if @spot_differences_current_idx >= Array(@spot_differences_pairs).length
       SoundManager.play(:finished, force: true)
