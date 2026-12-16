@@ -557,6 +557,8 @@ module NavigationInputHandler
   end
 
   def handle_tab_navigation(is_replace_active, is_deck_active)
+    return handle_verb_table_menu_tab if handle_verb_table_menu_tab?
+
     case @active_focus
     when :tree
       if is_deck_active
@@ -581,6 +583,25 @@ module NavigationInputHandler
     end
   end
 
+  # The verb table is a standalone data panel, not a deck in the tree.
+  # While it is active, Tab and Backtab should both toggle directly between
+  # the verb table and the menu bar.
+  def handle_verb_table_menu_tab?
+    @verb_table_view_active && %i[table menu].include?(@active_focus)
+  end
+
+  def handle_verb_table_menu_tab
+    if @active_focus == :table
+      @menu_origin_focus = :table
+      activate_menu_focus
+    else
+      @menu_dropdown_open = false
+      @active_focus = :table
+      @last_focus = :table
+      @menu_origin_focus = nil
+    end
+  end
+
   def table_or_replace_focus(is_replace_active)
     is_replace_active && @search_matches && @search_matches.any? ? :replace_mode : :table
   end
@@ -598,6 +619,8 @@ module NavigationInputHandler
   end
 
   def handle_back_tab_navigation(is_replace_active, is_deck_active)
+    return handle_verb_table_menu_tab if handle_verb_table_menu_tab?
+
     case @active_focus
     when :tree
       # 👉 GEFIXT: Achteruit vanaf de tree spring je direct naar de menubalk
