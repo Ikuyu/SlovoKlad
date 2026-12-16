@@ -199,7 +199,7 @@ module AppTranslations
       statusbar_context_generation_completed: 'Context generation finished: %{generated} added, %{failed} failed, %{language_undetermined} languages undetermined.',
       statusbar_context_generation_failed: 'Context generation failed',
       statusbar_nothing_to_do: 'Nothing to do.',
-       statusbar_fill_meanings_requires_verb_table: 'This command only works when the verb table is visible.',
+      statusbar_fill_meanings_requires_verb_table: 'This command only works when the verb table is visible.',
       statusbar_verb_meaning_fill_started: 'Filling missing verb meanings in the background…',
       statusbar_verb_meaning_fill_completed: 'Verb meanings filled: %{filled} added, %{failed} not confirmed.',
       statusbar_verb_meaning_fill_failed: 'Filling verb meanings failed',
@@ -254,11 +254,13 @@ module AppTranslations
       statusbar_study_two_of_a_kind_computer: 'Computer',
       study_status_screen_drill: 'DRILL',
       study_status_screen_verb_drill: 'DRILL VERBS',
+      study_status_screen_spot_differences: 'SPOT THE DIFFERENCES',
       study_status_screen_quiz: 'QUIZ',
       study_status_screen_multiple_choice: 'MULTIPLE CHOICE',
       study_status_screen_play_memory: 'MEMORY GAME',
       study_status_screen_play_two_of_a_kind: 'TWO OF A KIND GAME',
       study_status_screen_flashcards: 'FLASHCARDS',
+      study_status_screen_verbs: 'VERBS',
       study_status_screen_start: 'Select a level <1–3>',
       study_status_screen_finished: 'Press any key to continue',
       study_status_screen_passed: 'Well done',
@@ -279,6 +281,10 @@ module AppTranslations
       study_context_not_available: 'n/a',
       study_drill_title: 'Drill',
       study_verb_drill_title: 'Drill verbs',
+      study_spot_differences_title: 'Spot the Differences',
+      study_spot_differences_instruction: 'TAB = EXCLUDE · ENTER = CHOOSE',
+      spot_differences_need_two_verbs: 'Select at least two Study verbs with populated forms',
+      spot_differences_need_two_columns: 'This exercise requires at least two conjugation columns',
       verb_drill_choose_direction: 'Choose recall prompt: 1 = Infinitive · 2 = Meaning',
       verb_drill_no_table: 'No verb table is selected',
       verb_drill_select_rows: 'Select one or more verb rows first',
@@ -517,7 +523,8 @@ module AppTranslations
         Number                          : Sort column
         D                               : Remove duplicates from selected verb(s)
         R                               : Reset selected verb(s)
-        Alt+1                           : Start a study session
+        Alt+1                           : Drill verbs
+        Alt+2                           : Spot the Differences
       TEXT
       help_study: <<~TEXT,
         D  = Drill
@@ -526,26 +533,30 @@ module AppTranslations
         MC = Multiple Choice
         PM = Play Memory
         TK = Two of a Kind
+        SD = Spot the Differences
+
         A study session is completed when all cards / verbs are:
         - memorized, without time pressure (D, DV);
-        - have been tested within time (Q & MC); or
+        - have been tested within time (Q, MC SD); or
         - are paired as a pair in the Memory or Two of a Kind game (PM, TK).
         Note: The J and K keys are used in PM to enter codes.
 
-        Control+P, K, ↑    : Row up (D, DV, PM, TK)
-        Control+N, J, ↓    : Row down (D, DV, PM, TK)
+        Control+F, L, →    : Right side (SD)
+        Control+B, H, ←    : Left side (SD)
+        Control+P, K, ↑    : Row up (D, DV, PM, TK, SD)
+        Control+N, J, ↓    : Row down (D, DV, PM, TK, SD)
         G, Home            : Jump to top / beginning (D, DV, PM, TK)
         Shift+G, End       : Jump to bottom / end (D, DV, PM, TK)
         Control+U PageUp   : Page up (D, DV, PM, TK)
         Control+D PageDown : Page down (D, DV, PM, TK)
-        F4                 : Toggle show context (D, Q, MC & PM, TK)
-        F5                 : Pause (D, DV, Q, MC & PM, TK)
+        F4                 : Toggle show context (D, Q, MC, PM, TK)
+        F5                 : Pause
         S                  : Switch seconds timer (D)
         T                  : Toggle timer (D)
-        Space, Enter       : Show answer (D, DV, Q) or ask / give card (TK)
+        Space, Enter       : Show answer (D, DV, Q, SD) or ask / give card (TK)
         1, 2, 3, 4         : Answer (MC)
-        Tab                : Exclude card from future exercises (D, DV, Q & MC), show next card (Q & MC) or: I don’t have that card (TK)
-        F2                 : Edit (D, DV, Q, MC, PM & TK)
+        Tab                : Exclude card from future exercises (D, DV, Q, MC, SD), show next card (Q, MC) or: I don’t have that card (TK)
+        F2                 : Edit
         =                  : Speak current term / verb
       TEXT
       help_input_fields: <<~TEXT
@@ -788,7 +799,7 @@ module AppTranslations
       statusbar_context_generation_completed: 'Contextgeneratie voltooid: %{generated} toegevoegd, %{failed} mislukt, %{language_undetermined} talen niet vastgesteld.',
       statusbar_context_generation_failed: 'Contextgeneratie mislukt',
       statusbar_nothing_to_do: 'Niets te doen.',
-       statusbar_fill_meanings_requires_verb_table: 'Dit commando werkt alleen wanneer de werkwoordentabel zichtbaar is.',
+      statusbar_fill_meanings_requires_verb_table: 'Dit commando werkt alleen wanneer de werkwoordentabel zichtbaar is.',
       statusbar_verb_meaning_fill_started: 'Ontbrekende werkwoordbetekenissen worden op de achtergrond ingevuld…',
       statusbar_verb_meaning_fill_completed: 'Werkwoordbetekenissen ingevuld: %{filled} toegevoegd, %{failed} niet bevestigd.',
       statusbar_verb_meaning_fill_failed: 'Invullen van werkwoordbetekenissen mislukt',
@@ -844,10 +855,12 @@ module AppTranslations
       study_status_screen_quiz: 'QUIZ',
       study_status_screen_drill: 'STAMPEN',
       study_status_screen_verb_drill: 'WERKWOORDEN STAMPEN',
+      study_status_screen_spot_differences: 'ZOEK DE VERSCHILLEN',
       study_status_screen_multiple_choice: 'MEERKEUZE VRAGEN',
       study_status_screen_play_memory: 'MEMORYSPEL',
       study_status_screen_play_two_of_a_kind: 'DUOSPEL',
       study_status_screen_flashcards: 'OVERHOORKAARTEN', # alternatief: LEERKAARTEN
+      study_status_screen_verbs: 'WERKWOORDEN',
       study_status_screen_start: 'Selecteer een niveau <1–3>',
       study_status_screen_finished: 'Druk op een willekeurige toets om verder te gaan',
       study_status_screen_exercise_completed: 'Oefening voltooid',
@@ -868,6 +881,10 @@ module AppTranslations
       study_context_not_available: 'n.b.',
       study_drill_title: 'Stampen',
       study_verb_drill_title: 'Werkwoorden stampen',
+      study_spot_differences_title: 'Zoek de verschillen',
+      study_spot_differences_instruction: 'TAB = UITSLUITEN · ENTER = KIEZEN',
+      spot_differences_need_two_verbs: 'Selecteer minstens twee werkwoorden met ingevulde vervoegingen',
+      spot_differences_need_two_columns: 'Deze oefening vereist minstens twee vervoegingskolommen',
       verb_drill_choose_direction: 'Kies de voorkant: 1 = Infinitief · 2 = Betekenis',
       verb_drill_no_table: 'Er is geen verb-table geselecteerd',
       verb_drill_select_rows: 'Selecteer eerst een of meer werkwoordregels',
@@ -1039,7 +1056,8 @@ module AppTranslations
         M                               : Wissel modus
         D                               : Dubbele kaarten uit geselecteerde kaartenbak(ken) verwijderen
         R                               : Geselecteerde kaartenbak(ken) resetten
-        Alt+1                           : Start een studiesessie met de geselecteerde kaartenbak
+        Alt+1, Alt+2, Alt+3,
+        Alt+4, Alt+5                    : Start een studiesessie
       TEXT
       help_deck: <<~TEXT,
         Control+P, K, ↑                 : Rij omhoog
@@ -1105,7 +1123,8 @@ module AppTranslations
         Cijfer                           : Kolom sorteren
         D                               : Dubbele werkwoorden uit geselecteerde werkwoord(ken) verwijderen
         R                               : Geselecteerde werkwoord(ken) resetten
-        Alt+1                           : Start een studiesessie
+        Alt+1                           : Werkwoorden stampen
+        Alt+2                           : Zoek de verschillen
       TEXT
       help_study: <<~TEXT,
         S  = Stampen
@@ -1114,26 +1133,30 @@ module AppTranslations
         MK = Meerkeuzevragen
         SM = Speel Memory
         SD = Speel Duo
+        ZV = Zoek de verschillen
+
         Een studiesessie met kaarten is voltooid als alle kaarten / werkwoorden:
         - uit het hoofd zijn geleerd, zonder tijdsdruk (S, WS);
-        - zijn getest binnen de tijd (O & MK);
+        - zijn getest binnen de tijd (O, MK, ZV);
         - als paar zijn gekoppeld in het Memory- of Duo-spel (SM, SD).
         Opmerking: De J- en K-toetsen worden in SM gebruikt om codes in te voeren.
 
-        Control+P, K, ↑     : Rij omhoog (S, WS, SM, SD)
-        Control+N, J, ↓     : Rij omlaag (S, WS, SM, SD)
-        G, Home             : Spring naar het begin (S, WS, SM, SD)
-        Shift+G, End        : Spring naar het einde (S, WS, SM, SD)
+        Control+F, L, →     : Rechterzijde (ZV)
+        Control+B, H, ←     : Linkerzijde (ZV)
+        Control+P, K, ↑     : Rij omhoog (S, WS, SM, SD, ZV)
+        Control+N, J, ↓     : Rij omlaag (S, WS, SM, SD, ZV)
+        G, Home             : Spring naar het begin (S, WS, SM, SD, ZV)
+        Shift+G, End        : Spring naar het einde (S, WS, SM, SD, ZV)
         Control+U, PageUp   : Pagina omhoog (S, WS, SM, SD)
         Control+D, PageDown : Pagina omlaag (S, WS, SM, SD)
-        F4                  : Zet context tonen aan/uit (S, O, MK & SM, SD)
-        F5                  : Pauzeren (S, WS, O, MK & SM, SD)
+        F4                  : Zet context tonen aan/uit (S, O, MK, SM, SD)
+        F5                  : Pauzeren
         S                   : Wissel seconden timer (S)
         T                   : Zet timer aan/uit (S)
-        Space, Enter        : Toon antwoord (S, WS, O) of vraag / geef kaart
+        Space, Enter        : Toon antwoord (S, WS, O, ZV) of vraag / geef kaart
         1, 2, 3, 4          : Antwoord (MK)
-        Tab                 : Kaart uitsluiten van toekomstige oefeningen (S, WS, O & MK), toon volgende kaart (O & MK) of: die kaart heb ik niet (SD)
-        F2                  : Bewerken (S, WS, O, MK, SM & SD)
+        Tab                 : Kaart uitsluiten van toekomstige oefeningen (S, WS, O, MK, ZV), toon volgende kaart (O, MK) of: die kaart heb ik niet (SD)
+        F2                  : Bewerken
         =                   : Spreek huidige term / werkwoord uit
       TEXT
       help_input_fields: <<~TEXT

@@ -1117,7 +1117,9 @@ module TableInputHandler
     return true unless verb
 
     return_to_drill = context[:return_to_verb_table_drill] == true
-    @last_focus = return_to_drill ? :study_focus_mode : :table
+    return_to_spot_differences = context[:return_to_spot_the_differences] == true
+    return_to_study = return_to_drill || return_to_spot_differences
+    @last_focus = return_to_study ? :study_focus_mode : :table
     @popup.show(title: 'Edit verb', type: :form, fields: verb_popup_fields(table, verb)) do |form_data|
       infinitive = verb_form_data_value(form_data, :infinitive)
       meaning = verb_form_data_value(form_data, :meaning)
@@ -1143,12 +1145,13 @@ module TableInputHandler
       preserved_forms = verb.forms.reject { |key, _value| current_template_keys.include?(key) }
       verb.forms = preserved_forms.merge(forms)
       @library_dirty = true
-      @active_focus = return_to_drill ? :study_focus_mode : :table
-      @last_focus = return_to_drill ? :study_focus_mode : :table
+      @active_focus = return_to_study ? :study_focus_mode : :table
+      @last_focus = return_to_study ? :study_focus_mode : :table
       true
     end
     # Preserve the Verb Drill destination when Escape closes this edit popup.
     @popup.active_popup[:return_to_verb_table_drill] = true if return_to_drill && @popup.active_popup
+    @popup.active_popup[:return_to_spot_the_differences] = true if return_to_spot_differences && @popup.active_popup
     @popup.active_popup[:return_to_verb_table] = true if @popup.active_popup
     mark_popup_for_input_indicators
     @active_focus = :popup

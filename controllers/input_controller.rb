@@ -207,6 +207,8 @@ class RatatuiRubyApp
     return_to_verb_table = active_popup.is_a?(Hash) &&
                           active_popup[:return_to_verb_table] == true &&
                           active_popup[:return_to_verb_table_drill] != true
+    return_to_spot_differences = active_popup.is_a?(Hash) &&
+                                 active_popup[:return_to_spot_the_differences] == true
 
     # Onthoud exact welk paneel op de achtergrond actief was vòòr de wipe
     backup_origin = defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor ? @cockpit_panel_anchor : (origin_focus || :tree)
@@ -220,7 +222,14 @@ class RatatuiRubyApp
 
     handle_popup_input(key, modifiers)
 
-    if return_to_verb_table
+    if return_to_spot_differences
+      @active_focus = :study_focus_mode
+      @last_focus = :study_focus_mode
+      @cockpit_panel_anchor = :table
+      @menu_origin_focus = nil
+      @menu_dropdown_open = false
+      @active_submenu_idx = 0
+    elsif return_to_verb_table
       @active_focus = :table
       @last_focus = :table
       @cockpit_panel_anchor = nil
@@ -568,7 +577,7 @@ class RatatuiRubyApp
     # command-mode, global-shortcut, navigation, or table handlers can see a key.
     # Popups are handled separately and retain their own focus.
     study_session_active = %i[
-      drill verb_table_drill quiz multiple_choice memory two_of_a_kind
+      drill verb_table_drill spot_the_differences quiz multiple_choice memory two_of_a_kind
     ].include?(@current_study_mode)
     if study_session_active && %i[tree table replace_mode].include?(@active_focus) &&
        !(@popup&.active?)
@@ -811,6 +820,18 @@ class RatatuiRubyApp
     # =========================================================================
     # Handle Escape for search/replace state; otherwise, clear only the selections.
     return true if handle_standard_search_escape(is_escape)
+
+    # Spot the Differences owns its directional keys while the exercise is active.
+    # Route them before search-result navigation, which can otherwise consume an
+    # arrow key and leave the previously chosen side's cursor apparently locked.
+    if @active_focus == :study_focus_mode && @current_study_mode == :spot_the_differences
+      spot_key = key.to_s.sub(/^:/, '').downcase
+      spot_ctrl = Array(modifiers).any? { |modifier| %w[ctrl control].include?(modifier.to_s.downcase) }
+      emacs_horizontal = spot_ctrl && %w[b f].include?(spot_key)
+      if %w[left right up down h j k l home end g].include?(spot_key) || emacs_horizontal
+        return handle_spot_the_differences_input(key, modifiers)
+      end
+    end
 
     # Verwerk navigatietoetsen voor actieve zoekresultaten.
     return true if handle_search_navigation_gateway(key, key_str, inline_raw_key, has_ctrl, has_shift)
@@ -1096,8 +1117,7 @@ def handle_focus_specific_input(key, modifiers, key_raw_check, settings)
 
   case @active_focus
   when :study_focus_mode
-    if defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty && %i[quiz
-                                                                              multiple_choice].include?(@current_study_mode)
+    if defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty && %i[quiz multiple_choice spot_the_differences].include?(@current_study_mode)
       clean_key = key_raw_check.to_s.strip.downcase
       allowed_start_keys = %w[1 2 3 escape esc \e]
 
@@ -1120,6 +1140,7 @@ def handle_focus_specific_input(key, modifiers, key_raw_check, settings)
     case @current_study_mode
     when :drill           then return handle_drill_input(key, modifiers)
     when :verb_table_drill then return handle_verb_table_drill_input(key, modifiers)
+    when :spot_the_differences then return handle_spot_the_differences_input(key, modifiers)
     when :quiz            then return handle_quiz_input(key, modifiers)
     when :multiple_choice then return handle_multiple_choice_input(key, modifiers)
     when :memory          then return handle_memory_input(key, modifiers)
@@ -1212,7 +1233,7 @@ end
 def handle_global_help_shortcut(key, modifiers, key_raw_check, has_ctrl_check, has_alt_check, popup_is_active)
   return nil unless %w[? f1].include?(key_raw_check) && !has_ctrl_check && !has_alt_check
 
-  study_modes = %i[drill verb_table_drill quiz multiple_choice memory two_of_a_kind]
+  study_modes = %i[drill verb_table_drill spot_the_differences quiz multiple_choice memory two_of_a_kind]
 
   if study_modes.include?(@current_study_mode)
     return true if popup_is_active
@@ -1267,6 +1288,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
   # Alt+1 starts the table-based Drill only from the verb-table workspace.
   if @verb_table_view_active == true && @active_focus == :table && is_alt_study_trigger
     return start_verb_table_drill(settings) if key_raw_check == '1'
+    return start_spot_the_differences(settings) if key_raw_check == '2'
     return true
   end
 
@@ -1399,7 +1421,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
 
     @test_current_idx  = 0
     @test_show_meaning = false
-    @quiz_has_started = false if %i[quiz multiple_choice].include?(@current_study_mode)
+    @quiz_has_started = false if %i[quiz multiple_choice spot_the_differences].include?(@current_study_mode)
 
     if @current_study_mode == :drill
       @test_awaiting_difficulty = false
@@ -1486,7 +1508,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
       return true
     end
 
-    if @current_study_mode == :quiz || @current_study_mode == :multiple_choice
+    if %i[quiz multiple_choice spot_the_differences].include?(@current_study_mode)
       @test_awaiting_difficulty = true
       @active_focus = :study_focus_mode
       @last_focus   = :study_focus_mode
@@ -1554,8 +1576,23 @@ def handle_study_difficulty_input(key_raw_check, settings)
 
   deck_start_length = @cards_to_test.length
 
-  @test_progressbar_total = deck_start_length
-  @test_time_left = deck_start_length * secs_per_card
+  @test_progressbar_total = if @current_study_mode == :spot_the_differences
+                               Array(@spot_differences_pairs).length
+                             else
+                               deck_start_length
+                             end
+  if @current_study_mode == :spot_the_differences
+    table = @library&.selected_verb_table
+    conjugation_column_count = verb_table_drill_columns(table).count do |column|
+      !%w[infinitive meaning].include?(column[:key].to_s)
+    end
+    # Spot the Differences gets triple the normal time, plus one second
+    # per conjugation column beyond the first two.
+    secs_per_card = (secs_per_card * 3) + [conjugation_column_count - 2, 0].max
+  end
+
+  timer_units = @current_study_mode == :spot_the_differences ? @test_progressbar_total : deck_start_length
+  @test_time_left = timer_units * secs_per_card
 
   @test_timer_paused = false
   @test_time_was_up_notified = false

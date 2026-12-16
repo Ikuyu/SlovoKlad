@@ -192,7 +192,7 @@ def draw_bottom_region(tui, frame, region)
   total_width = inner_region.width
   is_test_active =
     defined?(@current_study_mode) &&
-    %i[drill verb_table_drill quiz multiple_choice memory two_of_a_kind].include?(@current_study_mode)
+    %i[drill verb_table_drill spot_the_differences quiz multiple_choice memory two_of_a_kind].include?(@current_study_mode)
   # 🔒 DE ROTSVASTE COCKPIT BREEDTE-ANKERS
   target_left_width = 26
   target_mid_width  = 25
@@ -407,13 +407,13 @@ def draw_bottom_region(tui, frame, region)
 
                                          indicator_str = ''
 
-                                         if %i[drill verb_table_drill].include?(@current_study_mode) &&
+                                         if %i[drill verb_table_drill spot_the_differences].include?(@current_study_mode) &&
                                             @cards_to_test &&
                                             !@cards_to_test.empty?
 
-                                           total_rows = @cards_to_test.length
+                                           total_rows = @current_study_mode == :spot_the_differences ? Array(@spot_differences_pairs).length : @cards_to_test.length
                                            visible_rows = [
-                                             ((@current_study_mode == :verb_table_drill ? @verb_table_drill_visible_rows : @test_drill_visible_rows) || 1).to_i,
+                                             ((@current_study_mode == :spot_the_differences ? 1 : (@current_study_mode == :verb_table_drill ? @verb_table_drill_visible_rows : @test_drill_visible_rows)) || 1).to_i,
                                              1
                                            ].max
 
@@ -424,7 +424,7 @@ def draw_bottom_region(tui, frame, region)
 
                                            max_offset = [total_rows - visible_rows, 0].max
                                            current_offset = [
-                                             [((@current_study_mode == :verb_table_drill ? @verb_table_drill_scroll : @drill_viewport_start) || 0).to_i, 0].max,
+                                             [((@current_study_mode == :spot_the_differences ? @spot_differences_current_idx : (@current_study_mode == :verb_table_drill ? @verb_table_drill_scroll : @drill_viewport_start)) || 0).to_i, 0].max,
                                              max_offset
                                            ].min
 

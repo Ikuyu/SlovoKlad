@@ -110,6 +110,34 @@ module DrillMouseHandler
     true
   end
 
+  def handle_mouse_spot_the_differences_hover(x, y)
+    return false unless @current_study_mode == :spot_the_differences
+
+    inside = Array(@spot_differences_mouse_regions).any? do |item|
+      x >= item[:x] && x < item[:x] + item[:width] &&
+        y == item[:y]
+    end
+    @spot_differences_mouse_x = inside ? x : nil
+    @spot_differences_mouse_y = inside ? y : nil
+    !!inside
+  end
+
+  def handle_mouse_spot_the_differences_click(x, y)
+    return false unless @current_study_mode == :spot_the_differences
+
+    target = Array(@spot_differences_mouse_regions).find do |item|
+      x >= item[:x] && x < item[:x] + item[:width] &&
+        y >= item[:y] && y < item[:y] + item[:height]
+    end
+    if target
+      @spot_differences_cursor_frozen = false
+      @spot_differences_active_side = target[:side]
+      (@spot_differences_cursor_keys ||= [nil, nil])[target[:side]] = target[:key]
+      select_spot_difference_form(target[:side], target[:key])
+    end
+    true
+  end
+
   def handle_mouse_drill_click(x, y)
     unless @current_study_mode == :drill
       @drill_last_mouse_clicked_index = nil

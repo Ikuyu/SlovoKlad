@@ -51,6 +51,262 @@ module VerbTableDrillInputHandler
     true
   end
 
+  def start_spot_the_differences(settings)
+    table = @library&.selected_verb_table
+    unless table
+      trigger_statusbar_message(settings.language_string(:verb_drill_no_table), type: :info)
+      return true
+    end
+
+    columns = verb_table_drill_columns(table)
+    conjugation_columns = columns.reject { |column| %w[infinitive meaning].include?(column[:key].to_s) }
+    if conjugation_columns.length < 2
+      trigger_statusbar_message(settings.language_string(:spot_differences_need_two_columns), type: :info)
+      return true
+    end
+
+    selected_verbs = Array(table.verbs).select do |verb|
+      verb.respond_to?(:study) && verb.study == true
+    end
+    remaining = selected_verbs.shuffle
+    pairs = []
+
+    until remaining.length < 2
+      left_verb = remaining.shift
+      partner_index = remaining.index do |candidate|
+        !spot_difference_shared_form_keys(left_verb, candidate, conjugation_columns, table).empty?
+      end
+      next unless partner_index
+
+      right_verb = remaining.delete_at(partner_index)
+      shared_keys = spot_difference_shared_form_keys(left_verb, right_verb, conjugation_columns, table)
+      left_key = shared_keys.sample
+      right_key = shared_keys.sample
+      left_values = verb_table_drill_values(left_verb, table, conjugation_columns)
+      right_values = verb_table_drill_values(right_verb, table, conjugation_columns)
+
+      pairs << [
+        spot_difference_side(left_verb, left_key, right_values[left_key]),
+        spot_difference_side(right_verb, right_key, left_values[right_key])
+      ]
+    end
+
+    if pairs.empty?
+      trigger_statusbar_message(settings.language_string(:spot_differences_need_two_verbs), type: :info)
+      return true
+    end
+
+    @spot_differences_pairs = pairs
+    @spot_differences_current_idx = 0
+    @spot_differences_selected = [nil, nil]
+    @spot_differences_wrong_selections = nil
+    @spot_differences_cursor_keys = pairs.first.map do |side|
+      keys = spot_difference_available_form_keys(side[:verb], table)
+      keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
+    end
+    @spot_differences_cursor_frozen = false
+    @spot_differences_active_side = 0
+    @spot_differences_form_keys = conjugation_columns.map { |column| column[:key] }
+    @spot_differences_mouse_regions = []
+    @test_awaiting_difficulty = true
+    @test_starting = false
+    @test_finished_waiting = false
+    @test_time_was_up_notified = false
+    @test_progressbar_total = pairs.length
+    @cards_to_test = pairs.flatten.map { |side| side[:verb] }
+    @test_drill_elapsed = 0.0
+    @test_drill_timed = false
+    @test_time_left = 0
+    @test_timer_paused = false
+    @test_last_tick_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    @current_study_mode = :spot_the_differences
+    @active_focus = :study_focus_mode
+    @last_focus = :study_focus_mode
+    @cockpit_panel_anchor = :table
+    @selected_table_rows = []
+
+    # Show the same difficulty choices in the status bar as Quiz and
+    # Multiple Choice while the introductory test screen is displayed.
+    trigger_statusbar_message(
+      "#{settings.language_string(:statusbar_difficulty)}: #{settings.language_string(:statusbar_levels)}.",
+      type: :warning,
+      beep: false,
+      expires: false
+    )
+    true
+  end
+
+  # A pair is usable only when both verbs have different, populated values
+  # in at least one matching conjugation column.
+  def spot_difference_shared_form_keys(left_verb, right_verb, columns, table)
+    left_values = verb_table_drill_values(left_verb, table, columns)
+    right_values = verb_table_drill_values(right_verb, table, columns)
+    columns.filter_map do |column|
+      key = column[:key]
+      left_value = left_values[key].to_s.strip
+      right_value = right_values[key].to_s.strip
+      key if !left_value.empty? && !right_value.empty? && left_value != right_value
+    end
+  end
+
+  def spot_difference_available_form_keys(verb, table)
+    columns = verb_table_drill_columns(table).reject do |column|
+      %w[infinitive meaning].include?(column[:key].to_s)
+    end
+    values = verb_table_drill_values(verb, table, columns)
+    columns.filter_map do |column|
+      key = column[:key]
+      key unless values[key].to_s.strip.empty?
+    end
+  end
+
+  def spot_difference_side(verb, wrong_key, wrong_value)
+    { verb: verb, wrong_key: wrong_key, wrong_value: wrong_value }
+  end
+
+  def handle_spot_the_differences_input(key, modifiers = [])
+    return true if @test_finished_waiting == true
+
+    pairs = Array(@spot_differences_pairs)
+    return true if pairs.empty?
+
+    raw = key.to_s.sub(/\A:/, '')
+    normalized = raw.downcase
+    modifier_names = Array(modifiers).map { |modifier| modifier.to_s.downcase }
+    ctrl_pressed = modifier_names.any? { |modifier| %w[ctrl control].include?(modifier) }
+    shift_pressed = modifier_names.include?('shift') || raw == 'G'
+    normalized = { 'b' => 'left', 'f' => 'right' }[normalized] if ctrl_pressed
+
+    # Keyboard navigation takes precedence over the last mouse position.
+    # A subsequent mouse-move event will establish hover again.
+    if %w[left right up down h j k l home end g].include?(normalized)
+      @spot_differences_mouse_x = nil
+      @spot_differences_mouse_y = nil
+      @spot_differences_cursor_frozen = false
+      # Once the user moves the cursor after an incorrect attempt, remove
+      # the crossed-out feedback so the next attempt starts cleanly.
+      @spot_differences_wrong_selections = nil
+    end
+
+    pair = pairs[@spot_differences_current_idx.to_i]
+    return true unless pair
+
+    @spot_differences_selected ||= [nil, nil]
+    @spot_differences_cursor_keys ||= [nil, nil]
+
+    case normalized
+    when 'f5'
+      SoundManager.play(:toggle)
+      test_toggle_pause if respond_to?(:test_toggle_pause)
+    when 'f2'
+      side_index = (@spot_differences_active_side || 0).to_i
+      current_verb = pair[side_index]&.[](:verb)
+      table = @library&.selected_verb_table
+      active_verbs = active_cards_for_table
+      table_row = active_verbs&.index { |verb| verb.equal?(current_verb) }
+      if table && !table_row.nil? && respond_to?(:handle_table_edit_verb, true)
+        handle_table_edit_verb({
+          verb_table: table,
+          selected_row: table_row,
+          return_to_spot_the_differences: true
+        })
+        @active_focus = :study_focus_mode
+        @last_focus = :study_focus_mode
+      end
+    when 'tab'
+      allow_snapshot! if respond_to?(:allow_snapshot!)
+      save_history_snapshot if respond_to?(:save_history_snapshot)
+      pair.each { |side| side[:verb].study = false }
+      @library_dirty = true
+      @table_changed = true
+      advance_spot_the_differences_pair
+    when 'left', 'h', 'right', 'l'
+      @spot_differences_active_side = %w[left h].include?(normalized) ? 0 : 1
+      SoundManager.play(:select)
+    when 'up', 'k', 'down', 'j', 'home', 'end', 'g'
+      side_index = (@spot_differences_active_side || 0).to_i
+      keys = spot_difference_available_form_keys(pair[side_index][:verb], @library&.selected_verb_table)
+      target = case normalized
+               when 'home' then 0
+               when 'end' then keys.length - 1
+               when 'g' then shift_pressed ? keys.length - 1 : 0
+               else
+                 direction = %w[up k].include?(normalized) ? -1 : 1
+                 current_key = @spot_differences_cursor_keys[side_index]
+                 current = current_key ? (keys.index(current_key) || 0) : (direction.negative? ? keys.length : -1)
+                 [[current + direction, 0].max, keys.length - 1].min
+               end
+      @spot_differences_cursor_keys[side_index] = keys[target] if keys[target]
+      SoundManager.play(:select)
+    when 'enter', 'return', "\r", "\n", 'space', ' '
+      side_index = (@spot_differences_active_side || 0).to_i
+      key_to_select = @spot_differences_cursor_keys[side_index]
+      select_spot_difference_form(side_index, key_to_select)
+    when '='
+      handle_table_speech({ cards_list: pair.map { |side| side[:verb] }, selected_row: 0 })
+    else
+      true
+    end
+    true
+  end
+
+  def select_spot_difference_form(side_index, form_key)
+    pair = Array(@spot_differences_pairs)[@spot_differences_current_idx.to_i]
+    return unless pair && [0, 1].include?(side_index) && form_key
+
+    @spot_differences_selected ||= [nil, nil]
+    @spot_differences_cursor_keys ||= [nil, nil]
+    # Remember the exact row chosen on this side. This also covers mouse
+    # selections, so returning to this side restores the cursor to that row.
+    @spot_differences_cursor_keys[side_index] = form_key
+    # A new attempt clears the visual feedback from the previous one.
+    @spot_differences_wrong_selections = nil
+    @spot_differences_selected[side_index] = form_key
+    SoundManager.play(:select)
+
+    if @spot_differences_selected.all?
+      correct = pair.each_with_index.all? do |side, index|
+        @spot_differences_selected[index] == side[:wrong_key]
+      end
+
+      if correct
+        advance_spot_the_differences_pair
+      else
+        # Keep the two incorrect choices visibly crossed out for the next
+        # attempt instead of interrupting the exercise with a status message.
+        @spot_differences_wrong_selections = @spot_differences_selected.dup
+        @spot_differences_cursor_keys = @spot_differences_selected.dup
+        @spot_differences_active_side = side_index
+        @spot_differences_selected = [nil, nil]
+        @spot_differences_cursor_frozen = true
+      end
+    else
+      @spot_differences_active_side = 1 - side_index
+    end
+  end
+
+  def advance_spot_the_differences_pair
+    @table_changed = true
+    @spot_differences_current_idx = @spot_differences_current_idx.to_i + 1
+    if @spot_differences_current_idx >= Array(@spot_differences_pairs).length
+      SoundManager.play(:finished, force: true)
+      @test_finished_waiting = true
+      return
+    end
+
+    pair = @spot_differences_pairs[@spot_differences_current_idx]
+    @spot_differences_selected = [nil, nil]
+    @spot_differences_wrong_selections = nil
+    @spot_differences_active_side = 0
+    @spot_differences_cursor_keys = pair.map do |side|
+      keys = spot_difference_available_form_keys(side[:verb], @library&.selected_verb_table)
+      keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
+    end
+    @spot_differences_cursor_frozen = false
+    SoundManager.play(:select)
+    @table_changed = true
+  end
+
   def handle_verb_table_drill_input(key, _modifiers = [])
     return true if @test_finished_waiting == true
 

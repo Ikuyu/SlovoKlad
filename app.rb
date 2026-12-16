@@ -1513,7 +1513,7 @@ class RatatuiRubyApp
     full_table_width = [study_canvas_region.width - 1, 1].max
     available_table_width = full_table_width - 3
     left_column_width = (available_table_width / 2).floor
-    titlebar_divider_x = if @current_study_mode == :memory
+    titlebar_divider_x = if [:memory, :spot_the_differences].include?(@current_study_mode)
                            study_canvas_region.x + (study_canvas_region.width / 2)
                          elsif @current_study_mode == :verb_table_drill
                            table = @library&.selected_verb_table
@@ -1608,6 +1608,12 @@ class RatatuiRubyApp
     instruction = case @current_study_mode
                   when :drill
                     settings.language_string(:study_drill_title_instruction)
+                  when :spot_the_differences
+                    if @test_awaiting_difficulty == true || @test_starting == true
+                      ''
+                    else
+                      settings.language_string(:study_spot_differences_instruction)
+                    end
                   when :quiz
                     if @quiz_has_started
                       quiz_instruction_key = @test_show_meaning ? :study_quiz_title_answer : :study_quiz_title_instruction
@@ -1738,6 +1744,7 @@ class RatatuiRubyApp
     case @current_study_mode
     when :drill then settings.language_string(:study_drill_title)
     when :verb_table_drill then settings.language_string(:study_verb_drill_title)
+    when :spot_the_differences then settings.language_string(:study_spot_differences_title)
     when :quiz then settings.language_string(:study_quiz_title)
     when :multiple_choice then settings.language_string(:study_multiple_choice_title)
     when :memory then settings.language_string(:study_play_memory_title)
@@ -1754,7 +1761,14 @@ class RatatuiRubyApp
         region,
         @test_start_countdown.to_s,
         [
-          @current_study_mode == :quiz ? settings.language_string(:study_status_screen_quiz) : settings.language_string(:study_status_screen_multiple_choice),
+          case @current_study_mode
+          when :quiz
+            settings.language_string(:study_status_screen_quiz)
+          when :spot_the_differences
+            settings.language_string(:study_status_screen_spot_differences)
+          else
+            settings.language_string(:study_status_screen_multiple_choice)
+          end,
           "#{settings.language_string(:statusbar_test_about_to_begin)}…",
           "#{settings.language_string(:statusbar_good_luck)}!"
         ]
@@ -1768,6 +1782,8 @@ class RatatuiRubyApp
       render_drill_view(tui, frame, region) if respond_to?(:render_drill_view, true)
     when :verb_table_drill
       render_verb_table_drill_view(tui, frame, region) if respond_to?(:render_verb_table_drill_view, true)
+    when :spot_the_differences
+      render_spot_the_differences_view(tui, frame, region) if respond_to?(:render_spot_the_differences_view, true)
     when :quiz
       render_quiz_view(tui, frame, region) if respond_to?(:render_quiz_view, true)
     when :multiple_choice
@@ -1982,7 +1998,7 @@ class RatatuiRubyApp
   end
 
   def poll_application_event(tui)
-    is_study_session_running = defined?(@current_study_mode) && %i[drill verb_table_drill quiz multiple_choice memory two_of_a_kind].include?(@current_study_mode)
+    is_study_session_running = defined?(@current_study_mode) && %i[drill verb_table_drill spot_the_differences quiz multiple_choice memory two_of_a_kind].include?(@current_study_mode)
 
     is_input_active = %i[command_mode popup].include?(@active_focus) || (defined?(@popup) && @popup&.active?)
 
@@ -2361,6 +2377,12 @@ class RatatuiRubyApp
         @active_focus = :study_focus_mode
         @last_focus = :study_focus_mode
         handle_quiz_input('space')
+        return false
+      end
+
+      if @active_focus == :study_focus_mode &&
+         @current_study_mode == :spot_the_differences &&
+         handle_mouse_spot_the_differences_click(x, y)
         return false
       end
 
@@ -2973,7 +2995,9 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'moved', x:, y: }
-      if @active_focus == :study_focus_mode && @current_study_mode == :verb_table_drill
+      if @active_focus == :study_focus_mode && @current_study_mode == :spot_the_differences
+        handle_mouse_spot_the_differences_hover(x, y)
+      elsif @active_focus == :study_focus_mode && @current_study_mode == :verb_table_drill
         handle_mouse_verb_table_drill_hover(x, y)
       elsif @active_focus == :study_focus_mode && @current_study_mode == :drill
         handle_mouse_drill_hover(x, y)
@@ -3002,6 +3026,7 @@ class RatatuiRubyApp
         @last_focus = :study_focus_mode
         case @current_study_mode
         when :verb_table_drill then handle_mouse_verb_table_drill_scroll(x, y, :up)
+        when :spot_the_differences then nil
         when :drill then handle_mouse_drill_scroll(x, y, :up)
         when :two_of_a_kind then handle_mouse_two_of_a_kind_scroll(x, y, :up)
         when :memory then handle_mouse_play_memory_scroll(x, y, :up)
@@ -3023,6 +3048,7 @@ class RatatuiRubyApp
         @last_focus = :study_focus_mode
         case @current_study_mode
         when :verb_table_drill then handle_mouse_verb_table_drill_scroll(x, y, :down)
+        when :spot_the_differences then nil
         when :drill then handle_mouse_drill_scroll(x, y, :down)
         when :two_of_a_kind then handle_mouse_two_of_a_kind_scroll(x, y, :down)
         when :memory then handle_mouse_play_memory_scroll(x, y, :down)
@@ -3056,6 +3082,8 @@ class RatatuiRubyApp
       handle_drill_input('tab')
     when :quiz
       handle_quiz_input('tab')
+    when :spot_the_differences
+      handle_spot_the_differences_input('tab')
     when :multiple_choice
       return false unless mouse_inside_region?(@multiple_choice_mouse_region, x, y)
 

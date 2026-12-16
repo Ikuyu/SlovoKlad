@@ -25,6 +25,15 @@ module TestInputHandler
 
   def exit_test_study_session
     # 1. Ruim alle sessie-arrays rigoureus op
+    @spot_differences_pairs = nil
+    @spot_differences_current_idx = nil
+    @spot_differences_selected = nil
+    @spot_differences_cursor_keys = nil
+    @spot_differences_form_keys = nil
+    @spot_differences_active_side = nil
+    @spot_differences_mouse_regions = nil
+    @spot_differences_mouse_x = nil
+    @spot_differences_mouse_y = nil
     @verb_table_drill_rows = nil
     @verb_table_drill_direction = nil
     @verb_table_drill_current_idx = nil
@@ -110,6 +119,7 @@ module TestInputHandler
     return if @test_finished_waiting == true
     # Quiz and Multiple Choice timers must not include the startup countdown.
     return if @test_starting == true
+    return if @test_awaiting_difficulty == true
 
     current_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
@@ -171,8 +181,8 @@ module TestInputHandler
         end
       end
 
-    when :quiz, :multiple_choice
-      # Quiz en Multiple Choice tellen af.
+    when :quiz, :multiple_choice, :spot_the_differences
+      # Quiz, Multiple Choice en Spot the Differences tellen af.
       unless @test_time_left.nil?
         @test_time_left = [@test_time_left.to_f - elapsed_delta, 0].max
 
