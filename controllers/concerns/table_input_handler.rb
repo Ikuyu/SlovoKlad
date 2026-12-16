@@ -1077,8 +1077,7 @@ module TableInputHandler
       if infinitive.empty? || meaning.empty?
         @active_focus = :popup
         mark_popup_for_input_indicators
-        missing_label = infinitive.empty? ? 'Infinitive' : 'Meaning'
-        message = "#{AppConfig.settings.language_string(:verb_all_fields_required)}. #{AppConfig.settings.language_string(:verb_missing_field)}: #{missing_label}."
+        message = "#{AppConfig.settings.language_string(:verb_all_fields_required)}."
         trigger_statusbar_message(message, type: :warning)
         next false
       end
@@ -1086,11 +1085,7 @@ module TableInputHandler
       forms, missing_fields = collect_verb_form_values(table, form_data, require_all: true)
       unless missing_fields.empty?
         field = missing_fields.first
-        message = if Array(field[:options]).empty?
-                    "#{AppConfig.settings.language_string(:verb_all_fields_required)}. #{AppConfig.settings.language_string(:verb_missing_field)}: #{field[:label]}."
-                  else
-                    "#{AppConfig.settings.language_string(:verb_all_fields_required)}. #{AppConfig.settings.language_string(:verb_choose_required_option)}: #{field[:label]}."
-                  end
+        message = "#{AppConfig.settings.language_string(:verb_all_fields_required)}."
         @active_focus = :popup
         mark_popup_for_input_indicators
         trigger_statusbar_message(message, type: :warning)
