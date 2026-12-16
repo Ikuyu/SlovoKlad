@@ -2256,8 +2256,113 @@ def handle_selected_tree_multi_reset(settings)
   true
 end
 
+# Apply reset to the active verb table when that workspace is in use.
+def handle_verb_table_reset
+  return false unless @verb_table_view_active == true
+
+  table = @library&.selected_verb_table
+  return false unless table
+
+  verbs = Array(table.verbs)
+  selection_active = Array(@selected_table_rows).any?
+  indices = if selection_active
+              Array(@selected_table_rows).select { |index| index.is_a?(Integer) && index >= 0 && index < verbs.length }.uniq
+            else
+              (0...verbs.length).to_a
+            end
+  target_verbs = indices.map { |index| verbs[index] }.compact
+  reset_count = target_verbs.count { |verb| verb.respond_to?(:study) && verb.study == true ? false : verb.respond_to?(:study) && verb.study == false }
+
+  if reset_count.positive?
+    allow_snapshot! if respond_to?(:allow_snapshot!)
+    save_history_snapshot if respond_to?(:save_history_snapshot)
+    target_verbs.each { |verb| verb.study = true if verb.respond_to?(:study) }
+    @library_dirty = true
+    persist_verb_table_study_changes if respond_to?(:persist_verb_table_study_changes, true)
+  end
+
+  @selected_table_rows = [] if defined?(@selected_table_rows)
+  clear_command_mode_visuals if respond_to?(:clear_command_mode_visuals, true)
+  @command_mode_visible = false
+  @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+  @active_focus = :table
+  @last_focus = :table
+
+  table_label = table.name.to_s.strip.empty? ? table.language.to_s : table.name.to_s
+  message = if reset_count.positive?
+              "#{reset_count} #{AppConfig.settings.language_string(:statusbar_reset_success)}: \"#{table_label}\"."
+            else
+              "#{AppConfig.settings.language_string(:statusbar_nothing_to_reset_in)}: \"#{table_label}\"."
+            end
+  trigger_statusbar_message(message, type: :info) if respond_to?(:trigger_statusbar_message, true)
+  @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
+  true
+end
+
+# Remove duplicate verb entries by infinitive, preserving the first complete entry.
+def handle_verb_table_dedup
+  return false unless @verb_table_view_active == true
+
+  table = @library&.selected_verb_table
+  return false unless table
+
+  verbs = Array(table.verbs)
+  selection_active = Array(@selected_table_rows).any?
+  indices = if selection_active
+              Array(@selected_table_rows).select { |index| index.is_a?(Integer) && index >= 0 && index < verbs.length }.uniq.sort
+            else
+              (0...verbs.length).to_a
+            end
+
+  seen = {}
+  duplicate_indices = []
+  indices.each do |index|
+    infinitive = verbs[index]&.infinitive.to_s.strip.unicode_normalize(:nfc).downcase
+    next if infinitive.empty?
+
+    if seen[infinitive]
+      duplicate_indices << index
+    else
+      seen[infinitive] = true
+    end
+  end
+
+  if duplicate_indices.any?
+    allow_snapshot! if respond_to?(:allow_snapshot!)
+    save_history_snapshot if respond_to?(:save_history_snapshot)
+    duplicate_indices.sort.reverse_each { |index| verbs.delete_at(index) }
+    @library_dirty = true
+  end
+
+  @selected_table_rows = [] if defined?(@selected_table_rows)
+  if @table_state&.respond_to?(:select)
+    if verbs.empty?
+      @table_state.select(nil)
+    else
+      current = @table_state.selected.to_i
+      @table_state.select([[current, 0].max, verbs.length - 1].min)
+    end
+  end
+  clear_command_mode_visuals if respond_to?(:clear_command_mode_visuals, true)
+  @command_mode_visible = false
+  @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+  @active_focus = :table
+  @last_focus = :table
+
+  table_label = table.name.to_s.strip.empty? ? table.language.to_s : table.name.to_s
+  message = if duplicate_indices.empty?
+              "#{AppConfig.settings.language_string(:statusbar_no_duplicates_found_in)}: \"#{table_label}\"."
+            else
+              "#{duplicate_indices.length} #{AppConfig.settings.language_string(:statusbar_duplicates_removed_from)}: \"#{table_label}\"."
+            end
+  trigger_statusbar_message(message, type: :info) if respond_to?(:trigger_statusbar_message, true)
+  @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
+  true
+end
+
 def perform_reset(has_bang_override = false)
   settings = AppConfig.settings
+  return true if handle_verb_table_reset
 
   # Handle table selection separately; on success, the tree does not need to be checked.
   return true if handle_selected_table_reset
@@ -2493,6 +2598,7 @@ end
 
 def perform_dedup(has_bang_override = false)
   settings = AppConfig.settings
+  return true if handle_verb_table_dedup
 
   # Verwerk tabelselecties in een aparte helper.
   return true if handle_selected_table_dedup
