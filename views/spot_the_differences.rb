@@ -225,18 +225,25 @@ class RatatuiRubyApp
                   else
                     alternate_bg || bg
                   end
+        passive_side = (@spot_differences_active_side || 0).to_i != side_index
         cell_fg = if selected
                     settings.theme_item(:selected_row_foreground)
                   elsif cursor
                     fg
+                  elsif passive_side
+                    fg
                   else
                     fg
                   end
+        cell_modifiers = []
+        cell_modifiers << :dim if passive_side && !selected && !cursor
         cell_style = tui.style(fg: cell_fg, bg: cell_bg)
+        text_modifiers = cell_modifiers.dup
+        text_modifiers << :crossed_out if wrong_selection
         text_style = tui.style(
           fg: cell_fg,
           bg: cell_bg,
-          modifiers: wrong_selection ? [:crossed_out] : []
+          modifiers: text_modifiers
         )
         row_background_style = tui.style(fg: cell_fg, bg: cell_bg)
         frame.render_widget(
