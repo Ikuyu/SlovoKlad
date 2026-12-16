@@ -245,7 +245,9 @@ class RatatuiRubyApp
                     fg
                   end
         cell_modifiers = []
-        cell_modifiers << :dim if passive_side
+        # Dim only the stored first choice while the user is making the
+        # second choice. The active second cursor must remain undimmed.
+        cell_modifiers << :dim if selected && !cursor
         text_modifiers = cell_modifiers.dup
         text_modifiers << :crossed_out if wrong_selection
         text_style = tui.style(
