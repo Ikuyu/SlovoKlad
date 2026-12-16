@@ -85,10 +85,16 @@ class RatatuiRubyApp
       # Keep exactly one blank cell between text and each panel boundary.
       header_width = [panel_width - 2, 1].max
       meaning_suffix = meaning.empty? ? '' : " (#{meaning})"
-      meaning_budget = [Unicode::DisplayWidth.of(meaning_suffix), [header_width / 2, 1].max].min
-      meaning_text = spot_differences_truncated_text(meaning_suffix, meaning_budget)
-      title_budget = [header_width - Unicode::DisplayWidth.of(meaning_text), 1].max
-      title = spot_differences_truncated_text(verb.infinitive.to_s, title_budget)
+      infinitive = verb.infinitive.to_s
+      infinitive_width = Unicode::DisplayWidth.of(RatinField.new.tap { |field| field.text = infinitive }
+                                                   .visual_layout.map { |item| item[:char] }.join)
+      # Preserve the complete infinitive whenever possible. The meaning may
+      # use only the space that remains; don't impose an arbitrary half-width.
+      title_budget = [infinitive_width, header_width].min
+      title = spot_differences_truncated_text(infinitive, title_budget)
+      remaining_width = [header_width - Unicode::DisplayWidth.of(title), 0].max
+      meaning_budget = [Unicode::DisplayWidth.of(meaning_suffix), remaining_width].min
+      meaning_text = meaning_budget.positive? ? spot_differences_truncated_text(meaning_suffix, meaning_budget) : ''
       title_style = tui.style(fg: settings.theme_item(:window_title), bg: bg, modifiers: [:bold])
       meaning_style = tui.style(fg: fg, bg: bg, modifiers: [:dim])
       header_spans = [tui.span(title, title_style)]
