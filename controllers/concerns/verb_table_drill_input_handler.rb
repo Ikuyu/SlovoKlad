@@ -108,7 +108,7 @@ module VerbTableDrillInputHandler
     @spot_differences_active_side = 0
     @spot_differences_form_keys = conjugation_columns.map { |column| column[:key] }
     @spot_differences_mouse_regions = []
-    @test_awaiting_difficulty = false
+    @test_awaiting_difficulty = true
     @test_starting = false
     @test_finished_waiting = false
     @test_time_was_up_notified = false
