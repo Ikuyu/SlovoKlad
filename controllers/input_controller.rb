@@ -821,6 +821,16 @@ class RatatuiRubyApp
     # Handle Escape for search/replace state; otherwise, clear only the selections.
     return true if handle_standard_search_escape(is_escape)
 
+    # Spot the Differences owns its directional keys while the exercise is active.
+    # Route them before search-result navigation, which can otherwise consume an
+    # arrow key and leave the previously chosen side's cursor apparently locked.
+    if @active_focus == :study_focus_mode && @current_study_mode == :spot_the_differences
+      spot_key = key.to_s.sub(/\\A:/, '').downcase
+      if %w[left right up down j k].include?(spot_key)
+        return handle_spot_the_differences_input(key, modifiers)
+      end
+    end
+
     # Verwerk navigatietoetsen voor actieve zoekresultaten.
     return true if handle_search_navigation_gateway(key, key_str, inline_raw_key, has_ctrl, has_shift)
 
