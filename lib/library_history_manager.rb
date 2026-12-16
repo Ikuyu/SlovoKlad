@@ -366,7 +366,7 @@ module LibraryHistoryManager
     end
 
     if snapshot.key?(:verb_tables)
-      @library.verb_tables = snapshot[:verb_tables].map { |table_data| VerbTable.from_h(table_data) }
+      @library.verb_tables = snapshot[:verb_tables].map { |table_data| VerbTable.from_h(JSON.parse(JSON.generate(table_data))) }
       @library.selected_verb_table_id = snapshot[:selected_verb_table_id]
     end
 
