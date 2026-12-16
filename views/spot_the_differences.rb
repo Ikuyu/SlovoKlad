@@ -80,7 +80,9 @@ class RatatuiRubyApp
     right_x = divider_x + 1
     # The right panel ends one cell inside the region's right edge.
     # Do not subtract the outer table-width reserve a second time here.
-    right_width = [region.x + region.width - side_padding - right_x, 1].max
+    # Extend the right row background through the final cell of the region;
+    # text itself retains its one-cell right margin below.
+    right_width = [region.x + region.width - right_x, 1].max
     @spot_differences_mouse_regions = []
 
     # Paint alternate rows across the complete two-panel area first,
