@@ -159,7 +159,8 @@ class RatatuiRubyApp
         cursor = (@spot_differences_active_side || 0).to_i == side_index &&
                  @spot_differences_cursor_keys &&
                  @spot_differences_cursor_keys[side_index] == key
-        hovered = @spot_differences_mouse_x &&
+        hovered = !@spot_differences_cursor_frozen &&
+                  @spot_differences_mouse_x &&
                   @spot_differences_mouse_y == y &&
                   @spot_differences_mouse_x >= panel_x &&
                   @spot_differences_mouse_x < panel_x + panel_width
