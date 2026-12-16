@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.14.0 - 2026-12-16
+
+- **Spot the Differences:** Add a new verb-table exercise that compares two verbs with swapped conjugation forms. Select the incorrect form on both sides to check a pair, with difficulty levels, a countdown timer, progress and results screens.
+- **Exercise interaction:** Add mouse selection, keyboard navigation (arrows, Vim and Emacs keys, Home/End and G), per-side cursor restoration, Tab to exclude a pair, and F2 editing of the current verb.
+
 ## v0.13.1 - 2026-12-15
 
 - **CLI term import:** Add `--fill-and-import` to translate terms from a text file into a chosen target language and add them as new cards to an existing Deck. Existing cards are skipped and never modified; at least five unique terms are required.
