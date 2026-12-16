@@ -120,6 +120,9 @@ module ViewSwitchHandler
         @last_focus = :table
       end
     else
+      # Leaving the verb-table workspace must hide its transient sort marker,
+      # just as leaving the deck table does.
+      @sort_indicator_visible = false
       target_focus = @verb_table_return_focus || :tree
       # Command completion also consults this origin after the command runs.
       @menu_origin_focus = target_focus if @active_focus == :command_mode
