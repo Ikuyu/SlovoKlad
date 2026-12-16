@@ -70,7 +70,7 @@ class RatatuiRubyApp
                  end
 
     # Manually combine the spans into the final title line.
-    if @current_study_mode == :verb_table_drill
+    if %i[verb_table_drill spot_the_differences].include?(@current_study_mode)
       # Show the active exercise in the title bar instead of the menu title.
       title_spans = [
         tui.span(" #{settings.language_string(:study_drill_title)} ", text_style)
