@@ -192,7 +192,7 @@ def draw_bottom_region(tui, frame, region)
   total_width = inner_region.width
   is_test_active =
     defined?(@current_study_mode) &&
-    %i[drill verb_table_drill quiz multiple_choice memory two_of_a_kind].include?(@current_study_mode)
+    %i[drill verb_table_drill spot_the_differences quiz multiple_choice memory two_of_a_kind].include?(@current_study_mode)
   # 🔒 DE ROTSVASTE COCKPIT BREEDTE-ANKERS
   target_left_width = 26
   target_mid_width  = 25
