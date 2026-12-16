@@ -1100,9 +1100,9 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
     end
     cells << divider_cell.call
     meaning_text = card.respond_to?(:meaning_for) ? card.meaning_for(table&.meaning_language || settings.language) : card.meaning
-    # Keep every Meaning value at least one terminal position inside the
-    # column's right edge, independently of the cell's allocated padding.
-    meaning_width = [widths[:meaning].to_i - 1, 1].max
+    # Include the extra padding allocated to the final column so the
+    # ellipsis remains exactly one terminal position inside its right edge.
+    meaning_width = [widths[:meaning].to_i + widths[:last_padding].to_i - 1, 1].max
     # Meaning direction follows the actual translated text, not the source verb-table language.
     # highlighted_table_cell detects RTL/LTR from the first strong character itself.
     cells << highlighted_table_cell(meaning_text, meaning_width, row_style, highlight_style, search_regex, selected_row, meaning_hw)
