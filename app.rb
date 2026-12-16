@@ -2100,6 +2100,15 @@ class RatatuiRubyApp
       @tree_long_press_triggered = false
       false
 
+    in { type: :mouse, kind: 'scroll_up' } if
+      @popup&.active? && @popup.active_popup[:type] == :context_menu
+      # Context menus are modal for scrolling; never scroll the panel underneath.
+      false
+
+    in { type: :mouse, kind: 'scroll_down' } if
+      @popup&.active? && @popup.active_popup[:type] == :context_menu
+      false
+
     in { type: :mouse, kind: 'scroll_up', x:, y: } if
       @popup&.active? && @popup.active_popup[:type] != :context_menu
 
@@ -2233,18 +2242,35 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'down', button: 'right', x:, y: } if @popup&.active?
-      # A context-menu click in the other panel replaces the current panel menu.
-      # Other popup types remain modal and keep owning mouse input.
+      # Context menus own right-click input. A right-click inside the menu
+      # leaves it untouched; outside it closes the menu and may open a new
+      # context menu on the underlying tree or table.
       if @popup.active_popup[:type] == :context_menu
-        source = @popup.active_popup[:context_menu_source]
+        popup = @popup.active_popup
+        items = popup[:items] || []
+        x0 = popup[:x].to_i
+        y0 = popup[:y].to_i
+        menu_width = (items.reject { |item| item == :separator }
+                           .map { |item| Unicode::DisplayWidth.of(item.to_s) }.max || 0) + 4
+        in_menu = x >= x0 && x < x0 + menu_width &&
+                  y >= y0 && y < y0 + items.length + 2
 
-        if mouse_inside_region?(@table_panel_mouse_region, x, y)
-          # Let the table handler decide whether the existing table menu still
-          # matches the active view (deck or verb table). It can reuse a
-          # matching menu or rebuild a stale one for the newly active view.
-          handle_mouse_table_context_menu(x, y)
-        elsif mouse_inside_region?(@tree_mouse_region, x, y) && source != :tree
-          handle_mouse_tree_context_menu(x, y)
+        submenu_items = popup[:submenu_items] || []
+        submenu_x = popup[:submenu_x] || (x0 + menu_width - 1)
+        submenu_y = popup[:submenu_y] || (y0 + 1 + popup[:selected_index].to_i)
+        submenu_width = popup[:submenu_width] ||
+                        ((submenu_items.map { |item| Unicode::DisplayWidth.of(item.to_s) }.max || 0) + 4)
+        in_submenu = !submenu_items.empty? &&
+                     x >= submenu_x && x < submenu_x + submenu_width &&
+                     y >= submenu_y && y < submenu_y + submenu_items.length + 2
+
+        unless in_menu || in_submenu
+          @popup.close
+          if mouse_inside_region?(@table_panel_mouse_region, x, y)
+            handle_mouse_table_context_menu(x, y)
+          elsif mouse_inside_region?(@tree_mouse_region, x, y)
+            handle_mouse_tree_context_menu(x, y)
+          end
         end
       end
       false
