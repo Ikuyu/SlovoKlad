@@ -119,6 +119,7 @@ module TestInputHandler
     return if @test_finished_waiting == true
     # Quiz and Multiple Choice timers must not include the startup countdown.
     return if @test_starting == true
+    return if @test_awaiting_difficulty == true
 
     current_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
