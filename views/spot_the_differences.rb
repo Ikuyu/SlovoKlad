@@ -105,9 +105,11 @@ class RatatuiRubyApp
     end
 
     divider_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
-    frame.render_widget(
-      tui.paragraph(text: '│', style: divider_style),
-      RatatuiRuby::Layout::Rect.new(divider_x, region.y, 1, region.height)
-    )
+    region.height.times do |offset|
+      frame.render_widget(
+        tui.paragraph(text: '│', style: divider_style),
+        RatatuiRuby::Layout::Rect.new(divider_x, region.y + offset, 1, 1)
+      )
+    end
   end
 end
