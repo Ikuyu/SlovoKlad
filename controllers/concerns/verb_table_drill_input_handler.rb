@@ -124,6 +124,15 @@ module VerbTableDrillInputHandler
     @last_focus = :study_focus_mode
     @cockpit_panel_anchor = :table
     @selected_table_rows = []
+
+    # Show the same difficulty choices in the status bar as Quiz and
+    # Multiple Choice while the introductory test screen is displayed.
+    trigger_statusbar_message(
+      "#{settings.language_string(:statusbar_difficulty)}: #{settings.language_string(:statusbar_levels)}.",
+      type: :warning,
+      beep: false,
+      expires: false
+    )
     true
   end
 
