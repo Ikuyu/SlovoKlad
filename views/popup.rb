@@ -37,10 +37,16 @@ class PopupView
       return ["\u2066#{visual_text}\u2069"]
     end
 
-    # Only a colon surrounded by spaces acts as an indentation marker.
-    # Use the first such marker; other colons remain part of the text.
-    indentation_marker = row.index(' : ')
-    indent = indentation_marker ? indentation_marker + 3 : 0
+    # Wrapped bullet-list items stay flush-left; other help rows may align
+    # continuation lines with the text following their key/label.
+    if row.lstrip.start_with?('-')
+      indent = 0
+    else
+      # Only a colon surrounded by spaces acts as an indentation marker.
+      # Use the first such marker; other colons remain part of the text.
+      indentation_marker = row.index(' : ')
+      indent = indentation_marker ? indentation_marker + 3 : 0
+    end
 
     result = []
     remaining_clusters = clusters
@@ -497,8 +503,7 @@ class PopupView
     rows.each_with_index do |row, index|
       wrapped_rows = wrap_popup_row(row, text_width, allow_ellipsis: false)
 
-      wrapped_rows.each do |wrapped_row|
-        visual_rows << {
+      wrapped_rows.each do |wrapped_row|        visual_rows << {
           text: wrapped_row,
           footer: index == rows.length - 1
         }
@@ -998,7 +1003,6 @@ class PopupView
         )
 
         more_line = RatatuiRuby::Text::Line.new(spans: [more_span])
-
         more_region = RatatuiRuby::Layout::Rect.new(text_x, status_y, text_width, 1)
         frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: [more_line], alignment: :left, wrap: false),
                             more_region)
@@ -1497,8 +1501,7 @@ class PopupView
   def self.render_search_replace_checkboxes(frame, form_chunks, current_chunk_idx, fields, focus, active_text, popup_data)
     settings = AppConfig.settings
 
-    definitions = [
-      [:case_sensitive, settings.language_string(:search_case_sensitive)],
+    definitions = [      [:case_sensitive, settings.language_string(:search_case_sensitive)],
       [:regex, settings.language_string(:search_regex)],
       [:ignore_accents, settings.language_string(:search_ignore_accents)],
       [:global, settings.language_string(:search_all)]
@@ -1998,7 +2001,6 @@ class PopupView
           width: [Unicode::DisplayWidth.of(cluster), 1].max
         }
       end
-
       # The cells are already in FriBidi visual order; the cursor style stays
       # attached to the first logical letter (the rightmost Hebrew letter).
       cursor_index = first_character_index
