@@ -137,12 +137,15 @@ class RatatuiRubyApp
                   @spot_differences_mouse_x >= panel_x &&
                   @spot_differences_mouse_x < panel_x + panel_width
 
+        alternate_bg = if settings.alternate_rows_enabled && row_index.odd?
+                         alternate_table_row_background(bg, fg)
+                       end
         cell_bg = if selected || cursor
                     settings.theme_item(:selected_row_background)
                   elsif hovered
-                    tree_hover_background(bg, fg)
+                    tree_hover_background(alternate_bg || bg, fg)
                   else
-                    bg
+                    alternate_bg || bg
                   end
         cell_fg = (selected || cursor) ? settings.theme_item(:selected_row_foreground) : fg
         cell_style = tui.style(fg: cell_fg, bg: cell_bg)
@@ -168,12 +171,34 @@ class RatatuiRubyApp
       end
     end
 
-    divider_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
+    divider_fg = settings.theme_item(:window_border)
     region.height.times do |offset|
+      y = region.y + offset
+      row_index = y - (region.y + 2)
+      alternate_bg = if settings.alternate_rows_enabled && row_index >= 0 && row_index.odd?
+                       alternate_table_row_background(bg, fg)
+                     end
+      divider_bg = alternate_bg || bg
+      junction = if y == region.y + 1
+                   '┼'
+                 else
+                   '│'
+                 end
       frame.render_widget(
-        tui.paragraph(text: '│', style: divider_style),
-        RatatuiRuby::Layout::Rect.new(divider_x, region.y + offset, 1, 1)
+        tui.paragraph(text: junction, style: tui.style(fg: divider_fg, bg: divider_bg)),
+        RatatuiRuby::Layout::Rect.new(divider_x, y, 1, 1)
       )
     end
+
+    # Match the deck drill's junctions where the centre divider meets the
+    # surrounding panel boundaries.
+    frame.render_widget(
+      tui.paragraph(text: '┬', style: tui.style(fg: divider_fg, bg: bg)),
+      RatatuiRuby::Layout::Rect.new(divider_x, region.y - 1, 1, 1)
+    )
+    frame.render_widget(
+      tui.paragraph(text: '┴', style: tui.style(fg: divider_fg, bg: bg)),
+      RatatuiRuby::Layout::Rect.new(divider_x, region.y + region.height, 1, 1)
+    )
   end
 end
