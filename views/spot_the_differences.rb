@@ -5,6 +5,47 @@
 class RatatuiRubyApp
   private
 
+
+  # Truncate by terminal display width, not character count, so the ellipsis
+  # always occupies the final available cell (one cell inside the panel edge).
+  def spot_differences_truncated_text(value, max_width)
+    raw = value.to_s
+    return '' if raw.empty?
+
+    field = RatinField.new
+    field.text = raw
+    visual_text = field.visual_layout.map { |item| item[:char] }.join
+    clusters = visual_text.grapheme_clusters
+    width = [max_width.to_i, 1].max
+    return visual_text if Unicode::DisplayWidth.of(visual_text) <= width
+    return '…' if width == 1
+
+    available = width - 1
+    if field.direction == :rtl
+      kept = []
+      used_width = 0
+      clusters.reverse_each do |cluster|
+        cluster_width = Unicode::DisplayWidth.of(cluster)
+        break if used_width + cluster_width > available
+
+        kept.unshift(cluster)
+        used_width += cluster_width
+      end
+      "…#{kept.join}"
+    else
+      kept = []
+      used_width = 0
+      clusters.each do |cluster|
+        cluster_width = Unicode::DisplayWidth.of(cluster)
+        break if used_width + cluster_width > available
+
+        kept << cluster
+        used_width += cluster_width
+      end
+      "#{kept.join}…"
+    end
+  end
+
   def render_spot_the_differences_view(tui, frame, region)
     settings = AppConfig.settings
     pairs = Array(@spot_differences_pairs)
@@ -44,9 +85,9 @@ class RatatuiRubyApp
       header_width = [panel_width - 2, 1].max
       meaning_suffix = meaning.empty? ? '' : " (#{meaning})"
       meaning_budget = [Unicode::DisplayWidth.of(meaning_suffix), [header_width / 2, 1].max].min
-      meaning_text = drill_visual_text_with_truncation(meaning_suffix, meaning_budget)
+      meaning_text = spot_differences_truncated_text(meaning_suffix, meaning_budget)
       title_budget = [header_width - Unicode::DisplayWidth.of(meaning_text), 1].max
-      title = drill_visual_text_with_truncation(verb.infinitive.to_s, title_budget)
+      title = spot_differences_truncated_text(verb.infinitive.to_s, title_budget)
       title_style = tui.style(fg: settings.theme_item(:window_title), bg: bg, modifiers: [:bold])
       meaning_style = tui.style(fg: fg, bg: bg, modifiers: [:dim])
       header_spans = [tui.span(title, title_style)]
@@ -103,7 +144,7 @@ class RatatuiRubyApp
           tui.paragraph(text: ' ' * panel_width, style: row_background_style, wrap: false),
           RatatuiRuby::Layout::Rect.new(panel_x, y, panel_width, 1)
         )
-        text = drill_visual_text_with_truncation(value, [panel_width - 2, 1].max)
+        text = spot_differences_truncated_text(value, [panel_width - 2, 1].max)
         frame.render_widget(
           tui.paragraph(
             text: text,
