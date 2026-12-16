@@ -161,6 +161,14 @@ module VerbTableDrillInputHandler
 
     raw = key.to_s.sub(/\A:/, '')
     normalized = raw.downcase
+
+    # Keyboard navigation takes precedence over the last mouse position.
+    # A subsequent mouse-move event will establish hover again.
+    if %w[left right up down h j k l].include?(normalized)
+      @spot_differences_mouse_x = nil
+      @spot_differences_mouse_y = nil
+    end
+
     pair = pairs[@spot_differences_current_idx.to_i]
     return true unless pair
 
