@@ -170,6 +170,9 @@ module VerbTableDrillInputHandler
       @spot_differences_mouse_x = nil
       @spot_differences_mouse_y = nil
       @spot_differences_cursor_frozen = false
+      # Once the user moves the cursor after an incorrect attempt, remove
+      # the crossed-out feedback so the next attempt starts cleanly.
+      @spot_differences_wrong_selections = nil
     end
 
     pair = pairs[@spot_differences_current_idx.to_i]
