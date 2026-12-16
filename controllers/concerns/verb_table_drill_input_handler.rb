@@ -172,12 +172,14 @@ module VerbTableDrillInputHandler
 
     raw = key.to_s.sub(/\A:/, '')
     normalized = raw.downcase
-    ctrl_pressed = Array(modifiers).any? { |modifier| %w[ctrl control].include?(modifier.to_s.downcase) }
+    modifier_names = Array(modifiers).map { |modifier| modifier.to_s.downcase }
+    ctrl_pressed = modifier_names.any? { |modifier| %w[ctrl control].include?(modifier) }
+    shift_pressed = modifier_names.include?('shift')
     normalized = { 'b' => 'left', 'f' => 'right' }[normalized] if ctrl_pressed
 
     # Keyboard navigation takes precedence over the last mouse position.
     # A subsequent mouse-move event will establish hover again.
-    if %w[left right up down h j k l].include?(normalized)
+    if %w[left right up down h j k l home end g].include?(normalized)
       @spot_differences_mouse_x = nil
       @spot_differences_mouse_y = nil
       @spot_differences_cursor_frozen = false
@@ -221,17 +223,19 @@ module VerbTableDrillInputHandler
     when 'left', 'h', 'right', 'l'
       @spot_differences_active_side = %w[left h].include?(normalized) ? 0 : 1
       SoundManager.play(:select)
-    when 'up', 'k', 'down', 'j'
+    when 'up', 'k', 'down', 'j', 'home', 'end', 'g'
       side_index = (@spot_differences_active_side || 0).to_i
       keys = spot_difference_available_form_keys(pair[side_index][:verb], @library&.selected_verb_table)
-      direction = %w[up k].include?(normalized) ? -1 : 1
-      current_key = @spot_differences_cursor_keys[side_index]
-      if current_key.nil?
-        target = direction.negative? ? keys.length - 1 : 0
-      else
-        current = keys.index(current_key) || 0
-        target = [[current + direction, 0].max, keys.length - 1].min
-      end
+      target = case normalized
+               when 'home' then 0
+               when 'end' then keys.length - 1
+               when 'g' then shift_pressed ? keys.length - 1 : 0
+               else
+                 direction = %w[up k].include?(normalized) ? -1 : 1
+                 current_key = @spot_differences_cursor_keys[side_index]
+                 current = current_key ? (keys.index(current_key) || 0) : (direction.negative? ? keys.length : -1)
+                 [[current + direction, 0].max, keys.length - 1].min
+               end
       @spot_differences_cursor_keys[side_index] = keys[target] if keys[target]
       SoundManager.play(:select)
     when 'enter', 'return', "\r", "\n", 'space', ' '
