@@ -346,7 +346,7 @@ module AppTranslations
       help_startup_screen: <<~TEXT,
         F       : Next font
         Shift+F : Previous font
-        R       : Reset logo
+        R       : Show logo
         T       : Next theme
         Shift+T : Previous theme
       TEXT
@@ -946,7 +946,7 @@ module AppTranslations
       help_startup_screen: <<~TEXT,
         F       : Volgend font
         Shift+F : Vorig font
-        R       : Logo herstellen
+        R       : Logo tonen
         T       : Volgend thema
         Shift+T : Vorig thema
       TEXT
