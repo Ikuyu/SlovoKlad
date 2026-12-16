@@ -825,7 +825,7 @@ class RatatuiRubyApp
     # Route them before search-result navigation, which can otherwise consume an
     # arrow key and leave the previously chosen side's cursor apparently locked.
     if @active_focus == :study_focus_mode && @current_study_mode == :spot_the_differences
-      spot_key = key.to_s.sub(/\\A:/, '').downcase
+      spot_key = key.to_s.sub(/^:/, '').downcase
       if %w[left right up down j k].include?(spot_key)
         return handle_spot_the_differences_input(key, modifiers)
       end
