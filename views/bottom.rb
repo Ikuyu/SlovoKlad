@@ -525,16 +525,7 @@ def draw_bottom_region(tui, frame, region)
   # maar we tellen hem hieronder wiskundig mee in de totale breedte!
   # =========================================================================
 
-  # Spot the Differences initializes its countdown before the difficulty
-  # screen is dismissed. Keep the right-hand timer hidden until the actual
-  # exercise starts, matching the Quiz status-screen behavior.
-  spot_differences_intro_visible =
-    @current_study_mode == :spot_the_differences &&
-    @test_awaiting_difficulty == true
-
-  right_spans = if spot_differences_intro_visible
-                  []
-                elsif is_test_active && defined?(@test_time_left)
+  right_spans = if is_test_active && defined?(@test_time_left)
                   # De view toont alleen de tijd; timerberekeningen gebeuren
                   # centraal in handle_test_timer_tick.
                   active_seconds_value =
