@@ -154,6 +154,8 @@ class RatatuiRubyApp
         next if y >= region.y + region.height
 
         selected = @spot_differences_selected && @spot_differences_selected[side_index] == key
+        wrong_selection = @spot_differences_wrong_selections &&
+                          @spot_differences_wrong_selections[side_index] == key
         cursor = (@spot_differences_active_side || 0).to_i == side_index &&
                  @spot_differences_cursor_keys &&
                  @spot_differences_cursor_keys[side_index] == key
@@ -189,7 +191,11 @@ class RatatuiRubyApp
                   else
                     fg
                   end
-        cell_style = tui.style(fg: cell_fg, bg: cell_bg)
+        cell_style = tui.style(
+          fg: cell_fg,
+          bg: cell_bg,
+          modifiers: wrong_selection ? [:crossed_out] : []
+        )
         row_background_style = tui.style(fg: cell_fg, bg: cell_bg)
         frame.render_widget(
           tui.paragraph(text: ' ' * panel_width, style: row_background_style, wrap: false),
