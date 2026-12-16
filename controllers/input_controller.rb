@@ -2264,9 +2264,16 @@ def handle_verb_table_reset
   return false unless table
 
   verbs = Array(table.verbs)
-  selection_active = Array(@selected_table_rows).any?
+  saved_selection = if Array(@statusbar_saved_table_selection).any?
+                      @statusbar_saved_table_selection
+                    elsif Array(@statusbar_saved_table_selection_backup).any?
+                      @statusbar_saved_table_selection_backup
+                    else
+                      @selected_table_rows
+                    end
+  selection_active = Array(saved_selection).any?
   indices = if selection_active
-              Array(@selected_table_rows).select { |index| index.is_a?(Integer) && index >= 0 && index < verbs.length }.uniq
+              Array(saved_selection).select { |index| index.is_a?(Integer) && index >= 0 && index < verbs.length }.uniq
             else
               (0...verbs.length).to_a
             end
@@ -2307,9 +2314,16 @@ def handle_verb_table_dedup
   return false unless table
 
   verbs = Array(table.verbs)
-  selection_active = Array(@selected_table_rows).any?
+  saved_selection = if Array(@statusbar_saved_table_selection).any?
+                      @statusbar_saved_table_selection
+                    elsif Array(@statusbar_saved_table_selection_backup).any?
+                      @statusbar_saved_table_selection_backup
+                    else
+                      @selected_table_rows
+                    end
+  selection_active = Array(saved_selection).any?
   indices = if selection_active
-              Array(@selected_table_rows).select { |index| index.is_a?(Integer) && index >= 0 && index < verbs.length }.uniq.sort
+              Array(saved_selection).select { |index| index.is_a?(Integer) && index >= 0 && index < verbs.length }.uniq.sort
             else
               (0...verbs.length).to_a
             end
