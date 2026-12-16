@@ -154,11 +154,7 @@ class RatatuiRubyApp
         next if y >= region.y + region.height
 
         selected = @spot_differences_selected && @spot_differences_selected[side_index] == key
-        # Keep the initial question visually neutral. The cursor becomes
-        # visible only after the first answer has been selected, guiding the
-        # user to the second choice without preselecting a row.
-        cursor = Array(@spot_differences_selected).any? &&
-                 (@spot_differences_active_side || 0).to_i == side_index &&
+        cursor = (@spot_differences_active_side || 0).to_i == side_index &&
                  @spot_differences_cursor_keys &&
                  @spot_differences_cursor_keys[side_index] == key
         hovered = @spot_differences_mouse_x &&
