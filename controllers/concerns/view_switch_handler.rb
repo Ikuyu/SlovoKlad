@@ -154,6 +154,7 @@ module ViewSwitchHandler
       panel = @verb_table_return_focus || panel
       panel = :tree unless %i[tree table].include?(panel)
       switch_table_mode_state
+      @sort_indicator_visible = false
     end
     @verb_table_view_active = false
     trigger_view_switch_animation if was_verb_table_active
