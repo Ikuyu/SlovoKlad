@@ -1629,7 +1629,11 @@ class PopupView
                         modifiers: []
                       }
                     else
-                      heading_style
+                      {
+                        fg: settings.theme_item(:foreground),
+                        bg: settings.theme_item(:background),
+                        modifiers: []
+                      }
                     end
       info_width = Unicode::DisplayWidth.of(info_symbol)
       info_content = info_symbol + (' ' * [2 - info_width, 0].max)
