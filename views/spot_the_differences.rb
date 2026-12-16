@@ -134,12 +134,6 @@ class RatatuiRubyApp
         RatatuiRuby::Layout::Rect.new(panel_x + 1, region.y, header_width, 1)
       )
 
-      rule_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
-      frame.render_widget(
-        tui.paragraph(text: '─' * [panel_width, 1].max, style: rule_style),
-        RatatuiRuby::Layout::Rect.new(panel_x, region.y + 1, [panel_width, 1].max, 1)
-      )
-
       form_rows = columns.filter_map do |column|
         key = column[:key]
         correct_value = values[key].to_s
@@ -223,6 +217,11 @@ class RatatuiRubyApp
 
     divider_fg = settings.theme_item(:window_border)
     header_rule_style = tui.style(fg: divider_fg, bg: bg)
+    # Match the deck drill: draw one continuous rule across the full region.
+    frame.render_widget(
+      tui.paragraph(text: '─' * region.width, style: header_rule_style),
+      RatatuiRuby::Layout::Rect.new(region.x, region.y + 1, region.width, 1)
+    )
     frame.render_widget(
       tui.paragraph(text: '├', style: header_rule_style),
       RatatuiRuby::Layout::Rect.new(region.x - 1, region.y + 1, 1, 1)
