@@ -2271,7 +2271,7 @@ def handle_verb_table_reset
               (0...verbs.length).to_a
             end
   target_verbs = indices.map { |index| verbs[index] }.compact
-  reset_count = target_verbs.count { |verb| verb.respond_to?(:study) && verb.study == true ? false : verb.respond_to?(:study) && verb.study == false }
+  reset_count = target_verbs.count { |verb| verb.respond_to?(:study) && verb.study == false }
 
   if reset_count.positive?
     allow_snapshot! if respond_to?(:allow_snapshot!)
