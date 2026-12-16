@@ -26,8 +26,11 @@ module TestInputHandler
   def exit_test_study_session
     # 1. Ruim alle sessie-arrays rigoureus op
     @spot_differences_pairs = nil
+    @spot_differences_current_idx = nil
     @spot_differences_selected = nil
     @spot_differences_cursor_keys = nil
+    @spot_differences_form_keys = nil
+    @spot_differences_active_side = nil
     @spot_differences_mouse_regions = nil
     @spot_differences_mouse_x = nil
     @spot_differences_mouse_y = nil
