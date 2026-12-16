@@ -199,7 +199,7 @@ module AppTranslations
       statusbar_context_generation_completed: 'Context generation finished: %{generated} added, %{failed} failed, %{language_undetermined} languages undetermined.',
       statusbar_context_generation_failed: 'Context generation failed',
       statusbar_nothing_to_do: 'Nothing to do.',
-       statusbar_fill_meanings_requires_verb_table: 'This command only works when the verb table is visible.',
+      statusbar_fill_meanings_requires_verb_table: 'This command only works when the verb table is visible.',
       statusbar_verb_meaning_fill_started: 'Filling missing verb meanings in the background…',
       statusbar_verb_meaning_fill_completed: 'Verb meanings filled: %{filled} added, %{failed} not confirmed.',
       statusbar_verb_meaning_fill_failed: 'Filling verb meanings failed',
@@ -532,27 +532,28 @@ module AppTranslations
         MC = Multiple Choice
         PM = Play Memory
         TK = Two of a Kind
-        Spot the Differences: Up/Down selects a form, Left/Right switches sides, Enter or click marks it, Tab marks both verbs learned.
+        SD = Spot the Differences
+
         A study session is completed when all cards / verbs are:
         - memorized, without time pressure (D, DV);
-        - have been tested within time (Q & MC); or
+        - have been tested within time (Q, MC SD); or
         - are paired as a pair in the Memory or Two of a Kind game (PM, TK).
         Note: The J and K keys are used in PM to enter codes.
 
-        Control+P, K, ↑    : Row up (D, DV, PM, TK)
-        Control+N, J, ↓    : Row down (D, DV, PM, TK)
+        Control+P, K, ↑    : Row up (D, DV, PM, TK, SD)
+        Control+N, J, ↓    : Row down (D, DV, PM, TK, SD)
         G, Home            : Jump to top / beginning (D, DV, PM, TK)
         Shift+G, End       : Jump to bottom / end (D, DV, PM, TK)
         Control+U PageUp   : Page up (D, DV, PM, TK)
         Control+D PageDown : Page down (D, DV, PM, TK)
-        F4                 : Toggle show context (D, Q, MC & PM, TK)
-        F5                 : Pause (D, DV, Q, MC & PM, TK)
+        F4                 : Toggle show context (D, Q, MC, PM, TK)
+        F5                 : Pause
         S                  : Switch seconds timer (D)
         T                  : Toggle timer (D)
-        Space, Enter       : Show answer (D, DV, Q) or ask / give card (TK)
+        Space, Enter       : Show answer (D, DV, Q, SD) or ask / give card (TK)
         1, 2, 3, 4         : Answer (MC)
-        Tab                : Exclude card from future exercises (D, DV, Q & MC), show next card (Q & MC) or: I don’t have that card (TK)
-        F2                 : Edit (D, DV, Q, MC, PM & TK)
+        Tab                : Exclude card from future exercises (D, DV, Q, MC, SD), show next card (Q, MC) or: I don’t have that card (TK)
+        F2                 : Edit
         =                  : Speak current term / verb
       TEXT
       help_input_fields: <<~TEXT
@@ -795,7 +796,7 @@ module AppTranslations
       statusbar_context_generation_completed: 'Contextgeneratie voltooid: %{generated} toegevoegd, %{failed} mislukt, %{language_undetermined} talen niet vastgesteld.',
       statusbar_context_generation_failed: 'Contextgeneratie mislukt',
       statusbar_nothing_to_do: 'Niets te doen.',
-       statusbar_fill_meanings_requires_verb_table: 'Dit commando werkt alleen wanneer de werkwoordentabel zichtbaar is.',
+      statusbar_fill_meanings_requires_verb_table: 'Dit commando werkt alleen wanneer de werkwoordentabel zichtbaar is.',
       statusbar_verb_meaning_fill_started: 'Ontbrekende werkwoordbetekenissen worden op de achtergrond ingevuld…',
       statusbar_verb_meaning_fill_completed: 'Werkwoordbetekenissen ingevuld: %{filled} toegevoegd, %{failed} niet bevestigd.',
       statusbar_verb_meaning_fill_failed: 'Invullen van werkwoordbetekenissen mislukt',
@@ -1128,27 +1129,28 @@ module AppTranslations
         MK = Meerkeuzevragen
         SM = Speel Memory
         SD = Speel Duo
-        Zoek de verschillen: Omhoog/Omlaag kiest een vorm, Links/Rechts wisselt van kant, Enter of klik markeert de fout, Tab markeert beide werkwoorden als geleerd.
+        ZV = Zoek de verschillen
+
         Een studiesessie met kaarten is voltooid als alle kaarten / werkwoorden:
         - uit het hoofd zijn geleerd, zonder tijdsdruk (S, WS);
-        - zijn getest binnen de tijd (O & MK);
+        - zijn getest binnen de tijd (O, MK, ZV);
         - als paar zijn gekoppeld in het Memory- of Duo-spel (SM, SD).
         Opmerking: De J- en K-toetsen worden in SM gebruikt om codes in te voeren.
 
-        Control+P, K, ↑     : Rij omhoog (S, WS, SM, SD)
-        Control+N, J, ↓     : Rij omlaag (S, WS, SM, SD)
+        Control+P, K, ↑     : Rij omhoog (S, WS, SM, SD, ZV)
+        Control+N, J, ↓     : Rij omlaag (S, WS, SM, SD, ZV)
         G, Home             : Spring naar het begin (S, WS, SM, SD)
         Shift+G, End        : Spring naar het einde (S, WS, SM, SD)
         Control+U, PageUp   : Pagina omhoog (S, WS, SM, SD)
         Control+D, PageDown : Pagina omlaag (S, WS, SM, SD)
-        F4                  : Zet context tonen aan/uit (S, O, MK & SM, SD)
-        F5                  : Pauzeren (S, WS, O, MK & SM, SD)
+        F4                  : Zet context tonen aan/uit (S, O, MK, SM, SD)
+        F5                  : Pauzeren
         S                   : Wissel seconden timer (S)
         T                   : Zet timer aan/uit (S)
-        Space, Enter        : Toon antwoord (S, WS, O) of vraag / geef kaart
+        Space, Enter        : Toon antwoord (S, WS, O, ZV) of vraag / geef kaart
         1, 2, 3, 4          : Antwoord (MK)
-        Tab                 : Kaart uitsluiten van toekomstige oefeningen (S, WS, O & MK), toon volgende kaart (O & MK) of: die kaart heb ik niet (SD)
-        F2                  : Bewerken (S, WS, O, MK, SM & SD)
+        Tab                 : Kaart uitsluiten van toekomstige oefeningen (S, WS, O, MK, ZV), toon volgende kaart (O, MK) of: die kaart heb ik niet (SD)
+        F2                  : Bewerken
         =                   : Spreek huidige term / werkwoord uit
       TEXT
       help_input_fields: <<~TEXT
