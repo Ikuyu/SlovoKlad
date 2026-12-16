@@ -129,7 +129,7 @@ class RatatuiRubyApp
 
       rule_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
       frame.render_widget(
-        tui.paragraph(text: '─' * [panel_width - 1, 1].max, style: rule_style),
+        tui.paragraph(text: '─' * [panel_width, 1].max, style: rule_style),
         RatatuiRuby::Layout::Rect.new(panel_x, region.y + 1, [panel_width, 1].max, 1)
       )
 
@@ -191,6 +191,15 @@ class RatatuiRubyApp
     end
 
     divider_fg = settings.theme_item(:window_border)
+    header_rule_style = tui.style(fg: divider_fg, bg: bg)
+    frame.render_widget(
+      tui.paragraph(text: '├', style: header_rule_style),
+      RatatuiRuby::Layout::Rect.new(region.x - 1, region.y + 1, 1, 1)
+    )
+    frame.render_widget(
+      tui.paragraph(text: '┤', style: header_rule_style),
+      RatatuiRuby::Layout::Rect.new(region.x + region.width, region.y + 1, 1, 1)
+    )
     header_junction = @show_table_dividers == true ? '┼' : '─'
     frame.render_widget(
       tui.paragraph(text: header_junction, style: tui.style(fg: divider_fg, bg: bg)),
