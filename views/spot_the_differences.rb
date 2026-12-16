@@ -63,6 +63,7 @@ class RatatuiRubyApp
 
     bg = settings.theme_item(:background)
     fg = settings.theme_item(:foreground)
+    header_fg = settings.theme_item(:table_header_text)
     frame.render_widget(RatatuiRuby::Widgets::Clear.new, region) if defined?(RatatuiRuby::Widgets::Clear)
     frame.render_widget(tui.block(style: { bg: bg }, borders: [:none]), region)
 
@@ -119,8 +120,8 @@ class RatatuiRubyApp
       remaining_width = [header_width - Unicode::DisplayWidth.of(title), 0].max
       meaning_budget = [Unicode::DisplayWidth.of(meaning_suffix), remaining_width].min
       meaning_text = meaning_budget.positive? ? spot_differences_truncated_text(meaning_suffix, meaning_budget) : ''
-      title_style = tui.style(fg: fg, bg: bg)
-      meaning_style = tui.style(fg: fg, bg: bg, modifiers: [:dim])
+      title_style = tui.style(fg: header_fg, bg: bg)
+      meaning_style = tui.style(fg: header_fg, bg: bg, modifiers: [:dim])
       header_spans = [tui.span(title, title_style)]
       header_spans << tui.span(meaning_text, meaning_style) unless meaning_text.empty?
       header_line = RatatuiRuby::Text::Line.new(spans: header_spans)
