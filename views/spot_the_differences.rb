@@ -166,8 +166,17 @@ class RatatuiRubyApp
         alternate_bg = if settings.alternate_rows_enabled && visual_row_index.odd?
                          alternate_table_row_background(bg, fg)
                        end
-        cell_bg = if selected || cursor
-                    settings.theme_item(:selected_row_background)
+        selected_bg = settings.theme_item(:selected_row_background)
+        second_choice_cursor = cursor && (@spot_differences_active_side || 0).to_i == 1
+        cursor_bg = if second_choice_cursor
+                      alternate_table_row_background(selected_bg, bg) || selected_bg
+                    else
+                      selected_bg
+                    end
+        cell_bg = if selected
+                    selected_bg
+                  elsif cursor
+                    cursor_bg
                   elsif hovered
                     tree_hover_background(alternate_bg || bg, fg)
                   else
