@@ -167,12 +167,7 @@ class RatatuiRubyApp
                          alternate_table_row_background(bg, fg)
                        end
         selected_bg = settings.theme_item(:selected_row_background)
-        second_choice_cursor = cursor && (@spot_differences_active_side || 0).to_i == 1
-        cursor_bg = if second_choice_cursor
-                      alternate_table_row_background(selected_bg, bg) || selected_bg
-                    else
-                      selected_bg
-                    end
+        cursor_bg = settings.theme_item(:selection_background)
         cell_bg = if selected
                     selected_bg
                   elsif cursor
@@ -182,7 +177,13 @@ class RatatuiRubyApp
                   else
                     alternate_bg || bg
                   end
-        cell_fg = (selected || cursor) ? settings.theme_item(:selected_row_foreground) : fg
+        cell_fg = if selected
+                    settings.theme_item(:selected_row_foreground)
+                  elsif cursor
+                    fg
+                  else
+                    fg
+                  end
         cell_style = tui.style(fg: cell_fg, bg: cell_bg)
         row_background_style = tui.style(fg: cell_fg, bg: cell_bg)
         frame.render_widget(
