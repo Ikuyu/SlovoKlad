@@ -207,6 +207,8 @@ class RatatuiRubyApp
     return_to_verb_table = active_popup.is_a?(Hash) &&
                           active_popup[:return_to_verb_table] == true &&
                           active_popup[:return_to_verb_table_drill] != true
+    return_to_spot_differences = active_popup.is_a?(Hash) &&
+                                 active_popup[:return_to_spot_the_differences] == true
 
     # Onthoud exact welk paneel op de achtergrond actief was vòòr de wipe
     backup_origin = defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor ? @cockpit_panel_anchor : (origin_focus || :tree)
@@ -220,7 +222,14 @@ class RatatuiRubyApp
 
     handle_popup_input(key, modifiers)
 
-    if return_to_verb_table
+    if return_to_spot_differences
+      @active_focus = :study_focus_mode
+      @last_focus = :study_focus_mode
+      @cockpit_panel_anchor = :table
+      @menu_origin_focus = nil
+      @menu_dropdown_open = false
+      @active_submenu_idx = 0
+    elsif return_to_verb_table
       @active_focus = :table
       @last_focus = :table
       @cockpit_panel_anchor = nil
