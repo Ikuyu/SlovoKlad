@@ -68,6 +68,9 @@ module LibraryHistoryManager
       realign_after_history(target)
     end
 
+    # Undo changes the in-memory library and must participate in the
+    # unsaved-changes guard, including restored verb-table snapshots.
+    @library_dirty = true
     true
   end
 
@@ -91,6 +94,9 @@ module LibraryHistoryManager
       realign_after_history(target)
     end
 
+    # Redo changes the in-memory library and must participate in the
+    # unsaved-changes guard, including restored verb-table snapshots.
+    @library_dirty = true
     true
   end
 
