@@ -541,6 +541,8 @@ module AppTranslations
         - are paired as a pair in the Memory or Two of a Kind game (PM, TK).
         Note: The J and K keys are used in PM to enter codes.
 
+        Control+F, L, →    : Right side (SD)
+        Control+B, H, ←    : Left side (SD)
         Control+P, K, ↑    : Row up (D, DV, PM, TK, SD)
         Control+N, J, ↓    : Row down (D, DV, PM, TK, SD)
         G, Home            : Jump to top / beginning (D, DV, PM, TK)
@@ -1139,10 +1141,12 @@ module AppTranslations
         - als paar zijn gekoppeld in het Memory- of Duo-spel (SM, SD).
         Opmerking: De J- en K-toetsen worden in SM gebruikt om codes in te voeren.
 
+        Control+F, L, →     : Rechterzijde (ZV)
+        Control+B, H, ←     : Linkerzijde (ZV)
         Control+P, K, ↑     : Rij omhoog (S, WS, SM, SD, ZV)
         Control+N, J, ↓     : Rij omlaag (S, WS, SM, SD, ZV)
-        G, Home             : Spring naar het begin (S, WS, SM, SD)
-        Shift+G, End        : Spring naar het einde (S, WS, SM, SD)
+        G, Home             : Spring naar het begin (S, WS, SM, SD, ZV)
+        Shift+G, End        : Spring naar het einde (S, WS, SM, SD, ZV)
         Control+U, PageUp   : Pagina omhoog (S, WS, SM, SD)
         Control+D, PageDown : Pagina omlaag (S, WS, SM, SD)
         F4                  : Zet context tonen aan/uit (S, O, MK, SM, SD)
