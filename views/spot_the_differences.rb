@@ -67,10 +67,10 @@ class RatatuiRubyApp
         next if correct_value.strip.empty?
 
         displayed_value = key == side[:wrong_key] ? side[:wrong_value].to_s : correct_value
-        [key, column[:label].to_s, displayed_value]
+        [key, displayed_value]
       end
 
-      form_rows.each_with_index do |(key, label, value), row_index|
+      form_rows.each_with_index do |(key, value), row_index|
         y = region.y + 3 + row_index
         next if y >= region.y + region.height
 
@@ -92,7 +92,7 @@ class RatatuiRubyApp
                   end
         cell_fg = (selected || cursor) ? settings.theme_item(:selected_row_foreground) : fg
         cell_style = tui.style(fg: cell_fg, bg: cell_bg)
-        text = drill_visual_text_with_truncation("#{label}: #{value}", [panel_width - 2, 1].max)
+        text = drill_visual_text_with_truncation(value, [panel_width - 2, 1].max)
         frame.render_widget(
           tui.paragraph(text: text, style: cell_style, wrap: false),
           RatatuiRuby::Layout::Rect.new(panel_x + 1, y, [panel_width - 2, 1].max, 1)
