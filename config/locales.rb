@@ -260,6 +260,7 @@ module AppTranslations
       study_status_screen_play_memory: 'MEMORY GAME',
       study_status_screen_play_two_of_a_kind: 'TWO OF A KIND GAME',
       study_status_screen_flashcards: 'FLASHCARDS',
+      study_status_screen_verbs: 'VERBS',
       study_status_screen_start: 'Select a level <1–3>',
       study_status_screen_finished: 'Press any key to continue',
       study_status_screen_passed: 'Well done',
@@ -857,6 +858,7 @@ module AppTranslations
       study_status_screen_play_memory: 'MEMORYSPEL',
       study_status_screen_play_two_of_a_kind: 'DUOSPEL',
       study_status_screen_flashcards: 'OVERHOORKAARTEN', # alternatief: LEERKAARTEN
+      study_status_screen_verbs: 'WERKWOORDEN',
       study_status_screen_start: 'Selecteer een niveau <1–3>',
       study_status_screen_finished: 'Druk op een willekeurige toets om verder te gaan',
       study_status_screen_exercise_completed: 'Oefening voltooid',
