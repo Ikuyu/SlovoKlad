@@ -197,10 +197,16 @@ class RatatuiRubyApp
         y = region.y + 2 + row_index
         next if y >= region.y + region.height
 
-        selected = @spot_differences_selected && @spot_differences_selected[side_index] == key
+        active_side = (@spot_differences_active_side || 0).to_i == side_index
+        # A stored first choice is only shown as a marker while its side is
+        # inactive. When the user returns to that side, the active cursor takes
+        # over visually so the old choice does not look like a second cursor.
+        selected = !active_side &&
+                   @spot_differences_selected &&
+                   @spot_differences_selected[side_index] == key
         wrong_selection = @spot_differences_wrong_selections &&
                           @spot_differences_wrong_selections[side_index] == key
-        cursor = (@spot_differences_active_side || 0).to_i == side_index &&
+        cursor = active_side &&
                  @spot_differences_cursor_keys &&
                  @spot_differences_cursor_keys[side_index] == key
         hovered = !@spot_differences_cursor_frozen &&
