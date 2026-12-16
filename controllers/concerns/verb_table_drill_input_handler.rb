@@ -99,6 +99,7 @@ module VerbTableDrillInputHandler
     @spot_differences_pairs = pairs
     @spot_differences_current_idx = 0
     @spot_differences_selected = [nil, nil]
+    @spot_differences_wrong_selections = nil
     @spot_differences_cursor_keys = pairs.first.map do |side|
       keys = spot_difference_available_form_keys(side[:verb], table)
       keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
@@ -217,6 +218,8 @@ module VerbTableDrillInputHandler
     return unless pair && [0, 1].include?(side_index) && form_key
 
     @spot_differences_selected ||= [nil, nil]
+    # A new attempt clears the visual feedback from the previous one.
+    @spot_differences_wrong_selections = nil
     @spot_differences_selected[side_index] = form_key
     SoundManager.play(:select)
 
@@ -228,11 +231,9 @@ module VerbTableDrillInputHandler
       if correct
         advance_spot_the_differences_pair
       else
-        trigger_statusbar_message(
-          AppConfig.settings.language_string(:study_multiple_choice_wrong),
-          type: :warning,
-          beep: false
-        )
+        # Keep the two incorrect choices visibly crossed out for the next
+        # attempt instead of interrupting the exercise with a status message.
+        @spot_differences_wrong_selections = @spot_differences_selected.dup
         @spot_differences_selected = [nil, nil]
         @spot_differences_active_side = 0
         @spot_differences_cursor_keys = pair.map do |side|
@@ -256,6 +257,7 @@ module VerbTableDrillInputHandler
 
     pair = @spot_differences_pairs[@spot_differences_current_idx]
     @spot_differences_selected = [nil, nil]
+    @spot_differences_wrong_selections = nil
     @spot_differences_active_side = 0
     @spot_differences_cursor_keys = pair.map do |side|
       keys = spot_difference_available_form_keys(side[:verb], @library&.selected_verb_table)
