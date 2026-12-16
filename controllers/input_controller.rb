@@ -120,17 +120,28 @@ class RatatuiRubyApp
       end
 
       if %i[table replace_mode].include?(focus_context) && defined?(@table_state) && @table_state
-        s_idx = @current_subject_idx || 0
-        src_idx = @current_source_idx || 0
-        d_idx = @current_deck_idx || 0
-        current_deck = @library.subjects[s_idx]&.sources&.[](src_idx)&.decks&.[](d_idx)
-
-        if current_deck && current_deck.cards && !current_deck.cards.empty?
-          current_selection = @table_state.selected || 0
-          clamped_selection = [[current_selection, 0].max, current_deck.cards.length - 1].min
-          @table_state.select(clamped_selection)
+        if @verb_table_view_active
+          current_table = @library.selected_verb_table
+          current_rows = Array(current_table&.verbs)
+          if current_rows.any?
+            current_selection = @table_state.selected || 0
+            @table_state.select([[current_selection, 0].max, current_rows.length - 1].min)
+          else
+            @table_state.select(nil)
+          end
         else
-          @table_state.select(nil)
+          s_idx = @current_subject_idx || 0
+          src_idx = @current_source_idx || 0
+          d_idx = @current_deck_idx || 0
+          current_deck = @library.subjects[s_idx]&.sources&.[](src_idx)&.decks&.[](d_idx)
+
+          if current_deck && current_deck.cards && !current_deck.cards.empty?
+            current_selection = @table_state.selected || 0
+            clamped_selection = [[current_selection, 0].max, current_deck.cards.length - 1].min
+            @table_state.select(clamped_selection)
+          else
+            @table_state.select(nil)
+          end
         end
       end
     end
