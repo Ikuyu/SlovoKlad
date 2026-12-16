@@ -568,7 +568,7 @@ class RatatuiRubyApp
     # command-mode, global-shortcut, navigation, or table handlers can see a key.
     # Popups are handled separately and retain their own focus.
     study_session_active = %i[
-      drill verb_table_drill quiz multiple_choice memory two_of_a_kind
+      drill verb_table_drill spot_the_differences quiz multiple_choice memory two_of_a_kind
     ].include?(@current_study_mode)
     if study_session_active && %i[tree table replace_mode].include?(@active_focus) &&
        !(@popup&.active?)
@@ -1120,6 +1120,7 @@ def handle_focus_specific_input(key, modifiers, key_raw_check, settings)
     case @current_study_mode
     when :drill           then return handle_drill_input(key, modifiers)
     when :verb_table_drill then return handle_verb_table_drill_input(key, modifiers)
+    when :spot_the_differences then return handle_spot_the_differences_input(key, modifiers)
     when :quiz            then return handle_quiz_input(key, modifiers)
     when :multiple_choice then return handle_multiple_choice_input(key, modifiers)
     when :memory          then return handle_memory_input(key, modifiers)
@@ -1267,6 +1268,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
   # Alt+1 starts the table-based Drill only from the verb-table workspace.
   if @verb_table_view_active == true && @active_focus == :table && is_alt_study_trigger
     return start_verb_table_drill(settings) if key_raw_check == '1'
+    return start_spot_the_differences(settings) if key_raw_check == '2'
     return true
   end
 
