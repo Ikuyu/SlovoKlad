@@ -1608,6 +1608,8 @@ class RatatuiRubyApp
     instruction = case @current_study_mode
                   when :drill
                     settings.language_string(:study_drill_title_instruction)
+                  when :spot_the_differences
+                    settings.language_string(:study_spot_differences_instruction)
                   when :quiz
                     if @quiz_has_started
                       quiz_instruction_key = @test_show_meaning ? :study_quiz_title_answer : :study_quiz_title_instruction
@@ -2982,7 +2984,9 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'moved', x:, y: }
-      if @active_focus == :study_focus_mode && @current_study_mode == :verb_table_drill
+      if @active_focus == :study_focus_mode && @current_study_mode == :spot_the_differences
+        handle_mouse_spot_the_differences_hover(x, y)
+      elsif @active_focus == :study_focus_mode && @current_study_mode == :verb_table_drill
         handle_mouse_verb_table_drill_hover(x, y)
       elsif @active_focus == :study_focus_mode && @current_study_mode == :drill
         handle_mouse_drill_hover(x, y)
