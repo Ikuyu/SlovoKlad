@@ -1560,6 +1560,16 @@ def handle_study_difficulty_input(key_raw_check, settings)
                              else
                                deck_start_length
                              end
+  if @current_study_mode == :spot_the_differences
+    table = @library&.selected_verb_table
+    conjugation_column_count = verb_table_drill_columns(table).count do |column|
+      !%w[infinitive meaning].include?(column[:key].to_s)
+    end
+    # Spot the Differences gets triple the normal time, plus one second
+    # per conjugation column beyond the first two.
+    secs_per_card = (secs_per_card * 3) + [conjugation_column_count - 2, 0].max
+  end
+
   timer_units = @current_study_mode == :spot_the_differences ? @test_progressbar_total : deck_start_length
   @test_time_left = timer_units * secs_per_card
 
