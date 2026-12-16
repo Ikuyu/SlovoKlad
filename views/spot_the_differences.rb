@@ -68,10 +68,16 @@ class RatatuiRubyApp
 
     table = @library&.selected_verb_table
     columns = verb_table_drill_columns(table).reject { |column| %i[infinitive meaning].include?(column[:key]) }
-    left_width = [region.width / 2, 1].max
-    divider_x = region.x + left_width
+    # Match the deck drill geometry exactly: reserve one outer cell on
+    # each side and one cell for the divider before splitting the remainder.
+    full_table_width = [region.width - 1, 1].max
+    side_padding = 1
+    available_width = full_table_width - (side_padding * 2) - 1
+    left_column_width = (available_width / 2).floor
+    divider_x = region.x + side_padding + left_column_width
+    left_width = divider_x - region.x
     right_x = divider_x + 1
-    right_width = [region.x + region.width - right_x, 1].max
+    right_width = [region.x + full_table_width - side_padding - right_x, 1].max
     @spot_differences_mouse_regions = []
 
     # Paint alternate rows across the complete two-panel area first,
