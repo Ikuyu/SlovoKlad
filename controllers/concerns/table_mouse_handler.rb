@@ -884,7 +884,7 @@ module TableMouseHandler
       ]
       @popup.active_popup[:actions] = [
         :undo, :redo, nil, :add, :edit, :delete,
-        :sort_submenu, nil, :search, :replace, nil, :play, nil, :study_submenu,
+        :sort_submenu, nil, :reset, :dedup, nil, :search, :replace, nil, :play, nil, :study_submenu,
         nil, :generate_contexts
       ]
     end
