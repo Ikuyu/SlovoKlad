@@ -41,24 +41,30 @@ class RatatuiRubyApp
       meaning_language = table.effective_meaning_language(settings.language)
       meaning = verb.meaning_for(meaning_language).to_s
 
-      title = drill_visual_text_with_truncation(verb.infinitive.to_s, [panel_width - 2, 1].max)
+      header_width = [panel_width - 2, 1].max
+      meaning_suffix = meaning.empty? ? '' : " (#{meaning})"
+      meaning_budget = [Unicode::DisplayWidth.of(meaning_suffix), [header_width / 2, 1].max].min
+      meaning_text = drill_visual_text_with_truncation(meaning_suffix, meaning_budget)
+      title_budget = [header_width - Unicode::DisplayWidth.of(meaning_text), 1].max
+      title = drill_visual_text_with_truncation(verb.infinitive.to_s, title_budget)
       title_style = tui.style(fg: settings.theme_item(:window_title), bg: bg, modifiers: [:bold])
-      frame.render_widget(
-        tui.paragraph(text: title, style: title_style, wrap: false),
-        RatatuiRuby::Layout::Rect.new(panel_x + 1, region.y, [panel_width - 2, 1].max, 1)
-      )
-
-      meaning_text = drill_visual_text_with_truncation(meaning, [panel_width - 2, 1].max)
       meaning_style = tui.style(fg: fg, bg: bg, modifiers: [:dim])
+      header_spans = [tui.span(title, title_style)]
+      header_spans << tui.span(meaning_text, meaning_style) unless meaning_text.empty?
+      header_line = RatatuiRuby::Text::Line.new(spans: header_spans)
       frame.render_widget(
-        tui.paragraph(text: meaning_text, style: meaning_style, wrap: false),
-        RatatuiRuby::Layout::Rect.new(panel_x + 1, region.y + 1, [panel_width - 2, 1].max, 1)
+        tui.paragraph(
+          text: header_line,
+          alignment: side_index.zero? ? :right : :left,
+          wrap: false
+        ),
+        RatatuiRuby::Layout::Rect.new(panel_x + 1, region.y, header_width, 1)
       )
 
       rule_style = tui.style(fg: settings.theme_item(:window_border), bg: bg)
       frame.render_widget(
         tui.paragraph(text: '─' * [panel_width - 1, 1].max, style: rule_style),
-        RatatuiRuby::Layout::Rect.new(panel_x, region.y + 2, [panel_width, 1].max, 1)
+        RatatuiRuby::Layout::Rect.new(panel_x, region.y + 1, [panel_width, 1].max, 1)
       )
 
       form_rows = columns.filter_map do |column|
@@ -71,7 +77,7 @@ class RatatuiRubyApp
       end
 
       form_rows.each_with_index do |(key, value), row_index|
-        y = region.y + 3 + row_index
+        y = region.y + 2 + row_index
         next if y >= region.y + region.height
 
         selected = @spot_differences_selected && @spot_differences_selected[side_index] == key
