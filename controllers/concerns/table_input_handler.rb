@@ -1124,18 +1124,15 @@ module TableInputHandler
       if infinitive.empty? || meaning.empty?
         @active_focus = :popup
         mark_popup_for_input_indicators
-        trigger_statusbar_message('Infinitive and meaning are required.', type: :warning)
+        trigger_statusbar_message("#{AppConfig.settings.language_string(:verb_all_fields_required)}.", type: :warning)
         next false
       end
 
-      forms, missing_fields = collect_verb_form_values(table, form_data)
+      forms, missing_fields = collect_verb_form_values(table, form_data, require_all: true)
       unless missing_fields.empty?
-        field = missing_fields.first
-        message = Array(field[:options]).empty? ? "Required field: #{field[:label]}." :
-                  "Choose one of the listed options for #{field[:label]}."
         @active_focus = :popup
         mark_popup_for_input_indicators
-        trigger_statusbar_message(message, type: :warning)
+        trigger_statusbar_message("#{AppConfig.settings.language_string(:verb_all_fields_required)}.", type: :warning)
         next false
       end
       allow_snapshot! if respond_to?(:allow_snapshot!)
