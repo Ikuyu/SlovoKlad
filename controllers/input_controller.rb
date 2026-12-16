@@ -826,7 +826,9 @@ class RatatuiRubyApp
     # arrow key and leave the previously chosen side's cursor apparently locked.
     if @active_focus == :study_focus_mode && @current_study_mode == :spot_the_differences
       spot_key = key.to_s.sub(/^:/, '').downcase
-      if %w[left right up down j k].include?(spot_key)
+      spot_ctrl = Array(modifiers).any? { |modifier| %w[ctrl control].include?(modifier.to_s.downcase) }
+      emacs_horizontal = spot_ctrl && %w[b f].include?(spot_key)
+      if %w[left right up down h j k l].include?(spot_key) || emacs_horizontal
         return handle_spot_the_differences_input(key, modifiers)
       end
     end
