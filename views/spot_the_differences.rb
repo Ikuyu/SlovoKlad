@@ -220,12 +220,9 @@ class RatatuiRubyApp
                          alternate_table_row_background(bg, fg)
                        end
         selected_bg = settings.theme_item(:selected_row_background)
-        second_choice = Array(@spot_differences_selected).any?
-        cursor_bg = if second_choice
-                      tree_hover_background(selected_bg, fg)
-                    else
-                      selected_bg
-                    end
+        # The active cursor always uses the normal, undimmed selection
+        # background, even after the first side has stored a choice.
+        cursor_bg = selected_bg
         passive_side = (@spot_differences_active_side || 0).to_i != side_index
         # The active cursor must remain visually dominant when returning to
         # a side that already has a stored choice. Otherwise that old choice's
