@@ -705,6 +705,12 @@ module PopupInputHandler
             @active_focus = :table
             @last_focus = :table
             request_verb_table_meaning_fill
+          elsif %i[tree table].include?(popup[:context_menu_source]) && %i[reset dedup].include?(action)
+            context_source = popup[:context_menu_source]
+            @popup.close
+            @active_focus = context_source
+            @last_focus = context_source
+            action == :reset ? perform_reset : perform_dedup
           else
             @popup.close
             @active_focus = popup[:context_menu_source] == :table ? :table : :tree
