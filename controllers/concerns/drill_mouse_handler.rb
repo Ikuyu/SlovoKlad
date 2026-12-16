@@ -130,6 +130,7 @@ module DrillMouseHandler
         y >= item[:y] && y < item[:y] + item[:height]
     end
     if target
+      @spot_differences_cursor_frozen = false
       @spot_differences_active_side = target[:side]
       (@spot_differences_cursor_keys ||= [nil, nil])[target[:side]] = target[:key]
       select_spot_difference_form(target[:side], target[:key])
