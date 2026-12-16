@@ -276,14 +276,14 @@ module TableMouseHandler
                           template ? template[:fields] : []
                         end
           cursor = study_width
-          sort_key = '4'
+          sort_key = 'form:meaning'
           widths[:content_columns].each_with_index do |column_width, column_index|
             cursor += widths[:divider]
             if relative_x < cursor + column_width
               sort_key = if column_index.zero?
                            '2'
                          elsif column_index == widths[:content_columns].length - 1
-                           '4'
+                           'form:meaning'
                          else
                            "form:#{definitions[column_index - 1][:key]}"
                          end
