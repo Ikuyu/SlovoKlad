@@ -94,7 +94,12 @@ class RatatuiRubyApp
         cell_style = tui.style(fg: cell_fg, bg: cell_bg)
         text = drill_visual_text_with_truncation(value, [panel_width - 2, 1].max)
         frame.render_widget(
-          tui.paragraph(text: text, style: cell_style, wrap: false),
+          tui.paragraph(
+            text: text,
+            style: cell_style,
+            alignment: side_index.zero? ? :right : :left,
+            wrap: false
+          ),
           RatatuiRuby::Layout::Rect.new(panel_x + 1, y, [panel_width - 2, 1].max, 1)
         )
         @spot_differences_mouse_regions << {
