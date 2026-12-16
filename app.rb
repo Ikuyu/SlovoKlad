@@ -1757,7 +1757,14 @@ class RatatuiRubyApp
         region,
         @test_start_countdown.to_s,
         [
-          @current_study_mode == :quiz ? settings.language_string(:study_status_screen_quiz) : settings.language_string(:study_status_screen_multiple_choice),
+          case @current_study_mode
+          when :quiz
+            settings.language_string(:study_status_screen_quiz)
+          when :spot_the_differences
+            settings.language_string(:study_status_screen_spot_differences)
+          else
+            settings.language_string(:study_status_screen_multiple_choice)
+          end,
           "#{settings.language_string(:statusbar_test_about_to_begin)}…",
           "#{settings.language_string(:statusbar_good_luck)}!"
         ]
