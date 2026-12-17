@@ -275,12 +275,12 @@ module VerbTableDrillInputHandler
     # A new attempt clears the visual feedback from the previous one.
     @spot_differences_wrong_selections = nil
     @spot_differences_selected[side_index] = form_key
-    SoundManager.play(:select)
 
     if @spot_differences_selected.all?
       correct = pair.each_with_index.all? do |side, index|
         @spot_differences_selected[index] == side[:wrong_key]
       end
+      SoundManager.play(correct ? :right : :wrong)
 
       if correct
         @spot_differences_answer_result = :right
@@ -296,6 +296,7 @@ module VerbTableDrillInputHandler
         @spot_differences_cursor_frozen = true
       end
     else
+      SoundManager.play(:select)
       @spot_differences_active_side = 1 - side_index
     end
   end
