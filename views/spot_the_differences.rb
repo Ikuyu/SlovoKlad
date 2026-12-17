@@ -251,6 +251,7 @@ class RatatuiRubyApp
           modifiers: text_modifiers
         )
         marker_style = tui.style(fg: cursor_bg, bg: cell_bg)
+        separator_style = tui.style(fg: cell_fg, bg: cell_bg)
         row_background_style = tui.style(fg: cell_fg, bg: cell_bg)
         frame.render_widget(
           tui.paragraph(text: ' ' * panel_width, style: row_background_style, wrap: false),
@@ -263,9 +264,9 @@ class RatatuiRubyApp
         text = spot_differences_truncated_text(value, text_budget)
         text_span = tui.span(content: text, style: text_style)
         text_spans = if first_choice && side_index.zero?
-                       [marker_span, tui.span(content: " ", style: text_style), text_span]
+                       [marker_span, tui.span(content: " ", style: separator_style), text_span]
                      elsif first_choice
-                       [text_span, tui.span(content: " ", style: text_style), marker_span]
+                       [text_span, tui.span(content: " ", style: separator_style), marker_span]
                      else
                        [text_span]
                      end
