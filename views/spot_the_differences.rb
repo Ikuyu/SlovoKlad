@@ -241,10 +241,10 @@ class RatatuiRubyApp
         # Mark the first choice with the cursor's selection color as its
         # foreground, while keeping the row's normal background unchanged.
         cell_fg = first_choice ? cursor_bg : fg
+        # Keep both choices fully legible after assessment. The first
+        # choice is identified by its foreground color; the active cursor
+        # continues to identify the second choice.
         cell_modifiers = []
-        # Other confirmed/wrong choices remain dimmed; the first choice's
-        # foreground color provides its persistent visual distinction.
-        cell_modifiers << :dim if (selected || wrong_selection) && !first_choice
         text_modifiers = cell_modifiers.dup
         text_modifiers << :crossed_out if wrong_selection
         text_style = tui.style(
