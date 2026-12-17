@@ -434,7 +434,9 @@ module VerbTableDrillInputHandler
         end
       end
       true
-    when 'left', 'right', 'h', 'l'
+    when 'left', 'right', 'h', 'l', 'b', 'f'
+      return true if %w[b f].include?(normalized) && !has_ctrl
+
       table = @library&.selected_verb_table
       columns = verb_table_drill_columns(table)
       index = @verb_table_drill_current_idx
@@ -445,7 +447,7 @@ module VerbTableDrillInputHandler
         Array(@verb_table_drill_revealed[index])
       )
       position = eligible.index(current)
-      direction = %w[left h].include?(normalized) || (has_ctrl && normalized == 'b') ? -1 : 1
+      direction = %w[left h b].include?(normalized) ? -1 : 1
       target_position = position && position + direction
       target_key = if target_position && target_position >= 0 && target_position < eligible.length
                      eligible[target_position]
