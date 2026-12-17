@@ -250,9 +250,9 @@ class RatatuiRubyApp
           bg: cell_bg,
           modifiers: text_modifiers
         )
-        # The cursor row already uses cursor_bg as its background, so
-        # use the normal foreground for its ❷ marker to keep it visible.
-        marker_fg = cursor ? fg : cursor_bg
+        # Use the normal foreground for both choice markers; the cursor row
+        # also needs it because its background is cursor_bg.
+        marker_fg = (cursor || first_choice) ? fg : cursor_bg
         marker_style = tui.style(fg: marker_fg, bg: cell_bg)
         separator_style = tui.style(fg: cell_fg, bg: cell_bg)
         row_background_style = tui.style(fg: cell_fg, bg: cell_bg)
