@@ -3055,6 +3055,8 @@ class RatatuiRubyApp
         handle_mouse_spot_the_differences_hover(x, y)
       elsif @active_focus == :study_focus_mode && @current_study_mode == :verb_table_drill
         handle_mouse_verb_table_drill_hover(x, y)
+      elsif @active_focus == :study_focus_mode && @current_study_mode == :two_of_a_kind
+        handle_mouse_two_of_a_kind_hover(x, y)
       elsif @active_focus == :study_focus_mode && @current_study_mode == :drill
         handle_mouse_drill_hover(x, y)
       elsif @menu_submenu_pinned && @menu_dropdown_open && @active_focus == :menu
