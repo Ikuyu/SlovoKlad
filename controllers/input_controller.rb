@@ -471,7 +471,8 @@ class RatatuiRubyApp
         return true if handle_study_difficulty_input(key_raw_check, settings)
       end
 
-      is_difficulty_escape = key == :escape || %w[escape esc \\e].include?(key_raw_check)
+      is_difficulty_escape =
+        key == :escape || %w[escape esc].include?(key_raw_check) || key_raw_check == "\\e"
       return true unless is_difficulty_escape
     end
 
@@ -512,9 +513,8 @@ class RatatuiRubyApp
     end
 
     if @status_message
-      # A pending difficulty prompt is a required choice, not a dismissible
-      # notification. Keep it visible for every key except the valid 1/2/3
-      # choices; handle_study_difficulty_input clears it after a valid choice.
+      # A pending difficulty prompt stays visible until a valid choice or
+      # the existing Escape handler explicitly closes the study session.
       difficulty_choice_pending =
         defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty
 
