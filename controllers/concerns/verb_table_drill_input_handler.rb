@@ -556,9 +556,16 @@ module VerbTableDrillInputHandler
     end
   end
 
-  # Remove only the active drill row; the source verb table remains untouched.
+  # Remove the active drill row and clear its Study flag in the source verb table.
   def remove_current_verb_table_drill_row
     removed_index = @verb_table_drill_current_idx.to_i
+    removed_verb = @verb_table_drill_rows[removed_index]
+    if removed_verb
+      allow_snapshot! if respond_to?(:allow_snapshot!)
+      save_history_snapshot if respond_to?(:save_history_snapshot)
+      removed_verb.study = false
+      @library_dirty = true
+    end
     @verb_table_drill_rows.delete_at(removed_index)
     @verb_table_drill_cursor_keys = (@verb_table_drill_cursor_keys || {}).each_with_object({}) do |(index, key), shifted|
       next if index == removed_index
