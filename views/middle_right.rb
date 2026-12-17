@@ -154,7 +154,8 @@ def draw_middle_right_region(tui, frame, region)
 
   # Keep the top junctions visible, except where they would overwrite the verb-table title.
   title_end_x = if @verb_table_view_active
-                  region.x + 1 + settings.language_string(:verb_table_title).to_s.length + 1
+                  # Include the trailing ] shortcut in the title's protected area.
+                  region.x + 1 + settings.language_string(:verb_table_title).to_s.length + 2
                 else
                   nil
                 end
