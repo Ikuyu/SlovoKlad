@@ -342,6 +342,15 @@ module VerbTableDrillInputHandler
     normalized_modifiers = Array(modifiers).map { |modifier| modifier.to_s.downcase }
     has_ctrl = normalized_modifiers.intersect?(%w[ctrl control])
 
+    # Keyboard navigation takes precedence over the last mouse position.
+    # Hover returns only after a subsequent mouse-move event.
+    navigation_keys = %w[left right h l up down j k home end g page_up pageup page_down pagedown]
+    navigation_keys += %w[b f] if has_ctrl
+    if navigation_keys.include?(normalized) || %w[tab enter return space].include?(normalized)
+      @verb_table_drill_mouse_x = nil
+      @verb_table_drill_mouse_y = nil
+    end
+
     rows = Array(@verb_table_drill_rows)
     return true if rows.empty?
     @verb_table_drill_current_idx ||= 0
