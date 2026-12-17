@@ -1376,7 +1376,10 @@ class RatatuiRubyApp
   end
 
   def run_event_loop(tui)
+    start_update_check
+
     loop do
+      process_update_check_result
       # A menu action can request quit without going through the key-event
       # return path. Honour that request before rendering or polling again.
       if quit_requested?
