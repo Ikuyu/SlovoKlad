@@ -243,9 +243,10 @@ class RatatuiRubyApp
                     fg
                   end
         cell_modifiers = []
-        # A confirmed choice is always dimmed, even when the user returns
-        # to its side and the cursor is positioned on that same row.
-        cell_modifiers << :dim if selected
+        # Dim the stored choice while its side is inactive or the cursor
+        # has moved elsewhere. When the cursor returns to that choice, it
+        # becomes the single active, undimmed cursor again.
+        cell_modifiers << :dim if selected && !cursor
         text_modifiers = cell_modifiers.dup
         text_modifiers << :crossed_out if wrong_selection
         text_style = tui.style(
