@@ -233,10 +233,14 @@ module NavigationInputHandler
       true
 
     when '['
+      return true if @verb_table_view_active
+
       handle_left_navigation
       true
 
     when ']'
+      return true if @verb_table_view_active
+
       handle_right_navigation(is_replace_active, is_deck_active)
       true
 
