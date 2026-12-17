@@ -334,11 +334,13 @@ module VerbTableDrillInputHandler
     @table_changed = true
   end
 
-  def handle_verb_table_drill_input(key, _modifiers = [])
+  def handle_verb_table_drill_input(key, modifiers = [])
     return true if @test_finished_waiting == true
 
     raw = key.to_s.sub(/\A:/, '')
     normalized = raw.downcase
+    normalized_modifiers = Array(modifiers).map { |modifier| modifier.to_s.downcase }
+    has_ctrl = normalized_modifiers.intersect?(%w[ctrl control])
 
     rows = Array(@verb_table_drill_rows)
     return true if rows.empty?
@@ -432,7 +434,7 @@ module VerbTableDrillInputHandler
         end
       end
       true
-    when 'left', 'right'
+    when 'left', 'right', 'h', 'l'
       table = @library&.selected_verb_table
       columns = verb_table_drill_columns(table)
       index = @verb_table_drill_current_idx
@@ -443,7 +445,7 @@ module VerbTableDrillInputHandler
         Array(@verb_table_drill_revealed[index])
       )
       position = eligible.index(current)
-      direction = normalized == 'left' ? -1 : 1
+      direction = %w[left h].include?(normalized) || (has_ctrl && normalized == 'b') ? -1 : 1
       target_position = position && position + direction
       target_key = if target_position && target_position >= 0 && target_position < eligible.length
                      eligible[target_position]
