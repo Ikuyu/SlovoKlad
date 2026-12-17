@@ -257,7 +257,8 @@ class RatatuiRubyApp
           RatatuiRuby::Layout::Rect.new(panel_x, y, panel_width, 1)
         )
         text_width = [panel_width - 2, 1].max
-        marker_span = tui.span(content: "✓", style: marker_style)
+        marker = side_index.zero? ? "→" : "←"
+        marker_span = tui.span(content: marker, style: marker_style)
         text_budget = [text_width - (first_choice ? 2 : 0), 1].max
         text = spot_differences_truncated_text(value, text_budget)
         text_span = tui.span(content: text, style: text_style)
