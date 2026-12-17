@@ -228,7 +228,8 @@ class RatatuiRubyApp
         # The active cursor must remain visually dominant when returning to
         # a side that already has a stored choice. Otherwise that old choice's
         # selected-row styling masks the cursor and makes it appear stuck.
-        cell_bg = if cursor
+        first_choice = selected && passive_side
+        cell_bg = if cursor || first_choice
                     cursor_bg
                   elsif hovered
                     tree_hover_background(alternate_bg || bg, fg)
