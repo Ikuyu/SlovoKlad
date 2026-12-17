@@ -208,6 +208,7 @@ class RatatuiRubyApp
         # so the user's two selections remain identifiable. Normally only
         # the active side displays its cursor.
         cursor = (active_side || @spot_differences_wrong_selections) &&
+                 !selected &&
                  @spot_differences_cursor_keys &&
                  @spot_differences_cursor_keys[side_index] == key
         hovered = !@spot_differences_cursor_frozen &&
@@ -243,8 +244,8 @@ class RatatuiRubyApp
                     fg
                   end
         cell_modifiers = []
-        # The stored first choice stays dimmed even when the single active
-        # cursor returns to that side to let the user revise the choice.
+        # A confirmed choice remains dimmed and has no cursor until the
+        # user moves on that side, which releases it for a fresh selection.
         cell_modifiers << :dim if selected
         text_modifiers = cell_modifiers.dup
         text_modifiers << :crossed_out if wrong_selection
