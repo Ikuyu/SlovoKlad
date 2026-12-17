@@ -621,13 +621,13 @@ class RatatuiRubyApp
     # Command mode normally owns printable keys. Let the workspace shortcuts
     # reach the same navigation path as they do from Tree/Table, and let F10
     # return to the menu bar without inserting the key into the command field.
-    if @active_focus == :command_mode && !popup_is_active &&
+    if @active_focus == :command_mode && !(@popup&.active?) &&
        !has_ctrl_check && !has_alt_check && !has_shift_check
       command_origin = @command_mode_origin_focus || @menu_origin_focus || @last_focus
       command_origin = :tree unless %i[tree table menu].include?(command_origin)
 
       command_workspace_key = key_raw_check
-      if %w[f10 [ ]].include?(command_workspace_key)
+      if ['f10', '[', ']'].include?(command_workspace_key)
         @command_mode_visible = false
         if defined?(@statusbar_field) && @statusbar_field
           @statusbar_field.is_focused = false
