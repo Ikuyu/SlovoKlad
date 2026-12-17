@@ -849,13 +849,13 @@ module TableMouseHandler
         :separator,
         settings.language_string(:table_context_speak),
         :separator,
-        settings.language_string(:study_verb_drill_title),
+        settings.language_string(:table_context_study),
         :separator,
         settings.language_string(:table_context_fill_meanings)
       ]
       @popup.active_popup[:actions] = [
         :undo, :redo, nil, :add, :edit, :delete,
-        :reset, :dedup, :sort_submenu, nil, :search, :replace, nil, :play, nil, :study,
+        :reset, :dedup, :sort_submenu, nil, :search, :replace, nil, :play, nil, :study_submenu,
         nil, :fill_verb_meanings
       ]
       @popup.active_popup[:verb_table_context] = true
