@@ -381,53 +381,54 @@ module AppTranslations
         - Compound commands can be shortened to their initial letters (e.g., an for add-node).
         For plural forms, append -s.
 
-        :?                  : Show help
-        :credentials        : Manage credentials
-        :reset              : Reset selected deck
-        :dedup              : Remove duplicate cards
-        :sounds             : Toggle non-essential sounds
-        :spinner            : Toggle spinner
-        :hover-focus        : Toggle focus follows mouse
-        :switch-workspace   : Switch workspace
-        :langs              : Show available languages
-        :lang [language]    : Set language
-        :corners            : Show available corners
-        :corner [corner]    : Set corner
-        :markers            : Show available marker symbols
-        :marker [marker]    : Set marker symbol
-        :themes             : Show available themes
-        :theme [theme]      : Set theme
-        :search             : Search
-        :replace            : Replace
-        :generate-contexts  : Generate contexts
-        :fill-meanings      : Fill meanings (verbs table only)
-        :add-node           : Add item to the library
-        :rename-node        : Rename item in the library
-        :delete-nodes       : Delete node(s) from the library
-        :add-card           : Add card to a deck
-        :edit-card          : Edit card in a deck
-        :delete-cards       : Delete card(s) from a deck
-        :add-verb           : Add verb
-        :edit-verb          : Edit verb
-        :delete-verbs       : Delete verb(s)
-        :dr                 : Drill
-        :vd                 : Drill verbs
-        :qz                 : Quiz
-        :mc                 : Multiple choice
-        :pm                 : Play Memory
-        :tk                 : Play Two of a Kind
-        :pwd                : Print the current working directory
-        :lct                : Load a custom theme
-        :new                : New library
-        :o <filename>       : Load file
-        :w [filename]       : Save, optionally to a new filename
-        :wq                 : Save and quit
-        :saveas <filename>  : Save as filename and use it as the current filename
-        :import <filename>  : Import a CSV file
-        :export             : Export files in CSV or XML format
-        :print              : Print a deck
-        :q                  : Quit
-        :q!                 : Force quit without saving
+        :?                      : Show help
+        :credentials            : Manage credentials
+        :reset                  : Reset selected deck
+        :dedup                  : Remove duplicate cards
+        :sounds                 : Toggle non-essential sounds
+        :spinner                : Toggle spinner
+        :hover-focus            : Toggle focus follows mouse
+        :switch-workspace       : Switch workspace
+        :langs                  : Show available languages
+        :lang [language]        : Set language
+        :corners                : Show available corners
+        :corner [corner]        : Set corner
+        :markers                : Show available marker symbols
+        :marker [marker]        : Set marker symbol
+        :themes                 : Show available themes
+        :theme [theme]          : Set theme
+        :search                 : Search
+        :replace                : Replace
+        :generate-contexts      : Generate contexts
+        :fill-meanings          : Fill meanings (verbs table only)
+        :add-node               : Add item to the library
+        :rename-node            : Rename item in the library
+        :delete-nodes           : Delete node(s) from the library
+        :add-card               : Add card to a deck
+        :edit-card              : Edit card in a deck
+        :delete-cards           : Delete card(s) from a deck
+        :add-verb               : Add verb
+        :edit-verb              : Edit verb
+        :delete-verbs           : Delete verb(s)
+        :dr                     : Drill
+        :vd                     : Drill verbs
+        :spot-the-differences   : Spot the Differences
+        :qz                     : Quiz
+        :mc                     : Multiple choice
+        :pm                     : Play Memory
+        :tk                     : Play Two of a Kind
+        :pwd                    : Print the current working directory
+        :lct                    : Load a custom theme
+        :new                    : New library
+        :o <filename>           : Load file
+        :w [filename]           : Save, optionally to a new filename
+        :wq                     : Save and quit
+        :saveas <filename>      : Save as filename and use it as the current filename
+        :import <filename>      : Import a CSV file
+        :export                 : Export files in CSV or XML format
+        :print                  : Print a deck
+        :q                      : Quit
+        :q!                     : Force quit without saving
       TEXT
       help_library: <<~TEXT,
         H, {, ←                         : Collapse
@@ -985,53 +986,54 @@ module AppTranslations
         - Samengestelde commando’s kunnen worden afgekort tot hun beginletters (bijv. an voor add-node).
         Bij meervoudsvormen voeg je een -s toe.
 
-        :?                  : Toon help
-        :credentials        : Toegangsgegevens beheren
-        :reset              : Reset geselecteerde kaartenbak
-        :dedup              : Dubbele kaarten verwijderen
-        :sounds             : Zet niet-essentiële geluiden aan/uit
-        :spinner            : Zet spinner aan/uit
-        :hover-focus        : Zet focus volgen bij muisbeweging aan/uit
-        :switch-workspace   : Wissel werkruimte
-        :langs              : Toon beschikbare talen
-        :lang [language]    : Taal instellen
-        :corners            : Toon beschikbare hoekstijlen
-        :corner [corner]    : Hoekstijl instellen
-        :markers            : Toon beschikbare markeringstekens
-        :marker [marker]    : Markeringsteken instellen
-        :themes             : Toon beschikbare thema's
-        :theme [theme]      : Thema instellen
-        :search             : Zoeken
-        :replace            : Vervangen
-        :generate-contexts  : Contexten genereren
-        :fill-meanings      : Betekenissen invullen (alleen werkwoordentabel)
-        :add-node           : Item aan de bibliotheek toevoegen
-        :rename-node        : Item in de bibliotheek hernoemen
-        :delete-nodes       : Items(s) uit de bibliotheek verwijderen
-        :add-card           : Kaart aan een kaartenbak toevoegen
-        :edit-card          : Kaart in een kaartenbak bewerken
-        :delete-cards       : Kaart(en) uit een kaartenbak verwijderen
-        :add-verb           : Werkwoord toevoegen
-        :edit-verb          : Werkwoord bewerken
-        :delete-verbs       : Werkwoord(en) verwijderen
-        :dr                 : Stampen
-        :vd                 : Werkwoorden stampen
-        :qz                 : Overhoren
-        :mc                 : Meerkeuzevragen
-        :pm                 : Speel Memory
-        :tk                 : Speel Duo
-        :lct                : Aangepast thema laden
-        :pwd                : Print de huidige werkmap
-        :new                : Nieuwe bibliotheek
-        :o <filename>       : Bestand inladen
-        :w [filename]       : Opslaan, eventueel naar een nieuwe bestandsnaam
-        :wq                 : Opslaan en afsluiten
-        :saveas <filename>  : Opslaan als bestandsnaam en deze gebruiken als huidige bestandsnaam
-        :import <filename>  : CSV-bestand importeren
-        :export             : Bestanden exporteren naar CSV- of XML-formaat
-        :print              : Kaartenbak afdrukken
-        :q                  : Afsluiten
-        :q!                 : Forceer afsluiten zonder opslaan
+        :?                      : Toon help
+        :credentials            : Toegangsgegevens beheren
+        :reset                  : Reset geselecteerde kaartenbak
+        :dedup                  : Dubbele kaarten verwijderen
+        :sounds                 : Zet niet-essentiële geluiden aan/uit
+        :spinner                : Zet spinner aan/uit
+        :hover-focus            : Zet focus volgen bij muisbeweging aan/uit
+        :switch-workspace       : Wissel werkruimte
+        :langs                  : Toon beschikbare talen
+        :lang [language]        : Taal instellen
+        :corners                : Toon beschikbare hoekstijlen
+        :corner [corner]        : Hoekstijl instellen
+        :markers                : Toon beschikbare markeringstekens
+        :marker [marker]        : Markeringsteken instellen
+        :themes                 : Toon beschikbare thema's
+        :theme [theme]          : Thema instellen
+        :search                 : Zoeken
+        :replace                : Vervangen
+        :generate-contexts      : Contexten genereren
+        :fill-meanings          : Betekenissen invullen (alleen werkwoordentabel)
+        :add-node               : Item aan de bibliotheek toevoegen
+        :rename-node            : Item in de bibliotheek hernoemen
+        :delete-nodes           : Items(s) uit de bibliotheek verwijderen
+        :add-card               : Kaart aan een kaartenbak toevoegen
+        :edit-card              : Kaart in een kaartenbak bewerken
+        :delete-cards           : Kaart(en) uit een kaartenbak verwijderen
+        :add-verb               : Werkwoord toevoegen
+        :edit-verb              : Werkwoord bewerken
+        :delete-verbs           : Werkwoord(en) verwijderen
+        :dr                     : Stampen
+        :vd                     : Werkwoorden stampen
+        :spot-the-differences   : Zoek de verschillen
+        :qz                     : Overhoren
+        :mc                     : Meerkeuzevragen
+        :pm                     : Speel Memory
+        :tk                     : Speel Duo
+        :lct                    : Aangepast thema laden
+        :pwd                    : Print de huidige werkmap
+        :new                    : Nieuwe bibliotheek
+        :o <filename>           : Bestand inladen
+        :w [filename]           : Opslaan, eventueel naar een nieuwe bestandsnaam
+        :wq                     : Opslaan en afsluiten
+        :saveas <filename>      : Opslaan als bestandsnaam en deze gebruiken als huidige bestandsnaam
+        :import <filename>      : CSV-bestand importeren
+        :export                 : Bestanden exporteren naar CSV- of XML-formaat
+        :print                  : Kaartenbak afdrukken
+        :q                      : Afsluiten
+        :q!                     : Forceer afsluiten zonder opslaan
       TEXT
       help_library: <<~TEXT,
         H, {, ←                         : Inklappen
