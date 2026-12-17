@@ -464,6 +464,17 @@ class RatatuiRubyApp
 
     settings = AppConfig.settings
 
+    # While a difficulty choice is pending, accept only 1/2/3 or let Escape
+    # continue through its existing study-session exit handling.
+    if defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty
+      if %w[1 2 3].include?(key_raw_check) && mods_check.empty?
+        return true if handle_study_difficulty_input(key_raw_check, settings)
+      end
+
+      is_difficulty_escape = key == :escape || %w[escape esc \\e].include?(key_raw_check)
+      return true unless is_difficulty_escape
+    end
+
     # Form navigation and transient tooltip dismissal must take precedence
     # over global shortcuts and popup/menu focus restoration.
     if @popup&.active? && @popup.active_popup &&
@@ -505,8 +516,7 @@ class RatatuiRubyApp
       # notification. Keep it visible for every key except the valid 1/2/3
       # choices; handle_study_difficulty_input clears it after a valid choice.
       difficulty_choice_pending =
-        defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty &&
-        %i[quiz multiple_choice spot_the_differences].include?(@current_study_mode)
+        defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty
 
       unless difficulty_choice_pending
         # In command mode dismiss the status message without letting the same
