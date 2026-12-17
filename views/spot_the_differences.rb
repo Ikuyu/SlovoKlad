@@ -238,12 +238,10 @@ class RatatuiRubyApp
                   else
                     alternate_bg || bg
                   end
-        # Mark the first choice with the cursor's selection color as its
-        # foreground, while keeping the row's normal background unchanged.
-        cell_fg = first_choice ? cursor_bg : fg
-        # Keep both choices fully legible after assessment. The first
-        # choice is identified by its foreground color; the active cursor
-        # continues to identify the second choice.
+        # Keep the choice text in the normal foreground. Mark the first
+        # choice with a monochrome check symbol in the cursor color instead.
+        cell_fg = fg
+        # Keep both choices fully legible after assessment.
         cell_modifiers = []
         text_modifiers = cell_modifiers.dup
         text_modifiers << :crossed_out if wrong_selection
@@ -252,13 +250,21 @@ class RatatuiRubyApp
           bg: cell_bg,
           modifiers: text_modifiers
         )
+        marker_style = tui.style(fg: cursor_bg, bg: cell_bg)
         row_background_style = tui.style(fg: cell_fg, bg: cell_bg)
         frame.render_widget(
           tui.paragraph(text: ' ' * panel_width, style: row_background_style, wrap: false),
           RatatuiRuby::Layout::Rect.new(panel_x, y, panel_width, 1)
         )
-        text = spot_differences_truncated_text(value, [panel_width - 2, 1].max)
-        text_spans = [tui.span(content: text, style: text_style)]
+        text_width = [panel_width - 2, 1].max
+        marker_spans = if first_choice
+                         [tui.span(content: "✓ ", style: marker_style)]
+                       else
+                         []
+                       end
+        text_budget = [text_width - (first_choice ? 2 : 0), 1].max
+        text = spot_differences_truncated_text(value, text_budget)
+        text_spans = marker_spans + [tui.span(content: text, style: text_style)]
         frame.render_widget(
           tui.paragraph(
             text: [tui.line(spans: text_spans)],
