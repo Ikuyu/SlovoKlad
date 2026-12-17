@@ -2378,18 +2378,20 @@ class RatatuiRubyApp
         return false
       end
 
-      # Difficulty for Quiz and Multiple Choice is selected by keyboard only.
-      # Mouse clicks must leave the instruction visible and cannot start the test.
+      # While difficulty is pending, only the explicit 1/2/3 markers in
+      # the status bar may accept a mouse choice. Every other click is ignored
+      # so it cannot dismiss the prompt or accidentally start the exercise.
       if @active_focus == :study_focus_mode &&
          defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty &&
-         %i[quiz multiple_choice].include?(@current_study_mode)
-        settings = AppConfig.settings
-        trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_difficulty)}: #{settings.language_string(:statusbar_levels)}.",
-          type: :warning,
-          beep: false,
-          expires: false
-        )
+         %i[quiz multiple_choice spot_the_differences].include?(@current_study_mode)
+        difficulty_region = Array(@status_message_mouse_regions).find do |item|
+          x >= item[:x] && x < item[:x] + item[:width] &&
+            y >= item[:y] && y < item[:y] + item[:height]
+        end
+
+        if difficulty_region
+          handle_study_difficulty_input(difficulty_region[:value], AppConfig.settings)
+        end
         return false
       end
 
