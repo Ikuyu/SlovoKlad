@@ -17,7 +17,7 @@ module PlayMemoryMouseHandler
     cards_per_row = [@memory_cards_per_row.to_i, 1].max
 
     relative_x = x - (region[:x] + 1)
-    relative_y = y - (region[:y] - 2)
+    relative_y = y - region[:y]
     column = relative_x / (card_width + spacing_x)
     row = relative_y / card_height
 
