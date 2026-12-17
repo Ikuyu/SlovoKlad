@@ -132,6 +132,18 @@ module TwoOfAKindInputHandler
     @two_of_a_kind_title_feedback = nil
     @two_of_a_kind_mouse_scroll_active = false
 
+    # Keyboard navigation takes precedence over the last mouse position.
+    raw_key_str = key.to_s.sub(/\A:/, '')
+    key_str = raw_key_str.downcase
+    normalized_modifiers = modifiers.map(&:to_s).map(&:downcase)
+    if %w[left right up down k j home end page_up pageup page_down pagedown].include?(key_str) ||
+       (normalized_modifiers.intersect?(%w[ctrl control]) && %w[u d].include?(key_str)) ||
+       (key_str == 'p' && normalized_modifiers.include?('ctrl')) ||
+       (key_str == 'n' && normalized_modifiers.include?('ctrl'))
+      @two_of_a_kind_mouse_x = nil
+      @two_of_a_kind_mouse_y = nil
+    end
+
     # Een afgelopen animatie opruimen.
     if @two_of_a_kind_draw_animation_until &&
        !two_of_a_kind_draw_animation_active?
@@ -141,9 +153,6 @@ module TwoOfAKindInputHandler
 
     return true if @two_of_a_kind_active_player == :computer &&
                    !@two_of_a_kind_waiting_for_answer
-
-    raw_key_str = key.to_s.sub(/\A:/, '')
-    key_str = raw_key_str.downcase
 
     if key_str == '='
       target_text = nil
@@ -162,8 +171,6 @@ module TwoOfAKindInputHandler
       speak_term(target_text) if target_text
       return true
     end
-
-    normalized_modifiers = modifiers.map(&:to_s).map(&:downcase)
 
     if %w[enter return].include?(key_str) &&
        normalized_modifiers.include?('shift')
