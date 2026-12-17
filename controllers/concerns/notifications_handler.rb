@@ -1,3 +1,9 @@
+require 'json'
+require 'net/http'
+require 'uri'
+require 'rubygems/version'
+require 'thread'
+
 module NotificationHandler
   def trigger_system_beep
     return if defined?(AppConfig) && AppConfig.settings.respond_to?(:sounds) && AppConfig.settings.sounds == false
@@ -105,4 +111,59 @@ module NotificationHandler
 
     @status_message
   end
+  # Check the latest stable GitHub release without delaying the TUI.
+  def start_update_check
+    return if @update_check_thread
+
+    @update_check_result = Queue.new
+    @update_check_thread = Thread.new do
+      @update_check_result << fetch_latest_release
+    end
+  end
+
+  def fetch_latest_release
+    uri = URI('https://api.github.com/repos/Ikuyu/SlovoKlad/releases/latest')
+    request = Net::HTTP::Get.new(uri)
+    request['Accept'] = 'application/vnd.github+json'
+    request['User-Agent'] = 'SlovoKlad'
+
+    response = Net::HTTP.start(
+      uri.host,
+      uri.port,
+      use_ssl: true,
+      open_timeout: 2,
+      read_timeout: 2
+    ) { |http| http.request(request) }
+
+    return unless response.is_a?(Net::HTTPSuccess)
+
+    release = JSON.parse(response.body)
+    latest_version = release['tag_name'].to_s.sub(/\\Av/i, '')
+    return if latest_version.empty?
+
+    current = Gem::Version.new(@app_version.to_s.sub(/\\Av/i, ''))
+    latest = Gem::Version.new(latest_version)
+    return unless latest > current
+
+    "v#{latest_version}"
+  rescue StandardError
+    # Update checks must never interfere with normal application startup.
+    nil
+  end
+
+  def process_update_check_result
+    return unless @update_check_result && !@update_check_result.empty?
+
+    latest_version = @update_check_result.pop(true)
+    return unless latest_version
+
+    message = AppConfig.settings
+                       .language_string(:statusbar_update_available)
+                       .gsub('%{version}', latest_version)
+
+    trigger_statusbar_message(message, type: :info, beep: false)
+  rescue ThreadError
+    nil
+  end
+
 end
