@@ -204,10 +204,10 @@ class RatatuiRubyApp
                    @spot_differences_selected[side_index] == key
         wrong_selection = @spot_differences_wrong_selections &&
                           @spot_differences_wrong_selections[side_index] == key
-        # After showing incorrect answers, keep both side cursors visible
-        # so the user's two selections remain identifiable. Normally only
-        # the active side displays its cursor.
-        cursor = (active_side || @spot_differences_wrong_selections) &&
+        # Keep exactly one cursor visible: on the active side. After both
+        # choices are made, the active side remains the side of the second
+        # choice, so the cursor stays on the most recently made choice.
+        cursor = active_side &&
                  @spot_differences_cursor_keys &&
                  @spot_differences_cursor_keys[side_index] == key
         hovered = !@spot_differences_cursor_frozen &&
