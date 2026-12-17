@@ -220,7 +220,12 @@ module VerbTableDrillInputHandler
       @table_changed = true
       advance_spot_the_differences_pair(sound: :exclude)
     when 'left', 'h', 'right', 'l'
-      @spot_differences_active_side = %w[left h].include?(normalized) ? 0 : 1
+      next_side = %w[left h].include?(normalized) ? 0 : 1
+      if next_side != @spot_differences_active_side
+        @spot_differences_answer_result = nil
+        @spot_differences_wrong_selections = nil
+      end
+      @spot_differences_active_side = next_side
     when 'up', 'k', 'down', 'j', 'home', 'end', 'g'
       side_index = (@spot_differences_active_side || 0).to_i
       keys = spot_difference_available_form_keys(pair[side_index][:verb], @library&.selected_verb_table)
