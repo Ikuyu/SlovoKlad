@@ -138,10 +138,10 @@ module NotificationHandler
     return unless response.is_a?(Net::HTTPSuccess)
 
     release = JSON.parse(response.body)
-    latest_version = release['tag_name'].to_s.sub(/\\Av/i, '')
+    latest_version = release['tag_name'].to_s.sub(/\Av/i, '')
     return if latest_version.empty?
 
-    current = Gem::Version.new(@app_version.to_s.sub(/\\Av/i, ''))
+    current = Gem::Version.new(@app_version.to_s.sub(/\Av/i, ''))
     latest = Gem::Version.new(latest_version)
     return unless latest > current
 
