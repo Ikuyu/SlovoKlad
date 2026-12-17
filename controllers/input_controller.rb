@@ -464,6 +464,16 @@ class RatatuiRubyApp
 
     settings = AppConfig.settings
 
+    # A pending difficulty choice owns all keyboard input. Only an unmodified
+    # 1, 2, or 3 may continue; every other key is consumed without changing
+    # the prompt, focus, or exercise state.
+    if defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty
+      if %w[1 2 3].include?(key_raw_check) && mods_check.empty?
+        return true if handle_study_difficulty_input(key_raw_check, settings)
+      end
+      return true
+    end
+
     # Form navigation and transient tooltip dismissal must take precedence
     # over global shortcuts and popup/menu focus restoration.
     if @popup&.active? && @popup.active_popup &&
