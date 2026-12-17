@@ -1612,7 +1612,15 @@ class RatatuiRubyApp
                     if @test_awaiting_difficulty == true || @test_starting == true
                       ''
                     else
-                      choice_key = Array(@spot_differences_selected).any? ? :study_spot_differences_second_choice : :study_spot_differences_first_choice
+                      choice_key = if @spot_differences_answer_result == :right
+                                     :study_spot_differences_right
+                                   elsif @spot_differences_answer_result == :wrong
+                                     :study_spot_differences_wrong
+                                   elsif Array(@spot_differences_selected).any?
+                                     :study_spot_differences_second_choice
+                                   else
+                                     :study_spot_differences_first_choice
+                                   end
                       settings.language_string(choice_key)
                     end
                   when :quiz
