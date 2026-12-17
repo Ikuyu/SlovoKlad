@@ -1747,6 +1747,20 @@ class RatatuiRubyApp
     end
 
     render_study_content(tui, frame, study_inner_region)
+
+    # The verb-table drill draws its own top border after the study frame.
+    # Redraw the right-side instruction last so it remains on that border.
+    if @current_study_mode == :verb_table_drill && titlebar_right_width.positive?
+      frame.render_widget(
+        tui.paragraph(text: titlebar_line, alignment: :right, wrap: false),
+        RatatuiRuby::Layout::Rect.new(
+          titlebar_right_x,
+          study_canvas_region.y,
+          titlebar_right_width,
+          1
+        )
+      )
+    end
   end
 
   def frame_width_for_study_close_hitbox
