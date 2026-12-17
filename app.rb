@@ -2042,11 +2042,43 @@ class RatatuiRubyApp
   def process_application_event(event)
     return if CliHandler.options[:no_mouse] && event.is_a?(RatatuiRuby::Event::Mouse)
 
-    # A mouse click starts a new interaction just like a keypress: dismiss any
-    # transient status message immediately instead of making the user wait.
+    difficulty_choice_pending =
+      defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty
+
+    # A pending difficulty prompt owns mouse input. Preserve the prompt until
+    # the user chooses a level or explicitly closes the study session.
     if event in { type: :mouse, kind: 'down' }
-      @status_message = nil
-      @status_message_expires_at = nil
+      unless difficulty_choice_pending
+        @status_message = nil
+        @status_message_expires_at = nil
+      end
+    end
+
+    if difficulty_choice_pending &&
+       (event in {
+         type: :mouse, kind: 'down',
+         button: mouse_button, x: mouse_x, y: mouse_y
+       })
+      if mouse_button == 'left' &&
+         @active_focus == :study_focus_mode &&
+         @current_study_mode &&
+         !(@popup&.active?) &&
+         mouse_y.zero? &&
+         mouse_x >= frame_width_for_study_close_hitbox
+        handle_study_session_exit(:escape, [], true)
+        return false
+      end
+
+      if mouse_button == 'left'
+        difficulty_region = Array(@status_message_mouse_regions).find do |item|
+          mouse_x >= item[:x] && mouse_x < item[:x] + item[:width] &&
+            mouse_y >= item[:y] && mouse_y < item[:y] + item[:height]
+        end
+        handle_study_difficulty_input(difficulty_region[:value], AppConfig.settings) if difficulty_region
+      end
+
+      # All other mouse clicks (including non-left clicks) are inert.
+      return false
     end
 
     case event
