@@ -228,9 +228,10 @@ class RatatuiRubyApp
         # The active cursor must remain visually dominant when returning to
         # a side that already has a stored choice. Otherwise that old choice's
         # selected-row styling masks the cursor and makes it appear stuck.
-        # The first choice is on the passive side. Preserve its marker both
-        # while awaiting the second choice and after a wrong pair is assessed.
-        first_choice = (selected || wrong_selection) && passive_side
+        # Keep the first-choice marker attached to the original side even
+        # when the user switches back to that side to undo the choice.
+        first_choice = (selected || wrong_selection) &&
+                       @spot_differences_first_choice_side == side_index
         cell_bg = if cursor
                     cursor_bg
                   elsif hovered
