@@ -233,15 +233,21 @@ module NavigationInputHandler
       true
 
     when '['
-      return true if @verb_table_view_active
-
-      handle_left_navigation
+      if @verb_table_view_active
+        toggle_main_view
+      else
+        handle_left_navigation
+      end
       true
 
     when ']'
-      return true if @verb_table_view_active
-
-      handle_right_navigation(is_replace_active, is_deck_active)
+      if @verb_table_view_active
+        toggle_main_view
+      elsif @active_focus == :table
+        activate_verb_table_view
+      else
+        handle_right_navigation(is_replace_active, is_deck_active)
+      end
       true
 
     when 'tab', :tab, "\e[Z"
