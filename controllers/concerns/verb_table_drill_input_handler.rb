@@ -224,6 +224,11 @@ module VerbTableDrillInputHandler
       @spot_differences_active_side = %w[left h].include?(normalized) ? 0 : 1
     when 'up', 'k', 'down', 'j', 'home', 'end', 'g'
       side_index = (@spot_differences_active_side || 0).to_i
+      # Moving on a side that held the first confirmed choice cancels that
+      # choice. The cursor then becomes an ordinary first-selection cursor.
+      if @spot_differences_selected[side_index]
+        @spot_differences_selected[side_index] = nil
+      end
       keys = spot_difference_available_form_keys(pair[side_index][:verb], @library&.selected_verb_table)
       target = case normalized
                when 'home' then 0
