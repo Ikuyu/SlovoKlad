@@ -1,4 +1,18 @@
 module TwoOfAKindMouseHandler
+  def handle_mouse_two_of_a_kind_hover(x, y)
+    return false unless @active_focus == :study_focus_mode &&
+                        @current_study_mode == :two_of_a_kind
+
+    region = @two_of_a_kind_mouse_region
+    inside = region &&
+             x >= region[:x] && x < region[:x] + region[:width] &&
+             y >= region[:y] && y < region[:y] + region[:height]
+
+    @two_of_a_kind_mouse_x = inside ? x : nil
+    @two_of_a_kind_mouse_y = inside ? y : nil
+    !!inside
+  end
+
   def handle_mouse_two_of_a_kind_click(x, y)
     return false unless @active_focus == :study_focus_mode &&
                         @current_study_mode == :two_of_a_kind
