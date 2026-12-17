@@ -472,7 +472,7 @@ class RatatuiRubyApp
       end
 
       is_difficulty_escape =
-        key == :escape || %w[escape esc].include?(key_raw_check) || key_raw_check == "\\e"
+        key == :escape || %w[escape esc].include?(key_raw_check) || key_raw_check == "\e"
       return true unless is_difficulty_escape
     end
 
