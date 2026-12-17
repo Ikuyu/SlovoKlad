@@ -198,14 +198,15 @@ class RatatuiRubyApp
         next if y >= region.y + region.height
 
         active_side = (@spot_differences_active_side || 0).to_i == side_index
-        # A stored first choice is only shown as a marker while its side is
-        # inactive. When the user returns to that side, the active cursor takes
-        # over visually so the old choice does not look like a second cursor.
-        selected = !active_side &&
-                   @spot_differences_selected &&
+        # Keep the stored choice marked on either side, including when the
+        # user returns to that side to reconsider it.
+        selected = @spot_differences_selected &&
                    @spot_differences_selected[side_index] == key
         wrong_selection = @spot_differences_wrong_selections &&
                           @spot_differences_wrong_selections[side_index] == key
+        # Keep exactly one cursor visible: on the active side. After both
+        # choices are made, the active side remains the side of the second
+        # choice, so the cursor stays on the most recently made choice.
         cursor = active_side &&
                  @spot_differences_cursor_keys &&
                  @spot_differences_cursor_keys[side_index] == key
@@ -229,20 +230,20 @@ class RatatuiRubyApp
         # selected-row styling masks the cursor and makes it appear stuck.
         cell_bg = if cursor
                     cursor_bg
-                  elsif selected
-                    selected_bg
                   elsif hovered
                     tree_hover_background(alternate_bg || bg, fg)
                   else
                     alternate_bg || bg
                   end
-        cell_fg = if selected && !cursor
-                    settings.theme_item(:selected_row_foreground)
-                  else
-                    fg
-                  end
+        cell_fg = fg
         cell_modifiers = []
-        cell_modifiers << :dim if passive_side
+        # Keep the first of two incorrect choices dimmed inside its cursor.
+        # The active side is the side on which the second choice was made;
+        # the other side therefore holds the first choice.
+        first_wrong_choice = wrong_selection && passive_side
+        # A confirmed choice remains dimmed, including when both cursors are
+        # shown after an incorrect pair of choices.
+        cell_modifiers << :dim if selected || first_wrong_choice
         text_modifiers = cell_modifiers.dup
         text_modifiers << :crossed_out if wrong_selection
         text_style = tui.style(

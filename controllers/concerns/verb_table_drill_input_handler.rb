@@ -100,6 +100,7 @@ module VerbTableDrillInputHandler
     @spot_differences_current_idx = 0
     @spot_differences_selected = [nil, nil]
     @spot_differences_wrong_selections = nil
+    @spot_differences_answer_result = nil
     @spot_differences_cursor_keys = pairs.first.map do |side|
       keys = spot_difference_available_form_keys(side[:verb], table)
       keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
@@ -183,9 +184,6 @@ module VerbTableDrillInputHandler
       @spot_differences_mouse_x = nil
       @spot_differences_mouse_y = nil
       @spot_differences_cursor_frozen = false
-      # Once the user moves the cursor after an incorrect attempt, remove
-      # the crossed-out feedback so the next attempt starts cleanly.
-      @spot_differences_wrong_selections = nil
     end
 
     pair = pairs[@spot_differences_current_idx.to_i]
@@ -217,27 +215,40 @@ module VerbTableDrillInputHandler
       allow_snapshot! if respond_to?(:allow_snapshot!)
       save_history_snapshot if respond_to?(:save_history_snapshot)
       pair.each { |side| side[:verb].study = false }
+      @spot_differences_answer_result = nil
       @library_dirty = true
       @table_changed = true
-      advance_spot_the_differences_pair
+      advance_spot_the_differences_pair(sound: :exclude)
     when 'left', 'h', 'right', 'l'
-      @spot_differences_active_side = %w[left h].include?(normalized) ? 0 : 1
-      SoundManager.play(:select)
+      next_side = %w[left h].include?(normalized) ? 0 : 1
+      if next_side != @spot_differences_active_side
+        @spot_differences_answer_result = nil
+        @spot_differences_wrong_selections = nil
+      end
+      @spot_differences_active_side = next_side
     when 'up', 'k', 'down', 'j', 'home', 'end', 'g'
       side_index = (@spot_differences_active_side || 0).to_i
       keys = spot_difference_available_form_keys(pair[side_index][:verb], @library&.selected_verb_table)
+      current_key = @spot_differences_cursor_keys[side_index]
       target = case normalized
                when 'home' then 0
                when 'end' then keys.length - 1
                when 'g' then shift_pressed ? keys.length - 1 : 0
                else
                  direction = %w[up k].include?(normalized) ? -1 : 1
-                 current_key = @spot_differences_cursor_keys[side_index]
                  current = current_key ? (keys.index(current_key) || 0) : (direction.negative? ? keys.length : -1)
                  [[current + direction, 0].max, keys.length - 1].min
                end
-      @spot_differences_cursor_keys[side_index] = keys[target] if keys[target]
-      SoundManager.play(:select)
+      target_key = keys[target]
+      # Keep the confirmed choice dimmed with its cursor until the cursor
+      # actually moves. A navigation key that leaves it on the same row
+      # does not release the stored choice.
+      if target_key && target_key != current_key
+        @spot_differences_answer_result = nil
+        @spot_differences_wrong_selections = nil
+        @spot_differences_selected[side_index] = nil if @spot_differences_selected[side_index]
+      end
+      @spot_differences_cursor_keys[side_index] = target_key if target_key
     when 'enter', 'return', "\r", "\n", 'space', ' '
       side_index = (@spot_differences_active_side || 0).to_i
       key_to_select = @spot_differences_cursor_keys[side_index]
@@ -259,21 +270,25 @@ module VerbTableDrillInputHandler
     # Remember the exact row chosen on this side. This also covers mouse
     # selections, so returning to this side restores the cursor to that row.
     @spot_differences_cursor_keys[side_index] = form_key
+    # Selecting a new answer dismisses any result label left from the previous pair.
+    @spot_differences_answer_result = nil
     # A new attempt clears the visual feedback from the previous one.
     @spot_differences_wrong_selections = nil
     @spot_differences_selected[side_index] = form_key
-    SoundManager.play(:select)
 
     if @spot_differences_selected.all?
       correct = pair.each_with_index.all? do |side, index|
         @spot_differences_selected[index] == side[:wrong_key]
       end
+      SoundManager.play(correct ? :right : :wrong)
 
       if correct
+        @spot_differences_answer_result = :right
         advance_spot_the_differences_pair
       else
         # Keep the two incorrect choices visibly crossed out for the next
         # attempt instead of interrupting the exercise with a status message.
+        @spot_differences_answer_result = :wrong
         @spot_differences_wrong_selections = @spot_differences_selected.dup
         @spot_differences_cursor_keys = @spot_differences_selected.dup
         @spot_differences_active_side = side_index
@@ -281,11 +296,12 @@ module VerbTableDrillInputHandler
         @spot_differences_cursor_frozen = true
       end
     else
+      SoundManager.play(:select)
       @spot_differences_active_side = 1 - side_index
     end
   end
 
-  def advance_spot_the_differences_pair
+  def advance_spot_the_differences_pair(sound: :select)
     @table_changed = true
     @spot_differences_current_idx = @spot_differences_current_idx.to_i + 1
     if @spot_differences_current_idx >= Array(@spot_differences_pairs).length
@@ -303,7 +319,7 @@ module VerbTableDrillInputHandler
       keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
     end
     @spot_differences_cursor_frozen = false
-    SoundManager.play(:select)
+    SoundManager.play(sound)
     @table_changed = true
   end
 

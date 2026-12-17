@@ -1612,7 +1612,16 @@ class RatatuiRubyApp
                     if @test_awaiting_difficulty == true || @test_starting == true
                       ''
                     else
-                      settings.language_string(:study_spot_differences_instruction)
+                      choice_key = if @spot_differences_answer_result == :right
+                                     :study_spot_differences_right
+                                   elsif @spot_differences_answer_result == :wrong
+                                     :study_spot_differences_wrong
+                                   elsif Array(@spot_differences_selected).any?
+                                     :study_spot_differences_second_choice
+                                   else
+                                     :study_spot_differences_first_choice
+                                   end
+                      settings.language_string(choice_key)
                     end
                   when :quiz
                     if @quiz_has_started
@@ -1646,7 +1655,13 @@ class RatatuiRubyApp
                   end
     # Houd de T-kruising vrij: de rechtertekst begint pas rechts van de
     # kolomscheiding. Bij weinig ruimte verdwijnt de instructie als eerste.
+    # End screens use the full title bar for the result view: do not
+    # render instructions or the close control on its right-hand side.
+    end_screen_visible = @test_finished_waiting == true ||
+                         @test_time_was_up_notified == true ||
+                         @two_of_a_kind_game_over == true
     instruction = instruction.to_s
+    instruction = '' if end_screen_visible
     titlebar_right_x = titlebar_divider_x + 1
     titlebar_right_width = [
       study_canvas_region.x + study_canvas_region.width - titlebar_right_x - 1,
@@ -2354,6 +2369,13 @@ class RatatuiRubyApp
       if @current_study_mode && !(@popup&.active?)
         @active_focus = :study_focus_mode
         @last_focus = :study_focus_mode
+      end
+
+      # Any left-click closes a completed exercise, consistently across all
+      # study modes, including Spot the Differences.
+      if @current_study_mode && @test_finished_waiting == true && !(@popup&.active?)
+        handle_study_session_exit('enter', [], false)
+        return false
       end
 
       # Difficulty for Quiz and Multiple Choice is selected by keyboard only.

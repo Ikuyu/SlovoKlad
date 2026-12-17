@@ -454,7 +454,7 @@ module TreeInputHandler
 
       @last_focus = :tree
       @active_focus = :table
-      trigger_spinner
+      activate_spinner
 
       return true
 
