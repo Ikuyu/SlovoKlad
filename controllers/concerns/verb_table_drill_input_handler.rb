@@ -99,6 +99,7 @@ module VerbTableDrillInputHandler
     @spot_differences_pairs = pairs
     @spot_differences_current_idx = 0
     @spot_differences_selected = [nil, nil]
+    @spot_differences_first_choice_side = nil
     @spot_differences_second_choice_marker = false
     @spot_differences_wrong_selections = nil
     @spot_differences_answer_result = nil
@@ -248,7 +249,10 @@ module VerbTableDrillInputHandler
       if target_key && target_key != current_key
         @spot_differences_answer_result = nil
         @spot_differences_wrong_selections = nil
-        @spot_differences_selected[side_index] = nil if @spot_differences_selected[side_index]
+        if @spot_differences_selected[side_index]
+          @spot_differences_selected[side_index] = nil
+          @spot_differences_first_choice_side = nil if @spot_differences_first_choice_side == side_index
+        end
       end
       @spot_differences_cursor_keys[side_index] = target_key if target_key
     when 'enter', 'return', "\r", "\n", 'space', ' '
@@ -276,6 +280,7 @@ module VerbTableDrillInputHandler
     @spot_differences_answer_result = nil
     # A new attempt clears the visual feedback from the previous one.
     @spot_differences_wrong_selections = nil
+    @spot_differences_first_choice_side = side_index if @spot_differences_selected.none?
     @spot_differences_selected[side_index] = form_key
     @spot_differences_second_choice_marker = false
 
@@ -316,6 +321,7 @@ module VerbTableDrillInputHandler
 
     pair = @spot_differences_pairs[@spot_differences_current_idx]
     @spot_differences_selected = [nil, nil]
+    @spot_differences_first_choice_side = nil
     @spot_differences_second_choice_marker = false
     @spot_differences_wrong_selections = nil
     @spot_differences_active_side = 0
