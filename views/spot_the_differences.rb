@@ -237,9 +237,13 @@ class RatatuiRubyApp
                   end
         cell_fg = fg
         cell_modifiers = []
-        # A confirmed choice remains dimmed and has no cursor until the
-        # user moves on that side, which releases it for a fresh selection.
-        cell_modifiers << :dim if selected
+        # Keep the first of two incorrect choices dimmed inside its cursor.
+        # The active side is the side on which the second choice was made;
+        # the other side therefore holds the first choice.
+        first_wrong_choice = wrong_selection && passive_side
+        # A confirmed choice remains dimmed, including when both cursors are
+        # shown after an incorrect pair of choices.
+        cell_modifiers << :dim if selected || first_wrong_choice
         text_modifiers = cell_modifiers.dup
         text_modifiers << :crossed_out if wrong_selection
         text_style = tui.style(
