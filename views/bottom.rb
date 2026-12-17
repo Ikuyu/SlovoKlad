@@ -420,8 +420,10 @@ def draw_bottom_region(tui, frame, region)
                                             !@cards_to_test.empty?
 
                                            if @current_study_mode == :spot_the_differences
-                                             total_pages = [Array(@spot_differences_pairs).length, 1].max
-                                             current_page = [[(@spot_differences_current_idx || 0).to_i + 1, 1].max, total_pages].min
+                                             # The exercise always renders one comparison page; pairs are progress,
+                                             # not separate viewport pages.
+                                             total_pages = 1
+                                             current_page = 1
                                            else
                                              total_rows = @cards_to_test.length
                                              visible_rows = [
