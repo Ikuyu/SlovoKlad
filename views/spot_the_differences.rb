@@ -261,7 +261,11 @@ class RatatuiRubyApp
           RatatuiRuby::Layout::Rect.new(panel_x, y, panel_width, 1)
         )
         text_width = [panel_width - 2, 1].max
-        marker_number = first_choice ? "❶" : (cursor ? "❷" : nil)
+        marker_number = if first_choice
+                          "❶"
+                        elsif cursor && @spot_differences_second_choice_marker == true
+                          "❷"
+                        end
         marker_span = marker_number && tui.span(content: marker_number, style: marker_style)
         show_marker = !marker_number.nil?
         text_budget = [text_width - (show_marker ? 2 : 0), 1].max
