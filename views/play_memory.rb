@@ -203,10 +203,18 @@ class RatatuiRubyApp
       is_selected =
         [@memory_first_flipped_idx, @memory_second_flipped_idx].include?(idx)
 
+      hovered = @memory_hover_idx == idx &&
+                 !card[:matched] && !card[:flipped] &&
+                 @test_timer_paused != true
+
+      hover_bg = tree_hover_background(
+        background_color, settings.theme_item(:foreground)
+      ) if hovered
+
       border_style = {
-        fg: settings.theme_item(:window_border),
-        bg: background_color,
-        modifiers: is_selected ? [] : [:dim]
+        fg: hovered ? settings.theme_item(:foreground) : settings.theme_item(:window_border),
+        bg: hovered ? hover_bg : background_color,
+        modifiers: is_selected || hovered ? [] : [:dim]
       }
 
       is_matching =
@@ -249,7 +257,7 @@ class RatatuiRubyApp
       paragraph = tui.paragraph(
         text: content_text,
         alignment: :center,
-        style: text_style
+        style: hovered ? text_style.merge(bg: hover_bg, modifiers: []) : text_style
       )
 
       frame.render_widget(paragraph, button_box.inner(button_rect))
