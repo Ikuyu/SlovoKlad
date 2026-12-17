@@ -1606,7 +1606,7 @@ class RatatuiRubyApp
       @memory_title_instruction_expires_at = nil
     end
     instruction = case @current_study_mode
-                  when :drill
+                  when :drill, :verb_table_drill
                     settings.language_string(:study_drill_title_instruction)
                   when :spot_the_differences
                     if @test_awaiting_difficulty == true || @test_starting == true
