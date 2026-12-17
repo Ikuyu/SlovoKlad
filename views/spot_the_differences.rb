@@ -198,11 +198,9 @@ class RatatuiRubyApp
         next if y >= region.y + region.height
 
         active_side = (@spot_differences_active_side || 0).to_i == side_index
-        # A stored first choice is only shown as a marker while its side is
-        # inactive. When the user returns to that side, the active cursor takes
-        # over visually so the old choice does not look like a second cursor.
-        selected = !active_side &&
-                   @spot_differences_selected &&
+        # Keep the stored choice marked on either side, including when the
+        # user returns to that side to reconsider it.
+        selected = @spot_differences_selected &&
                    @spot_differences_selected[side_index] == key
         wrong_selection = @spot_differences_wrong_selections &&
                           @spot_differences_wrong_selections[side_index] == key
@@ -245,9 +243,9 @@ class RatatuiRubyApp
                     fg
                   end
         cell_modifiers = []
-        # Dim only the stored first choice while the user is making the
-        # second choice. The active second cursor must remain undimmed.
-        cell_modifiers << :dim if selected && !cursor
+        # A confirmed choice is always dimmed, even when the user returns
+        # to its side and the cursor is positioned on that same row.
+        cell_modifiers << :dim if selected
         text_modifiers = cell_modifiers.dup
         text_modifiers << :crossed_out if wrong_selection
         text_style = tui.style(
