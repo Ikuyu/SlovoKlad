@@ -950,6 +950,22 @@ def render_status_message(tui, frame, region)
   available_text_width = [region.width - 2, 10].max
   clean_display_text = truncate_statusbar_text(raw_message, available_text_width)
 
+  # Expose only the explicit difficulty markers as mouse targets. The rest
+  # of the status message remains informational and cannot dismiss the prompt.
+  @status_message_mouse_regions = []
+  if defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty
+    clean_display_text.to_enum(:scan, /<([123])>/).each do
+      match = Regexp.last_match
+      @status_message_mouse_regions << {
+        value: match[1],
+        x: region.x + 1 + match.begin(0),
+        y: region.y,
+        width: match[0].length,
+        height: region.height
+      }
+    end
+  end
+
   popup_data = @popup&.active_popup
 
   dim_status_message =
