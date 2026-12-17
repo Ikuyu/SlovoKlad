@@ -501,16 +501,25 @@ class RatatuiRubyApp
     end
 
     if @status_message
-      # In command mode dismiss the status message without letting the same
-      # Enter keystroke submit the command underneath it. Other keys continue
-      # through normal command-mode handling so typed characters are retained.
-      dismissing_command_message = @active_focus == :command_mode
-      is_enter_while_dismissing = %w[enter \r \n].include?(key.to_s.strip.downcase.sub(/\A:/, '')) || key == :enter
+      # A pending difficulty prompt is a required choice, not a dismissible
+      # notification. Keep it visible for every key except the valid 1/2/3
+      # choices; handle_study_difficulty_input clears it after a valid choice.
+      difficulty_choice_pending =
+        defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty &&
+        %i[quiz multiple_choice spot_the_differences].include?(@current_study_mode)
 
-      @status_message = nil
-      @status_message_expires_at = nil
+      unless difficulty_choice_pending
+        # In command mode dismiss the status message without letting the same
+        # Enter keystroke submit the command underneath it. Other keys continue
+        # through normal command-mode handling so typed characters are retained.
+        dismissing_command_message = @active_focus == :command_mode
+        is_enter_while_dismissing = %w[enter \r \n].include?(key.to_s.strip.downcase.sub(/\A:/, '')) || key == :enter
 
-      return true if dismissing_command_message && is_enter_while_dismissing
+        @status_message = nil
+        @status_message_expires_at = nil
+
+        return true if dismissing_command_message && is_enter_while_dismissing
+      end
     end
 
     return handle_startup_screen_input(key, has_shift: has_shift_check) if @active_focus == :startup_screen
