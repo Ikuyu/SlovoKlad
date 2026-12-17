@@ -20,6 +20,14 @@ module DrillInputHandler
 
     @drill_mouse_scroll_active = false
 
+    # Keyboard navigation takes precedence over the last mouse position.
+    # A subsequent mouse-move event will establish hover again.
+    if %w[tab space enter return home end g up k down j page_up pageup page_down pagedown].include?(key_str) ||
+       (normalized_modifiers.intersect?(%w[ctrl control]) && %w[u d].include?(key_str))
+      @drill_mouse_x = nil
+      @drill_mouse_y = nil
+    end
+
     @test_current_idx ||= 0
     @test_show_meaning = false if @test_show_meaning.nil?
     total_cards = @cards_to_test.length
