@@ -2356,6 +2356,13 @@ class RatatuiRubyApp
         @last_focus = :study_focus_mode
       end
 
+      # Any left-click closes a completed exercise, consistently across all
+      # study modes, including Spot the Differences.
+      if @current_study_mode && @test_finished_waiting == true && !(@popup&.active?)
+        handle_study_session_exit('enter', [], false)
+        return false
+      end
+
       # Difficulty for Quiz and Multiple Choice is selected by keyboard only.
       # Mouse clicks must leave the instruction visible and cannot start the test.
       if @active_focus == :study_focus_mode &&
