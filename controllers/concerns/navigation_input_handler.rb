@@ -233,19 +233,24 @@ module NavigationInputHandler
       true
 
     when '['
-      if @verb_table_view_active
-        toggle_main_view
-      else
-        handle_left_navigation
-      end
+      # The verb table remains visible independently of panel focus. Do not
+      # switch away from it with '['; this shortcut is intentionally inert.
+      return true if @verb_table_view_active
+
+      handle_left_navigation
       true
 
     when ']'
       if @verb_table_view_active
-        toggle_main_view
-      elsif @active_focus == :table
-        activate_verb_table_view
+        # When the verb table is visible but the menu has focus, ] activates
+        # the existing verb-table workspace without toggling back to Decks.
+        @active_focus = :table
+        @last_focus = :table
+        @menu_dropdown_open = false
+        @menu_submenu_pinned = false
       else
+        # ] keeps its original Tree -> Deck-table navigation; it does not
+        # switch from the Deck-table into the verb table.
         handle_right_navigation(is_replace_active, is_deck_active)
       end
       true
