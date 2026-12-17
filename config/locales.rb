@@ -412,7 +412,7 @@ module AppTranslations
         :delete-verbs              : Delete verb(s)
         :dr                        : Drill
         :vd                        : Drill verbs
-        :spot-the-differences :sd  : Spot the Differences
+        :sd                        : Spot the Differences
         :qz                        : Quiz
         :mc                        : Multiple choice
         :pm                        : Play Memory
@@ -1017,7 +1017,7 @@ module AppTranslations
         :delete-verbs              : Werkwoord(en) verwijderen
         :dr                        : Stampen
         :vd                        : Werkwoorden stampen
-        :spot-the-differences :sd  : Zoek de verschillen
+        :sd                        : Zoek de verschillen
         :qz                        : Overhoren
         :mc                        : Meerkeuzevragen
         :pm                        : Speel Memory
