@@ -2381,9 +2381,7 @@ class RatatuiRubyApp
       # While difficulty is pending, only the explicit 1/2/3 markers in
       # the status bar may accept a mouse choice. Every other click is ignored
       # so it cannot dismiss the prompt or accidentally start the exercise.
-      if @active_focus == :study_focus_mode &&
-         defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty &&
-         %i[quiz multiple_choice spot_the_differences].include?(@current_study_mode)
+      if defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty
         difficulty_region = Array(@status_message_mouse_regions).find do |item|
           x >= item[:x] && x < item[:x] + item[:width] &&
             y >= item[:y] && y < item[:y] + item[:height]
