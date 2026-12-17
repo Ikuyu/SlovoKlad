@@ -219,7 +219,7 @@ module VerbTableDrillInputHandler
       pair.each { |side| side[:verb].study = false }
       @library_dirty = true
       @table_changed = true
-      advance_spot_the_differences_pair
+      advance_spot_the_differences_pair(sound: :exclude)
     when 'left', 'h', 'right', 'l'
       @spot_differences_active_side = %w[left h].include?(normalized) ? 0 : 1
     when 'up', 'k', 'down', 'j', 'home', 'end', 'g'
@@ -283,7 +283,7 @@ module VerbTableDrillInputHandler
     end
   end
 
-  def advance_spot_the_differences_pair
+  def advance_spot_the_differences_pair(sound: :select)
     @table_changed = true
     @spot_differences_current_idx = @spot_differences_current_idx.to_i + 1
     if @spot_differences_current_idx >= Array(@spot_differences_pairs).length
@@ -301,7 +301,7 @@ module VerbTableDrillInputHandler
       keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
     end
     @spot_differences_cursor_frozen = false
-    SoundManager.play(:select)
+    SoundManager.play(sound)
     @table_changed = true
   end
 
