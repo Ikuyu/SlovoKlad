@@ -475,11 +475,36 @@ module VerbTableDrillInputHandler
         end
       end
       true
-    when 'up', 'k'
-      move_verb_table_drill_selection((@verb_table_drill_current_idx - 1) % rows.length)
-      true
-    when 'down', 'j'
-      move_verb_table_drill_selection((@verb_table_drill_current_idx + 1) % rows.length)
+    when 'up', 'k', 'down', 'j'
+      table = @library&.selected_verb_table
+      columns = verb_table_drill_columns(table)
+      current_index = @verb_table_drill_current_idx
+      current_verb = rows[current_index]
+      current_key = verb_table_drill_cursor_key(
+        current_verb, current_index, table, columns,
+        Array(@verb_table_drill_revealed[current_index])
+      )
+      direction = %w[up k].include?(normalized) ? -1 : 1
+
+      # Move vertically in the same answer column. Rows showing an em dash
+      # in that column are skipped until a populated cell is found.
+      1.upto(rows.length - 1) do |offset|
+        candidate_index = (current_index + direction * offset) % rows.length
+        candidate_keys = verb_table_drill_eligible_keys(
+          rows[candidate_index], candidate_index, table, columns
+        )
+        next unless candidate_key = candidate_keys.find { |key| key == current_key }
+
+        move_verb_table_drill_selection(candidate_index)
+        @verb_table_drill_cursor_keys[candidate_index] = candidate_key
+        if candidate_index < @verb_table_drill_scroll
+          @verb_table_drill_scroll = candidate_index
+        elsif candidate_index >= @verb_table_drill_scroll + [@verb_table_drill_visible_rows.to_i, 1].max
+          @verb_table_drill_scroll = candidate_index - [@verb_table_drill_visible_rows.to_i, 1].max + 1
+        end
+        SoundManager.play(:select)
+        break
+      end
       true
     when 'page_up', 'pageup', 'page-down', 'page_down', 'pagedown'
       page_up = %w[page_up pageup].include?(normalized)
