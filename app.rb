@@ -3051,7 +3051,9 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'moved', x:, y: }
-      if @active_focus == :study_focus_mode && @current_study_mode == :spot_the_differences
+      if @active_focus == :study_focus_mode && @current_study_mode == :memory
+        handle_mouse_play_memory_hover(x, y)
+      elsif @active_focus == :study_focus_mode && @current_study_mode == :spot_the_differences
         handle_mouse_spot_the_differences_hover(x, y)
       elsif @active_focus == :study_focus_mode && @current_study_mode == :verb_table_drill
         handle_mouse_verb_table_drill_hover(x, y)
