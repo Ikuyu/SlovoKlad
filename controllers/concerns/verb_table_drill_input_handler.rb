@@ -224,23 +224,25 @@ module VerbTableDrillInputHandler
       @spot_differences_active_side = %w[left h].include?(normalized) ? 0 : 1
     when 'up', 'k', 'down', 'j', 'home', 'end', 'g'
       side_index = (@spot_differences_active_side || 0).to_i
-      # Moving on a side that held the first confirmed choice cancels that
-      # choice. The cursor then becomes an ordinary first-selection cursor.
-      if @spot_differences_selected[side_index]
-        @spot_differences_selected[side_index] = nil
-      end
       keys = spot_difference_available_form_keys(pair[side_index][:verb], @library&.selected_verb_table)
+      current_key = @spot_differences_cursor_keys[side_index]
       target = case normalized
                when 'home' then 0
                when 'end' then keys.length - 1
                when 'g' then shift_pressed ? keys.length - 1 : 0
                else
                  direction = %w[up k].include?(normalized) ? -1 : 1
-                 current_key = @spot_differences_cursor_keys[side_index]
                  current = current_key ? (keys.index(current_key) || 0) : (direction.negative? ? keys.length : -1)
                  [[current + direction, 0].max, keys.length - 1].min
                end
-      @spot_differences_cursor_keys[side_index] = keys[target] if keys[target]
+      target_key = keys[target]
+      # Keep the confirmed choice dimmed with its cursor until the cursor
+      # actually moves. A navigation key that leaves it on the same row
+      # does not release the stored choice.
+      if target_key && target_key != current_key && @spot_differences_selected[side_index]
+        @spot_differences_selected[side_index] = nil
+      end
+      @spot_differences_cursor_keys[side_index] = target_key if target_key
     when 'enter', 'return', "\r", "\n", 'space', ' '
       side_index = (@spot_differences_active_side || 0).to_i
       key_to_select = @spot_differences_cursor_keys[side_index]
