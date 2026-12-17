@@ -228,7 +228,9 @@ class RatatuiRubyApp
         # The active cursor must remain visually dominant when returning to
         # a side that already has a stored choice. Otherwise that old choice's
         # selected-row styling masks the cursor and makes it appear stuck.
-        first_choice = selected && passive_side
+        # The first choice is on the passive side. Preserve its marker both
+        # while awaiting the second choice and after a wrong pair is assessed.
+        first_choice = (selected || wrong_selection) && passive_side
         cell_bg = if cursor
                     cursor_bg
                   elsif hovered
@@ -240,10 +242,9 @@ class RatatuiRubyApp
         # foreground, while keeping the row's normal background unchanged.
         cell_fg = first_choice ? cursor_bg : fg
         cell_modifiers = []
-        # Keep other confirmed choices dimmed, but let the first choice's
-        # foreground color provide its persistent visual distinction.
-        first_wrong_choice = wrong_selection && passive_side
-        cell_modifiers << :dim if (selected || first_wrong_choice) && !first_choice
+        # Other confirmed/wrong choices remain dimmed; the first choice's
+        # foreground color provides its persistent visual distinction.
+        cell_modifiers << :dim if (selected || wrong_selection) && !first_choice
         text_modifiers = cell_modifiers.dup
         text_modifiers << :crossed_out if wrong_selection
         text_style = tui.style(
