@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.14.2 - 2026-12-17
+
+- **Verb-table practice:** Improve vertical navigation by skipping empty conjugation cells, add h/l and Ctrl+B/Ctrl+F navigation, and show the keyboard instruction in the exercise title bar. Clarify the verb-table shortcut in the title bar and refine bracket-key navigation.
+- **Spot the Differences:** Add the `:sd` command-mode alias and document it in both English and Dutch help.
+- **Mouse interaction:** Add hover feedback to Play Memory and Two of a Kind, clear hover when navigating with the keyboard, and keep Drill hover synchronized with keyboard cursor movement.
+- **Exercise interaction:** Refine mouse hit testing and hover rendering, and improve keyboard and mouse focus behavior across the study exercises.
+
 ## v0.14.1 - 2026-12-17
 
 - **Spot the Differences:** Refine choice selection and cursor behavior, show the current choice and RIGHT/WRONG feedback in the title, and play matching selection, correct and incorrect-answer sounds. Keep the Tab exclude hint visible and use the standard exclude sound when skipping a pair.
