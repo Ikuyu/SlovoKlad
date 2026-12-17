@@ -1646,6 +1646,11 @@ class RatatuiRubyApp
                   end
     # Houd de T-kruising vrij: de rechtertekst begint pas rechts van de
     # kolomscheiding. Bij weinig ruimte verdwijnt de instructie als eerste.
+    # End screens use the full title bar for the result view: do not
+    # render instructions or the close control on its right-hand side.
+    end_screen_visible = @test_finished_waiting == true ||
+                         @test_time_was_up_notified == true ||
+                         @two_of_a_kind_game_over == true
     instruction = instruction.to_s
     titlebar_right_x = titlebar_divider_x + 1
     titlebar_right_width = [
@@ -1675,7 +1680,7 @@ class RatatuiRubyApp
                         ]
                       end
     titlebar_line = RatatuiRuby::Text::Line.new(spans: titlebar_spans)
-    unless titlebar_spans.empty?
+    unless end_screen_visible || titlebar_spans.empty?
       frame.render_widget(
         tui.paragraph(
           text: titlebar_line,
