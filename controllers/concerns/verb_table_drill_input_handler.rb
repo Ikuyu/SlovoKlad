@@ -99,6 +99,7 @@ module VerbTableDrillInputHandler
     @spot_differences_pairs = pairs
     @spot_differences_current_idx = 0
     @spot_differences_selected = [nil, nil]
+    @spot_differences_second_choice_marker = false
     @spot_differences_wrong_selections = nil
     @spot_differences_answer_result = nil
     @spot_differences_cursor_keys = pairs.first.map do |side|
@@ -184,6 +185,7 @@ module VerbTableDrillInputHandler
       @spot_differences_mouse_x = nil
       @spot_differences_mouse_y = nil
       @spot_differences_cursor_frozen = false
+      @spot_differences_second_choice_marker = false
     end
 
     pair = pairs[@spot_differences_current_idx.to_i]
@@ -275,8 +277,10 @@ module VerbTableDrillInputHandler
     # A new attempt clears the visual feedback from the previous one.
     @spot_differences_wrong_selections = nil
     @spot_differences_selected[side_index] = form_key
+    @spot_differences_second_choice_marker = false
 
     if @spot_differences_selected.all?
+      @spot_differences_second_choice_marker = true
       correct = pair.each_with_index.all? do |side, index|
         @spot_differences_selected[index] == side[:wrong_key]
       end
@@ -312,6 +316,7 @@ module VerbTableDrillInputHandler
 
     pair = @spot_differences_pairs[@spot_differences_current_idx]
     @spot_differences_selected = [nil, nil]
+    @spot_differences_second_choice_marker = false
     @spot_differences_wrong_selections = nil
     @spot_differences_active_side = 0
     @spot_differences_cursor_keys = pair.map do |side|
