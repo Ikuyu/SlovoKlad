@@ -231,18 +231,12 @@ class RatatuiRubyApp
         # selected-row styling masks the cursor and makes it appear stuck.
         cell_bg = if cursor
                     cursor_bg
-                  elsif selected
-                    selected_bg
                   elsif hovered
                     tree_hover_background(alternate_bg || bg, fg)
                   else
                     alternate_bg || bg
                   end
-        cell_fg = if selected
-                    settings.theme_item(:selected_row_foreground)
-                  else
-                    fg
-                  end
+        cell_fg = fg
         cell_modifiers = []
         # A confirmed choice remains dimmed and has no cursor until the
         # user moves on that side, which releases it for a fresh selection.
