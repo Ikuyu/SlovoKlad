@@ -239,6 +239,14 @@ def draw_bottom_region(tui, frame, region)
 
                                          # Voorkom dat een verouderde initialisatiewaarde de balk beïnvloedt.
                                          total_start = total_pairs.to_f
+                                       elsif @current_study_mode == :spot_the_differences
+                                         total_pairs = Array(@spot_differences_pairs).length
+                                         completed_pairs = [
+                                           (@spot_differences_current_idx || 0).to_i,
+                                           total_pairs
+                                         ].min
+                                         remaining_cards = [total_pairs - completed_pairs, 0].max
+                                         progress_ratio = total_pairs.positive? ? completed_pairs.to_f / total_pairs : 0.0
                                        else
                                          # Reguliere berekening voor Drill, Quiz en Multiple Choice.
                                          remaining_cards = @cards_to_test ? @cards_to_test.length : 0
@@ -411,29 +419,28 @@ def draw_bottom_region(tui, frame, region)
                                             @cards_to_test &&
                                             !@cards_to_test.empty?
 
-                                           total_rows = @current_study_mode == :spot_the_differences ? Array(@spot_differences_pairs).length : @cards_to_test.length
-                                           visible_rows = [
-                                             ((@current_study_mode == :spot_the_differences ? 1 : (@current_study_mode == :verb_table_drill ? @verb_table_drill_visible_rows : @test_drill_visible_rows)) || 1).to_i,
-                                             1
-                                           ].max
+                                           if @current_study_mode == :spot_the_differences
+                                             total_pages = [Array(@spot_differences_pairs).length, 1].max
+                                             current_page = [[(@spot_differences_current_idx || 0).to_i + 1, 1].max, total_pages].min
+                                           else
+                                             total_rows = @cards_to_test.length
+                                             visible_rows = [
+                                               ((@current_study_mode == :verb_table_drill ? @verb_table_drill_visible_rows : @test_drill_visible_rows) || 1).to_i,
+                                               1
+                                             ].max
 
-                                           total_pages = [
-                                             (total_rows.to_f / visible_rows).ceil,
-                                             1
-                                           ].max
-
-                                           max_offset = [total_rows - visible_rows, 0].max
-                                           current_offset = [
-                                             [((@current_study_mode == :spot_the_differences ? @spot_differences_current_idx : (@current_study_mode == :verb_table_drill ? @verb_table_drill_scroll : @drill_viewport_start)) || 0).to_i, 0].max,
-                                             max_offset
-                                           ].min
-
-                                           current_page = if total_rows <= visible_rows
-                                                            1
-                                                          else
-                                                            [(current_offset.to_f / visible_rows).ceil + 1,
-                                                             total_pages].min
-                                                          end
+                                             total_pages = [(total_rows.to_f / visible_rows).ceil, 1].max
+                                             max_offset = [total_rows - visible_rows, 0].max
+                                             current_offset = [
+                                               [((@current_study_mode == :verb_table_drill ? @verb_table_drill_scroll : @drill_viewport_start) || 0).to_i, 0].max,
+                                               max_offset
+                                             ].min
+                                             current_page = if total_rows <= visible_rows
+                                                              1
+                                                            else
+                                                              [(current_offset.to_f / visible_rows).ceil + 1, total_pages].min
+                                                            end
+                                           end
 
                                            indicator_str = format('‹%d/%d›', current_page, total_pages)
                                          end
