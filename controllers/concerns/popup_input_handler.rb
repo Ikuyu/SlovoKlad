@@ -695,11 +695,6 @@ module PopupInputHandler
             table_id = popup[:verb_table_table_ids]&.[](selected_index)
             @popup.close
             table_id ? select_verb_table_by_id(table_id) : apply_selected_verb_table_language(language)
-          elsif popup[:context_menu_source] == :table && popup[:verb_table_context] && action == :study
-            @popup.close
-            @active_focus = :table
-            @last_focus = :table
-            start_verb_table_drill(AppConfig.settings)
           elsif popup[:context_menu_source] == :table && popup[:verb_table_context] && action == :fill_verb_meanings
             @popup.close
             @active_focus = :table
@@ -1562,14 +1557,26 @@ module PopupInputHandler
         end
 
       when :study_submenu
-        popup[:submenu_items] = [
-          settings.language_string(:study_drill_title),
-          settings.language_string(:study_quiz_title),
-          settings.language_string(:study_multiple_choice_title),
-          settings.language_string(:study_play_memory_title),
-          settings.language_string(:study_play_two_of_a_kind_title)
-        ]
-        popup[:submenu_actions] = %w[1 2 3 4 5]
+        verb_table_context = popup[:verb_table_context] == true ||
+                             @verb_table_view_active == true ||
+                             Array(popup[:actions]).include?(:study_submenu) &&
+                               popup[:context_menu_source] == :table
+        if verb_table_context
+          popup[:submenu_items] = [
+            settings.language_string(:study_verb_drill_title),
+            settings.language_string(:study_spot_differences_title)
+          ]
+          popup[:submenu_actions] = %w[1 2]
+        else
+          popup[:submenu_items] = [
+            settings.language_string(:study_drill_title),
+            settings.language_string(:study_quiz_title),
+            settings.language_string(:study_multiple_choice_title),
+            settings.language_string(:study_play_memory_title),
+            settings.language_string(:study_play_two_of_a_kind_title)
+          ]
+          popup[:submenu_actions] = %w[1 2 3 4 5]
+        end
       end
     elsif action == :study_submenu
       popup[:submenu_items] = popup[:submenu_options] || []
