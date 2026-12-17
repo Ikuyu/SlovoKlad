@@ -589,6 +589,25 @@ class RatatuiRubyApp
                     style_normal
                   end
 
+      hover_in_row = @two_of_a_kind_mouse_y == current_row_y &&
+                     !@two_of_a_kind_mouse_x.nil? &&
+                     !is_active_row
+      if hover_in_row
+        hover_bg = tree_hover_background(row_style[:bg], row_style[:fg])
+        row_style = row_style.merge(bg: hover_bg)
+        frame.render_widget(
+          tui.paragraph(text: ' ' * region.width,
+                        style: tui.style(fg: row_style[:fg], bg: hover_bg)),
+          RatatuiRuby::Layout::Rect.new(start_x, current_row_y, region.width, 1)
+        )
+        if @show_table_dividers == true
+          frame.render_widget(
+            tui.paragraph(text: '│', style: tui.style(fg: row_style[:fg], bg: hover_bg)),
+            RatatuiRuby::Layout::Rect.new(middle_sep_x, current_row_y, 1, 1)
+          )
+        end
+      end
+
       card_text = card[:term].to_s
       meaning_text = is_active_row ? card[:meaning].to_s : ''
 
