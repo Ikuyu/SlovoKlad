@@ -419,12 +419,7 @@ def draw_bottom_region(tui, frame, region)
                                             @cards_to_test &&
                                             !@cards_to_test.empty?
 
-                                           if @current_study_mode == :spot_the_differences
-                                             # The exercise always renders one comparison page; pairs are progress,
-                                             # not separate viewport pages.
-                                             total_pages = 1
-                                             current_page = 1
-                                           else
+                                           unless @current_study_mode == :spot_the_differences
                                              total_rows = @cards_to_test.length
                                              visible_rows = [
                                                ((@current_study_mode == :verb_table_drill ? @verb_table_drill_visible_rows : @test_drill_visible_rows) || 1).to_i,
@@ -442,9 +437,9 @@ def draw_bottom_region(tui, frame, region)
                                                             else
                                                               [(current_offset.to_f / visible_rows).ceil + 1, total_pages].min
                                                             end
-                                           end
 
-                                           indicator_str = format('‹%d/%d›', current_page, total_pages)
+                                             indicator_str = format('‹%d/%d›', current_page, total_pages)
+                                           end
                                          end
 
                                          raw_middle_study = [
