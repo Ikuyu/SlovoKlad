@@ -6,6 +6,8 @@ module PlayMemoryInputHandler
     @memory_scroll_offset = 0
     @memory_max_scroll = 0
     @memory_mouse_scroll_active = false
+    # Keyboard selection/navigation takes precedence over the last mouse hover.
+    @memory_hover_idx = nil
     @memory_input_buffer = ''
     @memory_pending_match = nil
     @memory_title_instruction = :turn_card
