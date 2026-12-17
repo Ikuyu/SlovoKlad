@@ -1652,6 +1652,7 @@ class RatatuiRubyApp
                          @test_time_was_up_notified == true ||
                          @two_of_a_kind_game_over == true
     instruction = instruction.to_s
+    instruction = '' if end_screen_visible
     titlebar_right_x = titlebar_divider_x + 1
     titlebar_right_width = [
       study_canvas_region.x + study_canvas_region.width - titlebar_right_x - 1,
@@ -1680,7 +1681,7 @@ class RatatuiRubyApp
                         ]
                       end
     titlebar_line = RatatuiRuby::Text::Line.new(spans: titlebar_spans)
-    unless end_screen_visible || titlebar_spans.empty?
+    unless titlebar_spans.empty?
       frame.render_widget(
         tui.paragraph(
           text: titlebar_line,
