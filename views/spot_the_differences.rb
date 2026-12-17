@@ -237,16 +237,15 @@ class RatatuiRubyApp
                   else
                     alternate_bg || bg
                   end
-        cell_fg = if selected && !cursor
+        cell_fg = if selected
                     settings.theme_item(:selected_row_foreground)
                   else
                     fg
                   end
         cell_modifiers = []
-        # Dim the stored choice while its side is inactive or the cursor
-        # has moved elsewhere. When the cursor returns to that choice, it
-        # becomes the single active, undimmed cursor again.
-        cell_modifiers << :dim if selected && !cursor
+        # The stored first choice stays dimmed even when the single active
+        # cursor returns to that side to let the user revise the choice.
+        cell_modifiers << :dim if selected
         text_modifiers = cell_modifiers.dup
         text_modifiers << :crossed_out if wrong_selection
         text_style = tui.style(
