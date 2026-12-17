@@ -100,6 +100,7 @@ module VerbTableDrillInputHandler
     @spot_differences_current_idx = 0
     @spot_differences_selected = [nil, nil]
     @spot_differences_wrong_selections = nil
+    @spot_differences_answer_result = nil
     @spot_differences_cursor_keys = pairs.first.map do |side|
       keys = spot_difference_available_form_keys(side[:verb], table)
       keys.find { |key| key != side[:wrong_key] } || side[:wrong_key]
@@ -183,9 +184,6 @@ module VerbTableDrillInputHandler
       @spot_differences_mouse_x = nil
       @spot_differences_mouse_y = nil
       @spot_differences_cursor_frozen = false
-      # Once the user moves the cursor after an incorrect attempt, remove
-      # the crossed-out feedback so the next attempt starts cleanly.
-      @spot_differences_wrong_selections = nil
     end
 
     pair = pairs[@spot_differences_current_idx.to_i]
@@ -217,6 +215,7 @@ module VerbTableDrillInputHandler
       allow_snapshot! if respond_to?(:allow_snapshot!)
       save_history_snapshot if respond_to?(:save_history_snapshot)
       pair.each { |side| side[:verb].study = false }
+      @spot_differences_answer_result = nil
       @library_dirty = true
       @table_changed = true
       advance_spot_the_differences_pair(sound: :exclude)
@@ -239,8 +238,10 @@ module VerbTableDrillInputHandler
       # Keep the confirmed choice dimmed with its cursor until the cursor
       # actually moves. A navigation key that leaves it on the same row
       # does not release the stored choice.
-      if target_key && target_key != current_key && @spot_differences_selected[side_index]
-        @spot_differences_selected[side_index] = nil
+      if target_key && target_key != current_key
+        @spot_differences_answer_result = nil
+        @spot_differences_wrong_selections = nil
+        @spot_differences_selected[side_index] = nil if @spot_differences_selected[side_index]
       end
       @spot_differences_cursor_keys[side_index] = target_key if target_key
     when 'enter', 'return', "\r", "\n", 'space', ' '
@@ -275,10 +276,12 @@ module VerbTableDrillInputHandler
       end
 
       if correct
+        @spot_differences_answer_result = :right
         advance_spot_the_differences_pair
       else
         # Keep the two incorrect choices visibly crossed out for the next
         # attempt instead of interrupting the exercise with a status message.
+        @spot_differences_answer_result = :wrong
         @spot_differences_wrong_selections = @spot_differences_selected.dup
         @spot_differences_cursor_keys = @spot_differences_selected.dup
         @spot_differences_active_side = side_index
