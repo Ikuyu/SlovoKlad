@@ -71,6 +71,10 @@ module StatusbarInputHandler
       return false unless prepare_verb_table_command_action
 
       start_verb_table_drill(settings)
+    when 'spot-the-differences', 'sd'
+      return false unless prepare_verb_table_command_action
+
+      start_spot_the_differences(settings)
     when 'add-verb', 'av'
       add_verb_via_command
     when 'edit-verb', 'ev'
