@@ -270,6 +270,8 @@ module VerbTableDrillInputHandler
     # Remember the exact row chosen on this side. This also covers mouse
     # selections, so returning to this side restores the cursor to that row.
     @spot_differences_cursor_keys[side_index] = form_key
+    # Selecting a new answer dismisses any result label left from the previous pair.
+    @spot_differences_answer_result = nil
     # A new attempt clears the visual feedback from the previous one.
     @spot_differences_wrong_selections = nil
     @spot_differences_selected[side_index] = form_key
