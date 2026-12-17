@@ -262,9 +262,9 @@ class RatatuiRubyApp
         text = spot_differences_truncated_text(value, text_budget)
         text_span = tui.span(content: text, style: text_style)
         text_spans = if first_choice && side_index.zero?
-                       [text_span, tui.span(content: " ", style: text_style), marker_span]
-                     elsif first_choice
                        [marker_span, tui.span(content: " ", style: text_style), text_span]
+                     elsif first_choice
+                       [text_span, tui.span(content: " ", style: text_style), marker_span]
                      else
                        [text_span]
                      end
