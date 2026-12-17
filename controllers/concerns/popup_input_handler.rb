@@ -1558,9 +1558,7 @@ module PopupInputHandler
 
       when :study_submenu
         verb_table_context = popup[:verb_table_context] == true ||
-                             @verb_table_view_active == true ||
-                             Array(popup[:actions]).include?(:study_submenu) &&
-                               popup[:context_menu_source] == :table
+                             @verb_table_view_active == true
         if verb_table_context
           popup[:submenu_items] = [
             settings.language_string(:study_verb_drill_title),
