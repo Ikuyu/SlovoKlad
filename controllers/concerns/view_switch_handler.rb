@@ -64,9 +64,10 @@ module ViewSwitchHandler
       @table_search_regex_cache = nil
     end
 
-    # Switching between the deck table and verb table is a central-panel
-    # transition, so it uses the same optional spinner as Tree/Table.
-    trigger_spinner if respond_to?(:trigger_spinner, true)
+    # Switching between the deck table and verb table is a panel transition.
+    # Use the standard activation path so it plays the same switch sound as
+    # other panel changes, while respecting the spinner setting.
+    activate_spinner if respond_to?(:activate_spinner, true)
   end
 
   # Resolve the panel behind temporary focus locations before entering the
