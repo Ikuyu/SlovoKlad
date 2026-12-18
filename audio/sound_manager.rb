@@ -1,6 +1,5 @@
 # https://soundinator.net
 
-require 'native_audio'
 require 'shellwords'
 require 'json'
 require 'base64'
@@ -83,6 +82,20 @@ module SoundManager
 
     private
 
+    # Audio is optional for application startup and is loaded only when playback is requested.
+    # A broken or unavailable native extension must not prevent the rest of SlovoKlad from running.
+    def native_audio_available?
+      return false if @native_audio_unavailable
+      return true if defined?(NativeAudio::Clip) && defined?(NativeAudio::AudioSource)
+
+      require 'native_audio'
+      true
+    rescue LoadError => error
+      @native_audio_unavailable = true
+      warn "Audio playback unavailable: #{error.message}"
+      false
+    end
+
     def execute_say(word, command:, voice: nil, lang: nil, on_loading: nil, on_ready: nil)
       raise ArgumentError, 'speech_not_configured' if command.to_s.empty?
       raise ArgumentError, 'speech_not_configured' if @shutting_down
@@ -139,6 +152,11 @@ module SoundManager
     # Persistent workers read one JSON object per line and return synthesized WAV
     # data as base64. Ruby handles playback through the native_audio backend.
     def execute_persistent_say(command_args, normalized_word, on_loading: nil, on_ready: nil)
+      unless native_audio_available?
+        self.speaking = false
+        return nil
+      end
+
       io = @persistent_io
       worker_started = !(io && !io.closed?)
       if worker_started
@@ -363,6 +381,7 @@ module SoundManager
 
       path = File.expand_path("audio/#{filename}", Dir.pwd)
       return unless File.file?(path)
+      return unless native_audio_available?
 
       clip = NativeAudio::Clip.new(path)
       source = NativeAudio::AudioSource.new(clip)
