@@ -1376,9 +1376,10 @@ class RatatuiRubyApp
   end
 
   def run_event_loop(tui)
-    start_update_check
-
     loop do
+      # Wait until the startup screen has been dismissed before checking for updates.
+      # This ensures the notification can be shown in the main interface.
+      start_update_check unless @active_focus == :startup_screen
       process_update_check_result
       # A menu action can request quit without going through the key-event
       # return path. Honour that request before rendering or polling again.
