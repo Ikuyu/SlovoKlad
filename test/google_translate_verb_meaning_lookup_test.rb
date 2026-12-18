@@ -226,10 +226,7 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
   end
 
   def test_prefers_later_google_dictionary_candidate_when_it_is_the_confirmed_verb
-    validator = Object.new
-    validator.define_singleton_method(:usual_verb_lemma?) do |language:, candidate:|
-      candidate == 'dricka'
-    end
+    validator = AcceptLemma.new(accepted: false)
     lookup = GoogleTranslateVerbMeaningLookup.new(
       validator: validator,
       cache_path: File.join(@directory, 'alternative-verb.json'),
@@ -241,14 +238,14 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
       'en'
     ]
 
-    assert_equal 'dricka', lookup.send(:extract_verb_dictionary_translation, document, 'sv')
+    translation = lookup.send(:extract_verb_dictionary_translation, document)
+    assert_equal 'dryck', translation
+    assert_equal %w[dryck dricka inta], translation.alternatives
+    assert_empty validator.checked
   end
 
   def test_batch_parser_checks_all_google_verb_dictionary_alternatives
-    validator = Object.new
-    validator.define_singleton_method(:usual_verb_lemma?) do |language:, candidate:|
-      candidate == 'dricka'
-    end
+    validator = AcceptLemma.new(accepted: false)
     lookup = GoogleTranslateVerbMeaningLookup.new(
       validator: validator,
       cache_path: File.join(@directory, 'batch-alternative-verb.json'),
@@ -259,7 +256,10 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
       'dict' => [{ 'pos' => 'verb', 'base_form' => 'drink', 'terms' => ['dryck', 'dricka', 'inta'] }]
     }
 
-    assert_equal ['dricka'], lookup.send(:parse_batch_translations, document, ['drink'], 'sv')
+    translations = lookup.send(:parse_batch_translations, document, ['drink'], 'sv')
+    assert_equal ['dryck'], translations
+    assert_equal %w[dryck dricka inta], translations.first.alternatives
+    assert_empty validator.checked
   end
 
   def test_uses_default_translation_when_google_has_no_verb_dictionary_entry
@@ -294,6 +294,34 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     assert_equal true, results[1][:retryable]
     assert_match(/MyMemory quota exhausted/, results[1][:error])
     assert_equal [['nl', %w[werkwoord noun]]], checked_batches
+  end
+
+
+  def test_lookup_many_selects_a_later_confirmed_google_verb_alternative
+    validator = Object.new
+    checked_batches = []
+    validator.define_singleton_method(:resolve_verb_lemmas) do |language:, candidates:|
+      checked_batches << [language, candidates]
+      candidates.each_with_object({}) do |candidate, confirmed|
+        confirmed[candidate] = { lemma: candidate, source_ids: ['wiktionary-verb-lemmas'] } if candidate == 'dricka'
+      end
+    end
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      validator: validator,
+      cache_path: File.join(@directory, 'later-confirmed-alternative.json'),
+      fallback_provider: fallback_stub
+    )
+    lookup.define_singleton_method(:translate_batch) do |_source, source_texts, _target|
+      source_texts.map do |source_text|
+        source_text == 'drink' ? GoogleVerbCandidates.new('dryck', %w[dryck dricka inta]) : source_text
+      end
+    end
+
+    result = lookup.lookup(language: 'en', lemma: 'drink', target_language: 'sv')
+
+    assert_equal 'dricka', result[:meaning]
+    assert_equal [['sv', %w[dryck dricka inta]], ['sv', []]], checked_batches
+    assert_includes result[:source_ids], 'wiktionary-verb-lemmas'
   end
 
   def test_lookup_many_reports_progress_for_each_completed_translation
