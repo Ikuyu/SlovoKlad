@@ -37,7 +37,15 @@ jobs:
       - name: Check script syntax
         run: ruby -c scripts/check_verb_meaning_coverage.rb
 
-      - name: Measure initial results and retry misses
+      - name: Restore persistent translation cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/slovoklad/verb-meaning-coverage/
+          key: verb-translation-cache-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            verb-translation-cache-${{ runner.os }}-
+
+      - name: Measure first-step translation retrieval
         env:
           VERB_COVERAGE_PAIRS: ${{ inputs.language_pairs }}
         run: |
