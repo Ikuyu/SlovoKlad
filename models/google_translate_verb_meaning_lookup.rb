@@ -191,12 +191,15 @@ class GoogleTranslateVerbMeaningLookup
                              }
                            elsif (fallback_results[index] && fallback_results[index][:retryable]) ||
                                  retryable_validation_error || fallback_retryable_error
-                             retryable_errors = [
-                               fallback_results.dig(index, :error) if fallback_results.dig(index, :retryable),
+                             retryable_errors = []
+                             fallback_result = fallback_results[index]
+                             retryable_errors << fallback_result[:error] if fallback_result && fallback_result[:retryable]
+                             retryable_errors.concat([
                                retryable_validation_error,
                                fallback_retryable_error,
                                'The translation candidate is not confirmed as a usual verb lemma in the target language.'
-                             ].compact.uniq
+                             ].compact)
+                             retryable_errors.uniq!
                              {
                                error: retryable_errors.join(' '),
                                candidate: fallback_results.dig(index, :candidate) || original_candidate,
