@@ -738,6 +738,30 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
+  def test_wiktionary_checks_swedish_hebrew_and_persian_verb_lemmas
+    pages = [
+      { 'title' => 'göra', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Verb===\n" } } }] },
+      { 'title' => 'לכתוב', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Hebrew==\n===Verb===\n" } } }] },
+      { 'title' => 'کردن', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Persian==\n===Verb===\n" } } }] }
+    ]
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) { JSON.generate('query' => { 'pages' => pages }) }
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      names = Object.new
+      names.define_singleton_method(:language_name_for) do |language|
+        { 'sv' => 'Swedish', 'he' => 'Hebrew', 'fa' => 'Persian' }[language]
+      end
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
+
+      assert_equal({ 'göra' => true }, validator.usual_verb_lemmas?(language: 'sv', candidates: ['göra']))
+      assert_equal({ 'לכתוב' => true }, validator.usual_verb_lemmas?(language: 'he', candidates: ['לכתוב']))
+      assert_equal({ 'کردن' => true }, validator.usual_verb_lemmas?(language: 'fa', candidates: ['کردن']))
+    end
+  end
+
   def test_wiktionary_continues_exact_lemma_checks_when_iso_alias_lookup_is_temporarily_unavailable
     names = Object.new
     names.define_singleton_method(:language_name_for) { |_language| 'Dutch' }
