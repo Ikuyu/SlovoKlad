@@ -6,9 +6,8 @@ require 'optparse'
 require 'time'
 require_relative '../models/google_translate_verb_meaning_lookup'
 
-# Measures verb-translation coverage in two stages:
-# 1. Google only, to identify entries without a confirmed verbal meaning.
-# 2. Retry only those entries with the normal Google + MyMemory pipeline.
+# Measures first-step translation retrieval without lexical validation or fallback.
+# Every provider result is persisted so later stages can reuse it without retranslation.
 module VerbMeaningCoverage
   DEFAULT_PAIRS = %w[
     ru:nl ru:en ru:de ru:fr ru:es ru:he ru:sv ru:fa
@@ -19,6 +18,14 @@ module VerbMeaningCoverage
     attempt source_language target_language source_lemma candidate meaning
     provider source_ids status retryable error
   ].freeze
+
+  class CandidateOnlyValidator
+    def resolve_verb_lemmas(language:, candidates:)
+      Array(candidates).to_h do |candidate|
+        [candidate, { lemma: candidate, source_ids: [] }]
+      end
+    end
+  end
 
   class DisabledFallback
     def initialize(&provider_blocked)
@@ -37,7 +44,7 @@ module VerbMeaningCoverage
     options = {
       data_dir: File.expand_path('../data/verb_tables/initial', __dir__),
       output: File.expand_path('../tmp/verb-meaning-coverage/coverage.csv', __dir__),
-      cache_dir: File.expand_path('../tmp/verb-meaning-coverage/cache', __dir__),
+      cache_dir: File.join(Dir.home, '.cache', 'slovoklad', 'verb-meaning-coverage'),
       pairs: DEFAULT_PAIRS
     }
     OptionParser.new do |parser|
@@ -47,7 +54,7 @@ module VerbMeaningCoverage
       end
       parser.on('--data-dir DIR', 'Initial verb dataset directory') { |value| options[:data_dir] = value }
       parser.on('--output FILE', 'CSV output path') { |value| options[:output] = value }
-      parser.on('--cache-dir DIR', 'Isolated cache directory') { |value| options[:cache_dir] = value }
+      parser.on('--cache-dir DIR', 'Persistent translation cache directory') { |value| options[:cache_dir] = value }
       parser.on('-h', '--help', 'Show this help') do
         puts parser
         return
@@ -63,41 +70,31 @@ module VerbMeaningCoverage
       end
     end
 
-    # Start with independent, empty caches so previous runs cannot bias coverage.
-    FileUtils.rm_rf(options[:cache_dir])
+    # Keep one persistent cache for both this first step and later stages.
+    # Never clear it: fetched translations and their dictionary alternatives
+    # must be reused by subsequent runs.
     FileUtils.mkdir_p(options[:cache_dir])
+    cache_path = File.join(options[:cache_dir], 'translations.json')
     initial_lookup = nil
     disabled_fallback = DisabledFallback.new { initial_lookup && initial_lookup.provider_blocked? }
     initial_lookup = GoogleTranslateVerbMeaningLookup.new(
-      cache_path: File.join(options[:cache_dir], 'initial-google-only.json'),
+      cache_path: cache_path,
+      validator: CandidateOnlyValidator.new,
       fallback_provider: disabled_fallback
     )
-    puts '# Verb translation coverage'
+    puts '# First-step verb translation retrieval'
     puts
     puts "- Started: #{Time.now.utc.iso8601}"
     puts "- Language pairs: #{pairs.map { |source, target| "#{source} → #{target}" }.join(', ')}"
     puts "- Initial entries: #{requests.length}"
+    puts "- Persistent cache: #{cache_path}"
     puts
-    puts '## First attempt: Google Translate + target-language verb validation'
-    initial_results = lookup_with_progress(initial_lookup, requests, 'Initial')
-    initial_rows = rows_for('initial', requests, initial_results)
+    puts '## First translation step: Google Translate'
+    results = lookup_with_progress(initial_lookup, requests, 'Translate')
+    rows = rows_for('initial', requests, results)
+    write_csv(options[:output], rows)
+    print_summary(pairs, requests, results, options[:output])
 
-    retry_indexes = initial_results.each_index.reject do |index|
-      initial_results[index] && !initial_results[index][:meaning].to_s.strip.empty?
-    end
-    retry_requests = retry_indexes.map { |index| requests[index] }
-
-    puts
-    puts '## Second attempt: retry initial misses with Google + MyMemory'
-    puts "- Entries retried: #{retry_requests.length}"
-    retry_lookup = GoogleTranslateVerbMeaningLookup.new(
-      cache_path: File.join(options[:cache_dir], 'retry-google.json')
-    )
-    retry_results = lookup_with_progress(retry_lookup, retry_requests, 'Retry')
-    retry_rows = rows_for('retry', retry_requests, retry_results)
-
-    write_csv(options[:output], initial_rows + retry_rows)
-    print_summary(pairs, requests, initial_results, retry_results, options[:output])
   end
 
   def self.normalize_pairs(values)
@@ -153,10 +150,11 @@ module VerbMeaningCoverage
   def self.rows_for(attempt, requests, results)
     requests.each_with_index.map do |request, index|
       result = results[index] || {}
+      candidate = result[:candidate].to_s.strip
       meaning = result[:meaning].to_s.strip
       retryable = result[:retryable] == true
-      status = if !meaning.empty?
-                 'success'
+      status = if !candidate.empty?
+                 'retrieved'
                elsif retryable
                  'temporary'
                else
@@ -168,7 +166,7 @@ module VerbMeaningCoverage
         source_language: request[:language],
         target_language: request[:target_language],
         source_lemma: request[:lemma],
-        candidate: result[:candidate].to_s,
+        candidate: candidate,
         meaning: meaning,
         provider: source_ids.first.to_s,
         source_ids: source_ids.join(';'),
@@ -186,55 +184,43 @@ module VerbMeaningCoverage
     end
   end
 
-  def self.print_summary(pairs, requests, initial_results, retry_results, output)
-    initial_successes = initial_results.count { |result| result && !result[:meaning].to_s.strip.empty? }
-    retry_indexes = initial_results.each_index.select do |index|
-      !initial_results[index] || initial_results[index][:meaning].to_s.strip.empty?
+  def self.print_summary(pairs, requests, results, output)
+    retrieved = results.count { |result| result && !result[:candidate].to_s.strip.empty? }
+    temporary = results.count do |result|
+      result && result[:candidate].to_s.strip.empty? && result[:retryable] == true
     end
-    retry_successes = retry_results.count { |result| result && !result[:meaning].to_s.strip.empty? }
-    final_results = initial_results.dup
-    retry_indexes.each_with_index { |original_index, retry_index| final_results[original_index] = retry_results[retry_index] }
-    final_successes = final_results.count { |result| result && !result[:meaning].to_s.strip.empty? }
-    temporary = final_results.count { |result| result && result[:retryable] == true && result[:meaning].to_s.strip.empty? }
-    untranslated = final_results.length - final_successes - temporary
-    percentage = requests.empty? ? 0.0 : (final_successes * 100.0 / requests.length)
+    untranslated = results.length - retrieved - temporary
+    no_translation = results.length - retrieved
 
     puts
-    puts '## Results'
+    puts '## First-step results'
     puts
     puts '| Metric | Count |'
     puts '|---|---:|'
-    puts "| Initial confirmed translations | #{initial_successes} |"
-    puts "| Additional translations on retry | #{retry_successes} |"
-    puts "| Final confirmed translations | #{final_successes}/#{requests.length} (#{format('%.1f', percentage)}%) |"
-    puts "| Temporarily unavailable / inconclusive | #{temporary} |"
-    puts "| Still without a confirmed verbal translation | #{untranslated} |"
+    puts "| Words offered to Google Translate | #{requests.length} |"
+    puts "| Translation candidate retrieved | #{retrieved} |"
+    puts "| No translation candidate retrieved | #{no_translation} |"
+    puts "|   - Temporary provider/network failure | #{temporary} |"
+    puts "|   - No result without a temporary error | #{untranslated} |"
     puts
     puts '### By language pair'
     puts
-    puts '| Pair | Entries | Initially confirmed | Added on retry | Final confirmed |'
-    puts '|---|---:|---:|---:|---:|'
+    puts '| Pair | Entries | Candidate retrieved | No candidate retrieved |'
+    puts '|---|---:|---:|---:|'
     pairs.each do |source, target|
       indexes = requests.each_index.select do |index|
         requests[index][:language] == source && requests[index][:target_language] == target
       end
-      first = indexes.count { |index| first_success?(initial_results[index]) }
-      added = indexes.count do |index|
-        next false if first_success?(initial_results[index])
-
-        retry_index = retry_indexes.index(index)
-        retry_index && first_success?(retry_results[retry_index])
+      found = indexes.count do |index|
+        results[index] && !results[index][:candidate].to_s.strip.empty?
       end
-      puts "| #{source} → #{target} | #{indexes.length} | #{first} | #{added} | #{first + added} |"
+      puts "| #{source} → #{target} | #{indexes.length} | #{found} | #{indexes.length - found} |"
     end
     puts
     puts "- CSV: #{output}"
-    puts '- Success means the shared target-language validator confirmed a verbal lemma or verbal expression; temporary errors are reported separately.'
-    puts '- The retry phase processes only entries without a confirmed result in the first phase.'
-  end
-
-  def self.first_success?(result)
-    result && !result[:meaning].to_s.strip.empty?
+    puts '- This is a provider-retrieval count, not a lexical confirmation of verb quality.'
+    puts '- All Google translations and dictionary alternatives are retained in the persistent cache for later stages.'
+    puts '- Existing cached translations are reused; only cache misses are sent to Google Translate.'
   end
 end
 
