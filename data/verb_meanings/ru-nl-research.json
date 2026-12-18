@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "source_language": "ru",
+  "target_language": "nl",
+  "dataset": "data/verb_tables/initial/ru.json",
+  "dataset_size": 110,
+  "description": "Research ledger for manually verified Russian-to-Dutch verb meanings. Only entries with an explicit source are included. This is a partial reconstruction; it does not claim that all 110 entries have been recovered yet.",
+  "sources": [
+    {
+      "id": "nl-wiktionary-pet",
+      "name": "Nederlands WikiWoordenboek — петь",
+      "url": "https://nl.wiktionary.org/wiki/%D0%BF%D0%B5%D1%82%D1%8C",
+      "supports": "Russian verb entry and Dutch gloss zingen."
+    },
+    {
+      "id": "nl-wiktionary-vklyuchat",
+      "name": "Nederlands WikiWoordenboek — включать",
+      "url": "https://nl.wiktionary.org/wiki/%D0%B2%D0%BA%D0%BB%D1%8E%D1%87%D0%B0%D1%82%D1%8C",
+      "supports": "Russian imperfective verb entry and Dutch glosses inschakelen, aandoen."
+    },
+    {
+      "id": "nl-wiktionary-reshit",
+      "name": "Nederlands WikiWoordenboek — решить",
+      "url": "https://nl.wiktionary.org/wiki/%D1%80%D0%B5%D1%88%D0%B8%D1%82%D1%8C",
+      "supports": "Russian perfective verb entry and Dutch glosses besluiten, oplossen."
+    },
+    {
+      "id": "glosbe-weggaan",
+      "name": "Glosbe — weggaan → Russisch",
+      "url": "https://nl.glosbe.com/nl/ru/weggaan",
+      "supports": "Lists уходить as an imperfective verb translation of weggaan."
+    },
+    {
+      "id": "leiden-russische-basisgrammatica-p216",
+      "name": "Universiteit Leiden — Russische Basisgrammatica, p. 216",
+      "url": "https://www.student.universiteitleiden.nl/binaries/content/assets/geesteswetenschappen/studenten-site/ba-russische-studies---ma-russian-and-eurasian-studies/russische-basisgrammatica-2019-3e-druk-beveiligd.pdf#page=216",
+      "supports": "Explicit verb pairs переходить–перейти = oversteken and переводить–перевести = overbrengen, vertalen."
+    },
+    {
+      "id": "glosbe-vragen",
+      "name": "Glosbe — vragen → Russisch",
+      "url": "https://nl.glosbe.com/nl/ru/vragen",
+      "supports": "Lists просить as an imperfective verb translation of vragen."
+    },
+    {
+      "id": "glosbe-breken",
+      "name": "Glosbe — breken → Russisch",
+      "url": "https://nl.glosbe.com/nl/ru/breken",
+      "supports": "Lists ломать as an imperfective verb translation of breken."
+    },
+    {
+      "id": "glosbe-uitschakelen",
+      "name": "Glosbe — uitschakelen → Russisch",
+      "url": "https://nl.glosbe.com/nl/ru/uitschakelen",
+      "supports": "Lists выключать as a verb translation of uitschakelen."
+    },
+    {
+      "id": "cambridge-lunch-russian",
+      "name": "Cambridge Dictionary — lunch, English–Russian",
+      "url": "https://dictionary.cambridge.org/us/dictionary/english-russian/lunch",
+      "supports": "Identifies lunch as a verb meaning to eat lunch and gives Russian обедать."
+    },
+    {
+      "id": "openrussian-bolеть",
+      "name": "OpenRussian — болеть",
+      "url": "https://en.openrussian.org/ru/%D0%B1%D0%BE%D0%BB%D0%B5%D1%82%D1%8C",
+      "supports": "Confirms болеть is an imperfective verb; meanings include to be ill, to hurt, and to cheer for a team. English glosses only, not direct Dutch evidence."
+    },
+    {
+      "id": "duke-seelrc-bolеть",
+      "name": "Duke SEELRC Russian Dictionary — болеть",
+      "url": "https://seelrc-iis.trinity.duke.edu/russdict/word.aspx?nWordID=215060",
+      "supports": "Confirms Russian verb status and meanings be sick, be ill, worry, suffer, be a fan of. English glosses only, not direct Dutch evidence."
+    }
+  ],
+  "entries": [
+    {
+      "infinitive": "петь",
+      "meanings": ["zingen", "bezingen", "toezingen"],
+      "source_ids": ["nl-wiktionary-pet"],
+      "evidence": "direct_ru_nl",
+      "notes": "Nederlands WikiWoordenboek marks the Russian lemma as a verb and gives Dutch verb meanings."
+    },
+    {
+      "infinitive": "включать",
+      "meanings": ["inschakelen", "aandoen"],
+      "source_ids": ["nl-wiktionary-vklyuchat"],
+      "evidence": "direct_ru_nl",
+      "notes": "Nederlands WikiWoordenboek marks the Russian lemma as an imperfective verb."
+    },
+    {
+      "infinitive": "решить",
+      "meanings": ["besluiten", "oplossen", "afmaken"],
+      "source_ids": ["nl-wiktionary-reshit"],
+      "evidence": "direct_ru_nl",
+      "notes": "Nederlands WikiWoordenboek marks the Russian lemma as a perfective verb."
+    },
+    {
+      "infinitive": "уходить",
+      "meanings": ["weggaan", "vertrekken"],
+      "source_ids": ["glosbe-weggaan"],
+      "evidence": "direct_nl_ru_reverse",
+      "notes": "Glosbe lists уходить as an imperfective verb for Dutch weggaan; vertalen as weggaan/vertrekken is the Dutch-side gloss."
+    },
+    {
+      "infinitive": "переходить",
+      "meanings": ["oversteken"],
+      "source_ids": ["leiden-russische-basisgrammatica-p216"],
+      "evidence": "direct_ru_nl",
+      "notes": "Leiden explicitly gives the imperfective/perfective pair переходить–перейти with the Dutch meaning oversteken."
+    },
+    {
+      "infinitive": "переводить",
+      "meanings": ["vertalen", "overbrengen"],
+      "source_ids": ["leiden-russische-basisgrammatica-p216"],
+      "evidence": "direct_ru_nl",
+      "notes": "Leiden explicitly gives переводить–перевести with the Dutch meanings overbrengen and vertalen."
+    },
+    {
+      "infinitive": "просить",
+      "meanings": ["vragen", "verzoeken"],
+      "source_ids": ["glosbe-vragen"],
+      "evidence": "direct_nl_ru_reverse",
+      "notes": "Glosbe lists просить as an imperfective verb for vragen."
+    },
+    {
+      "infinitive": "ломать",
+      "meanings": ["breken"],
+      "source_ids": ["glosbe-breken"],
+      "evidence": "direct_nl_ru_reverse",
+      "notes": "Glosbe lists ломать as an imperfective verb for breken."
+    },
+    {
+      "infinitive": "выключать",
+      "meanings": ["uitschakelen"],
+      "source_ids": ["glosbe-uitschakelen"],
+      "evidence": "direct_nl_ru_reverse",
+      "notes": "Glosbe lists выключать as a verb translation of uitschakelen."
+    },
+    {
+      "infinitive": "обедать",
+      "meanings": ["lunchen", "middageten"],
+      "source_ids": ["cambridge-lunch-russian"],
+      "evidence": "reverse_en_ru_plus_nl_equivalent",
+      "notes": "Cambridge identifies lunch as a verb and translates it to Russian обедать; Dutch lunchen is the English–Dutch equivalent. This is a two-step cross-check, not a direct Russian–Dutch dictionary entry."
+    }
+  ],
+  "verb_only_evidence_without_direct_dutch_meaning": [
+    {
+      "infinitive": "болеть",
+      "source_ids": ["openrussian-bolеть", "duke-seelrc-bolеть"],
+      "evidence": "verb_status_and_english_gloss_only",
+      "notes": "The sources confirm verb status and English senses. Dutch equivalents still require a direct Dutch source or a separately documented translation step."
+    }
+  ],
+  "reconstruction_status": {
+    "direct_or_cross_checked_dutch_verb_entries": 10,
+    "verb_status_only_entries": 1,
+    "remaining_dataset_entries_not_yet_reconstructed": 99,
+    "warning": "Do not interpret the earlier conversational 110/110 research summary as a fully preserved dataset. The complete word-by-word mapping and citations were not saved at that time."
+  }
+}
