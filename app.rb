@@ -1683,7 +1683,7 @@ class RatatuiRubyApp
                       else
                         [
                           RatatuiRuby::Text::Span.new(
-                            content: " #{instruction} | ",
+                            content: " #{instruction} │ ",
                             style: title_style
                           ),
                           RatatuiRuby::Text::Span.new(
