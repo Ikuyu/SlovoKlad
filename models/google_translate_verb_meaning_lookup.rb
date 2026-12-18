@@ -130,41 +130,85 @@ class GoogleTranslateVerbMeaningLookup
 
     items.each_index.group_by { |index| results[index] && results[index][:target] }.each do |target, indexes|
       next if target.nil?
-      candidates = indexes.map { |index| results[index][:candidate] }.uniq
-      validation = {}
+
       begin
-        uncached = candidates.reject { |candidate| cache_value(cache_key('target-verb-lemma', target, candidate)) }
-        if uncached.any?
-          if @validator.respond_to?(:resolve_verb_lemmas)
-            validation = @validator.resolve_verb_lemmas(language: target, candidates: uncached)
-          elsif @validator.respond_to?(:usual_verb_lemmas?)
-            validation = @validator.usual_verb_lemmas?(language: target, candidates: uncached)
-          else
-            uncached.each do |candidate|
-              validation[candidate] = @validator.usual_verb_lemma?(language: target, candidate: candidate)
+        candidates = indexes.map { |index| results[index][:candidate] }.uniq
+        validation = validate_candidates(target, candidates)
+        retryable_validation_error = validation.retryable_error if validation.respond_to?(:retryable_error)
+
+        # A syntactically valid translation is not necessarily a verb. When
+        # Google's candidate cannot be confirmed, try MyMemory before giving
+        # up; the same target-language validator (including derived verbs) is
+        # applied to both providers.
+        fallback_results = {}
+        indexes.each do |index|
+          original = results[index]
+          candidate = original[:candidate]
+          confirmed = cached_confirmation(target, candidate, validation)
+          next if confirmed || original[:translation_source_id] == MYMEMORY_SOURCE_ID
+
+          request = items[index]
+          fallback = @fallback_provider.translate_only(
+            language: request.fetch(:language),
+            lemma: request[:text] || request[:lemma],
+            target_language: target
+          )
+          next if fallback[:candidate].to_s.strip.empty?
+
+          fallback_results[index] = fallback
+        rescue StandardError => e
+          fallback_results[index] = { error: e.message, retryable: temporary_error?(e) }
+        end
+
+        fallback_candidates = fallback_results.values.filter_map { |result| result[:candidate] }.uniq
+        fallback_validation = validate_candidates(target, fallback_candidates)
+        fallback_retryable_error = fallback_validation.retryable_error if fallback_validation.respond_to?(:retryable_error)
+
+        indexes.each do |index|
+          original = results[index]
+          original_candidate = original[:candidate]
+          confirmed = cached_confirmation(target, original_candidate, validation)
+          selected_candidate = original_candidate
+          selected_source = original[:translation_source_id] || GOOGLE_SOURCE_ID
+
+          unless confirmed
+            fallback = fallback_results[index]
+            if fallback && fallback[:candidate]
+              fallback_candidate = fallback[:candidate]
+              fallback_confirmation = cached_confirmation(target, fallback_candidate, fallback_validation)
+              if fallback_confirmation
+                confirmed = fallback_confirmation
+                selected_candidate = fallback_candidate
+                selected_source = fallback[:source_id] || MYMEMORY_SOURCE_ID
+              end
             end
           end
-          uncached.each do |candidate|
-            cache_set(cache_key('target-verb-lemma', target, candidate), validation[candidate]) if validation[candidate]
-          end
-        end
-        retryable_validation_error = validation.retryable_error if validation.respond_to?(:retryable_error)
-        indexes.each do |index|
-          candidate = results[index][:candidate]
-          confirmed = cache_value(cache_key('target-verb-lemma', target, candidate)) || validation[candidate]
+
           results[index] = if confirmed
-                             if confirmed.is_a?(Hash)
-                               canonical = confirmed[:lemma] || confirmed['lemma'] || confirmed[:meaning] || confirmed['meaning']
-                               validation_sources = confirmed[:source_ids] || confirmed['source_ids'] || [WIKTIONARY_SOURCE_ID]
-                             else
-                               canonical = candidate
-                               validation_sources = confirmed == true ? [WIKIDATA_SOURCE_ID] : Array(confirmed)
-                             end
-                             { meaning: canonical, candidate: candidate, source_ids: ([results[index][:translation_source_id] || GOOGLE_SOURCE_ID] + Array(validation_sources)).uniq }
-                           elsif retryable_validation_error
-                             { error: retryable_validation_error, candidate: candidate, retryable: true }
+                             canonical, validation_sources = confirmation_details(selected_candidate, confirmed)
+                             {
+                               meaning: canonical,
+                               candidate: selected_candidate,
+                               source_ids: ([selected_source] + Array(validation_sources)).uniq
+                             }
+                           elsif fallback_results[index] && fallback_results[index][:retryable]
+                             {
+                               error: fallback_results[index][:error] || 'MyMemory translation is temporarily unavailable.',
+                               candidate: original_candidate,
+                               retryable: true
+                             }
+                           elsif retryable_validation_error || fallback_retryable_error
+                             {
+                               error: [retryable_validation_error, fallback_retryable_error].compact.uniq.join(' '),
+                               candidate: fallback_results.dig(index, :candidate) || original_candidate,
+                               retryable: true
+                             }
                            else
-                             { error: 'Google Translate returned a translation that is not confirmed as a usual verb lemma in the target language.', candidate: candidate }
+                             fallback_error = fallback_results.dig(index, :error)
+                             {
+                               error: fallback_error || 'No translation provider returned a candidate confirmed as a verb in the target language.',
+                               candidate: fallback_results.dig(index, :candidate) || original_candidate
+                             }
                            end
         end
       rescue LexicalValidationTemporaryError => e
@@ -275,6 +319,46 @@ class GoogleTranslateVerbMeaningLookup
   end
 
   private
+
+  def validate_candidates(target, candidates)
+    validation = {}
+    uncached = candidates.reject { |candidate| cache_value(cache_key('target-verb-lemma', target, candidate)) }
+    if uncached.any?
+      if @validator.respond_to?(:resolve_verb_lemmas)
+        validation = @validator.resolve_verb_lemmas(language: target, candidates: uncached)
+      elsif @validator.respond_to?(:usual_verb_lemmas?)
+        validation = @validator.usual_verb_lemmas?(language: target, candidates: uncached)
+      else
+        uncached.each do |candidate|
+          validation[candidate] = @validator.usual_verb_lemma?(language: target, candidate: candidate)
+        end
+      end
+      uncached.each do |candidate|
+        cache_set(cache_key('target-verb-lemma', target, candidate), validation[candidate]) if validation[candidate]
+      end
+    end
+    validation
+  end
+
+  def cached_confirmation(target, candidate, validation)
+    cache_value(cache_key('target-verb-lemma', target, candidate)) || validation[candidate]
+  end
+
+  def confirmation_details(candidate, confirmed)
+    if confirmed.is_a?(Hash)
+      canonical = confirmed[:lemma] || confirmed['lemma'] || confirmed[:meaning] || confirmed['meaning']
+      sources = confirmed[:source_ids] || confirmed['source_ids'] || [WIKTIONARY_SOURCE_ID]
+    else
+      canonical = candidate
+      sources = confirmed == true ? [WIKIDATA_SOURCE_ID] : Array(confirmed)
+    end
+    [canonical, sources]
+  end
+
+  def temporary_error?(error)
+    error.is_a?(LexicalValidationTemporaryError) || error.is_a?(Timeout::Error) ||
+      error.is_a?(SocketError) || error.is_a?(SystemCallError)
+  end
 
   # Translate uncached forms in real HTTP batches. Requests are grouped by
   # source/target language and split by both item count and encoded payload size.
