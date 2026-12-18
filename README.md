@@ -103,26 +103,26 @@ Install the native build dependencies required by Ruby gems with native extensio
 |---|---|
 | Fedora | `sudo dnf install gcc make ruby-devel` |
 | Debian / Ubuntu / Linux Mint / WSL | `sudo apt install build-essential ruby-dev` |
-| Arch Linux | \`sudo pacman -S base-devel ruby\` |
+| Arch Linux | `sudo pacman -S base-devel ruby` |
 
 ### Linux audio note: native_audio 0.5.9
 
-On Linux, \`native_audio\` 0.5.9 may compile its native extension successfully but fail to load it because its loader looks beside the Ruby source file instead of in RubyGems' extension directory. SlovoKlad now continues starting if the native audio extension cannot be loaded; audio playback will remain unavailable until the gem is fixed or patched.
+On Linux, `native_audio` 0.5.9 may compile its native extension successfully but fail to load it because its loader looks beside the Ruby source file instead of in RubyGems' extension directory. SlovoKlad now continues starting if the native audio extension cannot be loaded; audio playback will remain unavailable until the gem is fixed or patched.
 
-As a temporary workaround, patch the installed gem after running \`bundle install\`:
+As a temporary workaround, patch the installed gem after running `bundle install`:
 
-\`\`\`bash
+```bash
 gemdir="$(bundle info --path native_audio)"
 cp "$gemdir/lib/native_audio.rb" "$gemdir/lib/native_audio.rb.bak"
-sed -i "s/require_relative '.\\/audio'/require 'audio'/" "$gemdir/lib/native_audio.rb"
+sed -i "s/require_relative '.\/audio'/require 'audio'/" "$gemdir/lib/native_audio.rb"
 bundle exec ruby -e 'require "native_audio"; puts "native_audio loaded"'
-\`\`\`
+```
 
 This modifies the installed gem, not the SlovoKlad source. The backup can be restored with:
 
-\`\`\`bash
+```bash
 cp "$gemdir/lib/native_audio.rb.bak" "$gemdir/lib/native_audio.rb"
-\`\`\`
+```
 
 Install FriBidi for your platform:
 
