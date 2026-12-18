@@ -495,7 +495,6 @@ class GoogleTranslateVerbMeaningLookup
         matching = sentences if matching.empty? && source_texts.length == sentences.length
         text = matching.filter_map { |sentence| sentence['trans'] if sentence.is_a?(Hash) }.join.strip
         unless @generic_text_translation
-          text = extract_batch_dictionary_verb(document['dict'], source_text, source_texts.length, target_language) if text.empty?
           text = extract_batch_dictionary_verb(document['dict'], source_text, source_texts.length, target_language) || text
         end
         text
