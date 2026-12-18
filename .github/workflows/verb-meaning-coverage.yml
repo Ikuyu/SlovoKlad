@@ -2,9 +2,6 @@ name: Verb translation coverage
 # A push to the coverage branch runs the first-step retrieval measurement.
 
 on:
-  push:
-    branches:
-      - improve-verb-translation-coverage
   workflow_dispatch:
     inputs:
       language_pairs:
