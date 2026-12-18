@@ -225,6 +225,43 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     assert_equal 'dricka', @lookup.send(:extract_verb_dictionary_translation, document)
   end
 
+  def test_prefers_later_google_dictionary_candidate_when_it_is_the_confirmed_verb
+    validator = Object.new
+    validator.define_singleton_method(:usual_verb_lemma?) do |language:, candidate:|
+      candidate == 'dricka'
+    end
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      validator: validator,
+      cache_path: File.join(@directory, 'alternative-verb.json'),
+      fallback_provider: fallback_stub
+    )
+    document = [
+      [['dryck', 'drink', nil, nil, 1]],
+      [['verb', ['dryck', 'dricka', 'inta']]],
+      'en'
+    ]
+
+    assert_equal 'dricka', lookup.send(:extract_verb_dictionary_translation, document, 'sv')
+  end
+
+  def test_batch_parser_checks_all_google_verb_dictionary_alternatives
+    validator = Object.new
+    validator.define_singleton_method(:usual_verb_lemma?) do |language:, candidate:|
+      candidate == 'dricka'
+    end
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      validator: validator,
+      cache_path: File.join(@directory, 'batch-alternative-verb.json'),
+      fallback_provider: fallback_stub
+    )
+    document = {
+      'sentences' => [{ 'trans' => 'dryck', 'orig' => 'drink' }],
+      'dict' => [{ 'pos' => 'verb', 'base_form' => 'drink', 'terms' => ['dryck', 'dricka', 'inta'] }]
+    }
+
+    assert_equal ['dricka'], lookup.send(:parse_batch_translations, document, ['drink'], 'sv')
+  end
+
   def test_uses_default_translation_when_google_has_no_verb_dictionary_entry
     document = [[['dryck', 'drink', nil, nil, 1]], [['noun', ['dryck']]], 'en']
     assert_nil @lookup.send(:extract_verb_dictionary_translation, document)
