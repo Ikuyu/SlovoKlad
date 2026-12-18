@@ -344,6 +344,24 @@ class GoogleTranslateVerbMeaningLookup
     Array(source_ids).filter_map { |source_id| sources[source_id] }
   end
 
+  # Read a previously retrieved translation and its dictionary alternatives
+  # without invoking any translation provider or fallback.
+  def cached_translation_details(language:, lemma:, target_language:)
+    source_language = language.to_s.strip.downcase
+    target = target_language.to_s.strip.downcase
+    source_text = lemma.to_s
+    return nil if source_text.strip.empty?
+
+    translated = cached_translation(source_language, source_text, target)
+    return nil if translated.to_s.strip.empty?
+
+    alternatives = cached_translation_candidates(source_language, source_text, target)
+    {
+      candidate: translated.to_s,
+      candidates: alternatives || translation_candidates(translated)
+    }
+  end
+
   private
 
   def validate_candidates(target, candidates)
