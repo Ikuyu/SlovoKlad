@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - improve-verb-translation-coverage
       - feature/cross-platform-tts-manager
       - fix/safe-library-persistence
       - security/bound-tts-worker-requests
