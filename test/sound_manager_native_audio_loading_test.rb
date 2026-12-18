@@ -1,10 +1,14 @@
 # frozen_string_literal: true
 
 require 'minitest/autorun'
+require 'minitest/mock'
 require_relative '../audio/sound_manager'
 
 class SoundManagerNativeAudioLoadingTest < Minitest::Test
   def setup
+    SoundManager.instance_variable_set(:@shutting_down, false)
+    SoundManager.instance_variable_set(:@speaking, false)
+    SoundManager.instance_variable_set(:@pending_speech, nil)
     @had_native_audio = Object.const_defined?(:NativeAudio)
     @old_native_audio = Object.const_get(:NativeAudio) if @had_native_audio
     Object.send(:remove_const, :NativeAudio) if @had_native_audio
