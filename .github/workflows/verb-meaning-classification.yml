@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - improve-verb-translation-coverage
+    paths:
+      - scripts/classify_verb_meaning_candidates.rb
+      - models/composite_verb_lemma_validator.rb
+      - models/google_translate_verb_meaning_lookup.rb
+      - data/verb_tables/initial/**
+      - .github/workflows/verb-meaning-classification.yml
   workflow_dispatch:
     inputs:
       source_branch:
@@ -11,6 +17,10 @@ on:
         required: true
         default: improve-verb-translation-coverage
         type: string
+
+concurrency:
+  group: verb-translation-classification-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
