@@ -54,12 +54,15 @@ module VerbMeaningCandidateConfirmation
     end
 
     records = CSV.foreach(options[:classification], headers: true, encoding: 'UTF-8').map(&:to_h)
-    state_path = File.join(options[:cache_dir], 'candidate-verb-validation.csv')
+    state_path = File.join(options[:cache_dir], 'candidate-verb-validation-broad.csv')
     saved = load_rows(state_path)
+    previous_lemma_results = load_rows(File.join(options[:cache_dir], 'candidate-verb-validation.csv'))
     pending = records.reject do |record|
       next true if record['status'] == 'definitely_not_verb' || record['status'] == 'cache_missing'
 
-      prior = saved[row_key(record['source_language'], record['target_language'], record['source_lemma'])]
+      key = row_key(record['source_language'], record['target_language'], record['source_lemma'])
+      prior = saved[key]
+      prior ||= previous_lemma_results[key] if previous_lemma_results.dig(key, 'status') == 'verb_confirmed'
       prior && prior['status'] != 'temporary'
     end
 
@@ -76,7 +79,7 @@ module VerbMeaningCandidateConfirmation
       next if candidates.empty?
 
       begin
-        results[target] = validator.usual_verb_lemmas?(language: target, candidates: candidates)
+        results[target] = validator.verb_candidates?(language: target, candidates: candidates)
       rescue LexicalValidationTemporaryError => e
         errors[target] = e.message
       end
@@ -89,6 +92,7 @@ module VerbMeaningCandidateConfirmation
       end
 
       prior = saved[key]
+      prior ||= previous_lemma_results[key] if previous_lemma_results.dig(key, 'status') == 'verb_confirmed'
       next HEADERS.to_h { |header| [header.to_sym, prior[header]] } if prior && prior['status'] != 'temporary'
 
       target = record['target_language']
