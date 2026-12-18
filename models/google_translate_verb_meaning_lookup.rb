@@ -472,7 +472,7 @@ class GoogleTranslateVerbMeaningLookup
                       end
                       entries.map { |entry| CGI.unescapeHTML(entry['translatedText'].to_s).strip }
                     else
-                      parse_batch_translations(document, source_texts)
+                      parse_batch_translations(document, source_texts, target_language)
                     end
     if translations.length != source_texts.length || translations.any? { |text| text.to_s.strip.empty? }
       reason = 'Google Translate batch response did not contain one translation per input; remaining words will be retried later.'
@@ -487,7 +487,7 @@ class GoogleTranslateVerbMeaningLookup
     raise LexicalValidationTemporaryError, reason
   end
 
-  def parse_batch_translations(document, source_texts)
+  def parse_batch_translations(document, source_texts, target_language = nil)
     if document.is_a?(Hash) && document['sentences'].is_a?(Array)
       sentences = document['sentences']
       translations = source_texts.map do |source_text|
@@ -495,7 +495,7 @@ class GoogleTranslateVerbMeaningLookup
         matching = sentences if matching.empty? && source_texts.length == sentences.length
         text = matching.filter_map { |sentence| sentence['trans'] if sentence.is_a?(Hash) }.join.strip
         unless @generic_text_translation
-          text = extract_batch_dictionary_verb(document['dict'], source_text, source_texts.length) if text.empty?
+          text = extract_batch_dictionary_verb(document['dict'], source_text, source_texts.length, target_language) if text.empty?
           text = extract_batch_dictionary_verb(document['dict'], source_text, source_texts.length) || text
         end
         text
@@ -512,7 +512,7 @@ class GoogleTranslateVerbMeaningLookup
           sentence_text = Array(entry['sentences']).filter_map do |sentence|
             sentence['trans'] if sentence.is_a?(Hash)
           end.join.strip
-          sentence_text = extract_batch_dictionary_verb(entry['dict'], nil, 1) if sentence_text.empty? && !@generic_text_translation
+          sentence_text = extract_batch_dictionary_verb(entry['dict'], nil, 1, target_language) if sentence_text.empty? && !@generic_text_translation
           sentence_text
         when Array
           if entry[0].is_a?(String)
@@ -530,7 +530,7 @@ class GoogleTranslateVerbMeaningLookup
 
     # A few endpoint variants return the standard single-query array structure.
     if source_texts.length == 1 && document.is_a?(Array)
-      dictionary_verb = extract_verb_dictionary_translation(document) unless @generic_text_translation
+      dictionary_verb = extract_verb_dictionary_translation(document, target_language) unless @generic_text_translation
       segments = document[0]
       translated = dictionary_verb || Array(segments).filter_map do |segment|
         segment[0] if segment.is_a?(Array) && segment[0].is_a?(String)
@@ -541,7 +541,7 @@ class GoogleTranslateVerbMeaningLookup
     []
   end
 
-  def extract_batch_dictionary_verb(dictionary, source_text, input_count)
+  def extract_batch_dictionary_verb(dictionary, source_text, input_count, target_language = nil)
     entries = Array(dictionary).select do |entry|
       entry.is_a?(Hash) && entry['pos'].to_s.casecmp?('verb')
     end
@@ -552,7 +552,8 @@ class GoogleTranslateVerbMeaningLookup
     end
     return nil if entries.empty? || (source_text.nil? && input_count > 1 && entries.length > 1)
 
-    Array(entries.first['terms']).find { |term| term.is_a?(String) && !term.strip.empty? }&.strip
+    candidates = entries.flat_map { |entry| Array(entry['terms']) }.select { |term| term.is_a?(String) }.map(&:strip).reject(&:empty?).uniq
+    select_confirmed_verb_candidate(candidates, target_language)
   end
 
   def block_google_provider(reason)
@@ -664,7 +665,7 @@ class GoogleTranslateVerbMeaningLookup
   # Dictionary alternatives are grouped by source-word part of speech.
   # Verb-table input is known to be verbal, so prefer the target equivalents
   # in Google's verb group. Ordinary translation remains the fallback.
-  def extract_verb_dictionary_translation(document)
+  def extract_verb_dictionary_translation(document, target_language = nil)
     return nil unless document.is_a?(Array)
 
     verb_entry = Array(document[1]).find do |entry|
@@ -678,6 +679,20 @@ class GoogleTranslateVerbMeaningLookup
       else []
       end
     end.map(&:strip).reject(&:empty?)
+    select_confirmed_verb_candidate(candidates, target_language)
+  end
+
+  # Prefer a Google dictionary alternative already confirmed by the target-language
+  # verb sources. Keep provider order as the tie-breaker; if lexical services are
+  # temporarily unavailable, the normal validation stage can retry the first one.
+  def select_confirmed_verb_candidate(candidates, target_language)
+    return candidates.first if candidates.empty? || target_language.to_s.empty?
+
+    confirmations = validate_candidates(target_language, candidates)
+    candidates.find do |candidate|
+      confirmations[candidate] || cache_value(cache_key('target-verb-lemma', target_language, candidate))
+    end || candidates.first
+  rescue LexicalValidationTemporaryError
     candidates.first
   end
 
