@@ -7,6 +7,7 @@ on:
     paths:
       - scripts/classify_verb_meaning_candidates.rb
       - scripts/confirm_verb_meaning_candidates.rb
+      - scripts/check_english_bridge_verb_meaning.rb
       - models/composite_verb_lemma_validator.rb
       - models/google_translate_verb_meaning_lookup.rb
       - data/verb_tables/initial/**
@@ -65,6 +66,12 @@ jobs:
           ruby scripts/confirm_verb_meaning_candidates.rb | tee verb-confirmation-summary.md
           cat verb-confirmation-summary.md >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Run English bridge comparison
+        run: |
+          ruby -c scripts/check_english_bridge_verb_meaning.rb
+          ruby scripts/check_english_bridge_verb_meaning.rb | tee english-bridge-summary.md
+          cat english-bridge-summary.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload candidate classification
         uses: actions/upload-artifact@v4
         with:
@@ -72,5 +79,8 @@ jobs:
           path: |
             tmp/verb-meaning-coverage/classification.csv
             tmp/verb-meaning-coverage/verb-confirmation.csv
+            tmp/verb-meaning-coverage/bridge-translations.csv
+            tmp/verb-meaning-coverage/bridge-confirmation.csv
+            tmp/verb-meaning-coverage/bridge-comparison.csv
           if-no-files-found: error
           retention-days: 14
