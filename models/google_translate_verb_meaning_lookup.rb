@@ -206,7 +206,7 @@ class GoogleTranslateVerbMeaningLookup
                            else
                              fallback_error = fallback_results.dig(index, :error)
                              {
-                               error: fallback_error || 'No translation provider returned a candidate confirmed as a verb in the target language.',
+                               error: fallback_error || 'The translation candidate is not confirmed as a usual verb lemma in the target language; no alternative provider candidate was confirmed.',
                                candidate: fallback_results.dig(index, :candidate) || original_candidate
                              }
                            end
