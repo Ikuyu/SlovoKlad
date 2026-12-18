@@ -116,6 +116,7 @@ Install [Mise](https://mise.jdx.dev). It automatically selects the Ruby version 
 ```bash
 git clone https://github.com/Ikuyu/SlovoKlad.git
 cd SlovoKlad
+# If Bundler is not installed yet, run: gem install bundler
 bundle install
 bundle exec ruby app.rb example
 ```
