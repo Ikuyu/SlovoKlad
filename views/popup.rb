@@ -528,7 +528,7 @@ class PopupView
       line_x = alignment == :center ? region[:x] + [(region[:width] - line_width) / 2, 0].max : region[:x]
       popup_data[:mouse_hint_key_regions] << {
         key: token.match?(/esc/i) ? :escape : :enter,
-        x: line_x + prefix_width,
+        x: line_x + prefix_width + 1,
         y: region[:y],
         width: token_width,
         height: 1
