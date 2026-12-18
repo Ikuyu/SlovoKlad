@@ -16,6 +16,25 @@ module VerbMeaningCandidateClassification
     non_verb_alternatives status error
   ].freeze
 
+  def self.row_key(source_language, target_language, source_lemma)
+    [source_language, target_language, source_lemma].join("\\0")
+  end
+
+  def self.load_saved_rows(path)
+    return {} unless File.file?(path)
+
+    CSV.foreach(path, headers: true, encoding: 'UTF-8').each_with_object({}) do |row, saved|
+      saved[row_key(row['source_language'], row['target_language'], row['source_lemma'])] = row.to_h
+    end
+  end
+
+  def self.write_rows(path, rows)
+    FileUtils.mkdir_p(File.dirname(path))
+    CSV.open(path, 'w', write_headers: true, headers: HEADERS, encoding: 'UTF-8') do |csv|
+      rows.each { |row| csv << HEADERS.map { |header| row[header.to_sym] } }
+    end
+  end
+
   def self.run(argv)
     options = {
       data_dir: File.expand_path('../data/verb_tables/initial', __dir__),
@@ -65,10 +84,18 @@ module VerbMeaningCandidateClassification
       }
     end
 
+    state_path = File.join(options[:cache_dir], 'candidate-classification.csv')
+    saved_rows = load_saved_rows(state_path)
+    pending_records = records.reject do |record|
+      request = record[:request]
+      saved = saved_rows[row_key(request[:language], request[:target_language], request[:lemma])]
+      saved && saved['status'] != 'temporary'
+    end
+
     validator = WiktionaryVerbLemmaValidator.new
     validation_by_target = {}
     errors_by_target = {}
-    records.group_by { |record| record[:request][:target_language] }.each do |target, group|
+    pending_records.group_by { |record| record[:request][:target_language] }.each do |target, group|
       candidates = group.flat_map { |record| record[:alternatives] }.uniq
       next if candidates.empty?
 
@@ -84,6 +111,12 @@ module VerbMeaningCandidateClassification
 
     rows = records.map do |record|
       request = record[:request]
+      key = row_key(request[:language], request[:target_language], request[:lemma])
+      saved = saved_rows[key]
+      if saved && saved['status'] != 'temporary'
+        next HEADERS.to_h { |header| [header.to_sym, saved[header]] }
+      end
+
       alternatives = record[:alternatives]
       target = request[:target_language]
       non_verbs = alternatives.select { |candidate| validation_by_target.dig(target, candidate) == true }
@@ -108,10 +141,9 @@ module VerbMeaningCandidateClassification
       }
     end
 
-    FileUtils.mkdir_p(File.dirname(options[:output]))
-    CSV.open(options[:output], 'w', write_headers: true, headers: HEADERS, encoding: 'UTF-8') do |csv|
-      rows.each { |row| csv << HEADERS.map { |header| row[header.to_sym] } }
-    end
+    FileUtils.mkdir_p(options[:cache_dir])
+    write_rows(state_path, rows)
+    write_rows(options[:output], rows)
 
     counts = rows.group_by { |row| row[:status] }.transform_values(&:length)
     puts '## Classification results'
