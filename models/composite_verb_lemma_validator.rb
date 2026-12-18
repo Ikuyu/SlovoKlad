@@ -87,6 +87,38 @@ class WiktionaryVerbLemmaValidator
     words.to_h { |word| [word, found.fetch(word.downcase, false)] }
   end
 
+  # Returns true only when Wiktionary explicitly documents a same-language
+  # non-verb part of speech and no verb entry or verb-form relation exists.
+  # Missing pages and incomplete lexical evidence remain false/unknown.
+  def definitely_non_verb_lemmas?(language:, candidates:)
+    code = language.to_s.strip.downcase
+    words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
+    return {} unless code.match?(/\\A[a-z]{2,3}\\z/) && words.any?
+
+    language_name = language_name_for(code)
+    return words.to_h { |word| [word, false] } if language_name.to_s.empty?
+
+    result = {}
+    words.each_slice(40) do |batch|
+      document = fetch_pages(batch)
+      Array(document.dig('query', 'pages')).each do |page|
+        title = page['title'].to_s
+        next unless batch.any? { |word| word.casecmp?(title) }
+
+        wikitext = page_wikitext(page)
+        same_language = has_language_section?(wikitext, language_name)
+        next unless same_language
+        next if has_verb_section?(wikitext, language_name)
+        next if extract_verb_form_lemmas(wikitext, [code]).any?
+        next unless has_non_verb_pos_section?(wikitext, language_name)
+
+        result[title.downcase] = true
+      end
+    end
+
+    words.to_h { |word| [word, result.fetch(word.downcase, false)] }
+  end
+
   # Validate multiword verbal expressions compositionally. A verb may occur
   # anywhere in the expression: for example, reflexive pronouns can precede
   # it ("zich aankleden") and predicate adjectives can precede a copula
