@@ -417,6 +417,10 @@ class GoogleTranslateVerbMeaningLookup
           batch.zip(translations).each do |source_text, translated|
             cache_set(cache_key('translation', @provider, @batch_endpoint, source_language, source_text, target), translated)
           end
+          # Persist each completed provider batch immediately. If a later batch
+          # is interrupted, earlier translations and dictionary alternatives
+          # remain available for the next run.
+          save_cache
         rescue LexicalValidationTemporaryError, Timeout::Error, SocketError, SystemCallError
           # translate_batch marks Google unavailable; remaining items use fallback.
         end
