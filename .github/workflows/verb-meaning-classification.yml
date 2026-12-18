@@ -6,6 +6,7 @@ on:
       - improve-verb-translation-coverage
     paths:
       - scripts/classify_verb_meaning_candidates.rb
+      - scripts/confirm_verb_meaning_candidates.rb
       - models/composite_verb_lemma_validator.rb
       - models/google_translate_verb_meaning_lookup.rb
       - data/verb_tables/initial/**
@@ -58,10 +59,18 @@ jobs:
           ruby scripts/classify_verb_meaning_candidates.rb | tee classification-summary.md
           cat classification-summary.md >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Confirm target-language verb candidates
+        run: |
+          ruby -c scripts/confirm_verb_meaning_candidates.rb
+          ruby scripts/confirm_verb_meaning_candidates.rb | tee verb-confirmation-summary.md
+          cat verb-confirmation-summary.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload candidate classification
         uses: actions/upload-artifact@v4
         with:
           name: verb-translation-classification
-          path: tmp/verb-meaning-coverage/classification.csv
+          path: |
+            tmp/verb-meaning-coverage/classification.csv
+            tmp/verb-meaning-coverage/verb-confirmation.csv
           if-no-files-found: error
           retention-days: 14
