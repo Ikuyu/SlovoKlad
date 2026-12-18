@@ -16,6 +16,8 @@ class WiktionaryVerbLemmaValidator
   USER_AGENT = 'SlovoKlad/1.0 (public dictionary lemma validation)'
   LANGUAGE_DATA_TEMPLATE = '{{#invoke:JSON data|export_languages||1}}'.freeze
   MIN_REQUEST_INTERVAL = 2.5
+  MAX_HTTP_RETRIES = 3
+  RETRY_BACKOFF_SECONDS = [15, 30, 60].freeze
   NON_VERB_POS_HEADINGS = %w[
     noun proper\ noun adjective adverb pronoun determiner article numeral
     preposition postposition conjunction interjection particle classifier
@@ -306,9 +308,7 @@ class WiktionaryVerbLemmaValidator
     request = Net::HTTP::Get.new(uri)
     request['Accept'] = 'application/json'
     request['User-Agent'] = USER_AGENT
-    wait_for_wiktionary_request_slot
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
-                               open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
+    response = request_with_rate_limit_retries(uri, request)
     unless response.is_a?(Net::HTTPSuccess)
       if %w[429 500 502 503 504].include?(response.code)
         raise LexicalValidationTemporaryError, "Wiktionary language metadata is temporarily unavailable (HTTP #{response.code})."
@@ -508,6 +508,32 @@ class WiktionaryVerbLemmaValidator
     false
   end
 
+  def request_with_rate_limit_retries(uri, request)
+    retries = 0
+    loop do
+      wait_for_wiktionary_request_slot
+      response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
+                                 open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
+      return response unless %w[429 500 502 503 504].include?(response.code) && retries < MAX_HTTP_RETRIES
+
+      delay = wiktionary_retry_delay(response, retries)
+      retries += 1
+      sleep(delay)
+    end
+  end
+
+  def wiktionary_retry_delay(response, retry_index)
+    retry_after = response['Retry-After'].to_s.strip
+    unless retry_after.empty?
+      seconds = Float(retry_after)
+      return [[seconds, 1].max, 120].min
+    end
+
+    RETRY_BACKOFF_SECONDS.fetch(retry_index, RETRY_BACKOFF_SECONDS.last)
+  rescue ArgumentError
+    RETRY_BACKOFF_SECONDS.fetch(retry_index, RETRY_BACKOFF_SECONDS.last)
+  end
+
   def wait_for_wiktionary_request_slot
     @request_mutex.synchronize do
       now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -534,9 +560,7 @@ class WiktionaryVerbLemmaValidator
     request = Net::HTTP::Get.new(uri)
     request['Accept'] = 'application/json'
     request['User-Agent'] = USER_AGENT
-    wait_for_wiktionary_request_slot
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
-                               open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
+    response = request_with_rate_limit_retries(uri, request)
     unless response.is_a?(Net::HTTPSuccess)
       # Not every ISO language has its own Wiktionary subdomain. In that
       # case, keep Wikidata and the main English-edition validator usable.
