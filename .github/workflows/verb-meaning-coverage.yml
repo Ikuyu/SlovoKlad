@@ -1,6 +1,9 @@
 name: Verb translation coverage
 
 on:
+  push:
+    branches:
+      - improve-verb-translation-coverage
   workflow_dispatch:
     inputs:
       language_pairs:
@@ -19,14 +22,14 @@ permissions:
 
 jobs:
   coverage:
-    name: Measure confirmed verbal translations
+    name: Measure first-step translation retrieval
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source_branch }}
+          ref: ${{ inputs.source_branch || github.ref_name }}
           persist-credentials: false
 
       - name: Set up Ruby
@@ -37,9 +40,17 @@ jobs:
       - name: Check script syntax
         run: ruby -c scripts/check_verb_meaning_coverage.rb
 
-      - name: Measure initial results and retry misses
+      - name: Restore persistent translation cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/slovoklad/verb-meaning-coverage/
+          key: verb-translation-cache-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            verb-translation-cache-${{ runner.os }}-
+
+      - name: Measure first-step translation retrieval
         env:
-          VERB_COVERAGE_PAIRS: ${{ inputs.language_pairs }}
+          VERB_COVERAGE_PAIRS: ${{ inputs.language_pairs || 'ru:nl,ru:en,ru:de,ru:fr,ru:es,ru:he,ru:sv,ru:fa,en:nl,de:nl,fr:nl,he:nl' }}
         run: |
           ruby scripts/check_verb_meaning_coverage.rb --pairs "$VERB_COVERAGE_PAIRS" | tee coverage-summary.md
           cat coverage-summary.md >> "$GITHUB_STEP_SUMMARY"
