@@ -1,0 +1,54 @@
+name: WiktAPI verb translation coverage
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_branch:
+        description: Branch containing the WiktAPI coverage script
+        required: true
+        default: improve-verb-translation-coverage
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Compare WiktAPI with cached Google candidates
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_branch || github.ref_name }}
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Check script syntax
+        run: ruby -c scripts/check_wiktapi_verb_meaning_coverage.rb
+
+      - name: Restore persistent translation cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/slovoklad/verb-meaning-coverage/
+          key: verb-translation-cache-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            verb-translation-cache-${{ runner.os }}-
+
+      - name: Query WiktAPI and compare cached candidates
+        run: |
+          ruby scripts/check_wiktapi_verb_meaning_coverage.rb | tee wiktapi-summary.md
+          cat wiktapi-summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload per-verb results
+        uses: actions/upload-artifact@v4
+        with:
+          name: wiktapi-verb-coverage
+          path: tmp/verb-meaning-coverage/wiktapi.csv
+          if-no-files-found: error
+          retention-days: 14
