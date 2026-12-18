@@ -664,6 +664,35 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
+  def test_wiktionary_retries_rate_limited_requests_using_retry_after
+    limited = Net::HTTPTooManyRequests.allocate
+    limited.define_singleton_method(:code) { '429' }
+    limited.define_singleton_method(:[]) { |_header| '1' }
+    success = Net::HTTPOK.allocate
+    success.define_singleton_method(:body) { JSON.generate('query' => { 'pages' => [] }) }
+    responses = [limited, success]
+    calls = 0
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) do |_request|
+      response = responses.fetch(calls)
+      calls += 1
+      response
+    end
+    delays = []
+    validator = WiktionaryVerbLemmaValidator.new
+    validator.define_singleton_method(:wait_for_wiktionary_request_slot) {}
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      Kernel.stub(:sleep, lambda { |seconds| delays << seconds }) do
+        result = validator.send(:fetch_pages, ['candidate'])
+        assert_equal [], result.dig('query', 'pages')
+      end
+    end
+
+    assert_equal 2, calls
+    assert_equal [1.0], delays
+  end
+
   def test_wiktionary_confirms_infinitive_marked_and_particle_verb_phrases
     pages = [
       { 'title' => 'att', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Particle===\n# Used to indicate the infinitive form of a verb.\n" } } }] },
