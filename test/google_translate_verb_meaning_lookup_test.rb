@@ -349,8 +349,9 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
       cache_path: File.join(@directory, 'deferred-fallback.json'),
       fallback_provider: fallback
     )
-    lookup.define_singleton_method(:translate_batch) do |_source, source_texts, _target|
-      source_texts.map { 'drank' }
+    # A single-item lookup bypasses pretranslate_batches and calls translate.
+    lookup.define_singleton_method(:translate) do |_source, _text, _target|
+      'drank'
     end
 
     result = lookup.lookup_many([
