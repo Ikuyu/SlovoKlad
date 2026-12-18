@@ -311,16 +311,14 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
       cache_path: File.join(@directory, 'later-confirmed-alternative.json'),
       fallback_provider: fallback_stub
     )
-    lookup.define_singleton_method(:translate_batch) do |_source, source_texts, _target|
-      source_texts.map do |source_text|
-        source_text == 'drink' ? GoogleVerbCandidates.new('dryck', %w[dryck dricka inta]) : source_text
-      end
+    lookup.define_singleton_method(:translate) do |_source, _text, _target|
+      GoogleVerbCandidates.new('dryck', %w[dryck dricka inta])
     end
 
     result = lookup.lookup(language: 'en', lemma: 'drink', target_language: 'sv')
 
     assert_equal 'dricka', result[:meaning]
-    assert_equal [['sv', %w[dryck dricka inta]], ['sv', []]], checked_batches
+    assert_equal [['sv', %w[dryck dricka inta]]], checked_batches
     assert_includes result[:source_ids], 'wiktionary-verb-lemmas'
   end
 
