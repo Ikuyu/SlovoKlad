@@ -97,6 +97,14 @@ or after the options.
 
 SlovoKlad requires **Ruby 3.2 or newer**, Bundler, Mise, and GNU FriBidi. Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
 
+Install the native build dependencies required by Ruby gems with native extensions:
+
+| Platform | Command |
+|---|---|
+| Fedora | `sudo dnf install gcc make ruby-devel` |
+| Debian / Ubuntu / Linux Mint / WSL | `sudo apt install build-essential ruby-dev` |
+| Arch Linux | `sudo pacman -S base-devel ruby` |
+
 Install FriBidi for your platform:
 
 | Platform | Command |
