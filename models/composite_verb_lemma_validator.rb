@@ -15,7 +15,7 @@ class WiktionaryVerbLemmaValidator
   ENDPOINT = 'https://en.wiktionary.org/w/api.php'
   USER_AGENT = 'SlovoKlad/1.0 (public dictionary lemma validation)'
   LANGUAGE_DATA_TEMPLATE = '{{#invoke:JSON data|export_languages||1}}'.freeze
-  MIN_REQUEST_INTERVAL = 1.1
+  MIN_REQUEST_INTERVAL = 2.5
   NON_VERB_POS_HEADINGS = %w[
     noun proper\ noun adjective adverb pronoun determiner article numeral
     preposition postposition conjunction interjection particle classifier
