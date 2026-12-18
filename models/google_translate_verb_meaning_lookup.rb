@@ -496,7 +496,7 @@ class GoogleTranslateVerbMeaningLookup
         text = matching.filter_map { |sentence| sentence['trans'] if sentence.is_a?(Hash) }.join.strip
         unless @generic_text_translation
           text = extract_batch_dictionary_verb(document['dict'], source_text, source_texts.length, target_language) if text.empty?
-          text = extract_batch_dictionary_verb(document['dict'], source_text, source_texts.length) || text
+          text = extract_batch_dictionary_verb(document['dict'], source_text, source_texts.length, target_language) || text
         end
         text
       end
@@ -645,7 +645,7 @@ class GoogleTranslateVerbMeaningLookup
     end
     # Prefer Google's verb-specific dictionary alternative over a context-free
     # translation that may default to a noun (e.g. drink -> dryck).
-    dictionary_verb = extract_verb_dictionary_translation(document) unless @generic_text_translation
+    dictionary_verb = extract_verb_dictionary_translation(document, target_language) unless @generic_text_translation
     segments = document.is_a?(Array) ? document[0] : nil
     translated = dictionary_verb || Array(segments).filter_map do |segment|
       segment[0] if segment.is_a?(Array) && segment[0].is_a?(String)
