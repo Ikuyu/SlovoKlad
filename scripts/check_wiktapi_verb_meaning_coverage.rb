@@ -13,7 +13,7 @@ require_relative '../models/google_translate_verb_meaning_lookup'
 # Google cache. This script never calls a translation provider.
 module WiktApiVerbCoverage
   API_BASE = 'https://api.wiktapi.dev'
-  API_EDITION = 'en'
+  API_EDITION = 'nl'
   SOURCE_LANGUAGE = 'ru'
   TARGET_LANGUAGE = 'nl'
   SPINNER = %w[⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏].freeze
@@ -59,7 +59,7 @@ module WiktApiVerbCoverage
     puts '# WiktAPI Russian → Dutch verb lookup'
     puts
     puts "- Russian source entries: #{lemmas.length}"
-    puts "- API edition: #{API_EDITION} (Wiktionary edition)"
+    puts "- API edition: #{API_EDITION} (Dutch Wiktionary edition)"
     puts "- Target language: #{TARGET_LANGUAGE}"
     puts "- Google cache: read only; no Google or MyMemory requests"
     puts
