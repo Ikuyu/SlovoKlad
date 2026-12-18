@@ -159,6 +159,42 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     refute result.key?('maliyet')
   end
 
+  def test_wiktionary_identifies_only_explicit_same_language_non_verbs
+    pages = [
+      {
+        'title' => 'werk',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\\n===Noun===\\nA noun entry.\\n" } } }]
+      },
+      {
+        'title' => 'blazen',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\\n===Noun===\\nA noun entry.\\n===Verb===\\nA verb entry.\\n" } } }]
+      },
+      {
+        'title' => 'falsch',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==German==\\n===Noun===\\nA noun entry.\\n" } } }]
+      }
+    ]
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) { JSON.generate('query' => { 'pages' => pages }) }
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      names = Object.new
+      names.define_singleton_method(:language_name_for) { |_language| 'Dutch' }
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
+      result = validator.definitely_non_verb_lemmas?(
+        language: 'nl',
+        candidates: %w[werk blazen falsch missing]
+      )
+
+      assert_equal true, result['werk']
+      assert_equal false, result['blazen']
+      assert_equal false, result['falsch']
+      assert_equal false, result['missing']
+    end
+  end
+
   def test_wiktionary_checks_language_verb_category_and_exact_page_title
     response = Net::HTTPOK.allocate
     response.define_singleton_method(:body) do
