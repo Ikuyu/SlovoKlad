@@ -483,6 +483,30 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
   end
 
 
+  def test_broad_verb_classification_accepts_explicit_inflected_verb_forms
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate(
+        'query' => {
+          'pages' => [{
+            'title' => 'ging',
+            'categories' => [{ 'title' => 'Category:Dutch verbs' }],
+            'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\\n===Verb===\\n{{verb form of|nl|gaan}}\\n" } } }]
+          }]
+        }
+      )
+    end
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      names = Object.new
+      names.define_singleton_method(:language_name_for) { |_language| 'Dutch' }
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
+      result = validator.verb_candidates?(language: 'nl', candidates: ['ging'])
+      assert_equal true, result['ging']
+    end
+  end
+
   def test_parses_documented_named_language_and_positional_lemma_form
     validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
     assert_equal ['gehen'], validator.send(:extract_verb_form_lemmas, '{{verb form of|lang=de|gehen||3|s|pres}}', 'de')
