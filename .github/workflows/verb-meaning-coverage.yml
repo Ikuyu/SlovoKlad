@@ -1,17 +1,17 @@
-name: Verb meaning source coverage
+name: Verb translation coverage
 
 on:
   workflow_dispatch:
     inputs:
-      meaning_language:
-        description: Target language code (for example nl, en, de)
+      language_pairs:
+        description: Comma-separated source:target pairs (includes Dutch as a target)
         required: true
-        default: nl
+        default: ru:nl,ru:en,ru:de,ru:fr,ru:es,ru:he,ru:sv,ru:fa,en:nl,de:nl,fr:nl,he:nl
         type: string
       source_branch:
-        description: Branch containing the coverage script
+        description: Branch containing the coverage script and translation changes
         required: true
-        default: feature/verb-table
+        default: improve-verb-translation-coverage
         type: string
 
 permissions:
@@ -19,9 +19,9 @@ permissions:
 
 jobs:
   coverage:
-    name: Check dictionary coverage
+    name: Measure confirmed verbal translations
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -37,18 +37,17 @@ jobs:
       - name: Check script syntax
         run: ruby -c scripts/check_verb_meaning_coverage.rb
 
-      - name: Measure source coverage
+      - name: Measure initial results and retry misses
         env:
-          MEANING_LANGUAGE: ${{ inputs.meaning_language }}
-          REQUEST_DELAY: '0.15'
+          VERB_COVERAGE_PAIRS: ${{ inputs.language_pairs }}
         run: |
-          ruby scripts/check_verb_meaning_coverage.rb | tee coverage-summary.md
+          ruby scripts/check_verb_meaning_coverage.rb --pairs "$VERB_COVERAGE_PAIRS" | tee coverage-summary.md
           cat coverage-summary.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload per-infinitive results
+      - name: Upload per-verb results
         uses: actions/upload-artifact@v4
         with:
-          name: verb-meaning-coverage-${{ inputs.meaning_language }}
+          name: verb-translation-coverage
           path: tmp/verb-meaning-coverage/coverage.csv
           if-no-files-found: error
           retention-days: 14
