@@ -163,15 +163,15 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     pages = [
       {
         'title' => 'werk',
-        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\\n===Noun===\\nA noun entry.\\n" } } }]
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\n===Noun===\nA noun entry.\n" } } }]
       },
       {
         'title' => 'blazen',
-        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\\n===Noun===\\nA noun entry.\\n===Verb===\\nA verb entry.\\n" } } }]
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\n===Noun===\nA noun entry.\n===Verb===\nA verb entry.\n" } } }]
       },
       {
         'title' => 'falsch',
-        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==German==\\n===Noun===\\nA noun entry.\\n" } } }]
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==German==\n===Noun===\nA noun entry.\n" } } }]
       }
     ]
     response = Net::HTTPOK.allocate
