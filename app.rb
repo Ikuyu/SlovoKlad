@@ -2140,6 +2140,15 @@ class RatatuiRubyApp
         return false
       end
 
+      hint_key_region = Array(popup[:mouse_hint_key_regions]).find do |region|
+        x >= region[:x] && x < region[:x] + region[:width] &&
+          y >= region[:y] && y < region[:y] + region[:height]
+      end
+      if hint_key_region
+        handle_popup_input(hint_key_region[:key])
+        return false
+      end
+
       if handle_form_popup_checkbox_mouse_click(x, y)
         return false
       end
