@@ -153,8 +153,6 @@ class GoogleTranslateVerbMeaningLookup
             lemma: request[:text] || request[:lemma],
             target_language: target
           )
-          next if fallback[:candidate].to_s.strip.empty?
-
           fallback_results[index] = fallback
         rescue StandardError => e
           fallback_results[index] = { error: e.message, retryable: temporary_error?(e) }
@@ -191,15 +189,16 @@ class GoogleTranslateVerbMeaningLookup
                                candidate: selected_candidate,
                                source_ids: ([selected_source] + Array(validation_sources)).uniq
                              }
-                           elsif fallback_results[index] && fallback_results[index][:retryable]
+                           elsif (fallback_results[index] && fallback_results[index][:retryable]) ||
+                                 retryable_validation_error || fallback_retryable_error
+                             retryable_errors = [
+                               fallback_results.dig(index, :error) if fallback_results.dig(index, :retryable),
+                               retryable_validation_error,
+                               fallback_retryable_error,
+                               'The translation candidate is not confirmed as a usual verb lemma in the target language.'
+                             ].compact.uniq
                              {
-                               error: fallback_results[index][:error] || 'MyMemory translation is temporarily unavailable.',
-                               candidate: original_candidate,
-                               retryable: true
-                             }
-                           elsif retryable_validation_error || fallback_retryable_error
-                             {
-                               error: [retryable_validation_error, fallback_retryable_error].compact.uniq.join(' '),
+                               error: retryable_errors.join(' '),
                                candidate: fallback_results.dig(index, :candidate) || original_candidate,
                                retryable: true
                              }
