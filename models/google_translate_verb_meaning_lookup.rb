@@ -711,11 +711,11 @@ class GoogleTranslateVerbMeaningLookup
   def extract_verb_dictionary_translation(document, source_language = nil, source_text = nil, target_language = nil)
     return nil unless document.is_a?(Array)
 
-    verb_entry = Array(document[1]).find do |entry|
+    verb_entries = Array(document[1]).select do |entry|
       entry.is_a?(Array) && entry[0].to_s.casecmp?('verb')
     end
-    terms = verb_entry && verb_entry[1]
-    candidates = Array(terms).flat_map do |term|
+    terms = verb_entries.flat_map { |entry| Array(entry[1]) }
+    candidates = terms.flat_map do |term|
       case term
       when String then [term]
       when Array then term.grep(String)
