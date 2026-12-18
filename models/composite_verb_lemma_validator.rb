@@ -32,7 +32,14 @@ class WiktionaryVerbLemmaValidator
     @last_request_at = nil
   end
 
-  def usual_verb_lemmas?(language:, candidates:)
+  # Broad classification used by translation coverage experiments: accept exact
+  # verb lemmas, grammatical verb phrases, and explicitly documented inflected
+  # forms whose Wiktionary templates identify a same-language verb lemma.
+  def verb_candidates?(language:, candidates:)
+    usual_verb_lemmas?(language: language, candidates: candidates, include_inflected_forms: true)
+  end
+
+  def usual_verb_lemmas?(language:, candidates:, include_inflected_forms: false)
     code = language.to_s.strip.downcase
     words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
     return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
@@ -58,8 +65,12 @@ class WiktionaryVerbLemmaValidator
           # the single-section check prevents a foreign-language homograph
           # from being accepted merely because its page is hosted there.
           verb_category = categories.any? { |category| category.match?(/verb/i) }
+          verb_forms = extract_verb_form_lemmas(wikitext, language_codes)
+          if verb_forms.any?
+            found[title.downcase] = true if include_inflected_forms
+            next
+          end
           next unless verb_category && has_single_language_verb_section?(wikitext)
-          next if extract_verb_form_lemmas(wikitext, language_codes).any?
 
           found[title.downcase] = true
         end
@@ -88,7 +99,11 @@ class WiktionaryVerbLemmaValidator
         wikitext = page_wikitext(page)
         verb_section = has_verb_section?(wikitext, language_name)
         inflected_form = extract_verb_form_lemmas(wikitext, language_codes).any?
-        found[title.downcase] = true if (verb_category || verb_section) && !inflected_form
+        if inflected_form
+          found[title.downcase] = true if include_inflected_forms
+        elsif verb_category || verb_section
+          found[title.downcase] = true
+        end
       end
     end
 
