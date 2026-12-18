@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   coverage:
-    name: Measure confirmed verbal translations
+    name: Measure first-step translation retrieval
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
