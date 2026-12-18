@@ -19,11 +19,12 @@ module VerbMeaningCoverage
     provider source_ids status retryable error
   ].freeze
 
-  class CandidateOnlyValidator
+  class DeferredValidator
     def resolve_verb_lemmas(language:, candidates:)
-      Array(candidates).to_h do |candidate|
-        [candidate, { lemma: candidate, source_ids: [] }]
-      end
+      LexicalValidationPartialResult.new(
+        {},
+        retryable_error: 'Lexical validation deferred; this first step measures translation retrieval only.'
+      )
     end
   end
 
@@ -79,7 +80,7 @@ module VerbMeaningCoverage
     disabled_fallback = DisabledFallback.new { initial_lookup && initial_lookup.provider_blocked? }
     initial_lookup = GoogleTranslateVerbMeaningLookup.new(
       cache_path: cache_path,
-      validator: CandidateOnlyValidator.new,
+      validator: DeferredValidator.new,
       fallback_provider: disabled_fallback
     )
     puts '# First-step verb translation retrieval'
