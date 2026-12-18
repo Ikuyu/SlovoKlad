@@ -254,6 +254,8 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     assert_equal 'werkwoord', results[0][:meaning]
     assert_nil results[1][:meaning]
     assert_equal 'noun', results[1][:candidate]
+    assert_equal true, results[1][:retryable]
+    assert_match(/MyMemory quota exhausted/, results[1][:error])
     assert_equal [['nl', %w[werkwoord noun]]], checked_batches
   end
 
