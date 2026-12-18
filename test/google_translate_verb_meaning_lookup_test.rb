@@ -61,7 +61,10 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
   end
 
   def test_reads_cached_candidates_without_calling_translation_provider
-    @lookup.lookup(language: 'en', lemma: 'work', target_language: 'nl')
+    @lookup.lookup_many([
+      { language: 'en', lemma: 'work', target_language: 'nl' },
+      { language: 'en', lemma: 'play', target_language: 'nl' }
+    ])
     cached = GoogleTranslateVerbMeaningLookup.new(
       validator: Object.new,
       cache_path: File.join(@directory, 'cache.json'),
