@@ -330,6 +330,39 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
   end
 
 
+  def test_defers_mymemory_when_lexical_validation_is_temporarily_unavailable
+    validator = Object.new
+    validator.define_singleton_method(:resolve_verb_lemmas) do |language:, candidates:|
+      LexicalValidationPartialResult.new(
+        {},
+        retryable_error: 'DBnary HTTP 500; Wiktionary HTTP 429'
+      )
+    end
+    fallback_calls = []
+    fallback = Object.new
+    fallback.define_singleton_method(:translate_only) do |**args|
+      fallback_calls << args
+      { candidate: 'drinken', source_id: 'mymemory-translation-api' }
+    end
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      validator: validator,
+      cache_path: File.join(@directory, 'deferred-fallback.json'),
+      fallback_provider: fallback
+    )
+    lookup.define_singleton_method(:translate_batch) do |_source, source_texts, _target|
+      source_texts.map { 'drank' }
+    end
+
+    result = lookup.lookup_many([
+      { language: 'en', lemma: 'drink', target_language: 'nl' }
+    ]).first
+
+    assert_empty fallback_calls
+    assert_equal 'drank', result[:candidate]
+    assert_equal true, result[:retryable]
+    assert_match(/DBnary HTTP 500; Wiktionary HTTP 429/, result[:error])
+  end
+
   def test_lookup_many_selects_a_later_confirmed_google_verb_alternative
     validator = Object.new
     checked_batches = []
