@@ -262,6 +262,39 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     assert_empty validator.checked
   end
 
+  def test_collects_and_caches_all_terms_from_matching_google_verb_entries
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      validator: AcceptLemma.new,
+      cache_path: File.join(@directory, 'all-alternatives.json'),
+      fallback_provider: fallback_stub
+    )
+    document = {
+      'sentences' => [{ 'trans' => 'dryck', 'orig' => 'drink' }],
+      'dict' => [
+        { 'pos' => 'verb', 'base_form' => 'drink', 'terms' => ['dryck', 'dricka'] },
+        { 'pos' => 'verb', 'base_form' => 'drink', 'terms' => ['inta'] }
+      ]
+    }
+
+    translation = lookup.send(:parse_batch_translations, document, ['drink'], 'sv', 'en').first
+    assert_equal 'dryck', translation
+    assert_equal %w[dryck dricka inta], translation.alternatives
+
+    translation_key = lookup.send(
+      :cache_key, 'translation', 'endpoint', GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT,
+      'en', 'drink', 'sv'
+    )
+    lookup.send(:cache_set, translation_key, translation)
+    lookup.send(:save_cache)
+
+    reloaded = GoogleTranslateVerbMeaningLookup.new(
+      validator: AcceptLemma.new,
+      cache_path: File.join(@directory, 'all-alternatives.json'),
+      fallback_provider: fallback_stub
+    )
+    assert_equal %w[dryck dricka inta], reloaded.send(:cached_translation_candidates, 'en', 'drink', 'sv')
+  end
+
   def test_uses_default_translation_when_google_has_no_verb_dictionary_entry
     document = [[['dryck', 'drink', nil, nil, 1]], [['noun', ['dryck']]], 'en']
     assert_nil @lookup.send(:extract_verb_dictionary_translation, document)
