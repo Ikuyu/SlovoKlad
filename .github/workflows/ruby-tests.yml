@@ -122,6 +122,9 @@ jobs:
       - name: Run TTS protocol safety tests
         run: ruby -Itest test/sound_manager_protocol_limits_test.rb
 
+      - name: Run graceful native audio loading tests
+        run: ruby -Itest test/sound_manager_native_audio_loading_test.rb
+
       - name: Run forced outcome sound tests
         run: ruby -Itest test/sound_manager_forced_playback_test.rb
 
