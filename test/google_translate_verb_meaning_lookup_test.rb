@@ -71,7 +71,8 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     validator = AcceptLemma.new(accepted: false)
     lookup = GoogleTranslateVerbMeaningLookup.new(
       validator: validator,
-      cache_path: File.join(@directory, 'rejected.json')
+      cache_path: File.join(@directory, 'rejected.json'),
+      fallback_provider: fallback_stub
     )
     lookup.define_singleton_method(:translate) { |_source, _text, _target| 'he goes' }
 
@@ -138,7 +139,8 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     end
     lookup = GoogleTranslateVerbMeaningLookup.new(
       validator: validator,
-      cache_path: File.join(@directory, 'temporary-failure.json')
+      cache_path: File.join(@directory, 'temporary-failure.json'),
+      fallback_provider: fallback_stub
     )
     lookup.define_singleton_method(:translate) { |_source, _text, _target| 'zien' }
 
@@ -371,7 +373,8 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     validator.define_singleton_method(:resolve_verb_lemmas) { |language:, candidates:| partial }
     lookup = GoogleTranslateVerbMeaningLookup.new(
       validator: validator,
-      cache_path: File.join(@directory, 'partial-validation.json')
+      cache_path: File.join(@directory, 'partial-validation.json'),
+      fallback_provider: fallback_stub
     )
     lookup.define_singleton_method(:translate_batch) do |_source, texts, _target|
       texts.map { |text| text == 'one' ? 'bölmek' : 'maliyet' }
