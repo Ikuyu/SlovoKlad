@@ -155,27 +155,32 @@ class GoogleTranslateVerbMeaningLookup
         # up; the same target-language validator (including derived verbs) is
         # applied to both providers.
         fallback_results = {}
-        indexes.each do |index|
-          original = results[index]
-          candidate = original[:candidate]
-          confirmed = Array(original[:candidates] || candidate).any? do |option|
-            cached_confirmation(target, option, validation)
-          end
-          next if confirmed || original[:translation_source_id] == MYMEMORY_SOURCE_ID
+        # A fallback translation cannot be confirmed while the lexical sources
+        # are temporarily unavailable. Defer those requests instead of consuming
+        # the fallback provider's quota for candidates we cannot validate yet.
+        unless retryable_validation_error
+          indexes.each do |index|
+            original = results[index]
+            candidate = original[:candidate]
+            confirmed = Array(original[:candidates] || candidate).any? do |option|
+              cached_confirmation(target, option, validation)
+            end
+            next if confirmed || original[:translation_source_id] == MYMEMORY_SOURCE_ID
 
-          request = items[index]
-          fallback = @fallback_provider.translate_only(
-            language: request.fetch(:language),
-            lemma: request[:text] || request[:lemma],
-            target_language: target
-          )
-          fallback_results[index] = fallback
-        rescue StandardError => e
-          fallback_results[index] = { error: e.message, retryable: temporary_error?(e) }
+            request = items[index]
+            fallback = @fallback_provider.translate_only(
+              language: request.fetch(:language),
+              lemma: request[:text] || request[:lemma],
+              target_language: target
+            )
+            fallback_results[index] = fallback
+          rescue StandardError => e
+            fallback_results[index] = { error: e.message, retryable: temporary_error?(e) }
+          end
         end
 
         fallback_candidates = fallback_results.values.filter_map { |result| result[:candidate] }.uniq
-        fallback_validation = validate_candidates(target, fallback_candidates)
+        fallback_validation = fallback_candidates.empty? ? {} : validate_candidates(target, fallback_candidates)
         fallback_retryable_error = fallback_validation.retryable_error if fallback_validation.respond_to?(:retryable_error)
 
         indexes.each do |index|
