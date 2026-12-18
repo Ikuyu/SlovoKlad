@@ -21,8 +21,15 @@ module VerbMeaningCoverage
   ].freeze
 
   class DisabledFallback
+    def initialize(&provider_blocked)
+      @provider_blocked = provider_blocked
+    end
+
     def translate_only(language:, lemma:, target_language:)
-      { error: 'MyMemory disabled for the initial Google-only measurement.', retryable: false }
+      {
+        error: 'MyMemory disabled for the initial Google-only measurement.',
+        retryable: @provider_blocked && @provider_blocked.call == true
+      }
     end
   end
 
@@ -59,9 +66,11 @@ module VerbMeaningCoverage
     # Start with independent, empty caches so previous runs cannot bias coverage.
     FileUtils.rm_rf(options[:cache_dir])
     FileUtils.mkdir_p(options[:cache_dir])
+    initial_lookup = nil
+    disabled_fallback = DisabledFallback.new { initial_lookup && initial_lookup.provider_blocked? }
     initial_lookup = GoogleTranslateVerbMeaningLookup.new(
       cache_path: File.join(options[:cache_dir], 'initial-google-only.json'),
-      fallback_provider: DisabledFallback.new
+      fallback_provider: disabled_fallback
     )
     puts '# Verb translation coverage'
     puts
