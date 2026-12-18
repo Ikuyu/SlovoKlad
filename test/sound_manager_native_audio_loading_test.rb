@@ -30,7 +30,7 @@ class SoundManagerNativeAudioLoadingTest < Minitest::Test
   def test_missing_native_extension_is_reported_once_and_does_not_raise
     attempts = 0
 
-    warning, = capture_io do
+    _, warning = capture_io do
       SoundManager.stub(:require, lambda { |name|
         attempts += 1
         raise LoadError, "cannot load such file -- #{name}"
