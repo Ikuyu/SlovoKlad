@@ -576,8 +576,7 @@ def create_linux_desktop_entry(terminal_command)
   info('Creating Linux desktop entry...')
 
   escape_exec = lambda do |path|
-    escaped = path.gsub(/[\\"`$]/) { |char| "\\#{char}" }
-    %("#{escaped}")
+    path.gsub(/[\\\\\"`$]/) { |char| "\\\\#{char}" }
   end
 
   desktop_entry = <<~DESKTOP
@@ -640,7 +639,7 @@ def create_linux_installer(terminal_command)
     Type=Application
     Name=SlovoKlad
     Comment=SlovoKlad study application
-    Exec=$TERMINAL_COMMAND -e "$EXEC_PATH"
+    Exec=$TERMINAL_COMMAND -e $EXEC_PATH
     Path=$APP_PATH
     Icon=$ICON_PATH
     Terminal=false
