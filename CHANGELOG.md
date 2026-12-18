@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.14.3 - 2026-12-18
+
+- **Linux build and installation:** Use the SVG logo, document Bundler and native Ruby build dependencies, and ask which terminal to use when building (Ghostty by default). Correct the generated desktop launcher's command so the selected terminal starts SlovoKlad reliably.
+- **Audio reliability:** Load native audio only when playback is requested, allowing SlovoKlad to start when the native extension is unavailable; document the Linux workaround and add regression coverage.
+- **Popup interaction:** Make Enter and Escape hints clickable, including the help-screen footer, and refine their hit areas.
+- **Verb-table practice:** Keep the source Study flag in sync when skipping a drill row, clear hover on keyboard navigation, and refine the settings control.
+
 ## v0.14.2 - 2026-12-17
 
 - **Verb-table practice:** Improve vertical navigation by skipping empty conjugation cells, add h/l and Ctrl+B/Ctrl+F navigation, and show the keyboard instruction in the exercise title bar. Clarify the verb-table shortcut in the title bar and refine bracket-key navigation.
