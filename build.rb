@@ -411,9 +411,10 @@ def prepare_icon_assets
       destination = File.join(iconset, filename)
 
       next if system(
-        'magick', source,
-        '-resize', "#{size}x#{size}",
+        'magick',
         '-background', 'none',
+        source,
+        '-resize', "#{size}x#{size}",
         '-gravity', 'center',
         '-extent', "#{size}x#{size}",
         destination
@@ -434,9 +435,10 @@ def prepare_icon_assets
     output = File.join(platform_dir, 'Slovoklad.ico')
 
     unless system(
-      'magick', source,
-      '-resize', '256x256',
+      'magick',
       '-background', 'none',
+      source,
+      '-resize', '256x256',
       '-gravity', 'center',
       '-extent', '256x256',
       '-define', 'icon:auto-resize=256,128,64,48,32,16',
@@ -450,9 +452,10 @@ def prepare_icon_assets
     output = File.join(platform_dir, 'Slovoklad.png')
 
     unless system(
-      'magick', source,
-      '-resize', '512x512',
+      'magick',
       '-background', 'none',
+      source,
+      '-resize', '512x512',
       '-gravity', 'center',
       '-extent', '512x512',
       output
