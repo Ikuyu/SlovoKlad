@@ -711,6 +711,33 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     end
   end
 
+  def test_wiktionary_accepts_reflexive_and_copular_verb_phrases
+    pages = [
+      { 'title' => 'zich', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\n===Pronoun===\n" } } }] },
+      { 'title' => 'aankleden', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\n===Verb===\n" } } }] },
+      { 'title' => 'ziek', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\n===Adjective===\n" } } }] },
+      { 'title' => 'zijn', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\n===Verb===\n" } } }] },
+      { 'title' => 'att', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Particle===\n# Used before an infinitive.\n" } } }] },
+      { 'title' => 'göra', 'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Swedish==\n===Verb===\n" } } }] }
+    ]
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) { JSON.generate('query' => { 'pages' => pages }) }
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      names = Object.new
+      names.define_singleton_method(:language_name_for) { |language| language == 'nl' ? 'Dutch' : 'Swedish' }
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
+      dutch = validator.usual_verb_lemmas?(language: 'nl', candidates: ['zich aankleden', 'ziek zijn'])
+      swedish = validator.usual_verb_lemmas?(language: 'sv', candidates: ['att göra'])
+
+      assert_equal true, dutch['zich aankleden']
+      assert_equal true, dutch['ziek zijn']
+      assert_equal true, swedish['att göra']
+    end
+  end
+
   def test_wiktionary_continues_exact_lemma_checks_when_iso_alias_lookup_is_temporarily_unavailable
     names = Object.new
     names.define_singleton_method(:language_name_for) { |_language| 'Dutch' }
