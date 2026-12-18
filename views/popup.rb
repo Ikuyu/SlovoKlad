@@ -515,6 +515,27 @@ class PopupView
     visual_rows
   end
 
+  def self.set_popup_mouse_hint_key_regions(popup_data, text, region, alignment: :center)
+    popup_data[:mouse_hint_key_regions] ||= []
+    visible_text = text.to_s.gsub(/[\\u200E\\u200F\\u2066-\\u2069]/, '')
+    matches = visible_text.to_enum(:scan, /<Enter>|<Esc>|↵\\s*Enter|(?<![[:alnum:]])Enter(?![[:alnum:]])|(?<![[:alnum:]])Esc(?![[:alnum:]])/i)
+    matches.each do
+      match = Regexp.last_match
+      token = match[0]
+      prefix_width = Unicode::DisplayWidth.of(visible_text[0...match.begin(0)])
+      token_width = Unicode::DisplayWidth.of(token)
+      line_width = Unicode::DisplayWidth.of(visible_text)
+      line_x = alignment == :center ? region[:x] + [(region[:width] - line_width) / 2, 0].max : region[:x]
+      popup_data[:mouse_hint_key_regions] << {
+        key: token.match?(/esc/i) ? :escape : :enter,
+        x: line_x + prefix_width,
+        y: region[:y],
+        width: token_width,
+        height: 1
+      }
+    end
+  end
+
   def self.set_popup_mouse_close_region(popup_data, popup_area)
     popup_data[:mouse_close_region] = {
       x: popup_area.x + popup_area.width - 3,
@@ -1012,6 +1033,7 @@ class PopupView
       end
 
       fixed_footer_y = text_area.bottom - footer_lines.length
+      popup_data[:mouse_hint_key_regions] = []
 
       footer_region = RatatuiRuby::Layout::Rect.new(
         text_x,
@@ -1020,6 +1042,12 @@ class PopupView
         footer_lines.length
       )
 
+      footer_visual_rows.each_with_index do |footer_row, index|
+        set_popup_mouse_hint_key_regions(
+          popup_data, footer_row[:text],
+          { x: text_x, y: fixed_footer_y + index, width: text_width, height: 1 }
+        )
+      end
       footer_paragraph = RatatuiRuby::Widgets::Paragraph.new(text: footer_lines, alignment: :center, wrap: false)
       frame.render_widget(footer_paragraph, footer_region)
       return
@@ -1044,12 +1072,20 @@ class PopupView
     )
 
     if footer_lines.any?
+      popup_data[:mouse_hint_key_regions] = [] if popup_data
       footer_region = RatatuiRuby::Layout::Rect.new(
         text_x,
         text_area.y + text_area.height - footer_lines.length,
         text_width,
         footer_lines.length
       )
+
+      footer_visual_rows.each_with_index do |footer_row, index|
+        set_popup_mouse_hint_key_regions(
+          popup_data, footer_row[:text],
+          { x: text_x, y: footer_region.y + index, width: text_width, height: 1 }
+        ) if popup_data
+      end
 
       footer_paragraph = RatatuiRuby::Widgets::Paragraph.new(
         text: footer_lines,
@@ -1387,7 +1423,7 @@ class PopupView
       else
         render_standard_form(frame, content_area, fields, field_keys, focus, active_text, popup_data)
       end
-    render_form_popup_hint(frame, hint_chunk)
+    render_form_popup_hint(frame, hint_chunk, popup_data)
     render_cloudflare_heading_tooltip(frame, popup_data) if popup_data[:cloudflare_tooltip_visible]
   end
 
@@ -1737,9 +1773,15 @@ class PopupView
     frame.render_widget(RatatuiRuby::Widgets::Paragraph.new(text: line, wrap: false), chunk)
   end
 
-  def self.render_form_popup_hint(frame, hint_chunk)
+  def self.render_form_popup_hint(frame, hint_chunk, popup_data)
+    hint_text = @active_focus == :table ? AppConfig.settings.language_string(:hint) : AppConfig.settings.language_string(:alert_cancel_ok)
+    popup_data[:mouse_hint_key_regions] = []
+    set_popup_mouse_hint_key_regions(
+      popup_data, hint_text,
+      { x: hint_chunk.x, y: hint_chunk.y, width: hint_chunk.width, height: hint_chunk.height }
+    )
     hint_p = RatatuiRuby::Widgets::Paragraph.new(
-      text: @active_focus == :table ? AppConfig.settings.language_string(:hint) : AppConfig.settings.language_string(:alert_cancel_ok),
+      text: hint_text,
       alignment: :center, style: { fg: AppConfig.settings.theme_item(:foreground),
                                    bg: AppConfig.settings.theme_item(:background), modifiers: [:dim] }
     )
