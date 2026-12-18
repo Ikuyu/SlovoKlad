@@ -698,7 +698,9 @@ module NavigationInputHandler
     end
 
     # Pointer hover can cross panel boundaries repeatedly while the mouse moves.
-    # Keep the rotation animation for deliberate keyboard navigation, not hover.
+    # Keep the rotation animation for deliberate keyboard navigation, but still
+    # play the normal switch sound for an actual mouse-driven focus change.
+    SoundManager.play(:switch)
     finalize_navigation_switch(focus_before_switch, play_spinner: false)
   end
 
