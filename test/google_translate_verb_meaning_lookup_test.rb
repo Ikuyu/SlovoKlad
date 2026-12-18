@@ -5,6 +5,7 @@ require 'minitest/mock'
 require 'tmpdir'
 require 'fileutils'
 require_relative '../models/google_translate_verb_meaning_lookup'
+require_relative '../scripts/check_verb_meaning_coverage'
 
 class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
   class AcceptLemma
@@ -47,6 +48,17 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     FileUtils.remove_entry(@directory)
   end
 
+
+  def test_first_step_validator_defers_lexical_checks
+    result = VerbMeaningCoverage::DeferredValidator.new.resolve_verb_lemmas(
+      language: 'nl',
+      candidates: %w[werken gaan]
+    )
+
+    assert_instance_of LexicalValidationPartialResult, result
+    assert_empty result
+    assert_match(/validation deferred/, result.retryable_error)
+  end
 
   def test_translates_general_text_without_verb_lemma_validation
     results = @lookup.translate_texts([
