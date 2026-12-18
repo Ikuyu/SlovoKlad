@@ -56,6 +56,8 @@ module VerbMeaningCoverage
       end
     end
 
+    # Start with independent, empty caches so previous runs cannot bias coverage.
+    FileUtils.rm_rf(options[:cache_dir])
     FileUtils.mkdir_p(options[:cache_dir])
     initial_lookup = GoogleTranslateVerbMeaningLookup.new(
       cache_path: File.join(options[:cache_dir], 'initial-google-only.json'),
@@ -86,7 +88,7 @@ module VerbMeaningCoverage
     retry_rows = rows_for('retry', retry_requests, retry_results)
 
     write_csv(options[:output], initial_rows + retry_rows)
-    print_summary(pairs, requests, initial_results, retry_requests, retry_results, options[:output])
+    print_summary(pairs, requests, initial_results, retry_results, options[:output])
   end
 
   def self.normalize_pairs(values)
@@ -175,7 +177,7 @@ module VerbMeaningCoverage
     end
   end
 
-  def self.print_summary(pairs, requests, initial_results, retry_requests, retry_results, output)
+  def self.print_summary(pairs, requests, initial_results, retry_results, output)
     initial_successes = initial_results.count { |result| result && !result[:meaning].to_s.strip.empty? }
     retry_indexes = initial_results.each_index.select do |index|
       !initial_results[index] || initial_results[index][:meaning].to_s.strip.empty?
