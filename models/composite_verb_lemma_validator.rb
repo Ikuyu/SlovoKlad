@@ -87,12 +87,13 @@ class WiktionaryVerbLemmaValidator
     words.to_h { |word| [word, found.fetch(word.downcase, false)] }
   end
 
-  # Validate multiword dictionary forms compositionally. The first lexical
-  # token must be an uninflected verb lemma in the target language; remaining
-  # tokens must have dictionary entries in that same language. If the first
-  # token is a grammatical infinitive marker, its own dictionary definition
-  # must explicitly identify that function. This supports verb-particle and
-  # verb-complement phrases without language-specific spelling rules.
+  # Validate multiword verbal expressions compositionally. A verb may occur
+  # anywhere in the expression: for example, reflexive pronouns can precede
+  # it ("zich aankleden") and predicate adjectives can precede a copula
+  # ("ziek zijn"). Exactly one uninflected verb lemma must be present; every
+  # other token must have an entry in the same target language. An initial
+  # infinitive marker is omitted only when its dictionary entry documents that
+  # grammatical function. No language-specific token spellings are assumed.
   def grammatical_verb_phrases(candidates, language_name, language_codes)
     phrases = Array(candidates).filter_map do |candidate|
       parts = candidate.split(/\s+/)
@@ -103,23 +104,26 @@ class WiktionaryVerbLemmaValidator
     tokens = phrases.flat_map { |_candidate, parts| parts }.uniq
     records = fetch_page_records(tokens)
     phrases.each_with_object({}) do |(candidate, parts), confirmed|
-      first = parts.first
-      first_text = records.find { |title, _| title.casecmp?(first) }&.last
+      first_text = records.find { |title, _| title.casecmp?(parts.first) }&.last
       next unless first_text
 
       marker = has_infinitive_marker_definition?(first_text, language_name)
-      verb_parts = marker ? parts.drop(1) : parts
-      next if verb_parts.empty?
+      lexical_parts = marker ? parts.drop(1) : parts
+      next if lexical_parts.empty?
 
-      head = verb_parts.first
-      head_text = records.find { |title, _| title.casecmp?(head) }&.last
-      next unless head_text && has_verb_section?(head_text, language_name)
-      next if extract_verb_form_lemmas(head_text, language_codes).any?
+      entries = lexical_parts.map do |token|
+        records.find { |title, _| title.casecmp?(token) }&.last
+      end
+      next if entries.any?(&:nil?)
 
-      complements = verb_parts.drop(1)
-      next unless complements.all? do |token|
-        token_text = records.find { |title, _| title.casecmp?(token) }&.last
-        token_text && has_language_section?(token_text, language_name)
+      verb_indexes = entries.each_index.select do |index|
+        has_verb_section?(entries[index], language_name) &&
+          extract_verb_form_lemmas(entries[index], language_codes).empty?
+      end
+      next unless verb_indexes.length == 1
+
+      next unless entries.each_with_index.all? do |entry, index|
+        index == verb_indexes.first || has_language_section?(entry, language_name)
       end
 
       confirmed[candidate.downcase] = true
