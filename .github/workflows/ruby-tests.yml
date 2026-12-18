@@ -59,6 +59,7 @@ jobs:
         run: |
           ruby -c scripts/generate_verb_table_data.rb
           ruby -c scripts/check_verb_meaning_coverage.rb
+          ruby -c scripts/check_english_bridge_verb_meaning.rb
 
       - name: Run verb data extraction tests
         run: ruby -Itest test/verb_table_data_generator_test.rb
