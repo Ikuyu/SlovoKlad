@@ -15,6 +15,12 @@ class WiktionaryVerbLemmaValidator
   ENDPOINT = 'https://en.wiktionary.org/w/api.php'
   USER_AGENT = 'SlovoKlad/1.0 (public dictionary lemma validation)'
   LANGUAGE_DATA_TEMPLATE = '{{#invoke:JSON data|export_languages||1}}'.freeze
+  NON_VERB_POS_HEADINGS = %w[
+    noun proper\ noun adjective adverb pronoun determiner article numeral
+    preposition postposition conjunction interjection particle classifier
+    affix prefix suffix phrase symbol letter abbreviation contraction acronym
+    initialism
+  ].freeze
 
   def initialize(language_name_lookup: nil, endpoint: ENDPOINT)
     @language_name_lookup = language_name_lookup
@@ -480,6 +486,19 @@ class WiktionaryVerbLemmaValidator
       elsif in_language && (part_of_speech_heading = line.match(/\A={3,}\s*(.*?)\s*=+\s*\z/))
         heading = part_of_speech_heading[1].strip.downcase
         return true if %w[verb verb\ phrase].include?(heading)
+      end
+    end
+    false
+  end
+
+  def has_non_verb_pos_section?(wikitext, language_name)
+    in_language = false
+    wikitext.to_s.each_line do |line|
+      if (language_heading = line.match(/\A==([^=].*?)==\s*\z/))
+        in_language = language_heading[1].strip.casecmp?(language_name)
+      elsif in_language && (part_of_speech_heading = line.match(/\A={3,}\s*(.*?)\s*=+\s*\z/))
+        heading = part_of_speech_heading[1].strip.downcase
+        return true if NON_VERB_POS_HEADINGS.include?(heading)
       end
     end
     false
