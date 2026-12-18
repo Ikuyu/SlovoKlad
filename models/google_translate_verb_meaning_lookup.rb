@@ -151,9 +151,8 @@ class GoogleTranslateVerbMeaningLookup
         retryable_validation_error = validation.retryable_error if validation.respond_to?(:retryable_error)
 
         # A syntactically valid translation is not necessarily a verb. When
-        # Google's candidate cannot be confirmed, try MyMemory before giving
-        # up; the same target-language validator (including derived verbs) is
-        # applied to both providers.
+        # Google's candidate cannot be confirmed and lexical validation is
+        # available, try MyMemory; both providers use the same target validator.
         fallback_results = {}
         # A fallback translation cannot be confirmed while the lexical sources
         # are temporarily unavailable. Defer those requests instead of consuming
