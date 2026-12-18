@@ -375,7 +375,7 @@ class PopupView
       AppConfig.settings.language_string(:help_main).to_s
 
     header_width = Unicode::DisplayWidth.of(
-      is_help_page ? ' ← | × ' : ' × '
+      is_help_page ? ' ← │ × ' : ' × '
     )
 
     requested_max_width = popup_data[:max_width].to_i
@@ -572,7 +572,7 @@ class PopupView
       popup_data[:message].to_s !=
       AppConfig.settings.language_string(:help_main).to_s
 
-    header_text = is_help_page ? ' ← | × ' : ' × '
+    header_text = is_help_page ? ' ← │ × ' : ' × '
 
     titles << {
       content: header_text,
