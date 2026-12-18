@@ -65,6 +65,7 @@ module VerbMeaningCandidateClassification
       }
     end
 
+    validator = WiktionaryVerbLemmaValidator.new
     validation_by_target = {}
     errors_by_target = {}
     records.group_by { |record| record[:request][:target_language] }.each do |target, group|
@@ -72,7 +73,6 @@ module VerbMeaningCandidateClassification
       next if candidates.empty?
 
       begin
-        validator = WiktionaryVerbLemmaValidator.new
         validation_by_target[target] = validator.definitely_non_verb_lemmas?(
           language: target,
           candidates: candidates
