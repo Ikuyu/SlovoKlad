@@ -80,15 +80,19 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     assert_equal 'he goes', lookup.last_translation
   end
 
-  def test_tries_mymemory_when_google_candidate_is_not_a_target_verb
+  def test_tries_mymemory_when_batched_google_candidate_is_not_a_target_verb
     validator = Object.new
     validator.define_singleton_method(:resolve_verb_lemmas) do |language:, candidates:|
       candidates.each_with_object({}) do |candidate, confirmed|
-        confirmed[candidate] = { lemma: candidate, source_ids: ['wiktionary-verb-lemmas'] } if candidate == 'dricka'
+        if %w[dricka äta].include?(candidate)
+          confirmed[candidate] = { lemma: candidate, source_ids: ['wiktionary-verb-lemmas'] }
+        end
       end
     end
+    fallback_calls = []
     fallback = Object.new
     fallback.define_singleton_method(:translate_only) do |language:, lemma:, target_language:|
+      fallback_calls << [language, lemma, target_language]
       { candidate: 'dricka', source_id: 'mymemory-translation-api' }
     end
     lookup = GoogleTranslateVerbMeaningLookup.new(
@@ -96,14 +100,19 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
       cache_path: File.join(@directory, 'invalid-google-fallback.json'),
       fallback_provider: fallback
     )
-    lookup.define_singleton_method(:translate) { |_source, _text, _target| 'dryck' }
+    lookup.define_singleton_method(:translate_batch) do |_source, source_texts, _target|
+      source_texts.map { |text| text == 'drink' ? 'dryck' : 'äta' }
+    end
 
-    result = lookup.lookup(language: 'en', lemma: 'drink', target_language: 'sv')
+    results = lookup.lookup_many([
+      { language: 'en', lemma: 'drink', target_language: 'sv' },
+      { language: 'en', lemma: 'eat', target_language: 'sv' }
+    ])
 
-    assert_equal 'dricka', result[:meaning]
-    assert_equal 'dricka', lookup.last_translation
-    assert_includes result[:source_ids], 'mymemory-translation-api'
-    assert_includes result[:source_ids], 'wiktionary-verb-lemmas'
+    assert_equal %w[dricka äta], results.map { |result| result[:meaning] }
+    assert_equal [['en', 'drink', 'sv']], fallback_calls
+    assert_includes results.first[:source_ids], 'mymemory-translation-api'
+    refute_includes results.last[:source_ids], 'mymemory-translation-api'
   end
 
   def test_stops_requests_after_provider_is_marked_blocked
