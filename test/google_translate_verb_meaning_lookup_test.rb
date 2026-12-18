@@ -237,7 +237,8 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     end
     lookup = GoogleTranslateVerbMeaningLookup.new(
       validator: validator,
-      cache_path: File.join(@directory, 'batch-cache.json')
+      cache_path: File.join(@directory, 'batch-cache.json'),
+      fallback_provider: fallback_stub
     )
     lookup.define_singleton_method(:translate_batch) do |_source, source_texts, _target|
       source_texts.map { |source_text| { 'one' => 'werkwoord', 'two' => 'noun' }.fetch(source_text) }
