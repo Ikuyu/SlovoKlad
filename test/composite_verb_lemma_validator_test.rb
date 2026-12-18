@@ -681,12 +681,11 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     delays = []
     validator = WiktionaryVerbLemmaValidator.new
     validator.define_singleton_method(:wait_for_wiktionary_request_slot) {}
+    validator.define_singleton_method(:sleep) { |seconds| delays << seconds }
 
     Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
-      Kernel.stub(:sleep, lambda { |seconds| delays << seconds }) do
-        result = validator.send(:fetch_pages, ['candidate'])
-        assert_equal [], result.dig('query', 'pages')
-      end
+      result = validator.send(:fetch_pages, ['candidate'])
+      assert_equal [], result.dig('query', 'pages')
     end
 
     assert_equal 2, calls
