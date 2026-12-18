@@ -576,7 +576,7 @@ def create_linux_desktop_entry(terminal_command)
   info('Creating Linux desktop entry...')
 
   escape_exec = lambda do |path|
-    path.gsub(/[\\\\\"`$]/) { |char| "\\\\#{char}" }
+    path.gsub(/[\\\"`$]/) { |char| "\\#{char}" }
   end
 
   desktop_entry = <<~DESKTOP
