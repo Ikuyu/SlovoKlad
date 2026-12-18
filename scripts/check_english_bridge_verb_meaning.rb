@@ -78,7 +78,6 @@ module EnglishBridgeVerbMeaningExperiment
     english_rows = direct_confirmation.select do |row|
       row['source_language'] == 'ru' && row['target_language'] == 'en'
     end
-    english_by_source = english_rows.to_h { |row| [row['source_lemma'], row] }
 
     bridge_requests = english_rows.flat_map do |row|
       next [] unless row['status'] == 'verb_confirmed'
@@ -162,13 +161,16 @@ module EnglishBridgeVerbMeaningExperiment
     end
     write_csv(options[:translations_output], TRANSLATION_HEADERS, translation_rows)
 
-    state_path = File.join(options[:cache_dir], 'bridge-verb-validation.csv')
+    state_path = File.join(options[:cache_dir], 'bridge-verb-validation-broad.csv')
     saved = load_validation_state(state_path)
+    previous_lemma_results = load_validation_state(File.join(options[:cache_dir], 'bridge-verb-validation.csv'))
     unique_candidates = bridge_records.flat_map do |record|
       record[:bridge_candidates].map { |candidate| [record[:target_language], candidate] }
     end.uniq
     pending = unique_candidates.reject do |language, candidate|
-      prior = saved[validation_key(language, candidate)]
+      key = validation_key(language, candidate)
+      prior = saved[key]
+      prior ||= previous_lemma_results[key] if previous_lemma_results.dig(key, 'status') == 'verb_confirmed'
       prior && prior['status'] != 'temporary'
     end
 
@@ -178,7 +180,7 @@ module EnglishBridgeVerbMeaningExperiment
     pending.group_by(&:first).each do |language, pairs|
       candidates = pairs.map(&:last).uniq
       begin
-        validation_results[language] = validator.usual_verb_lemmas?(language: language, candidates: candidates)
+        validation_results[language] = validator.verb_candidates?(language: language, candidates: candidates)
       rescue LexicalValidationTemporaryError => e
         validation_errors[language] = e.message
       end
@@ -187,6 +189,7 @@ module EnglishBridgeVerbMeaningExperiment
     validation_rows = unique_candidates.map do |language, candidate|
       key = validation_key(language, candidate)
       prior = saved[key]
+      prior ||= previous_lemma_results[key] if previous_lemma_results.dig(key, 'status') == 'verb_confirmed'
       if prior && prior['status'] != 'temporary'
         prior.transform_keys(&:to_sym)
       else
