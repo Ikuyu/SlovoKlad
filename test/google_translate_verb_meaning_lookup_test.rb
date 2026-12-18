@@ -60,6 +60,27 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     assert_match(/validation deferred/, result.retryable_error)
   end
 
+  def test_reads_cached_candidates_without_calling_translation_provider
+    @lookup.lookup(language: 'en', lemma: 'work', target_language: 'nl')
+    cached = GoogleTranslateVerbMeaningLookup.new(
+      validator: Object.new,
+      cache_path: File.join(@directory, 'cache.json'),
+      fallback_provider: fallback_stub
+    )
+    cached.define_singleton_method(:translate) do |_source, _text, _target|
+      raise 'translation provider must not be called'
+    end
+
+    details = cached.cached_translation_details(
+      language: 'en',
+      lemma: 'work',
+      target_language: 'nl'
+    )
+
+    assert_equal 'translation of work', details[:candidate]
+    assert_equal ['translation of work'], details[:candidates]
+  end
+
   def test_translates_general_text_without_verb_lemma_validation
     results = @lookup.translate_texts([
       { language: 'en', text: 'book', target_language: 'nl' },
