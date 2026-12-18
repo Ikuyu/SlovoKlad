@@ -1,6 +1,12 @@
 name: WiktAPI verb translation coverage
 
 on:
+  push:
+    branches:
+      - improve-verb-translation-coverage
+    paths:
+      - scripts/check_wiktapi_verb_meaning_coverage.rb
+      - .github/workflows/wiktapi-verb-coverage.yml
   workflow_dispatch:
     inputs:
       source_branch:
@@ -8,6 +14,10 @@ on:
         required: true
         default: improve-verb-translation-coverage
         type: string
+
+concurrency:
+  group: wiktapi-verb-coverage-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
