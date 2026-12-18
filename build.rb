@@ -543,7 +543,24 @@ def create_macos_app_bundle
   success("macOS application bundle created: #{app_bundle}")
 end
 
-def create_linux_desktop_entry
+def select_linux_terminal
+  return unless current_platform == 'linux'
+
+  default_terminal = 'ghostty'
+  print "Terminal command [#{default_terminal}]: "
+  terminal = STDIN.gets.to_s.strip
+  terminal = default_terminal if terminal.empty?
+
+  unless terminal.match?(/\A[a-zA-Z0-9._+-]+\z/)
+    error('Enter only the terminal executable name, without arguments or a path.')
+    exit(1)
+  end
+
+  info("Linux terminal selected: #{terminal}")
+  terminal
+end
+
+def create_linux_desktop_entry(terminal_command)
   return unless current_platform == 'linux'
 
   platform_dir = File.join(DIST_DIR, 'linux')
@@ -569,10 +586,10 @@ def create_linux_desktop_entry
     Type=Application
     Name=SlovoKlad
     Comment=SlovoKlad study application
-    Exec=#{escape_exec.call(executable)}
+    Exec=#{terminal_command} -e #{escape_exec.call(executable)}
     Path=#{platform_dir}
     Icon=#{icon}
-    Terminal=true
+    Terminal=false
     Categories=Education;
     StartupNotify=false
   DESKTOP
@@ -583,7 +600,7 @@ def create_linux_desktop_entry
   success("Linux desktop entry created: #{desktop_file}")
 end
 
-def create_linux_installer
+def create_linux_installer(terminal_command)
   return unless current_platform == 'linux'
 
   platform_dir = File.join(DIST_DIR, 'linux')
@@ -615,6 +632,7 @@ def create_linux_installer
     EXEC_PATH="$(escape_desktop_value "$APP_DIR/Slovoklad")"
     APP_PATH="$(escape_desktop_value "$APP_DIR")"
     ICON_PATH="$(escape_desktop_value "$APP_DIR/Slovoklad.png")"
+    TERMINAL_COMMAND="__TERMINAL_COMMAND__"
 
     cat > "$APPLICATIONS_DIR/Slovoklad.desktop" <<EOF
     [Desktop Entry]
@@ -622,10 +640,10 @@ def create_linux_installer
     Type=Application
     Name=SlovoKlad
     Comment=SlovoKlad study application
-    Exec="$EXEC_PATH"
+    Exec=$TERMINAL_COMMAND -e "$EXEC_PATH"
     Path=$APP_PATH
     Icon=$ICON_PATH
-    Terminal=true
+    Terminal=false
     Categories=Education;
     StartupNotify=false
     EOF
@@ -634,6 +652,8 @@ def create_linux_installer
 
     echo "SlovoKlad has been installed in your application menu."
   BASH
+
+  script = script.sub('__TERMINAL_COMMAND__', terminal_command)
 
   File.write(installer, script)
   FileUtils.chmod(0o755, installer)
@@ -724,7 +744,7 @@ def print_build_overview(name)
   puts
 end
 
-def build_executable
+def build_executable(terminal_command = nil)
   platform = current_platform
   name = application_name
 
@@ -760,8 +780,8 @@ def build_executable
   success("Executable created: #{output}")
 
   create_macos_app_bundle
-  create_linux_desktop_entry
-  create_linux_installer
+  create_linux_desktop_entry(terminal_command)
+  create_linux_installer(terminal_command)
   embed_windows_icon
 
   history_file = File.join(DIST_DIR, 'build_history.log')
@@ -793,7 +813,8 @@ begin
 
   prepare_staging_directory
   prepare_icon_assets
-  build_executable
+  terminal_command = select_linux_terminal
+  build_executable(terminal_command)
 
   puts
   success('Build completed successfully.')
