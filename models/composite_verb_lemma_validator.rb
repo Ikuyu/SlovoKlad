@@ -15,6 +15,7 @@ class WiktionaryVerbLemmaValidator
   ENDPOINT = 'https://en.wiktionary.org/w/api.php'
   USER_AGENT = 'SlovoKlad/1.0 (public dictionary lemma validation)'
   LANGUAGE_DATA_TEMPLATE = '{{#invoke:JSON data|export_languages||1}}'.freeze
+  MIN_REQUEST_INTERVAL = 1.1
   NON_VERB_POS_HEADINGS = %w[
     noun proper\ noun adjective adverb pronoun determiner article numeral
     preposition postposition conjunction interjection particle classifier
@@ -25,6 +26,8 @@ class WiktionaryVerbLemmaValidator
   def initialize(language_name_lookup: nil, endpoint: ENDPOINT)
     @language_name_lookup = language_name_lookup
     @endpoint = endpoint
+    @request_mutex = Mutex.new
+    @last_request_at = nil
   end
 
   def usual_verb_lemmas?(language:, candidates:)
@@ -303,6 +306,7 @@ class WiktionaryVerbLemmaValidator
     request = Net::HTTP::Get.new(uri)
     request['Accept'] = 'application/json'
     request['User-Agent'] = USER_AGENT
+    wait_for_wiktionary_request_slot
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
                                open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
     unless response.is_a?(Net::HTTPSuccess)
@@ -504,6 +508,17 @@ class WiktionaryVerbLemmaValidator
     false
   end
 
+  def wait_for_wiktionary_request_slot
+    @request_mutex.synchronize do
+      now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      if @last_request_at
+        remaining = MIN_REQUEST_INTERVAL - (now - @last_request_at)
+        sleep(remaining) if remaining.positive?
+      end
+      @last_request_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    end
+  end
+
   def fetch_pages(words, endpoint: @endpoint)
     uri = URI(endpoint)
     uri.query = URI.encode_www_form(
@@ -519,6 +534,7 @@ class WiktionaryVerbLemmaValidator
     request = Net::HTTP::Get.new(uri)
     request['Accept'] = 'application/json'
     request['User-Agent'] = USER_AGENT
+    wait_for_wiktionary_request_slot
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
                                open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
     unless response.is_a?(Net::HTTPSuccess)
