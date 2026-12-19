@@ -29,7 +29,7 @@ class PackagedUpdateService
   MAX_DOWNLOAD_BYTES = 500 * 1024 * 1024
   MAX_MANIFEST_BYTES = 1024 * 1024
 
-  Result = Struct.new(:status, :version, :error, keyword_init: true)
+  Result = Struct.new(:status, :version, :error, :executable_path, keyword_init: true)
 
   def check
     update_data = load_update_data
@@ -46,8 +46,15 @@ class PackagedUpdateService
 
     target = update_data[:target]
     temporary = download_executable(update_data[:asset], target)
-    schedule_replacement(temporary, target)
-    Result.new(status: :scheduled, version: update_data[:version])
+    if windows_platform?
+      schedule_windows_replacement(temporary, target)
+      Result.new(status: :scheduled, version: update_data[:version])
+    else
+      # On Linux and macOS, rename atomically replaces the on-disk executable
+      # even while this process is running. The caller then execs it in-place.
+      File.rename(temporary, target)
+      Result.new(status: :replaced, version: update_data[:version], executable_path: target)
+    end
   rescue StandardError => e
     File.delete(temporary) if defined?(temporary) && temporary && File.file?(temporary)
     Result.new(status: :error, error: e.message)
@@ -282,47 +289,13 @@ class PackagedUpdateService
     buffer[0, length * 2].force_encoding(Encoding::UTF_16LE).encode(Encoding::UTF_8)
   end
 
-  def schedule_replacement(temporary, target)
-    if RbConfig::CONFIG['host_os'].match?(/mswin|mingw|cygwin/i)
-      schedule_windows_replacement(temporary, target)
-    else
-      schedule_unix_replacement(temporary, target)
-    end
-  end
-
-  def schedule_unix_replacement(temporary, target)
-    helper = File.join(Dir.tmpdir, "slovoklad-update-#{Process.pid}-#{SecureRandom.hex(8)}.sh")
-    script = <<~'SH'
-      parent_pid="$1"
-      target="$2"
-      temporary="$3"
-      shift 3
-
-      while kill -0 "$parent_pid" 2>/dev/null; do
-        sleep 0.2
-      done
-
-      if mv -f "$temporary" "$target"; then
-        chmod 755 "$target"
-        rm -f "$0"
-        exec "$target" "$@"
-      fi
-
-      rm -f "$temporary" "$0"
-      exit 1
-    SH
-
-    write_helper(helper, script)
-    pid = Process.spawn('/bin/sh', helper, Process.pid.to_s, target, temporary, *ARGV)
-    Process.detach(pid)
-  rescue StandardError
-    File.delete(helper) if defined?(helper) && helper && File.file?(helper)
-    raise
+  def windows_platform?
+    RbConfig::CONFIG['host_os'].match?(/mswin|mingw|cygwin/i)
   end
 
   def schedule_windows_replacement(temporary, target)
     helper = File.join(Dir.tmpdir, "slovoklad-update-#{Process.pid}-#{SecureRandom.hex(8)}.ps1")
-    encoded_arguments = Base64.strict_encode64(ARGV.map { |argument| quote_windows_argument(argument) }.join(' '))
+    encoded_arguments = Base64.strict_encode64(original_application_arguments.map { |argument| quote_windows_argument(argument) }.join(' '))
     script = <<~'POWERSHELL'
       $ErrorActionPreference = 'Stop'
       $parentPid = [int]$args[0]
@@ -360,6 +333,10 @@ class PackagedUpdateService
       file.flush
       file.fsync
     end
+  end
+
+  def original_application_arguments
+    defined?(APP_ORIGINAL_ARGV) ? APP_ORIGINAL_ARGV : ARGV
   end
 
   def quote_windows_argument(argument)
