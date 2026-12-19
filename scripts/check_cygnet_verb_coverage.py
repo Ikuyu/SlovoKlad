@@ -179,6 +179,7 @@ def inspect_lemma(connection: sqlite3.Connection, language: str, target_language
         item["target_verbs"].sort()
     return {
         "source_language": language,
+        "target_language": target_language,
         "source_lemma": lemma,
         "source_match": source_match,
         "status": "target_verb_found" if targets else "no_target_verb_in_shared_synset",
