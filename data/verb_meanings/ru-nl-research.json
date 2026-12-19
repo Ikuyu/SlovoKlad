@@ -83,6 +83,18 @@
       "name": "Russische Grammatica — Overzicht werkwoorden (1)",
       "url": "https://www.russischegrammatica.nl/overzicht-werkwoorden-1/",
       "supports": "Russian imperfective/perfective verbs paired with Dutch meanings; aspectual partners are explicitly listed where shown."
+    },
+    {
+      "id": "nl-wiktionary-russian-lemmas",
+      "name": "Nederlands WikiWoordenboek — Russische werkwoordlemma's",
+      "url": "https://nl.wiktionary.org/wiki/WikiWoordenboek:Lijst_van_Russische_woorden",
+      "supports": "Individual Russian verb pages provide Dutch glosses and aspect information for называть, бежать and снять/снимать."
+    },
+    {
+      "id": "nl-wiktionary-swadesh-russian",
+      "name": "Nederlands WikiWoordenboek — Swadeshlijst Russisch",
+      "url": "https://nl.wiktionary.org/wiki/WikiWoordenboek:Swadeshlijst_Russisch",
+      "supports": "Dutch-to-Russian basic vocabulary list explicitly pairs Dutch verbs with Russian equivalents, including zwemmen–плавать, wassen–мыть and tellen–считать."
     }
   ],
   "entries": [
@@ -1148,6 +1160,84 @@
       ],
       "evidence": "direct_ru_nl",
       "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "называть",
+      "meanings": [
+        "noemen"
+      ],
+      "source_ids": [
+        "nl-wiktionary-russian-lemmas"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "WikiWoordenboek geeft de Nederlandse werkwoordbetekenis noemen."
+    },
+    {
+      "infinitive": "бежать",
+      "meanings": [
+        "rennen"
+      ],
+      "source_ids": [
+        "nl-wiktionary-russian-lemmas"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "WikiWoordenboek geeft rennen als betekenis van бежать."
+    },
+    {
+      "infinitive": "снимать",
+      "meanings": [
+        "afnemen",
+        "huren"
+      ],
+      "source_ids": [
+        "nl-wiktionary-russian-lemmas"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "De pagina voor perfectief снять vermeldt снимать als imperfectief aspectpartner en geeft afnemen/afhalen en huren."
+    },
+    {
+      "infinitive": "считать",
+      "meanings": [
+        "tellen"
+      ],
+      "source_ids": [
+        "nl-wiktionary-swadesh-russian"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "De Swadeshlijst koppelt tellen expliciet aan считать."
+    },
+    {
+      "infinitive": "плавать",
+      "meanings": [
+        "zwemmen"
+      ],
+      "source_ids": [
+        "nl-wiktionary-swadesh-russian"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "De Swadeshlijst koppelt zwemmen expliciet aan плавать."
+    },
+    {
+      "infinitive": "мыть",
+      "meanings": [
+        "wassen"
+      ],
+      "source_ids": [
+        "nl-wiktionary-swadesh-russian"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "De Swadeshlijst koppelt wassen expliciet aan мыть."
+    },
+    {
+      "infinitive": "уметь",
+      "meanings": [
+        "kunnen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica geeft 'kunnen, de vaardigheid bezitten' als betekenis."
     }
   ],
   "verb_only_evidence_without_direct_dutch_meaning": [
@@ -1162,9 +1252,9 @@
     }
   ],
   "reconstruction_status": {
-    "direct_or_cross_checked_dutch_verb_entries": 94,
+    "direct_or_cross_checked_dutch_verb_entries": 101,
     "verb_status_only_entries": 1,
-    "remaining_dataset_entries_not_yet_reconstructed": 15,
+    "remaining_dataset_entries_not_yet_reconstructed": 8,
     "warning": "Partial reconstruction only. Counts represent entries with a recorded source, not a claim that every sense is exhaustive or semantically equivalent in every context."
   }
 }
