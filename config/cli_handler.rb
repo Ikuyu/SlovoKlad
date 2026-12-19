@@ -611,7 +611,15 @@ module CliHandler
       puts '  2) Google Translate (online)'
       print 'Select [1–2]: '
       $stdout.flush
-      answer = $stdin.gets.to_s.strip.downcase
+      answer = if $stdin.tty?
+                 $stdin.getch.tap do |key|
+                   print key
+                   puts
+                 end
+               else
+                 $stdin.gets
+               end
+      answer = answer.to_s.strip.downcase
       return 'cygnet' if answer == '1'
       return 'google' if answer == '2'
       return nil if answer.empty? && !$stdin.tty?
@@ -626,7 +634,15 @@ module CliHandler
       puts '  2) Replace all'
       print 'Select [1–2]: '
       $stdout.flush
-      answer = $stdin.gets.to_s.strip.downcase
+      answer = if $stdin.tty?
+                 $stdin.getch.tap do |key|
+                   print key
+                   puts
+                 end
+               else
+                 $stdin.gets
+               end
+      answer = answer.to_s.strip.downcase
       return :fill_missing if answer == '1'
       return :replace if answer == '2'
       return nil if answer.empty? && !$stdin.tty?
