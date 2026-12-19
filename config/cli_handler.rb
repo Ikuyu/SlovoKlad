@@ -738,8 +738,8 @@ module CliHandler
       if prompt_yes_no('Cygnet database is not installed. Download the database now (about 90 MB compressed)?', default: true)
         with_cli_spinner('Downloading Cygnet database') { CygnetVerbMeaningLookup.download! }
       else
-        puts 'Using Google Translate for this action because the Cygnet download was declined.'
-        strategy = 'google'
+        puts 'Cygnet download declined. Restart Fill meanings and choose option 2 for Google Translate.'
+        return
       end
     end
 
