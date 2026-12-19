@@ -1051,14 +1051,16 @@
     {
       "infinitive": "болеть",
       "meanings": [
-        "aanmoedigen",
-        "supporter zijn van"
+        "supporter zijn van",
+        "aanmoedigen"
       ],
       "source_ids": [
-        "russische-grammatica-overzicht-werkwoorden-1"
+        "russische-grammatica-overzicht-werkwoorden-1",
+        "openrussian-bolеть",
+        "duke-seelrc-bolеть"
       ],
       "evidence": "direct_ru_nl",
-      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+      "notes": "Russische Grammatica geeft 'aanmoedigen, supporter zijn (van)' voor болеть за. Dit dekt de sportbetekenis; de andere betekenissen (ziek zijn, pijn hebben) zijn hiermee niet vertaald."
     },
     {
       "infinitive": "сделать",
@@ -1240,21 +1242,11 @@
       "notes": "Russische Grammatica geeft 'kunnen, de vaardigheid bezitten' als betekenis."
     }
   ],
-  "verb_only_evidence_without_direct_dutch_meaning": [
-    {
-      "infinitive": "болеть",
-      "source_ids": [
-        "openrussian-bolеть",
-        "duke-seelrc-bolеть"
-      ],
-      "evidence": "verb_status_and_english_gloss_only",
-      "notes": "The sources confirm verb status and English senses. Dutch equivalents still require a direct Dutch source or a separately documented translation step."
-    }
-  ],
+  "verb_only_evidence_without_direct_dutch_meaning": [],
   "reconstruction_status": {
     "direct_or_cross_checked_dutch_verb_entries": 101,
-    "verb_status_only_entries": 1,
-    "remaining_dataset_entries_not_yet_reconstructed": 8,
+    "verb_status_only_entries": 0,
+    "remaining_dataset_entries_not_yet_reconstructed": 9,
     "warning": "Partial reconstruction only. Counts represent entries with a recorded source, not a claim that every sense is exhaustive or semantically equivalent in every context."
   }
 }
