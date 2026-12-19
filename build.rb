@@ -407,8 +407,10 @@ end
 def prepare_gem_executable_path
   # `gem install` can place executables in RubyGems' bindir without that
   # directory being present in PATH (notably on GitHub-hosted runners).
-  gem_bin = Gem.bindir
-  ENV['PATH'] = [gem_bin, ENV.fetch('PATH', '')].reject(&:empty?).join(File::PATH_SEPARATOR)
+  # Resolve the executable through RubyGems itself instead of assuming that
+  # Gem.bindir is the directory where this gem installed its command.
+  gem_bin = File.dirname(Gem.bin_path('tebako', 'tebako'))
+  ENV['PATH'] = [gem_bin, Gem.bindir, ENV.fetch('PATH', '')].reject(&:empty?).uniq.join(File::PATH_SEPARATOR)
 end
 
 def ensure_tebako_installed
