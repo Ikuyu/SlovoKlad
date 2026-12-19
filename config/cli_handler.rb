@@ -1168,7 +1168,7 @@ module CliHandler
       template = VerbLanguageTemplates.fetch(language)
       next unless template
 
-      puts format('  %-3s %s', language, template[:language_name])
+      puts "- #{language} — #{template[:language_name]}"
     end
   end
 
