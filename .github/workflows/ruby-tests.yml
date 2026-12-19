@@ -50,6 +50,9 @@ jobs:
         with:
           ruby-version: '3.3'
 
+      - name: Install SQLite dependency for Cygnet tests
+        run: gem install sqlite3 --no-document
+
       - name: Check application and build syntax
         run: |
           ruby -c app.rb
