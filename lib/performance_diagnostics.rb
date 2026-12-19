@@ -63,7 +63,7 @@ module SlovoKladPerformanceDiagnostics
 
         wrappers.define_method(wrapped_name) do |*args, **kwargs, &block|
           wall_started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-          cpu_started = process_cpu_time
+          cpu_started = SlovoKladPerformanceDiagnostics.process_cpu_time
           gc_before = GC.stat
           if wrapped_name == :process_application_event
             @slovoklad_perf_current_event = SlovoKladPerformanceDiagnostics.describe_event(args.first)
@@ -77,7 +77,7 @@ module SlovoKladPerformanceDiagnostics
             raise
           ensure
             wall_ms = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - wall_started) * 1000.0
-            cpu_ms = cpu_started && process_cpu_time ? (process_cpu_time - cpu_started) * 1000.0 : nil
+            cpu_ms = cpu_started && SlovoKladPerformanceDiagnostics.process_cpu_time ? (SlovoKladPerformanceDiagnostics.process_cpu_time - cpu_started) * 1000.0 : nil
             gc_after = GC.stat
             SlovoKladPerformanceDiagnostics.record(
               self,
@@ -163,7 +163,7 @@ module SlovoKladPerformanceDiagnostics
         nil
       end
 
-      append(
+      append({
         record_type: 'startup',
         timestamp: Time.now.utc.iso8601(3),
         ruby: RUBY_VERSION,
@@ -177,7 +177,7 @@ module SlovoKladPerformanceDiagnostics
         stdin_tty: $stdin.tty?,
         terminal_size: terminal_size,
         pid: Process.pid
-      )
+      })
     end
 
     def append(payload)
