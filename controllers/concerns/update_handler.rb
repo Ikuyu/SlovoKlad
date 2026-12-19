@@ -144,7 +144,7 @@ module UpdateHandler
   end
 
   def show_update_error(error)
-    message = AppConfig.settings.language_string(:statusbar_update_error).gsub('%{error}', error.to_s)
+    message = AppConfig.settings.language_string(:statusbar_update_error).gsub('%{error}', error.to_s.gsub('%', '%%'))
     trigger_statusbar_message(message, type: :error, beep: true)
   end
 end
