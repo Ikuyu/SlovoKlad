@@ -1940,6 +1940,22 @@ def handle_custom_verb_table_delete_confirmation(key)
   end
 end
 
+# Annuleert alleen de lopende Fill meanings-keuze. Command mode blijft actief,
+# zodat een volgende Escape pas het paneel verlaat.
+def cancel_verb_meaning_fill_prompt
+  @awaiting_verb_meaning_fill = nil
+  @verb_meaning_fill_prompt = nil
+  @status_message = nil if defined?(@status_message)
+  @status_message_expires_at = nil if defined?(@status_message_expires_at)
+  @command_mode_visible = true
+  @active_focus = :command_mode
+  @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+  @statusbar_field.placeholder = '' if defined?(@statusbar_field) && @statusbar_field
+  @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
+  @statusbar_field.is_focused = true if defined?(@statusbar_field) && @statusbar_field
+  true
+end
+
 # Verwerkt toetsen en bevestigingsprompts wanneer de command/statusbalk focus heeft.
 def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has_shift_check)
   return nil unless defined?(@active_focus) && @active_focus == :command_mode
@@ -1958,21 +1974,7 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
     clean_key = key.to_s.strip.sub(/\A:/, '').downcase
     is_escape = key == :escape || key == "\e" || %w[escape esc].include?(clean_key)
 
-    if is_escape
-      @awaiting_verb_meaning_fill = nil
-      @verb_meaning_fill_prompt = nil
-      @status_message = nil if defined?(@status_message)
-      @status_message_expires_at = nil if defined?(@status_message_expires_at)
-      @command_mode_visible = false
-      @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
-      @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
-      @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
-      @active_focus = @menu_origin_focus || @last_focus || :table
-      @active_focus = :table unless %i[tree table].include?(@active_focus)
-      @last_focus = @active_focus
-      @menu_origin_focus = nil
-      return true
-    end
+    return cancel_verb_meaning_fill_prompt if is_escape
 
     @status_message = nil if defined?(@status_message)
     handle_verb_meaning_fill_statusbar_input(clean_key)
@@ -2110,11 +2112,8 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
     true
   elsif is_escape_trigger
-    if defined?(@awaiting_verb_meaning_fill) && @awaiting_verb_meaning_fill
-      @awaiting_verb_meaning_fill = nil
-      @status_message = nil if defined?(@status_message)
-      @status_message_expires_at = nil if defined?(@status_message_expires_at)
-    end
+    return cancel_verb_meaning_fill_prompt if defined?(@awaiting_verb_meaning_fill) && @awaiting_verb_meaning_fill
+
     SoundManager.play(:switch)
     trigger_spinner
     @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
