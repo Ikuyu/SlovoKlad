@@ -812,7 +812,11 @@ class RatatuiRubyApp
     @statusbar_field.placeholder = placeholder.to_s if defined?(@statusbar_field) && @statusbar_field
     @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
     @statusbar_field.is_focused = true if defined?(@statusbar_field) && @statusbar_field
-    trigger_statusbar_message(message, type: :info, beep: false, expires: false)
+    # Keep the prompt beside the editable field. A status message would replace
+    # the command line in the bottom renderer and hide its placeholder/cursor.
+    @verb_meaning_fill_prompt = message.to_s
+    @status_message = nil if defined?(@status_message)
+    @status_message_expires_at = nil if defined?(@status_message_expires_at)
     false
   end
 
