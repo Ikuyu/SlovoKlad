@@ -999,11 +999,15 @@ def build_executable(terminal_command = nil, ruby_version: tebako_ruby_version)
 
   info("Building #{platform.upcase} executable...")
 
+  # Tebako appends .exe automatically on Windows; pass the extensionless
+  # path there while still verifying the final .exe output below.
+  packager_output = platform == 'windows' ? File.join(platform_dir, name) : output
+
   command = [
     'tebako', 'press',
     '-r', STAGING_DIR,
     '-e', ENTRY_POINT,
-    '-o', output,
+    '-o', packager_output,
     '-R', ruby_version,
     '-m', 'self-contained'
   ]
