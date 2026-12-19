@@ -14,8 +14,18 @@ module UpdateHandler
       @manual_update_result << UpdateService::Result.new(status: :error, error: e.message)
     end
 
-    @menu_origin_focus ||= @last_focus if %i[tree table].include?(@last_focus)
-    @menu_origin_focus ||= @cockpit_panel_anchor if %i[tree table].include?(@cockpit_panel_anchor)
+    @update_return_focus =
+      if %i[tree table].include?(@menu_origin_focus)
+        @menu_origin_focus
+      elsif %i[tree table].include?(@cockpit_panel_anchor)
+        @cockpit_panel_anchor
+      elsif %i[tree table].include?(@last_focus)
+        @last_focus
+      elsif %i[tree table].include?(@active_focus)
+        @active_focus
+      else
+        :tree
+      end
     @command_mode_visible = true
     @statusbar_field.text = '' if @statusbar_field
     @statusbar_field.is_focused = false if @statusbar_field
@@ -138,9 +148,10 @@ module UpdateHandler
     @statusbar_field.text = '' if @statusbar_field
     @statusbar_field.is_focused = false if @statusbar_field
     @statusbar_field.cursor_index = 0 if @statusbar_field&.respond_to?(:cursor_index=)
-    @active_focus = @menu_origin_focus || @last_focus
+    @active_focus = @update_return_focus || @menu_origin_focus || @last_focus
     @active_focus = :tree unless %i[tree table].include?(@active_focus)
     @last_focus = @active_focus
+    @update_return_focus = nil
     @status_message = nil
     @status_message_expires_at = nil
   end
