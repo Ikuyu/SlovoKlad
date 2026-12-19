@@ -7,12 +7,23 @@ require_relative 'verb_meaning_lookup_factory'
 
 # Fills missing meanings in one verb table without replacing existing entries.
 class VerbTableMeaningFillService
-  def initialize(language_detector: GoogleTranslateDeckLanguageDetector.new, lookup: nil, strategy: 'google')
+  def initialize(language_detector: GoogleTranslateDeckLanguageDetector.new, lookup: nil, strategy: 'google', google_config: {})
     @language_detector = language_detector
-    @lookup = lookup || VerbMeaningLookupFactory.build(strategy: strategy)
+    @lookup = lookup || VerbMeaningLookupFactory.build(strategy: strategy, google_config: google_config)
   end
 
-  def fill(table, target_language: nil)
+  def fill_many(tables, target_language:)
+    totals = { filled: 0, skipped: 0, failed: 0, retry_later: 0 }
+    Array(tables).each do |table|
+      stats = fill(table, target_language: target_language, close_lookup: false)
+      totals.each_key { |key| totals[key] += stats.fetch(key, 0).to_i }
+    end
+    totals.merge(language: target_language)
+  ensure
+    @lookup.close if @lookup.respond_to?(:close)
+  end
+
+  def fill(table, target_language: nil, close_lookup: true)
     meaning_language = table.meaning_language.to_s.strip.downcase
     meanings = Array(table.verbs).filter_map do |verb|
       value = if meaning_language.empty?
@@ -46,9 +57,13 @@ class VerbTableMeaningFillService
 
     results = @lookup.lookup_many(tasks.map { |task| task[:request] })
     filled = 0
+    retry_later = 0
     tasks.each_with_index do |task, index|
       result = results[index] || {}
-      next if result[:meaning].to_s.strip.empty?
+      if result[:meaning].to_s.strip.empty?
+        retry_later += 1 if result[:retryable]
+        next
+      end
 
       verb = task[:verb]
       verb.set_meaning(language, result[:meaning])
@@ -59,7 +74,13 @@ class VerbTableMeaningFillService
       filled += 1
     end
     table.meaning_language = language
-    @lookup.close if @lookup.respond_to?(:close)
-    { language: language, filled: filled, skipped: skipped, failed: tasks.length - filled }
+    @lookup.close if close_lookup && @lookup.respond_to?(:close)
+    {
+      language: language,
+      filled: filled,
+      skipped: skipped,
+      failed: tasks.length - filled,
+      retry_later: retry_later
+    }
   end
 end
