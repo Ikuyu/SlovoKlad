@@ -12,6 +12,12 @@ require 'yaml'
 require 'rubygems/version'
 
 class PackagedUpdateService
+  APP_ROOT = begin
+    File.realpath(File.expand_path('..', __dir__))
+  rescue SystemCallError
+    File.expand_path('..', __dir__)
+  end.freeze
+
   UPDATE_MANIFEST_URL = ''.freeze
   HTTP_OPEN_TIMEOUT = 10
   HTTP_READ_TIMEOUT = 30
@@ -87,7 +93,7 @@ class PackagedUpdateService
   end
 
   def current_application_version
-    metadata_path = File.join(UpdateService::APP_ROOT, 'app_info.yml')
+    metadata_path = File.join(APP_ROOT, 'app_info.yml')
     metadata = YAML.safe_load(File.read(metadata_path), permitted_classes: [], aliases: false) || {}
     Gem::Version.new(metadata.fetch('app_version').to_s.sub(/\Av/i, ''))
   end
@@ -327,7 +333,8 @@ class PackagedUpdateService
         Move-Item -LiteralPath $temporary -Destination $target -Force
         Start-Process -FilePath $target -ArgumentList $arguments
       } catch {
-        $_ | Out-File -FilePath "$target.update.log" -Append
+        $_ | Out-File -FilePath "$temporary.update.log" -Append
+        Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue
       }
 
       Remove-Item -LiteralPath $MyInvocation.MyCommand.Path -Force -ErrorAction SilentlyContinue

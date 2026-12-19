@@ -15,7 +15,11 @@ Example manifest shape:
   "version": "0.15.0",
   "platforms": {
     "linux-x86_64": {
-      "url": "https://<public-r2-domain>/linux/slovoklad",
+      "url": "https://<public-r2-domain>/linux-x86_64/slovoklad",
+      "sha256": "<64-character-sha256>"
+    },
+    "linux-aarch64": {
+      "url": "https://<public-r2-domain>/linux-aarch64/slovoklad",
       "sha256": "<64-character-sha256>"
     },
     "windows-x86_64": {
