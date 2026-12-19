@@ -101,6 +101,21 @@ class CliVerbTableImportTest < Minitest::Test
     assert_equal true, options[:import_verb_tables]
   end
 
+
+  def test_cli_can_select_cygnet_translation_route
+    route, = with_confirmation_input("1\n") do
+      CliHandler.send(:prompt_verb_meaning_route)
+    end
+    assert_equal 'cygnet', route
+  end
+
+  def test_cli_can_select_google_translation_route
+    route, = with_confirmation_input("2\n") do
+      CliHandler.send(:prompt_verb_meaning_route)
+    end
+    assert_equal 'google', route
+  end
+
   def test_fill_verb_meanings_option_selects_online_lookup_action
     options = CliHandler.send(:default_options)
     parser = CliHandler.send(:build_option_parser, options)
