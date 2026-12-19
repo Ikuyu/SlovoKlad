@@ -25,24 +25,26 @@ module EnglishBridgeSemiticSample
     end
   end
 
-  def self.load_glosses(path)
+  def self.load_glosses(directory)
     wanted = LANGUAGES.to_h { |language, words| [language, words.to_h { |word| [word, []] }] }
-    Zlib::GzipReader.open(path) do |gzip|
-      gzip.each_line do |line|
-        record = JSON.parse(line)
-        language = record['lang_code'].to_s
-        lemma = record['word'].to_s.unicode_normalize(:nfc)
-        next unless wanted.dig(language, lemma)
-        next unless record['pos'] == 'verb'
+    LANGUAGES.each_key do |language|
+      path = File.join(directory, "#{language}-extract.jsonl.gz")
+      Zlib::GzipReader.open(path) do |gzip|
+        gzip.each_line do |line|
+          record = JSON.parse(line)
+          lemma = record['word'].to_s.unicode_normalize(:nfc)
+          next unless wanted.dig(language, lemma)
+          next unless record['pos'] == 'verb'
 
-        Array(record['senses']).each do |sense|
-          Array(sense['glosses']).each do |gloss|
-            text = gloss.to_s.strip
-            wanted[language][lemma] << text unless text.empty?
+          Array(record['senses']).each do |sense|
+            Array(sense['glosses']).each do |gloss|
+              text = gloss.to_s.strip
+              wanted[language][lemma] << text unless text.empty?
+            end
           end
+        rescue JSON::ParserError
+          next
         end
-      rescue JSON::ParserError
-        next
       end
     end
     wanted
