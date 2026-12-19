@@ -3,6 +3,7 @@ require 'io/console'
 require 'json'
 require 'optparse'
 require 'shellwords'
+require 'stringio'
 require 'yaml'
 require 'ffi'
 require_relative 'verb_language_templates'
@@ -682,28 +683,43 @@ module CliHandler
   private_class_method def self.with_cli_spinner(message)
     return yield unless $stderr.tty? && ENV['TERM'] != 'dumb'
 
+    output_stdout = $stdout
+    output_stderr = $stderr
+    captured_stdout = StringIO.new
+    captured_stderr = StringIO.new
     frames = %w[⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏]
     spinner_color = ENV['NO_COLOR'] ? '' : "\e[36m"
     color_reset = spinner_color.empty? ? '' : "\e[39m"
     running = true
+
     spinner = Thread.new do
       index = 0
       while running
         frame = frames[index % frames.length]
-        $stderr.write("\r#{spinner_color}#{frame}#{color_reset} #{message}")
-        $stderr.flush
+        output_stderr.write("\r#{spinner_color}#{frame}#{color_reset} #{message}")
+        output_stderr.flush
         index += 1
         sleep 0.1
       end
     end
 
+    # Keep messages produced by the operation out of the spinner line. They
+    # are replayed only after the spinner has stopped and its line is cleared.
+    $stdout = captured_stdout
+    $stderr = captured_stderr
     yield
   ensure
     if spinner
       running = false
       spinner.join
-      $stderr.write("\r\e[2K\n")
-      $stderr.flush
+      $stdout = output_stdout
+      $stderr = output_stderr
+      output_stderr.write("\r\e[2K\n")
+      output_stderr.flush
+      output_stdout.write(captured_stdout.string) unless captured_stdout.string.empty?
+      output_stderr.write(captured_stderr.string) unless captured_stderr.string.empty?
+      output_stdout.flush
+      output_stderr.flush
     end
   end
 
