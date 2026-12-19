@@ -242,7 +242,7 @@ def error(message)
 end
 
 def image_magick_command
-  return 'magick' if system(image_magick_command, '-version', out: File::NULL, err: File::NULL)
+  return 'magick' if system('magick', '-version', out: File::NULL, err: File::NULL)
   return 'convert' if system('convert', '-version', out: File::NULL, err: File::NULL)
 
   nil
