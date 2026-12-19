@@ -10,12 +10,14 @@
 # The instrumentation is completely inactive unless the environment variable
 # is explicitly enabled.
 
-require 'json'
-require 'fileutils'
-require 'time'
-
 module SlovoKladPerformanceDiagnostics
   ENABLED = ENV['SLOVOKLAD_PERF_DIAGNOSTICS'] == '1'
+
+  if ENABLED
+    require 'json'
+    require 'fileutils'
+    require 'time'
+  end
   MAX_LOG_BYTES = 5 * 1024 * 1024
   LOG_PATH = ENV['SLOVOKLAD_PERF_LOG'].to_s.empty? ?
     File.join(ENV.fetch('XDG_DATA_HOME', File.join(Dir.home, '.local', 'share')),
