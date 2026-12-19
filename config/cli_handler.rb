@@ -780,7 +780,8 @@ module CliHandler
     end
 
     not_confirmed = [stats[:failed] - stats[:retry_later], 0].max
-    puts "Finished: processed #{total} verb(s); updated #{stats[:filled]}; kept #{stats[:skipped]} existing meaning(s); not confirmed #{not_confirmed}; retry later #{stats[:retry_later]}."
+    outcome_label = strategy == 'cygnet' ? 'no verb-to-verb match' : 'not confirmed'
+    puts "Finished: processed #{total} verb(s); updated #{stats[:filled]}; kept #{stats[:skipped]} existing meaning(s); #{outcome_label} #{not_confirmed}; retry later #{stats[:retry_later]}."
   end
 
   private_class_method def self.execute_fill_and_import_to_deck_action(db, target_file, deck_index, terms_file, target_language)
