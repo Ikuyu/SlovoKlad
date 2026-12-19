@@ -797,16 +797,19 @@ class RatatuiRubyApp
       table: table, verbs: target_verbs, target_language: nil, strategy: nil, step: :language
     }
     show_verb_meaning_fill_statusbar_prompt(
-      AppConfig.settings.language_string(:context_generation_language_title) + ': ' +
-        AppConfig.settings.language_string(:context_generation_language_placeholder)
+      AppConfig.settings.language_string(:context_generation_language_title),
+      placeholder: AppConfig.settings.language_string(:context_generation_language_placeholder)
     )
   end
 
   # Use the existing command/status bar text field for every step of this flow.
-  def show_verb_meaning_fill_statusbar_prompt(message)
+  # RatinField renders its placeholder as subdued guidance and hides it as soon
+  # as the user starts typing; it is never part of the submitted value.
+  def show_verb_meaning_fill_statusbar_prompt(message, placeholder: '')
     @command_mode_visible = true
     @active_focus = :command_mode
     @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+    @statusbar_field.placeholder = placeholder.to_s if defined?(@statusbar_field) && @statusbar_field
     @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
     @statusbar_field.is_focused = true if defined?(@statusbar_field) && @statusbar_field
     trigger_statusbar_message(message, type: :info, beep: false, expires: false)
