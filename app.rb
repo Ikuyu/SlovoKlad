@@ -828,6 +828,9 @@ class RatatuiRubyApp
     value = input.to_s.strip.downcase
     warn_and_retry = lambda do |message|
       @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+      if context[:step] == :language && defined?(@statusbar_field) && @statusbar_field
+        @statusbar_field.placeholder = settings.language_string(:context_generation_language_placeholder)
+      end
       @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
       trigger_statusbar_message(message, type: :warning, beep: settings.sounds, expires: false)
       @active_focus = :command_mode
