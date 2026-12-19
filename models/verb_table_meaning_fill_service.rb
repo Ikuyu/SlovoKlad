@@ -7,9 +7,9 @@ require_relative 'verb_meaning_lookup_factory'
 
 # Fills verb meanings in one verb table, optionally replacing existing entries.
 class VerbTableMeaningFillService
-  def initialize(language_detector: GoogleTranslateDeckLanguageDetector.new, lookup: nil, strategy: 'google', google_config: {}, batch_endpoint_for_single: false)
+  def initialize(language_detector: GoogleTranslateDeckLanguageDetector.new, lookup: nil, strategy: 'google', google_config: {}, batch_endpoint_for_single: false, include_sourced_data: true)
     @language_detector = language_detector
-    @lookup = lookup || VerbMeaningLookupFactory.build(strategy: strategy, google_config: google_config, batch_endpoint_for_single: batch_endpoint_for_single)
+    @lookup = lookup || VerbMeaningLookupFactory.build(strategy: strategy, google_config: google_config, batch_endpoint_for_single: batch_endpoint_for_single, include_sourced_data: include_sourced_data)
   end
 
   def fill_many(tables, target_language:, replace_existing: false)
