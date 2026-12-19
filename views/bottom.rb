@@ -158,8 +158,7 @@ def draw_bottom_region(tui, frame, region)
       # =========================================================================
 
       # Keep the regular Vim-style prompt, or show the active question label.
-      prefix_style = prompt_label.empty? ? { fg: active_text, bg: bg_color } :
-                                           { fg: settings.theme_item(:window_title), bg: bg_color }
+      prefix_style = { fg: active_text, bg: bg_color }
       spans = [
         RatatuiRuby::Text::Span.new(content: prompt_prefix, style: prefix_style)
       ]
