@@ -138,6 +138,7 @@ jobs:
           ruby -c models/csv_codec.rb
           ruby -c controllers/concerns/regex_safety.rb
           ruby -c controllers/concerns/statusbar_handler.rb
+          ruby -c controllers/concerns/notifications_handler.rb
           ruby -c controllers/concerns/update_handler.rb
           ruby -c controllers/concerns/menu_input_handler.rb
           ruby -c views/menubar.rb
