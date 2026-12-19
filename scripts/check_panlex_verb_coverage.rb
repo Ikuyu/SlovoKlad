@@ -175,6 +175,7 @@ if $PROGRAM_NAME == __FILE__
   pairs_value = PanlexVerbCoverageCheck::DEFAULT_PAIRS.join(',') if pairs_value.empty?
   pairs = pairs_value.split(',').map(&:strip).reject(&:empty?)
   FileUtils.mkdir_p(File.dirname(output))
-  limit = Integer(ENV.fetch('PANLEX_LIMIT', '10'))
+  limit_value = ENV['PANLEX_LIMIT'].to_s.strip
+  limit = Integer(limit_value.empty? ? '10' : limit_value)
   PanlexVerbCoverageCheck.new(output_path: output, pairs: pairs, limit: limit).run
 end
