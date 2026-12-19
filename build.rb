@@ -275,10 +275,10 @@ end
 # ============================================================
 
 def tebako_cli_version
-  output, status = Open3.capture2('tebako', '--version')
-  return nil unless status.success?
-
-  output[/version\s+([0-9]+\.[0-9]+\.[0-9]+)/i, 1]
+  output, error_output, _status = Open3.capture3('tebako', '--version')
+  # Some Tebako versions print their version but return a non-zero status
+  # for this flag. Trust a clearly reported version, not that exit status.
+  "#{output}\n#{error_output}"[/version\s+([0-9]+\.[0-9]+\.[0-9]+)/i, 1]
 end
 
 def latest_tebako_cli_version
@@ -405,18 +405,22 @@ def install_latest_tebako_cli
 end
 
 def prepare_gem_executable_path
-  # `gem install` can place executables in RubyGems' bindir without that
-  # directory being present in PATH (notably on GitHub-hosted runners).
-  # Resolve the executable through RubyGems itself instead of assuming that
-  # Gem.bindir is the directory where this gem installed its command.
-  gem_bin = File.dirname(Gem.bin_path('tebako', 'tebako'))
-  ENV['PATH'] = [gem_bin, Gem.bindir, ENV.fetch('PATH', '')].reject(&:empty?).uniq.join(File::PATH_SEPARATOR)
+  # `gem install` can place executables outside the current PATH.
+  # Resolve the installed gem's executable when available, while still
+  # allowing a standalone Tebako installation already present in PATH.
+  gem_bin = begin
+    File.dirname(Gem.bin_path('tebako', 'tebako'))
+  rescue Gem::GemNotFoundException
+    nil
+  end
+  ENV['PATH'] = [gem_bin, Gem.bindir, ENV.fetch('PATH', '')].compact.reject(&:empty?).uniq.join(File::PATH_SEPARATOR)
 end
 
 def ensure_tebako_installed
-  return if system('tebako', '--version', out: File::NULL, err: File::NULL)
+  # --version is not a reliable health check for all Tebako CLI releases.
+  return if system('tebako', 'info', 'system', '--json', out: File::NULL, err: File::NULL)
 
-  error('Tebako CLI was not found.')
+  error('Tebako CLI was not found or could not run its system-info command.')
   puts 'Install instructions: https://www.tebako.org/docs/guides/install/'
   exit(1)
 end
