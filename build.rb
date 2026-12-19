@@ -63,12 +63,12 @@
 #
 # by Slovoklad at runtime.
 #
-# Tebako requires a complete Ruby version (x.y.z). The default below
-# is the newest MRI runtime currently published by the Tebako catalog.
-# Override it with TEBAKO_RUBY_VERSION when a newer compatible runtime
-# becomes available or when a specific runtime is needed.
+# Tebako requires a complete Ruby version (x.y.z). By default, the
+# exact Ruby version running this build script is passed to Tebako.
+# Override it with TEBAKO_RUBY_VERSION only when intentionally building
+# with a different runtime version.
 #
-# TEBAKO_RUBY_VERSION=4.0.9 ruby build.rb
+# TEBAKO_RUBY_VERSION=4.0.10 ruby build.rb
 
 require 'fileutils'
 require 'find'
@@ -87,16 +87,14 @@ STAGING_DIR = File.join(ROOT_DIR, 'dist_staging')
 
 ENTRY_POINT = 'app.rb'
 
-# Tebako's -R option requires a complete x.y.z version. Keep this
-# default aligned with the latest MRI runtime published in its catalog.
-TEBAKO_DEFAULT_RUBY_VERSION = '4.0.9'.freeze
-
+# Tebako's -R option requires a complete x.y.z version. Use the exact
+# interpreter version running this build script unless explicitly overridden.
 def tebako_ruby_version
   version = ENV.fetch('TEBAKO_RUBY_VERSION', '').strip
-  version = TEBAKO_DEFAULT_RUBY_VERSION if version.empty?
+  version = RUBY_VERSION if version.empty?
 
   unless version.match?(/\A\d+\.\d+\.\d+\z/)
-    error("Invalid TEBAKO_RUBY_VERSION: #{version.inspect}. Use a complete version such as 4.0.9.")
+    error("Invalid TEBAKO_RUBY_VERSION: #{version.inspect}. Expected a complete version such as #{RUBY_VERSION}.")
     exit(1)
   end
 
