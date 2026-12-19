@@ -873,7 +873,7 @@ class RatatuiRubyApp
         end
         @active_focus = :popup
         @popup.active_popup[:form_focus] = :consent
-        next true
+        next false
       end
 
       @active_focus = :table
