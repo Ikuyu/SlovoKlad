@@ -9,6 +9,7 @@ gem 'rubyzip'
 gem 'sqlite3'
 
 gem 'ffi'
+gem 'fiddle', '~> 1.1.8'
 gem 'unicode-display_width'
 
 gem 'native_audio'
