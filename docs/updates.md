@@ -19,19 +19,19 @@ Example manifest shape:
       "sha256": "<64-character-sha256>"
     },
     "linux-aarch64": {
-      "url": "https://github.com/Ikuyu/SlovoKlad/releases/download/v0.15.0/slovoklad-linux-aarch64",
+      "url": "https://tope.nu/updates.slovoklad/slovoklad-linux-aarch64",
       "sha256": "<64-character-sha256>"
     },
     "windows-x86_64": {
-      "url": "https://github.com/Ikuyu/SlovoKlad/releases/download/v0.15.0/slovoklad-windows-x86_64.exe",
+      "url": "https://tope.nu/updates.slovoklad/slovoklad-windows-x86_64.exe",
       "sha256": "<64-character-sha256>"
     },
     "macos-arm64": {
-      "url": "https://github.com/Ikuyu/SlovoKlad/releases/download/v0.15.0/slovoklad-macos-arm64",
+      "url": "https://tope.nu/updates.slovoklad/slovoklad-macos-arm64",
       "sha256": "<64-character-sha256>"
     },
     "macos-x86_64": {
-      "url": "https://github.com/Ikuyu/SlovoKlad/releases/download/v0.15.0/slovoklad-macos-x86_64",
+      "url": "https://tope.nu/updates.slovoklad/slovoklad-macos-x86_64",
       "sha256": "<64-character-sha256>"
     }
   }
