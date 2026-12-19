@@ -78,7 +78,7 @@ jobs:
           set -euo pipefail
 
           release="$(curl -fsSL https://api.github.com/repos/tamatebako/tebako/releases/latest)"
-          tag="$(jq -r '.tag_name' <<< "$release")"
+          tag="$(ruby -rjson -e 'puts JSON.parse(STDIN.read).fetch("tag_name")' <<< "$release")"
           machine="$(uname -m)"
           case "$machine" in
             x86_64|amd64) arch="x86_64" ;;
@@ -93,7 +93,7 @@ jobs:
           esac
 
           asset="tebako-${tag#v}-$target"
-          digest="$(jq -r --arg name "$asset" '.assets[] | select(.name == $name) | .digest' <<< "$release")"
+          digest="$(ruby -rjson -e 'r = JSON.parse(STDIN.read); a = r.fetch("assets").find { |item| item["name"] == ARGV.fetch(0) }; puts(a && a["digest"])' "$asset" <<< "$release")"
           test -n "$digest" && test "$digest" != "null" || {
             echo "Tebako release asset or SHA-256 not found: $asset"
             exit 1
@@ -103,7 +103,11 @@ jobs:
           mkdir -p "$install_dir"
           curl -fL "https://github.com/tamatebako/tebako/releases/download/$tag/$asset" -o "$install_dir/tebako"
           expected="${digest#sha256:}"
-          actual="$(sha256sum "$install_dir/tebako" | awk '{print $1}')"
+          if command -v sha256sum >/dev/null 2>&1; then
+            actual="$(sha256sum "$install_dir/tebako" | awk '{print $1}')"
+          else
+            actual="$(shasum -a 256 "$install_dir/tebako" | awk '{print $1}')"
+          fi
           test "$actual" = "$expected" || {
             echo "Tebako checksum verification failed"
             exit 1
