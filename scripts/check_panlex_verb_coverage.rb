@@ -94,33 +94,35 @@ class PanlexVerbCoverageCheck
 
   def request_with_retries(body)
     attempts = 0
-    begin
-      pace_request
-      request = Net::HTTP::Post.new(ENDPOINT)
-      request['Accept'] = 'application/json'
-      request['Content-Type'] = 'application/json'
-      request['User-Agent'] = 'SlovoKlad/1.0 (multilingual verb dictionary research)'
-      request.body = JSON.generate(body)
-      response = Net::HTTP.start(ENDPOINT.host, ENDPOINT.port, use_ssl: true,
-                                 open_timeout: 10, read_timeout: 15) do |http|
-        http.request(request)
+    loop do
+      begin
+        pace_request
+        request = Net::HTTP::Post.new(ENDPOINT)
+        request['Accept'] = 'application/json'
+        request['Content-Type'] = 'application/json'
+        request['User-Agent'] = 'SlovoKlad/1.0 (multilingual verb dictionary research)'
+        request.body = JSON.generate(body)
+        response = Net::HTTP.start(ENDPOINT.host, ENDPOINT.port, use_ssl: true,
+                                   open_timeout: 10, read_timeout: 15) do |http|
+          http.request(request)
+        end
+      rescue Timeout::Error, SocketError, SystemCallError
+        raise if attempts >= MAX_RETRIES
+
+        sleep(RETRY_BACKOFF_SECONDS[attempts])
+        attempts += 1
+        next
       end
 
       if RETRYABLE_HTTP_CODES.include?(response.code) && attempts < MAX_RETRIES
         retry_after = response['Retry-After'].to_s
-        delay = retry_after.match?(/\\A\\d+\\z/) ? [retry_after.to_i, 120].min :
+        delay = retry_after.match?(/\A\d+\z/) ? [retry_after.to_i, 120].min :
           RETRY_BACKOFF_SECONDS[attempts]
         attempts += 1
         sleep(delay)
-        retry
+        next
       end
-      response
-    rescue Timeout::Error, SocketError, SystemCallError
-      raise if attempts >= MAX_RETRIES
-
-      sleep(RETRY_BACKOFF_SECONDS[attempts])
-      attempts += 1
-      retry
+      return response
     end
   end
 
