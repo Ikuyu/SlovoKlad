@@ -6,6 +6,7 @@ module UpdateHandler
   def start_manual_update_check
     return if @manual_update_thread&.alive?
 
+    @manual_update_pending = true
     @manual_update_result = Queue.new
     @manual_update_thread = Thread.new do
       @manual_update_result << UpdateService.new.check
@@ -26,6 +27,7 @@ module UpdateHandler
     return unless @manual_update_result && !@manual_update_result.empty?
 
     result = @manual_update_result.pop(true)
+    @manual_update_pending = false
     case result.status
     when :available
       @awaiting_update_confirmation = result
@@ -48,10 +50,34 @@ module UpdateHandler
     nil
   end
 
+  def handle_update_confirmation_key(key, modifiers = [])
+    return nil unless @awaiting_update_confirmation
+
+    return true unless Array(modifiers).empty?
+
+    key_str = key.to_s.strip.downcase
+    case key_str
+    when 'y'
+      handle_update_confirmation('y')
+    when 'n', 'escape', 'esc', "\e"
+      handle_update_confirmation('n')
+    else
+      @statusbar_field.text = '' if @statusbar_field
+      @statusbar_field.cursor_index = 0 if @statusbar_field&.respond_to?(:cursor_index=)
+      message = AppConfig.settings.language_string(:statusbar_update_confirm)
+      version = @awaiting_update_confirmation.version
+      trigger_statusbar_message(message.gsub('%{version}', "v#{version}"), type: :warning, beep: false, expires: false)
+      @active_focus = :command_mode
+      restore_command_mode_focus
+    end
+    true
+  end
+
   def handle_update_confirmation(answer)
     case answer
     when 'y'
       @awaiting_update_confirmation = nil
+      @update_execution_pending = true
       @update_execution_result = Queue.new
       @update_execution_thread = Thread.new do
         @update_execution_result << UpdateService.new.update!
@@ -83,6 +109,7 @@ module UpdateHandler
     return unless @update_execution_result && !@update_execution_result.empty?
 
     result = @update_execution_result.pop(true)
+    @update_execution_pending = false
     case result.status
     when :updated
       # Re-execute the source entry point so the newly fetched code is loaded.

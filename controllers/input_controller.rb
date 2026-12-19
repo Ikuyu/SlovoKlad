@@ -465,6 +465,10 @@ class RatatuiRubyApp
 
     settings = AppConfig.settings
 
+    # Update checks and confirmations own the keyboard until they finish.
+    return true if @manual_update_pending || @update_execution_pending
+    return true if handle_update_confirmation_key(key, modifiers)
+
     # While a difficulty choice is pending, accept only 1/2/3 or let Escape
     # continue through its existing study-session exit handling.
     if defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty
