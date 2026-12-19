@@ -1,4 +1,5 @@
 require 'rbconfig'
+require_relative '../../models/update_service'
 require 'thread'
 
 module UpdateHandler
