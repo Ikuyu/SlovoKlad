@@ -784,7 +784,8 @@ class RatatuiRubyApp
                    end
     return false if target_verbs.empty?
 
-    origin_focus = if @active_focus == :command_mode
+    started_in_command_mode = @active_focus == :command_mode
+    origin_focus = if started_in_command_mode
                      @menu_origin_focus || @last_focus
                    else
                      @active_focus
@@ -794,7 +795,8 @@ class RatatuiRubyApp
     @last_focus = origin_focus
 
     @awaiting_verb_meaning_fill = {
-      table: table, verbs: target_verbs, target_language: nil, strategy: nil, step: :language
+      table: table, verbs: target_verbs, target_language: nil, strategy: nil,
+      step: :language, origin_focus: origin_focus, started_in_command_mode: started_in_command_mode
     }
     show_verb_meaning_fill_statusbar_prompt(
       AppConfig.settings.language_string(:context_generation_language_title),
