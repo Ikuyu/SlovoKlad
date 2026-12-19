@@ -161,6 +161,17 @@ def main() -> None:
 
     connection = sqlite3.connect(args.database)
     try:
+        # The release database is optimized for normalized lookups. Add a temporary
+        # exact-form index too, so scripts/wordlists with null normalized_form values
+        # do not cause repeated full scans.
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_cygnet_probe_form_entry "
+            "ON forms(form, entry_rowid, rank)"
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_cygnet_probe_normalized_entry "
+            "ON forms(normalized_form, entry_rowid, rank)"
+        )
         samples = sample_source_lists(args.limit, args.seed)
         samples[ARABIC_CODE] = sample_arabic_from_cygnet(connection, args.limit, args.seed)
         rows = [
