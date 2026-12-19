@@ -70,7 +70,13 @@ jobs:
         run: choco install imagemagick.app rcedit -y
 
       - name: Install Tebako
-        run: gem install tebako --no-document
+        shell: bash
+        run: |
+          gem install tebako --no-document
+          gem_bin="$(ruby -e 'print File.dirname(Gem.bin_path("tebako", "tebako"))')"
+          echo "$gem_bin" >> "$GITHUB_PATH"
+          export PATH="$gem_bin:$PATH"
+          tebako --version
 
       - name: Verify release version
         shell: bash
