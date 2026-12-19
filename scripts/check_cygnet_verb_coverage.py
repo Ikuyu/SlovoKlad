@@ -83,7 +83,7 @@ JOIN languages AS target_language
 JOIN forms AS target_form
     ON target_form.entry_rowid = target_entry.rowid
 WHERE source_language.code = ?
-  AND (source_form.form = ? OR source_form.normalized_form = ?)
+  AND {source_form_condition}
   AND source_entry.pos = 'VERB'
   AND synsets.pos = 'VERB'
   AND target_language.code = ?
@@ -95,17 +95,33 @@ ORDER BY synsets.ili, target_form.form
 
 def inspect_lemma(connection: sqlite3.Connection, language: str, lemma: str) -> dict:
     key = normalized_form(lemma)
-    source_rows = connection.execute(
-        """
-        SELECT DISTINCT e.rowid, f.rank
-        FROM forms f
-        JOIN entries e ON e.rowid = f.entry_rowid
-        JOIN languages l ON l.rowid = e.language_rowid
-        WHERE l.code = ? AND (f.form = ? OR f.normalized_form = ?)
-          AND e.pos = 'VERB'
-        """,
-        (language, lemma, key),
-    ).fetchall()
+    match_options = [
+        ("f.form = ?", lemma, "lemma", "f.rank = 0"),
+        ("f.normalized_form = ?", key, "lemma", "f.rank = 0"),
+        ("f.form = ?", lemma, "inflected_or_variant_form", "1 = 1"),
+        ("f.normalized_form = ?", key, "inflected_or_variant_form", "1 = 1"),
+    ]
+    source_rows = []
+    source_match = ""
+    source_condition = ""
+    source_value = ""
+    for condition, value, match_type, rank_condition in match_options:
+        source_rows = connection.execute(
+            f"""
+            SELECT DISTINCT e.rowid, f.rank
+            FROM forms f
+            JOIN entries e ON e.rowid = f.entry_rowid
+            JOIN languages l ON l.rowid = e.language_rowid
+            WHERE l.code = ? AND {condition}
+              AND {rank_condition} AND e.pos = 'VERB'
+            """,
+            (language, value),
+        ).fetchall()
+        if source_rows:
+            source_match = match_type
+            source_condition = condition.replace("f.", "source_form.")
+            source_value = value
+            break
 
     if not source_rows:
         return {
@@ -117,8 +133,10 @@ def inspect_lemma(connection: sqlite3.Connection, language: str, lemma: str) -> 
             "synsets": "",
         }
 
-    source_match = "lemma" if any(row[1] == 0 for row in source_rows) else "inflected_or_variant_form"
-    rows = connection.execute(LOOKUP_SQL, (language, lemma, key, TARGET_LANGUAGE)).fetchall()
+    rows = connection.execute(
+        LOOKUP_SQL.format(source_form_condition=source_condition),
+        (language, source_value, TARGET_LANGUAGE),
+    ).fetchall()
     targets = sorted({row[2] for row in rows if row[2]})
     synsets = sorted({row[1] for row in rows if row[1]})
     return {
