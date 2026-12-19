@@ -1950,6 +1950,43 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
 
   return unless defined?(@active_focus) && @active_focus == :command_mode
 
+  # Fill meanings uses the same single-key status-bar prompts as other
+  # confirmations: 1/2 for choices and y/n for yes/no questions. Only the
+  # language-code step uses the editable text field and Enter.
+  if defined?(@awaiting_verb_meaning_fill) && @awaiting_verb_meaning_fill &&
+     @awaiting_verb_meaning_fill[:step] != :language
+    clean_key = key.to_s.strip.sub(/\\A:/, '').downcase
+    is_escape = key == :escape || key == "\\e" || %w[escape esc \\e].include?(clean_key)
+
+    if is_escape
+      @awaiting_verb_meaning_fill = nil
+      @status_message = nil if defined?(@status_message)
+      @status_message_expires_at = nil if defined?(@status_message_expires_at)
+      @command_mode_visible = false
+      @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
+      @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+      @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
+      @active_focus = @menu_origin_focus || @last_focus || :table
+      @active_focus = :table unless %i[tree table].include?(@active_focus)
+      @last_focus = @active_focus
+      @menu_origin_focus = nil
+      return true
+    end
+
+    @status_message = nil if defined?(@status_message)
+    handle_verb_meaning_fill_statusbar_input(clean_key)
+    if @awaiting_verb_meaning_fill.nil?
+      @command_mode_visible = false
+      @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
+      @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+      @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
+      @active_focus = @verb_table_view_active == true ? :table : (@menu_origin_focus || :tree)
+      @last_focus = @active_focus
+      @menu_origin_focus = nil
+    end
+    return true
+  end
+
   has_active_prompt = (defined?(@last_warned_file) && !@last_warned_file.nil?) ||
                       (defined?(@awaiting_import_confirmation) && !@awaiting_import_confirmation.nil?) ||
                       (defined?(@awaiting_export_format_selection) && !@awaiting_export_format_selection.nil?) ||
