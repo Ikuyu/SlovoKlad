@@ -110,7 +110,10 @@ def draw_bottom_region(tui, frame, region)
     field_obj = @statusbar_field
 
     if field_obj
-      field_obj.is_focused = true
+      # Show a cursor only while entering the language code. Fixed choices
+      # (numbered options and y/n prompts) are handled as single-key commands.
+      fill_prompt_active = defined?(@awaiting_verb_meaning_fill) && @awaiting_verb_meaning_fill
+      field_obj.is_focused = !fill_prompt_active || @awaiting_verb_meaning_fill[:step] == :language
 
       # Retrieve the complete raw line spans from RatinField.
       raw_line = field_obj.display_value(active_text, settings.theme_item(:window_shortcut_section))
