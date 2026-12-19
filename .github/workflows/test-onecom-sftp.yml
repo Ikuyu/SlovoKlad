@@ -1,0 +1,46 @@
+name: Test one.com SFTP upload
+
+on:
+  push:
+    branches:
+      - test/onecom-sftp-upload
+
+permissions:
+  contents: read
+
+jobs:
+  upload-test-file:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create empty test file
+        run: |
+          : > test.txt
+          test ! -s test.txt
+
+      - name: Install lftp
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes lftp
+
+      - name: Upload test.txt to one.com
+        env:
+          ONECOM_SFTP_HOST: ssh.cu3xil2vh.service.one
+          ONECOM_SFTP_USERNAME: cu3xil2vh_ssh
+          ONECOM_SFTP_PASSWORD: ${{ secrets.ONECOM_SFTP_PASSWORD }}
+        run: |
+          lftp "sftp://${ONECOM_SFTP_HOST}:22" <<EOF
+          set cmd:fail-exit yes
+          set sftp:auto-confirm yes
+          set sftp:connect-program "ssh -a -x -o StrictHostKeyChecking=accept-new"
+          user "${ONECOM_SFTP_USERNAME}" "${ONECOM_SFTP_PASSWORD}"
+          cd www/updates.slovoklad
+          put test.txt
+          bye
+          EOF
+
+      - name: Verify public download
+        run: |
+          status=$(curl --silent --show-error --output downloaded-test.txt --write-out '%{http_code}' https://tope.nu/updates.slovoklad/test.txt)
+          echo "HTTP status: ${status}"
+          test "${status}" = "200"
+          test ! -s downloaded-test.txt
