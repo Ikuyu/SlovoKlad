@@ -1,6 +1,12 @@
 name: PanLex verb coverage experiment
 
 on:
+  push:
+    branches:
+      - improve-verb-translation-coverage
+    paths:
+      - scripts/check_panlex_verb_coverage.rb
+      - .github/workflows/panlex-verb-coverage.yml
   workflow_dispatch:
     inputs:
       pairs:
