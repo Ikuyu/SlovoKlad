@@ -724,7 +724,7 @@ module CliHandler
       return
     end
 
-    puts "Processing verb meanings (target: #{meaning_language}; #{total} verbs)..."
+    puts "Fill verb meanings (target: #{meaning_language}; #{total} verbs):"
     $stdout.flush
 
     strategy = prompt_verb_meaning_route
