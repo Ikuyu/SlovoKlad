@@ -860,13 +860,15 @@ class RatatuiRubyApp
       return warn_and_retry.call(settings.language_string(:cygnet_download_invalid)) unless %w[y n].include?(value)
 
       if value == 'n'
-        context[:strategy] = 'google'
-        context[:download_declined] = true
+        @awaiting_verb_meaning_fill = nil
+        @verb_meaning_fill_prompt = nil
+        @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+        @statusbar_field.placeholder = '' if defined?(@statusbar_field) && @statusbar_field
+        trigger_statusbar_message(settings.language_string(:cygnet_download_declined), type: :info, beep: false)
+        return true
       end
       context[:step] = :mode
-      prompt = settings.language_string(:verb_meaning_fill_mode_placeholder)
-      prompt = "#{settings.language_string(:cygnet_download_declined)} #{prompt}" if context[:download_declined]
-      show_verb_meaning_fill_statusbar_prompt(prompt)
+      show_verb_meaning_fill_statusbar_prompt(settings.language_string(:verb_meaning_fill_mode_placeholder))
     when :mode
       case value
       when '1'
