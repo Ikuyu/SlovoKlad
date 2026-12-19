@@ -14,6 +14,8 @@ module UpdateHandler
       @manual_update_result << UpdateService::Result.new(status: :error, error: e.message)
     end
 
+    @menu_origin_focus ||= @last_focus if %i[tree table].include?(@last_focus)
+    @menu_origin_focus ||= @cockpit_panel_anchor if %i[tree table].include?(@cockpit_panel_anchor)
     @command_mode_visible = true
     @statusbar_field.text = '' if @statusbar_field
     @statusbar_field.is_focused = false if @statusbar_field
