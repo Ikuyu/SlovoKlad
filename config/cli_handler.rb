@@ -599,20 +599,19 @@ module CliHandler
       when 'y', 'yes' then return true
       when 'n', 'no' then return false
       when '' then return default
-      else puts 'Please enter y or n (yes or no).'
+      else puts 'Invalid choice.'
       end
     end
   end
 
   private_class_method def self.prompt_verb_meaning_route
     loop do
-      puts '  1) Cygnet (local verb-to-verb database)'
-      puts '  2) Google Translate (online, with verb validation)'
+      puts '<1> Cygnet <2> Google Translate.'
       print '[1/2]: '
       $stdout.flush
       answer = $stdin.gets.to_s.strip.downcase
-      return 'cygnet' if %w[1 c cygnet].include?(answer)
-      return 'google' if %w[2 g google].include?(answer)
+      return 'cygnet' if answer == '1'
+      return 'google' if answer == '2'
       return nil if answer.empty? && !$stdin.tty?
 
       puts 'Invalid choice.'
@@ -621,14 +620,12 @@ module CliHandler
 
   private_class_method def self.prompt_verb_meaning_fill_mode
     loop do
-      puts 'Choose how to handle existing meanings:'
-      puts '  1) Fill empty fields only (keep existing meanings)'
-      puts '  2) Fetch all meanings again (replace existing meanings, including manual entries)'
-      print 'Action [1/2]: '
+      puts 'Choose action: <1> Fill empty fields only <2> Replace all.'
+      print '[1/2]: '
       $stdout.flush
       answer = $stdin.gets.to_s.strip.downcase
-      return :fill_missing if %w[1 f fill].include?(answer)
-      return :replace if %w[2 r replace all].include?(answer)
+      return :fill_missing if answer == '1'
+      return :replace if answer == '2'
       return nil if answer.empty? && !$stdin.tty?
 
       puts 'Invalid choice.'
@@ -729,28 +726,24 @@ module CliHandler
 
     strategy = prompt_verb_meaning_route
     unless strategy
-      puts 'Cancelled: no translation route selected.'
       return
     end
 
     if strategy == 'cygnet' && !CygnetVerbMeaningLookup.available?
-      if prompt_yes_no('Cygnet database is not installed. Download the database now (about 90 MB compressed)?', default: true)
+      if prompt_yes_no('Download Cygnet (about 90 MB)?', default: true)
         with_cli_spinner('Downloading Cygnet database') { CygnetVerbMeaningLookup.download! }
       else
-        puts 'Cygnet download declined. Restart Fill meanings and choose option 2 for Google Translate.'
         return
       end
     end
 
     fill_mode = prompt_verb_meaning_fill_mode
     unless fill_mode
-      puts 'Cancelled: no Fill meanings action selected.'
       return
     end
 
     if fill_mode == :replace && strategy != 'cygnet' &&
-       !prompt_yes_no('This will replace all existing meanings in the target language, including manual entries. Continue?', default: false)
-      puts 'Cancelled: existing meanings were left unchanged.'
+       !prompt_yes_no('Replace all existing meanings, including manual entries?', default: false)
       return
     end
 
