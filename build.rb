@@ -241,6 +241,13 @@ def error(message)
   warn "#{CLR_RED}ERROR#{CLR_RESET} #{message}"
 end
 
+def image_magick_command
+  return 'magick' if system('magick', '-version', out: File::NULL, err: File::NULL)
+  return 'convert' if system('convert', '-version', out: File::NULL, err: File::NULL)
+
+  nil
+end
+
 def ensure_command_installed(command, install_instruction)
   windows = RUBY_PLATFORM.match?(/mingw|mswin|cygwin/)
 
@@ -641,7 +648,7 @@ def prepare_icon_assets
       destination = File.join(iconset, filename)
 
       next if system(
-        'magick',
+        image_magick_command,
         '-background', 'none',
         source,
         '-resize', "#{size}x#{size}",
@@ -665,7 +672,7 @@ def prepare_icon_assets
     output = File.join(platform_dir, 'Slovoklad.ico')
 
     unless system(
-      'magick',
+      image_magick_command,
       '-background', 'none',
       source,
       '-resize', '256x256',
@@ -682,7 +689,7 @@ def prepare_icon_assets
     output = File.join(platform_dir, 'Slovoklad.png')
 
     unless system(
-      'magick',
+      image_magick_command,
       '-background', 'none',
       source,
       '-resize', '512x512',
@@ -919,10 +926,11 @@ end
 def ensure_icon_tools
   platform = current_platform
 
-  ensure_command_installed(
-    'magick',
-    'Install ImageMagick: https://imagemagick.org/script/download.php'
-  )
+  unless image_magick_command
+    error('ImageMagick is not installed.')
+    puts 'Install ImageMagick: https://imagemagick.org/script/download.php'
+    exit(1)
+  end
 
   case platform
   when 'macos'
