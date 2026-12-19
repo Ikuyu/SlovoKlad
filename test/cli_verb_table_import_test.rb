@@ -123,12 +123,12 @@ class CliVerbTableImportTest < Minitest::Test
     assert_equal :fill_missing, mode
   end
 
-  def test_cli_can_choose_to_replace_all_meanings
+  def test_cli_can_choose_to_replace_all_meanings_without_confirming_at_mode_selection
     mode, output = with_confirmation_input("2\n") do
       CliHandler.send(:prompt_verb_meaning_fill_mode)
     end
     assert_equal :replace, mode
-    assert_includes output, 'including manual entries'
+    refute_includes output, 'including manual entries'
   end
 
   def test_cli_fill_mode_cancels_when_input_is_closed
