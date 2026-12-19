@@ -2772,8 +2772,13 @@ class RatatuiRubyApp
             @mouse_hover_active = true
 
             @popup.close
-            @active_focus = :table
-            @last_focus = :table
+            if @awaiting_verb_meaning_fill
+              @active_focus = :command_mode
+              @last_focus = :table
+            else
+              @active_focus = :table
+              @last_focus = :table
+            end
             @context_menu_node = nil
 
             if mouse_inside_region?(@tree_mouse_region, x, y)
