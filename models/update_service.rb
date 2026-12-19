@@ -2,6 +2,7 @@ require 'open3'
 require 'rbconfig'
 require 'timeout'
 require 'yaml'
+require_relative 'packaged_update_service'
 
 class UpdateService
   APP_ROOT = begin
@@ -21,7 +22,7 @@ class UpdateService
   end
 
   def check
-    return Result.new(status: :not_configured) if @executable
+    return PackagedUpdateService.new.check if @executable
 
     validate_source_install!
     git!('fetch', '--quiet', 'origin', 'main')
@@ -38,7 +39,7 @@ class UpdateService
   end
 
   def update!
-    return Result.new(status: :not_configured) if @executable
+    return PackagedUpdateService.new.update! if @executable
 
     validate_source_install!
     git!('fetch', '--quiet', 'origin', 'main')
