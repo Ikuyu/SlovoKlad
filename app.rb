@@ -790,7 +790,7 @@ class RatatuiRubyApp
                      @active_focus
                    end
     origin_focus = :table unless %i[tree table].include?(origin_focus)
-    @menu_origin_focus ||= origin_focus
+    @menu_origin_focus = origin_focus
     @last_focus = origin_focus
 
     @awaiting_verb_meaning_fill = {
