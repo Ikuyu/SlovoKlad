@@ -5,17 +5,17 @@ require_relative 'google_translate_verb_meaning_lookup'
 require_relative 'sourced_verb_meaning_lookup'
 require_relative 'verb_meaning_lookup_factory'
 
-# Fills missing meanings in one verb table without replacing existing entries.
+# Fills verb meanings in one verb table, optionally replacing existing entries.
 class VerbTableMeaningFillService
   def initialize(language_detector: GoogleTranslateDeckLanguageDetector.new, lookup: nil, strategy: 'google', google_config: {}, batch_endpoint_for_single: false)
     @language_detector = language_detector
     @lookup = lookup || VerbMeaningLookupFactory.build(strategy: strategy, google_config: google_config, batch_endpoint_for_single: batch_endpoint_for_single)
   end
 
-  def fill_many(tables, target_language:)
+  def fill_many(tables, target_language:, replace_existing: false)
     totals = { filled: 0, skipped: 0, failed: 0, retry_later: 0 }
     Array(tables).each do |table|
-      stats = fill(table, target_language: target_language, close_lookup: false)
+      stats = fill(table, target_language: target_language, replace_existing: replace_existing, close_lookup: false)
       totals.each_key { |key| totals[key] += stats.fetch(key, 0).to_i }
     end
     totals.merge(language: target_language)
@@ -23,7 +23,7 @@ class VerbTableMeaningFillService
     @lookup.close if @lookup.respond_to?(:close)
   end
 
-  def fill(table, target_language: nil, close_lookup: true)
+  def fill(table, target_language: nil, replace_existing: false, close_lookup: true)
     meaning_language = table.meaning_language.to_s.strip.downcase
     meanings = Array(table.verbs).filter_map do |verb|
       value = if meaning_language.empty?
@@ -46,7 +46,7 @@ class VerbTableMeaningFillService
     tasks = []
     skipped = 0
     Array(table.verbs).each do |verb|
-      if !verb.meaning_for(language).to_s.strip.empty?
+      if !replace_existing && !verb.meaning_for(language).to_s.strip.empty?
         skipped += 1
         next
       end
@@ -79,7 +79,8 @@ class VerbTableMeaningFillService
       filled: filled,
       skipped: skipped,
       failed: tasks.length - filled,
-      retry_later: retry_later
+      retry_later: retry_later,
+      replace_existing: replace_existing
     }
   ensure
     @lookup.close if close_lookup && @lookup.respond_to?(:close)
