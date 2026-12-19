@@ -1249,7 +1249,10 @@ module StatusbarInputHandler
         @pending_zip_custom_name = nil
 
         # FIXED: Call the method on the @library object.
-        result = @library.execute_tar_bulk_export('xml', false, custom_name)
+        result = @library.execute_tar_bulk_export(
+          'xml', false, custom_name,
+          source_filename: AppConfig.settings.last_opened_filename
+        )
         finalize_tar_export_ui_message(result, 'xml', false)
         !result.is_a?(StandardError)
       else
@@ -1282,7 +1285,8 @@ module StatusbarInputHandler
         result = @library.execute_tar_bulk_export(
           'csv',
           include_header,
-          custom_name
+          custom_name,
+          source_filename: AppConfig.settings.last_opened_filename
         )
 
         finalize_tar_export_ui_message(result, 'csv', include_header)
