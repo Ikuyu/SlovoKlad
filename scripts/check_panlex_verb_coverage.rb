@@ -157,8 +157,9 @@ end
 
 if $PROGRAM_NAME == __FILE__
   output = ENV.fetch('PANLEX_OUTPUT', 'tmp/verb-meaning-coverage/panlex.csv')
-  pairs = ENV.fetch('PANLEX_PAIRS', PanlexVerbCoverageCheck::DEFAULT_PAIRS.join(','))
-             .split(',').map(&:strip).reject(&:empty?)
+  pairs_value = ENV['PANLEX_PAIRS'].to_s.strip
+  pairs_value = PanlexVerbCoverageCheck::DEFAULT_PAIRS.join(',') if pairs_value.empty?
+  pairs = pairs_value.split(',').map(&:strip).reject(&:empty?)
   FileUtils.mkdir_p(File.dirname(output))
   PanlexVerbCoverageCheck.new(output_path: output, pairs: pairs).run
 end
