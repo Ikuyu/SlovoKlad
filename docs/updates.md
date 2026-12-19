@@ -1,12 +1,13 @@
 # SlovoKlad updates
 
-Packaged executables use a public HTTPS JSON manifest. The manifest contains the
-latest application version and one independently downloadable executable for
-each supported platform.
+Packaged executables use the public GitHub Releases of
+`Ikuyu/SlovoKlad`. No Cloudflare bucket, API token, payment method, or
+runtime secret is required.
 
-The manifest URL is configured through
-`SLOVOKLAD_UPDATE_MANIFEST_URL`; the built-in URL remains unset until the
-Cloudflare R2 bucket and public download domain are configured.
+The updater requests the latest public release through the GitHub Releases API,
+finds its `update-manifest.json` asset, and reads the manifest. The manifest
+contains the release version and a platform-specific download URL and SHA-256
+digest for each published executable.
 
 Example manifest shape:
 
@@ -15,23 +16,19 @@ Example manifest shape:
   "version": "0.15.0",
   "platforms": {
     "linux-x86_64": {
-      "url": "https://<public-r2-domain>/linux-x86_64/slovoklad",
+      "url": "https://github.com/Ikuyu/SlovoKlad/releases/download/v0.15.0/slovoklad-linux-x86_64",
       "sha256": "<64-character-sha256>"
     },
     "linux-aarch64": {
-      "url": "https://<public-r2-domain>/linux-aarch64/slovoklad",
+      "url": "https://github.com/Ikuyu/SlovoKlad/releases/download/v0.15.0/slovoklad-linux-aarch64",
       "sha256": "<64-character-sha256>"
     },
     "windows-x86_64": {
-      "url": "https://<public-r2-domain>/windows/slovoklad.exe",
+      "url": "https://github.com/Ikuyu/SlovoKlad/releases/download/v0.15.0/slovoklad-windows-x86_64.exe",
       "sha256": "<64-character-sha256>"
     },
     "macos-arm64": {
-      "url": "https://<public-r2-domain>/macos-arm64/slovoklad",
-      "sha256": "<64-character-sha256>"
-    },
-    "macos-x86_64": {
-      "url": "https://<public-r2-domain>/macos-x86_64/slovoklad",
+      "url": "https://github.com/Ikuyu/SlovoKlad/releases/download/v0.15.0/slovoklad-macos-arm64",
       "sha256": "<64-character-sha256>"
     }
   }
@@ -40,7 +37,8 @@ Example manifest shape:
 
 The updater validates the manifest, requires HTTPS, checks the platform and
 version, downloads the executable beside the installed executable, and verifies
-its SHA-256 digest before replacement.
+its SHA-256 digest before replacement. GitHub's release download redirects are
+followed over HTTPS.
 
 On Linux and macOS, the downloaded file atomically replaces the executable on
 disk; SlovoKlad then uses `exec` to start the new version in the same process.
@@ -60,5 +58,25 @@ desktop launcher. An in-app update does not prompt for a terminal name or open
 a second terminal; it keeps the terminal session in which SlovoKlad is already
 running.
 
-Cloudflare credentials are never included in the application; only the public
-manifest and download URLs are used at runtime.
+## Publishing a release
+
+Pushing a version tag such as `v0.15.0` starts
+`.github/workflows/release-build.yml`. The workflow:
+
+1. Builds the Linux x86-64, Linux ARM64, Windows x86-64, and macOS ARM64
+   executables on native GitHub-hosted runners.
+2. Checks that the tag version matches `app_info.yml`.
+3. Calculates SHA-256 digests and creates `update-manifest.json`.
+4. Publishes the executables and manifest as public assets of the GitHub
+   Release for that tag.
+
+The workflow can also be started manually with an existing version tag.
+Release assets are public because the SlovoKlad repository is public. The
+workflow uses the repository's built-in `GITHUB_TOKEN`; no additional
+Cloudflare or GitHub secret is needed.
+
+The current updater supports Linux x86-64/ARM64, Windows x86-64, and macOS
+Intel/ARM64 detection. The automated release workflow currently publishes
+Linux x86-64/ARM64, Windows x86-64, and macOS ARM64 builds. A platform not
+included in a release manifest cannot receive a packaged update from that
+release.
