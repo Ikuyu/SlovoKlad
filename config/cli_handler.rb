@@ -698,128 +698,69 @@ module CliHandler
       warn "\e[31mError:\e[0m Invalid language code: #{meaning_language.inspect}. Use a 2- or 3-letter code."
       exit(1)
     end
-    require_relative '../models/composite_verb_lemma_validator'
-    require_relative '../models/google_translate_verb_meaning_lookup'
-    require_relative '../models/verb_meaning_lookup_factory'
+
+    require_relative '../models/verb_table_meaning_fill_service'
     require_relative '../models/cygnet_verb_meaning_lookup'
-    filled = 0
-    skipped = 0
-    missing = []
-    retry_later = []
-    retry_reasons = Hash.new(0)
-    unconfirmed_diagnostics = []
-    tasks = []
+
     tables = Array(db.verb_tables)
     total = tables.sum { |table| Array(table.verbs).length }
     if total.zero?
       puts "\e[33mNo verbs to process: no verb tables or source forms were found.\e[0m"
       return
     end
+
     puts "Filling missing verb meanings (target: #{meaning_language}; #{total} verbs)..."
     $stdout.flush
-    table_settings_changed = false
-    tables.each do |table|
-      word_language = table.language.to_s.strip.downcase
-      if table.meaning_language != meaning_language
-        table.meaning_language = meaning_language
-        table_settings_changed = true
-      end
-      Array(table.verbs).each do |verb|
-        current = verb.meaning_for(meaning_language)
-        if !current.to_s.strip.empty?
-          skipped += 1
-          next
-        end
-        tasks << {
-          table: table,
-          language: word_language,
-          verb: verb,
-          request: { language: word_language, lemma: verb.infinitive, target_language: meaning_language }
-        }
+
+    strategy = prompt_verb_meaning_route
+    unless strategy
+      puts 'Cancelled: no translation route selected.'
+      return
+    end
+
+    if strategy == 'cygnet' && !CygnetVerbMeaningLookup.available?
+      if prompt_yes_no('Cygnet database is not installed. Download the database now (about 90 MB compressed)?', default: true)
+        with_cli_spinner('Downloading Cygnet database') { CygnetVerbMeaningLookup.download! }
+      else
+        puts 'Using Google Translate for this action because the Cygnet download was declined.'
+        strategy = 'google'
       end
     end
-    unless tasks.empty?
-      strategy = prompt_verb_meaning_route
-      unless strategy
-        puts 'Cancelled: no translation route selected.'
-        return
-      end
-      if strategy == 'cygnet' && !CygnetVerbMeaningLookup.available?
-        if prompt_yes_no('Cygnet database is not installed. Download the database now (about 90 MB compressed)?', default: true)
-          with_cli_spinner('Downloading Cygnet database') { CygnetVerbMeaningLookup.download! }
-        else
-          puts 'Using Google Translate for this action because the Cygnet download was declined.'
-          strategy = 'google'
-        end
-      end
 
-      google_config = {}
-      if strategy == 'google'
-        store = ProviderCredentialsStore.new
-        google_config = store.read('google_translate')
-        if google_config['mode'].to_s.empty? ||
-           (google_config['mode'] == 'cloud_api' && google_config['api_key'].to_s.strip.empty?) ||
-           (google_config['mode'] == 'endpoint' && google_config['endpoint'].to_s.strip.empty?)
-          google_config = prompt_google_translate_configuration(google_config)
-          exit(1) unless google_config
-          store.write('google_translate', google_config)
-        end
+    google_config = {}
+    if strategy == 'google'
+      store = ProviderCredentialsStore.new
+      google_config = store.read('google_translate')
+      if google_config['mode'].to_s.empty? ||
+         (google_config['mode'] == 'cloud_api' && google_config['api_key'].to_s.strip.empty?) ||
+         (google_config['mode'] == 'endpoint' && google_config['endpoint'].to_s.strip.empty?)
+        google_config = prompt_google_translate_configuration(google_config)
+        exit(1) unless google_config
+        store.write('google_translate', google_config)
       end
-
-      lookup = VerbMeaningLookupFactory.build(strategy: strategy, google_config: google_config)
-      results = with_cli_spinner("Translating #{tasks.length} missing meaning(s) using #{strategy}") do
-        lookup.lookup_many(tasks.map { |task| task[:request] })
-      end
-      tasks.each_with_index do |task, index|
-        result = results[index] || {}
-        word_language = task[:language]
-        verb = task[:verb]
-        if result[:meaning].to_s.strip.empty?
-          reason = result[:error].to_s
-          if result[:retryable] || reason.match?(/Wikidata is temporarily (?:unavailable|unreachable)/i)
-            retry_later << "#{word_language}: #{verb.infinitive}"
-            retry_reasons[reason.empty? ? 'Tijdelijke fout zonder nadere melding' : reason] += 1
-          else
-            missing << "#{word_language}: #{verb.infinitive}"
-            unconfirmed_diagnostics << {
-              source_language: word_language,
-              source_form: verb.infinitive.to_s,
-              target_language: meaning_language,
-              translation_candidate: result[:candidate],
-              reason: reason
-            }
-          end
-          next
-        end
-        verb.set_meaning(meaning_language, result[:meaning])
-        verb.source_ids = (Array(verb.source_ids) + result[:source_ids]).uniq
-        table = task[:table]
-        lookup.sources_for(result[:source_ids]).each do |source|
-          table.sources << source unless Array(table.sources).any? { |item| item['id'] == source['id'] }
-        end
-        filled += 1
-      end
-      lookup.close if lookup.respond_to?(:close)
     end
-    if filled.positive? || table_settings_changed
-      $stdout.flush
-      puts "Saving updated library..."
+
+    table_settings_changed = tables.any? { |table| table.meaning_language != meaning_language }
+    tables.each { |table| table.meaning_language = meaning_language }
+
+    stats = with_cli_spinner("Filling meanings using #{strategy}") do
+      VerbTableMeaningFillService.new(strategy: strategy, google_config: google_config)
+                                 .fill_many(tables, target_language: meaning_language)
+    end
+
+    if stats[:filled].positive? || table_settings_changed
+      puts 'Saving updated library...'
       save_result = db.save(target_file)
       if save_result.is_a?(StandardError)
         warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
         exit(1)
       end
     end
-    if unconfirmed_diagnostics.any?
-      report_path = save_unconfirmed_verb_meaning_diagnostics(unconfirmed_diagnostics)
-      puts "Unconfirmed candidate details saved to: #{report_path}" if report_path
-    end
-    puts "Finished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not confirmed #{missing.length}; retry later #{retry_later.length}."
-    if retry_reasons.any?
-      reason, count = retry_reasons.max_by { |_message, occurrences| occurrences }
-      puts "Retry reason (#{count} word(s)): #{reason}"
-    end
+
+    not_confirmed = [stats[:failed] - stats[:retry_later], 0].max
+    puts "Finished: processed #{total} verb(s); filled #{stats[:filled]}; kept #{stats[:skipped]} existing meaning(s); not confirmed #{not_confirmed}; retry later #{stats[:retry_later]}."
   end
+
   private_class_method def self.execute_fill_and_import_to_deck_action(db, target_file, deck_index, terms_file, target_language)
     unless deck_index.to_s.match?(/\A\d+\z/) && deck_index.to_i.positive?
       warn "\e[31mError:\e[0m A valid Deck index is required."
