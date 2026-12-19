@@ -1,14 +1,12 @@
 # SlovoKlad updates
 
-Packaged executables use the public GitHub Releases of
-`Ikuyu/SlovoKlad`. No Cloudflare bucket, API token, payment method, or
-runtime secret is required.
+Packaged executables and the update manifest are hosted in the one.com webspace
+at `https://tope.nu/updates.slovoklad/`. GitHub Actions uploads release files
+over SFTP using the repository secret `ONECOM_SFTP_PASSWORD`.
 
-The updater requests the stable GitHub URL for the `update-manifest.json`
-asset of the latest public release. GitHub redirects that URL to the current
-release asset. The manifest
-contains the release version and a platform-specific download URL and SHA-256
-digest for each published executable.
+The updater requests `https://tope.nu/updates.slovoklad/update-manifest.json`.
+The manifest contains the release version and a platform-specific HTTPS download
+URL and SHA-256 digest for each published executable.
 
 Example manifest shape:
 
@@ -17,7 +15,7 @@ Example manifest shape:
   "version": "0.15.0",
   "platforms": {
     "linux-x86_64": {
-      "url": "https://github.com/Ikuyu/SlovoKlad/releases/download/v0.15.0/slovoklad-linux-x86_64",
+      "url": "https://tope.nu/updates.slovoklad/slovoklad-linux-x86_64",
       "sha256": "<64-character-sha256>"
     },
     "linux-aarch64": {
@@ -42,8 +40,7 @@ Example manifest shape:
 
 The updater validates the manifest, requires HTTPS, checks the platform and
 version, downloads the executable beside the installed executable, and verifies
-its SHA-256 digest before replacement. GitHub's release download redirects are
-followed over HTTPS.
+its SHA-256 digest before replacement.
 
 On Linux and macOS, the downloaded file atomically replaces the executable on
 disk; SlovoKlad then uses `exec` to start the new version in the same process.
@@ -72,16 +69,15 @@ Pushing a version tag such as `v0.15.0` starts
    executables on native GitHub-hosted runners.
 2. Checks that the tag version matches `app_info.yml`.
 3. Calculates SHA-256 digests and creates `update-manifest.json`.
-4. Publishes the executables and manifest as public assets of the GitHub
-   Release for that tag.
+4. Uploads all five executables to one.com over SFTP, then uploads the manifest
+   last so clients only see the new version after all binaries are present.
 
-The workflow can also be started manually with an existing version tag.
-Release assets are public because the SlovoKlad repository is public. The
-workflow uses the repository's built-in `GITHUB_TOKEN`; no additional
-Cloudflare or GitHub secret is needed.
+The workflow can also be started manually with an existing version tag. Add
+`ONECOM_SFTP_PASSWORD` under the repository's Settings → Secrets and variables
+→ Actions → New repository secret. Use the SFTP password for the account
+`cu3xil2vh_ssh`; never commit it to the repository.
 
 The current updater supports Linux x86-64/ARM64, Windows x86-64, and macOS
 Intel/ARM64 detection. The automated release workflow currently publishes
 Linux x86-64/ARM64, Windows x86-64, and macOS ARM64/Intel builds. A platform not
-included in a release manifest cannot receive a packaged update from that
-release.
+included in the manifest cannot receive a packaged update from that release.
