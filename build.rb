@@ -63,13 +63,11 @@
 #
 # by Slovoklad at runtime.
 #
-# Tebako uses the newest runtime published for the selected Ruby
-# major.minor line. By default, the line follows the Ruby selected
-# for this project (for example, Ruby 4.0.10 selects line 4.0).
+# Tebako requires a complete Ruby version (x.y.z). The default below
+# is the newest MRI runtime currently published by the Tebako catalog.
+# Override it with TEBAKO_RUBY_VERSION when a newer compatible runtime
+# becomes available or when a specific runtime is needed.
 #
-# Override the line or pin an exact runtime version with:
-#
-# TEBAKO_RUBY_VERSION=4.0 ruby build.rb
 # TEBAKO_RUBY_VERSION=4.0.9 ruby build.rb
 
 require 'fileutils'
@@ -89,32 +87,16 @@ STAGING_DIR = File.join(ROOT_DIR, 'dist_staging')
 
 ENTRY_POINT = 'app.rb'
 
-# Select a Tebako runtime line. Without an explicit override, follow
-# the Ruby version selected for this project, but let Tebako resolve the
-# newest published patch release within that major.minor line.
+# Tebako's -R option requires a complete x.y.z version. Keep this
+# default aligned with the latest MRI runtime published in its catalog.
+TEBAKO_DEFAULT_RUBY_VERSION = '4.0.9'.freeze
+
 def tebako_ruby_version
-  version = ENV['TEBAKO_RUBY_VERSION']
+  version = ENV.fetch('TEBAKO_RUBY_VERSION', '').strip
+  version = TEBAKO_DEFAULT_RUBY_VERSION if version.empty?
 
-  if version.nil? || version.strip.empty?
-    detected = RUBY_VERSION
-    lockfile = File.join(ROOT_DIR, 'Gemfile.lock')
-    gemfile = File.join(ROOT_DIR, 'Gemfile')
-
-    if File.file?(lockfile)
-      content = File.read(lockfile)
-      detected = Regexp.last_match(1) if content =~ /^RUBY VERSION\s*\n\s*ruby\s+(\d+\.\d+\.\d+)/
-    end
-
-    if detected == RUBY_VERSION && File.file?(gemfile)
-      content = File.read(gemfile)
-      detected = Regexp.last_match(1) if content =~ /^\s*ruby\s+['"](\d+\.\d+\.\d+)['"]/
-    end
-
-    version = detected.split('.')[0, 2].join('.')
-  end
-
-  unless version.match?(/\A\d+\.\d+(?:\.\d+)?\z/)
-    error("Invalid TEBAKO_RUBY_VERSION: #{version.inspect}. Use a version such as 4.0 or 4.0.9.")
+  unless version.match?(/\A\d+\.\d+\.\d+\z/)
+    error("Invalid TEBAKO_RUBY_VERSION: #{version.inspect}. Use a complete version such as 4.0.9.")
     exit(1)
   end
 
@@ -820,7 +802,7 @@ begin
   ensure_icon_tools
 
   ruby_version = tebako_ruby_version
-  info("Tebako Ruby runtime line: #{ruby_version} (latest published patch in this line)")
+  info("Tebako Ruby runtime version: #{ruby_version}")
 
   prepare_staging_directory
   prepare_icon_assets
