@@ -4,8 +4,9 @@ Packaged executables use the public GitHub Releases of
 `Ikuyu/SlovoKlad`. No Cloudflare bucket, API token, payment method, or
 runtime secret is required.
 
-The updater requests the latest public release through the GitHub Releases API,
-finds its `update-manifest.json` asset, and reads the manifest. The manifest
+The updater requests the stable GitHub URL for the `update-manifest.json`
+asset of the latest public release. GitHub redirects that URL to the current
+release asset. The manifest
 contains the release version and a platform-specific download URL and SHA-256
 digest for each published executable.
 
