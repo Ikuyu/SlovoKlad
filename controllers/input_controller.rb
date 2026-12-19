@@ -1940,19 +1940,33 @@ def handle_custom_verb_table_delete_confirmation(key)
   end
 end
 
-# Annuleert alleen de lopende Fill meanings-keuze. Command mode blijft actief,
-# zodat een volgende Escape pas het paneel verlaat.
+# Annuleert Fill meanings en herstelt de focus van waaruit de actie is gestart.
 def cancel_verb_meaning_fill_prompt
+  context = @awaiting_verb_meaning_fill || {}
+  started_in_command_mode = context[:started_in_command_mode] == true
+  origin_focus = context[:origin_focus] || @last_focus || :table
+
   @awaiting_verb_meaning_fill = nil
   @verb_meaning_fill_prompt = nil
   @status_message = nil if defined?(@status_message)
   @status_message_expires_at = nil if defined?(@status_message_expires_at)
-  @command_mode_visible = true
-  @active_focus = :command_mode
   @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
   @statusbar_field.placeholder = '' if defined?(@statusbar_field) && @statusbar_field
   @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
-  @statusbar_field.is_focused = true if defined?(@statusbar_field) && @statusbar_field
+
+  if started_in_command_mode
+    @command_mode_visible = true
+    @active_focus = :command_mode
+    @statusbar_field.is_focused = true if defined?(@statusbar_field) && @statusbar_field
+  else
+    @command_mode_visible = false
+    @active_focus = origin_focus
+    @last_focus = origin_focus
+    @menu_origin_focus = nil
+    @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
+  end
+
+  @verb_meaning_fill_cancelled = true
   true
 end
 
@@ -1980,18 +1994,14 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
     handle_verb_meaning_fill_statusbar_input(clean_key)
     if @awaiting_verb_meaning_fill.nil?
       @verb_meaning_fill_prompt = nil
-      if @keep_command_mode_after_verb_meaning_cancel
-        @keep_command_mode_after_verb_meaning_cancel = false
-        @command_mode_visible = true
-        @active_focus = :command_mode
-        @statusbar_field.is_focused = true if defined?(@statusbar_field) && @statusbar_field
-      else
+      unless @verb_meaning_fill_cancelled
         @command_mode_visible = false
         @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
         @active_focus = @verb_table_view_active == true ? :table : (@menu_origin_focus || :tree)
         @last_focus = @active_focus
         @menu_origin_focus = nil
       end
+      @verb_meaning_fill_cancelled = false
       @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
       @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
     end
