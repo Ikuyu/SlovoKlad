@@ -160,7 +160,7 @@ module UpdateHandler
   end
 
   def update_prompt_version(result)
-    version = "v#{result.version.to_s.sub(/\\Av/i, '')}"
+    version = "v#{result.version.to_s.sub(/\Av/i, '')}"
     version += " (#{result.behind} commits)" if result.behind.to_i.positive?
     version
   end
