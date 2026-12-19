@@ -862,7 +862,6 @@ class RatatuiRubyApp
       return warn_and_retry.call(settings.language_string(:cygnet_download_invalid)) unless %w[y n].include?(value)
 
       if value == 'n'
-        @keep_command_mode_after_verb_meaning_cancel = true
         return cancel_verb_meaning_fill_prompt
       end
       context[:step] = :mode
