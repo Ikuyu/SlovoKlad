@@ -129,7 +129,7 @@ module NotificationHandler
 
     message = AppConfig.settings
                        .language_string(:statusbar_update_available)
-                       .gsub('%{version}', result.version.to_s)
+                       .gsub('%{version}', "v#{result.version}")
 
     trigger_statusbar_message(message, type: :info, beep: false)
   rescue ThreadError
