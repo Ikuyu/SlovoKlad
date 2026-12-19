@@ -103,7 +103,7 @@ jobs:
           retention-days: 3
 
   publish:
-    name: Publish GitHub Release
+    name: Publish update files to one.com
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -126,7 +126,6 @@ jobs:
 
           tag = os.environ["RELEASE_TAG"]
           version = tag.removeprefix("v")
-          repository = os.environ["REPOSITORY"]
           assets = {
               "linux-x86_64": "slovoklad-linux-x86_64",
               "linux-aarch64": "slovoklad-linux-aarch64",
@@ -142,7 +141,7 @@ jobs:
               if not path.is_file():
                   raise SystemExit(f"Missing release executable: {path}")
               digest = hashlib.sha256(path.read_bytes()).hexdigest()
-              url = f"https://github.com/{repository}/releases/download/{tag}/{filename}"
+              url = f"https://tope.nu/updates.slovoklad/{filename}"
               platforms[platform] = {"url": url, "sha256": digest}
 
           manifest = {"version": version, "platforms": platforms}
@@ -151,12 +150,34 @@ jobs:
           )
           PY
 
-      - name: Publish release and executable assets
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
-          name: SlovoKlad ${{ github.event.inputs.tag || github.ref_name }}
-          draft: false
-          prerelease: false
-          fail_on_unmatched_files: true
-          files: release-assets/*
+      - name: Install SFTP client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lftp
+
+      - name: Upload release files to one.com over SFTP
+        env:
+          ONECOM_SFTP_HOST: ssh.cu3xil2vh.service.one
+          ONECOM_SFTP_USERNAME: cu3xil2vh_ssh
+          ONECOM_SFTP_PASSWORD: ${{ secrets.ONECOM_SFTP_PASSWORD }}
+          ONECOM_SFTP_PATH: httpd.www/updates.slovoklad
+        run: |
+          test -n "$ONECOM_SFTP_PASSWORD" || {
+            echo "Missing repository secret ONECOM_SFTP_PASSWORD"
+            exit 1
+          }
+
+          lftp -u "$ONECOM_SFTP_USERNAME","$ONECOM_SFTP_PASSWORD" "sftp://$ONECOM_SFTP_HOST:22" <<LFTP
+          set sftp:connect-program "ssh -a -x -p 22 -o StrictHostKeyChecking=accept-new"
+          set sftp:auto-confirm yes
+          set net:timeout 30
+          set net:max-retries 2
+          cd "$ONECOM_SFTP_PATH"
+          put release-assets/slovoklad-linux-x86_64
+          put release-assets/slovoklad-linux-aarch64
+          put release-assets/slovoklad-windows-x86_64.exe
+          put release-assets/slovoklad-macos-arm64
+          put release-assets/slovoklad-macos-x86_64
+          put release-assets/update-manifest.json -o update-manifest.json
+          bye
+          LFTP
