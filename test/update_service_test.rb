@@ -22,6 +22,7 @@ class UpdateServiceTest < Minitest::Test
     refute UpdateService.valid_repository_url?('https://github.com/example/SlovoKlad.git')
     refute UpdateService.valid_repository_url?('https://github.com/Ikuyu/OtherProject.git')
   end
+
   def test_accepts_a_clean_main_source_clone
     with_source_repository do |directory|
       service = UpdateService.new(root: directory, executable: false)

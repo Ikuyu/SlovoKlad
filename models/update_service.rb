@@ -90,6 +90,8 @@ class UpdateService
 
     dirty = git!('status', '--porcelain').strip
     raise 'Local changes detected. Commit or stash them before updating.' unless dirty.empty?
+
+    true
   end
 
   def git!(*arguments)
