@@ -1,0 +1,61 @@
+name: Cygnet verb translation coverage
+
+on:
+  push:
+    branches:
+      - improve-verb-translation-coverage
+    paths:
+      - "scripts/check_cygnet_verb_coverage.py"
+      - ".github/workflows/cygnet-verb-coverage.yml"
+      - "data/verb_tables/initial/*.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cygnet-verb-coverage
+  cancel-in-progress: true
+
+jobs:
+  sample:
+    name: Measure strict verb-to-verb coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download Cygnet database
+        run: |
+          mkdir -p tmp/cygnet
+          curl --fail --location --retry 3 --retry-delay 3 \
+            https://github.com/omwn/cygnet/releases/download/2026.12.05/cygnet.db.gz \
+            --output tmp/cygnet/cygnet.db.gz
+          gzip --test tmp/cygnet/cygnet.db.gz
+          gzip --decompress tmp/cygnet/cygnet.db.gz
+
+      - name: Run verb-to-verb coverage sample
+        run: |
+          python scripts/check_cygnet_verb_coverage.py \
+            --database tmp/cygnet/cygnet.db \
+            --limit 50 \
+            --seed 20261219 \
+            --output tmp/cygnet/cygnet-verb-coverage.csv | tee tmp/cygnet/summary.md
+          cat tmp/cygnet/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload detailed results
+        uses: actions/upload-artifact@v4
+        with:
+          name: cygnet-verb-coverage-2026-12-19
+          path: |
+            tmp/cygnet/cygnet-verb-coverage.csv
+            tmp/cygnet/summary.md
+          if-no-files-found: error
+          retention-days: 30
