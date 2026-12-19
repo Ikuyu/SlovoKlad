@@ -1,6 +1,12 @@
 name: Test English bridge for Farsi Arabic Hebrew
 
 on:
+  push:
+    branches:
+      - improve-verb-translation-coverage
+    paths:
+      - 'scripts/check_english_bridge_semitic_sample.rb'
+      - '.github/workflows/english-bridge-semitic-sample.yml'
   workflow_dispatch:
 
 permissions:
