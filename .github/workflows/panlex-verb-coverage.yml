@@ -13,6 +13,10 @@ on:
         description: Comma-separated source:target pairs (initially ru:he, ru:fa, ru:sv)
         required: false
         default: "ru:he,ru:fa,ru:sv"
+      limit:
+        description: Number of evenly sampled source verbs per pair
+        required: false
+        default: "10"
 
 permissions:
   contents: read
@@ -35,6 +39,7 @@ jobs:
         env:
           PANLEX_PAIRS: ${{ inputs.pairs }}
           PANLEX_OUTPUT: tmp/verb-meaning-coverage/panlex.csv
+          PANLEX_LIMIT: ${{ inputs.limit }}
         run: ruby scripts/check_panlex_verb_coverage.rb
 
       - name: Upload PanLex candidates
