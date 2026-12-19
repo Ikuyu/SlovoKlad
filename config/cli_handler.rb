@@ -712,6 +712,23 @@ module CliHandler
     puts "Filling missing verb meanings (target: #{meaning_language}; #{total} verbs)..."
     $stdout.flush
 
+    missing_count = tables.sum do |table|
+      Array(table.verbs).count { |verb| verb.meaning_for(meaning_language).to_s.strip.empty? }
+    end
+    if missing_count.zero?
+      changed = tables.any? { |table| table.meaning_language != meaning_language }
+      tables.each { |table| table.meaning_language = meaning_language }
+      if changed
+        save_result = db.save(target_file)
+        if save_result.is_a?(StandardError)
+          warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
+          exit(1)
+        end
+      end
+      puts "Finished: processed #{total} verb(s); filled 0; kept #{total} existing meaning(s); not confirmed 0; retry later 0."
+      return
+    end
+
     strategy = prompt_verb_meaning_route
     unless strategy
       puts 'Cancelled: no translation route selected.'
