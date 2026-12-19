@@ -876,8 +876,17 @@ class RatatuiRubyApp
                                       verbs: context[:verbs], strategy: context[:strategy], replace_existing: false)
         true
       when '2'
-        context[:step] = :replace_confirmation
-        show_verb_meaning_fill_statusbar_prompt(settings.language_string(:verb_meaning_replace_confirm))
+        if context[:strategy] == 'cygnet'
+          @awaiting_verb_meaning_fill = nil
+          @active_focus = :table
+          @last_focus = :table
+          start_verb_table_meaning_fill(context[:table], target_language: context[:target_language],
+                                        verbs: context[:verbs], strategy: context[:strategy], replace_existing: true)
+          true
+        else
+          context[:step] = :replace_confirmation
+          show_verb_meaning_fill_statusbar_prompt(settings.language_string(:verb_meaning_replace_confirm))
+        end
       else
         warn_and_retry.call(settings.language_string(:verb_meaning_fill_mode_invalid))
       end
