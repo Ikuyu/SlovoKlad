@@ -163,7 +163,9 @@ class PackagedUpdateService
     actual_digest = Digest::SHA256.file(temporary).hexdigest
     raise 'Downloaded executable failed SHA-256 verification.' unless actual_digest == expected_digest
 
-    File.chmod(File.stat(target).mode & 0o777, temporary)
+    unless RbConfig::CONFIG['host_os'].match?(/mswin|mingw|cygwin/i)
+      File.chmod(File.stat(target).mode & 0o777, temporary)
+    end
     temporary
   rescue StandardError
     File.delete(temporary) if defined?(temporary) && temporary && File.file?(temporary)
@@ -197,7 +199,7 @@ class PackagedUpdateService
           end
 
           total_bytes = 0
-          File.open(target, File::WRONLY | File::CREAT | File::EXCL, 0o700) do |file|
+          File.open(target, File::WRONLY | File::CREAT | File::EXCL | File::BINARY, 0o700) do |file|
             response.read_body do |chunk|
               total_bytes += chunk.bytesize
               raise 'The update executable exceeds the allowed download size.' if total_bytes > MAX_DOWNLOAD_BYTES
