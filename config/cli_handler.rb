@@ -605,20 +605,38 @@ module CliHandler
     end
   end
 
+  private_class_method def self.read_verb_meaning_choice
+    return $stdin.gets unless $stdin.tty?
+
+    key = begin
+      $stdin.getch
+    rescue Interrupt
+      puts "Operation cancelled. #{@app_name} terminated."
+      exit(130)
+    end
+
+    if key == "\e"
+      puts "Operation cancelled. #{@app_name} terminated."
+      return nil
+    elsif key == "\u0003"
+      puts "Operation cancelled. #{@app_name} terminated."
+      exit(130)
+    end
+
+    print key
+    puts
+    key
+  end
+
   private_class_method def self.prompt_verb_meaning_route
     loop do
       puts '  1) Cygnet (local)'
       puts '  2) Google Translate (online)'
       print 'Select [1–2]: '
       $stdout.flush
-      answer = if $stdin.tty?
-                 $stdin.getch.tap do |key|
-                   print key
-                   puts
-                 end
-               else
-                 $stdin.gets
-               end
+      answer = read_verb_meaning_choice
+      return nil if answer.nil?
+
       answer = answer.to_s.strip.downcase
       return 'cygnet' if answer == '1'
       return 'google' if answer == '2'
@@ -634,14 +652,9 @@ module CliHandler
       puts '  2) Replace all'
       print 'Select [1–2]: '
       $stdout.flush
-      answer = if $stdin.tty?
-                 $stdin.getch.tap do |key|
-                   print key
-                   puts
-                 end
-               else
-                 $stdin.gets
-               end
+      answer = read_verb_meaning_choice
+      return nil if answer.nil?
+
       answer = answer.to_s.strip.downcase
       return :fill_missing if answer == '1'
       return :replace if answer == '2'
