@@ -119,6 +119,8 @@ jobs:
 
       - name: Build executable
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: ruby build.rb < /dev/null
 
       - name: Stage release executable
