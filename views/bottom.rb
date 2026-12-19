@@ -1345,11 +1345,11 @@ def refresh_keyboard_layout
   raw_layout =
     case RbConfig::CONFIG['host_os']
     when /darwin/i
-      cmd = "defaults read ~/Library/Preferences/com.apple.HIToolbox.plist AppleSelectedInputSources 2>/dev/null | egrep 'KeyboardLayout Name|InputSourceID' | sed -E 's/^.+ = \"?([^\"]+)\"?;$/\\1/' | tr '\\n' ' '"
+      cmd = "defaults read ~/Library/Preferences/com.apple.HIToolbox.plist AppleSelectedInputSources 2>/dev/null | egrep 'KeyboardLayout Name|InputSourceID' | sed -E 's/^.+ = \"?([^\"]+)\"?;$/\1/' | tr '\n' ' '"
       `#{cmd}`.strip.upcase
     when /linux/i
       output = IO.popen(['setxkbmap', '-query'], err: File::NULL, &:read)
-      output.to_s[/^\\s*layout:\\s*(.+)$/i, 1].to_s.split(',').first.to_s.strip.upcase
+      output.to_s[/^\s*layout:\s*(.+)$/i, 1].to_s.split(',').first.to_s.strip.upcase
     else
       'US'
     end
@@ -1362,10 +1362,10 @@ def refresh_keyboard_layout
                       when /GERMAN|DEUTSCH/i then 'DE'
                       when /FRENCH|FRANCAIS/i then 'FR'
                       when /ABC/i then 'US'
-                      when /U\\.S\\.|UNITED-STATES/i then 'US'
+                      when /U\.S\.|UNITED-STATES/i then 'US'
                       when /INTERNATIONAL/i then 'NL'
                       else
-                        clean_match = raw_layout.match(/KEYLAYOUT\\.([A-Z]{2})/)
+                        clean_match = raw_layout.match(/KEYLAYOUT\.([A-Z]{2})/)
                         clean_match ? clean_match[1] : (raw_layout.gsub(/[^A-Z]/, '')[0, 2] || 'US')
                       end
 rescue StandardError
