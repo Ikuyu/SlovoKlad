@@ -274,6 +274,111 @@ end
 # TEBAKO CHECK
 # ============================================================
 
+def tebako_cli_version
+  output, status = Open3.capture2('tebako', '--version')
+  return nil unless status.success?
+
+  output[/version\\s+([0-9]+\\.[0-9]+\\.[0-9]+)/i, 1]
+end
+
+def latest_tebako_cli_version
+  uri = URI('https://api.github.com/repos/tamatebako/tebako/releases/latest')
+  response = Net::HTTP.start(
+    uri.host,
+    uri.port,
+    use_ssl: true,
+    open_timeout: 10,
+    read_timeout: 20
+  ) do |http|
+    request = Net::HTTP::Get.new(uri)
+    request['Accept'] = 'application/vnd.github+json'
+    request['User-Agent'] = 'SlovoKlad-build'
+    http.request(request)
+  end
+
+  unless response.is_a?(Net::HTTPSuccess)
+    error("Could not check the latest Tebako CLI release (HTTP #{response.code}).")
+    exit(1)
+  end
+
+  tag = JSON.parse(response.body)['tag_name'].to_s
+  version = tag.delete_prefix('v')
+  unless version.match?(/\\A\\d+\\.\\d+\\.\\d+\\z/)
+    error("Unexpected latest Tebako release tag: #{tag.inspect}.")
+    exit(1)
+  end
+
+  version
+rescue StandardError => e
+  error("Could not check the latest Tebako CLI release: #{e.message}")
+  exit(1)
+end
+
+def install_latest_tebako_cli
+  current = tebako_cli_version
+  unless current
+    error('Could not determine the installed Tebako CLI version.')
+    exit(1)
+  end
+
+  latest = latest_tebako_cli_version
+  if Gem::Version.new(current) >= Gem::Version.new(latest)
+    info("Tebako CLI is up to date (#{current}).")
+    return
+  end
+
+  if RUBY_PLATFORM.match?(/mingw|mswin|cygwin/)
+    error("Tebako #{latest} is available; automatic CLI updates on Windows are not supported by this build script.")
+    puts 'Update Tebako with its official Windows installer, then run ruby build.rb again.'
+    puts 'https://github.com/tamatebako/tebako/releases/latest'
+    exit(1)
+  end
+
+  install_dir = File.join(Dir.home, '.local', 'bin')
+  FileUtils.mkdir_p(install_dir)
+  info("Updating Tebako CLI from #{current} to #{latest}...")
+  installer_uri = URI('https://tebako.org/install.sh')
+  response = Net::HTTP.start(
+    installer_uri.host,
+    installer_uri.port,
+    use_ssl: true,
+    open_timeout: 10,
+    read_timeout: 30
+  ) do |http|
+    request = Net::HTTP::Get.new(installer_uri)
+    request['User-Agent'] = 'SlovoKlad-build'
+    http.request(request)
+  end
+
+  unless response.is_a?(Net::HTTPSuccess)
+    error("Could not download the official Tebako installer (HTTP #{response.code}).")
+    exit(1)
+  end
+
+  _stdout, stderr, status = Open3.capture3(
+    {
+      'TEBAKO_VERSION' => latest,
+      'TEBAKO_INSTALL_DEST' => install_dir
+    },
+    'sh',
+    stdin_data: response.body
+  )
+
+  unless status.success?
+    error("The official Tebako installer failed: #{stderr}")
+    exit(1)
+  end
+
+  ENV['PATH'] = [install_dir, ENV.fetch('PATH', '')].reject(&:empty?).join(File::PATH_SEPARATOR)
+  updated = tebako_cli_version
+  unless updated == latest
+    error("Tebako update verification failed. Expected #{latest}, found #{updated || 'unknown'}.")
+    exit(1)
+  end
+
+  success("Tebako CLI updated to #{updated}.")
+end
+
 def ensure_tebako_installed
   return if system('tebako', '--version', out: File::NULL, err: File::NULL)
 
@@ -893,6 +998,7 @@ begin
   Dir.chdir(ROOT_DIR)
 
   ensure_tebako_installed
+  install_latest_tebako_cli
   ensure_icon_tools
 
   ruby_version = tebako_ruby_version
