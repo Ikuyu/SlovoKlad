@@ -53,6 +53,19 @@ class VerbTableMeaningFillServiceTest < Minitest::Test
     assert_equal 1, table.sources.length
   end
 
+  def test_uses_sourced_russian_dutch_meaning_before_any_translation_provider
+    verb = Verb.new(infinitive: 'есть')
+    table = VerbTable.new(language: 'ru', verbs: [verb], sources: [])
+
+    stats = VerbTableMeaningFillService.new(language_detector: Detector.new)
+                                       .fill(table, target_language: 'nl')
+
+    assert_equal 1, stats[:filled]
+    assert_equal 'eten', verb.meaning_for('nl')
+    assert_includes verb.source_ids, 'koko-100-russian-verbs'
+    assert table.sources.any? { |source| source['id'] == 'koko-100-russian-verbs' }
+  end
+
   def test_does_not_detect_language_with_fewer_than_five_meanings
     table = build_table([Verb.new(infinitive: 'go', meaning: 'gaan')])
     detector = Detector.new
