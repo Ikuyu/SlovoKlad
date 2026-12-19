@@ -97,6 +97,14 @@ jobs:
       - name: Check Google Translate lookup syntax
         run: ruby -c models/google_translate_verb_meaning_lookup.rb
 
+      - name: Check sourced verb lookup syntax
+        run: |
+          ruby -c models/sourced_verb_meaning_lookup.rb
+          ruby -c models/verb_table_meaning_fill_service.rb
+
+      - name: Run sourced verb lookup tests
+        run: ruby -Itest test/sourced_verb_meaning_lookup_test.rb
+
       - name: Run Google Translate lookup tests
         run: ruby -Itest test/google_translate_verb_meaning_lookup_test.rb
 
