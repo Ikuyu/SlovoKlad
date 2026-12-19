@@ -606,7 +606,7 @@ module CliHandler
 
   private_class_method def self.prompt_verb_meaning_route
     loop do
-      puts '<1> Cygnet <2> Google Translate.'
+      puts '<1> Cygnet (local) <2> Google Translate (online).'
       print '[1/2]: '
       $stdout.flush
       answer = $stdin.gets.to_s.strip.downcase
