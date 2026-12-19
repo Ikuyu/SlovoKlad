@@ -52,6 +52,10 @@ class SourcedVerbMeaningLookup
     lookup_many([{ language: language, lemma: lemma, target_language: target_language }]).first
   end
 
+  def close
+    @fallback_lookup.close if @fallback_lookup&.respond_to?(:close)
+  end
+
   def sources_for(source_ids)
     ids = Array(source_ids).map(&:to_s).uniq
     local_sources = ids.filter_map { |source_id| @source_cache[source_id] }
