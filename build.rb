@@ -969,6 +969,8 @@ def build_executable(terminal_command = nil, ruby_version: tebako_ruby_version)
 
   extension = platform == 'windows' ? '.exe' : ''
   output = File.join(platform_dir, "#{name}#{extension}")
+  previous_output = File.join(platform_dir, "Slovoklad#{extension}")
+  FileUtils.rm_f(previous_output) unless previous_output == output
 
   info("Building #{platform.upcase} executable...")
 
