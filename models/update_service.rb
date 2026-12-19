@@ -7,6 +7,7 @@ class UpdateService
   APP_ROOT = File.realpath(File.expand_path('..', __dir__)).freeze
   REPOSITORY_URL = 'https://github.com/Ikuyu/SlovoKlad'.freeze
   UPDATE_TIMEOUT = 30
+  BUNDLE_TIMEOUT = 300
 
   Result = Struct.new(:status, :version, :behind, :error, keyword_init: true)
 
@@ -43,7 +44,7 @@ class UpdateService
     git!('pull', '--ff-only', 'origin', 'main')
 
     if (changed_files & %w[Gemfile Gemfile.lock]).any?
-      bundle_output, bundle_status = run_command('bundle', 'install')
+      bundle_output, bundle_status = run_command('bundle', 'install', timeout: BUNDLE_TIMEOUT)
       unless bundle_status.success?
         git!('reset', '--hard', previous_commit)
         raise "Bundler could not install the updated dependencies: #{bundle_output.to_s.strip}"
@@ -94,8 +95,8 @@ class UpdateService
     output
   end
 
-  def run_command(*arguments)
-    Timeout.timeout(UPDATE_TIMEOUT) do
+  def run_command(*arguments, timeout: UPDATE_TIMEOUT)
+    Timeout.timeout(timeout) do
       Open3.capture2e(*arguments, chdir: @root)
     end
   end
