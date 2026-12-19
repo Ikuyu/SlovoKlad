@@ -12,11 +12,15 @@ require 'yaml'
 require 'rubygems/version'
 
 class PackagedUpdateService
-  APP_ROOT = begin
-    File.realpath(File.expand_path('..', __dir__))
-  rescue SystemCallError
-    File.expand_path('..', __dir__)
-  end.freeze
+  APP_ROOT = if Object.const_defined?(:APP_ROOT)
+                ::APP_ROOT
+              else
+                begin
+                  File.realpath(File.expand_path('..', __dir__))
+                rescue SystemCallError
+                  File.expand_path('..', __dir__)
+                end
+              end.freeze
 
   UPDATE_MANIFEST_URL = ''.freeze
   HTTP_OPEN_TIMEOUT = 10

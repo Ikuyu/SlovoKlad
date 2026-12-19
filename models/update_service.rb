@@ -5,11 +5,15 @@ require 'yaml'
 require_relative 'packaged_update_service'
 
 class UpdateService
-  APP_ROOT = begin
-    File.realpath(File.expand_path('..', __dir__))
-  rescue SystemCallError
-    File.expand_path('..', __dir__)
-  end.freeze
+  APP_ROOT = if Object.const_defined?(:APP_ROOT)
+                ::APP_ROOT
+              else
+                begin
+                  File.realpath(File.expand_path('..', __dir__))
+                rescue SystemCallError
+                  File.expand_path('..', __dir__)
+                end
+              end.freeze
   REPOSITORY_URL = 'https://github.com/Ikuyu/SlovoKlad'.freeze
   UPDATE_TIMEOUT = 30
   BUNDLE_TIMEOUT = 300

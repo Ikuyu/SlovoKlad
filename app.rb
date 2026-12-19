@@ -1,5 +1,11 @@
 # app.rb
 
+APP_ROOT = begin
+  File.realpath(__dir__)
+rescue SystemCallError
+  File.expand_path(__dir__)
+end.freeze unless defined?(APP_ROOT)
+
 require 'ratatui_ruby'
 require_relative 'lib/performance_diagnostics'
 require 'clipboard'
