@@ -6,6 +6,9 @@ rescue SystemCallError
   File.expand_path(__dir__)
 end.freeze unless defined?(APP_ROOT)
 
+# Preserve the original CLI arguments before the CLI parser can consume them.
+APP_ORIGINAL_ARGV = ARGV.dup.freeze unless defined?(APP_ORIGINAL_ARGV)
+
 require 'ratatui_ruby'
 require_relative 'lib/performance_diagnostics'
 require 'clipboard'
