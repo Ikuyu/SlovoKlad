@@ -1,5 +1,14 @@
 # app.rb
 
+APP_ROOT = begin
+  File.realpath(__dir__)
+rescue SystemCallError
+  File.expand_path(__dir__)
+end.freeze unless defined?(APP_ROOT)
+
+# Preserve the original CLI arguments before the CLI parser can consume them.
+APP_ORIGINAL_ARGV = ARGV.dup.freeze unless defined?(APP_ORIGINAL_ARGV)
+
 require 'ratatui_ruby'
 require_relative 'lib/performance_diagnostics'
 require 'clipboard'
@@ -587,6 +596,9 @@ class RatatuiRubyApp
       SoundManager.shutdown
       restore_terminal_state
     end
+
+    # Restart only after RatatuiRuby and the terminal cleanup hooks have returned.
+    exec(*@restart_command) if @restart_command
   end
 
   # CENTRAL AUTOMATIC TIMER TICK (ACTIVE):
@@ -1463,6 +1475,8 @@ class RatatuiRubyApp
       # This ensures the notification can be shown in the main interface.
       start_update_check unless @active_focus == :startup_screen
       process_update_check_result
+      process_manual_update_check_result
+      process_update_execution_result
       # A menu action can request quit without going through the key-event
       # return path. Honour that request before rendering or polling again.
       if quit_requested?
@@ -2141,6 +2155,13 @@ class RatatuiRubyApp
 
   def process_application_event(event)
     return if CliHandler.options[:no_mouse] && event.is_a?(RatatuiRuby::Event::Mouse)
+
+    # A manual update prompt is modal: ignore mouse input until it is answered
+    # or the update operation has completed.
+    if (@manual_update_pending || @awaiting_update_confirmation || @update_execution_pending) &&
+       event.is_a?(RatatuiRuby::Event::Mouse)
+      return false
+    end
 
     difficulty_choice_pending =
       defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty

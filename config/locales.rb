@@ -6,6 +6,7 @@ module AppTranslations
       menu_help: 'Help',
       sub_menu_about: 'About',
       sub_menu_credentials: 'Credentials',
+      sub_menu_update: 'Update',
       sub_menu_quit: 'Quit',
       sub_menu_visit_website: 'Visit website',
       sub_menu_compose_support_email: 'Compose support email',
@@ -36,6 +37,13 @@ module AppTranslations
       drag_and_drop_cards: 'cards',
       statusbar_speech_command_not_configured: 'Speech not configured (use --speech-command and --speech-voice)',
       statusbar_update_available: 'New version available: %{version}',
+      statusbar_update_checking: 'Checking for updates…',
+      statusbar_update_installing: 'Installing update…',
+      statusbar_update_none: 'SlovoKlad is up to date.',
+      statusbar_update_confirm: 'Version %{version} is available. Update now? (y/n)',
+      statusbar_update_cancelled: 'Update cancelled.',
+      statusbar_update_error: 'Update failed: %{error}',
+      statusbar_update_not_configured: 'Executable updates are not configured yet.',
       statusbar_speech_command_missing_placeholders: 'Speech command template must include {text} and {voice}',
       statusbar_speech_text_too_long: 'Text is too long for speech synthesis (maximum 10,000 characters)',
       statusbar_speech_command_not_found: 'Speech command not found',
@@ -396,6 +404,7 @@ module AppTranslations
 
         :?                         : Show help
         :credentials               : Manage credentials
+        :update                    : Check for and install available updates
         :reset                     : Reset selected deck
         :dedup                     : Remove duplicate cards
         :sounds                    : Toggle non-essential sounds
@@ -623,6 +632,7 @@ module AppTranslations
       menu_help: 'Help',
       sub_menu_about: 'Over',
       sub_menu_credentials: 'Toegangsgegevens',
+      sub_menu_update: 'Bijwerken',
       sub_menu_quit: 'Afsluiten',
       sub_menu_visit_website: 'Bezoek website',
       sub_menu_compose_support_email: 'Supportmail schrijven',
@@ -653,6 +663,13 @@ module AppTranslations
       drag_and_drop_cards: 'kaarten',
       statusbar_speech_command_not_configured: 'Spraak niet geconfigureerd (gebruik --speech-command en --speech-voice)',
       statusbar_update_available: 'Nieuwe versie beschikbaar: %{version}',
+      statusbar_update_checking: 'Controleren op updates…',
+      statusbar_update_installing: 'Update installeren…',
+      statusbar_update_none: 'SlovoKlad is bijgewerkt tot de nieuwste versie.',
+      statusbar_update_confirm: 'Versie %{version} is beschikbaar. Nu bijwerken? (y/n)',
+      statusbar_update_cancelled: 'Bijwerken geannuleerd.',
+      statusbar_update_error: 'Bijwerken mislukt: %{error}',
+      statusbar_update_not_configured: 'Updates voor executables zijn nog niet geconfigureerd.',
       statusbar_speech_command_missing_placeholders: 'Sjabloon voor spraakopdrachten moet {text} en {voice} bevatten',
       statusbar_speech_text_too_long: 'Tekst is te lang voor spraaksynthese (maximaal 10.000 tekens)',
       statusbar_speech_command_not_found: 'Spraakopdracht niet gevonden',
@@ -1014,6 +1031,7 @@ module AppTranslations
 
         :?                         : Toon help
         :credentials               : Toegangsgegevens beheren
+        :update                    : Controleren op beschikbare updates en deze installeren
         :reset                     : Reset geselecteerde kaartenbak
         :dedup                     : Dubbele kaarten verwijderen
         :sounds                    : Zet niet-essentiële geluiden aan/uit

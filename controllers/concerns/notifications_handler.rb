@@ -152,6 +152,8 @@ module NotificationHandler
   end
 
   def process_update_check_result
+    # Keep the independent startup notice from overwriting an explicit update flow.
+    return if @manual_update_pending || @awaiting_update_confirmation || @update_execution_pending
     return unless @update_check_result && !@update_check_result.empty?
 
     latest_version = @update_check_result.pop(true)

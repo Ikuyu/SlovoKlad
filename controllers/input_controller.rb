@@ -4,6 +4,7 @@ class RatatuiRubyApp
   include PopupInputHandler
   include NavigationInputHandler
   include NotificationHandler
+  include UpdateHandler
   include TableInputHandler
   include TreeInputHandler
   include DrillInputHandler
@@ -463,6 +464,10 @@ class RatatuiRubyApp
     end
 
     settings = AppConfig.settings
+
+    # Update checks and confirmations own the keyboard until they finish.
+    return true if @manual_update_pending || @update_execution_pending
+    return true if handle_update_confirmation_key(key, modifiers)
 
     # While a difficulty choice is pending, accept only 1/2/3 or let Escape
     # continue through its existing study-session exit handling.

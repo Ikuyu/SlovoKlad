@@ -16,7 +16,8 @@ module StatusbarInputHandler
        (defined?(@awaiting_export_header_selection) && !@awaiting_export_header_selection.nil?) ||
        (defined?(@awaiting_duplicate_scope) && !@awaiting_duplicate_scope.nil?) ||
        (defined?(@awaiting_bulk_reset_confirm) && !@awaiting_bulk_reset_confirm.nil?) ||
-       (defined?(@awaiting_duplicate_confirm) && !@awaiting_duplicate_confirm.nil?)
+       (defined?(@awaiting_duplicate_confirm) && !@awaiting_duplicate_confirm.nil?) ||
+       (defined?(@awaiting_update_confirmation) && !@awaiting_update_confirmation.nil?)
       return handle_yes_no(command_string)
     end
 
@@ -29,6 +30,8 @@ module StatusbarInputHandler
     argument = cmd_parts[1..].join(' ').strip
 
     case action
+    when 'update', 'up'
+      start_manual_update_check
     when 'credentials', 'cr', 'cre', 'cred'
       @command_mode_visible = false
       @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
@@ -1139,6 +1142,11 @@ module StatusbarInputHandler
   def handle_yes_no(command_text)
     settings = AppConfig.settings
     clean_input = command_text.to_s.strip.downcase
+
+    if defined?(@awaiting_update_confirmation) && @awaiting_update_confirmation
+      return handle_update_confirmation(clean_input)
+    end
+
 
     # --------------------------------=========================================
     # SCENARIO A: SAVE EXTENSION WARNING (@last_warned_file)
