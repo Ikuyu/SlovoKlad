@@ -404,7 +404,7 @@ module AppTranslations
 
         :?                         : Show help
         :credentials               : Manage credentials
-        :update                    : Check for and install available updates
+        :update                    : Check/install update
         :reset                     : Reset selected deck
         :dedup                     : Remove duplicate cards
         :sounds                    : Toggle non-essential sounds
@@ -1031,7 +1031,7 @@ module AppTranslations
 
         :?                         : Toon help
         :credentials               : Toegangsgegevens beheren
-        :update                    : Controleren op beschikbare updates en deze installeren
+        :update                    : Update zoeken/installeren
         :reset                     : Reset geselecteerde kaartenbak
         :dedup                     : Dubbele kaarten verwijderen
         :sounds                    : Zet niet-essentiële geluiden aan/uit
