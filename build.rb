@@ -1013,7 +1013,7 @@ def build_executable(terminal_command = nil, ruby_version: tebako_ruby_version)
     '-e', ENTRY_POINT,
     '-o', packager_output,
     '-R', ruby_version,
-    '-m', 'self-contained'
+    '--embed=all'
   ]
 
   puts command.join(' ')
@@ -1027,6 +1027,17 @@ def build_executable(terminal_command = nil, ruby_version: tebako_ruby_version)
   unless File.file?(output)
     error('Tebako reported success but the output file is missing.')
     exit(1)
+  end
+
+  if platform == 'windows'
+    minimum_size = 20 * 1024 * 1024
+    actual_size = File.size(output)
+    if actual_size < minimum_size
+      error("Windows executable is unexpectedly small (#{(actual_size / 1024.0 / 1024.0).round(1)} MB). Expected at least 20 MB for a self-contained package.")
+      error('The Tebako runtime may not have been embedded. Refusing to distribute this executable.')
+      exit(1)
+    end
+    success("Self-contained Windows package verified: #{(actual_size / 1024.0 / 1024.0).round(1)} MB")
   end
 
   success("Executable created: #{output}")
