@@ -314,6 +314,45 @@ rescue StandardError => e
   exit(1)
 end
 
+def download_https_text(uri, max_redirects: 5)
+  current_uri = uri
+
+  max_redirects.times do |attempt|
+    unless current_uri.is_a?(URI::HTTPS)
+      error("Refusing non-HTTPS Tebako download URL: #{current_uri}")
+      exit(1)
+    end
+
+    response = Net::HTTP.start(
+      current_uri.host,
+      current_uri.port,
+      use_ssl: true,
+      open_timeout: 10,
+      read_timeout: 30
+    ) do |http|
+      request = Net::HTTP::Get.new(current_uri)
+      request['User-Agent'] = 'SlovoKlad-build'
+      http.request(request)
+    end
+
+    return response if response.is_a?(Net::HTTPSuccess)
+
+    if response.is_a?(Net::HTTPRedirection) && response['location']
+      current_uri = URI.join(current_uri.to_s, response['location'])
+      next
+    end
+
+    error("Could not download #{uri} (HTTP #{response.code}).")
+    exit(1)
+  end
+
+  error("Too many redirects while downloading #{uri}.")
+  exit(1)
+rescue StandardError => e
+  error("Could not download #{uri}: #{e.message}")
+  exit(1)
+end
+
 def install_latest_tebako_cli
   current = tebako_cli_version
   unless current
@@ -338,27 +377,12 @@ def install_latest_tebako_cli
   FileUtils.mkdir_p(install_dir)
   info("Updating Tebako CLI from #{current} to #{latest}...")
   installer_uri = URI('https://tebako.org/install.sh')
-  response = Net::HTTP.start(
-    installer_uri.host,
-    installer_uri.port,
-    use_ssl: true,
-    open_timeout: 10,
-    read_timeout: 30
-  ) do |http|
-    request = Net::HTTP::Get.new(installer_uri)
-    request['User-Agent'] = 'SlovoKlad-build'
-    http.request(request)
-  end
-
-  unless response.is_a?(Net::HTTPSuccess)
-    error("Could not download the official Tebako installer (HTTP #{response.code}).")
-    exit(1)
-  end
+  response = download_https_text(installer_uri)
 
   _stdout, stderr, status = Open3.capture3(
     {
       'TEBAKO_VERSION' => latest,
-      'TEBAKO_INSTALL_DEST' => install_dir
+      'PATH' => [install_dir, ENV.fetch('PATH', '')].reject(&:empty?).join(File::PATH_SEPARATOR)
     },
     'sh',
     stdin_data: response.body
