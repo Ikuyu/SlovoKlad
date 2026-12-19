@@ -404,6 +404,13 @@ def install_latest_tebako_cli
   success("Tebako CLI updated to #{updated}.")
 end
 
+def prepare_gem_executable_path
+  # `gem install` can place executables in RubyGems' bindir without that
+  # directory being present in PATH (notably on GitHub-hosted runners).
+  gem_bin = Gem.bindir
+  ENV['PATH'] = [gem_bin, ENV.fetch('PATH', '')].reject(&:empty?).join(File::PATH_SEPARATOR)
+end
+
 def ensure_tebako_installed
   return if system('tebako', '--version', out: File::NULL, err: File::NULL)
 
@@ -1029,6 +1036,7 @@ end
 begin
   Dir.chdir(ROOT_DIR)
 
+  prepare_gem_executable_path
   ensure_tebako_installed
   install_latest_tebako_cli
   ensure_icon_tools
