@@ -114,6 +114,8 @@ jobs:
 
       - name: Run sourced verb lookup tests
         run: ruby -Itest test/sourced_verb_meaning_lookup_test.rb
+      - name: Run verb meaning fill service tests
+        run: ruby -Itest test/verb_table_meaning_fill_service_test.rb
 
       - name: Run Google Translate lookup tests
         run: ruby -Itest test/google_translate_verb_meaning_lookup_test.rb
