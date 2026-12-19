@@ -78,6 +78,14 @@ class CygnetVerbMeaningLookup
       # Validate the SQLite file before making it visible to the application.
       database = SQLite3::Database.new(expanded)
       database.get_first_value('SELECT COUNT(*) FROM languages')
+      # The release database does not guarantee indexes for both exact and
+      # normalized forms; add them once so large verb tables remain responsive.
+      database.execute(
+        'CREATE INDEX IF NOT EXISTS idx_slovoklad_cygnet_form_entry ON forms(form, entry_rowid, rank)'
+      )
+      database.execute(
+        'CREATE INDEX IF NOT EXISTS idx_slovoklad_cygnet_normalized_entry ON forms(normalized_form, entry_rowid, rank)'
+      )
       database.close
       File.rename(expanded, destination)
       destination
