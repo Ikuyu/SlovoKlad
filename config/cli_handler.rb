@@ -749,7 +749,7 @@ module CliHandler
       return
     end
 
-    if fill_mode == :replace &&
+    if fill_mode == :replace && strategy != 'cygnet' &&
        !prompt_yes_no('This will replace all existing meanings in the target language, including manual entries. Continue?', default: false)
       puts 'Cancelled: existing meanings were left unchanged.'
       return
