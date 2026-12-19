@@ -79,9 +79,9 @@ class CliVerbTableImportTest < Minitest::Test
 
     CliHandler.send(:print_available_verb_table_datasets)
 
-    assert_includes output.string, 'en  English'
-    assert_includes output.string, 'de  Deutsch'
-    assert_includes output.string, 'he  עברית'
+    assert_includes output.string, '▪ en (English)'
+    assert_includes output.string, '▪ de (Deutsch)'
+    assert_includes output.string, '▪ he (עברית)'
   ensure
     $stdout = original_stdout
   end
