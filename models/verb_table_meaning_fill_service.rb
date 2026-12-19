@@ -3,14 +3,13 @@
 require_relative 'google_translate_deck_language_detector'
 require_relative 'google_translate_verb_meaning_lookup'
 require_relative 'sourced_verb_meaning_lookup'
+require_relative 'verb_meaning_lookup_factory'
 
 # Fills missing meanings in one verb table without replacing existing entries.
 class VerbTableMeaningFillService
-  def initialize(language_detector: GoogleTranslateDeckLanguageDetector.new, lookup: nil)
+  def initialize(language_detector: GoogleTranslateDeckLanguageDetector.new, lookup: nil, strategy: 'google')
     @language_detector = language_detector
-    @lookup = lookup || SourcedVerbMeaningLookup.new(
-      fallback_lookup: GoogleTranslateVerbMeaningLookup.new
-    )
+    @lookup = lookup || VerbMeaningLookupFactory.build(strategy: strategy)
   end
 
   def fill(table, target_language: nil)
