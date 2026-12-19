@@ -4,7 +4,7 @@
   "target_language": "nl",
   "dataset": "data/verb_tables/initial/ru.json",
   "dataset_size": 110,
-  "description": "Research ledger for manually verified Russian-to-Dutch verb meanings. Only entries with an explicit source are included. This is a partial reconstruction; it does not claim that all 110 entries have been recovered yet.",
+  "description": "Research ledger for 110 Russian-to-Dutch verb meanings with recorded source provenance. The entries cover the current 110-lemma Russian starter dataset; coverage of every possible sense or context is not claimed, and some entries use reverse-dictionary evidence or a cross-checked translation.",
   "sources": [
     {
       "id": "nl-wiktionary-pet",
