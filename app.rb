@@ -1,6 +1,7 @@
 # app.rb
 
 require 'ratatui_ruby'
+require_relative 'lib/performance_diagnostics'
 require 'clipboard'
 require 'io/console'
 require 'yaml'
@@ -3350,6 +3351,9 @@ class RatatuiRubyApp
     @kitty_keyboard_enabled = false
   end
 end
+
+# Install optional, low-overhead diagnostics before the app instance is created.
+SlovoKladPerformanceDiagnostics.install!(RatatuiRubyApp)
 
 # Start app
 App = RatatuiRubyApp.new
