@@ -39,10 +39,10 @@ module SlovoKladPerformanceDiagnostics
     process_application_event
     finalize_mouse_panel_switch
     handle_mouse_hover
-    handle_mouse_menu_move,
-    build_bottom_block,
-    bottom_status_context,
-    os_keyboard_layout,
+    handle_mouse_menu_move
+    build_bottom_block
+    bottom_status_context
+    os_keyboard_layout
     refresh_keyboard_layout
   ].freeze
 
