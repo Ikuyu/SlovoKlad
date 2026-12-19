@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'csv'
+require 'fileutils'
 require 'json'
 require 'net/http'
 require 'uri'
