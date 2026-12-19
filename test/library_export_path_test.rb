@@ -53,6 +53,27 @@ class LibraryExportPathTest < Minitest::Test
     end
   end
 
+  def test_default_archive_name_uses_source_library_basename
+    Dir.mktmpdir('slovoklad export ') do |directory|
+      result = Dir.chdir(directory) do
+        library = build_library
+        library.stub(:system, lambda { |*arguments|
+          File.write(arguments[2], 'archive contents')
+          true
+        }) do
+          library.execute_tar_bulk_export(
+            'xml',
+            false,
+            '',
+            source_filename: '/path/to/languages.json'
+          )
+        end
+      end
+
+      assert_match(/\\Alanguages_xml_export_\\d{8}_\\d{6}\\.tar\\.gz\\z/, result[:archive_path])
+    end
+  end
+
   def test_failed_tar_command_returns_an_error
     Dir.mktmpdir('slovoklad export ') do |directory|
       result = Dir.chdir(directory) do
