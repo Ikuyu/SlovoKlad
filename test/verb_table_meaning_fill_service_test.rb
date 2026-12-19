@@ -145,4 +145,15 @@ class VerbTableMeaningFillServiceTest < Minitest::Test
     assert_equal 'betekenis go', verb.meaning_for('nl')
     assert_equal true, stats[:replace_existing]
   end
+
+  def test_factory_bypasses_curated_pair_data_for_full_refresh
+    fallback = Object.new
+    CygnetVerbMeaningLookup.stub(:new, fallback) do
+      direct = VerbMeaningLookupFactory.build(strategy: 'cygnet', include_sourced_data: false)
+      wrapped = VerbMeaningLookupFactory.build(strategy: 'cygnet', include_sourced_data: true)
+
+      assert_same fallback, direct
+      assert_instance_of SourcedVerbMeaningLookup, wrapped
+    end
+  end
 end
