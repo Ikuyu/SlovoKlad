@@ -1960,6 +1960,7 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
 
     if is_escape
       @awaiting_verb_meaning_fill = nil
+      @verb_meaning_fill_prompt = nil
       @status_message = nil if defined?(@status_message)
       @status_message_expires_at = nil if defined?(@status_message_expires_at)
       @command_mode_visible = false
@@ -1976,6 +1977,7 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
     @status_message = nil if defined?(@status_message)
     handle_verb_meaning_fill_statusbar_input(clean_key)
     if @awaiting_verb_meaning_fill.nil?
+      @verb_meaning_fill_prompt = nil
       @command_mode_visible = false
       @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
       @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
