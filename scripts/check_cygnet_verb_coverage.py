@@ -83,8 +83,7 @@ JOIN languages AS target_language
 JOIN forms AS target_form
     ON target_form.entry_rowid = target_entry.rowid
 WHERE source_language.code = ?
-  AND source_form.normalized_form = ?
-  AND source_form.rank = 0
+  AND (source_form.form = ? OR source_form.normalized_form = ?)
   AND source_entry.pos = 'VERB'
   AND synsets.pos = 'VERB'
   AND target_language.code = ?
@@ -98,31 +97,34 @@ def inspect_lemma(connection: sqlite3.Connection, language: str, lemma: str) -> 
     key = normalized_form(lemma)
     source_rows = connection.execute(
         """
-        SELECT DISTINCT e.rowid
+        SELECT DISTINCT e.rowid, f.rank
         FROM forms f
         JOIN entries e ON e.rowid = f.entry_rowid
         JOIN languages l ON l.rowid = e.language_rowid
-        WHERE l.code = ? AND f.normalized_form = ?
-          AND f.rank = 0 AND e.pos = 'VERB'
+        WHERE l.code = ? AND (f.form = ? OR f.normalized_form = ?)
+          AND e.pos = 'VERB'
         """,
-        (language, key),
+        (language, lemma, key),
     ).fetchall()
 
     if not source_rows:
         return {
             "source_language": language,
             "source_lemma": lemma,
+            "source_match": "",
             "status": "source_verb_not_found",
             "dutch_verbs": "",
             "synsets": "",
         }
 
-    rows = connection.execute(LOOKUP_SQL, (language, key, TARGET_LANGUAGE)).fetchall()
+    source_match = "lemma" if any(row[1] == 0 for row in source_rows) else "inflected_or_variant_form"
+    rows = connection.execute(LOOKUP_SQL, (language, lemma, key, TARGET_LANGUAGE)).fetchall()
     targets = sorted({row[2] for row in rows if row[2]})
     synsets = sorted({row[1] for row in rows if row[1]})
     return {
         "source_language": language,
         "source_lemma": lemma,
+        "source_match": source_match,
         "status": "dutch_verb_found" if targets else "no_dutch_verb_in_shared_synset",
         "dutch_verbs": " | ".join(targets),
         "synsets": " | ".join(synsets),
@@ -153,20 +155,21 @@ def main() -> None:
 
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    fields = ["source_language", "source_lemma", "status", "dutch_verbs", "synsets"]
+    fields = ["source_language", "source_lemma", "source_match", "status", "dutch_verbs", "synsets"]
     with output.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)
 
-    print("| Brontaal | Getest | Nederlandse werkwoordvertaling | Geen koppeling | Bronlemma ontbreekt |")
-    print("|---|---:|---:|---:|---:|")
+    print("| Brontaal | Getest | Bronlemma/-vorm gevonden | Nederlandse werkwoordvertaling | Geen koppeling | Niet gevonden |")
+    print("|---|---:|---:|---:|---:|---:|")
     for language in samples:
         subset = [row for row in rows if row["source_language"] == language]
         found = sum(row["status"] == "dutch_verb_found" for row in subset)
         missing = sum(row["status"] == "no_dutch_verb_in_shared_synset" for row in subset)
+        matched = sum(row["status"] != "source_verb_not_found" for row in subset)
         absent = sum(row["status"] == "source_verb_not_found" for row in subset)
-        print(f"| {language} | {len(subset)} | {found} | {missing} | {absent} |")
+        print(f"| {language} | {len(subset)} | {matched} | {found} | {missing} | {absent} |")
     found_total = sum(row["status"] == "dutch_verb_found" for row in rows)
     print(f"\nTotal: {found_total}/{len(rows)} source verbs have at least one Dutch VERB in a shared verb synset.")
     print(f"CSV: {output}")
