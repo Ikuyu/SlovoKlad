@@ -4,7 +4,11 @@ require 'timeout'
 require 'yaml'
 
 class UpdateService
-  APP_ROOT = File.realpath(File.expand_path('..', __dir__)).freeze
+  APP_ROOT = begin
+    File.realpath(File.expand_path('..', __dir__))
+  rescue SystemCallError
+    File.expand_path('..', __dir__)
+  end.freeze
   REPOSITORY_URL = 'https://github.com/Ikuyu/SlovoKlad'.freeze
   UPDATE_TIMEOUT = 30
   BUNDLE_TIMEOUT = 300
@@ -12,7 +16,7 @@ class UpdateService
   Result = Struct.new(:status, :version, :behind, :error, keyword_init: true)
 
   def initialize(root: APP_ROOT, executable: packaged_executable?)
-    @root = File.realpath(root)
+    @root = @executable ? root.to_s : File.realpath(root)
     @executable = executable
   end
 
@@ -71,7 +75,8 @@ class UpdateService
   private
 
   def packaged_executable?
-    File.basename($PROGRAM_NAME.to_s).casecmp('stub.rb').zero? ||
+    File.file?(File.join(APP_ROOT, 'slovoklad-packaged-build.flag')) ||
+      File.basename($PROGRAM_NAME.to_s).casecmp('stub.rb').zero? ||
       ENV['TEBAKO'].to_s == '1'
   end
 

@@ -546,6 +546,10 @@ def prepare_staging_directory
     FileUtils.cp(source, destination, preserve: true)
   end
 
+  # This marker lets the packaged application distinguish a Tebako build
+  # from a source checkout even when Ruby reports its virtual stub.rb path.
+  File.write(File.join(STAGING_DIR, 'slovoklad-packaged-build.flag'), '1')
+
   puts
   puts "#{CLR_YELLOW}FILES EXCLUDED#{CLR_RESET}"
 
