@@ -124,12 +124,15 @@ module UpdateHandler
     @update_execution_pending = false
     case result.status
     when :scheduled
-      # The external updater waits for this process to exit before replacing it.
+      # Windows cannot replace the running executable; its helper waits for exit.
       exit
+    when :replaced
+      # Unix can atomically replace a running executable; exec keeps this terminal session.
+      exec(result.executable_path, *original_application_arguments)
     when :updated
-      # Re-execute the source entry point so the newly fetched code is loaded.
+      # Re-execute the source entry point with the original CLI arguments and inherited environment.
       app_path = File.join(UpdateService::APP_ROOT, 'app.rb')
-      exec(RbConfig.ruby, '-rbundler/setup', app_path, *ARGV)
+      exec(RbConfig.ruby, app_path, *original_application_arguments)
     when :current
       finish_update_prompt
       trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_update_none), type: :info, beep: false)
@@ -157,6 +160,10 @@ module UpdateHandler
     @update_return_focus = nil
     @status_message = nil
     @status_message_expires_at = nil
+  end
+
+  def original_application_arguments
+    defined?(APP_ORIGINAL_ARGV) ? APP_ORIGINAL_ARGV : ARGV
   end
 
   def update_prompt_version(result)
