@@ -1,0 +1,1391 @@
+{
+  "schema_version": 1,
+  "source_language": "ru",
+  "target_language": "nl",
+  "dataset": "data/verb_tables/initial/ru.json",
+  "dataset_size": 110,
+  "description": "Research ledger for 110 Russian-to-Dutch verb meanings with recorded source provenance. The entries cover the current 110-lemma Russian starter dataset; coverage of every possible sense or context is not claimed, and some entries use reverse-dictionary evidence or a cross-checked translation.",
+  "sources": [
+    {
+      "id": "nl-wiktionary-pet",
+      "name": "Nederlands WikiWoordenboek — петь",
+      "url": "https://nl.wiktionary.org/wiki/%D0%BF%D0%B5%D1%82%D1%8C",
+      "supports": "Russian verb entry and Dutch gloss zingen."
+    },
+    {
+      "id": "nl-wiktionary-vklyuchat",
+      "name": "Nederlands WikiWoordenboek — включать",
+      "url": "https://nl.wiktionary.org/wiki/%D0%B2%D0%BA%D0%BB%D1%8E%D1%87%D0%B0%D1%82%D1%8C",
+      "supports": "Russian imperfective verb entry and Dutch glosses inschakelen, aandoen."
+    },
+    {
+      "id": "nl-wiktionary-reshit",
+      "name": "Nederlands WikiWoordenboek — решить",
+      "url": "https://nl.wiktionary.org/wiki/%D1%80%D0%B5%D1%88%D0%B8%D1%82%D1%8C",
+      "supports": "Russian perfective verb entry and Dutch glosses besluiten, oplossen."
+    },
+    {
+      "id": "glosbe-weggaan",
+      "name": "Glosbe — weggaan → Russisch",
+      "url": "https://nl.glosbe.com/nl/ru/weggaan",
+      "supports": "Lists уходить as an imperfective verb translation of weggaan."
+    },
+    {
+      "id": "leiden-russische-basisgrammatica-p216",
+      "name": "Universiteit Leiden — Russische Basisgrammatica, p. 216",
+      "url": "https://www.student.universiteitleiden.nl/binaries/content/assets/geesteswetenschappen/studenten-site/ba-russische-studies---ma-russian-and-eurasian-studies/russische-basisgrammatica-2019-3e-druk-beveiligd.pdf#page=216",
+      "supports": "Explicit verb pairs переходить–перейти = oversteken and переводить–перевести = overbrengen, vertalen."
+    },
+    {
+      "id": "glosbe-vragen",
+      "name": "Glosbe — vragen → Russisch",
+      "url": "https://nl.glosbe.com/nl/ru/vragen",
+      "supports": "Lists просить as an imperfective verb translation of vragen."
+    },
+    {
+      "id": "glosbe-breken",
+      "name": "Glosbe — breken → Russisch",
+      "url": "https://nl.glosbe.com/nl/ru/breken",
+      "supports": "Lists ломать as an imperfective verb translation of breken."
+    },
+    {
+      "id": "glosbe-uitschakelen",
+      "name": "Glosbe — uitschakelen → Russisch",
+      "url": "https://nl.glosbe.com/nl/ru/uitschakelen",
+      "supports": "Lists выключать as a verb translation of uitschakelen."
+    },
+    {
+      "id": "cambridge-lunch-russian",
+      "name": "Cambridge Dictionary — lunch, English–Russian",
+      "url": "https://dictionary.cambridge.org/us/dictionary/english-russian/lunch",
+      "supports": "Identifies lunch as a verb meaning to eat lunch and gives Russian обедать."
+    },
+    {
+      "id": "openrussian-bolеть",
+      "name": "OpenRussian — болеть",
+      "url": "https://en.openrussian.org/ru/%D0%B1%D0%BE%D0%BB%D0%B5%D1%82%D1%8C",
+      "supports": "Confirms болеть is an imperfective verb; meanings include to be ill, to hurt, and to cheer for a team. English glosses only, not direct Dutch evidence."
+    },
+    {
+      "id": "duke-seelrc-bolеть",
+      "name": "Duke SEELRC Russian Dictionary — болеть",
+      "url": "https://seelrc-iis.trinity.duke.edu/russdict/word.aspx?nWordID=215060",
+      "supports": "Confirms Russian verb status and meanings be sick, be ill, worry, suffer, be a fan of. English glosses only, not direct Dutch evidence."
+    },
+    {
+      "id": "koko-100-russian-verbs",
+      "name": "KoKo — 100 onmisbare werkwoorden in het Russisch",
+      "url": "https://kokowords.com/nl/woordenschat-russisch/woorden-werkwoorden/",
+      "supports": "Russian lemmas paired directly with Dutch verb meanings in a curated 100-verb list."
+    },
+    {
+      "id": "russische-grammatica-overzicht-werkwoorden-1",
+      "name": "Russische Grammatica — Overzicht werkwoorden (1)",
+      "url": "https://www.russischegrammatica.nl/overzicht-werkwoorden-1/",
+      "supports": "Russian imperfective/perfective verbs paired with Dutch meanings; aspectual partners are explicitly listed where shown."
+    },
+    {
+      "id": "nl-wiktionary-russian-lemmas",
+      "name": "Nederlands WikiWoordenboek — Russische werkwoordlemma's",
+      "url": "https://nl.wiktionary.org/wiki/WikiWoordenboek:Lijst_van_Russische_woorden",
+      "supports": "Individual Russian verb pages provide Dutch glosses and aspect information for называть, бежать and снять/снимать."
+    },
+    {
+      "id": "nl-wiktionary-swadesh-russian",
+      "name": "Nederlands WikiWoordenboek — Swadeshlijst Russisch",
+      "url": "https://nl.wiktionary.org/wiki/WikiWoordenboek:Swadeshlijst_Russisch",
+      "supports": "Dutch-to-Russian basic vocabulary list explicitly pairs Dutch verbs with Russian equivalents, including zwemmen–плавать, wassen–мыть and tellen–считать."
+    },
+    {
+      "id": "glosbe-ontbijten",
+      "name": "Glosbe — ontbijten → Russisch",
+      "url": "https://nl.glosbe.com/nl/ru/ontbijten",
+      "supports": "Lists завтракать as an imperfective verb translation of ontbijten."
+    },
+    {
+      "id": "glosbe-dineren",
+      "name": "Glosbe — dineren → Russisch",
+      "url": "https://nl.glosbe.com/nl/ru/dineren",
+      "supports": "Lists ужинать among the Dutch verb equivalents for dineren; Russian Wiktionary confirms ужинать is an imperfective verb meaning to dine/have dinner."
+    },
+    {
+      "id": "glosbe-zich-wassen",
+      "name": "Glosbe — zich wassen → Russisch",
+      "url": "https://nl.glosbe.com/nl/ru/zich%20wassen",
+      "supports": "Lists умываться as a verb translation of zich wassen."
+    },
+    {
+      "id": "naar-nederland-russisch-les27",
+      "name": "Naar Nederland — Russische handleiding, les 27",
+      "url": "https://a.storyblok.com/f/304559/x/32909423f9/russisch_handleiding-naar-nederland.pdf#page=21",
+      "supports": "Explicitly pairs Dutch aankleden with Russian одеваться in a lesson vocabulary list."
+    },
+    {
+      "id": "glosbe-scheren",
+      "name": "Glosbe — scheren → Russisch",
+      "url": "https://nl.glosbe.com/nl/ru/scheren",
+      "supports": "Lists бриться as the Russian equivalent in the phrase zich scheren."
+    },
+    {
+      "id": "wiktionary-uzhinat",
+      "name": "English Wiktionary — ужинать",
+      "url": "https://en.wiktionary.org/wiki/%D1%83%D0%B6%D0%B8%D0%BD%D0%B0%D1%82%D1%8C",
+      "supports": "Confirms ужинать is an imperfective Russian verb meaning to dine or have dinner."
+    }
+  ],
+  "entries": [
+    {
+      "infinitive": "петь",
+      "meanings": [
+        "zingen",
+        "bezingen",
+        "toezingen"
+      ],
+      "source_ids": [
+        "nl-wiktionary-pet"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Nederlands WikiWoordenboek marks the Russian lemma as a verb and gives Dutch verb meanings."
+    },
+    {
+      "infinitive": "включать",
+      "meanings": [
+        "inschakelen",
+        "aandoen"
+      ],
+      "source_ids": [
+        "nl-wiktionary-vklyuchat"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Nederlands WikiWoordenboek marks the Russian lemma as an imperfective verb."
+    },
+    {
+      "infinitive": "решить",
+      "meanings": [
+        "besluiten",
+        "oplossen",
+        "afmaken"
+      ],
+      "source_ids": [
+        "nl-wiktionary-reshit"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Nederlands WikiWoordenboek marks the Russian lemma as a perfective verb."
+    },
+    {
+      "infinitive": "уходить",
+      "meanings": [
+        "weggaan",
+        "vertrekken"
+      ],
+      "source_ids": [
+        "glosbe-weggaan"
+      ],
+      "evidence": "direct_nl_ru_reverse",
+      "notes": "Glosbe lists уходить as an imperfective verb for Dutch weggaan; vertalen as weggaan/vertrekken is the Dutch-side gloss."
+    },
+    {
+      "infinitive": "переходить",
+      "meanings": [
+        "oversteken"
+      ],
+      "source_ids": [
+        "leiden-russische-basisgrammatica-p216"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Leiden explicitly gives the imperfective/perfective pair переходить–перейти with the Dutch meaning oversteken."
+    },
+    {
+      "infinitive": "переводить",
+      "meanings": [
+        "vertalen",
+        "overbrengen"
+      ],
+      "source_ids": [
+        "leiden-russische-basisgrammatica-p216"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Leiden explicitly gives переводить–перевести with the Dutch meanings overbrengen and vertalen."
+    },
+    {
+      "infinitive": "просить",
+      "meanings": [
+        "vragen",
+        "verzoeken"
+      ],
+      "source_ids": [
+        "glosbe-vragen"
+      ],
+      "evidence": "direct_nl_ru_reverse",
+      "notes": "Glosbe lists просить as an imperfective verb for vragen."
+    },
+    {
+      "infinitive": "ломать",
+      "meanings": [
+        "breken"
+      ],
+      "source_ids": [
+        "glosbe-breken"
+      ],
+      "evidence": "direct_nl_ru_reverse",
+      "notes": "Glosbe lists ломать as an imperfective verb for breken."
+    },
+    {
+      "infinitive": "выключать",
+      "meanings": [
+        "uitschakelen"
+      ],
+      "source_ids": [
+        "glosbe-uitschakelen"
+      ],
+      "evidence": "direct_nl_ru_reverse",
+      "notes": "Glosbe lists выключать as a verb translation of uitschakelen."
+    },
+    {
+      "infinitive": "обедать",
+      "meanings": [
+        "lunchen",
+        "middageten"
+      ],
+      "source_ids": [
+        "cambridge-lunch-russian"
+      ],
+      "evidence": "reverse_en_ru_plus_nl_equivalent",
+      "notes": "Cambridge identifies lunch as a verb and translates it to Russian обедать; Dutch lunchen is the English–Dutch equivalent. This is a two-step cross-check, not a direct Russian–Dutch dictionary entry."
+    },
+    {
+      "infinitive": "сказать",
+      "meanings": [
+        "zeggen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "читать",
+      "meanings": [
+        "lezen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "видеть",
+      "meanings": [
+        "zien"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "быть",
+      "meanings": [
+        "zijn"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "помогать",
+      "meanings": [
+        "helpen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "идти",
+      "meanings": [
+        "gaan"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "иметь",
+      "meanings": [
+        "hebben"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "делать",
+      "meanings": [
+        "doen",
+        "maken"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "играть",
+      "meanings": [
+        "spelen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "пить",
+      "meanings": [
+        "drinken"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "давать",
+      "meanings": [
+        "geven"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "входить",
+      "meanings": [
+        "binnengaan"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "есть",
+      "meanings": [
+        "eten"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "умирать",
+      "meanings": [
+        "sterven"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "открывать",
+      "meanings": [
+        "openen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "говорить",
+      "meanings": [
+        "spreken"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "думать",
+      "meanings": [
+        "denken"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "знать",
+      "meanings": [
+        "weten",
+        "kennen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "выходить",
+      "meanings": [
+        "naar buiten gaan"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "падать",
+      "meanings": [
+        "vallen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "писать",
+      "meanings": [
+        "schrijven"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "спать",
+      "meanings": [
+        "slapen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "закрывать",
+      "meanings": [
+        "sluiten"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "покупать",
+      "meanings": [
+        "kopen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "выбирать",
+      "meanings": [
+        "kiezen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "забывать",
+      "meanings": [
+        "vergeten"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "мочь",
+      "meanings": [
+        "kunnen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "брать",
+      "meanings": [
+        "nemen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "находить",
+      "meanings": [
+        "vinden"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "хотеть",
+      "meanings": [
+        "willen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "слушать",
+      "meanings": [
+        "luisteren"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "решать",
+      "meanings": [
+        "beslissen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "ходить",
+      "meanings": [
+        "lopen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "ждать",
+      "meanings": [
+        "wachten"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "искать",
+      "meanings": [
+        "zoeken"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "спрашивать",
+      "meanings": [
+        "vragen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "получать",
+      "meanings": [
+        "ontvangen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "смотреть",
+      "meanings": [
+        "kijken"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "отвечать",
+      "meanings": [
+        "antwoorden"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "приносить",
+      "meanings": [
+        "brengen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "рассказывать",
+      "meanings": [
+        "vertellen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "учиться",
+      "meanings": [
+        "leren"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "начинать",
+      "meanings": [
+        "beginnen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "объяснять",
+      "meanings": [
+        "uitleggen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "понимать",
+      "meanings": [
+        "begrijpen"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "встречать",
+      "meanings": [
+        "ontmoeten"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "работать",
+      "meanings": [
+        "werken"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "помнить",
+      "meanings": [
+        "zich herinneren"
+      ],
+      "source_ids": [
+        "koko-100-russian-verbs"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "KoKo geeft deze Russische infinitief expliciet met de Nederlandse werkwoordbetekenis."
+    },
+    {
+      "infinitive": "жить",
+      "meanings": [
+        "wonen",
+        "leven"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "ехать",
+      "meanings": [
+        "gaan",
+        "rijden"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "любить",
+      "meanings": [
+        "houden van",
+        "beminnen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "купить",
+      "meanings": [
+        "kopen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "заплатить",
+      "meanings": [
+        "betalen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "готовить",
+      "meanings": [
+        "klaarmaken",
+        "bereiden"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "позвонить",
+      "meanings": [
+        "opbellen",
+        "telefoneren"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "начать",
+      "meanings": [
+        "beginnen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "лежать",
+      "meanings": [
+        "liggen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "танцевать",
+      "meanings": [
+        "dansen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "приглашать",
+      "meanings": [
+        "uitnodigen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "дарить",
+      "meanings": [
+        "schenken",
+        "cadeau geven"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "стоять",
+      "meanings": [
+        "staan"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "положить",
+      "meanings": [
+        "neerleggen",
+        "neerzetten",
+        "plaatsen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "сидеть",
+      "meanings": [
+        "zitten"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "заниматься",
+      "meanings": [
+        "studeren",
+        "bezig zijn met"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "ставить",
+      "meanings": [
+        "stellen",
+        "neerzetten",
+        "plaatsen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "задавать",
+      "meanings": [
+        "opgeven",
+        "stellen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "учить",
+      "meanings": [
+        "(van buiten) leren"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "повторять",
+      "meanings": [
+        "herhalen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "уехать",
+      "meanings": [
+        "vertrekken"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "отдыхать",
+      "meanings": [
+        "uitrusten",
+        "vakantie houden"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "взять",
+      "meanings": [
+        "nemen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "нравиться",
+      "meanings": [
+        "bevallen",
+        "prettig vinden"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "гулять",
+      "meanings": [
+        "wandelen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "встретить",
+      "meanings": [
+        "tegenkomen",
+        "ontmoeten"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "болеть",
+      "meanings": [
+        "supporter zijn van",
+        "aanmoedigen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1",
+        "openrussian-bolеть",
+        "duke-seelrc-bolеть"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica geeft 'aanmoedigen, supporter zijn (van)' voor болеть за. Dit dekt de sportbetekenis; de andere betekenissen (ziek zijn, pijn hebben) zijn hiermee niet vertaald."
+    },
+    {
+      "infinitive": "сделать",
+      "meanings": [
+        "doen",
+        "maken"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "пойти",
+      "meanings": [
+        "gaan",
+        "vertrekken"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "прочитать",
+      "meanings": [
+        "lezen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "написать",
+      "meanings": [
+        "schrijven"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "помочь",
+      "meanings": [
+        "helpen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "понять",
+      "meanings": [
+        "begrijpen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "дать",
+      "meanings": [
+        "geven"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "выйти",
+      "meanings": [
+        "naar buiten gaan"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "сесть",
+      "meanings": [
+        "gaan zitten"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica koppelt deze Russische werkwoordsvorm expliciet aan de Nederlandse betekenis; bij aspectparen is de vermelde betekenis op het genoemde paar van toepassing."
+    },
+    {
+      "infinitive": "называть",
+      "meanings": [
+        "noemen"
+      ],
+      "source_ids": [
+        "nl-wiktionary-russian-lemmas"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "WikiWoordenboek geeft de Nederlandse werkwoordbetekenis noemen."
+    },
+    {
+      "infinitive": "бежать",
+      "meanings": [
+        "rennen"
+      ],
+      "source_ids": [
+        "nl-wiktionary-russian-lemmas"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "WikiWoordenboek geeft rennen als betekenis van бежать."
+    },
+    {
+      "infinitive": "снимать",
+      "meanings": [
+        "afnemen",
+        "huren"
+      ],
+      "source_ids": [
+        "nl-wiktionary-russian-lemmas"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "De pagina voor perfectief снять vermeldt снимать als imperfectief aspectpartner en geeft afnemen/afhalen en huren."
+    },
+    {
+      "infinitive": "считать",
+      "meanings": [
+        "tellen"
+      ],
+      "source_ids": [
+        "nl-wiktionary-swadesh-russian"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "De Swadeshlijst koppelt tellen expliciet aan считать."
+    },
+    {
+      "infinitive": "плавать",
+      "meanings": [
+        "zwemmen"
+      ],
+      "source_ids": [
+        "nl-wiktionary-swadesh-russian"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "De Swadeshlijst koppelt zwemmen expliciet aan плавать."
+    },
+    {
+      "infinitive": "мыть",
+      "meanings": [
+        "wassen"
+      ],
+      "source_ids": [
+        "nl-wiktionary-swadesh-russian"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "De Swadeshlijst koppelt wassen expliciet aan мыть."
+    },
+    {
+      "infinitive": "уметь",
+      "meanings": [
+        "kunnen"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica geeft 'kunnen, de vaardigheid bezitten' als betekenis."
+    },
+    {
+      "infinitive": "приходить",
+      "meanings": [
+        "aankomen",
+        "arriveren (te voet)"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica onderscheidt aankomen te voet (приходить) van aankomen rijdend."
+    },
+    {
+      "infinitive": "бегать",
+      "meanings": [
+        "heen en weer rennen"
+      ],
+      "source_ids": [
+        "nl-wiktionary-russian-lemmas"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "WikiWoordenboek onderscheidt gericht бежать (rennen) en ongericht бегать (heen en weer rennen)."
+    },
+    {
+      "infinitive": "найти",
+      "meanings": [
+        "vinden"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica geeft находить–найти als imperfectief/perfectief paar bij de Nederlandse betekenis vinden."
+    },
+    {
+      "infinitive": "выучить",
+      "meanings": [
+        "(van buiten) leren"
+      ],
+      "source_ids": [
+        "russische-grammatica-overzicht-werkwoorden-1"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "Russische Grammatica geeft учить–выучить als aspectpaar bij '(van buiten) leren'."
+    },
+    {
+      "infinitive": "одеваться",
+      "meanings": [
+        "zich aankleden"
+      ],
+      "source_ids": [
+        "naar-nederland-russisch-les27"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "De leswoordenlijst van Naar Nederland koppelt aankleden expliciet aan одеваться."
+    },
+    {
+      "infinitive": "ужинать",
+      "meanings": [
+        "dineren",
+        "souperen"
+      ],
+      "source_ids": [
+        "glosbe-dineren",
+        "wiktionary-uzhinat"
+      ],
+      "evidence": "reverse_dictionary_plus_verb_confirmation",
+      "notes": "Glosbe noemt ужинать als minder frequente vertaling van dineren; English Wiktionary bevestigt de imperfectieve werkwoordbetekenis 'to dine / have dinner'."
+    },
+    {
+      "infinitive": "завтракать",
+      "meanings": [
+        "ontbijten"
+      ],
+      "source_ids": [
+        "glosbe-ontbijten"
+      ],
+      "evidence": "direct_nl_ru_reverse",
+      "notes": "Glosbe vermeldt завтракать expliciet als imperfectief werkwoord bij ontbijten."
+    },
+    {
+      "infinitive": "умываться",
+      "meanings": [
+        "zich wassen",
+        "zich wassen (gezicht en handen)"
+      ],
+      "source_ids": [
+        "glosbe-zich-wassen"
+      ],
+      "evidence": "direct_nl_ru_reverse",
+      "notes": "Glosbe vermeldt умываться als werkwoordelijke vertaling van zich wassen; de preciezere betekenis is het wassen van gezicht en handen."
+    },
+    {
+      "infinitive": "бриться",
+      "meanings": [
+        "zich scheren"
+      ],
+      "source_ids": [
+        "glosbe-scheren"
+      ],
+      "evidence": "direct_nl_ru_reverse",
+      "notes": "Glosbe noemt бриться expliciet bij de uitdrukking zich scheren."
+    }
+  ],
+  "verb_only_evidence_without_direct_dutch_meaning": [],
+  "reconstruction_status": {
+    "direct_or_cross_checked_dutch_verb_entries": 110,
+    "verb_status_only_entries": 0,
+    "remaining_dataset_entries_not_yet_reconstructed": 0,
+    "warning": "All dataset lemmas now have at least one source-backed Dutch verb meaning. This does not claim exhaustive coverage of every sense or context; some entries use reverse dictionary evidence or a cross-checked translation."
+  }
+}

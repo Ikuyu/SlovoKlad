@@ -15,13 +15,31 @@ class WiktionaryVerbLemmaValidator
   ENDPOINT = 'https://en.wiktionary.org/w/api.php'
   USER_AGENT = 'SlovoKlad/1.0 (public dictionary lemma validation)'
   LANGUAGE_DATA_TEMPLATE = '{{#invoke:JSON data|export_languages||1}}'.freeze
+  MIN_REQUEST_INTERVAL = 2.5
+  MAX_HTTP_RETRIES = 3
+  RETRY_BACKOFF_SECONDS = [15, 30, 60].freeze
+  NON_VERB_POS_HEADINGS = %w[
+    noun proper\ noun adjective adverb pronoun determiner article numeral
+    preposition postposition conjunction interjection particle classifier
+    affix prefix suffix phrase symbol letter abbreviation contraction acronym
+    initialism
+  ].freeze
 
   def initialize(language_name_lookup: nil, endpoint: ENDPOINT)
     @language_name_lookup = language_name_lookup
     @endpoint = endpoint
+    @request_mutex = Mutex.new
+    @last_request_at = nil
   end
 
-  def usual_verb_lemmas?(language:, candidates:)
+  # Broad classification used by translation coverage experiments: accept exact
+  # verb lemmas, grammatical verb phrases, and explicitly documented inflected
+  # forms whose Wiktionary templates identify a same-language verb lemma.
+  def verb_candidates?(language:, candidates:)
+    usual_verb_lemmas?(language: language, candidates: candidates, include_inflected_forms: true)
+  end
+
+  def usual_verb_lemmas?(language:, candidates:, include_inflected_forms: false)
     code = language.to_s.strip.downcase
     words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
     return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
@@ -47,8 +65,12 @@ class WiktionaryVerbLemmaValidator
           # the single-section check prevents a foreign-language homograph
           # from being accepted merely because its page is hosted there.
           verb_category = categories.any? { |category| category.match?(/verb/i) }
+          verb_forms = extract_verb_form_lemmas(wikitext, language_codes)
+          if verb_forms.any?
+            found[title.downcase] = true if include_inflected_forms
+            next
+          end
           next unless verb_category && has_single_language_verb_section?(wikitext)
-          next if extract_verb_form_lemmas(wikitext, language_codes).any?
 
           found[title.downcase] = true
         end
@@ -77,7 +99,11 @@ class WiktionaryVerbLemmaValidator
         wikitext = page_wikitext(page)
         verb_section = has_verb_section?(wikitext, language_name)
         inflected_form = extract_verb_form_lemmas(wikitext, language_codes).any?
-        found[title.downcase] = true if (verb_category || verb_section) && !inflected_form
+        if inflected_form
+          found[title.downcase] = true if include_inflected_forms
+        elsif verb_category || verb_section
+          found[title.downcase] = true
+        end
       end
     end
 
@@ -85,6 +111,38 @@ class WiktionaryVerbLemmaValidator
     found.merge!(grammatical_verb_phrases(unresolved_phrases, language_name, language_codes)) if unresolved_phrases.any?
 
     words.to_h { |word| [word, found.fetch(word.downcase, false)] }
+  end
+
+  # Returns true only when Wiktionary explicitly documents a same-language
+  # non-verb part of speech and no verb entry or verb-form relation exists.
+  # Missing pages and incomplete lexical evidence remain false/unknown.
+  def definitely_non_verb_lemmas?(language:, candidates:)
+    code = language.to_s.strip.downcase
+    words = Array(candidates).map { |word| word.to_s.strip }.reject(&:empty?).uniq
+    return {} unless code.match?(/\A[a-z]{2,3}\z/) && words.any?
+
+    language_name = language_name_for(code)
+    return words.to_h { |word| [word, false] } if language_name.to_s.empty?
+
+    result = {}
+    words.each_slice(40) do |batch|
+      document = fetch_pages(batch)
+      Array(document.dig('query', 'pages')).each do |page|
+        title = page['title'].to_s
+        next unless batch.any? { |word| word.casecmp?(title) }
+
+        wikitext = page_wikitext(page)
+        same_language = has_language_section?(wikitext, language_name)
+        next unless same_language
+        next if has_verb_section?(wikitext, language_name)
+        next if extract_verb_form_lemmas(wikitext, [code]).any?
+        next unless has_non_verb_pos_section?(wikitext, language_name)
+
+        result[title.downcase] = true
+      end
+    end
+
+    words.to_h { |word| [word, result.fetch(word.downcase, false)] }
   end
 
   # Validate multiword verbal expressions compositionally. A verb may occur
@@ -265,8 +323,7 @@ class WiktionaryVerbLemmaValidator
     request = Net::HTTP::Get.new(uri)
     request['Accept'] = 'application/json'
     request['User-Agent'] = USER_AGENT
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
-                               open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
+    response = request_with_rate_limit_retries(uri, request)
     unless response.is_a?(Net::HTTPSuccess)
       if %w[429 500 502 503 504].include?(response.code)
         raise LexicalValidationTemporaryError, "Wiktionary language metadata is temporarily unavailable (HTTP #{response.code})."
@@ -453,6 +510,56 @@ class WiktionaryVerbLemmaValidator
     false
   end
 
+  def has_non_verb_pos_section?(wikitext, language_name)
+    in_language = false
+    wikitext.to_s.each_line do |line|
+      if (language_heading = line.match(/\A==([^=].*?)==\s*\z/))
+        in_language = language_heading[1].strip.casecmp?(language_name)
+      elsif in_language && (part_of_speech_heading = line.match(/\A={3,}\s*(.*?)\s*=+\s*\z/))
+        heading = part_of_speech_heading[1].strip.downcase
+        return true if NON_VERB_POS_HEADINGS.include?(heading)
+      end
+    end
+    false
+  end
+
+  def request_with_rate_limit_retries(uri, request)
+    retries = 0
+    loop do
+      wait_for_wiktionary_request_slot
+      response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
+                                 open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
+      return response unless %w[429 500 502 503 504].include?(response.code) && retries < MAX_HTTP_RETRIES
+
+      delay = wiktionary_retry_delay(response, retries)
+      retries += 1
+      sleep(delay)
+    end
+  end
+
+  def wiktionary_retry_delay(response, retry_index)
+    retry_after = response['Retry-After'].to_s.strip
+    unless retry_after.empty?
+      seconds = Float(retry_after)
+      return [[seconds, 1].max, 120].min
+    end
+
+    RETRY_BACKOFF_SECONDS.fetch(retry_index, RETRY_BACKOFF_SECONDS.last)
+  rescue ArgumentError
+    RETRY_BACKOFF_SECONDS.fetch(retry_index, RETRY_BACKOFF_SECONDS.last)
+  end
+
+  def wait_for_wiktionary_request_slot
+    @request_mutex.synchronize do
+      now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      if @last_request_at
+        remaining = MIN_REQUEST_INTERVAL - (now - @last_request_at)
+        sleep(remaining) if remaining.positive?
+      end
+      @last_request_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    end
+  end
+
   def fetch_pages(words, endpoint: @endpoint)
     uri = URI(endpoint)
     uri.query = URI.encode_www_form(
@@ -468,8 +575,7 @@ class WiktionaryVerbLemmaValidator
     request = Net::HTTP::Get.new(uri)
     request['Accept'] = 'application/json'
     request['User-Agent'] = USER_AGENT
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
-                               open_timeout: 8, read_timeout: 20) { |http| http.request(request) }
+    response = request_with_rate_limit_retries(uri, request)
     unless response.is_a?(Net::HTTPSuccess)
       # Not every ISO language has its own Wiktionary subdomain. In that
       # case, keep Wikidata and the main English-edition validator usable.

@@ -1,0 +1,86 @@
+name: Classify cached verb translation candidates
+
+on:
+  push:
+    branches:
+      - improve-verb-translation-coverage
+    paths:
+      - scripts/classify_verb_meaning_candidates.rb
+      - scripts/confirm_verb_meaning_candidates.rb
+      - scripts/check_english_bridge_verb_meaning.rb
+      - models/composite_verb_lemma_validator.rb
+      - models/google_translate_verb_meaning_lookup.rb
+      - data/verb_tables/initial/**
+      - .github/workflows/verb-meaning-classification.yml
+  workflow_dispatch:
+    inputs:
+      source_branch:
+        description: Branch containing the cached translations and classifier
+        required: true
+        default: improve-verb-translation-coverage
+        type: string
+
+concurrency:
+  group: verb-translation-classification-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  classify:
+    name: Identify explicit non-verb candidates
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_branch || github.ref_name }}
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Check script syntax
+        run: ruby -c scripts/classify_verb_meaning_candidates.rb
+
+      - name: Restore persistent translation cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/slovoklad/verb-meaning-coverage/
+          key: verb-translation-cache-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            verb-translation-cache-${{ runner.os }}-
+
+      - name: Classify cached candidates
+        run: |
+          ruby scripts/classify_verb_meaning_candidates.rb | tee classification-summary.md
+          cat classification-summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Confirm target-language verb candidates
+        run: |
+          ruby -c scripts/confirm_verb_meaning_candidates.rb
+          ruby scripts/confirm_verb_meaning_candidates.rb | tee verb-confirmation-summary.md
+          cat verb-confirmation-summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run English bridge comparison
+        run: |
+          ruby -c scripts/check_english_bridge_verb_meaning.rb
+          ruby scripts/check_english_bridge_verb_meaning.rb | tee english-bridge-summary.md
+          cat english-bridge-summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload candidate classification
+        uses: actions/upload-artifact@v4
+        with:
+          name: verb-translation-classification
+          path: |
+            tmp/verb-meaning-coverage/classification.csv
+            tmp/verb-meaning-coverage/verb-confirmation.csv
+            tmp/verb-meaning-coverage/bridge-translations.csv
+            tmp/verb-meaning-coverage/bridge-confirmation.csv
+            tmp/verb-meaning-coverage/bridge-comparison.csv
+          if-no-files-found: error
+          retention-days: 14

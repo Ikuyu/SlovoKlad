@@ -80,14 +80,17 @@ module VerbTableDrillInputHandler
 
       right_verb = remaining.delete_at(partner_index)
       shared_keys = spot_difference_shared_form_keys(left_verb, right_verb, conjugation_columns, table)
+      # Swap two forms across different conjugation columns. This keeps
+      # every original form exactly once while placing the two differences
+      # on separate rows whenever the verbs share at least two columns.
       left_key = shared_keys.sample
-      right_key = shared_keys.sample
+      right_key = (shared_keys - [left_key]).sample || left_key
       left_values = verb_table_drill_values(left_verb, table, conjugation_columns)
       right_values = verb_table_drill_values(right_verb, table, conjugation_columns)
 
       pairs << [
-        spot_difference_side(left_verb, left_key, right_values[left_key]),
-        spot_difference_side(right_verb, right_key, left_values[right_key])
+        spot_difference_side(left_verb, left_key, right_values[right_key]),
+        spot_difference_side(right_verb, right_key, left_values[left_key])
       ]
     end
 

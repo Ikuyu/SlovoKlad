@@ -1,0 +1,50 @@
+name: PanLex verb coverage experiment
+
+on:
+  push:
+    branches:
+      - improve-verb-translation-coverage
+    paths:
+      - scripts/check_panlex_verb_coverage.rb
+      - .github/workflows/panlex-verb-coverage.yml
+  workflow_dispatch:
+    inputs:
+      pairs:
+        description: Comma-separated source:target pairs (initially ru:he, ru:fa, ru:sv)
+        required: false
+        default: "ru:he,ru:fa,ru:sv"
+      limit:
+        description: Number of evenly sampled source verbs per pair
+        required: false
+        default: "10"
+
+permissions:
+  contents: read
+
+jobs:
+  panlex:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Run rate-limited PanLex lookup
+        env:
+          PANLEX_PAIRS: ${{ inputs.pairs }}
+          PANLEX_OUTPUT: tmp/verb-meaning-coverage/panlex.csv
+          PANLEX_LIMIT: ${{ inputs.limit }}
+        run: ruby scripts/check_panlex_verb_coverage.rb
+
+      - name: Upload PanLex candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: panlex-verb-coverage
+          path: tmp/verb-meaning-coverage/panlex.csv
+          if-no-files-found: error

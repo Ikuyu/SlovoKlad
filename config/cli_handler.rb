@@ -3,6 +3,7 @@ require 'io/console'
 require 'json'
 require 'optparse'
 require 'shellwords'
+require 'stringio'
 require 'yaml'
 require 'ffi'
 require_relative 'verb_language_templates'
@@ -599,8 +600,67 @@ module CliHandler
       when 'y', 'yes' then return true
       when 'n', 'no' then return false
       when '' then return default
-      else puts 'Please enter y or n (yes or no).'
+      else puts 'Invalid choice.'
       end
+    end
+  end
+
+  private_class_method def self.read_verb_meaning_choice
+    return $stdin.gets unless $stdin.tty?
+
+    key = begin
+      $stdin.getch
+    rescue Interrupt
+      puts "Operation cancelled. #{@app_name} terminated."
+      exit(130)
+    end
+
+    if key == "\e"
+      puts "Operation cancelled. #{@app_name} terminated."
+      return nil
+    elsif key == "\u0003"
+      puts "Operation cancelled. #{@app_name} terminated."
+      exit(130)
+    end
+
+    print key
+    puts
+    key
+  end
+
+  private_class_method def self.prompt_verb_meaning_route
+    loop do
+      puts '  1) Cygnet (local)'
+      puts '  2) Google Translate (online)'
+      print 'Select [1–2]: '
+      $stdout.flush
+      answer = read_verb_meaning_choice
+      return nil if answer.nil?
+
+      answer = answer.to_s.strip.downcase
+      return 'cygnet' if answer == '1'
+      return 'google' if answer == '2'
+      return nil if answer.empty? && !$stdin.tty?
+
+      puts 'Invalid choice.'
+    end
+  end
+
+  private_class_method def self.prompt_verb_meaning_fill_mode
+    loop do
+      puts '  1) Fill empty fields only'
+      puts '  2) Replace all'
+      print 'Select [1–2]: '
+      $stdout.flush
+      answer = read_verb_meaning_choice
+      return nil if answer.nil?
+
+      answer = answer.to_s.strip.downcase
+      return :fill_missing if answer == '1'
+      return :replace if answer == '2'
+      return nil if answer.empty? && !$stdin.tty?
+
+      puts 'Invalid choice.'
     end
   end
 
@@ -652,28 +712,54 @@ module CliHandler
   private_class_method def self.with_cli_spinner(message)
     return yield unless $stderr.tty? && ENV['TERM'] != 'dumb'
 
+    output_stdout = $stdout
+    output_stderr = $stderr
+    captured_stdout = StringIO.new
+    captured_stderr = StringIO.new
     frames = %w[⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏]
     spinner_color = ENV['NO_COLOR'] ? '' : "\e[36m"
     color_reset = spinner_color.empty? ? '' : "\e[39m"
     running = true
+    spinner_rendered = false
+
     spinner = Thread.new do
       index = 0
       while running
         frame = frames[index % frames.length]
-        $stderr.write("\r#{spinner_color}#{frame}#{color_reset} #{message}")
-        $stderr.flush
+        output_stderr.write("\r#{spinner_color}#{frame}#{color_reset} #{message}")
+        output_stderr.flush
+        spinner_rendered = true
         index += 1
         sleep 0.1
       end
     end
 
+    # Keep messages produced by the operation out of the spinner line. They
+    # are replayed only after the spinner has stopped and its line is cleared.
+    $stdout = captured_stdout
+    $stderr = captured_stderr
     yield
   ensure
     if spinner
       running = false
       spinner.join
-      $stderr.write("\r\e[2K")
-      $stderr.flush
+      $stdout = output_stdout
+      $stderr = output_stderr
+      # A very fast action can finish before the spinner draws its first frame.
+      # Only terminate a line when there is actually a spinner line to clear.
+      captured_output = captured_stdout.string
+      captured_error = captured_stderr.string
+      if spinner_rendered
+        output_stderr.write("\r\e[2K")
+        # Keep the operation's first message on the cleared spinner line.
+        # Add a newline only when the operation produced no output.
+        output_stderr.write("\n") if captured_output.empty? && captured_error.empty?
+        output_stderr.flush
+      end
+      output_stdout.write(captured_output) unless captured_output.empty?
+      output_stderr.write(captured_error) unless captured_error.empty?
+      output_stdout.flush
+      output_stderr.flush
     end
   end
 
@@ -682,45 +768,45 @@ module CliHandler
       warn "\e[31mError:\e[0m Invalid language code: #{meaning_language.inspect}. Use a 2- or 3-letter code."
       exit(1)
     end
-    require_relative '../models/composite_verb_lemma_validator'
-    require_relative '../models/google_translate_verb_meaning_lookup'
-    filled = 0
-    skipped = 0
-    missing = []
-    retry_later = []
-    retry_reasons = Hash.new(0)
-    unconfirmed_diagnostics = []
-    tasks = []
+
+    require_relative '../models/verb_table_meaning_fill_service'
+    require_relative '../models/cygnet_verb_meaning_lookup'
+
     tables = Array(db.verb_tables)
     total = tables.sum { |table| Array(table.verbs).length }
     if total.zero?
       puts "\e[33mNo verbs to process: no verb tables or source forms were found.\e[0m"
       return
     end
-    puts "Filling missing verb meanings (target: #{meaning_language}; #{total} verbs)..."
+
+    puts "Fill verb meanings (target: #{meaning_language}; #{total} verbs):"
     $stdout.flush
-    table_settings_changed = false
-    tables.each do |table|
-      word_language = table.language.to_s.strip.downcase
-      if table.meaning_language != meaning_language
-        table.meaning_language = meaning_language
-        table_settings_changed = true
-      end
-      Array(table.verbs).each do |verb|
-        current = verb.meaning_for(meaning_language)
-        if !current.to_s.strip.empty?
-          skipped += 1
-          next
-        end
-        tasks << {
-          table: table,
-          language: word_language,
-          verb: verb,
-          request: { language: word_language, lemma: verb.infinitive, target_language: meaning_language }
-        }
+
+    strategy = prompt_verb_meaning_route
+    unless strategy
+      return
+    end
+
+    if strategy == 'cygnet' && !CygnetVerbMeaningLookup.available?
+      if prompt_yes_no('Download Cygnet (about 90 MB)?', default: true)
+        with_cli_spinner('Downloading Cygnet database') { CygnetVerbMeaningLookup.download! }
+      else
+        return
       end
     end
-    unless tasks.empty?
+
+    fill_mode = prompt_verb_meaning_fill_mode
+    unless fill_mode
+      return
+    end
+
+    if fill_mode == :replace && strategy != 'cygnet' &&
+       !prompt_yes_no('Replace all existing meanings, including manual entries?', default: false)
+      return
+    end
+
+    google_config = {}
+    if strategy == 'google'
       store = ProviderCredentialsStore.new
       google_config = store.read('google_translate')
       if google_config['mode'].to_s.empty? ||
@@ -730,66 +816,30 @@ module CliHandler
         exit(1) unless google_config
         store.write('google_translate', google_config)
       end
-
-      lookup = GoogleTranslateVerbMeaningLookup.new(
-        provider: google_config['mode'],
-        api_key: google_config['api_key'],
-        batch_endpoint: google_config['endpoint'].to_s.empty? ?
-          GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT : google_config['endpoint'],
-        batch_endpoint_for_single: true
-      )
-      results = with_cli_spinner("Translating #{tasks.length} missing meaning(s)") do
-        lookup.lookup_many(tasks.map { |task| task[:request] })
-      end
-      tasks.each_with_index do |task, index|
-        result = results[index] || {}
-        word_language = task[:language]
-        verb = task[:verb]
-        if result[:meaning].to_s.strip.empty?
-          reason = result[:error].to_s
-          if result[:retryable] || reason.match?(/Wikidata is temporarily (?:unavailable|unreachable)/i)
-            retry_later << "#{word_language}: #{verb.infinitive}"
-            retry_reasons[reason.empty? ? 'Tijdelijke fout zonder nadere melding' : reason] += 1
-          else
-            missing << "#{word_language}: #{verb.infinitive}"
-            unconfirmed_diagnostics << {
-              source_language: word_language,
-              source_form: verb.infinitive.to_s,
-              target_language: meaning_language,
-              translation_candidate: result[:candidate],
-              reason: reason
-            }
-          end
-          next
-        end
-        verb.set_meaning(meaning_language, result[:meaning])
-        verb.source_ids = (Array(verb.source_ids) + result[:source_ids]).uniq
-        table = task[:table]
-        lookup.sources_for(result[:source_ids]).each do |source|
-          table.sources << source unless Array(table.sources).any? { |item| item['id'] == source['id'] }
-        end
-        filled += 1
-      end
     end
-    if filled.positive? || table_settings_changed
-      $stdout.flush
-      puts "Saving updated library..."
+
+    table_settings_changed = tables.any? { |table| table.meaning_language != meaning_language }
+    tables.each { |table| table.meaning_language = meaning_language }
+
+    stats = with_cli_spinner("Filling meanings using #{strategy}") do
+      VerbTableMeaningFillService.new(strategy: strategy, google_config: google_config, batch_endpoint_for_single: true, include_sourced_data: fill_mode != :replace)
+                                 .fill_many(tables, target_language: meaning_language, replace_existing: fill_mode == :replace)
+    end
+
+    if stats[:filled].positive? || table_settings_changed
+      puts 'Saving updated library...'
       save_result = db.save(target_file)
       if save_result.is_a?(StandardError)
         warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
         exit(1)
       end
     end
-    if unconfirmed_diagnostics.any?
-      report_path = save_unconfirmed_verb_meaning_diagnostics(unconfirmed_diagnostics)
-      puts "Unconfirmed candidate details saved to: #{report_path}" if report_path
-    end
-    puts "Finished: processed #{total} verb(s); filled #{filled}; kept #{skipped} existing meaning(s); not confirmed #{missing.length}; retry later #{retry_later.length}."
-    if retry_reasons.any?
-      reason, count = retry_reasons.max_by { |_message, occurrences| occurrences }
-      puts "Retry reason (#{count} word(s)): #{reason}"
-    end
+
+    not_confirmed = [stats[:failed] - stats[:retry_later], 0].max
+    outcome_label = strategy == 'cygnet' ? 'no verb-to-verb match' : 'not confirmed'
+    puts "Finished: processed #{total} verb(s); updated #{stats[:filled]}; kept #{stats[:skipped]} existing meaning(s); #{outcome_label} #{not_confirmed}; retry later #{stats[:retry_later]}."
   end
+
   private_class_method def self.execute_fill_and_import_to_deck_action(db, target_file, deck_index, terms_file, target_language)
     unless deck_index.to_s.match?(/\A\d+\z/) && deck_index.to_i.positive?
       warn "\e[31mError:\e[0m A valid Deck index is required."
@@ -990,7 +1040,7 @@ module CliHandler
                      end
     choice = selected_choice
     unless choice
-      print "Service [#{default_choice}]: "
+      print "Select [1–3] (default: #{default_choice}): "
       $stdout.flush
       choice = $stdin.gets.to_s.strip
       choice = default_choice if choice.empty?
@@ -1048,7 +1098,7 @@ module CliHandler
 
     choice = nil
     loop do
-      print 'Service [1-5]: '
+      print 'Select [1–5]: '
       $stdout.flush
       input = if $stdin.tty?
                  $stdin.getch.tap do |key|
@@ -1147,7 +1197,7 @@ module CliHandler
       template = VerbLanguageTemplates.fetch(language)
       next unless template
 
-      puts format('  %-3s %s', language, template[:language_name])
+      puts "  ▪ #{language} (#{template[:language_name]})"
     end
   end
 
@@ -1522,7 +1572,12 @@ module CliHandler
 
   # Export the archive and report an error or the name of the created archive.
   private_class_method def self.execute_export_action(options, db, target_file)
-    result = db.execute_tar_bulk_export(options[:export], true, '')
+    result = db.execute_tar_bulk_export(
+      options[:export],
+      true,
+      '',
+      source_filename: target_file
+    )
     base_name = File.basename(target_file)
     if result.is_a?(StandardError)
       warn "\e[31mError:\e[0m Could not export \"#{base_name}\": #{result.message}" # TODO

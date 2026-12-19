@@ -159,6 +159,42 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
     refute result.key?('maliyet')
   end
 
+  def test_wiktionary_identifies_only_explicit_same_language_non_verbs
+    pages = [
+      {
+        'title' => 'werk',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\n===Noun===\nA noun entry.\n" } } }]
+      },
+      {
+        'title' => 'blazen',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\n===Noun===\nA noun entry.\n===Verb===\nA verb entry.\n" } } }]
+      },
+      {
+        'title' => 'falsch',
+        'revisions' => [{ 'slots' => { 'main' => { 'content' => "==German==\n===Noun===\nA noun entry.\n" } } }]
+      }
+    ]
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) { JSON.generate('query' => { 'pages' => pages }) }
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      names = Object.new
+      names.define_singleton_method(:language_name_for) { |_language| 'Dutch' }
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
+      result = validator.definitely_non_verb_lemmas?(
+        language: 'nl',
+        candidates: %w[werk blazen falsch missing]
+      )
+
+      assert_equal true, result['werk']
+      assert_equal false, result['blazen']
+      assert_equal false, result['falsch']
+      assert_equal false, result['missing']
+    end
+  end
+
   def test_wiktionary_checks_language_verb_category_and_exact_page_title
     response = Net::HTTPOK.allocate
     response.define_singleton_method(:body) do
@@ -447,6 +483,30 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
   end
 
 
+  def test_broad_verb_classification_accepts_explicit_inflected_verb_forms
+    response = Net::HTTPOK.allocate
+    response.define_singleton_method(:body) do
+      JSON.generate(
+        'query' => {
+          'pages' => [{
+            'title' => 'ging',
+            'categories' => [{ 'title' => 'Category:Dutch verbs' }],
+            'revisions' => [{ 'slots' => { 'main' => { 'content' => "==Dutch==\\n===Verb===\\n{{verb form of|nl|gaan}}\\n" } } }]
+          }]
+        }
+      )
+    end
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_request| response }
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      names = Object.new
+      names.define_singleton_method(:language_name_for) { |_language| 'Dutch' }
+      validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: names)
+      result = validator.verb_candidates?(language: 'nl', candidates: ['ging'])
+      assert_equal true, result['ging']
+    end
+  end
+
   def test_parses_documented_named_language_and_positional_lemma_form
     validator = WiktionaryVerbLemmaValidator.new(language_name_lookup: LanguageNames.new)
     assert_equal ['gehen'], validator.send(:extract_verb_form_lemmas, '{{verb form of|lang=de|gehen||3|s|pres}}', 'de')
@@ -626,6 +686,34 @@ class CompositeVerbLemmaValidatorTest < Minitest::Test
       result = validator.usual_verb_lemmas?(language: 'sv', candidates: ['göra'])
       assert_equal true, result['göra']
     end
+  end
+
+  def test_wiktionary_retries_rate_limited_requests_using_retry_after
+    limited = Net::HTTPTooManyRequests.allocate
+    limited.define_singleton_method(:code) { '429' }
+    limited.define_singleton_method(:[]) { |_header| '1' }
+    success = Net::HTTPOK.allocate
+    success.define_singleton_method(:body) { JSON.generate('query' => { 'pages' => [] }) }
+    responses = [limited, success]
+    calls = 0
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) do |_request|
+      response = responses.fetch(calls)
+      calls += 1
+      response
+    end
+    delays = []
+    validator = WiktionaryVerbLemmaValidator.new
+    validator.define_singleton_method(:wait_for_wiktionary_request_slot) {}
+    validator.define_singleton_method(:sleep) { |seconds| delays << seconds }
+
+    Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(fake_http) }) do
+      result = validator.send(:fetch_pages, ['candidate'])
+      assert_equal [], result.dig('query', 'pages')
+    end
+
+    assert_equal 2, calls
+    assert_equal [1.0], delays
   end
 
   def test_wiktionary_confirms_infinitive_marked_and_particle_verb_phrases

@@ -12,6 +12,15 @@ require_relative 'composite_verb_lemma_validator'
 
 # Supports Google's public consumer endpoint and official Cloud Translation Basic API v2.
 # Custom endpoints must implement the consumer batch endpoint protocol.
+class GoogleVerbCandidates < String
+  attr_reader :alternatives
+
+  def initialize(primary, alternatives)
+    super(primary)
+    @alternatives = Array(alternatives).dup.freeze
+  end
+end
+
 class GoogleTranslateVerbMeaningLookup
   GOOGLE_SOURCE_ID = 'google-translate-web-endpoint'
   GOOGLE_CLOUD_SOURCE_ID = 'google-cloud-translation-api'
@@ -94,7 +103,11 @@ class GoogleTranslateVerbMeaningLookup
             end
             translated = cached_translation(source_language, source_text, target)
             translation = if translated
-                            { candidate: translated, source_id: translation_source_id }
+                            {
+                              candidate: translated,
+                              candidates: cached_translation_candidates(source_language, source_text, target) || translation_candidates(translated),
+                              source_id: translation_source_id
+                            }
                           else
                             translate_with_fallback(source_language, source_text, target)
                           end
@@ -106,6 +119,7 @@ class GoogleTranslateVerbMeaningLookup
             else
               results[index] = {
                 candidate: translation[:candidate],
+                candidates: Array(translation[:candidates] || translation_candidates(translation[:candidate])),
                 target: target,
                 translation_source_id: translation[:source_id] || translation_source_id
               }
@@ -132,41 +146,51 @@ class GoogleTranslateVerbMeaningLookup
       next if target.nil?
 
       begin
-        candidates = indexes.map { |index| results[index][:candidate] }.uniq
+        candidates = indexes.flat_map { |index| Array(results[index][:candidates] || results[index][:candidate]) }.uniq
         validation = validate_candidates(target, candidates)
         retryable_validation_error = validation.retryable_error if validation.respond_to?(:retryable_error)
 
         # A syntactically valid translation is not necessarily a verb. When
-        # Google's candidate cannot be confirmed, try MyMemory before giving
-        # up; the same target-language validator (including derived verbs) is
-        # applied to both providers.
+        # Google's candidate cannot be confirmed and lexical validation is
+        # available, try MyMemory; both providers use the same target validator.
         fallback_results = {}
-        indexes.each do |index|
-          original = results[index]
-          candidate = original[:candidate]
-          confirmed = cached_confirmation(target, candidate, validation)
-          next if confirmed || original[:translation_source_id] == MYMEMORY_SOURCE_ID
+        # A fallback translation cannot be confirmed while the lexical sources
+        # are temporarily unavailable. Defer those requests instead of consuming
+        # the fallback provider's quota for candidates we cannot validate yet.
+        unless retryable_validation_error
+          indexes.each do |index|
+            original = results[index]
+            candidate = original[:candidate]
+            confirmed = Array(original[:candidates] || candidate).any? do |option|
+              cached_confirmation(target, option, validation)
+            end
+            next if confirmed || original[:translation_source_id] == MYMEMORY_SOURCE_ID
 
-          request = items[index]
-          fallback = @fallback_provider.translate_only(
-            language: request.fetch(:language),
-            lemma: request[:text] || request[:lemma],
-            target_language: target
-          )
-          fallback_results[index] = fallback
-        rescue StandardError => e
-          fallback_results[index] = { error: e.message, retryable: temporary_error?(e) }
+            request = items[index]
+            fallback = @fallback_provider.translate_only(
+              language: request.fetch(:language),
+              lemma: request[:text] || request[:lemma],
+              target_language: target
+            )
+            fallback_results[index] = fallback
+          rescue StandardError => e
+            fallback_results[index] = { error: e.message, retryable: temporary_error?(e) }
+          end
         end
 
         fallback_candidates = fallback_results.values.filter_map { |result| result[:candidate] }.uniq
-        fallback_validation = validate_candidates(target, fallback_candidates)
+        fallback_validation = fallback_candidates.empty? ? {} : validate_candidates(target, fallback_candidates)
         fallback_retryable_error = fallback_validation.retryable_error if fallback_validation.respond_to?(:retryable_error)
 
         indexes.each do |index|
           original = results[index]
           original_candidate = original[:candidate]
-          confirmed = cached_confirmation(target, original_candidate, validation)
-          selected_candidate = original_candidate
+          original_options = Array(original[:candidates] || original_candidate)
+          selected_candidate = original_options.find do |option|
+            cached_confirmation(target, option, validation)
+          end
+          confirmed = selected_candidate && cached_confirmation(target, selected_candidate, validation)
+          selected_candidate ||= original_candidate
           selected_source = original[:translation_source_id] || GOOGLE_SOURCE_ID
 
           unless confirmed
@@ -320,6 +344,24 @@ class GoogleTranslateVerbMeaningLookup
     Array(source_ids).filter_map { |source_id| sources[source_id] }
   end
 
+  # Read a previously retrieved translation and its dictionary alternatives
+  # without invoking any translation provider or fallback.
+  def cached_translation_details(language:, lemma:, target_language:)
+    source_language = language.to_s.strip.downcase
+    target = target_language.to_s.strip.downcase
+    source_text = lemma.to_s
+    return nil if source_text.strip.empty?
+
+    translated = cached_translation(source_language, source_text, target)
+    return nil if translated.to_s.strip.empty?
+
+    alternatives = cached_translation_candidates(source_language, source_text, target)
+    {
+      candidate: translated.to_s,
+      candidates: alternatives || translation_candidates(translated)
+    }
+  end
+
   private
 
   def validate_candidates(target, candidates)
@@ -393,6 +435,10 @@ class GoogleTranslateVerbMeaningLookup
           batch.zip(translations).each do |source_text, translated|
             cache_set(cache_key('translation', @provider, @batch_endpoint, source_language, source_text, target), translated)
           end
+          # Persist each completed provider batch immediately. If a later batch
+          # is interrupted, earlier translations and dictionary alternatives
+          # remain available for the next run.
+          save_cache
         rescue LexicalValidationTemporaryError, Timeout::Error, SocketError, SystemCallError
           # translate_batch marks Google unavailable; remaining items use fallback.
         end
@@ -472,7 +518,7 @@ class GoogleTranslateVerbMeaningLookup
                       end
                       entries.map { |entry| CGI.unescapeHTML(entry['translatedText'].to_s).strip }
                     else
-                      parse_batch_translations(document, source_texts)
+                      parse_batch_translations(document, source_texts, target_language, source_language)
                     end
     if translations.length != source_texts.length || translations.any? { |text| text.to_s.strip.empty? }
       reason = 'Google Translate batch response did not contain one translation per input; remaining words will be retried later.'
@@ -487,7 +533,7 @@ class GoogleTranslateVerbMeaningLookup
     raise LexicalValidationTemporaryError, reason
   end
 
-  def parse_batch_translations(document, source_texts)
+  def parse_batch_translations(document, source_texts, target_language = nil, source_language = nil)
     if document.is_a?(Hash) && document['sentences'].is_a?(Array)
       sentences = document['sentences']
       translations = source_texts.map do |source_text|
@@ -495,8 +541,9 @@ class GoogleTranslateVerbMeaningLookup
         matching = sentences if matching.empty? && source_texts.length == sentences.length
         text = matching.filter_map { |sentence| sentence['trans'] if sentence.is_a?(Hash) }.join.strip
         unless @generic_text_translation
-          text = extract_batch_dictionary_verb(document['dict'], source_text, source_texts.length) if text.empty?
-          text = extract_batch_dictionary_verb(document['dict'], source_text, source_texts.length) || text
+          candidates = extract_batch_dictionary_verb(document['dict'], source_text, source_texts.length)
+          remember_translation_candidates(source_language, source_text, target_language, candidates) if source_language && candidates
+          text = candidates || text
         end
         text
       end
@@ -512,7 +559,11 @@ class GoogleTranslateVerbMeaningLookup
           sentence_text = Array(entry['sentences']).filter_map do |sentence|
             sentence['trans'] if sentence.is_a?(Hash)
           end.join.strip
-          sentence_text = extract_batch_dictionary_verb(entry['dict'], nil, 1) if sentence_text.empty? && !@generic_text_translation
+          if sentence_text.empty? && !@generic_text_translation
+            candidates = extract_batch_dictionary_verb(entry['dict'], nil, 1)
+            remember_translation_candidates(source_language, source_texts.first, target_language, candidates) if source_language && source_texts.length == 1 && candidates
+            sentence_text = candidates
+          end
           sentence_text
         when Array
           if entry[0].is_a?(String)
@@ -530,7 +581,7 @@ class GoogleTranslateVerbMeaningLookup
 
     # A few endpoint variants return the standard single-query array structure.
     if source_texts.length == 1 && document.is_a?(Array)
-      dictionary_verb = extract_verb_dictionary_translation(document) unless @generic_text_translation
+      dictionary_verb = extract_verb_dictionary_translation(document, source_language, source_texts.first, target_language) unless @generic_text_translation
       segments = document[0]
       translated = dictionary_verb || Array(segments).filter_map do |segment|
         segment[0] if segment.is_a?(Array) && segment[0].is_a?(String)
@@ -552,7 +603,8 @@ class GoogleTranslateVerbMeaningLookup
     end
     return nil if entries.empty? || (source_text.nil? && input_count > 1 && entries.length > 1)
 
-    Array(entries.first['terms']).find { |term| term.is_a?(String) && !term.strip.empty? }&.strip
+    candidates = entries.flat_map { |entry| Array(entry['terms']) }.select { |term| term.is_a?(String) }.map(&:strip).reject(&:empty?).uniq
+    candidates.empty? ? nil : GoogleVerbCandidates.new(candidates.first, candidates)
   end
 
   def block_google_provider(reason)
@@ -586,6 +638,24 @@ class GoogleTranslateVerbMeaningLookup
       lemma: source_text,
       target_language: target_language
     )
+  end
+
+  def translation_candidates(value)
+    value.respond_to?(:alternatives) ? value.alternatives : [value].compact
+  end
+
+  def cached_translation_candidates(source_language, source_text, target_language)
+    value = cache_value(cache_key('translation-candidates', @provider, @batch_endpoint,
+                                  source_language, source_text, target_language))
+    candidates = Array(value).select { |candidate| candidate.is_a?(String) && !candidate.strip.empty? }
+    candidates.empty? ? nil : candidates
+  end
+
+  def remember_translation_candidates(source_language, source_text, target_language, candidates)
+    values = Array(candidates.respond_to?(:alternatives) ? candidates.alternatives : candidates)
+             .map { |candidate| candidate.to_s.strip }.reject(&:empty?).uniq
+    cache_set(cache_key('translation-candidates', @provider, @batch_endpoint,
+                        source_language, source_text, target_language), values) if values.any?
   end
 
   def cached_translation(source_language, source_text, target_language)
@@ -644,7 +714,7 @@ class GoogleTranslateVerbMeaningLookup
     end
     # Prefer Google's verb-specific dictionary alternative over a context-free
     # translation that may default to a noun (e.g. drink -> dryck).
-    dictionary_verb = extract_verb_dictionary_translation(document) unless @generic_text_translation
+    dictionary_verb = extract_verb_dictionary_translation(document, source_language, source_text, target_language) unless @generic_text_translation
     segments = document.is_a?(Array) ? document[0] : nil
     translated = dictionary_verb || Array(segments).filter_map do |segment|
       segment[0] if segment.is_a?(Array) && segment[0].is_a?(String)
@@ -664,21 +734,24 @@ class GoogleTranslateVerbMeaningLookup
   # Dictionary alternatives are grouped by source-word part of speech.
   # Verb-table input is known to be verbal, so prefer the target equivalents
   # in Google's verb group. Ordinary translation remains the fallback.
-  def extract_verb_dictionary_translation(document)
+  def extract_verb_dictionary_translation(document, source_language = nil, source_text = nil, target_language = nil)
     return nil unless document.is_a?(Array)
 
-    verb_entry = Array(document[1]).find do |entry|
+    verb_entries = Array(document[1]).select do |entry|
       entry.is_a?(Array) && entry[0].to_s.casecmp?('verb')
     end
-    terms = verb_entry && verb_entry[1]
-    candidates = Array(terms).flat_map do |term|
+    terms = verb_entries.flat_map { |entry| Array(entry[1]) }
+    candidates = terms.flat_map do |term|
       case term
       when String then [term]
       when Array then term.grep(String)
       else []
       end
     end.map(&:strip).reject(&:empty?)
-    candidates.first
+    return nil if candidates.empty?
+
+    remember_translation_candidates(source_language, source_text, target_language, candidates) if source_language && source_text && target_language
+    GoogleVerbCandidates.new(candidates.first, candidates)
   end
 
   # Pace all worker threads through one shared gate so concurrency cannot

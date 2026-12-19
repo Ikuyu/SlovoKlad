@@ -5,6 +5,7 @@ require 'minitest/mock'
 require 'tmpdir'
 require 'fileutils'
 require_relative '../models/google_translate_verb_meaning_lookup'
+require_relative '../scripts/check_verb_meaning_coverage'
 
 class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
   class AcceptLemma
@@ -47,6 +48,41 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     FileUtils.remove_entry(@directory)
   end
 
+
+  def test_first_step_validator_defers_lexical_checks
+    result = VerbMeaningCoverage::DeferredValidator.new.resolve_verb_lemmas(
+      language: 'nl',
+      candidates: %w[werken gaan]
+    )
+
+    assert_instance_of LexicalValidationPartialResult, result
+    assert_empty result
+    assert_match(/validation deferred/, result.retryable_error)
+  end
+
+  def test_reads_cached_candidates_without_calling_translation_provider
+    @lookup.lookup_many([
+      { language: 'en', lemma: 'work', target_language: 'nl' },
+      { language: 'en', lemma: 'play', target_language: 'nl' }
+    ])
+    cached = GoogleTranslateVerbMeaningLookup.new(
+      validator: Object.new,
+      cache_path: File.join(@directory, 'cache.json'),
+      fallback_provider: fallback_stub
+    )
+    cached.define_singleton_method(:translate) do |_source, _text, _target|
+      raise 'translation provider must not be called'
+    end
+
+    details = cached.cached_translation_details(
+      language: 'en',
+      lemma: 'work',
+      target_language: 'nl'
+    )
+
+    assert_equal 'translation of work', details[:candidate]
+    assert_equal ['translation of work'], details[:candidates]
+  end
 
   def test_translates_general_text_without_verb_lemma_validation
     results = @lookup.translate_texts([
@@ -225,6 +261,76 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     assert_equal 'dricka', @lookup.send(:extract_verb_dictionary_translation, document)
   end
 
+  def test_prefers_later_google_dictionary_candidate_when_it_is_the_confirmed_verb
+    validator = AcceptLemma.new(accepted: false)
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      validator: validator,
+      cache_path: File.join(@directory, 'alternative-verb.json'),
+      fallback_provider: fallback_stub
+    )
+    document = [
+      [['dryck', 'drink', nil, nil, 1]],
+      [['verb', ['dryck', 'dricka', 'inta']]],
+      'en'
+    ]
+
+    translation = lookup.send(:extract_verb_dictionary_translation, document)
+    assert_equal 'dryck', translation
+    assert_equal %w[dryck dricka inta], translation.alternatives
+    assert_empty validator.checked
+  end
+
+  def test_batch_parser_checks_all_google_verb_dictionary_alternatives
+    validator = AcceptLemma.new(accepted: false)
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      validator: validator,
+      cache_path: File.join(@directory, 'batch-alternative-verb.json'),
+      fallback_provider: fallback_stub
+    )
+    document = {
+      'sentences' => [{ 'trans' => 'dryck', 'orig' => 'drink' }],
+      'dict' => [{ 'pos' => 'verb', 'base_form' => 'drink', 'terms' => ['dryck', 'dricka', 'inta'] }]
+    }
+
+    translations = lookup.send(:parse_batch_translations, document, ['drink'], 'sv')
+    assert_equal ['dryck'], translations
+    assert_equal %w[dryck dricka inta], translations.first.alternatives
+    assert_empty validator.checked
+  end
+
+  def test_collects_and_caches_all_terms_from_matching_google_verb_entries
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      validator: AcceptLemma.new,
+      cache_path: File.join(@directory, 'all-alternatives.json'),
+      fallback_provider: fallback_stub
+    )
+    document = {
+      'sentences' => [{ 'trans' => 'dryck', 'orig' => 'drink' }],
+      'dict' => [
+        { 'pos' => 'verb', 'base_form' => 'drink', 'terms' => ['dryck', 'dricka'] },
+        { 'pos' => 'verb', 'base_form' => 'drink', 'terms' => ['inta'] }
+      ]
+    }
+
+    translation = lookup.send(:parse_batch_translations, document, ['drink'], 'sv', 'en').first
+    assert_equal 'dryck', translation
+    assert_equal %w[dryck dricka inta], translation.alternatives
+
+    translation_key = lookup.send(
+      :cache_key, 'translation', 'endpoint', GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT,
+      'en', 'drink', 'sv'
+    )
+    lookup.send(:cache_set, translation_key, translation)
+    lookup.send(:save_cache)
+
+    reloaded = GoogleTranslateVerbMeaningLookup.new(
+      validator: AcceptLemma.new,
+      cache_path: File.join(@directory, 'all-alternatives.json'),
+      fallback_provider: fallback_stub
+    )
+    assert_equal %w[dryck dricka inta], reloaded.send(:cached_translation_candidates, 'en', 'drink', 'sv')
+  end
+
   def test_uses_default_translation_when_google_has_no_verb_dictionary_entry
     document = [[['dryck', 'drink', nil, nil, 1]], [['noun', ['dryck']]], 'en']
     assert_nil @lookup.send(:extract_verb_dictionary_translation, document)
@@ -257,6 +363,66 @@ class GoogleTranslateVerbMeaningLookupTest < Minitest::Test
     assert_equal true, results[1][:retryable]
     assert_match(/MyMemory quota exhausted/, results[1][:error])
     assert_equal [['nl', %w[werkwoord noun]]], checked_batches
+  end
+
+
+  def test_defers_mymemory_when_lexical_validation_is_temporarily_unavailable
+    validator = Object.new
+    validator.define_singleton_method(:resolve_verb_lemmas) do |language:, candidates:|
+      LexicalValidationPartialResult.new(
+        {},
+        retryable_error: 'DBnary HTTP 500; Wiktionary HTTP 429'
+      )
+    end
+    fallback_calls = []
+    fallback = Object.new
+    fallback.define_singleton_method(:translate_only) do |**args|
+      fallback_calls << args
+      { candidate: 'drinken', source_id: 'mymemory-translation-api' }
+    end
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      validator: validator,
+      cache_path: File.join(@directory, 'deferred-fallback.json'),
+      fallback_provider: fallback
+    )
+    # A single-item lookup bypasses pretranslate_batches and calls translate.
+    lookup.define_singleton_method(:translate) do |_source, _text, _target|
+      'drank'
+    end
+
+    result = lookup.lookup_many([
+      { language: 'en', lemma: 'drink', target_language: 'nl' }
+    ]).first
+
+    assert_empty fallback_calls
+    assert_equal 'drank', result[:candidate]
+    assert_equal true, result[:retryable]
+    assert_match(/DBnary HTTP 500; Wiktionary HTTP 429/, result[:error])
+  end
+
+  def test_lookup_many_selects_a_later_confirmed_google_verb_alternative
+    validator = Object.new
+    checked_batches = []
+    validator.define_singleton_method(:resolve_verb_lemmas) do |language:, candidates:|
+      checked_batches << [language, candidates]
+      candidates.each_with_object({}) do |candidate, confirmed|
+        confirmed[candidate] = { lemma: candidate, source_ids: ['wiktionary-verb-lemmas'] } if candidate == 'dricka'
+      end
+    end
+    lookup = GoogleTranslateVerbMeaningLookup.new(
+      validator: validator,
+      cache_path: File.join(@directory, 'later-confirmed-alternative.json'),
+      fallback_provider: fallback_stub
+    )
+    lookup.define_singleton_method(:translate) do |_source, _text, _target|
+      GoogleVerbCandidates.new('dryck', %w[dryck dricka inta])
+    end
+
+    result = lookup.lookup(language: 'en', lemma: 'drink', target_language: 'sv')
+
+    assert_equal 'dricka', result[:meaning]
+    assert_equal [['sv', %w[dryck dricka inta]]], checked_batches
+    assert_includes result[:source_ids], 'wiktionary-verb-lemmas'
   end
 
   def test_lookup_many_reports_progress_for_each_completed_translation

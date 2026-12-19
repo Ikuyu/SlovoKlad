@@ -79,9 +79,9 @@ class CliVerbTableImportTest < Minitest::Test
 
     CliHandler.send(:print_available_verb_table_datasets)
 
-    assert_includes output.string, 'en  English'
-    assert_includes output.string, 'de  Deutsch'
-    assert_includes output.string, 'he  עברית'
+    assert_includes output.string, '  ▪ en (English)'
+    assert_includes output.string, '  ▪ de (Deutsch)'
+    assert_includes output.string, '  ▪ he (עברית)'
   ensure
     $stdout = original_stdout
   end
@@ -99,6 +99,43 @@ class CliVerbTableImportTest < Minitest::Test
 
     assert_equal 'de', options[:verb_table_language]
     assert_equal true, options[:import_verb_tables]
+  end
+
+
+  def test_cli_can_select_cygnet_translation_route
+    route, = with_confirmation_input("1\n") do
+      CliHandler.send(:prompt_verb_meaning_route)
+    end
+    assert_equal 'cygnet', route
+  end
+
+  def test_cli_can_select_google_translation_route
+    route, = with_confirmation_input("2\n") do
+      CliHandler.send(:prompt_verb_meaning_route)
+    end
+    assert_equal 'google', route
+  end
+
+  def test_cli_can_choose_to_fill_only_empty_meanings
+    mode, = with_confirmation_input("1\n") do
+      CliHandler.send(:prompt_verb_meaning_fill_mode)
+    end
+    assert_equal :fill_missing, mode
+  end
+
+  def test_cli_can_choose_to_replace_all_meanings_without_confirming_at_mode_selection
+    mode, output = with_confirmation_input("2\n") do
+      CliHandler.send(:prompt_verb_meaning_fill_mode)
+    end
+    assert_equal :replace, mode
+    refute_includes output, 'including manual entries'
+  end
+
+  def test_cli_fill_mode_cancels_when_input_is_closed
+    mode, = with_confirmation_input('') do
+      CliHandler.send(:prompt_verb_meaning_fill_mode)
+    end
+    assert_nil mode
   end
 
   def test_fill_verb_meanings_option_selects_online_lookup_action

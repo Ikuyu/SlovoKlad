@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - improve-verb-translation-coverage
       - feature/cross-platform-tts-manager
       - fix/safe-library-persistence
       - security/bound-tts-worker-requests
@@ -49,13 +50,21 @@ jobs:
         with:
           ruby-version: '3.3'
 
+      - name: Install SQLite dependency for Cygnet tests
+        run: gem install sqlite3 --no-document
+
       - name: Check application and build syntax
         run: |
           ruby -c app.rb
           ruby -c build.rb
 
-      - name: Check verb data generator syntax
-        run: ruby -c scripts/generate_verb_table_data.rb
+      - name: Check verb data and coverage script syntax
+        run: |
+          ruby -c scripts/generate_verb_table_data.rb
+          ruby -c scripts/check_verb_meaning_coverage.rb
+          ruby -c scripts/check_english_bridge_verb_meaning.rb
+          ruby -c scripts/check_panlex_verb_coverage.rb
+          ruby -c scripts/check_dutch_wiktionary_dump_sample.rb
 
       - name: Run verb data extraction tests
         run: ruby -Itest test/verb_table_data_generator_test.rb
@@ -93,6 +102,21 @@ jobs:
       - name: Check Google Translate lookup syntax
         run: ruby -c models/google_translate_verb_meaning_lookup.rb
 
+      - name: Check sourced verb lookup syntax
+        run: |
+          ruby -c models/sourced_verb_meaning_lookup.rb
+          ruby -c models/cygnet_verb_meaning_lookup.rb
+          ruby -c models/verb_meaning_lookup_factory.rb
+          ruby -c models/verb_table_meaning_fill_service.rb
+
+      - name: Run Cygnet verb lookup tests
+        run: ruby -Itest test/cygnet_verb_meaning_lookup_test.rb
+
+      - name: Run sourced verb lookup tests
+        run: ruby -Itest test/sourced_verb_meaning_lookup_test.rb
+      - name: Run verb meaning fill service tests
+        run: ruby -Itest test/verb_table_meaning_fill_service_test.rb
+
       - name: Run Google Translate lookup tests
         run: ruby -Itest test/google_translate_verb_meaning_lookup_test.rb
 
@@ -109,6 +133,7 @@ jobs:
           ruby -c models/verb_table.rb
           ruby -c models/verb_table_data_importer.rb
           ruby -c controllers/concerns/view_switch_handler.rb
+          ruby -c controllers/input_controller.rb
           ruby -c models/csv_codec.rb
           ruby -c controllers/concerns/regex_safety.rb
           ruby -c controllers/concerns/statusbar_handler.rb

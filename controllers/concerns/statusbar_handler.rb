@@ -5,6 +5,7 @@ require 'tempfile'
 
 module StatusbarInputHandler
   def execute_statusbar_command(command_string)
+    return handle_verb_meaning_fill_statusbar_input(command_string) if @awaiting_verb_meaning_fill
     return false if command_string.to_s.strip.empty?
 
     settings = AppConfig.settings
@@ -1248,7 +1249,10 @@ module StatusbarInputHandler
         @pending_zip_custom_name = nil
 
         # FIXED: Call the method on the @library object.
-        result = @library.execute_tar_bulk_export('xml', false, custom_name)
+        result = @library.execute_tar_bulk_export(
+          'xml', false, custom_name,
+          source_filename: AppConfig.settings.last_opened_filename
+        )
         finalize_tar_export_ui_message(result, 'xml', false)
         !result.is_a?(StandardError)
       else
@@ -1281,7 +1285,8 @@ module StatusbarInputHandler
         result = @library.execute_tar_bulk_export(
           'csv',
           include_header,
-          custom_name
+          custom_name,
+          source_filename: AppConfig.settings.last_opened_filename
         )
 
         finalize_tar_export_ui_message(result, 'csv', include_header)

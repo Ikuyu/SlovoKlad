@@ -682,17 +682,25 @@ class Library
   # 👉 OPGELOST: Gebruikt nu direct @subjects van de actieve Library-instantie.
   # Dit lost alle method mismatches en scope-crashes direct op!
   # =========================================================================
-  def execute_tar_bulk_export(format_choice, include_header, custom_archive_name)
+  def execute_tar_bulk_export(format_choice, include_header, custom_archive_name, source_filename: nil)
     base_archive_name = custom_archive_name.to_s.strip
 
     if base_archive_name.empty?
-      base_archive_name = "#{@app_name}_#{format_choice}_export_#{Time.now.strftime('%Y%m%d_%H%M%S')}"
+      source_name = source_filename.to_s.tr('\\', '/').split('/').last.to_s
+      source_name = source_name.sub(/\.[^.]+\z/, '')
+      source_name = 'SlovoKlad' if source_name.empty?
+      base_archive_name = "#{source_name}_#{format_choice}_export_#{Time.now.strftime('%Y%m%d_%H%M%S')}"
     end
 
     # Treat the custom name as a filename, never as a path. Normalize both
     # separator styles so input behaves safely on every supported platform.
     base_archive_name = base_archive_name.tr('\\', '/').split('/').last.to_s
-    base_archive_name = "#{@app_name}_#{format_choice}_export_#{Time.now.strftime('%Y%m%d_%H%M%S')}" if base_archive_name.empty?
+    if base_archive_name.empty?
+      source_name = source_filename.to_s.tr('\\', '/').split('/').last.to_s
+      source_name = source_name.sub(/\.[^.]+\z/, '')
+      source_name = 'SlovoKlad' if source_name.empty?
+      base_archive_name = "#{source_name}_#{format_choice}_export_#{Time.now.strftime('%Y%m%d_%H%M%S')}"
+    end
     base_archive_name = base_archive_name.sub(/\.(zip|tar\.gz|tgz)\z/i, '')
     final_archive_path = "#{base_archive_name}.tar.gz"
 

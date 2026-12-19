@@ -37,7 +37,7 @@ The lists are compact learner references, not exhaustive dictionaries. The bundl
 The bundled datasets are imported locally. Missing target-language verb
 meanings can be filled for an existing library with `--fill-verb-meanings LANG`.
 Here, `LANG` is the target language code (for example, `nl`); the source
-language is read from each verb table.
+language is read from each verb table. In the TUI, each Fill meanings action first asks for a target language code and validates it, then asks for the route (1 = Cygnet, 2 = Google Translate). These numbered choices and the y/n download question use the same single-key status-bar interaction as other SlovoKlad prompts; only the language code is typed and confirmed with Enter. If the Cygnet database is missing, SlovoKlad asks before downloading it (about 90 MB compressed). Declining the download uses Google Translate for that action only. The choice is asked again on the next action. The CLI receives the target language as the LANG argument and uses the same lookup service. You then choose whether to fill empty meaning fields only (preserving existing meanings) or fetch all meanings again. The latter requires a y/n confirmation because it replaces existing meanings in the selected target language, including manually entered meanings, and sends every lookup directly to the selected route (without using the curated pair-data shortcut). If a lookup returns no replacement, the old meaning is retained. This choice is made for every action.
 
 To translate a list of general terms and import them into an existing Deck,
 use `--fill-and-import INDEX TERMS_FILE --language LANG LIBRARY_FILE`.
@@ -54,8 +54,8 @@ Wikidata Lexemes first, then Wiktionary's language-neutral verb entries. If a tr
 Wiktionary's explicit verb form-of templates are used to find its lemma, which
 is then checked by Wikidata or Wiktionary as a verb. One positive dictionary
 confirmation is sufficient. Only confirmed verb lemmas
-are saved; uncertain candidates remain unfilled. Existing meanings are never
-overwritten.
+are saved; uncertain candidates remain unfilled. Existing meanings are preserved by
+default; the explicit fetch-all action can replace them.
 Translations and positive lexical checks are cached under
 `~/.cache/slovoklad/verb_meanings.json`.
 Google's consumer endpoints are undocumented and may rate-limit or change without

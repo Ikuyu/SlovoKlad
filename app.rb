@@ -8,6 +8,7 @@ require 'unicode/display_width'
 require_relative 'models/library'
 require_relative 'models/deck_context_generation_service'
 require_relative 'models/verb_table_meaning_fill_service'
+require_relative 'models/cygnet_verb_meaning_lookup'
 require_relative 'models/cloudflare_ai_context_generator'
 require_relative 'models/provider_credentials_store'
 require_relative 'lib/library_history_manager'
@@ -783,58 +784,132 @@ class RatatuiRubyApp
                    end
     return false if target_verbs.empty?
 
-    meaning_language = table.meaning_language.to_s.strip.downcase
-    has_missing_meaning = target_verbs.any? do |verb|
-      if meaning_language.empty?
-        verb.meaning.to_s.strip.empty? && verb.meanings.values.none? { |value| !value.to_s.strip.empty? }
-      else
-        verb.meaning_for(meaning_language).to_s.strip.empty?
-      end
-    end
-    unless has_missing_meaning
-      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_nothing_to_do), type: :info)
-      return false
-    end
+    started_in_command_mode = @active_focus == :command_mode
+    origin_focus = if started_in_command_mode
+                     @menu_origin_focus || @last_focus
+                   else
+                     @active_focus
+                   end
+    origin_focus = :table unless %i[tree table].include?(origin_focus)
+    @menu_origin_focus = origin_focus
+    @last_focus = origin_focus
 
-    existing_meanings = target_verbs.filter_map do |verb|
-      value = if meaning_language.empty?
-                verb.meaning.to_s.strip.empty? ? verb.meanings.values.first : verb.meaning
-              else
-                verb.meaning_for(meaning_language)
-              end
-      text = value.to_s.strip
-      text unless text.empty?
-    end.uniq
-
-    if existing_meanings.length < GoogleTranslateDeckLanguageDetector::MIN_TERMS
-      field = RatinField.new(placeholder: AppConfig.settings.language_string(:context_generation_language_placeholder))
-      @popup.show(
-        title: AppConfig.settings.language_string(:context_generation_language_title),
-        type: :form,
-        fields: { language: field }
-      ) do |data|
-        language = popup_field_text(data[:language]).strip.downcase
-        unless valid_context_generation_language_code?(language)
-          trigger_statusbar_message(
-            AppConfig.settings.language_string(:statusbar_context_generation_invalid_language),
-            type: :warning
-          )
-          next false
-        end
-        @active_focus = :table
-        @last_focus = :table
-        start_verb_table_meaning_fill(table, target_language: language, verbs: target_verbs)
-        true
-      end
-      @active_focus = :popup
-      @popup.active_popup[:form_focus] = :language
-      return true
-    end
-
-    start_verb_table_meaning_fill(table, verbs: target_verbs)
+    @awaiting_verb_meaning_fill = {
+      table: table, verbs: target_verbs, target_language: nil, strategy: nil,
+      step: :language, origin_focus: origin_focus, started_in_command_mode: started_in_command_mode
+    }
+    show_verb_meaning_fill_statusbar_prompt(
+      AppConfig.settings.language_string(:context_generation_language_title),
+      placeholder: AppConfig.settings.language_string(:context_generation_language_placeholder)
+    )
   end
 
-  def start_verb_table_meaning_fill(table, target_language: nil, verbs: Array(table.verbs))
+  # Use the existing command/status bar text field for every step of this flow.
+  # RatinField renders its placeholder as subdued guidance and hides it as soon
+  # as the user starts typing; it is never part of the submitted value.
+  def show_verb_meaning_fill_statusbar_prompt(message, placeholder: '')
+    @command_mode_visible = true
+    @active_focus = :command_mode
+    @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+    @statusbar_field.placeholder = placeholder.to_s if defined?(@statusbar_field) && @statusbar_field
+    @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
+    @statusbar_field.is_focused = true if defined?(@statusbar_field) && @statusbar_field
+    # Keep the prompt beside the editable field. A status message would replace
+    # the command line in the bottom renderer and hide its placeholder/cursor.
+    @verb_meaning_fill_prompt = message.to_s
+    @status_message = nil if defined?(@status_message)
+    @status_message_expires_at = nil if defined?(@status_message_expires_at)
+    false
+  end
+
+  def handle_verb_meaning_fill_statusbar_input(input)
+    context = @awaiting_verb_meaning_fill
+    return false unless context
+
+    settings = AppConfig.settings
+    value = input.to_s.strip.downcase
+    warn_and_retry = lambda do |message|
+      # Show invalid input as a temporary status message. Keep the current
+      # prompt context so the user can retry after the message expires.
+      @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+      @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
+      trigger_statusbar_message(message, type: :warning, beep: settings.sounds)
+      @active_focus = :command_mode
+      false
+    end
+
+    case context[:step]
+    when :language
+      unless valid_context_generation_language_code?(value)
+        return warn_and_retry.call(settings.language_string(:statusbar_context_generation_invalid_language))
+      end
+      context[:target_language] = value
+      context[:step] = :route
+      show_verb_meaning_fill_statusbar_prompt(settings.language_string(:verb_meaning_route_placeholder))
+    when :route
+      strategy = { '1' => 'cygnet', '2' => 'google' }[value]
+      return warn_and_retry.call(settings.language_string(:verb_meaning_route_invalid)) unless strategy
+
+      context[:strategy] = strategy
+      if strategy == 'cygnet' && !CygnetVerbMeaningLookup.available?
+        context[:step] = :download_consent
+        show_verb_meaning_fill_statusbar_prompt(settings.language_string(:cygnet_download_placeholder))
+      else
+        context[:step] = :mode
+        show_verb_meaning_fill_statusbar_prompt(settings.language_string(:verb_meaning_fill_mode_placeholder))
+      end
+    when :download_consent
+      return warn_and_retry.call(settings.language_string(:cygnet_download_invalid)) unless %w[y n].include?(value)
+
+      if value == 'n'
+        return cancel_verb_meaning_fill_prompt(from_input_handler: true)
+      end
+      context[:step] = :mode
+      show_verb_meaning_fill_statusbar_prompt(settings.language_string(:verb_meaning_fill_mode_placeholder))
+    when :mode
+      case value
+      when '1'
+        @awaiting_verb_meaning_fill = nil
+        @active_focus = :table
+        @last_focus = :table
+        start_verb_table_meaning_fill(context[:table], target_language: context[:target_language],
+                                      verbs: context[:verbs], strategy: context[:strategy], replace_existing: false)
+        true
+      when '2'
+        if context[:strategy] == 'cygnet'
+          @awaiting_verb_meaning_fill = nil
+          @active_focus = :table
+          @last_focus = :table
+          start_verb_table_meaning_fill(context[:table], target_language: context[:target_language],
+                                        verbs: context[:verbs], strategy: context[:strategy], replace_existing: true)
+          true
+        else
+          context[:step] = :replace_confirmation
+          show_verb_meaning_fill_statusbar_prompt(settings.language_string(:verb_meaning_replace_confirm))
+        end
+      else
+        warn_and_retry.call(settings.language_string(:verb_meaning_fill_mode_invalid))
+      end
+    when :replace_confirmation
+      return warn_and_retry.call(settings.language_string(:cygnet_download_invalid)) unless %w[y n].include?(value)
+
+      unless value == 'y'
+        context[:step] = :mode
+        return show_verb_meaning_fill_statusbar_prompt(settings.language_string(:verb_meaning_fill_mode_placeholder))
+      end
+      @awaiting_verb_meaning_fill = nil
+      @active_focus = :table
+      @last_focus = :table
+      start_verb_table_meaning_fill(context[:table], target_language: context[:target_language],
+                                    verbs: context[:verbs], strategy: context[:strategy], replace_existing: true)
+      true
+    else
+      @awaiting_verb_meaning_fill = nil
+      false
+    end
+  end
+
+  def start_verb_table_meaning_fill(table, target_language: nil, verbs: Array(table.verbs), strategy: 'google', replace_existing: false)
     target_ids = Array(verbs).map { |verb| verb.id.to_s }
     copies = Array(verbs).map do |verb|
       Verb.new(infinitive: verb.infinitive.to_s, forms: verb.forms.dup, meaning: verb.meaning.to_s,
@@ -852,8 +927,11 @@ class RatatuiRubyApp
     @verb_meaning_fill_result = nil
     @verb_meaning_fill_thread = Thread.new do
       begin
-        stats = VerbTableMeaningFillService.new.fill(snapshot, target_language: target_language)
-        payload = { table: snapshot, stats: stats }
+        if strategy == 'cygnet' && !CygnetVerbMeaningLookup.available?
+          CygnetVerbMeaningLookup.download!
+        end
+        stats = VerbTableMeaningFillService.new(strategy: strategy, include_sourced_data: !replace_existing).fill(snapshot, target_language: target_language, replace_existing: replace_existing)
+        payload = { table: snapshot, stats: stats, strategy: strategy }
       rescue StandardError => error
         payload = { error: error }
       end
@@ -914,7 +992,7 @@ class RatatuiRubyApp
         live = live_by_id[updated.id.to_s]
         next unless live
         updated.meanings.each do |code, meaning|
-          live.set_meaning(code, meaning) if live.meaning_for(code).to_s.strip.empty? && !meaning.to_s.strip.empty?
+          live.set_meaning(code, meaning) if (stats[:replace_existing] || live.meaning_for(code).to_s.strip.empty?) && !meaning.to_s.strip.empty?
         end
         live.source_ids = (Array(live.source_ids) + Array(updated.source_ids)).uniq
       end
@@ -926,7 +1004,10 @@ class RatatuiRubyApp
       end
     end
 
-    message = AppConfig.settings.language_string(:statusbar_verb_meaning_fill_completed)
+    message_key = result[:strategy] == 'cygnet' ?
+      :statusbar_verb_meaning_fill_completed_cygnet :
+      :statusbar_verb_meaning_fill_completed_google
+    message = AppConfig.settings.language_string(message_key)
       .gsub('%{filled}', stats[:filled].to_i.to_s)
       .gsub('%{failed}', stats[:failed].to_i.to_s)
     trigger_statusbar_message(message, type: :info)
@@ -2711,8 +2792,13 @@ class RatatuiRubyApp
             @mouse_hover_active = true
 
             @popup.close
-            @active_focus = :table
-            @last_focus = :table
+            if @awaiting_verb_meaning_fill
+              @active_focus = :command_mode
+              @last_focus = :table
+            else
+              @active_focus = :table
+              @last_focus = :table
+            end
             @context_menu_node = nil
 
             if mouse_inside_region?(@tree_mouse_region, x, y)

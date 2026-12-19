@@ -1,0 +1,49 @@
+name: Test English bridge for Farsi Arabic Hebrew
+
+on:
+  push:
+    branches:
+      - improve-verb-translation-coverage
+    paths:
+      - 'scripts/check_english_bridge_semitic_sample.rb'
+      - '.github/workflows/english-bridge-semitic-sample.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: improve-verb-translation-coverage
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+      - name: Download English Wiktionary extracts
+        run: |
+          mkdir -p tmp/wiktionary-english-dumps
+          for language in fa ar he; do
+            curl --fail --location --retry 3 --retry-delay 2 \
+              "https://kaikki.org/dictionary/downloads/$language/$language-extract.jsonl.gz" \
+              --output "tmp/wiktionary-english-dumps/$language-extract.jsonl.gz"
+          done
+      - name: Run English bridge sample
+        run: bundle exec ruby scripts/check_english_bridge_semitic_sample.rb
+      - name: Add summary
+        if: always()
+        run: |
+          if [ -f tmp/english-bridge-semitic-sample.csv ]; then
+            echo "## English bridge sample" >> "$GITHUB_STEP_SUMMARY"
+            echo "CSV rows: $(($(wc -l < tmp/english-bridge-semitic-sample.csv) - 1))" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: english-bridge-semitic-sample
+          path: tmp/english-bridge-semitic-sample.csv
+          if-no-files-found: warn
