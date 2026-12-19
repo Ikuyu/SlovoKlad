@@ -58,7 +58,7 @@ module UpdateHandler
       rescue StandardError => e
         @update_execution_result << UpdateService::Result.new(status: :error, error: e.message)
       end
-      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_update_checking), type: :info, beep: false, expires: false)
+      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_update_installing), type: :info, beep: false, expires: false)
       @active_focus = :command_mode
       @command_mode_visible = true
       restore_command_mode_focus
