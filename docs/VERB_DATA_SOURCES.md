@@ -68,4 +68,9 @@ user declines the confirmation, the library file is not changed.
 
 ## Meaning policy
 
-Starter datasets contain no meanings or target-language glosses. After import, users may enter meanings themselves or use SlovoKlad's online **Fill meanings** feature. This applies equally to English and every other supported language.
+Starter datasets contain no meanings or target-language glosses. After import, users may enter meanings themselves or use SlovoKlad's **Fill meanings** feature. Each action asks the user to choose one of two independent routes:
+
+- **Cygnet:** direct verb-to-verb lookup in the local Cygnet multilingual WordNet database. If the database is not present, SlovoKlad asks permission to download it (approximately 90 MB compressed) into the user's cache. Declining the download uses Google Translate for that action; the decision is not remembered.
+- **Google Translate:** online candidate translation followed by the existing language-neutral verb validation pipeline. This route does not require the Cygnet database.
+
+Both routes reuse SlovoKlad's curated source/target pair data first, preserve existing meanings, and record source provenance for added meanings. Cygnet matches a source verb entry to a target verb entry through a shared verb synset; no separate external part-of-speech validation is applied to those results. The CLI and TUI use the same meaning-fill service.
