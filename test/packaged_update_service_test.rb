@@ -2,11 +2,11 @@ require 'minitest/autorun'
 require_relative '../models/packaged_update_service'
 
 class PackagedUpdateServiceTest < Minitest::Test
-  def test_defaults_to_the_public_latest_release_manifest_url
+  def test_defaults_to_the_one_com_update_manifest_url
     previous = ENV.delete('SLOVOKLAD_UPDATE_MANIFEST_URL')
     service = PackagedUpdateService.new
 
-    assert_equal 'https://github.com/Ikuyu/SlovoKlad/releases/latest/download/update-manifest.json',
+    assert_equal 'https://tope.nu/updates.slovoklad/update-manifest.json',
                  service.send(:manifest_url)
   ensure
     ENV['SLOVOKLAD_UPDATE_MANIFEST_URL'] = previous if previous
