@@ -43,6 +43,7 @@ jobs:
 
       - name: Run verb-to-verb coverage sample
         run: |
+          set -o pipefail
           python scripts/check_cygnet_verb_coverage.py \
             --database tmp/cygnet/cygnet.db \
             --limit 50 \
