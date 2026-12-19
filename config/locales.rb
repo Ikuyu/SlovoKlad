@@ -812,7 +812,7 @@ module AppTranslations
       verb_meaning_route_placeholder: '<1> Cygnet <2> Google Translate.',
       verb_meaning_route_invalid: 'Ongeldige keuze',
       verb_meaning_fill_mode_title: 'Betekenissen invullen — kies een actie',
-      verb_meaning_fill_mode_placeholder: 'Kies actie: <1> Alleen lege velden invullen <2> Alles vervangen.'
+      verb_meaning_fill_mode_placeholder: 'Kies actie: <1> Alleen lege velden invullen <2> Alles vervangen.',
       verb_meaning_fill_mode_invalid: 'Ongeldige keuze',
       cygnet_download_title: 'Cygnet-database downloaden?',
       cygnet_download_placeholder: 'Cygnet downloaden (ongeveer 90 MB)? (y/n)',
