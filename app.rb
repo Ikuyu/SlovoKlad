@@ -785,18 +785,6 @@ class RatatuiRubyApp
     return false if target_verbs.empty?
 
     meaning_language = table.meaning_language.to_s.strip.downcase
-    has_missing_meaning = target_verbs.any? do |verb|
-      if meaning_language.empty?
-        verb.meaning.to_s.strip.empty? && verb.meanings.values.none? { |value| !value.to_s.strip.empty? }
-      else
-        verb.meaning_for(meaning_language).to_s.strip.empty?
-      end
-    end
-    unless has_missing_meaning
-      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_nothing_to_do), type: :info)
-      return false
-    end
-
     existing_meanings = target_verbs.filter_map do |verb|
       value = if meaning_language.empty?
                 verb.meaning.to_s.strip.empty? ? verb.meanings.values.first : verb.meaning
@@ -870,27 +858,58 @@ class RatatuiRubyApp
             strategy = 'google'
             trigger_statusbar_message(settings.language_string(:cygnet_download_declined), type: :info)
           end
-          @active_focus = :table
-          @last_focus = :table
-          start_verb_table_meaning_fill(table, target_language: target_language, verbs: verbs, strategy: strategy)
-          true
+          request_verb_meaning_fill_mode(table, target_language: target_language, verbs: verbs, strategy: strategy)
+          next false
         end
         @active_focus = :popup
         @popup.active_popup[:form_focus] = :consent
         next false
       end
 
-      @active_focus = :table
-      @last_focus = :table
-      start_verb_table_meaning_fill(table, target_language: target_language, verbs: verbs, strategy: strategy)
-      true
+      request_verb_meaning_fill_mode(table, target_language: target_language, verbs: verbs, strategy: strategy)
+      next false
     end
     @active_focus = :popup
     @popup.active_popup[:form_focus] = :route
     true
   end
 
-  def start_verb_table_meaning_fill(table, target_language: nil, verbs: Array(table.verbs), strategy: 'google')
+  def request_verb_meaning_fill_mode(table, target_language: nil, verbs: Array(table.verbs), strategy: 'google')
+    settings = AppConfig.settings
+    mode_field = RatinField.new(placeholder: settings.language_string(:verb_meaning_fill_mode_placeholder))
+    @popup.show(
+      title: settings.language_string(:verb_meaning_fill_mode_title),
+      type: :form,
+      fields: { mode: mode_field }
+    ) do |data|
+      choice = popup_field_text(data[:mode]).strip.downcase
+      replace_existing = case choice
+                         when '1', 'f', 'fill' then false
+                         when '2', 'r', 'replace', 'all' then true
+                         else nil
+                         end
+      if replace_existing.nil?
+        trigger_statusbar_message(settings.language_string(:verb_meaning_fill_mode_invalid), type: :warning)
+        next false
+      end
+
+      @active_focus = :table
+      @last_focus = :table
+      start_verb_table_meaning_fill(
+        table,
+        target_language: target_language,
+        verbs: verbs,
+        strategy: strategy,
+        replace_existing: replace_existing
+      )
+      true
+    end
+    @active_focus = :popup
+    @popup.active_popup[:form_focus] = :mode
+    true
+  end
+
+  def start_verb_table_meaning_fill(table, target_language: nil, verbs: Array(table.verbs), strategy: 'google', replace_existing: false)
     target_ids = Array(verbs).map { |verb| verb.id.to_s }
     copies = Array(verbs).map do |verb|
       Verb.new(infinitive: verb.infinitive.to_s, forms: verb.forms.dup, meaning: verb.meaning.to_s,
@@ -911,7 +930,7 @@ class RatatuiRubyApp
         if strategy == 'cygnet' && !CygnetVerbMeaningLookup.available?
           CygnetVerbMeaningLookup.download!
         end
-        stats = VerbTableMeaningFillService.new(strategy: strategy).fill(snapshot, target_language: target_language)
+        stats = VerbTableMeaningFillService.new(strategy: strategy).fill(snapshot, target_language: target_language, replace_existing: replace_existing)
         payload = { table: snapshot, stats: stats }
       rescue StandardError => error
         payload = { error: error }
@@ -973,7 +992,7 @@ class RatatuiRubyApp
         live = live_by_id[updated.id.to_s]
         next unless live
         updated.meanings.each do |code, meaning|
-          live.set_meaning(code, meaning) if live.meaning_for(code).to_s.strip.empty? && !meaning.to_s.strip.empty?
+          live.set_meaning(code, meaning) if (stats[:replace_existing] || live.meaning_for(code).to_s.strip.empty?) && !meaning.to_s.strip.empty?
         end
         live.source_ids = (Array(live.source_ids) + Array(updated.source_ids)).uniq
       end
