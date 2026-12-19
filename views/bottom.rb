@@ -1322,55 +1322,52 @@ def span(content, style)
 end
 
 # =========================================================================
-# DYNAMISCHE OS TOETSENBORD DETECTIE MATRIX
-# Vraagt live de actieve input-source op van macOS of Linux zonder hapering.
-# Cache the call briefly to reduce excessive subshells (I/O overhead).
-# =========================================================================
+# ASYNCHRONE OS-TOETSENBORDDETECTIE
+# Een externe layout-query mag de TUI-renderloop nooit blokkeren.
+# De laatst bekende layout wordt direct teruggegeven; verversen gebeurt
+# op de achtergrond en maximaal eenmaal per 10 seconden.
 def os_keyboard_layout
-  @last_kb_check ||= 0
+  @cached_kb_layout ||= 'US'
   current_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  refresh_due = @last_kb_check.nil? || current_time - @last_kb_check >= 10.0
 
-  # Check at most every 0.4 seconds to keep the TUI render loop responsive.
-  if current_time - @last_kb_check > 0.4 || @cached_kb_layout.nil?
+  if refresh_due && !(@keyboard_layout_refresh_thread&.alive?)
     @last_kb_check = current_time
-
-    raw_layout =
-      case RbConfig::CONFIG['host_os']
-      when /darwin/i
-        # macOS FIX: We scannen de gehele HIToolbox plist op actieve invoer-ID's.
-        # Dit vangt zowel traditionele keylayouts als internationale input-methods (zoals Cyrillisch).
-        cmd = "defaults read ~/Library/Preferences/com.apple.HIToolbox.plist AppleSelectedInputSources 2>/dev/null | egrep 'KeyboardLayout Name|InputSourceID' | sed -E 's/^.+ = \"?([^\"]+)\"?;$/\\1/' | tr '\\n' ' '"
-        `#{cmd}`.strip.upcase
-      when /linux/i
-        # Linux: Vraagt de actieve X11/Wayland layout op
-        `setxkbmap -query 2>/dev/null | grep layout | awk '{print $2}'`.strip.upcase
-      else
-        'US'
-      end
-
-    # If the query is empty, fall back to the default US layout.
-    raw_layout = 'US' if raw_layout.empty?
-
-    # COCKPIT VERTAAL-MATRIX (Gegarandeerd 2 letters)
-    @cached_kb_layout = case raw_layout
-                        when /RUSSIAN|CYRILLIC/i  then 'RU'
-                        when /DUTCH|NETHERLANDS/i then 'NL'
-                        when /GERMAN|DEUTSCH/i    then 'DE'
-                        when /FRENCH|FRANCAIS/i   then 'FR'
-                        when /ABC/i               then 'US'
-                        when /U\.S\.|UNITED-STATES/i then 'US'
-                        when /INTERNATIONAL/i then 'NL'
-                        else
-                          # Fallback: Extraheer de pure landcode uit de Apple-string (bijv. com.apple.keylayout.Russian)
-                          clean_match = raw_layout.match(/KEYLAYOUT\.([A-Z]{2})/)
-                          if clean_match
-                            clean_match[1]
-                          else
-                            # Ultieme afkap-veiligheid: pak de eerste twee letters
-                            raw_layout.gsub(/[^A-Z]/, '')[0, 2] || 'US'
-                          end
-                        end
+    @keyboard_layout_refresh_thread = Thread.new do
+      refresh_keyboard_layout
+    end
   end
 
   @cached_kb_layout
+end
+
+def refresh_keyboard_layout
+  raw_layout =
+    case RbConfig::CONFIG['host_os']
+    when /darwin/i
+      cmd = "defaults read ~/Library/Preferences/com.apple.HIToolbox.plist AppleSelectedInputSources 2>/dev/null | egrep 'KeyboardLayout Name|InputSourceID' | sed -E 's/^.+ = \"?([^\"]+)\"?;$/\\1/' | tr '\\n' ' '"
+      `#{cmd}`.strip.upcase
+    when /linux/i
+      output = IO.popen(['setxkbmap', '-query'], err: File::NULL, &:read)
+      output.to_s[/^\\s*layout:\\s*(.+)$/i, 1].to_s.split(',').first.to_s.strip.upcase
+    else
+      'US'
+    end
+
+  raw_layout = 'US' if raw_layout.empty?
+
+  @cached_kb_layout = case raw_layout
+                      when /RUSSIAN|CYRILLIC/i then 'RU'
+                      when /DUTCH|NETHERLANDS/i then 'NL'
+                      when /GERMAN|DEUTSCH/i then 'DE'
+                      when /FRENCH|FRANCAIS/i then 'FR'
+                      when /ABC/i then 'US'
+                      when /U\\.S\\.|UNITED-STATES/i then 'US'
+                      when /INTERNATIONAL/i then 'NL'
+                      else
+                        clean_match = raw_layout.match(/KEYLAYOUT\\.([A-Z]{2})/)
+                        clean_match ? clean_match[1] : (raw_layout.gsub(/[^A-Z]/, '')[0, 2] || 'US')
+                      end
+rescue StandardError
+  @cached_kb_layout ||= 'US'
 end
