@@ -11,6 +11,9 @@ require 'uri'
 class PanlexVerbCoverageCheck
   ENDPOINT = URI('https://api.panlex.org/ex')
   REQUEST_INTERVAL = 0.55
+  MAX_RETRIES = 3
+  RETRY_BACKOFF_SECONDS = [2, 5, 10].freeze
+  RETRYABLE_HTTP_CODES = %w[429 500 502 503 504].freeze
   DEFAULT_PAIRS = %w[ru:he ru:fa ru:sv].freeze
   PANLEX_LANGUAGE_UIDS = {
     'ru' => 'rus-000',
@@ -60,7 +63,6 @@ class PanlexVerbCoverageCheck
   private
 
   def lookup(source_language, target_language, source_uid, target_uid, lemma)
-    pace_request
     body = {
       'uid' => target_uid,
       'truid' => source_uid,
@@ -70,21 +72,13 @@ class PanlexVerbCoverageCheck
       'sort' => 'trq desc',
       'limit' => 20
     }
-    request = Net::HTTP::Post.new(ENDPOINT)
-    request['Accept'] = 'application/json'
-    request['Content-Type'] = 'application/json'
-    request['User-Agent'] = 'SlovoKlad/1.0 (multilingual verb dictionary research)'
-    request.body = JSON.generate(body)
-
-    response = Net::HTTP.start(ENDPOINT.host, ENDPOINT.port, use_ssl: true,
-                               open_timeout: 10, read_timeout: 15) do |http|
-      http.request(request)
-    end
-    payload = JSON.parse(response.body)
+    response = request_with_retries(body)
     unless response.is_a?(Net::HTTPSuccess)
+      payload = JSON.parse(response.body) rescue {}
       return row(source_language, target_language, lemma, [], "http_#{response.code}", payload['message'])
     end
 
+    payload = JSON.parse(response.body)
     records = payload['result'].is_a?(Array) ? payload['result'] : []
     candidates = records.filter_map do |record|
       text = record['tt'].to_s.strip
@@ -96,6 +90,38 @@ class PanlexVerbCoverageCheck
     row(source_language, target_language, lemma, [], 'invalid_response', e.message)
   rescue Timeout::Error, SocketError, SystemCallError => e
     row(source_language, target_language, lemma, [], 'temporary_error', "#{e.class}: #{e.message}")
+  end
+
+  def request_with_retries(body)
+    attempts = 0
+    begin
+      pace_request
+      request = Net::HTTP::Post.new(ENDPOINT)
+      request['Accept'] = 'application/json'
+      request['Content-Type'] = 'application/json'
+      request['User-Agent'] = 'SlovoKlad/1.0 (multilingual verb dictionary research)'
+      request.body = JSON.generate(body)
+      response = Net::HTTP.start(ENDPOINT.host, ENDPOINT.port, use_ssl: true,
+                                 open_timeout: 10, read_timeout: 15) do |http|
+        http.request(request)
+      end
+
+      if RETRYABLE_HTTP_CODES.include?(response.code) && attempts < MAX_RETRIES
+        retry_after = response['Retry-After'].to_s
+        delay = retry_after.match?(/\\A\\d+\\z/) ? [retry_after.to_i, 120].min :
+          RETRY_BACKOFF_SECONDS[attempts]
+        attempts += 1
+        sleep(delay)
+        retry
+      end
+      response
+    rescue Timeout::Error, SocketError, SystemCallError
+      raise if attempts >= MAX_RETRIES
+
+      sleep(RETRY_BACKOFF_SECONDS[attempts])
+      attempts += 1
+      retry
+    end
   end
 
   def row(source_language, target_language, lemma, candidates, status, error)
