@@ -74,7 +74,6 @@ class VerbTableMeaningFillService
       filled += 1
     end
     table.meaning_language = language
-    @lookup.close if close_lookup && @lookup.respond_to?(:close)
     {
       language: language,
       filled: filled,
@@ -82,5 +81,7 @@ class VerbTableMeaningFillService
       failed: tasks.length - filled,
       retry_later: retry_later
     }
+  ensure
+    @lookup.close if close_lookup && @lookup.respond_to?(:close)
   end
 end
