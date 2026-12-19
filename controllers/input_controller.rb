@@ -1909,7 +1909,7 @@ def handle_custom_verb_table_delete_confirmation(key)
   return nil unless table_id
 
   key_str = key.to_s.strip.downcase
-  is_escape_key = key == :escape || key == "\e" || %w[escape esc \\e].include?(key_str)
+  is_escape_key = key == :escape || key == "\e" || %w[escape esc \e].include?(key_str)
 
   if key_str == 'y'
     @awaiting_custom_verb_table_delete_confirmation = nil
@@ -1955,8 +1955,8 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
   # language-code step uses the editable text field and Enter.
   if defined?(@awaiting_verb_meaning_fill) && @awaiting_verb_meaning_fill &&
      @awaiting_verb_meaning_fill[:step] != :language
-    clean_key = key.to_s.strip.sub(/\\A:/, '').downcase
-    is_escape = key == :escape || key == "\\e" || %w[escape esc \\e].include?(clean_key)
+    clean_key = key.to_s.strip.sub(/\A:/, '').downcase
+    is_escape = key == :escape || key == "\e" || %w[escape esc \\e].include?(clean_key)
 
     if is_escape
       @awaiting_verb_meaning_fill = nil
