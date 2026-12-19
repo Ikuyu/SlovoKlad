@@ -133,6 +133,7 @@ jobs:
           ruby -c models/verb_table.rb
           ruby -c models/verb_table_data_importer.rb
           ruby -c controllers/concerns/view_switch_handler.rb
+          ruby -c controllers/input_controller.rb
           ruby -c models/csv_codec.rb
           ruby -c controllers/concerns/regex_safety.rb
           ruby -c controllers/concerns/statusbar_handler.rb
