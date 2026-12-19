@@ -63,12 +63,10 @@
 #
 # by Slovoklad at runtime.
 #
-# Tebako requires a complete Ruby version (x.y.z). By default, the
-# exact Ruby version running this build script is passed to Tebako.
-# Override it with TEBAKO_RUBY_VERSION only when intentionally building
-# with a different runtime version.
-#
-# TEBAKO_RUBY_VERSION=4.0.10 ruby build.rb
+# Tebako requires a complete Ruby version (x.y.z). The build asks Tebako
+# which runtime releases are available and selects the newest version with
+# an artifact for the current host platform. Use TEBAKO_RUBY_VERSION only
+# when intentionally pinning a specific runtime.
 
 require 'fileutils'
 require 'find'
