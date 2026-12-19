@@ -5,11 +5,10 @@ require 'tempfile'
 
 module StatusbarInputHandler
   def execute_statusbar_command(command_string)
+    return handle_verb_meaning_fill_statusbar_input(command_string) if @awaiting_verb_meaning_fill
     return false if command_string.to_s.strip.empty?
 
     settings = AppConfig.settings
-
-    return handle_verb_meaning_fill_statusbar_input(command_string) if @awaiting_verb_meaning_fill
 
     if (defined?(@last_warned_file) && !@last_warned_file.nil?) ||
        (defined?(@awaiting_import_confirmation) && !@awaiting_import_confirmation.nil?) ||
