@@ -52,7 +52,7 @@ class PackagedUpdateService
     else
       # On Linux and macOS, rename atomically replaces the on-disk executable
       # even while this process is running. The caller then execs it in-place.
-      File.rename(temporary, target)
+      replace_unix_executable!(temporary, target)
       Result.new(status: :replaced, version: update_data[:version], executable_path: target)
     end
   rescue StandardError => e
@@ -287,6 +287,11 @@ class PackagedUpdateService
     raise 'Windows did not return the executable path.' if length.zero? || length >= 32_768
 
     buffer[0, length * 2].force_encoding(Encoding::UTF_16LE).encode(Encoding::UTF_8)
+  end
+
+  def replace_unix_executable!(temporary, target)
+    File.rename(temporary, target)
+    target
   end
 
   def windows_platform?
