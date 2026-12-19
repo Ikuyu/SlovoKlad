@@ -2,44 +2,14 @@ require 'minitest/autorun'
 require_relative '../models/packaged_update_service'
 
 class PackagedUpdateServiceTest < Minitest::Test
-  def test_defaults_to_the_public_github_latest_release_api
+  def test_defaults_to_the_public_latest_release_manifest_url
     previous = ENV.delete('SLOVOKLAD_UPDATE_MANIFEST_URL')
     service = PackagedUpdateService.new
 
-    assert_equal PackagedUpdateService::GITHUB_LATEST_RELEASE_URL,
+    assert_equal 'https://github.com/Ikuyu/SlovoKlad/releases/latest/download/update-manifest.json',
                  service.send(:manifest_url)
   ensure
     ENV['SLOVOKLAD_UPDATE_MANIFEST_URL'] = previous if previous
-  end
-
-  def test_loads_manifest_asset_from_latest_github_release
-    service = PackagedUpdateService.new
-    release_url = PackagedUpdateService::GITHUB_LATEST_RELEASE_URL
-    manifest_url = 'https://github.com/Ikuyu/SlovoKlad/releases/download/v1.0.0/update-manifest.json'
-    release = {
-      'assets' => [
-        { 'name' => 'slovoklad-linux-x86_64',
-          'browser_download_url' => 'https://github.com/Ikuyu/SlovoKlad/releases/download/v1.0.0/slovoklad-linux-x86_64' },
-        { 'name' => 'update-manifest.json', 'browser_download_url' => manifest_url }
-      ]
-    }
-    manifest = { 'version' => '1.0.0', 'platforms' => {} }
-
-    service.stub(:fetch_json, lambda { |url|
-      url == release_url ? release : (url == manifest_url ? manifest : flunk("Unexpected URL: #{url}"))
-    }) do
-      assert_equal manifest, service.send(:fetch_latest_manifest, release_url)
-    end
-  end
-
-  def test_reports_missing_manifest_asset_in_latest_release
-    service = PackagedUpdateService.new
-    service.stub(:fetch_json, { 'assets' => [] }) do
-      error = assert_raises(RuntimeError) do
-        service.send(:fetch_latest_manifest, PackagedUpdateService::GITHUB_LATEST_RELEASE_URL)
-      end
-      assert_includes error.message, 'update-manifest.json'
-    end
   end
 
   def test_maps_supported_platforms
