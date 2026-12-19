@@ -860,12 +860,8 @@ class RatatuiRubyApp
       return warn_and_retry.call(settings.language_string(:cygnet_download_invalid)) unless %w[y n].include?(value)
 
       if value == 'n'
-        @awaiting_verb_meaning_fill = nil
-        @verb_meaning_fill_prompt = nil
-        @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
-        @statusbar_field.placeholder = '' if defined?(@statusbar_field) && @statusbar_field
-        trigger_statusbar_message(settings.language_string(:cygnet_download_declined), type: :info, beep: false)
-        return true
+        @keep_command_mode_after_verb_meaning_cancel = true
+        return cancel_verb_meaning_fill_prompt
       end
       context[:step] = :mode
       show_verb_meaning_fill_statusbar_prompt(settings.language_string(:verb_meaning_fill_mode_placeholder))
