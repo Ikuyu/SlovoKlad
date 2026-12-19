@@ -616,7 +616,7 @@ module CliHandler
       return 'google' if %w[2 g google].include?(answer)
       return nil if answer.empty? && !$stdin.tty?
 
-      puts 'Please choose 1 (Cygnet) or 2 (Google Translate).'
+      puts 'Invalid choice'
     end
   end
 
@@ -632,7 +632,7 @@ module CliHandler
       return :replace if %w[2 r replace all].include?(answer)
       return nil if answer.empty? && !$stdin.tty?
 
-      puts 'Please choose 1 (fill empty fields) or 2 (fetch all again).'
+      puts 'Invalid choice'
     end
   end
 
