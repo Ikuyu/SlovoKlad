@@ -21,6 +21,8 @@ class UpdateService
 
     validate_source_install!
     git!('fetch', '--quiet', 'origin', 'main')
+    ahead = git!('rev-list', '--count', 'origin/main..HEAD').strip.to_i
+    raise 'Local commits are not present on origin/main; automatic updates are blocked.' if ahead.positive?
     behind = git!('rev-list', '--count', 'HEAD..origin/main').strip.to_i
     return Result.new(status: :current, behind: 0) if behind.zero?
 
