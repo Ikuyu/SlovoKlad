@@ -142,6 +142,7 @@ jobs:
           ruby -c controllers/concerns/menu_input_handler.rb
           ruby -c views/menubar.rb
           ruby -c models/update_service.rb
+          ruby -c models/packaged_update_service.rb
 
       - name: Check TTS protocol safety syntax
         run: |
@@ -163,6 +164,9 @@ jobs:
 
       - name: Run update service tests
         run: ruby -Itest test/update_service_test.rb
+
+      - name: Run packaged update service tests
+        run: ruby -Itest test/packaged_update_service_test.rb
 
       - name: Run cross-platform library persistence tests
         run: ruby -Itest test/library_atomic_save_test.rb
