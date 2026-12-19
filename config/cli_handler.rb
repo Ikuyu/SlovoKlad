@@ -744,7 +744,7 @@ module CliHandler
     tables.each { |table| table.meaning_language = meaning_language }
 
     stats = with_cli_spinner("Filling meanings using #{strategy}") do
-      VerbTableMeaningFillService.new(strategy: strategy, google_config: google_config)
+      VerbTableMeaningFillService.new(strategy: strategy, google_config: google_config, batch_endpoint_for_single: true)
                                  .fill_many(tables, target_language: meaning_language)
     end
 
