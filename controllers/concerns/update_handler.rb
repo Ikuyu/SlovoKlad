@@ -124,15 +124,17 @@ module UpdateHandler
     @update_execution_pending = false
     case result.status
     when :scheduled
-      # Windows cannot replace the running executable; its helper waits for exit.
-      exit
+      # Windows cannot replace the running executable; its helper waits for a clean exit.
+      @quit_requested = true
     when :replaced
-      # Unix can atomically replace a running executable; exec keeps this terminal session.
-      exec(result.executable_path, *original_application_arguments)
+      # Leave the TUI cleanly before exec so the terminal state is restored.
+      @restart_command = [result.executable_path, *original_application_arguments]
+      @quit_requested = true
     when :updated
-      # Re-execute the source entry point with the original CLI arguments and inherited environment.
+      # Restart with the original CLI arguments and inherited environment after TUI cleanup.
       app_path = File.join(UpdateService::APP_ROOT, 'app.rb')
-      exec(RbConfig.ruby, app_path, *original_application_arguments)
+      @restart_command = [RbConfig.ruby, app_path, *original_application_arguments]
+      @quit_requested = true
     when :current
       finish_update_prompt
       trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_update_none), type: :info, beep: false)
