@@ -930,7 +930,7 @@ class RatatuiRubyApp
         if strategy == 'cygnet' && !CygnetVerbMeaningLookup.available?
           CygnetVerbMeaningLookup.download!
         end
-        stats = VerbTableMeaningFillService.new(strategy: strategy).fill(snapshot, target_language: target_language, replace_existing: replace_existing)
+        stats = VerbTableMeaningFillService.new(strategy: strategy, include_sourced_data: !replace_existing).fill(snapshot, target_language: target_language, replace_existing: replace_existing)
         payload = { table: snapshot, stats: stats }
       rescue StandardError => error
         payload = { error: error }
