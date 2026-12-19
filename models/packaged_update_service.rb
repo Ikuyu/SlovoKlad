@@ -313,8 +313,7 @@ class PackagedUpdateService
     SH
 
     write_helper(helper, script)
-    pid = Process.spawn('/bin/sh', helper, Process.pid.to_s, target, temporary, *ARGV,
-                        out: File::NULL, err: File::NULL)
+    pid = Process.spawn('/bin/sh', helper, Process.pid.to_s, target, temporary, *ARGV)
     Process.detach(pid)
   rescue StandardError
     File.delete(helper) if defined?(helper) && helper && File.file?(helper)
@@ -337,7 +336,7 @@ class PackagedUpdateService
 
       try {
         Move-Item -LiteralPath $temporary -Destination $target -Force
-        Start-Process -FilePath $target -ArgumentList $arguments
+        Start-Process -NoNewWindow -FilePath $target -ArgumentList $arguments
       } catch {
         $_ | Out-File -FilePath "$temporary.update.log" -Append
         Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue
@@ -348,8 +347,7 @@ class PackagedUpdateService
 
     write_helper(helper, script)
     pid = Process.spawn('powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass',
-                        '-File', helper, Process.pid.to_s, target, temporary, encoded_arguments,
-                        out: File::NULL, err: File::NULL)
+                        '-File', helper, Process.pid.to_s, target, temporary, encoded_arguments)
     Process.detach(pid)
   rescue StandardError
     File.delete(helper) if defined?(helper) && helper && File.file?(helper)
