@@ -163,10 +163,10 @@ def inspect_lemma(connection: sqlite3.Connection, language: str, lemma: str) -> 
         LOOKUP_SQL.format(source_form_condition=source_condition),
         (language, source_value, TARGET_LANGUAGE),
     ).fetchall()
-    targets = sorted({row[2] for row in rows if row[2]})
+    targets = sorted({row[3] for row in rows if row[3]})
     synsets = sorted({row[2] for row in rows if row[2]})
     details: dict[str, dict] = {}
-    for synset_rowid, ili, target, english_gloss, dutch_gloss in rows:
+    for _source_form, synset_rowid, ili, target, english_gloss, dutch_gloss in rows:
         key_id = ili or f"rowid:{synset_rowid}"
         item = details.setdefault(key_id, {
             "english_gloss": english_gloss or "",
