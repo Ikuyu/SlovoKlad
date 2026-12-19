@@ -836,9 +836,10 @@ class RatatuiRubyApp
   end
 
   def request_verb_meaning_route(table, target_language: nil, verbs: Array(table.verbs))
-    route_field = RatinField.new(placeholder: 'cygnet or google')
+    settings = AppConfig.settings
+    route_field = RatinField.new(placeholder: settings.language_string(:verb_meaning_route_placeholder))
     @popup.show(
-      title: 'Fill meanings — translation route',
+      title: settings.language_string(:verb_meaning_route_title),
       type: :form,
       fields: { route: route_field }
     ) do |data|
@@ -849,23 +850,26 @@ class RatatuiRubyApp
                  else nil
                  end
       unless strategy
-        trigger_statusbar_message('Choose Cygnet or Google Translate.', type: :warning)
+        trigger_statusbar_message(settings.language_string(:verb_meaning_route_invalid), type: :warning)
         next false
       end
 
       if strategy == 'cygnet' && !CygnetVerbMeaningLookup.available?
-        consent_field = RatinField.new(placeholder: 'yes or no')
+        consent_field = RatinField.new(placeholder: settings.language_string(:cygnet_download_placeholder))
         @popup.show(
-          title: 'Download Cygnet database?',
+          title: settings.language_string(:cygnet_download_title),
           type: :form,
           fields: { consent: consent_field }
         ) do |consent_data|
           consent = popup_field_text(consent_data[:consent]).strip.downcase
-          unless %w[y yes n no].include?(consent)
-            trigger_statusbar_message('Please answer yes or no.', type: :warning)
+          unless %w[y yes ja j n no nee].include?(consent)
+            trigger_statusbar_message(settings.language_string(:cygnet_download_invalid), type: :warning)
             next false
           end
-          strategy = 'google' unless %w[y yes].include?(consent)
+          unless %w[y yes ja j].include?(consent)
+            strategy = 'google'
+            trigger_statusbar_message(settings.language_string(:cygnet_download_declined), type: :info)
+          end
           @active_focus = :table
           @last_focus = :table
           start_verb_table_meaning_fill(table, target_language: target_language, verbs: verbs, strategy: strategy)
