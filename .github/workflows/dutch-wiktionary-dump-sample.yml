@@ -10,12 +10,16 @@ on:
       - data/verb_tables/initial/en.json
       - data/verb_tables/initial/fr.json
       - data/verb_tables/initial/de.json
+      - data/verb_tables/initial/es.json
+      - data/verb_tables/initial/it.json
+      - data/verb_tables/initial/ru.json
+      - data/verb_tables/initial/he.json
   workflow_dispatch:
     inputs:
       limit:
         description: Number of first verbs to check per source language
         required: false
-        default: "10"
+        default: "50"
 
 permissions:
   contents: read
@@ -44,7 +48,7 @@ jobs:
 
       - name: Check sampled verb entries
         env:
-          WIKTIONARY_SAMPLE_LIMIT: ${{ inputs.limit || '10' }}
+          WIKTIONARY_SAMPLE_LIMIT: ${{ inputs.limit || '50' }}
           WIKTIONARY_DUMP: tmp/nl-extract.jsonl.gz
           WIKTIONARY_SAMPLE_OUTPUT: tmp/dutch-wiktionary-sample.csv
         run: ruby scripts/check_dutch_wiktionary_dump_sample.rb | tee sample-summary.md
