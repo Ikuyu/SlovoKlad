@@ -685,7 +685,7 @@ def create_macos_app_bundle
   return unless current_platform == 'macos'
 
   platform_dir = File.join(DIST_DIR, 'macos')
-  executable = File.join(platform_dir, 'Slovoklad')
+  executable = File.join(platform_dir, application_name)
   icon = File.join(platform_dir, 'Slovoklad.icns')
 
   app_bundle = File.join(platform_dir, 'Slovoklad.app')
@@ -722,7 +722,7 @@ def create_macos_app_bundle
 
   launcher = launcher.sub('__EXECUTABLE__', executable)
 
-  launcher_path = File.join(macos_dir, 'Slovoklad')
+  launcher_path = File.join(macos_dir, application_name)
   File.write(launcher_path, launcher)
   FileUtils.chmod(0o755, launcher_path)
 
@@ -735,7 +735,7 @@ def create_macos_app_bundle
     <plist version="1.0">
     <dict>
       <key>CFBundleExecutable</key>
-      <string>Slovoklad</string>
+      <string>#{application_name}</string>
       <key>CFBundleIdentifier</key>
       <string>#{identifier}</string>
       <key>CFBundleName</key>
@@ -831,9 +831,9 @@ def create_linux_installer(terminal_command)
 
     mkdir -p "$APP_DIR" "$APPLICATIONS_DIR"
 
-    cp "$SCRIPT_DIR/Slovoklad" "$APP_DIR/Slovoklad"
+    cp "$SCRIPT_DIR/__APP_EXECUTABLE__" "$APP_DIR/__APP_EXECUTABLE__"
     cp "$SCRIPT_DIR/Slovoklad.png" "$APP_DIR/Slovoklad.png"
-    chmod +x "$APP_DIR/Slovoklad"
+    chmod +x "$APP_DIR/__APP_EXECUTABLE__"
 
     escape_desktop_value() {
       local value="$1"
@@ -844,7 +844,7 @@ def create_linux_installer(terminal_command)
       printf '%s' "$value"
     }
 
-    EXEC_PATH="$(escape_desktop_value "$APP_DIR/Slovoklad")"
+    EXEC_PATH="$(escape_desktop_value "$APP_DIR/__APP_EXECUTABLE__")"
     APP_PATH="$(escape_desktop_value "$APP_DIR")"
     ICON_PATH="$(escape_desktop_value "$APP_DIR/Slovoklad.png")"
     TERMINAL_COMMAND="__TERMINAL_COMMAND__"
@@ -869,6 +869,7 @@ def create_linux_installer(terminal_command)
   BASH
 
   script = script.sub('__TERMINAL_COMMAND__', terminal_command)
+  script = script.gsub('__APP_EXECUTABLE__', application_name)
 
   File.write(installer, script)
   FileUtils.chmod(0o755, installer)
@@ -880,7 +881,7 @@ def embed_windows_icon
   return unless current_platform == 'windows'
 
   platform_dir = File.join(DIST_DIR, 'windows')
-  executable = File.join(platform_dir, 'Slovoklad.exe')
+  executable = File.join(platform_dir, "#{application_name}.exe")
   icon = File.join(platform_dir, 'Slovoklad.ico')
 
   unless File.file?(executable) && File.file?(icon)
@@ -943,7 +944,7 @@ def print_build_overview(name)
 
   platforms.each do |platform, label|
     extension = platform == 'windows' ? '.exe' : ''
-    filename = "Slovoklad#{extension}"
+    filename = "#{name}#{extension}"
     path = File.join(DIST_DIR, platform, filename)
 
     if File.file?(path)
@@ -967,7 +968,7 @@ def build_executable(terminal_command = nil, ruby_version: tebako_ruby_version)
   FileUtils.mkdir_p(platform_dir)
 
   extension = platform == 'windows' ? '.exe' : ''
-  output = File.join(platform_dir, "Slovoklad#{extension}")
+  output = File.join(platform_dir, "#{name}#{extension}")
 
   info("Building #{platform.upcase} executable...")
 
