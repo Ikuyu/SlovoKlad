@@ -827,19 +827,12 @@ class RatatuiRubyApp
     settings = AppConfig.settings
     value = input.to_s.strip.downcase
     warn_and_retry = lambda do |message|
-      if context[:step] == :language
-        # Keep the validation error in the inline prompt so it remains visible
-        # while the user corrects the language code.
-        show_verb_meaning_fill_statusbar_prompt(
-          message,
-          placeholder: settings.language_string(:context_generation_language_placeholder)
-        )
-      else
-        @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
-        @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
-        trigger_statusbar_message(message, type: :warning, beep: settings.sounds, expires: false)
-        @active_focus = :command_mode
-      end
+      # Show invalid input as a temporary status message. Keep the current
+      # prompt context so the user can retry after the message expires.
+      @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+      @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
+      trigger_statusbar_message(message, type: :warning, beep: settings.sounds)
+      @active_focus = :command_mode
       false
     end
 
