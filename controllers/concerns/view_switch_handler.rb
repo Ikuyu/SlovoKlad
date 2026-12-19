@@ -104,7 +104,17 @@ module ViewSwitchHandler
     end
     return 0 unless table && @library.respond_to?(:seed_verb_table_data)
 
+    # Bundled datasets are immutable during this application session. Seed a
+    # table only once per session; subsequent panel switches must not reread
+    # and re-merge the complete dataset.
+    @seeded_verb_table_dataset_keys ||= {}
+    dataset_key = [table.id, table.language.to_s.downcase]
+    return 0 if @seeded_verb_table_dataset_keys[dataset_key]
+
     imported_count = @library.seed_verb_table_data(table)
+    @seeded_verb_table_dataset_keys[dataset_key] = true
+    # Seeding changes the user's verb-table data. Keep it dirty until the user
+    # explicitly saves the library, just like edits to decks and the tree.
     @library_dirty = true if imported_count.positive?
     imported_count
   end
