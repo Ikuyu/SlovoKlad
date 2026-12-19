@@ -59,7 +59,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential imagemagick libarchive-dev libssl-dev libyaml-dev libsqlite3-dev zlib1g-dev libreadline-dev libffi-dev
+          sudo apt-get install -y build-essential imagemagick fonts-liberation libarchive-dev libssl-dev libyaml-dev libsqlite3-dev zlib1g-dev libreadline-dev libffi-dev
 
       - name: Install macOS build dependencies
         if: runner.os == 'macOS'
