@@ -95,6 +95,42 @@
       "name": "Nederlands WikiWoordenboek — Swadeshlijst Russisch",
       "url": "https://nl.wiktionary.org/wiki/WikiWoordenboek:Swadeshlijst_Russisch",
       "supports": "Dutch-to-Russian basic vocabulary list explicitly pairs Dutch verbs with Russian equivalents, including zwemmen–плавать, wassen–мыть and tellen–считать."
+    },
+    {
+      "id": "glosbe-ontbijten",
+      "name": "Glosbe — ontbijten → Russisch",
+      "url": "https://nl.glosbe.com/nl/ru/ontbijten",
+      "supports": "Lists завтракать as an imperfective verb translation of ontbijten."
+    },
+    {
+      "id": "glosbe-dineren",
+      "name": "Glosbe — dineren → Russisch",
+      "url": "https://nl.glosbe.com/nl/ru/dineren",
+      "supports": "Lists ужинать among the Dutch verb equivalents for dineren; Russian Wiktionary confirms ужинать is an imperfective verb meaning to dine/have dinner."
+    },
+    {
+      "id": "glosbe-zich-wassen",
+      "name": "Glosbe — zich wassen → Russisch",
+      "url": "https://nl.glosbe.com/nl/ru/zich%20wassen",
+      "supports": "Lists умываться as a verb translation of zich wassen."
+    },
+    {
+      "id": "naar-nederland-russisch-les27",
+      "name": "Naar Nederland — Russische handleiding, les 27",
+      "url": "https://a.storyblok.com/f/304559/x/32909423f9/russisch_handleiding-naar-nederland.pdf#page=21",
+      "supports": "Explicitly pairs Dutch aankleden with Russian одеваться in a lesson vocabulary list."
+    },
+    {
+      "id": "glosbe-scheren",
+      "name": "Glosbe — scheren → Russisch",
+      "url": "https://nl.glosbe.com/nl/ru/scheren",
+      "supports": "Lists бриться as the Russian equivalent in the phrase zich scheren."
+    },
+    {
+      "id": "wiktionary-uzhinat",
+      "name": "English Wiktionary — ужинать",
+      "url": "https://en.wiktionary.org/wiki/%D1%83%D0%B6%D0%B8%D0%BD%D0%B0%D1%82%D1%8C",
+      "supports": "Confirms ужинать is an imperfective Russian verb meaning to dine or have dinner."
     }
   ],
   "entries": [
@@ -1285,13 +1321,71 @@
       ],
       "evidence": "direct_ru_nl",
       "notes": "Russische Grammatica geeft учить–выучить als aspectpaar bij '(van buiten) leren'."
+    },
+    {
+      "infinitive": "одеваться",
+      "meanings": [
+        "zich aankleden"
+      ],
+      "source_ids": [
+        "naar-nederland-russisch-les27"
+      ],
+      "evidence": "direct_ru_nl",
+      "notes": "De leswoordenlijst van Naar Nederland koppelt aankleden expliciet aan одеваться."
+    },
+    {
+      "infinitive": "ужинать",
+      "meanings": [
+        "dineren",
+        "souperen"
+      ],
+      "source_ids": [
+        "glosbe-dineren",
+        "wiktionary-uzhinat"
+      ],
+      "evidence": "reverse_dictionary_plus_verb_confirmation",
+      "notes": "Glosbe noemt ужинать als minder frequente vertaling van dineren; English Wiktionary bevestigt de imperfectieve werkwoordbetekenis 'to dine / have dinner'."
+    },
+    {
+      "infinitive": "завтракать",
+      "meanings": [
+        "ontbijten"
+      ],
+      "source_ids": [
+        "glosbe-ontbijten"
+      ],
+      "evidence": "direct_nl_ru_reverse",
+      "notes": "Glosbe vermeldt завтракать expliciet als imperfectief werkwoord bij ontbijten."
+    },
+    {
+      "infinitive": "умываться",
+      "meanings": [
+        "zich wassen",
+        "zich wassen (gezicht en handen)"
+      ],
+      "source_ids": [
+        "glosbe-zich-wassen"
+      ],
+      "evidence": "direct_nl_ru_reverse",
+      "notes": "Glosbe vermeldt умываться als werkwoordelijke vertaling van zich wassen; de preciezere betekenis is het wassen van gezicht en handen."
+    },
+    {
+      "infinitive": "бриться",
+      "meanings": [
+        "zich scheren"
+      ],
+      "source_ids": [
+        "glosbe-scheren"
+      ],
+      "evidence": "direct_nl_ru_reverse",
+      "notes": "Glosbe noemt бриться expliciet bij de uitdrukking zich scheren."
     }
   ],
   "verb_only_evidence_without_direct_dutch_meaning": [],
   "reconstruction_status": {
-    "direct_or_cross_checked_dutch_verb_entries": 105,
+    "direct_or_cross_checked_dutch_verb_entries": 110,
     "verb_status_only_entries": 0,
-    "remaining_dataset_entries_not_yet_reconstructed": 5,
-    "warning": "Partial reconstruction only. Counts represent entries with a recorded source, not a claim that every sense is exhaustive or semantically equivalent in every context."
+    "remaining_dataset_entries_not_yet_reconstructed": 0,
+    "warning": "All dataset lemmas now have at least one source-backed Dutch verb meaning. This does not claim exhaustive coverage of every sense or context; some entries use reverse dictionary evidence or a cross-checked translation."
   }
 }
