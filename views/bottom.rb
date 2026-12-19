@@ -121,7 +121,9 @@ def draw_bottom_region(tui, frame, region)
       # A Fill meanings prompt is rendered as a label before the input field,
       # leaving RatinField free to render its dim placeholder and focused cursor.
       prompt_label = @verb_meaning_fill_prompt.to_s
-      prompt_prefix = prompt_label.empty? ? ' :' : " #{prompt_label}: "
+      prompt_step = @awaiting_verb_meaning_fill[:step] if defined?(@awaiting_verb_meaning_fill) && @awaiting_verb_meaning_fill
+      prompt_separator = prompt_step == :language ? ': ' : ' '
+      prompt_prefix = prompt_label.empty? ? ' :' : " #{prompt_label}#{prompt_separator}"
       prompt_width = Unicode::DisplayWidth.of(prompt_prefix)
       available_input_width = [inner_region.width - prompt_width, 1].max
       cursor_column = field_obj.visual_cursor_column.to_i
