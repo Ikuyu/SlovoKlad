@@ -702,7 +702,7 @@ module CliHandler
     if spinner
       running = false
       spinner.join
-      $stderr.write("\r\e[2K")
+      $stderr.write("\r\e[2K\n")
       $stderr.flush
     end
   end
