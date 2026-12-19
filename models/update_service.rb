@@ -52,13 +52,7 @@ class UpdateService
     changed_files = git!('diff', '--name-only', 'HEAD..origin/main').lines.map(&:strip)
     git!('pull', '--ff-only', 'origin', 'main')
 
-    if (changed_files & %w[Gemfile Gemfile.lock]).any?
-      bundle_output, bundle_status = run_command('bundle', 'install', timeout: BUNDLE_TIMEOUT)
-      unless bundle_status.success?
-        git!('reset', '--hard', previous_commit)
-        raise "Bundler could not install the updated dependencies: #{bundle_output.to_s.strip}"
-      end
-    end
+    install_updated_dependencies!(previous_commit) if (changed_files & %w[Gemfile Gemfile.lock]).any?
 
     metadata = YAML.safe_load(git!('show', 'HEAD:app_info.yml'), permitted_classes: [], aliases: false) || {}
     Result.new(status: :updated, version: metadata['app_version'].to_s, behind: behind)
@@ -98,6 +92,14 @@ class UpdateService
     raise 'Local changes detected. Commit or stash them before updating.' unless dirty.empty?
 
     true
+  end
+
+  def install_updated_dependencies!(previous_commit)
+    output, status = run_command('bundle', 'install', timeout: BUNDLE_TIMEOUT)
+    raise output.to_s.strip unless status.success?
+  rescue StandardError => e
+    git!('reset', '--hard', previous_commit)
+    raise "Bundler could not install the updated dependencies; the source update was rolled back: #{e.message}"
   end
 
   def git!(*arguments)
