@@ -75,6 +75,10 @@ require 'find'
 require 'open3'
 require 'set'
 require 'time'
+require 'json'
+require 'net/http'
+require 'uri'
+require 'rubygems/version'
 
 # ============================================================
 # CONFIGURATION
@@ -87,18 +91,112 @@ STAGING_DIR = File.join(ROOT_DIR, 'dist_staging')
 
 ENTRY_POINT = 'app.rb'
 
-# Tebako's -R option requires a complete x.y.z version. Use the exact
-# interpreter version running this build script unless explicitly overridden.
-def tebako_ruby_version
-  version = ENV.fetch('TEBAKO_RUBY_VERSION', '').strip
-  version = RUBY_VERSION if version.empty?
-
-  unless version.match?(/\A\d+\.\d+\.\d+\z/)
-    error("Invalid TEBAKO_RUBY_VERSION: #{version.inspect}. Expected a complete version such as #{RUBY_VERSION}.")
+# Read the runtime releases advertised by Tebako and select the newest
+# complete Ruby version that has an artifact for this host platform.
+# An explicit environment override is still available for reproducible builds.
+def parse_tebako_json(output, description)
+  json_start = output.index('{')
+  unless json_start
+    error("Could not read #{description} from Tebako output.")
     exit(1)
   end
 
-  version
+  JSON.parse(output[json_start..])
+rescue JSON::ParserError => e
+  error("Could not parse #{description}: #{e.message}")
+  exit(1)
+end
+
+def tebako_host_platform
+  output, status = Open3.capture2('tebako', 'info', 'system', '--json')
+  unless status.success?
+    error('Could not determine the platform reported by Tebako.')
+    exit(1)
+  end
+
+  platform = parse_tebako_json(output, 'Tebako platform')['platform'].to_s
+  if platform.empty?
+    error('Tebako did not report a host platform.')
+    exit(1)
+  end
+
+  platform
+end
+
+def github_release(tag)
+  uri = URI("https://api.github.com/repos/tamatebako/tebako-runtime-ruby/releases/tags/#{URI.encode_www_form_component(tag)}")
+  response = Net::HTTP.start(
+    uri.host,
+    uri.port,
+    use_ssl: true,
+    open_timeout: 10,
+    read_timeout: 20
+  ) do |http|
+    request = Net::HTTP::Get.new(uri)
+    request['Accept'] = 'application/vnd.github+json'
+    request['User-Agent'] = 'SlovoKlad-build'
+    http.request(request)
+  end
+
+  unless response.is_a?(Net::HTTPSuccess)
+    error("Could not inspect Tebako runtime release #{tag} (HTTP #{response.code}).")
+    exit(1)
+  end
+
+  JSON.parse(response.body)
+rescue StandardError => e
+  error("Could not retrieve Tebako runtime release #{tag}: #{e.message}")
+  exit(1)
+end
+
+def tebako_ruby_version
+  override = ENV.fetch('TEBAKO_RUBY_VERSION', '').strip
+  unless override.empty?
+    unless override.match?(/\A\d+\.\d+\.\d+\z/)
+      error("Invalid TEBAKO_RUBY_VERSION: #{override.inspect}. Expected x.y.z.")
+      exit(1)
+    end
+    return override
+  end
+
+  info('Checking the latest Ruby runtime available from Tebako...')
+  output, status = Open3.capture2('tebako', 'info', 'runtimes', '--remote', '--json')
+  unless status.success?
+    error('Could not query the remote Tebako runtime catalogue.')
+    exit(1)
+  end
+
+  catalogue = parse_tebako_json(output, 'Tebako runtime catalogue')
+  tags = Array(catalogue['remote']).filter_map do |entry|
+    entry.to_s[/\A(v[^:]+):/, 1]
+  end.uniq
+
+  if tags.empty?
+    error('Tebako did not report any remote Ruby runtime releases.')
+    exit(1)
+  end
+
+  platform = tebako_host_platform
+  versions = []
+
+  tags.each do |tag|
+    release = github_release(tag)
+    Array(release['assets']).each do |asset|
+      filename = asset['name'].to_s
+      match = filename.match(/\Atebako-runtime-[^-]+-ruby-(\d+\.\d+\.\d+)-#{Regexp.escape(platform)}(?:\.|\z)/)
+      versions << match[1] if match
+    end
+  end
+
+  latest = versions.uniq.max_by { |version| Gem::Version.new(version) }
+  unless latest
+    error("No Ruby runtime for Tebako platform #{platform} was found in the remote releases.")
+    puts 'Check whether this platform is supported by Tebako, or set TEBAKO_RUBY_VERSION explicitly.'
+    exit(1)
+  end
+
+  info("Latest compatible Tebako Ruby runtime: #{latest} (#{platform})")
+  latest
 end
 
 # Files and folders that must never enter the package.
