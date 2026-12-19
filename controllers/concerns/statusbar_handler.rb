@@ -9,6 +9,8 @@ module StatusbarInputHandler
 
     settings = AppConfig.settings
 
+    return handle_verb_meaning_fill_statusbar_input(command_string) if @awaiting_verb_meaning_fill
+
     if (defined?(@last_warned_file) && !@last_warned_file.nil?) ||
        (defined?(@awaiting_import_confirmation) && !@awaiting_import_confirmation.nil?) ||
        (defined?(@awaiting_export_format_selection) && !@awaiting_export_format_selection.nil?) ||
