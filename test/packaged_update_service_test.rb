@@ -56,6 +56,7 @@ class PackagedUpdateServiceTest < Minitest::Test
 
   def test_replaces_unix_executable_atomically_without_a_helper
     service = PackagedUpdateService.new
+    skip 'Unix-only atomic replacement path' if service.send(:windows_platform?)
     Dir.mktmpdir do |directory|
       target = File.join(directory, 'slovoklad')
       temporary = File.join(directory, '.slovoklad-update')
