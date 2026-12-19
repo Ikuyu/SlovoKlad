@@ -154,7 +154,7 @@ def inspect_lemma(connection: sqlite3.Connection, language: str, target_language
             "source_lemma": lemma,
             "source_match": "",
             "status": "source_verb_not_found",
-            "dutch_verbs": "",
+            "target_verbs": "",
             "synsets": "",
             "synset_details": "",
         }
