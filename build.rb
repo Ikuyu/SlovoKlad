@@ -278,7 +278,7 @@ def tebako_cli_version
   output, status = Open3.capture2('tebako', '--version')
   return nil unless status.success?
 
-  output[/version\\s+([0-9]+\\.[0-9]+\\.[0-9]+)/i, 1]
+  output[/version\s+([0-9]+\.[0-9]+\.[0-9]+)/i, 1]
 end
 
 def latest_tebako_cli_version
@@ -303,7 +303,7 @@ def latest_tebako_cli_version
 
   tag = JSON.parse(response.body)['tag_name'].to_s
   version = tag.delete_prefix('v')
-  unless version.match?(/\\A\\d+\\.\\d+\\.\\d+\\z/)
+  unless version.match?(/\A\d+\.\d+\.\d+\z/)
     error("Unexpected latest Tebako release tag: #{tag.inspect}.")
     exit(1)
   end
