@@ -1538,10 +1538,12 @@ module CliHandler
 
   # Export the archive and report an error or the name of the created archive.
   private_class_method def self.execute_export_action(options, db, target_file)
-    library_name = File.basename(target_file, File.extname(target_file))
-    timestamp = Time.now.strftime('%Y%m%d_%H%M%S')
-    archive_name = "#{library_name}_#{options[:export]}_export_#{timestamp}"
-    result = db.execute_tar_bulk_export(options[:export], true, archive_name)
+    result = db.execute_tar_bulk_export(
+      options[:export],
+      true,
+      '',
+      source_filename: target_file
+    )
     base_name = File.basename(target_file)
     if result.is_a?(StandardError)
       warn "\e[31mError:\e[0m Could not export \"#{base_name}\": #{result.message}" # TODO
