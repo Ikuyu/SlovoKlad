@@ -2144,6 +2144,13 @@ class RatatuiRubyApp
   def process_application_event(event)
     return if CliHandler.options[:no_mouse] && event.is_a?(RatatuiRuby::Event::Mouse)
 
+    # A manual update prompt is modal: ignore mouse input until it is answered
+    # or the update operation has completed.
+    if (@manual_update_pending || @awaiting_update_confirmation || @update_execution_pending) &&
+       event.is_a?(RatatuiRuby::Event::Mouse)
+      return false
+    end
+
     difficulty_choice_pending =
       defined?(@test_awaiting_difficulty) && @test_awaiting_difficulty
 
