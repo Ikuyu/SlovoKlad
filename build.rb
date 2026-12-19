@@ -905,28 +905,6 @@ def create_linux_installer(terminal_command)
   success("Linux installer created: #{installer}")
 end
 
-def embed_windows_icon
-  return unless current_platform == 'windows'
-
-  platform_dir = File.join(DIST_DIR, 'windows')
-  executable = File.join(platform_dir, "#{application_name}.exe")
-  icon = File.join(platform_dir, 'Slovoklad.ico')
-
-  unless File.file?(executable) && File.file?(icon)
-    error('Windows executable or ICO icon is missing.')
-    exit(1)
-  end
-
-  info('Embedding application icon into Windows executable...')
-
-  unless system('rcedit', executable, '--set-icon', icon)
-    error('Could not embed the application icon into the Windows executable.')
-    exit(1)
-  end
-
-  success('Windows application icon embedded successfully.')
-end
-
 def ensure_icon_tools
   platform = current_platform
 
@@ -941,11 +919,6 @@ def ensure_icon_tools
     ensure_command_installed(
       'iconutil',
       'Install or use the macOS Command Line Developer Tools.'
-    )
-  when 'windows'
-    ensure_command_installed(
-      'rcedit',
-      'Install rcedit and make sure it is available in PATH.'
     )
   end
 
@@ -1029,6 +1002,12 @@ def build_executable(terminal_command = nil, ruby_version: tebako_ruby_version)
     exit(1)
   end
 
+  success("Executable created: #{output}")
+
+  create_macos_app_bundle
+  create_linux_desktop_entry(terminal_command)
+  create_linux_installer(terminal_command)
+
   if platform == 'windows'
     minimum_size = 20 * 1024 * 1024
     actual_size = File.size(output)
@@ -1039,13 +1018,6 @@ def build_executable(terminal_command = nil, ruby_version: tebako_ruby_version)
     end
     success("Self-contained Windows package verified: #{(actual_size / 1024.0 / 1024.0).round(1)} MB")
   end
-
-  success("Executable created: #{output}")
-
-  create_macos_app_bundle
-  create_linux_desktop_entry(terminal_command)
-  create_linux_installer(terminal_command)
-  embed_windows_icon
 
   history_file = File.join(DIST_DIR, 'build_history.log')
 

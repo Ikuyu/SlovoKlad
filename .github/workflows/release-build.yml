@@ -10,6 +10,18 @@ on:
         description: Existing version tag to build and publish
         required: true
         type: string
+      platform:
+        description: Build all platforms or only one platform
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - windows-x86_64
+      reuse_run_id:
+        description: Previous successful release run ID whose artifacts should be reused
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -41,6 +53,7 @@ jobs:
             runner: macos-15-intel
             executable: dist/macos/slovoklad
             asset: slovoklad-macos-x86_64
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || matrix.platform == inputs.platform }}
     runs-on: ${{ matrix.runner }}
 
     steps:
@@ -67,7 +80,7 @@ jobs:
 
       - name: Install Windows build dependencies
         if: runner.os == 'Windows'
-        run: choco install imagemagick.app rcedit -y
+        run: choco install imagemagick.app -y
 
       - name: Install Tebako (Linux and macOS)
         if: runner.os != 'Windows'
@@ -143,7 +156,16 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: Download platform executables
+      - name: Reuse artifacts from previous release run
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.reuse_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.reuse_run_id }}
+          github-token: ${{ github.token }}
+          path: release-assets
+          merge-multiple: true
+
+      - name: Download newly built platform executables
         uses: actions/download-artifact@v4
         with:
           path: release-assets
