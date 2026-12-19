@@ -784,129 +784,112 @@ class RatatuiRubyApp
                    end
     return false if target_verbs.empty?
 
-    meaning_language = table.meaning_language.to_s.strip.downcase
-    existing_meanings = target_verbs.filter_map do |verb|
-      value = if meaning_language.empty?
-                verb.meaning.to_s.strip.empty? ? verb.meanings.values.first : verb.meaning
-              else
-                verb.meaning_for(meaning_language)
-              end
-      text = value.to_s.strip
-      text unless text.empty?
-    end.uniq
+    origin_focus = if @active_focus == :command_mode
+                     @menu_origin_focus || @last_focus
+                   else
+                     @active_focus
+                   end
+    origin_focus = :table unless %i[tree table].include?(origin_focus)
+    @menu_origin_focus ||= origin_focus
+    @last_focus = origin_focus
 
-    if existing_meanings.length < GoogleTranslateDeckLanguageDetector::MIN_TERMS
-      field = RatinField.new(placeholder: AppConfig.settings.language_string(:context_generation_language_placeholder))
-      @popup.show(
-        title: AppConfig.settings.language_string(:context_generation_language_title),
-        type: :form,
-        fields: { language: field }
-      ) do |data|
-        language = popup_field_text(data[:language]).strip.downcase
-        unless valid_context_generation_language_code?(language)
-          trigger_statusbar_message(
-            AppConfig.settings.language_string(:statusbar_context_generation_invalid_language),
-            type: :warning
-          )
-          next false
-        end
+    @awaiting_verb_meaning_fill = {
+      table: table, verbs: target_verbs, target_language: nil, strategy: nil, step: :language
+    }
+    show_verb_meaning_fill_statusbar_prompt(
+      AppConfig.settings.language_string(:context_generation_language_title) + ': ' +
+        AppConfig.settings.language_string(:context_generation_language_placeholder)
+    )
+  end
+
+  # Use the existing command/status bar text field for every step of this flow.
+  def show_verb_meaning_fill_statusbar_prompt(message)
+    @command_mode_visible = true
+    @active_focus = :command_mode
+    @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+    @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
+    @statusbar_field.is_focused = true if defined?(@statusbar_field) && @statusbar_field
+    trigger_statusbar_message(message, type: :info, beep: false, expires: false)
+    false
+  end
+
+  def handle_verb_meaning_fill_statusbar_input(input)
+    context = @awaiting_verb_meaning_fill
+    return false unless context
+
+    settings = AppConfig.settings
+    value = input.to_s.strip.downcase
+    warn_and_retry = lambda do |message|
+      @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
+      @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
+      trigger_statusbar_message(message, type: :warning, beep: settings.sounds, expires: false)
+      @active_focus = :command_mode
+      false
+    end
+
+    case context[:step]
+    when :language
+      unless valid_context_generation_language_code?(value)
+        return warn_and_retry.call(settings.language_string(:statusbar_context_generation_invalid_language))
+      end
+      context[:target_language] = value
+      context[:step] = :route
+      show_verb_meaning_fill_statusbar_prompt(settings.language_string(:verb_meaning_route_placeholder))
+    when :route
+      strategy = { '1' => 'cygnet', '2' => 'google' }[value]
+      return warn_and_retry.call(settings.language_string(:verb_meaning_route_invalid)) unless strategy
+
+      context[:strategy] = strategy
+      if strategy == 'cygnet' && !CygnetVerbMeaningLookup.available?
+        context[:step] = :download_consent
+        show_verb_meaning_fill_statusbar_prompt(settings.language_string(:cygnet_download_placeholder))
+      else
+        context[:step] = :mode
+        show_verb_meaning_fill_statusbar_prompt(settings.language_string(:verb_meaning_fill_mode_placeholder))
+      end
+    when :download_consent
+      return warn_and_retry.call(settings.language_string(:cygnet_download_invalid)) unless %w[y n].include?(value)
+
+      if value == 'n'
+        context[:strategy] = 'google'
+        context[:download_declined] = true
+      end
+      context[:step] = :mode
+      prompt = settings.language_string(:verb_meaning_fill_mode_placeholder)
+      prompt = "#{settings.language_string(:cygnet_download_declined)} #{prompt}" if context[:download_declined]
+      show_verb_meaning_fill_statusbar_prompt(prompt)
+    when :mode
+      case value
+      when '1'
+        @awaiting_verb_meaning_fill = nil
         @active_focus = :table
         @last_focus = :table
-        request_verb_meaning_route(table, target_language: language, verbs: target_verbs)
+        start_verb_table_meaning_fill(context[:table], target_language: context[:target_language],
+                                      verbs: context[:verbs], strategy: context[:strategy], replace_existing: false)
         true
+      when '2'
+        context[:step] = :replace_confirmation
+        show_verb_meaning_fill_statusbar_prompt(settings.language_string(:verb_meaning_replace_confirm))
+      else
+        warn_and_retry.call(settings.language_string(:verb_meaning_fill_mode_invalid))
       end
-      @active_focus = :popup
-      @popup.active_popup[:form_focus] = :language
-      return true
-    end
+    when :replace_confirmation
+      return warn_and_retry.call(settings.language_string(:cygnet_download_invalid)) unless %w[y n].include?(value)
 
-    request_verb_meaning_route(table, verbs: target_verbs)
-  end
-
-  def request_verb_meaning_route(table, target_language: nil, verbs: Array(table.verbs))
-    settings = AppConfig.settings
-    route_field = RatinField.new(placeholder: settings.language_string(:verb_meaning_route_placeholder))
-    @popup.show(
-      title: settings.language_string(:verb_meaning_route_title),
-      type: :form,
-      fields: { route: route_field }
-    ) do |data|
-      route = popup_field_text(data[:route]).strip.downcase
-      strategy = case route
-                 when 'c', 'cygnet', '1' then 'cygnet'
-                 when 'g', 'google', 'google translate', '2' then 'google'
-                 else nil
-                 end
-      unless strategy
-        trigger_statusbar_message(settings.language_string(:verb_meaning_route_invalid), type: :warning)
-        next false
+      unless value == 'y'
+        context[:step] = :mode
+        return show_verb_meaning_fill_statusbar_prompt(settings.language_string(:verb_meaning_fill_mode_placeholder))
       end
-
-      if strategy == 'cygnet' && !CygnetVerbMeaningLookup.available?
-        consent_field = RatinField.new(placeholder: settings.language_string(:cygnet_download_placeholder))
-        @popup.show(
-          title: settings.language_string(:cygnet_download_title),
-          type: :form,
-          fields: { consent: consent_field }
-        ) do |consent_data|
-          consent = popup_field_text(consent_data[:consent]).strip.downcase
-          unless %w[y yes ja j n no nee].include?(consent)
-            trigger_statusbar_message(settings.language_string(:cygnet_download_invalid), type: :warning)
-            next false
-          end
-          unless %w[y yes ja j].include?(consent)
-            strategy = 'google'
-            trigger_statusbar_message(settings.language_string(:cygnet_download_declined), type: :info)
-          end
-          request_verb_meaning_fill_mode(table, target_language: target_language, verbs: verbs, strategy: strategy)
-          next false
-        end
-        @active_focus = :popup
-        @popup.active_popup[:form_focus] = :consent
-        next false
-      end
-
-      request_verb_meaning_fill_mode(table, target_language: target_language, verbs: verbs, strategy: strategy)
-      next false
-    end
-    @active_focus = :popup
-    @popup.active_popup[:form_focus] = :route
-    true
-  end
-
-  def request_verb_meaning_fill_mode(table, target_language: nil, verbs: Array(table.verbs), strategy: 'google')
-    settings = AppConfig.settings
-    mode_field = RatinField.new(placeholder: settings.language_string(:verb_meaning_fill_mode_placeholder))
-    @popup.show(
-      title: settings.language_string(:verb_meaning_fill_mode_title),
-      type: :form,
-      fields: { mode: mode_field }
-    ) do |data|
-      choice = popup_field_text(data[:mode]).strip.downcase
-      replace_existing = case choice
-                         when '1', 'f', 'fill' then false
-                         when '2', 'r', 'replace', 'all' then true
-                         else nil
-                         end
-      if replace_existing.nil?
-        trigger_statusbar_message(settings.language_string(:verb_meaning_fill_mode_invalid), type: :warning)
-        next false
-      end
-
+      @awaiting_verb_meaning_fill = nil
       @active_focus = :table
       @last_focus = :table
-      start_verb_table_meaning_fill(
-        table,
-        target_language: target_language,
-        verbs: verbs,
-        strategy: strategy,
-        replace_existing: replace_existing
-      )
+      start_verb_table_meaning_fill(context[:table], target_language: context[:target_language],
+                                    verbs: context[:verbs], strategy: context[:strategy], replace_existing: true)
       true
+    else
+      @awaiting_verb_meaning_fill = nil
+      false
     end
-    @active_focus = :popup
-    @popup.active_popup[:form_focus] = :mode
-    true
   end
 
   def start_verb_table_meaning_fill(table, target_language: nil, verbs: Array(table.verbs), strategy: 'google', replace_existing: false)
