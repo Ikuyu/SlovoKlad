@@ -718,12 +718,17 @@ module CliHandler
       $stderr = output_stderr
       # A very fast action can finish before the spinner draws its first frame.
       # Only terminate a line when there is actually a spinner line to clear.
+      captured_output = captured_stdout.string
+      captured_error = captured_stderr.string
       if spinner_rendered
-        output_stderr.write("\r\e[2K\n")
+        output_stderr.write("\r\e[2K")
+        # Keep the operation's first message on the cleared spinner line.
+        # Add a newline only when the operation produced no output.
+        output_stderr.write("\n") if captured_output.empty? && captured_error.empty?
         output_stderr.flush
       end
-      output_stdout.write(captured_stdout.string) unless captured_stdout.string.empty?
-      output_stderr.write(captured_stderr.string) unless captured_stderr.string.empty?
+      output_stdout.write(captured_output) unless captured_output.empty?
+      output_stderr.write(captured_error) unless captured_error.empty?
       output_stdout.flush
       output_stderr.flush
     end
