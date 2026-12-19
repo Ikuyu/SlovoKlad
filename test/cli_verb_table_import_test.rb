@@ -116,6 +116,28 @@ class CliVerbTableImportTest < Minitest::Test
     assert_equal 'google', route
   end
 
+  def test_cli_can_choose_to_fill_only_empty_meanings
+    mode, = with_confirmation_input("1\n") do
+      CliHandler.send(:prompt_verb_meaning_fill_mode)
+    end
+    assert_equal :fill_missing, mode
+  end
+
+  def test_cli_can_choose_to_replace_all_meanings
+    mode, output = with_confirmation_input("2\n") do
+      CliHandler.send(:prompt_verb_meaning_fill_mode)
+    end
+    assert_equal :replace, mode
+    assert_includes output, 'including manual entries'
+  end
+
+  def test_cli_fill_mode_cancels_when_input_is_closed
+    mode, = with_confirmation_input('') do
+      CliHandler.send(:prompt_verb_meaning_fill_mode)
+    end
+    assert_nil mode
+  end
+
   def test_fill_verb_meanings_option_selects_online_lookup_action
     options = CliHandler.send(:default_options)
     parser = CliHandler.send(:build_option_parser, options)
