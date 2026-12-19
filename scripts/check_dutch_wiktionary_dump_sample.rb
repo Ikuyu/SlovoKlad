@@ -6,13 +6,13 @@ require 'zlib'
 require 'stringio'
 
 # Checks whether Dutch Wiktionary's machine-readable dump contains Dutch verb
-# glosses for a small sample of SlovoKlad's English, French and German verbs.
+# glosses for representative SlovoKlad verb samples across typologically diverse languages.
 module WiktionaryDutchDumpSample
   ROOT = File.expand_path('..', __dir__)
-  DATASETS = %w[en fr de].freeze
+  DATASETS = %w[en fr de es it ru he].freeze
   OUTPUT = ENV.fetch('WIKTIONARY_SAMPLE_OUTPUT', 'tmp/wiktionary-dutch-sample.csv')
   DUMP = ENV.fetch('WIKTIONARY_DUMP', 'tmp/nl-extract.jsonl.gz')
-  LIMIT = Integer(ENV.fetch('WIKTIONARY_SAMPLE_LIMIT', '10'))
+  LIMIT = Integer(ENV.fetch('WIKTIONARY_SAMPLE_LIMIT', '50'))
 
   def self.normalize(value)
     value.to_s.unicode_normalize(:nfc).downcase.strip
