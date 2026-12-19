@@ -131,4 +131,18 @@ class VerbTableMeaningFillServiceTest < Minitest::Test
     assert_empty lookup.requests
     assert_equal 'gaan', verb.meaning_for('nl')
   end
+
+  def test_replaces_existing_meanings_when_requested
+    verb = Verb.new(infinitive: 'go', meanings: { 'nl' => 'gaan' })
+    table = build_table([verb])
+    lookup = Lookup.new
+
+    stats = VerbTableMeaningFillService.new(language_detector: Detector.new, lookup: lookup)
+                                       .fill(table, target_language: 'nl', replace_existing: true)
+
+    assert_equal 1, stats[:filled]
+    assert_equal 0, stats[:skipped]
+    assert_equal 'betekenis go', verb.meaning_for('nl')
+    assert_equal true, stats[:replace_existing]
+  end
 end
