@@ -102,7 +102,12 @@ jobs:
       - name: Check sourced verb lookup syntax
         run: |
           ruby -c models/sourced_verb_meaning_lookup.rb
+          ruby -c models/cygnet_verb_meaning_lookup.rb
+          ruby -c models/verb_meaning_lookup_factory.rb
           ruby -c models/verb_table_meaning_fill_service.rb
+
+      - name: Run Cygnet verb lookup tests
+        run: ruby -Itest test/cygnet_verb_meaning_lookup_test.rb
 
       - name: Run sourced verb lookup tests
         run: ruby -Itest test/sourced_verb_meaning_lookup_test.rb
