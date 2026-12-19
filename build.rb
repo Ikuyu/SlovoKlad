@@ -278,7 +278,7 @@ def tebako_cli_version
   output, error_output, _status = Open3.capture3('tebako', '--version')
   # Some Tebako versions print their version but return a non-zero status
   # for this flag. Trust a clearly reported version, not that exit status.
-  "#{output}\n#{error_output}"[/version\s+([0-9]+\.[0-9]+\.[0-9]+)/i, 1]
+  "#{output}\n#{error_output}"[/\b(?:version\s*)?v?([0-9]+\.[0-9]+\.[0-9]+)\b/i, 1]
 end
 
 def latest_tebako_cli_version
