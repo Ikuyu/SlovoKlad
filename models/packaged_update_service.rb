@@ -22,7 +22,7 @@ class PackagedUpdateService
                 end
               end.freeze
 
-  UPDATE_MANIFEST_URL = 'https://github.com/Ikuyu/SlovoKlad/releases/latest/download/update-manifest.json'.freeze
+  UPDATE_MANIFEST_URL = 'https://tope.nu/updates.slovoklad/update-manifest.json'.freeze
   HTTP_OPEN_TIMEOUT = 10
   HTTP_READ_TIMEOUT = 30
   MAX_REDIRECTS = 5
