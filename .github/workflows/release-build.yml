@@ -116,7 +116,6 @@ jobs:
       - name: Generate update manifest
         env:
           RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
-          REPOSITORY: ${{ github.repository }}
         run: |
           python - <<'PY'
           import hashlib
