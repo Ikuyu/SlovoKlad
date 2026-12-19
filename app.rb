@@ -931,7 +931,7 @@ class RatatuiRubyApp
           CygnetVerbMeaningLookup.download!
         end
         stats = VerbTableMeaningFillService.new(strategy: strategy, include_sourced_data: !replace_existing).fill(snapshot, target_language: target_language, replace_existing: replace_existing)
-        payload = { table: snapshot, stats: stats }
+        payload = { table: snapshot, stats: stats, strategy: strategy }
       rescue StandardError => error
         payload = { error: error }
       end
@@ -1004,7 +1004,10 @@ class RatatuiRubyApp
       end
     end
 
-    message = AppConfig.settings.language_string(:statusbar_verb_meaning_fill_completed)
+    message_key = result[:strategy] == 'cygnet' ?
+      :statusbar_verb_meaning_fill_completed_cygnet :
+      :statusbar_verb_meaning_fill_completed_google
+    message = AppConfig.settings.language_string(message_key)
       .gsub('%{filled}', stats[:filled].to_i.to_s)
       .gsub('%{failed}', stats[:failed].to_i.to_s)
     trigger_statusbar_message(message, type: :info)
