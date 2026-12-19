@@ -686,13 +686,13 @@ class Library
     base_archive_name = custom_archive_name.to_s.strip
 
     if base_archive_name.empty?
-      base_archive_name = "#{@app_name}_#{format_choice}_export_#{Time.now.strftime('%Y%m%d_%H%M%S')}"
+      base_archive_name = "SlovoKlad_#{format_choice}_export_#{Time.now.strftime('%Y%m%d_%H%M%S')}"
     end
 
     # Treat the custom name as a filename, never as a path. Normalize both
     # separator styles so input behaves safely on every supported platform.
     base_archive_name = base_archive_name.tr('\\', '/').split('/').last.to_s
-    base_archive_name = "#{@app_name}_#{format_choice}_export_#{Time.now.strftime('%Y%m%d_%H%M%S')}" if base_archive_name.empty?
+    base_archive_name = "SlovoKlad_#{format_choice}_export_#{Time.now.strftime('%Y%m%d_%H%M%S')}" if base_archive_name.empty?
     base_archive_name = base_archive_name.sub(/\.(zip|tar\.gz|tgz)\z/i, '')
     final_archive_path = "#{base_archive_name}.tar.gz"
 
