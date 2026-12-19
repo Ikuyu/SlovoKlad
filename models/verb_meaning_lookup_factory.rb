@@ -6,7 +6,7 @@ require_relative 'cygnet_verb_meaning_lookup'
 
 # Builds the selected translation route while retaining curated pair data first.
 class VerbMeaningLookupFactory
-  def self.build(strategy:, google_config: {}, batch_endpoint_for_single: false)
+  def self.build(strategy:, google_config: {}, batch_endpoint_for_single: false, include_sourced_data: true)
     fallback = case strategy.to_s
                when 'cygnet'
                  CygnetVerbMeaningLookup.new
@@ -23,6 +23,6 @@ class VerbMeaningLookupFactory
                  raise ArgumentError, "Unknown verb meaning route: #{strategy.inspect}"
                end
 
-    SourcedVerbMeaningLookup.new(fallback_lookup: fallback)
+    include_sourced_data ? SourcedVerbMeaningLookup.new(fallback_lookup: fallback) : fallback
   end
 end
