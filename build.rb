@@ -780,7 +780,7 @@ def create_linux_desktop_entry(terminal_command)
   return unless current_platform == 'linux'
 
   platform_dir = File.join(DIST_DIR, 'linux')
-  executable = File.join(platform_dir, 'Slovoklad')
+  executable = File.join(platform_dir, application_name)
   icon = File.join(platform_dir, 'Slovoklad.png')
   desktop_file = File.join(platform_dir, 'Slovoklad.desktop')
 
