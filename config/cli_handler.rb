@@ -691,6 +691,7 @@ module CliHandler
     spinner_color = ENV['NO_COLOR'] ? '' : "\e[36m"
     color_reset = spinner_color.empty? ? '' : "\e[39m"
     running = true
+    spinner_rendered = false
 
     spinner = Thread.new do
       index = 0
@@ -698,6 +699,7 @@ module CliHandler
         frame = frames[index % frames.length]
         output_stderr.write("\r#{spinner_color}#{frame}#{color_reset} #{message}")
         output_stderr.flush
+        spinner_rendered = true
         index += 1
         sleep 0.1
       end
@@ -714,8 +716,12 @@ module CliHandler
       spinner.join
       $stdout = output_stdout
       $stderr = output_stderr
-      output_stderr.write("\r\e[2K\n")
-      output_stderr.flush
+      # A very fast action can finish before the spinner draws its first frame.
+      # Only terminate a line when there is actually a spinner line to clear.
+      if spinner_rendered
+        output_stderr.write("\r\e[2K\n")
+        output_stderr.flush
+      end
       output_stdout.write(captured_stdout.string) unless captured_stdout.string.empty?
       output_stderr.write(captured_stderr.string) unless captured_stderr.string.empty?
       output_stdout.flush
