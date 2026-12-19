@@ -620,6 +620,22 @@ module CliHandler
     end
   end
 
+  private_class_method def self.prompt_verb_meaning_fill_mode
+    loop do
+      puts 'Choose how to handle existing meanings:'
+      puts '  1) Fill empty fields only (keep existing meanings)'
+      puts '  2) Fetch all meanings again (replace existing meanings, including manual entries)'
+      print 'Action [1/2]: '
+      $stdout.flush
+      answer = $stdin.gets.to_s.strip.downcase
+      return :fill_missing if %w[1 f fill].include?(answer)
+      return :replace if %w[2 r replace all].include?(answer)
+      return nil if answer.empty? && !$stdin.tty?
+
+      puts 'Please choose 1 (fill empty fields) or 2 (fetch all again).'
+    end
+  end
+
   private_class_method def self.confirm_verb_table_reset
     prompt_yes_no(
       "\e[33mWarning:\e[0m This permanently deletes all verb tables and their contents. Other library vocabulary is not affected. Continue?",
@@ -709,25 +725,8 @@ module CliHandler
       return
     end
 
-    puts "Filling missing verb meanings (target: #{meaning_language}; #{total} verbs)..."
+    puts "Processing verb meanings (target: #{meaning_language}; #{total} verbs)..."
     $stdout.flush
-
-    missing_count = tables.sum do |table|
-      Array(table.verbs).count { |verb| verb.meaning_for(meaning_language).to_s.strip.empty? }
-    end
-    if missing_count.zero?
-      changed = tables.any? { |table| table.meaning_language != meaning_language }
-      tables.each { |table| table.meaning_language = meaning_language }
-      if changed
-        save_result = db.save(target_file)
-        if save_result.is_a?(StandardError)
-          warn "\e[31mError writing \"#{File.basename(target_file)}\":\e[0m #{save_result.message}"
-          exit(1)
-        end
-      end
-      puts "Finished: processed #{total} verb(s); filled 0; kept #{total} existing meaning(s); not confirmed 0; retry later 0."
-      return
-    end
 
     strategy = prompt_verb_meaning_route
     unless strategy
@@ -742,6 +741,12 @@ module CliHandler
         puts 'Using Google Translate for this action because the Cygnet download was declined.'
         strategy = 'google'
       end
+    end
+
+    fill_mode = prompt_verb_meaning_fill_mode
+    unless fill_mode
+      puts 'Cancelled: no Fill meanings action selected.'
+      return
     end
 
     google_config = {}
@@ -762,7 +767,7 @@ module CliHandler
 
     stats = with_cli_spinner("Filling meanings using #{strategy}") do
       VerbTableMeaningFillService.new(strategy: strategy, google_config: google_config, batch_endpoint_for_single: true)
-                                 .fill_many(tables, target_language: meaning_language)
+                                 .fill_many(tables, target_language: meaning_language, replace_existing: fill_mode == :replace)
     end
 
     if stats[:filled].positive? || table_settings_changed
@@ -775,7 +780,7 @@ module CliHandler
     end
 
     not_confirmed = [stats[:failed] - stats[:retry_later], 0].max
-    puts "Finished: processed #{total} verb(s); filled #{stats[:filled]}; kept #{stats[:skipped]} existing meaning(s); not confirmed #{not_confirmed}; retry later #{stats[:retry_later]}."
+    puts "Finished: processed #{total} verb(s); updated #{stats[:filled]}; kept #{stats[:skipped]} existing meaning(s); not confirmed #{not_confirmed}; retry later #{stats[:retry_later]}.
   end
 
   private_class_method def self.execute_fill_and_import_to_deck_action(db, target_file, deck_index, terms_file, target_language)
