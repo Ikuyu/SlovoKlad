@@ -381,7 +381,8 @@ def install_latest_tebako_cli
 
   _stdout, stderr, status = Open3.capture3(
     {
-      'TEBAKO_VERSION' => latest,
+      # The installer uses the GitHub release tag, including its leading "v".
+      'TEBAKO_VERSION' => "v#{latest}",
       'PATH' => [install_dir, ENV.fetch('PATH', '')].reject(&:empty?).join(File::PATH_SEPARATOR)
     },
     'sh',
