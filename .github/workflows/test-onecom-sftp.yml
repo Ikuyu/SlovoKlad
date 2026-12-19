@@ -17,7 +17,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes lftp
 
-      - name: List SFTP starting directory
+      - name: List webroots directory
         env:
           ONECOM_SFTP_HOST: ssh.cu3xil2vh.service.one
           ONECOM_SFTP_USERNAME: cu3xil2vh_ssh
@@ -28,6 +28,7 @@ jobs:
           set sftp:auto-confirm yes
           set sftp:connect-program "ssh -a -x -o StrictHostKeyChecking=accept-new"
           user "${ONECOM_SFTP_USERNAME}" "${ONECOM_SFTP_PASSWORD}"
+          cd webroots
           pwd
           cls -la
           bye
