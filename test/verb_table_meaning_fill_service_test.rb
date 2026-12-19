@@ -35,6 +35,21 @@ class VerbTableMeaningFillServiceTest < Minitest::Test
     VerbTable.new(language: 'en', verbs: verbs, sources: [])
   end
 
+
+  def test_fill_many_uses_the_same_lookup_for_multiple_tables_and_aggregates_counts
+    first = build_table([Verb.new(infinitive: 'go')])
+    second = VerbTable.new(language: 'de', verbs: [Verb.new(infinitive: 'gehen')], sources: [])
+    lookup = Lookup.new
+
+    stats = VerbTableMeaningFillService.new(language_detector: Detector.new, lookup: lookup)
+                                       .fill_many([first, second], target_language: 'nl')
+
+    assert_equal 2, stats[:filled]
+    assert_equal 0, stats[:failed]
+    assert_equal 'betekenis go', first.verbs.first.meaning_for('nl')
+    assert_equal 'betekenis gehen', second.verbs.first.meaning_for('nl')
+  end
+
   def test_detects_language_from_five_existing_meanings_and_fills_only_missing_entries
     verbs = 5.times.map do |index|
       Verb.new(infinitive: "verb#{index}", meaning: "betekenis#{index}")
