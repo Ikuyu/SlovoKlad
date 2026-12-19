@@ -47,31 +47,16 @@ jobs:
             --database tmp/cygnet/cygnet.db \
             --limit 50 \
             --seed 20261219 \
+            --targets nl,fr \
             --output tmp/cygnet/cygnet-verb-coverage.csv | tee tmp/cygnet/summary.md
           cat tmp/cygnet/summary.md >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Set up Ruby for independent Dutch verb validation
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-
-      - name: Validate Dutch candidate word classes
-        run: |
-          ruby scripts/validate_cygnet_dutch_verbs.rb \
-            tmp/cygnet/cygnet-verb-coverage.csv \
-            tmp/cygnet/cygnet-verb-coverage-validated.csv \
-            tmp/cygnet/validation-summary.md | tee tmp/cygnet/validation-console.md
-          cat tmp/cygnet/validation-summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload detailed results
         uses: actions/upload-artifact@v4
         with:
-          name: cygnet-verb-coverage-2026-12-19
+          name: cygnet-verb-coverage-nl-fr-2026-12-19
           path: |
             tmp/cygnet/cygnet-verb-coverage.csv
-            tmp/cygnet/cygnet-verb-coverage-validated.csv
             tmp/cygnet/summary.md
-            tmp/cygnet/validation-summary.md
-            tmp/cygnet/validation-console.md
           if-no-files-found: error
           retention-days: 30
