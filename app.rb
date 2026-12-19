@@ -8,6 +8,7 @@ require 'unicode/display_width'
 require_relative 'models/library'
 require_relative 'models/deck_context_generation_service'
 require_relative 'models/verb_table_meaning_fill_service'
+require_relative 'models/cygnet_verb_meaning_lookup'
 require_relative 'models/cloudflare_ai_context_generator'
 require_relative 'models/provider_credentials_store'
 require_relative 'lib/library_history_manager'
@@ -823,7 +824,7 @@ class RatatuiRubyApp
         end
         @active_focus = :table
         @last_focus = :table
-        start_verb_table_meaning_fill(table, target_language: language, verbs: target_verbs)
+        request_verb_meaning_route(table, target_language: language, verbs: target_verbs)
         true
       end
       @active_focus = :popup
@@ -831,10 +832,61 @@ class RatatuiRubyApp
       return true
     end
 
-    start_verb_table_meaning_fill(table, verbs: target_verbs)
+    request_verb_meaning_route(table, verbs: target_verbs)
   end
 
-  def start_verb_table_meaning_fill(table, target_language: nil, verbs: Array(table.verbs))
+  def request_verb_meaning_route(table, target_language: nil, verbs: Array(table.verbs))
+    route_field = RatinField.new(placeholder: 'cygnet or google')
+    @popup.show(
+      title: 'Fill meanings — translation route',
+      type: :form,
+      fields: { route: route_field }
+    ) do |data|
+      route = popup_field_text(data[:route]).strip.downcase
+      strategy = case route
+                 when 'c', 'cygnet', '1' then 'cygnet'
+                 when 'g', 'google', 'google translate', '2' then 'google'
+                 else nil
+                 end
+      unless strategy
+        trigger_statusbar_message('Choose Cygnet or Google Translate.', type: :warning)
+        next false
+      end
+
+      if strategy == 'cygnet' && !CygnetVerbMeaningLookup.available?
+        consent_field = RatinField.new(placeholder: 'yes or no')
+        @popup.show(
+          title: 'Download Cygnet database?',
+          type: :form,
+          fields: { consent: consent_field }
+        ) do |consent_data|
+          consent = popup_field_text(consent_data[:consent]).strip.downcase
+          unless %w[y yes n no].include?(consent)
+            trigger_statusbar_message('Please answer yes or no.', type: :warning)
+            next false
+          end
+          strategy = 'google' unless %w[y yes].include?(consent)
+          @active_focus = :table
+          @last_focus = :table
+          start_verb_table_meaning_fill(table, target_language: target_language, verbs: verbs, strategy: strategy)
+          true
+        end
+        @active_focus = :popup
+        @popup.active_popup[:form_focus] = :consent
+        next true
+      end
+
+      @active_focus = :table
+      @last_focus = :table
+      start_verb_table_meaning_fill(table, target_language: target_language, verbs: verbs, strategy: strategy)
+      true
+    end
+    @active_focus = :popup
+    @popup.active_popup[:form_focus] = :route
+    true
+  end
+
+  def start_verb_table_meaning_fill(table, target_language: nil, verbs: Array(table.verbs), strategy: 'google')
     target_ids = Array(verbs).map { |verb| verb.id.to_s }
     copies = Array(verbs).map do |verb|
       Verb.new(infinitive: verb.infinitive.to_s, forms: verb.forms.dup, meaning: verb.meaning.to_s,
@@ -852,7 +904,10 @@ class RatatuiRubyApp
     @verb_meaning_fill_result = nil
     @verb_meaning_fill_thread = Thread.new do
       begin
-        stats = VerbTableMeaningFillService.new.fill(snapshot, target_language: target_language)
+        if strategy == 'cygnet' && !CygnetVerbMeaningLookup.available?
+          CygnetVerbMeaningLookup.download!
+        end
+        stats = VerbTableMeaningFillService.new(strategy: strategy).fill(snapshot, target_language: target_language)
         payload = { table: snapshot, stats: stats }
       rescue StandardError => error
         payload = { error: error }
