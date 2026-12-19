@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'json'
-require 'pathname'
 
 # Uses previously researched, source-backed verb meanings before consulting
 # machine-translation providers. Pair files share one schema, so this lookup
