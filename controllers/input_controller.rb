@@ -2071,6 +2071,7 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
     true
   elsif is_escape_trigger
+    @awaiting_verb_meaning_fill = nil if defined?(@awaiting_verb_meaning_fill)
     SoundManager.play(:switch)
     trigger_spinner
     @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
