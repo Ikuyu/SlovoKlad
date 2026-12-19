@@ -2,7 +2,7 @@ class MenuBarView
   HIGHLIGHT_PADDING = true
 
   MENU_DATA = {
-    'App' => %i[about settings quit],
+    'App' => %i[about settings update quit],
     'Help' => %i[help website mail]
   }.freeze
 
@@ -24,6 +24,7 @@ class MenuBarView
         menu_app_name => [
           settings.language_string(:sub_menu_about),
           settings.language_string(:sub_menu_credentials),
+          settings.language_string(:sub_menu_update),
           settings.language_string(:sub_menu_quit)
         ],
         settings.language_string(:menu_help) => [

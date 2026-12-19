@@ -1463,6 +1463,8 @@ class RatatuiRubyApp
       # This ensures the notification can be shown in the main interface.
       start_update_check unless @active_focus == :startup_screen
       process_update_check_result
+      process_manual_update_check_result
+      process_update_execution_result
       # A menu action can request quit without going through the key-event
       # return path. Honour that request before rendering or polling again.
       if quit_requested?

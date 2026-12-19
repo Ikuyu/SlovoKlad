@@ -154,6 +154,13 @@ def execute_menu_action(action_sym)
   end
 
   case action_sym
+  when :update
+    start_manual_update_check
+    @active_focus = :command_mode
+    @command_mode_visible = true
+    @last_focus = :command_mode
+    restore_command_mode_focus
+
   when :about
     @menu_dropdown_open = true if defined?(@menu_dropdown_open)
     show_about_popup

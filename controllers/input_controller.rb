@@ -4,6 +4,7 @@ class RatatuiRubyApp
   include PopupInputHandler
   include NavigationInputHandler
   include NotificationHandler
+  include UpdateHandler
   include TableInputHandler
   include TreeInputHandler
   include DrillInputHandler
