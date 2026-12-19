@@ -16,7 +16,6 @@ class CygnetVerbMeaningLookup
     'id' => SOURCE_ID,
     'name' => 'Cygnet multilingual WordNet',
     'url' => 'https://github.com/omwn/cygnet',
-    'license' => 'CC BY 4.0'
   }.freeze
   DEFAULT_DATABASE_PATH = File.join(Dir.home, '.cache', 'slovoklad', 'cygnet.db')
   LANGUAGE_CODES = { 'ar' => 'arb' }.freeze
@@ -43,14 +42,31 @@ class CygnetVerbMeaningLookup
       request['User-Agent'] = 'SlovoKlad'
       request['Accept'] = 'application/octet-stream'
 
-      Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 15, read_timeout: 120) do |http|
-        http.request(request) do |response|
-          raise "Cygnet download failed: HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
-
-          File.open(compressed, 'wb') do |file|
-            response.read_body { |chunk| file.write(chunk) }
+      redirects = 0
+      loop do
+        redirect_to = nil
+        Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https', open_timeout: 15, read_timeout: 120) do |http|
+          http.request(request) do |response|
+            if response.is_a?(Net::HTTPRedirection)
+              redirect_to = response['location']
+            elsif response.is_a?(Net::HTTPSuccess)
+              File.open(compressed, 'wb') do |file|
+                response.read_body { |chunk| file.write(chunk) }
+              end
+            else
+              raise "Cygnet download failed: HTTP #{response.code}"
+            end
           end
         end
+        break unless redirect_to
+
+        redirects += 1
+        raise 'Cygnet download redirected too many times.' if redirects > 5
+
+        uri = URI.join(uri.to_s, redirect_to)
+        request = Net::HTTP::Get.new(uri)
+        request['User-Agent'] = 'SlovoKlad'
+        request['Accept'] = 'application/octet-stream'
       end
 
       Zlib::GzipReader.open(compressed) do |gzip|
