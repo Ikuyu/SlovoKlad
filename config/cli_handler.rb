@@ -606,8 +606,9 @@ module CliHandler
 
   private_class_method def self.prompt_verb_meaning_route
     loop do
-      puts '<1> Cygnet (local) <2> Google Translate (online).'
-      print '[1/2]: '
+      puts '  1) Cygnet (local)'
+      puts '  2) Google Translate (online)'
+      print 'Select [1–2]: '
       $stdout.flush
       answer = $stdin.gets.to_s.strip.downcase
       return 'cygnet' if answer == '1'
@@ -620,8 +621,9 @@ module CliHandler
 
   private_class_method def self.prompt_verb_meaning_fill_mode
     loop do
-      puts 'Choose action: <1> Fill empty fields only <2> Replace all.'
-      print '[1/2]: '
+      puts '  1) Fill empty fields only'
+      puts '  2) Replace all'
+      print 'Select [1–2]: '
       $stdout.flush
       answer = $stdin.gets.to_s.strip.downcase
       return :fill_missing if answer == '1'
@@ -981,7 +983,7 @@ module CliHandler
                      end
     choice = selected_choice
     unless choice
-      print "Service [#{default_choice}]: "
+      print "Select [1–3] (default: #{default_choice}): "
       $stdout.flush
       choice = $stdin.gets.to_s.strip
       choice = default_choice if choice.empty?
@@ -1039,7 +1041,7 @@ module CliHandler
 
     choice = nil
     loop do
-      print 'Service [1-5]: '
+      print 'Select [1–5]: '
       $stdout.flush
       input = if $stdin.tty?
                  $stdin.getch.tap do |key|
