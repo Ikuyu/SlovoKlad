@@ -37,6 +37,10 @@ jobs:
             runner: macos-latest
             executable: dist/macos/slovoklad
             asset: slovoklad-macos-arm64
+          - platform: macos-x86_64
+            runner: macos-15-intel
+            executable: dist/macos/slovoklad
+            asset: slovoklad-macos-x86_64
     runs-on: ${{ matrix.runner }}
 
     steps:
@@ -128,6 +132,7 @@ jobs:
               "linux-aarch64": "slovoklad-linux-aarch64",
               "windows-x86_64": "slovoklad-windows-x86_64.exe",
               "macos-arm64": "slovoklad-macos-arm64",
+              "macos-x86_64": "slovoklad-macos-x86_64",
           }
 
           platforms = {}
