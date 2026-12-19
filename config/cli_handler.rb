@@ -604,6 +604,22 @@ module CliHandler
     end
   end
 
+  private_class_method def self.prompt_verb_meaning_route
+    loop do
+      puts 'Choose translation route for this Fill meanings action:'
+      puts '  1) Cygnet (local verb-to-verb database)'
+      puts '  2) Google Translate (online, with verb validation)'
+      print 'Route [1/2]: '
+      $stdout.flush
+      answer = $stdin.gets.to_s.strip.downcase
+      return 'cygnet' if %w[1 c cygnet].include?(answer)
+      return 'google' if %w[2 g google].include?(answer)
+      return nil if answer.empty? && !$stdin.tty?
+
+      puts 'Please choose 1 (Cygnet) or 2 (Google Translate).'
+    end
+  end
+
   private_class_method def self.confirm_verb_table_reset
     prompt_yes_no(
       "\e[33mWarning:\e[0m This permanently deletes all verb tables and their contents. Other library vocabulary is not affected. Continue?",
@@ -684,6 +700,8 @@ module CliHandler
     end
     require_relative '../models/composite_verb_lemma_validator'
     require_relative '../models/google_translate_verb_meaning_lookup'
+    require_relative '../models/verb_meaning_lookup_factory'
+    require_relative '../models/cygnet_verb_meaning_lookup'
     filled = 0
     skipped = 0
     missing = []
@@ -721,24 +739,35 @@ module CliHandler
       end
     end
     unless tasks.empty?
-      store = ProviderCredentialsStore.new
-      google_config = store.read('google_translate')
-      if google_config['mode'].to_s.empty? ||
-         (google_config['mode'] == 'cloud_api' && google_config['api_key'].to_s.strip.empty?) ||
-         (google_config['mode'] == 'endpoint' && google_config['endpoint'].to_s.strip.empty?)
-        google_config = prompt_google_translate_configuration(google_config)
-        exit(1) unless google_config
-        store.write('google_translate', google_config)
+      strategy = prompt_verb_meaning_route
+      unless strategy
+        puts 'Cancelled: no translation route selected.'
+        return
+      end
+      if strategy == 'cygnet' && !CygnetVerbMeaningLookup.available?
+        if prompt_yes_no('Cygnet database is not installed. Download the database now (about 90 MB compressed)?', default: true)
+          with_cli_spinner('Downloading Cygnet database') { CygnetVerbMeaningLookup.download! }
+        else
+          puts 'Using Google Translate for this action because the Cygnet download was declined.'
+          strategy = 'google'
+        end
       end
 
-      lookup = GoogleTranslateVerbMeaningLookup.new(
-        provider: google_config['mode'],
-        api_key: google_config['api_key'],
-        batch_endpoint: google_config['endpoint'].to_s.empty? ?
-          GoogleTranslateVerbMeaningLookup::BATCH_ENDPOINT : google_config['endpoint'],
-        batch_endpoint_for_single: true
-      )
-      results = with_cli_spinner("Translating #{tasks.length} missing meaning(s)") do
+      google_config = {}
+      if strategy == 'google'
+        store = ProviderCredentialsStore.new
+        google_config = store.read('google_translate')
+        if google_config['mode'].to_s.empty? ||
+           (google_config['mode'] == 'cloud_api' && google_config['api_key'].to_s.strip.empty?) ||
+           (google_config['mode'] == 'endpoint' && google_config['endpoint'].to_s.strip.empty?)
+          google_config = prompt_google_translate_configuration(google_config)
+          exit(1) unless google_config
+          store.write('google_translate', google_config)
+        end
+      end
+
+      lookup = VerbMeaningLookupFactory.build(strategy: strategy, google_config: google_config)
+      results = with_cli_spinner("Translating #{tasks.length} missing meaning(s) using #{strategy}") do
         lookup.lookup_many(tasks.map { |task| task[:request] })
       end
       tasks.each_with_index do |task, index|
@@ -770,6 +799,7 @@ module CliHandler
         end
         filled += 1
       end
+      lookup.close if lookup.respond_to?(:close)
     end
     if filled.positive? || table_settings_changed
       $stdout.flush
