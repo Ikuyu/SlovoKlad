@@ -54,6 +54,22 @@ class PackagedUpdateServiceTest < Minitest::Test
     assert_includes error.message, 'SHA-256'
   end
 
+  def test_replaces_unix_executable_atomically_without_a_helper
+    service = PackagedUpdateService.new
+    Dir.mktmpdir do |directory|
+      target = File.join(directory, 'slovoklad')
+      temporary = File.join(directory, '.slovoklad-update')
+      File.write(target, 'old executable')
+      File.write(temporary, 'new executable')
+
+      result = service.send(:replace_unix_executable!, temporary, target)
+
+      assert_equal 'new executable', File.read(target)
+      refute File.exist?(temporary)
+      assert_equal target, result
+    end
+  end
+
   def test_quotes_windows_arguments
     service = PackagedUpdateService.new
     assert_equal '"C:\\Program Files\\SlovoKlad\\library.json"',
