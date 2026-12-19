@@ -133,6 +133,8 @@ def github_release(tag)
     request = Net::HTTP::Get.new(uri)
     request['Accept'] = 'application/vnd.github+json'
     request['User-Agent'] = 'SlovoKlad-build'
+    token = ENV['GITHUB_TOKEN'].to_s.strip
+    request['Authorization'] = "Bearer #{token}" unless token.empty?
     http.request(request)
   end
 
@@ -300,6 +302,8 @@ def latest_tebako_cli_version
     request = Net::HTTP::Get.new(uri)
     request['Accept'] = 'application/vnd.github+json'
     request['User-Agent'] = 'SlovoKlad-build'
+    token = ENV['GITHUB_TOKEN'].to_s.strip
+    request['Authorization'] = "Bearer #{token}" unless token.empty?
     http.request(request)
   end
 
