@@ -86,7 +86,7 @@ class PackagedUpdateService
     return Result.new(status: :not_configured) if url.empty?
 
     manifest = fetch_json(url)
-    version = manifest.fetch('version').to_s.sub(/\\Av/i, '')
+    version = manifest.fetch('version').to_s.sub(/\Av/i, '')
     latest_version = Gem::Version.new(version)
     current_version = current_application_version
     return Result.new(status: :current) unless latest_version > current_version
