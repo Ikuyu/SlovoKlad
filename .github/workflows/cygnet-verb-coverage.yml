@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cygnet-verb-coverage
+  group: cygnet-verb-coverage-indexed
   cancel-in-progress: true
 
 jobs:
