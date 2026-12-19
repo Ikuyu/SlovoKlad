@@ -123,6 +123,9 @@ module UpdateHandler
     result = @update_execution_result.pop(true)
     @update_execution_pending = false
     case result.status
+    when :scheduled
+      # The external updater waits for this process to exit before replacing it.
+      exit
     when :updated
       # Re-execute the source entry point so the newly fetched code is loaded.
       app_path = File.join(UpdateService::APP_ROOT, 'app.rb')

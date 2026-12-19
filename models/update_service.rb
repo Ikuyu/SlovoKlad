@@ -17,7 +17,7 @@ class UpdateService
   Result = Struct.new(:status, :version, :behind, :error, keyword_init: true)
 
   def initialize(root: APP_ROOT, executable: packaged_executable?)
-    @root = @executable ? root.to_s : File.realpath(root)
+    @root = executable ? root.to_s : File.realpath(root)
     @executable = executable
   end
 
