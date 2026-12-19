@@ -39,7 +39,11 @@ module SlovoKladPerformanceDiagnostics
     process_application_event
     finalize_mouse_panel_switch
     handle_mouse_hover
-    handle_mouse_menu_move
+    handle_mouse_menu_move,
+    build_bottom_block,
+    bottom_status_context,
+    os_keyboard_layout,
+    refresh_keyboard_layout
   ].freeze
 
   @mutex = Mutex.new
@@ -98,9 +102,41 @@ module SlovoKladPerformanceDiagnostics
       end
 
       app_class.prepend(wrappers)
+      instrument_frame_methods!
       record_startup
     rescue StandardError => error
       warn "SlovoKlad performance diagnostics could not start: #{error.message}"
+    end
+
+    def instrument_frame_methods!
+      frame_class = RatatuiRuby::Frame
+      wrappers = Module.new
+
+      %i[render_widget render_stateful_widget].each do |method_name|
+        wrappers.define_method(method_name) do |*args, **kwargs, &block|
+          wall_started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+          cpu_started = SlovoKladPerformanceDiagnostics.process_cpu_time
+          gc_before = GC.stat
+          error = nil
+
+          begin
+            super(*args, **kwargs, &block)
+          rescue Exception => exception
+            error = exception
+            raise
+          ensure
+            wall_ms = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - wall_started) * 1000.0
+            cpu_now = SlovoKladPerformanceDiagnostics.process_cpu_time
+            cpu_ms = cpu_started && cpu_now ? (cpu_now - cpu_started) * 1000.0 : nil
+            gc_after = GC.stat
+            SlovoKladPerformanceDiagnostics.record(
+              self, method_name, wall_ms, cpu_ms, gc_before, gc_after, error
+            )
+          end
+        end
+      end
+
+      frame_class.prepend(wrappers)
     end
 
     def process_cpu_time
