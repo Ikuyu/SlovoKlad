@@ -1941,7 +1941,7 @@ def handle_custom_verb_table_delete_confirmation(key)
 end
 
 # Annuleert Fill meanings en herstelt de focus van waaruit de actie is gestart.
-def cancel_verb_meaning_fill_prompt
+def cancel_verb_meaning_fill_prompt(from_input_handler: false)
   context = @awaiting_verb_meaning_fill || {}
   started_in_command_mode = context[:started_in_command_mode] == true
   origin_focus = context[:origin_focus] || @last_focus || :table
@@ -1966,7 +1966,7 @@ def cancel_verb_meaning_fill_prompt
     @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
   end
 
-  @verb_meaning_fill_cancelled = true
+  @verb_meaning_fill_cancelled = true if from_input_handler
   true
 end
 
