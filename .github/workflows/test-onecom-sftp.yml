@@ -12,6 +12,11 @@ jobs:
   inspect-sftp:
     runs-on: ubuntu-latest
     steps:
+      - name: Install lftp
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes lftp
+
       - name: List SFTP starting directory
         env:
           ONECOM_SFTP_HOST: ssh.cu3xil2vh.service.one
