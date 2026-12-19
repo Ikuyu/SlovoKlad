@@ -54,8 +54,8 @@ Wikidata Lexemes first, then Wiktionary's language-neutral verb entries. If a tr
 Wiktionary's explicit verb form-of templates are used to find its lemma, which
 is then checked by Wikidata or Wiktionary as a verb. One positive dictionary
 confirmation is sufficient. Only confirmed verb lemmas
-are saved; uncertain candidates remain unfilled. Existing meanings are never
-overwritten.
+are saved; uncertain candidates remain unfilled. Existing meanings are preserved by
+default; the explicit fetch-all action can replace them.
 Translations and positive lexical checks are cached under
 `~/.cache/slovoklad/verb_meanings.json`.
 Google's consumer endpoints are undocumented and may rate-limit or change without
