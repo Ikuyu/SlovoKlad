@@ -43,7 +43,7 @@ module UpdateHandler
     case result.status
     when :available
       @awaiting_update_confirmation = result
-      message = AppConfig.settings.language_string(:statusbar_update_confirm).gsub('%{version}', "v#{result.version}")
+      message = AppConfig.settings.language_string(:statusbar_update_confirm).gsub('%{version}', update_prompt_version(result))
       trigger_statusbar_message(message, type: :info, beep: false, expires: false)
       @active_focus = :command_mode
       @command_mode_visible = true
@@ -77,8 +77,8 @@ module UpdateHandler
       @statusbar_field.text = '' if @statusbar_field
       @statusbar_field.cursor_index = 0 if @statusbar_field&.respond_to?(:cursor_index=)
       message = AppConfig.settings.language_string(:statusbar_update_confirm)
-      version = @awaiting_update_confirmation.version
-      trigger_statusbar_message(message.gsub('%{version}', "v#{version}"), type: :warning, beep: false, expires: false)
+      version = update_prompt_version(@awaiting_update_confirmation)
+      trigger_statusbar_message(message.gsub('%{version}', version), type: :warning, beep: false, expires: false)
       @active_focus = :command_mode
       restore_command_mode_focus
     end
@@ -157,6 +157,12 @@ module UpdateHandler
     @update_return_focus = nil
     @status_message = nil
     @status_message_expires_at = nil
+  end
+
+  def update_prompt_version(result)
+    version = "v#{result.version.to_s.sub(/\\Av/i, '')}"
+    version += " (#{result.behind} commits)" if result.behind.to_i.positive?
+    version
   end
 
   def show_update_error(error)
