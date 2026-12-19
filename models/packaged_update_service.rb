@@ -22,8 +22,7 @@ class PackagedUpdateService
                 end
               end.freeze
 
-  GITHUB_LATEST_RELEASE_URL = 'https://api.github.com/repos/Ikuyu/SlovoKlad/releases/latest'.freeze
-  UPDATE_MANIFEST_ASSET_NAME = 'update-manifest.json'.freeze
+  UPDATE_MANIFEST_URL = 'https://github.com/Ikuyu/SlovoKlad/releases/latest/download/update-manifest.json'.freeze
   HTTP_OPEN_TIMEOUT = 10
   HTTP_READ_TIMEOUT = 30
   MAX_REDIRECTS = 5
@@ -78,7 +77,7 @@ class PackagedUpdateService
 
   def manifest_url
     ENV['SLOVOKLAD_UPDATE_MANIFEST_URL'].to_s.strip.then do |value|
-      value.empty? ? GITHUB_LATEST_RELEASE_URL : value
+      value.empty? ? UPDATE_MANIFEST_URL : value
     end
   end
 
@@ -86,7 +85,7 @@ class PackagedUpdateService
     url = manifest_url
     return Result.new(status: :not_configured) if url.empty?
 
-    manifest = fetch_latest_manifest(url)
+    manifest = fetch_json(url)
     version = manifest.fetch('version').to_s.sub(/\Av/i, '')
     latest_version = Gem::Version.new(version)
     current_version = current_application_version
@@ -104,19 +103,6 @@ class PackagedUpdateService
     }
   end
 
-
-  def fetch_latest_manifest(url)
-    return fetch_json(url) unless url == GITHUB_LATEST_RELEASE_URL
-
-    release = fetch_json(url)
-    manifest_asset = Array(release.fetch('assets')).find do |asset|
-      asset['name'] == UPDATE_MANIFEST_ASSET_NAME
-    end
-    raise 'The latest GitHub Release does not contain update-manifest.json.' unless manifest_asset
-
-    manifest_url = manifest_asset.fetch('browser_download_url').to_s
-    fetch_json(manifest_url)
-  end
 
   def current_application_version
     metadata_path = File.join(APP_ROOT, 'app_info.yml')
