@@ -1980,13 +1980,20 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
     handle_verb_meaning_fill_statusbar_input(clean_key)
     if @awaiting_verb_meaning_fill.nil?
       @verb_meaning_fill_prompt = nil
-      @command_mode_visible = false
-      @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
+      if @keep_command_mode_after_verb_meaning_cancel
+        @keep_command_mode_after_verb_meaning_cancel = false
+        @command_mode_visible = true
+        @active_focus = :command_mode
+        @statusbar_field.is_focused = true if defined?(@statusbar_field) && @statusbar_field
+      else
+        @command_mode_visible = false
+        @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
+        @active_focus = @verb_table_view_active == true ? :table : (@menu_origin_focus || :tree)
+        @last_focus = @active_focus
+        @menu_origin_focus = nil
+      end
       @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
       @statusbar_field.cursor_index = 0 if @statusbar_field.respond_to?(:cursor_index=, true)
-      @active_focus = @verb_table_view_active == true ? :table : (@menu_origin_focus || :tree)
-      @last_focus = @active_focus
-      @menu_origin_focus = nil
     end
     return true
   end
