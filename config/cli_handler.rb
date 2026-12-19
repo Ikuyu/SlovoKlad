@@ -606,7 +606,6 @@ module CliHandler
 
   private_class_method def self.prompt_verb_meaning_route
     loop do
-      puts 'Choose translation route for this Fill meanings action:'
       puts '  1) Cygnet (local verb-to-verb database)'
       puts '  2) Google Translate (online, with verb validation)'
       print '[1/2]: '
