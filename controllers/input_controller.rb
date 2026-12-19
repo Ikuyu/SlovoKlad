@@ -1956,7 +1956,7 @@ def handle_command_mode_input(key, modifiers, has_ctrl_check, has_alt_check, has
   if defined?(@awaiting_verb_meaning_fill) && @awaiting_verb_meaning_fill &&
      @awaiting_verb_meaning_fill[:step] != :language
     clean_key = key.to_s.strip.sub(/\A:/, '').downcase
-    is_escape = key == :escape || key == "\e" || %w[escape esc \\e].include?(clean_key)
+    is_escape = key == :escape || key == "\e" || %w[escape esc].include?(clean_key)
 
     if is_escape
       @awaiting_verb_meaning_fill = nil
