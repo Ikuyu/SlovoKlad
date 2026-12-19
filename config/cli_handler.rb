@@ -609,7 +609,7 @@ module CliHandler
       puts 'Choose translation route for this Fill meanings action:'
       puts '  1) Cygnet (local verb-to-verb database)'
       puts '  2) Google Translate (online, with verb validation)'
-      print 'Route [1/2]: '
+      print '[1/2]: '
       $stdout.flush
       answer = $stdin.gets.to_s.strip.downcase
       return 'cygnet' if %w[1 c cygnet].include?(answer)
