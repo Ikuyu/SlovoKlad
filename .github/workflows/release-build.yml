@@ -34,7 +34,7 @@ jobs:
             executable: dist/windows/slovoklad.exe
             asset: slovoklad-windows-x86_64.exe
           - platform: macos-arm64
-            runner: macos-latest
+            runner: macos-15
             executable: dist/macos/slovoklad
             asset: slovoklad-macos-arm64
           - platform: macos-x86_64
