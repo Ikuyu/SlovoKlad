@@ -159,7 +159,7 @@ jobs:
           ONECOM_SFTP_HOST: ssh.cu3xil2vh.service.one
           ONECOM_SFTP_USERNAME: cu3xil2vh_ssh
           ONECOM_SFTP_PASSWORD: ${{ secrets.ONECOM_SFTP_PASSWORD }}
-          ONECOM_SFTP_PATH: httpd.www/updates.slovoklad
+          ONECOM_SFTP_PATH: www/updates.slovoklad
         run: |
           test -n "$ONECOM_SFTP_PASSWORD" || {
             echo "Missing repository secret ONECOM_SFTP_PASSWORD"
