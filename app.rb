@@ -596,6 +596,9 @@ class RatatuiRubyApp
       SoundManager.shutdown
       restore_terminal_state
     end
+
+    # Restart only after RatatuiRuby and the terminal cleanup hooks have returned.
+    exec(*@restart_command) if @restart_command
   end
 
   # CENTRAL AUTOMATIC TIMER TICK (ACTIVE):
