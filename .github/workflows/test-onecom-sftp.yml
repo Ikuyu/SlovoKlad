@@ -1,4 +1,4 @@
-name: Inspect one.com SFTP directories
+name: Test one.com SFTP upload
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  inspect-sftp:
+  upload-test-file:
     runs-on: ubuntu-latest
     steps:
       - name: Install lftp
@@ -17,7 +17,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes lftp
 
-      - name: List webroots directory
+      - name: Create empty test file
+        run: |
+          : > test.txt
+          test ! -s test.txt
+
+      - name: Upload test.txt to one.com
         env:
           ONECOM_SFTP_HOST: ssh.cu3xil2vh.service.one
           ONECOM_SFTP_USERNAME: cu3xil2vh_ssh
@@ -28,8 +33,15 @@ jobs:
           set sftp:auto-confirm yes
           set sftp:connect-program "ssh -a -x -o StrictHostKeyChecking=accept-new"
           user "${ONECOM_SFTP_USERNAME}" "${ONECOM_SFTP_PASSWORD}"
-          cd webroots
-          pwd
-          cls -la
+          cd webroots/www/updates.slovoklad
+          put test.txt
+          cls -l test.txt
           bye
           EOF
+
+      - name: Verify public test file
+        run: |
+          status=$(curl --silent --show-error --output downloaded-test.txt --write-out '%{http_code}' https://tope.nu/updates.slovoklad/test.txt)
+          test "$status" = "200"
+          test ! -s downloaded-test.txt
+          echo "Public URL returned HTTP 200 and an empty file."
