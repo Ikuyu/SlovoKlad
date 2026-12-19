@@ -31,6 +31,10 @@ Example manifest shape:
     "macos-arm64": {
       "url": "https://github.com/Ikuyu/SlovoKlad/releases/download/v0.15.0/slovoklad-macos-arm64",
       "sha256": "<64-character-sha256>"
+    },
+    "macos-x86_64": {
+      "url": "https://github.com/Ikuyu/SlovoKlad/releases/download/v0.15.0/slovoklad-macos-x86_64",
+      "sha256": "<64-character-sha256>"
     }
   }
 }
@@ -64,7 +68,7 @@ running.
 Pushing a version tag such as `v0.15.0` starts
 `.github/workflows/release-build.yml`. The workflow:
 
-1. Builds the Linux x86-64, Linux ARM64, Windows x86-64, and macOS ARM64
+1. Builds the Linux x86-64, Linux ARM64, Windows x86-64, macOS ARM64, and macOS Intel
    executables on native GitHub-hosted runners.
 2. Checks that the tag version matches `app_info.yml`.
 3. Calculates SHA-256 digests and creates `update-manifest.json`.
@@ -78,6 +82,6 @@ Cloudflare or GitHub secret is needed.
 
 The current updater supports Linux x86-64/ARM64, Windows x86-64, and macOS
 Intel/ARM64 detection. The automated release workflow currently publishes
-Linux x86-64/ARM64, Windows x86-64, and macOS ARM64 builds. A platform not
+Linux x86-64/ARM64, Windows x86-64, and macOS ARM64/Intel builds. A platform not
 included in a release manifest cannot receive a packaged update from that
 release.
