@@ -98,6 +98,8 @@ class PackagedUpdateService
 
     digest = asset.fetch('sha256').to_s
     raise 'Update manifest contains an invalid SHA-256 digest.' unless digest.match?(/\A[0-9a-f]{64}\z/i)
+
+    true
   rescue URI::InvalidURIError
     raise 'Update manifest contains an invalid download URL.'
   end
