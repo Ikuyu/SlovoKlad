@@ -22,15 +22,19 @@ class PanlexVerbCoverageCheck
     'sv' => 'swe-000'
   }.freeze
 
-  def initialize(output_path:, pairs: DEFAULT_PAIRS, input_path: 'data/verb_tables/initial/ru.json')
+  def initialize(output_path:, pairs: DEFAULT_PAIRS, input_path: 'data/verb_tables/initial/ru.json', limit: 10)
     @output_path = output_path
     @pairs = pairs
     @input_path = input_path
+    @limit = limit.to_i
+    raise ArgumentError, 'limit must be positive' unless @limit.positive?
     @last_request_at = nil
   end
 
   def run
-    verbs = JSON.parse(File.read(@input_path, encoding: 'UTF-8')).fetch('verbs')
+    all_verbs = JSON.parse(File.read(@input_path, encoding: 'UTF-8')).fetch('verbs')
+    verbs = evenly_spaced_sample(all_verbs, @limit)
+    puts "Sampling #{verbs.length} of #{all_verbs.length} source verbs per language pair"
     rows = []
     @pairs.each do |pair|
       source_language, target_language = pair.split(':', 2)
@@ -61,6 +65,16 @@ class PanlexVerbCoverageCheck
   end
 
   private
+
+  def evenly_spaced_sample(verbs, limit)
+    return verbs if limit >= verbs.length
+    return [verbs.first] if limit == 1
+
+    indexes = (0...limit).map do |index|
+      (index * (verbs.length - 1).to_f / (limit - 1)).round
+    end
+    indexes.map { |index| verbs[index] }
+  end
 
   def lookup(source_language, target_language, source_uid, target_uid, lemma)
     body = {
@@ -161,5 +175,6 @@ if $PROGRAM_NAME == __FILE__
   pairs_value = PanlexVerbCoverageCheck::DEFAULT_PAIRS.join(',') if pairs_value.empty?
   pairs = pairs_value.split(',').map(&:strip).reject(&:empty?)
   FileUtils.mkdir_p(File.dirname(output))
-  PanlexVerbCoverageCheck.new(output_path: output, pairs: pairs).run
+  limit = Integer(ENV.fetch('PANLEX_LIMIT', '10'))
+  PanlexVerbCoverageCheck.new(output_path: output, pairs: pairs, limit: limit).run
 end
