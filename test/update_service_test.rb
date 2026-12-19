@@ -58,7 +58,7 @@ class UpdateServiceTest < Minitest::Test
       git!(directory, 'checkout', '-b', 'main')
       git!(directory, 'config', 'user.name', 'SlovoKlad tests')
       git!(directory, 'config', 'user.email', 'tests@example.invalid')
-      File.write(File.join(directory, 'app_info.yml'), "app_version: 0.14.4\\n")
+      File.write(File.join(directory, 'app_info.yml'), "app_version: 0.14.4\n")
       git!(directory, 'add', 'app_info.yml')
       git!(directory, 'commit', '-m', 'Initial test commit')
       git!(directory, 'remote', 'add', 'origin', 'https://github.com/Ikuyu/SlovoKlad.git')
