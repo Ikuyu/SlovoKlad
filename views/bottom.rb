@@ -115,8 +115,12 @@ def draw_bottom_region(tui, frame, region)
       # Retrieve the complete raw line spans from RatinField.
       raw_line = field_obj.display_value(active_text, settings.theme_item(:window_shortcut_section))
 
-      # BEREKEN HIER DE DIRECTE HORIZONTALE VIEWPORT VAN JOUW STATUSBALK:
-      available_input_width = [inner_region.width - 3, 1].max
+      # A Fill meanings prompt is rendered as a label before the input field,
+      # leaving RatinField free to render its dim placeholder and focused cursor.
+      prompt_label = @verb_meaning_fill_prompt.to_s
+      prompt_prefix = prompt_label.empty? ? ' :' : " #{prompt_label}: "
+      prompt_width = Unicode::DisplayWidth.of(prompt_prefix)
+      available_input_width = [inner_region.width - prompt_width, 1].max
       cursor_column = field_obj.visual_cursor_column.to_i
 
       start_column = [cursor_column - available_input_width + 5, 0].max
@@ -153,9 +157,11 @@ def draw_bottom_region(tui, frame, region)
       end
       # =========================================================================
 
-      # Smeed de boel samen met het Vim-style " :" voorvoegsel
+      # Keep the regular Vim-style prompt, or show the active question label.
+      prefix_style = prompt_label.empty? ? { fg: active_text, bg: bg_color } :
+                                           { fg: settings.theme_item(:window_title), bg: bg_color }
       spans = [
-        RatatuiRuby::Text::Span.new(content: ' :', style: { fg: active_text, bg: bg_color })
+        RatatuiRuby::Text::Span.new(content: prompt_prefix, style: prefix_style)
       ]
       spans.concat(visible_spans)
 
