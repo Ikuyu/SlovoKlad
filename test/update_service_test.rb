@@ -13,9 +13,15 @@ class UpdateServiceTest < Minitest::Test
     assert UpdateService.valid_repository_url?('ssh://git@github.com/Ikuyu/SlovoKlad.git')
   end
 
-  def test_packaged_installation_reports_unconfigured_update_source
-    service = UpdateService.new(executable: true)
-    assert_equal :not_configured, service.check.status
+  def test_packaged_installation_delegates_to_packaged_updater
+    packaged_result = PackagedUpdateService::Result.new(status: :current)
+    packaged_updater = Object.new
+    packaged_updater.define_singleton_method(:check) { packaged_result }
+
+    PackagedUpdateService.stub(:new, packaged_updater) do
+      service = UpdateService.new(executable: true)
+      assert_equal :current, service.check.status
+    end
   end
 
   def test_rejects_other_repositories
