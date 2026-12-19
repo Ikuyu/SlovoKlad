@@ -70,7 +70,7 @@ class LibraryExportPathTest < Minitest::Test
         end
       end
 
-      assert_match(/\\Alanguages_xml_export_\\d{8}_\\d{6}\\.tar\\.gz\\z/, result[:archive_path])
+      assert_match(/\Alanguages_xml_export_\d{8}_\d{6}\.tar\.gz\z/, result[:archive_path])
     end
   end
 
