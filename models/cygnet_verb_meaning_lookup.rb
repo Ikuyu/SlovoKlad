@@ -114,7 +114,7 @@ class CygnetVerbMeaningLookup
 
     normalized = normalize_form(source)
     rows = @database.execute(
-      <<~SQL, source_language, source, normalized, target
+      <<~SQL, [source_language, source, normalized, target]
         SELECT DISTINCT target_form.form AS target_lemma
         FROM forms AS source_form
         JOIN entries AS source_entry ON source_entry.rowid = source_form.entry_rowid
