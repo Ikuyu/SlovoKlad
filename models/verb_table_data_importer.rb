@@ -1,11 +1,25 @@
 # frozen_string_literal: true
 
 require 'json'
+require 'thread'
 require_relative 'verb_table'
 require_relative '../config/verb_language_templates'
 
 # Offline merge of packaged verb datasets into a user's language table.
 module VerbTableDataImporter
+  # Packaged datasets are immutable during an application session. Keep their
+  # parsed documents in memory so Tebako does not repeatedly access its virtual
+  # filesystem when a verb table is opened.
+  DATASET_DOCUMENT_CACHE = {}
+  DATASET_DOCUMENT_CACHE_MUTEX = Mutex.new
+
+  def load_verb_table_dataset_document(data_path)
+    cache_key = File.expand_path(data_path)
+    DATASET_DOCUMENT_CACHE_MUTEX.synchronize do
+      DATASET_DOCUMENT_CACHE[cache_key] ||= JSON.parse(File.read(cache_key, encoding: 'UTF-8'))
+    end
+  end
+
   # Replace all verb tables from the explicitly selected initial datasets.
   # The library's vocabulary subjects are not touched. Build and validate every
   # table before assigning anything so a malformed file cannot partially replace data.
@@ -26,7 +40,7 @@ module VerbTableDataImporter
       data_path = File.join(data_dir, "#{language}.json")
       next unless File.file?(data_path)
 
-      document = JSON.parse(File.read(data_path, encoding: 'UTF-8'))
+      document = load_verb_table_dataset_document(data_path)
       unless document.is_a?(Hash) && document['schema_version'] == 1 &&
              document['language'].to_s.downcase == language && document['verbs'].is_a?(Array) &&
              (document['sources'].nil? || document['sources'].is_a?(Array))
