@@ -52,6 +52,7 @@ def sample_arabic_from_cygnet(connection: sqlite3.Connection, limit: int, seed: 
         JOIN entries e ON e.rowid = f.entry_rowid
         JOIN languages l ON l.rowid = e.language_rowid
         WHERE l.code = ? AND e.pos = 'VERB' AND f.rank = 0
+          AND instr(f.form, ' ') = 0
         ORDER BY f.normalized_form, f.form
         """,
         (ARABIC_CODE,),
@@ -63,8 +64,17 @@ def sample_arabic_from_cygnet(connection: sqlite3.Connection, limit: int, seed: 
 LOOKUP_SQL = """
 SELECT DISTINCT
     source_form.form AS source_lemma,
+    synsets.rowid AS synset_rowid,
     synsets.ili AS synset_ili,
-    target_form.form AS target_lemma
+    target_form.form AS target_lemma,
+    (SELECT d.definition
+       FROM definitions d JOIN languages dl ON dl.rowid = d.language_rowid
+      WHERE d.synset_rowid = synsets.rowid AND dl.code = 'en'
+      ORDER BY d.rowid LIMIT 1) AS english_gloss,
+    (SELECT d.definition
+       FROM definitions d JOIN languages dl ON dl.rowid = d.language_rowid
+      WHERE d.synset_rowid = synsets.rowid AND dl.code = 'nl'
+      ORDER BY d.rowid LIMIT 1) AS dutch_gloss
 FROM forms AS source_form
 JOIN entries AS source_entry
     ON source_entry.rowid = source_form.entry_rowid
@@ -91,6 +101,21 @@ WHERE source_language.code = ?
   AND target_form.rank = 0
 ORDER BY synsets.ili, target_form.form
 """
+
+
+def source_verb_counts(connection: sqlite3.Connection, languages: list[str]) -> dict[str, int]:
+    placeholders = ",".join("?" for _ in languages)
+    rows = connection.execute(
+        f"""
+        SELECT l.code, COUNT(DISTINCT e.rowid)
+        FROM entries e
+        JOIN languages l ON l.rowid = e.language_rowid
+        WHERE l.code IN ({placeholders}) AND e.pos = 'VERB'
+        GROUP BY l.code
+        """,
+        languages,
+    ).fetchall()
+    return {language: count for language, count in rows}
 
 
 def inspect_lemma(connection: sqlite3.Connection, language: str, lemma: str) -> dict:
@@ -131,6 +156,7 @@ def inspect_lemma(connection: sqlite3.Connection, language: str, lemma: str) -> 
             "status": "source_verb_not_found",
             "dutch_verbs": "",
             "synsets": "",
+            "synset_details": "",
         }
 
     rows = connection.execute(
@@ -138,7 +164,19 @@ def inspect_lemma(connection: sqlite3.Connection, language: str, lemma: str) -> 
         (language, source_value, TARGET_LANGUAGE),
     ).fetchall()
     targets = sorted({row[2] for row in rows if row[2]})
-    synsets = sorted({row[1] for row in rows if row[1]})
+    synsets = sorted({row[2] for row in rows if row[2]})
+    details: dict[str, dict] = {}
+    for synset_rowid, ili, target, english_gloss, dutch_gloss in rows:
+        key_id = ili or f"rowid:{synset_rowid}"
+        item = details.setdefault(key_id, {
+            "english_gloss": english_gloss or "",
+            "dutch_gloss": dutch_gloss or "",
+            "dutch_verbs": [],
+        })
+        if target and target not in item["dutch_verbs"]:
+            item["dutch_verbs"].append(target)
+    for item in details.values():
+        item["dutch_verbs"].sort()
     return {
         "source_language": language,
         "source_lemma": lemma,
@@ -146,6 +184,7 @@ def inspect_lemma(connection: sqlite3.Connection, language: str, lemma: str) -> 
         "status": "dutch_verb_found" if targets else "no_dutch_verb_in_shared_synset",
         "dutch_verbs": " | ".join(targets),
         "synsets": " | ".join(synsets),
+        "synset_details": json.dumps(details, ensure_ascii=False, sort_keys=True),
     }
 
 
@@ -174,6 +213,7 @@ def main() -> None:
         )
         samples = sample_source_lists(args.limit, args.seed)
         samples[ARABIC_CODE] = sample_arabic_from_cygnet(connection, args.limit, args.seed)
+        database_verb_counts = source_verb_counts(connection, list(samples))
         rows = [
             inspect_lemma(connection, language, lemma)
             for language, lemmas in samples.items()
@@ -184,21 +224,21 @@ def main() -> None:
 
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    fields = ["source_language", "source_lemma", "source_match", "status", "dutch_verbs", "synsets"]
+    fields = ["source_language", "source_lemma", "source_match", "status", "dutch_verbs", "synsets", "synset_details"]
     with output.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)
 
-    print("| Brontaal | Getest | Bronlemma/-vorm gevonden | Nederlandse werkwoordvertaling | Geen koppeling | Niet gevonden |")
-    print("|---|---:|---:|---:|---:|---:|")
+    print("| Brontaal | Cygnet-werkwoordlemma's | Getest | Bronlemma/-vorm gevonden | Nederlandse werkwoordvertaling | Geen koppeling | Niet gevonden |")
+    print("|---|---:|---:|---:|---:|---:|---:|")
     for language in samples:
         subset = [row for row in rows if row["source_language"] == language]
         found = sum(row["status"] == "dutch_verb_found" for row in subset)
         missing = sum(row["status"] == "no_dutch_verb_in_shared_synset" for row in subset)
         matched = sum(row["status"] != "source_verb_not_found" for row in subset)
         absent = sum(row["status"] == "source_verb_not_found" for row in subset)
-        print(f"| {language} | {len(subset)} | {matched} | {found} | {missing} | {absent} |")
+        print(f"| {language} | {database_verb_counts.get(language, 0)} | {len(subset)} | {matched} | {found} | {missing} | {absent} |")
     found_total = sum(row["status"] == "dutch_verb_found" for row in rows)
     print(f"\nTotal: {found_total}/{len(rows)} source verbs have at least one Dutch VERB in a shared verb synset.")
     print(f"CSV: {output}")
