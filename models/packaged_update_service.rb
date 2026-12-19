@@ -16,6 +16,8 @@ class PackagedUpdateService
   HTTP_OPEN_TIMEOUT = 10
   HTTP_READ_TIMEOUT = 30
   MAX_REDIRECTS = 5
+  MAX_DOWNLOAD_BYTES = 500 * 1024 * 1024
+  MAX_MANIFEST_BYTES = 1024 * 1024
 
   Result = Struct.new(:status, :version, :error, keyword_init: true)
 
@@ -67,7 +69,7 @@ class PackagedUpdateService
     return Result.new(status: :not_configured) if url.empty?
 
     manifest = fetch_json(url)
-    version = manifest.fetch('version').to_s
+    version = manifest.fetch('version').to_s.sub(/\\Av/i, '')
     latest_version = Gem::Version.new(version)
     current_version = current_application_version
     return Result.new(status: :current) unless latest_version > current_version
@@ -105,8 +107,9 @@ class PackagedUpdateService
   end
 
   def fetch_json(url, redirects = 0)
-    response, final_uri = request_https(url, redirects)
+    response = request_https(url, redirects)
     raise "Update manifest request failed (HTTP #{response.code})." unless response.is_a?(Net::HTTPSuccess)
+    raise 'Update manifest exceeds the allowed size.' if response.body.to_s.bytesize > MAX_MANIFEST_BYTES
 
     parsed = JSON.parse(response.body)
     raise 'Update manifest must contain a JSON object.' unless parsed.is_a?(Hash)
@@ -138,7 +141,7 @@ class PackagedUpdateService
       return request_https(URI.join(uri.to_s, location).to_s, redirects + 1)
     end
 
-    [response, uri]
+    response
   end
 
   def download_executable(asset, target)
@@ -183,8 +186,18 @@ class PackagedUpdateService
 
           redirect_uri = URI.join(uri.to_s, location)
         elsif response.is_a?(Net::HTTPSuccess)
+          if response.content_length && response.content_length > MAX_DOWNLOAD_BYTES
+            raise 'The update executable exceeds the allowed download size.'
+          end
+
+          total_bytes = 0
           File.open(target, File::WRONLY | File::CREAT | File::EXCL, 0o700) do |file|
-            response.read_body { |chunk| file.write(chunk) }
+            response.read_body do |chunk|
+              total_bytes += chunk.bytesize
+              raise 'The update executable exceeds the allowed download size.' if total_bytes > MAX_DOWNLOAD_BYTES
+
+              file.write(chunk)
+            end
             file.flush
             file.fsync
           end

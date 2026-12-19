@@ -42,6 +42,18 @@ class PackagedUpdateServiceTest < Minitest::Test
     assert_includes error.message, 'HTTPS'
   end
 
+
+  def test_rejects_invalid_sha256_digests
+    service = PackagedUpdateService.new
+    error = assert_raises(RuntimeError) do
+      service.send(:validate_asset!, {
+        'url' => 'https://downloads.example.invalid/slovoklad',
+        'sha256' => 'not-a-digest'
+      })
+    end
+    assert_includes error.message, 'SHA-256'
+  end
+
   def test_quotes_windows_arguments
     service = PackagedUpdateService.new
     assert_equal '"C:\\Program Files\\SlovoKlad\\library.json"',
