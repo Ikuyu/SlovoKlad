@@ -10,6 +10,8 @@ end.freeze unless defined?(APP_ROOT)
 APP_ORIGINAL_ARGV = ARGV.dup.freeze unless defined?(APP_ORIGINAL_ARGV)
 
 require 'ratatui_ruby'
+require 'fileutils'
+require 'time'
 require_relative 'lib/performance_diagnostics'
 require 'clipboard'
 require 'io/console'
