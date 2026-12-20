@@ -1,6 +1,11 @@
 name: Package release icons without rebuilding
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/package-release-icons.yml'
   workflow_dispatch:
     inputs:
       windows_run_id:
@@ -38,7 +43,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.windows_run_id }}
+          run-id: ${{ inputs.windows_run_id || '50567462316' }}
           github-token: ${{ github.token }}
           name: windows-x86_64
           path: windows-assets
@@ -47,7 +52,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.macos_run_id }}
+          run-id: ${{ inputs.macos_run_id || '50562463548' }}
           github-token: ${{ github.token }}
           name: macos-x86_64
           path: macos-assets
@@ -116,7 +121,7 @@ jobs:
           TXT
           ditto -c -k --sequesterRsrc --keepParent packages/SlovoKlad-windows-x86_64 packages/SlovoKlad-windows-x86_64.zip
 
-          cp assets/logo.icns packages/logo.icns
+          cp packages/SlovoKlad.app/Contents/Resources/logo.icns packages/logo.icns
           cp assets/logo.ico packages/logo.ico
           ls -lh packages/*.zip packages/logo.*
 
@@ -133,7 +138,7 @@ jobs:
           retention-days: 7
 
       - name: Install SFTP client
-        if: ${{ inputs.publish }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish }}
         run: |
           brew install lftp
 
