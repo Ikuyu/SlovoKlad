@@ -1074,6 +1074,10 @@ def build_executable(terminal_command = nil, ruby_version: nil)
     # Preserve the v0.14.4 self-contained packaging mode while explicitly
     # selecting the newest complete runtime from Tebako's remote catalogue.
     command.concat(['-R', ruby_version, '-m', 'self-contained'])
+    # A self-contained package is already runnable from its carried bytes.
+    # Prevent Tebako's best-effort lazy cache seeding: an older cached
+    # slovoklad@0.0.0 must not trigger a digest-conflict warning at startup.
+    command << '--no-install' if platform == 'linux'
   else
     command.concat(['-R', ruby_version, '--embed=all'])
   end
