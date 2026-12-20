@@ -1048,7 +1048,7 @@ def build_executable(terminal_command = nil, ruby_version: nil)
     exit(1)
   end
 
-  FileUtils.mv(package_output, output)
+  FileUtils.mv(package_output, output) unless File.expand_path(package_output) == File.expand_path(output)
   success("Executable created: #{output} (Tebako package identity: #{package_name}@0.0.0)")
 
   create_macos_app_bundle
