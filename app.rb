@@ -3,6 +3,7 @@
 if ENV['SLOVOKLAD_BOOT_DIAGNOSTICS'] == '1'
   require 'digest'
   require 'yaml'
+  require 'json'
   require 'rbconfig'
   require 'etc'
   require 'socket'
@@ -32,14 +33,21 @@ if ENV['SLOVOKLAD_BOOT_DIAGNOSTICS'] == '1'
     { 'diagnostic_error' => "#{e.class}: #{e.message}" }
   end
   app_version = app_info['app_version'].to_s
+  build_info_path = File.join(__dir__, 'slovoklad-build-info.json')
+  build_info = begin
+    JSON.parse(File.read(build_info_path))
+  rescue StandardError => e
+    { 'diagnostic_error' => "#{e.class}: #{e.message}" }
+  end
   warn "app_info=#{app_info.inspect}"
   warn "app_version=#{app_version.empty? ? 'UNKNOWN' : app_version}"
-  build_number = ENV['SLOVOKLAD_BUILD_NUMBER'].to_s.strip
-  build_number = ENV['GITHUB_RUN_NUMBER'].to_s.strip if build_number.empty?
+  warn "embedded_build_info=#{build_info.inspect}"
+  build_number = build_info['build_number'].to_s.strip
+  build_number = ENV['SLOVOKLAD_BUILD_NUMBER'].to_s.strip if build_number.empty?
   build_number = "source-#{Digest::SHA256.file(__FILE__).hexdigest[0, 12]}" if build_number.empty?
   warn "build_number=#{build_number}"
 
-  fingerprint_files = %w[app.rb app_info.yml]
+  fingerprint_files = %w[app.rb app_info.yml slovoklad-build-info.json]
   fingerprint = Digest::SHA256.new
   fingerprint_files.each do |relative|
     absolute = File.join(__dir__, relative)
