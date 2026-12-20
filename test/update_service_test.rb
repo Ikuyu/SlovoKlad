@@ -43,7 +43,8 @@ class UpdateServiceTest < Minitest::Test
       service = UpdateService.new(root: directory, executable: false)
 
       error = assert_raises(RuntimeError) { service.send(:validate_source_install!) }
-      assert_includes error.message, 'Local changes detected'
+      assert_equal UpdateService::SOURCE_UPDATE_LOCAL_CHANGES, error.message
+      assert_equal UpdateService::SOURCE_UPDATE_LOCAL_CHANGES, service.check.error
     end
   end
 
