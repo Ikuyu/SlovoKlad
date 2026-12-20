@@ -272,7 +272,7 @@ jobs:
           ONECOM_SFTP_HOST: ssh.cu3xil2vh.service.one
           ONECOM_SFTP_USERNAME: cu3xil2vh_ssh
           ONECOM_SFTP_PASSWORD: ${{ secrets.ONECOM_SFTP_PASSWORD }}
-          ONECOM_SFTP_PATH: www/updates.slovoklad
+          ONECOM_SFTP_PATH: webroots/www/updates.slovoklad
         run: |
           test -n "$ONECOM_SFTP_PASSWORD" || {
             echo "Missing repository secret ONECOM_SFTP_PASSWORD"
@@ -284,6 +284,7 @@ jobs:
           set sftp:auto-confirm yes
           set net:timeout 30
           set net:max-retries 2
+          set cmd:fail-exit yes
           cd "$ONECOM_SFTP_PATH"
           put release-assets/slovoklad-linux-x86_64
           put release-assets/slovoklad-linux-aarch64
