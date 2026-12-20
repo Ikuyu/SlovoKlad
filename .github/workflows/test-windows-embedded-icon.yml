@@ -1,0 +1,122 @@
+name: Test embedded Windows icon (v0.14.5)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/test-windows-embedded-icon.yml'
+      - 'assets/logo.ico'
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful Windows release run containing the original executable
+        required: true
+        default: '50567462316'
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  patch-and-verify:
+    name: Add icon to existing Windows executable
+    runs-on: windows-latest
+    steps:
+      - name: Check out icon asset
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: assets/logo.ico
+          persist-credentials: false
+
+      - name: Download original Windows executable
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-x86_64
+          run-id: ${{ inputs.source_run_id || '50567462316' }}
+          github-token: ${{ github.token }}
+          path: original
+
+      - name: Preserve original and verify input
+        shell: pwsh
+        run: |
+          $source = Join-Path $PWD 'original/slovoklad-windows-x86_64.exe'
+          if (!(Test-Path $source)) { throw "Original executable missing: $source" }
+          $size = (Get-Item $source).Length
+          if ($size -lt 20MB) { throw "Original executable is unexpectedly small: $size bytes" }
+          New-Item -ItemType Directory -Force candidate | Out-Null
+          Copy-Item $source candidate/slovoklad-windows-x86_64.exe
+          Get-FileHash $source -Algorithm SHA256 | Format-List
+
+      - name: Download official Resource Hacker
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'resource_hacker.zip'
+          Invoke-WebRequest 'https://www.angusj.com/resourcehacker/resource_hacker.zip' -OutFile $archive
+          $toolDir = Join-Path $env:RUNNER_TEMP 'resource-hacker'
+          Expand-Archive -LiteralPath $archive -DestinationPath $toolDir -Force
+          $tool = Get-ChildItem $toolDir -Filter ResourceHacker.exe -Recurse | Select-Object -First 1
+          if (!$tool) { throw 'ResourceHacker.exe was not found in the official archive.' }
+          "RESOURCE_HACKER=$($tool.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Add the embedded application icon
+        shell: pwsh
+        run: |
+          $inputExe = (Resolve-Path 'original/slovoklad-windows-x86_64.exe').Path
+          $outputExe = Join-Path $PWD 'candidate/slovoklad-windows-x86_64.exe'
+          $icon = (Resolve-Path 'assets/logo.ico').Path
+          & $env:RESOURCE_HACKER -open $inputExe -save $outputExe -resource $icon -mask 'ICONGROUP,MAINICON,' -action addoverwrite -log CONSOLE
+          if ($LASTEXITCODE -ne 0) { throw "Resource Hacker failed with exit code $LASTEXITCODE" }
+          if (!(Test-Path $outputExe)) { throw 'Patched executable was not created.' }
+          $newSize = (Get-Item $outputExe).Length
+          if ($newSize -lt 20MB) { throw "Patched executable is unexpectedly small: $newSize bytes" }
+          Write-Host "Patched executable size: $newSize bytes"
+
+      - name: Verify PE structure, icon resource, and embedded runtime
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check pefile
+          @'
+          import hashlib
+          import pefile
+          from pathlib import Path
+
+          original = Path("original/slovoklad-windows-x86_64.exe")
+          patched = Path("candidate/slovoklad-windows-x86_64.exe")
+          source_pe = pefile.PE(str(original), fast_load=False)
+          patched_pe = pefile.PE(str(patched), fast_load=False)
+
+          assert source_pe.FILE_HEADER.Machine == 0x8664, "Original is not Windows x86_64 PE"
+          assert patched_pe.FILE_HEADER.Machine == 0x8664, "Patched executable is not Windows x86_64 PE"
+          assert patched_pe.OPTIONAL_HEADER.DATA_DIRECTORY[2].VirtualAddress != 0, "PE resource directory is missing"
+
+          icon_groups = []
+          if hasattr(patched_pe, "DIRECTORY_ENTRY_RESOURCE"):
+              for entry in patched_pe.DIRECTORY_ENTRY_RESOURCE.entries:
+                  if entry.id == 14:
+                      icon_groups.append(entry)
+          assert icon_groups, "No RT_GROUP_ICON resource found after patching"
+
+          before = source_pe.get_overlay() or b""
+          after = patched_pe.get_overlay() or b""
+          assert before, "Original executable has no detectable Tebako overlay; refusing to claim runtime preservation"
+          assert hashlib.sha256(before).digest() == hashlib.sha256(after).digest(), (
+              "Tebako overlay changed during resource editing; candidate must not be published"
+          )
+
+          print("PE architecture: x86_64")
+          print(f"Icon group resource: present ({len(icon_groups)} group entry)")
+          print(f"Tebako overlay: byte-for-byte identical ({len(after)} bytes)")
+          print(f"Original SHA-256: {hashlib.sha256(original.read_bytes()).hexdigest()}")
+          print(f"Patched SHA-256:  {hashlib.sha256(patched.read_bytes()).hexdigest()}")
+          '@ | Set-Content -Path verify_pe.py -Encoding utf8
+          python verify_pe.py
+
+      - name: Upload candidate for review (not published)
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-x86_64-embedded-icon-candidate
+          path: candidate/slovoklad-windows-x86_64.exe
+          if-no-files-found: error
+          retention-days: 7
