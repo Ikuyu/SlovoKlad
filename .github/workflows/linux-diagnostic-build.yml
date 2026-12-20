@@ -71,6 +71,32 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: ruby build.rb < /dev/null
 
+      - name: Smoke-test Linux executable startup
+        shell: bash
+        run: |
+          set +e
+          mkdir -p "$RUNNER_TEMP/slovoklad-home" "$RUNNER_TEMP/slovoklad-state" "$RUNNER_TEMP/slovoklad-config"
+          HOME="$RUNNER_TEMP/slovoklad-home" \\
+          XDG_STATE_HOME="$RUNNER_TEMP/slovoklad-state" \\
+          XDG_CONFIG_HOME="$RUNNER_TEMP/slovoklad-config" \\
+          TERM=xterm timeout 12s script -q -c "timeout 8s ./dist/linux/slovoklad" /dev/null > startup.log 2>&1
+          status=$?
+          set -e
+
+          if grep -q 'tebako-bootstrap:' startup.log; then
+            cat startup.log
+            echo "Tebako bootstrap output detected during executable startup."
+            exit 1
+          fi
+
+          if [ "$status" -ne 0 ] && [ "$status" -ne 124 ] && [ "$status" -ne 137 ]; then
+            cat startup.log
+            echo "Executable exited unexpectedly with status $status."
+            exit "$status"
+          fi
+
+          echo "Executable started without entering the Tebako bootstrap loop."
+
       - name: Stage diagnostic executable
         run: |
           test -f dist/linux/slovoklad
