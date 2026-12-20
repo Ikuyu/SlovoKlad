@@ -64,7 +64,7 @@ jobs:
           sudo apt-get install -y build-essential imagemagick fonts-liberation libarchive-dev libssl-dev libyaml-dev libsqlite3-dev zlib1g-dev libreadline-dev libffi-dev
 
       - name: Install macOS build dependencies
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && matrix.platform != 'macos-x86_64'
         timeout-minutes: 10
         env:
           HOMEBREW_NO_AUTO_UPDATE: '1'
@@ -80,6 +80,28 @@ jobs:
       - name: Install Windows build dependencies
         if: runner.os == 'Windows'
         run: choco install imagemagick.app -y
+
+      - name: Disable optional macOS icon packaging for Intel release
+        if: matrix.platform == 'macos-x86_64'
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("build.rb")
+          source = path.read_text(encoding="utf-8")
+          replacements = {
+              "  create_macos_app_bundle\n": "  create_macos_app_bundle unless ENV['SLOVOKLAD_SKIP_MACOS_ICON'] == '1'\n",
+              "  ensure_icon_tools\n": "  ensure_icon_tools unless ENV['SLOVOKLAD_SKIP_MACOS_ICON'] == '1'\n",
+              "  prepare_icon_assets\n": "  prepare_icon_assets unless ENV['SLOVOKLAD_SKIP_MACOS_ICON'] == '1'\n",
+          }
+          for old, new in replacements.items():
+              if source.count(old) != 1:
+                  raise SystemExit(f"Expected exactly one occurrence of {old.strip()!r}")
+              source = source.replace(old, new, 1)
+          path.write_text(source, encoding="utf-8")
+          PY
+          ruby -c build.rb
 
       - name: Install Tebako (Linux and macOS)
         if: runner.os != 'Windows'
@@ -133,6 +155,7 @@ jobs:
         shell: bash
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          SLOVOKLAD_SKIP_MACOS_ICON: ${{ matrix.platform == 'macos-x86_64' && '1' || '0' }}
         run: ruby build.rb < /dev/null
 
       - name: Stage release executable
