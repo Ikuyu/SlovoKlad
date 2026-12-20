@@ -18,6 +18,7 @@ on:
         options:
           - all
           - windows-x86_64
+          - macos-x86_64
       reuse_run_id:
         description: Previous successful release run ID whose artifacts should be reused
         required: false
