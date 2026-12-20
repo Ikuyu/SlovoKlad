@@ -963,7 +963,9 @@ def print_build_overview(name)
 end
 
 def legacy_tebako_build?
-  ENV['SLOVOKLAD_LEGACY_TEBAKO_BUILD'] == '1'
+  # Linux uses the last known working packaging mode (v0.14.4).
+  # The environment switch remains available to compare other platforms.
+  current_platform == 'linux' || ENV['SLOVOKLAD_LEGACY_TEBAKO_BUILD'] == '1'
 end
 
 def build_executable(terminal_command = nil, ruby_version: nil)
@@ -992,7 +994,7 @@ def build_executable(terminal_command = nil, ruby_version: nil)
   ]
 
   if legacy_tebako_build?
-    # Diagnostic compatibility path matching the v0.14.4 press arguments.
+    # Compatibility path matching the v0.14.4 press arguments.
     command.concat(['-m', 'self-contained'])
   else
     command.concat(['-R', ruby_version, '--embed=all'])
@@ -1060,7 +1062,7 @@ begin
 
   ruby_version = legacy_build ? nil : tebako_ruby_version
   info("Tebako Ruby runtime version: #{ruby_version}") unless legacy_build
-  info('Using v0.14.4 Tebako press arguments for diagnostic build.') if legacy_build
+  info('Using v0.14.4-compatible Tebako press arguments.') if legacy_build
 
   prepare_staging_directory
   prepare_icon_assets
