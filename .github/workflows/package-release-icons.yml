@@ -2,6 +2,8 @@ name: Package release icons without rebuilding
 
 on:
   push:
+    branches:
+      - main
     paths:
       - '.github/workflows/package-release-icons.yml'
   workflow_dispatch:
@@ -41,7 +43,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.windows_run_id }}
+          run-id: ${{ inputs.windows_run_id || '50567462316' }}
           github-token: ${{ github.token }}
           name: windows-x86_64
           path: windows-assets
@@ -50,7 +52,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.macos_run_id }}
+          run-id: ${{ inputs.macos_run_id || '50562463548' }}
           github-token: ${{ github.token }}
           name: macos-x86_64
           path: macos-assets
