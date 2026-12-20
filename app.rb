@@ -1476,9 +1476,9 @@ class RatatuiRubyApp
       # Wait until the startup screen has been dismissed before checking for updates.
       # This ensures the notification can be shown in the main interface.
       start_update_check unless @active_focus == :startup_screen
-      process_update_check_result
-      process_manual_update_check_result
-      process_update_execution_result
+      safely_process_update_phase('automatic update result') { process_update_check_result }
+      safely_process_update_phase('manual update result') { process_manual_update_check_result }
+      safely_process_update_phase('update execution result') { process_update_execution_result }
       # A menu action can request quit without going through the key-event
       # return path. Honour that request before rendering or polling again.
       if quit_requested?
@@ -1539,6 +1539,22 @@ class RatatuiRubyApp
     end
   end
 
+  # Keep update-result processing failures from terminating the TUI process.
+  def safely_process_update_phase(context)
+    yield
+  rescue StandardError => e
+    report_runtime_error(context, e)
+  end
+
+  # Record lightweight progress markers in the same persistent diagnostic log.
+  def report_runtime_event(message)
+    log_path = File.join(Dir.home, '.local', 'state', 'slovoklad', 'runtime-errors.log')
+    FileUtils.mkdir_p(File.dirname(log_path))
+    File.open(log_path, 'a') { |file| file.puts("[#{Time.now.utc.iso8601}] #{message}") }
+  rescue StandardError => e
+    warn("SlovoKlad diagnostic logging failed: #{e.class}: #{e.message}")
+  end
+
   # Keep an unexpected input-handler exception from terminating the TUI process.
   # The diagnostic log makes the original failure available even when the terminal
   # emulator closes or the status message is difficult to read.
@@ -1556,11 +1572,15 @@ class RatatuiRubyApp
       # Reporting the original error must not trigger a second application failure.
     end
 
-    trigger_statusbar_message(
-      "Interne fout bij invoer; SlovoKlad blijft actief. Log: #{log_path}",
-      type: :error,
-      beep: false
-    )
+    begin
+      trigger_statusbar_message(
+        "Interne fout (#{context}); SlovoKlad blijft actief. Log: #{log_path}",
+        type: :error,
+        beep: false
+      )
+    rescue StandardError => reporting_error
+      warn("SlovoKlad could not display the diagnostic message: #{reporting_error.class}: #{reporting_error.message}")
+    end
     warn(details)
     false
   end
