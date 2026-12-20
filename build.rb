@@ -964,11 +964,12 @@ def print_build_overview(name)
 end
 
 # Tebako 2.8.x assigns every pressed executable package version 0.0.0.
-# Give each distinct staged payload a distinct package name so the runtime
-# cache cannot confuse a new SlovoKlad build with older bytes under the same
-# slovoklad@0.0.0 identity. The public executable filename remains unchanged.
+# Include a per-build nonce in the package name so even a repeat build of the
+# same staged files cannot collide with older bytes in the runtime cache.
+# The public executable filename remains unchanged.
 def tebako_payload_id(directory)
   digest = Digest::SHA256.new
+  digest.update(Time.now.utc.iso8601(9))
   Find.find(directory) do |path|
     next unless File.file?(path) && !File.symlink?(path)
 
