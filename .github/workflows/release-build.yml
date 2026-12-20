@@ -178,6 +178,10 @@ jobs:
           tag="${{ github.event.inputs.tag || github.ref_name }}"
           version="${tag#v}"
           app_version="$(ruby -e "require 'yaml'; puts YAML.safe_load_file('app_info.yml').fetch('app_version')")"
+          if [[ "${{ inputs.test_publish }}" == "true" && "${{ inputs.platform }}" != "macos-arm64" ]]; then
+            echo "Test publishing requires platform=macos-arm64"
+            exit 1
+          fi
           if [[ "${{ inputs.test_publish }}" == "true" ]]; then
             ruby -ryaml -e 'p=ARGV.fetch(0); d=YAML.safe_load_file(p); d["app_version"]=ARGV.fetch(1); File.write(p, d.to_yaml)' app_info.yml "$version"
             app_version="$(ruby -e "require 'yaml'; puts YAML.safe_load_file('app_info.yml').fetch('app_version')")"
