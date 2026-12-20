@@ -144,6 +144,9 @@ module UpdateHandler
       @quit_requested = true
     when :replaced
       # Leave the TUI cleanly before exec so the terminal state is restored.
+      # The replacement may carry a different Tebako payload digest; discard
+      # the shared legacy cache only after the TUI has fully shut down.
+      @clear_tebako_cache_before_restart = true
       @restart_command = [result.executable_path, *original_application_arguments]
       @quit_requested = true
     when :updated
