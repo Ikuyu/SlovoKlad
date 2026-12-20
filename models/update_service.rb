@@ -47,7 +47,6 @@ class UpdateService
     return PackagedUpdateService.new.update! if @executable
 
     validate_source_install!
-    restore_app_info_for_test! if ignore_app_info_for_test?
     git!('fetch', '--quiet', 'origin', 'main')
     ahead = git!('rev-list', '--count', 'origin/main..HEAD').strip.to_i
     raise 'Local commits are not present on origin/main; automatic updates are blocked.' if ahead.positive?
@@ -81,15 +80,6 @@ class UpdateService
       ENV['TEBAKO'].to_s == '1'
   end
 
-  def ignore_app_info_for_test?
-    ENV['SLOVOKLAD_IGNORE_APP_INFO'] == '1'
-  end
-
-  # The explicit test override discards only the local app_info.yml edit before pulling.
-  def restore_app_info_for_test!
-    git!('restore', '--source=HEAD', '--staged', '--worktree', '--', 'app_info.yml')
-  end
-
   def validate_source_install!
     git_directory = File.join(@root, '.git')
     raise 'This installation is not a Git clone; automatic source updates are unavailable.' unless File.exist?(git_directory)
@@ -104,7 +94,6 @@ class UpdateService
     raise 'The origin remote is not the SlovoKlad GitHub repository.' unless self.class.valid_repository_url?(remote)
 
     dirty = git!('status', '--porcelain', '--untracked-files=all').lines
-    dirty.reject! { |line| ignore_app_info_for_test? && line[3..].to_s.strip == 'app_info.yml' }
     raise SOURCE_UPDATE_LOCAL_CHANGES unless dirty.empty?
 
     true
