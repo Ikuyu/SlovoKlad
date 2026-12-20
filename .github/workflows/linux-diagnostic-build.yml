@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - diagnose-manual-update-exit
+      - diagnose/legacy-tebako-build
     paths:
       - '.github/workflows/linux-diagnostic-build.yml'
       - 'app.rb'
