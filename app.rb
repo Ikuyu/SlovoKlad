@@ -1,12 +1,76 @@
-# Temporary one-shot bootstrap diagnostics. Set SLOVOKLAD_BOOT_DIAGNOSTICS=1
-# to stop before loading the TUI and expose the environment Ruby actually sees.
+# One-shot diagnostics. Enable before launching with SLOVOKLAD_BOOT_DIAGNOSTICS=1.
+# This intentionally exits before loading the TUI or touching user data.
 if ENV['SLOVOKLAD_BOOT_DIAGNOSTICS'] == '1'
-  warn 'SLOVOKLAD_BOOT_DIAGNOSTICS: Ruby entry point reached; stopping intentionally.'
-  warn "pid=#{Process.pid} ppid=#{Process.ppid} ruby=#{RUBY_VERSION} platform=#{RUBY_PLATFORM}"
-  %w[HOME TMPDIR PATH TEBAKO_RUNTIME_LAZY TEBAKO_OFFLINE TEBAKO_CACHE_DIR TEBAKO_HOME].each do |key|
-    warn "#{key}=#{ENV[key].inspect}"
+  require 'digest'
+  require 'yaml'
+  require 'rbconfig'
+  require 'etc'
+  require 'socket'
+
+  warn '========== SLOVOKLAD BOOT DIAGNOSTICS BEGIN =========='
+  warn 'diagnostic_schema=2'
+  warn "timestamp_utc=#{Time.now.utc.iso8601 rescue Time.now.utc.to_s}"
+  warn "pid=#{Process.pid} ppid=#{Process.ppid}"
+  warn "uid=#{Process.uid} euid=#{Process.euid} gid=#{Process.gid} egid=#{Process.egid}"
+  warn "hostname=#{Socket.gethostname.inspect}"
+  warn "cwd=#{Dir.pwd.inspect}"
+  warn "$0=#{$0.inspect} executable=#{RbConfig.ruby.inspect}"
+  warn "ruby_engine=#{defined?(RUBY_ENGINE) ? RUBY_ENGINE : 'unknown'} ruby_version=#{RUBY_VERSION}"
+  warn "ruby_patchlevel=#{RUBY_PATCHLEVEL} ruby_revision=#{defined?(RUBY_REVISION) ? RUBY_REVISION : 'unknown'}"
+  warn "ruby_platform=#{RUBY_PLATFORM} host_cpu=#{RbConfig::CONFIG['host_cpu']} host_os=#{RbConfig::CONFIG['host_os']}"
+  warn "ruby_description=#{RUBY_DESCRIPTION.inspect}"
+  warn "ruby_config_arch=#{RbConfig::CONFIG['arch'].inspect}"
+  warn "ruby_prefix=#{RbConfig::CONFIG['prefix'].inspect}"
+  warn "ruby_gem_path=#{Gem.path.inspect}" if defined?(Gem)
+  warn "load_path=#{$LOAD_PATH.inspect}"
+
+  info_path = File.join(__dir__, 'app_info.yml')
+  app_info = begin
+    YAML.safe_load(File.read(info_path), permitted_classes: [], aliases: false) || {}
+  rescue StandardError => e
+    { 'diagnostic_error' => "#{e.class}: #{e.message}" }
+  end
+  app_version = app_info['app_version'].to_s
+  warn "app_info=#{app_info.inspect}"
+  warn "app_version=#{app_version.empty? ? 'UNKNOWN' : app_version}"
+  build_number = ENV['SLOVOKLAD_BUILD_NUMBER'].to_s.strip
+  build_number = ENV['GITHUB_RUN_NUMBER'].to_s.strip if build_number.empty?
+  warn "build_number=#{build_number.empty? ? 'not-embedded' : build_number}"
+
+  fingerprint_files = %w[app.rb app_info.yml]
+  fingerprint = Digest::SHA256.new
+  fingerprint_files.each do |relative|
+    absolute = File.join(__dir__, relative)
+    if File.file?(absolute)
+      file_digest = Digest::SHA256.file(absolute).hexdigest
+      fingerprint.update(relative)
+      fingerprint.update(file_digest)
+      stat = File.stat(absolute)
+      warn "file=#{relative} size=#{stat.size} mtime_utc=#{stat.mtime.utc.iso8601} sha256=#{file_digest}"
+    else
+      warn "file=#{relative} MISSING"
+    end
+  end
+  warn "build_fingerprint_sha256=#{fingerprint.hexdigest}"
+  warn "entrypoint_realpath=#{File.realpath(__FILE__) rescue __FILE__}"
+  warn "app_root_realpath=#{File.realpath(__dir__) rescue __dir__}"
+
+  %w[HOME USER LOGNAME SHELL PWD TMPDIR TEMP TMP PATH TERM COLORTERM TERM_PROGRAM TERM_PROGRAM_VERSION
+     TEBAKO_RUNTIME_LAZY TEBAKO_OFFLINE TEBAKO_CACHE_DIR TEBAKO_HOME TEBAKO_RUNTIME
+     TEBAKO_PACKAGE TEBAKO_PACKAGE_NAME TEBAKO_PAYLOAD TEBAKO_PAYLOAD_ID
+     SLOVOKLAD_BUILD_NUMBER SLOVOKLAD_BUILD_COMMIT SLOVOKLAD_BOOT_DIAGNOSTICS
+     RUBYOPT RUBYLIB GEM_HOME GEM_PATH BUNDLE_GEMFILE].each do |key|
+    warn "env.#{key}=#{ENV[key].inspect}"
+  end
+  ENV.keys.grep(/\\A(?:TEBAKO|SLOVOKLAD|RUBY|GEM|BUNDLE)_/).sort.each do |key|
+    next if %w[TEBAKO_RUNTIME_LAZY TEBAKO_OFFLINE TEBAKO_CACHE_DIR TEBAKO_HOME
+               SLOVOKLAD_BUILD_NUMBER SLOVOKLAD_BUILD_COMMIT SLOVOKLAD_BOOT_DIAGNOSTICS
+               RUBYOPT RUBYLIB GEM_HOME GEM_PATH BUNDLE_GEMFILE].include?(key)
+
+    warn "env.extra.#{key}=#{ENV[key].inspect}"
   end
   warn "argv=#{ARGV.inspect}"
+  warn "========== SLOVOKLAD BOOT DIAGNOSTICS END (intentional exit 78) =========="
   exit 78
 end
 
