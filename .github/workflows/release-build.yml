@@ -234,6 +234,13 @@ jobs:
           path: release-assets
           merge-multiple: true
 
+      - name: Download newly built platform executables for test publish
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_publish }}
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
       - name: Download newly built platform executables
         if: ${{ !inputs.test_publish }}
         uses: actions/download-artifact@v4
@@ -291,7 +298,7 @@ jobs:
           if not path.is_file():
               raise SystemExit(f'Missing test executable: {path}')
           manifest = {'version': os.environ['RELEASE_TAG'].removeprefix('v'), 'platforms': {'macos-arm64': {'url': f'https://tope.nu/updates.slovoklad/test/{filename}', 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}}}
-          (Path('release-assets') / 'update-manifest.json').write_text(json.dumps(manifest, indent=2) + '\\n', encoding='utf-8')
+          (Path('release-assets') / 'update-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
           PY
 
       - name: Install SFTP client
