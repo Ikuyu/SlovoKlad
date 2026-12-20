@@ -1,4 +1,4 @@
-name: Linux diagnostic build
+name: Linux executable regression build
 
 on:
   push:
@@ -38,11 +38,11 @@ permissions:
 
 jobs:
   build-linux-x86_64:
-    name: Build Linux x86_64 diagnostic executable
+    name: Build Linux x86_64 executable
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Check out diagnostic source
+      - name: Check out source
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
@@ -66,7 +66,7 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           tebako info system --json
 
-      - name: Build diagnostic executable
+      - name: Build Linux executable
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: ruby build.rb < /dev/null
@@ -153,31 +153,6 @@ jobs:
             exit 1
           fi
 
-          # Prove the native bootstrap hands control to app.rb even with the
-          # legacy payload already cached. The diagnostic guard exits 78 on purpose.
-          set +e
-          env HOME="$RUNNER_TEMP/legacy-home" \
-              XDG_STATE_HOME="$RUNNER_TEMP/legacy-state" \
-              XDG_CONFIG_HOME="$RUNNER_TEMP/legacy-config" \
-              TERM=xterm SLOVOKLAD_BOOT_DIAGNOSTICS=1 \
-              timeout 15s script -e -q -c '"$RUNNER_TEMP/slovoklad-fixed"' /dev/null > fixed-diagnostics.log 2>&1
-          diagnostic_status=$?
-          set -e
-
-          if [ "$diagnostic_status" -ne 78 ] ||
-             ! grep -Fq 'SLOVOKLAD BOOT DIAGNOSTICS BEGIN' fixed-diagnostics.log ||
-             ! grep -Fq 'SLOVOKLAD BOOT DIAGNOSTICS END (intentional exit 78)' fixed-diagnostics.log; then
-            cat fixed-diagnostics.log
-            echo "Fixed executable did not reach the app.rb diagnostic guard with the legacy cache present (status $diagnostic_status)."
-            exit 1
-          fi
-
-          if grep -Eq 'lazy seed.*DIFFERENT digest|cannot execute runtime|Argument list too long' fixed-diagnostics.log; then
-            cat fixed-diagnostics.log
-            echo "Tebako reported a bootstrap/cache conflict before handing control to app.rb."
-            exit 1
-          fi
-
           # Now run the fixed executable against that exact same cache.
           set +e
           env HOME="$RUNNER_TEMP/legacy-home" \
@@ -205,23 +180,3 @@ jobs:
           # temporarily overwrote dist/linux/slovoklad with the legacy fixture.
           cp "$RUNNER_TEMP/slovoklad-fixed" dist/linux/slovoklad
 
-      - name: Stage diagnostic executable
-        shell: bash
-        run: |
-          test -f dist/linux/slovoklad
-          mkdir -p diagnostic-artifact
-          cp dist/linux/slovoklad diagnostic-artifact/slovoklad-linux-x86_64-diagnostic
-          tebako inspect diagnostic-artifact/slovoklad-linux-x86_64-diagnostic --json --manifest | sed -n '/^{/,$p' > "$RUNNER_TEMP/artifact-package.json"
-          if ! jq -e '[.slots[].manifest.identity.name | select(type == "string")] | any(startswith("slovoklad-"))' "$RUNNER_TEMP/artifact-package.json" >/dev/null; then
-            cat "$RUNNER_TEMP/artifact-package.json"
-            echo "Diagnostic artifact does not contain the fixed, content-versioned package identity."
-            exit 1
-          fi
-
-      - name: Upload diagnostic artifact (not published)
-        uses: actions/upload-artifact@v4
-        with:
-          name: slovoklad-linux-x86_64-diagnostic
-          path: diagnostic-artifact/slovoklad-linux-x86_64-diagnostic
-          if-no-files-found: error
-          retention-days: 7
