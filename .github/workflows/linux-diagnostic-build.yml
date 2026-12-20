@@ -74,18 +74,24 @@ jobs:
       - name: Smoke-test Linux executable startup
         shell: bash
         run: |
-          set +e
           mkdir -p "$RUNNER_TEMP/slovoklad-home" "$RUNNER_TEMP/slovoklad-state" "$RUNNER_TEMP/slovoklad-config"
-          HOME="$RUNNER_TEMP/slovoklad-home" \\
-          XDG_STATE_HOME="$RUNNER_TEMP/slovoklad-state" \\
-          XDG_CONFIG_HOME="$RUNNER_TEMP/slovoklad-config" \\
-          TERM=xterm timeout 12s script -q -c "timeout 8s ./dist/linux/slovoklad" /dev/null > startup.log 2>&1
+          set +e
+          env HOME="$RUNNER_TEMP/slovoklad-home" \
+              XDG_STATE_HOME="$RUNNER_TEMP/slovoklad-state" \
+              XDG_CONFIG_HOME="$RUNNER_TEMP/slovoklad-config" \
+              TERM=xterm timeout 8s script -q -c "./dist/linux/slovoklad" /dev/null > startup.log 2>&1
           status=$?
           set -e
 
-          if grep -q 'tebako-bootstrap:' startup.log; then
+          if grep -Eq 'lazy seed.*DIFFERENT digest|cannot execute runtime|Argument list too long' startup.log; then
             cat startup.log
-            echo "Tebako bootstrap output detected during executable startup."
+            echo "Tebako runtime/bootstrap failure detected during executable startup."
+            exit 1
+          fi
+
+          if ! grep -q 'runtime ruby-' startup.log; then
+            cat startup.log
+            echo "Tebako runtime did not reach application startup."
             exit 1
           fi
 
@@ -95,7 +101,7 @@ jobs:
             exit "$status"
           fi
 
-          echo "Executable started without entering the Tebako bootstrap loop."
+          echo "Executable reached application startup without a Tebako bootstrap loop."
 
       - name: Stage diagnostic executable
         run: |
