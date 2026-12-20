@@ -67,7 +67,8 @@ jobs:
           $outputExe = Join-Path $PWD 'candidate/slovoklad-windows-x86_64.exe'
           $icon = (Resolve-Path 'assets/logo.ico').Path
           & $env:RESOURCE_HACKER -open $inputExe -save $outputExe -resource $icon -mask 'ICONGROUP,MAINICON,' -action addoverwrite -log CONSOLE
-          if ($LASTEXITCODE -ne 0) { throw "Resource Hacker failed with exit code $LASTEXITCODE" }
+          # Resource Hacker is a GUI-subsystem executable and may not set PowerShell's LASTEXITCODE.
+          # The following PE/resource/overlay checks are the authoritative success criteria.
           if (!(Test-Path $outputExe)) { throw 'Patched executable was not created.' }
           $newSize = (Get-Item $outputExe).Length
           if ($newSize -lt 20MB) { throw "Patched executable is unexpectedly small: $newSize bytes" }
