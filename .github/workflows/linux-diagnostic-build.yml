@@ -105,10 +105,22 @@ jobs:
           # First create the exact pre-fix package identity used by existing installations.
           SLOVOKLAD_TEBAKO_PACKAGE_NAME=slovoklad ruby build.rb < /dev/null
           cp dist/linux/slovoklad "$RUNNER_TEMP/slovoklad-legacy"
+          tebako inspect "$RUNNER_TEMP/slovoklad-legacy" --json --manifest > "$RUNNER_TEMP/legacy-package.json"
+          if ! jq -e '[.slots[].manifest.identity.name] | any(. == "slovoklad")' "$RUNNER_TEMP/legacy-package.json" >/dev/null; then
+            cat "$RUNNER_TEMP/legacy-package.json"
+            echo "Legacy fixture does not contain the expected slovoklad payload identity."
+            exit 1
+          fi
 
           # Then build the fixed package with its unique internal identity.
           ruby build.rb < /dev/null
           cp dist/linux/slovoklad "$RUNNER_TEMP/slovoklad-fixed"
+          tebako inspect "$RUNNER_TEMP/slovoklad-fixed" --json --manifest > "$RUNNER_TEMP/fixed-package.json"
+          if ! jq -e '[.slots[].manifest.identity.name] | any(startswith("slovoklad-"))' "$RUNNER_TEMP/fixed-package.json" >/dev/null; then
+            cat "$RUNNER_TEMP/fixed-package.json"
+            echo "Fixed executable still embeds the legacy slovoklad payload identity; output-file renaming is not a fix."
+            exit 1
+          fi
 
           mkdir -p "$RUNNER_TEMP/legacy-home" "$RUNNER_TEMP/legacy-state" "$RUNNER_TEMP/legacy-config"
 
