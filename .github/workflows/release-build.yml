@@ -103,6 +103,28 @@ jobs:
           PY
           ruby -c build.rb
 
+      - name: Disable Windows icon modification for release executable
+        if: matrix.platform == 'windows-x86_64'
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("build.rb")
+          source = path.read_text(encoding="utf-8")
+          replacements = {
+              "  embed_windows_icon\n": "  embed_windows_icon unless ENV['SLOVOKLAD_SKIP_WINDOWS_ICON'] == '1'\n",
+              "  ensure_icon_tools\n": "  ensure_icon_tools unless ENV['SLOVOKLAD_SKIP_WINDOWS_ICON'] == '1'\n",
+              "  prepare_icon_assets\n": "  prepare_icon_assets unless ENV['SLOVOKLAD_SKIP_WINDOWS_ICON'] == '1'\n",
+          }
+          for old, new in replacements.items():
+              if source.count(old) != 1:
+                  raise SystemExit(f"Expected exactly one occurrence of {old.strip()!r}")
+              source = source.replace(old, new, 1)
+          path.write_text(source, encoding="utf-8")
+          PY
+          ruby -c build.rb
+
       - name: Install Tebako (Linux and macOS)
         if: runner.os != 'Windows'
         shell: bash
@@ -156,6 +178,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           SLOVOKLAD_SKIP_MACOS_ICON: ${{ matrix.platform == 'macos-x86_64' && '1' || '0' }}
+          SLOVOKLAD_SKIP_WINDOWS_ICON: ${{ matrix.platform == 'windows-x86_64' && '1' || '0' }}
         run: ruby build.rb < /dev/null
 
       - name: Stage release executable
