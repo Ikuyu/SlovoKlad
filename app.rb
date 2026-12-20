@@ -603,7 +603,6 @@ class RatatuiRubyApp
     if @restart_command
       SlovoKladRuntimeLog.write('restart_exec_start', command: @restart_command, cwd: Dir.pwd)
       begin
-        clear_tebako_cache_before_restart! if @clear_tebako_cache_before_restart
         exec(*@restart_command)
       rescue StandardError => e
         SlovoKladRuntimeLog.write('restart_exec_failed', class: e.class.name, message: e.message, backtrace: e.backtrace)
