@@ -23,6 +23,15 @@ on:
         description: Previous successful release run ID whose artifacts should be reused
         required: false
         type: string
+      additional_reuse_run_id:
+        description: Optional second release run ID whose artifacts should also be reused
+        required: false
+        type: string
+      publish:
+        description: Publish the combined release files to one.com after building
+        required: true
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -154,6 +163,7 @@ jobs:
 
   publish:
     name: Publish update files to one.com
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish }}
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -162,6 +172,15 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           run-id: ${{ inputs.reuse_run_id }}
+          github-token: ${{ github.token }}
+          path: release-assets
+          merge-multiple: true
+
+      - name: Reuse artifacts from an additional release run
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.additional_reuse_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.additional_reuse_run_id }}
           github-token: ${{ github.token }}
           path: release-assets
           merge-multiple: true
