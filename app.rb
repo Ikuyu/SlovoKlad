@@ -1,3 +1,15 @@
+# Temporary one-shot bootstrap diagnostics. Set SLOVOKLAD_BOOT_DIAGNOSTICS=1
+# to stop before loading the TUI and expose the environment Ruby actually sees.
+if ENV['SLOVOKLAD_BOOT_DIAGNOSTICS'] == '1'
+  warn 'SLOVOKLAD_BOOT_DIAGNOSTICS: Ruby entry point reached; stopping intentionally.'
+  warn "pid=#{Process.pid} ppid=#{Process.ppid} ruby=#{RUBY_VERSION} platform=#{RUBY_PLATFORM}"
+  %w[HOME TMPDIR PATH TEBAKO_RUNTIME_LAZY TEBAKO_OFFLINE TEBAKO_CACHE_DIR TEBAKO_HOME].each do |key|
+    warn "#{key}=#{ENV[key].inspect}"
+  end
+  warn "argv=#{ARGV.inspect}"
+  exit 78
+end
+
 # app.rb
 
 APP_ROOT = begin
