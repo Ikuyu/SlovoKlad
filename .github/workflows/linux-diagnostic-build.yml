@@ -97,40 +97,57 @@ jobs:
 
           echo "Executable reached application startup without a Tebako bootstrap loop."
 
-      - name: Rebuild and test against the same Tebako cache
+      - name: Reproduce a legacy cache and test the new package identity
         shell: bash
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          # Keep the first binary: the second build replaces dist/linux/slovoklad.
-          cp dist/linux/slovoklad "$RUNNER_TEMP/slovoklad-first"
+          # First create the exact pre-fix package identity used by existing installations.
+          SLOVOKLAD_TEBAKO_PACKAGE_NAME=slovoklad ruby build.rb < /dev/null
+          cp dist/linux/slovoklad "$RUNNER_TEMP/slovoklad-legacy"
 
-          # A fresh build must get a distinct internal Tebako package identity.
+          # Then build the fixed package with its unique internal identity.
           ruby build.rb < /dev/null
-          cp dist/linux/slovoklad "$RUNNER_TEMP/slovoklad-second"
+          cp dist/linux/slovoklad "$RUNNER_TEMP/slovoklad-fixed"
 
-          mkdir -p "$RUNNER_TEMP/slovoklad-home" "$RUNNER_TEMP/slovoklad-state" "$RUNNER_TEMP/slovoklad-config"
+          mkdir -p "$RUNNER_TEMP/legacy-home" "$RUNNER_TEMP/legacy-state" "$RUNNER_TEMP/legacy-config"
+
+          # Run the legacy executable first to seed slovoklad@0.0.0 in the cache.
           set +e
-          env HOME="$RUNNER_TEMP/slovoklad-home" \
-              XDG_STATE_HOME="$RUNNER_TEMP/slovoklad-state" \
-              XDG_CONFIG_HOME="$RUNNER_TEMP/slovoklad-config" \
-              TERM=xterm timeout 8s script -q -c '"$RUNNER_TEMP/slovoklad-second"' /dev/null > second-startup.log 2>&1
-          status=$?
+          env HOME="$RUNNER_TEMP/legacy-home" \
+              XDG_STATE_HOME="$RUNNER_TEMP/legacy-state" \
+              XDG_CONFIG_HOME="$RUNNER_TEMP/legacy-config" \
+              TERM=xterm timeout 8s script -q -c '"$RUNNER_TEMP/slovoklad-legacy"' /dev/null > legacy-startup.log 2>&1
+          legacy_status=$?
+          set -e
+          if [ "$legacy_status" -ne 124 ] && [ "$legacy_status" -ne 137 ]; then
+            cat legacy-startup.log
+            echo "Legacy executable did not remain active long enough to seed the cache (status $legacy_status)."
+            exit 1
+          fi
+
+          # Now run the fixed executable against that exact same cache.
+          set +e
+          env HOME="$RUNNER_TEMP/legacy-home" \
+              XDG_STATE_HOME="$RUNNER_TEMP/legacy-state" \
+              XDG_CONFIG_HOME="$RUNNER_TEMP/legacy-config" \
+              TERM=xterm timeout 8s script -q -c '"$RUNNER_TEMP/slovoklad-fixed"' /dev/null > fixed-startup.log 2>&1
+          fixed_status=$?
           set -e
 
-          if grep -Eq 'lazy seed.*DIFFERENT digest|cannot execute runtime|Argument list too long' second-startup.log; then
-            cat second-startup.log
-            echo "Tebako cache collision or bootstrap failure detected on the second build."
+          if grep -Eq 'lazy seed.*DIFFERENT digest|cannot execute runtime|Argument list too long' fixed-startup.log; then
+            cat fixed-startup.log
+            echo "The fixed executable still collides with the legacy slovoklad@0.0.0 cache."
             exit 1
           fi
 
-          if [ "$status" -ne 124 ] && [ "$status" -ne 137 ]; then
-            cat second-startup.log
-            echo "Second executable did not remain active for the full startup smoke-test period (status $status)."
+          if [ "$fixed_status" -ne 124 ] && [ "$fixed_status" -ne 137 ]; then
+            cat fixed-startup.log
+            echo "Fixed executable did not remain active for the full startup test (status $fixed_status)."
             exit 1
           fi
 
-          echo "Second executable started against the same HOME/cache without a Tebako digest collision."
+          echo "Fixed executable started against a cache seeded by legacy slovoklad@0.0.0 without a digest collision."
 
       - name: Stage diagnostic executable
         run: |
