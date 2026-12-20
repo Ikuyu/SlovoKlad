@@ -183,6 +183,18 @@ module UpdateHandler
     @status_message_expires_at = nil
   end
 
+  def clear_tebako_cache_before_restart!
+    configured_home = ENV['TEBAKO_HOME'].to_s.strip
+    cache_path = configured_home.empty? ? File.join(Dir.home, '.tebako') : File.expand_path(configured_home)
+
+    SlovoKladRuntimeLog.write('restart_tebako_cache_clear_start', path: cache_path)
+    FileUtils.rm_rf(cache_path)
+    raise "Tebako cache still exists after cleanup: #{cache_path}" if File.exist?(cache_path)
+
+    SlovoKladRuntimeLog.write('restart_tebako_cache_cleared', path: cache_path)
+    cache_path
+  end
+
   def original_application_arguments
     defined?(APP_ORIGINAL_ARGV) ? APP_ORIGINAL_ARGV : ARGV
   end
