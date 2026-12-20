@@ -7,9 +7,18 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing version tag to build and publish
+        description: Version label to embed in the build (for example v0.14.6-test.1)
         required: true
         type: string
+      source_ref:
+        description: Optional branch or commit to build (defaults to the tag)
+        required: false
+        type: string
+      test_publish:
+        description: Publish only the macOS ARM64 test build under the isolated /test path
+        required: true
+        default: false
+        type: boolean
       platform:
         description: Build all platforms or only one platform
         required: true
@@ -19,6 +28,7 @@ on:
           - all
           - windows-x86_64
           - macos-x86_64
+          - macos-arm64
       reuse_run_id:
         description: Previous successful release run ID whose artifacts should be reused
         required: false
@@ -42,14 +52,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON((github.event_name != 'workflow_dispatch' || inputs.platform == 'all') && '[{"platform":"linux-x86_64","runner":"ubuntu-latest","executable":"dist/linux/slovoklad","asset":"slovoklad-linux-x86_64"},{"platform":"linux-aarch64","runner":"ubuntu-24.04-arm","executable":"dist/linux/slovoklad","asset":"slovoklad-linux-aarch64"},{"platform":"windows-x86_64","runner":"windows-latest","executable":"dist/windows/slovoklad.exe","asset":"slovoklad-windows-x86_64.exe"},{"platform":"macos-arm64","runner":"macos-15","executable":"dist/macos/slovoklad","asset":"slovoklad-macos-arm64"},{"platform":"macos-x86_64","runner":"macos-15-intel","executable":"dist/macos/slovoklad","asset":"slovoklad-macos-x86_64"}]' || inputs.platform == 'windows-x86_64' && '[{"platform":"windows-x86_64","runner":"windows-latest","executable":"dist/windows/slovoklad.exe","asset":"slovoklad-windows-x86_64.exe"}]' || '[{"platform":"macos-x86_64","runner":"macos-15-intel","executable":"dist/macos/slovoklad","asset":"slovoklad-macos-x86_64"}]') }}
+        include: ${{ fromJSON((github.event_name != 'workflow_dispatch' || inputs.platform == 'all') && '[{"platform":"linux-x86_64","runner":"ubuntu-latest","executable":"dist/linux/slovoklad","asset":"slovoklad-linux-x86_64"},{"platform":"linux-aarch64","runner":"ubuntu-24.04-arm","executable":"dist/linux/slovoklad","asset":"slovoklad-linux-aarch64"},{"platform":"windows-x86_64","runner":"windows-latest","executable":"dist/windows/slovoklad.exe","asset":"slovoklad-windows-x86_64.exe"},{"platform":"macos-arm64","runner":"macos-15","executable":"dist/macos/slovoklad","asset":"slovoklad-macos-arm64"},{"platform":"macos-x86_64","runner":"macos-15-intel","executable":"dist/macos/slovoklad","asset":"slovoklad-macos-x86_64"}]' || inputs.platform == 'macos-arm64' && '[{"platform":"macos-arm64","runner":"macos-15","executable":"dist/macos/slovoklad","asset":"slovoklad-macos-arm64"}]' || inputs.platform == 'windows-x86_64' && '[{"platform":"windows-x86_64","runner":"windows-latest","executable":"dist/windows/slovoklad.exe","asset":"slovoklad-windows-x86_64.exe"}]' || '[{"platform":"macos-x86_64","runner":"macos-15-intel","executable":"dist/macos/slovoklad","asset":"slovoklad-macos-x86_64"}]') }}
     runs-on: ${{ matrix.runner }}
 
     steps:
       - name: Check out source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
+          ref: ${{ github.event.inputs.source_ref || github.event.inputs.tag || github.ref }}
           persist-credentials: false
 
       - name: Set up Ruby
@@ -168,6 +178,10 @@ jobs:
           tag="${{ github.event.inputs.tag || github.ref_name }}"
           version="${tag#v}"
           app_version="$(ruby -e "require 'yaml'; puts YAML.safe_load_file('app_info.yml').fetch('app_version')")"
+          if [[ "${{ inputs.test_publish }}" == "true" ]]; then
+            ruby -ryaml -e 'p=ARGV.fetch(0); d=YAML.safe_load_file(p); d["app_version"]=ARGV.fetch(1); File.write(p, d.to_yaml)' app_info.yml "$version"
+            app_version="$(ruby -e "require 'yaml'; puts YAML.safe_load_file('app_info.yml').fetch('app_version')")"
+          fi
           test "$version" = "$app_version" || {
             echo "Release tag $tag does not match app_info.yml version $app_version"
             exit 1
@@ -198,12 +212,12 @@ jobs:
 
   publish:
     name: Publish update files to one.com
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish }}
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish || inputs.test_publish }}
     needs: build
     runs-on: ubuntu-latest
     steps:
       - name: Reuse artifacts from previous release run
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.reuse_run_id != '' }}
+        if: ${{ !inputs.test_publish && github.event_name == 'workflow_dispatch' && inputs.reuse_run_id != '' }}
         uses: actions/download-artifact@v4
         with:
           run-id: ${{ inputs.reuse_run_id }}
@@ -212,7 +226,7 @@ jobs:
           merge-multiple: true
 
       - name: Reuse artifacts from an additional release run
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.additional_reuse_run_id != '' }}
+        if: ${{ !inputs.test_publish && github.event_name == 'workflow_dispatch' && inputs.additional_reuse_run_id != '' }}
         uses: actions/download-artifact@v4
         with:
           run-id: ${{ inputs.additional_reuse_run_id }}
@@ -221,12 +235,14 @@ jobs:
           merge-multiple: true
 
       - name: Download newly built platform executables
+        if: ${{ !inputs.test_publish }}
         uses: actions/download-artifact@v4
         with:
           path: release-assets
           merge-multiple: true
 
       - name: Generate update manifest
+        if: ${{ !inputs.test_publish }}
         env:
           RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
@@ -262,12 +278,52 @@ jobs:
           )
           PY
 
+      - name: Generate isolated macOS ARM64 test manifest
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_publish }}
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          filename = 'slovoklad-macos-arm64'
+          path = Path('release-assets') / filename
+          if not path.is_file():
+              raise SystemExit(f'Missing test executable: {path}')
+          manifest = {'version': os.environ['RELEASE_TAG'].removeprefix('v'), 'platforms': {'macos-arm64': {'url': f'https://tope.nu/updates.slovoklad/test/{filename}', 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}}}
+          (Path('release-assets') / 'update-manifest.json').write_text(json.dumps(manifest, indent=2) + '\\n', encoding='utf-8')
+          PY
+
       - name: Install SFTP client
         run: |
           sudo apt-get update
           sudo apt-get install -y lftp
 
+      - name: Upload isolated test files to one.com over SFTP
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_publish }}
+        env:
+          ONECOM_SFTP_HOST: ssh.cu3xil2vh.service.one
+          ONECOM_SFTP_USERNAME: cu3xil2vh_ssh
+          ONECOM_SFTP_PASSWORD: ${{ secrets.ONECOM_SFTP_PASSWORD }}
+          ONECOM_SFTP_PATH: webroots/www/updates.slovoklad
+        run: |
+          test -n "$ONECOM_SFTP_PASSWORD" || { echo "Missing repository secret ONECOM_SFTP_PASSWORD"; exit 1; }
+          lftp -u "$ONECOM_SFTP_USERNAME","$ONECOM_SFTP_PASSWORD" "sftp://$ONECOM_SFTP_HOST:22" <<LFTP
+          set sftp:connect-program "ssh -a -x -p 22 -o StrictHostKeyChecking=accept-new"
+          set sftp:auto-confirm yes
+          set net:timeout 30
+          set net:max-retries 2
+          set cmd:fail-exit yes
+          cd "$ONECOM_SFTP_PATH"
+          mkdir -p test
+          cd test
+          put release-assets/slovoklad-macos-arm64
+          put release-assets/update-manifest.json -o update-manifest.json
+          bye
+          LFTP
+
       - name: Upload release files to one.com over SFTP
+        if: ${{ github.event_name != 'workflow_dispatch' || (inputs.publish && !inputs.test_publish) }}
         env:
           ONECOM_SFTP_HOST: ssh.cu3xil2vh.service.one
           ONECOM_SFTP_USERNAME: cu3xil2vh_ssh
