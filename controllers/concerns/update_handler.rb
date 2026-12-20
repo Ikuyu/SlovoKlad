@@ -119,7 +119,7 @@ module UpdateHandler
       SlovoKladRuntimeLog.write('manual_update_confirmation', answer: 'no')
       @awaiting_update_confirmation = nil
       finish_update_prompt
-      trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_update_cancelled), type: :info, beep: false)
+      # Cancelling an update silently returns to the previous focus.
       true
     else
       @statusbar_field.text = '' if @statusbar_field
