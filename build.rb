@@ -583,7 +583,7 @@ def write_build_info(ruby_version)
 
   File.write(
     File.join(STAGING_DIR, 'slovoklad-build-info.json'),
-    JSON.pretty_generate(metadata) + "\\n"
+    JSON.pretty_generate(metadata) + "\n"
   )
   success("Embedded build identity: #{build_number} (commit #{commit[0, 12]})")
 end
