@@ -6,6 +6,7 @@ if ENV['SLOVOKLAD_BOOT_DIAGNOSTICS'] == '1'
   require 'rbconfig'
   require 'etc'
   require 'socket'
+  require 'time'
 
   warn '========== SLOVOKLAD BOOT DIAGNOSTICS BEGIN =========='
   warn 'diagnostic_schema=2'
