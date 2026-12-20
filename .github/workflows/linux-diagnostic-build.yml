@@ -97,6 +97,41 @@ jobs:
 
           echo "Executable reached application startup without a Tebako bootstrap loop."
 
+      - name: Rebuild and test against the same Tebako cache
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          # Keep the first binary: the second build replaces dist/linux/slovoklad.
+          cp dist/linux/slovoklad "$RUNNER_TEMP/slovoklad-first"
+
+          # A fresh build must get a distinct internal Tebako package identity.
+          ruby build.rb < /dev/null
+          cp dist/linux/slovoklad "$RUNNER_TEMP/slovoklad-second"
+
+          mkdir -p "$RUNNER_TEMP/slovoklad-home" "$RUNNER_TEMP/slovoklad-state" "$RUNNER_TEMP/slovoklad-config"
+          set +e
+          env HOME="$RUNNER_TEMP/slovoklad-home" \
+              XDG_STATE_HOME="$RUNNER_TEMP/slovoklad-state" \
+              XDG_CONFIG_HOME="$RUNNER_TEMP/slovoklad-config" \
+              TERM=xterm timeout 8s script -q -c '"$RUNNER_TEMP/slovoklad-second"' /dev/null > second-startup.log 2>&1
+          status=$?
+          set -e
+
+          if grep -Eq 'lazy seed.*DIFFERENT digest|cannot execute runtime|Argument list too long' second-startup.log; then
+            cat second-startup.log
+            echo "Tebako cache collision or bootstrap failure detected on the second build."
+            exit 1
+          fi
+
+          if [ "$status" -ne 124 ] && [ "$status" -ne 137 ]; then
+            cat second-startup.log
+            echo "Second executable did not remain active for the full startup smoke-test period (status $status)."
+            exit 1
+          fi
+
+          echo "Second executable started against the same HOME/cache without a Tebako digest collision."
+
       - name: Stage diagnostic executable
         run: |
           test -f dist/linux/slovoklad
