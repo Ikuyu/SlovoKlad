@@ -169,6 +169,9 @@ jobs:
       - name: Run packaged update service tests
         run: ruby -Itest test/packaged_update_service_test.rb
 
+      - name: Run Tebako cache restart cleanup tests
+        run: ruby -Itest test/tebako_cache_restart_test.rb
+
       - name: Run cross-platform library persistence tests
         run: ruby -Itest test/library_atomic_save_test.rb
 
