@@ -15,6 +15,7 @@ class UpdateService
                 end
               end.freeze
   REPOSITORY_URL = 'https://github.com/Ikuyu/SlovoKlad'.freeze
+  SOURCE_UPDATE_LOCAL_CHANGES = 'source_install_local_changes'.freeze
   UPDATE_TIMEOUT = 30
   BUNDLE_TIMEOUT = 300
 
@@ -93,7 +94,7 @@ class UpdateService
     raise 'The origin remote is not the SlovoKlad GitHub repository.' unless self.class.valid_repository_url?(remote)
 
     dirty = git!('status', '--porcelain').strip
-    raise 'Local changes detected. Commit or stash them before updating.' unless dirty.empty?
+    raise SOURCE_UPDATE_LOCAL_CHANGES unless dirty.empty?
 
     true
   end
