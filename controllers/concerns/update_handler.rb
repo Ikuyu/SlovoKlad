@@ -13,7 +13,7 @@ module UpdateHandler
     @manual_update_thread = Thread.new do
       begin
         result = UpdateService.new.check
-        SlovoKladRuntimeLog.write('manual_update_check_finished', status: result.status, version: result.version, error: result.error, behind: result.behind)
+        SlovoKladRuntimeLog.write('manual_update_check_finished', status: result.status, version: result.version, error: result.error, behind: (result.behind if result.respond_to?(:behind)))
         @manual_update_result << result
       rescue StandardError => e
         SlovoKladRuntimeLog.write('manual_update_check_exception', class: e.class.name, message: e.message, backtrace: e.backtrace)
@@ -186,7 +186,8 @@ module UpdateHandler
 
   def update_prompt_version(result)
     version = "v#{result.version.to_s.sub(/\Av/i, '')}"
-    version += " (#{result.behind} commits)" if result.behind.to_i.positive?
+    behind = result.behind if result.respond_to?(:behind)
+    version += " (#{behind} commits)" if behind.to_i.positive?
     version
   end
 
