@@ -75,7 +75,6 @@ require 'open3'
 require 'set'
 require 'time'
 require 'json'
-require 'yaml'
 require 'net/http'
 require 'uri'
 require 'rubygems/version'
@@ -545,48 +544,6 @@ end
 # ============================================================
 # STAGING DIRECTORY
 # ============================================================
-
-def write_build_info(ruby_version)
-  run_number = ENV['GITHUB_RUN_NUMBER'].to_s.strip
-  run_attempt = ENV['GITHUB_RUN_ATTEMPT'].to_s.strip
-  build_number = if run_number.empty?
-                   "local-#{Time.now.utc.strftime('%Y%m%d-%H%M%S')}"
-                 else
-                   [run_number, (run_attempt.empty? ? nil : "attempt-#{run_attempt}")].compact.join('-')
-                 end
-
-  commit = ENV['GITHUB_SHA'].to_s.strip
-  if commit.empty?
-    commit, _stderr, status = Open3.capture3('git', '-C', ROOT_DIR, 'rev-parse', 'HEAD')
-    commit = status.success? ? commit.strip : 'unknown'
-  end
-
-  metadata = {
-    'app_version' => begin
-      info = YAML.safe_load_file(File.join(ROOT_DIR, 'app_info.yml'), permitted_classes: [], aliases: false) || {}
-      info['app_version'].to_s
-    rescue StandardError
-      'unknown'
-    end,
-    'build_number' => build_number,
-    'build_timestamp_utc' => Time.now.utc.iso8601,
-    'git_commit' => commit,
-    'github_run_id' => ENV['GITHUB_RUN_ID'].to_s,
-    'github_run_attempt' => run_attempt,
-    'github_workflow' => ENV['GITHUB_WORKFLOW'].to_s,
-    'github_ref' => ENV['GITHUB_REF'].to_s,
-    'build_ruby_version' => RUBY_VERSION,
-    'tebako_ruby_runtime' => ruby_version,
-    'tebako_cli_version' => tebako_cli_version || 'unknown',
-    'build_platform' => current_platform
-  }
-
-  File.write(
-    File.join(STAGING_DIR, 'slovoklad-build-info.json'),
-    JSON.pretty_generate(metadata) + "\n"
-  )
-  success("Embedded build identity: #{build_number} (commit #{commit[0, 12]})")
-end
 
 def prepare_staging_directory
   FileUtils.rm_rf(STAGING_DIR)
@@ -1148,7 +1105,6 @@ begin
   info('Using v0.14.4-compatible self-contained packaging mode.') if legacy_build
 
   prepare_staging_directory
-  write_build_info(ruby_version)
   prepare_icon_assets
   terminal_command = select_linux_terminal
   build_executable(terminal_command, ruby_version: ruby_version)
