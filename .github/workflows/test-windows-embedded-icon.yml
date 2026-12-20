@@ -1,6 +1,11 @@
 name: Test embedded Windows icon (v0.14.5)
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/test-windows-embedded-icon.yml'
+      - 'assets/logo.ico'
   workflow_dispatch:
     inputs:
       source_run_id:
@@ -29,7 +34,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: windows-x86_64
-          run-id: ${{ inputs.source_run_id }}
+          run-id: ${{ inputs.source_run_id || '50567462316' }}
           github-token: ${{ github.token }}
           path: original
 
@@ -89,21 +94,18 @@ jobs:
           icon_groups = []
           if hasattr(patched_pe, "DIRECTORY_ENTRY_RESOURCE"):
               for entry in patched_pe.DIRECTORY_ENTRY_RESOURCE.entries:
-                  if entry.id == 14:  # RT_GROUP_ICON
+                  if entry.id == 14:
                       icon_groups.append(entry)
           assert icon_groups, "No RT_GROUP_ICON resource found after patching"
 
-          def overlay(pe):
-              return pe.get_overlay() or b""
-
-          before = overlay(source_pe)
-          after = overlay(patched_pe)
+          before = source_pe.get_overlay() or b""
+          after = patched_pe.get_overlay() or b""
           assert before, "Original executable has no detectable Tebako overlay; refusing to claim runtime preservation"
           assert hashlib.sha256(before).digest() == hashlib.sha256(after).digest(), (
               "Tebako overlay changed during resource editing; candidate must not be published"
           )
 
-          print(f"PE architecture: x86_64")
+          print("PE architecture: x86_64")
           print(f"Icon group resource: present ({len(icon_groups)} group entry)")
           print(f"Tebako overlay: byte-for-byte identical ({len(after)} bytes)")
           print(f"Original SHA-256: {hashlib.sha256(original.read_bytes()).hexdigest()}")
