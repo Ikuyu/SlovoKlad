@@ -36,7 +36,8 @@ if ENV['SLOVOKLAD_BOOT_DIAGNOSTICS'] == '1'
   warn "app_version=#{app_version.empty? ? 'UNKNOWN' : app_version}"
   build_number = ENV['SLOVOKLAD_BUILD_NUMBER'].to_s.strip
   build_number = ENV['GITHUB_RUN_NUMBER'].to_s.strip if build_number.empty?
-  warn "build_number=#{build_number.empty? ? 'not-embedded' : build_number}"
+  build_number = "source-#{Digest::SHA256.file(__FILE__).hexdigest[0, 12]}" if build_number.empty?
+  warn "build_number=#{build_number}"
 
   fingerprint_files = %w[app.rb app_info.yml]
   fingerprint = Digest::SHA256.new
