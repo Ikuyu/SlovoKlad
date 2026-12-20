@@ -1,0 +1,70 @@
+name: Linux diagnostic build
+
+on:
+  push:
+    branches:
+      - diagnose-manual-update-exit
+    paths:
+      - '.github/workflows/linux-diagnostic-build.yml'
+      - 'app.rb'
+      - 'controllers/**'
+      - 'models/**'
+      - 'build.rb'
+      - 'app_info.yml'
+      - 'lib/**'
+      - 'views/**'
+      - 'locales/**'
+      - 'services/**'
+      - 'config/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux-x86_64:
+    name: Build Linux x86_64 diagnostic executable
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out diagnostic source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential imagemagick fonts-liberation libarchive-dev libssl-dev libyaml-dev libsqlite3-dev zlib1g-dev libreadline-dev libffi-dev
+
+      - name: Install Tebako
+        shell: bash
+        run: |
+          curl -fsSL https://tebako.org/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/bin:$PATH"
+          tebako info system --json
+
+      - name: Build diagnostic executable
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ruby build.rb < /dev/null
+
+      - name: Stage diagnostic executable
+        run: |
+          test -f dist/linux/slovoklad
+          mkdir -p diagnostic-artifact
+          cp dist/linux/slovoklad diagnostic-artifact/slovoklad-linux-x86_64-diagnostic
+
+      - name: Upload diagnostic artifact (not published)
+        uses: actions/upload-artifact@v4
+        with:
+          name: slovoklad-linux-x86_64-diagnostic
+          path: diagnostic-artifact/slovoklad-linux-x86_64-diagnostic
+          if-no-files-found: error
+          retention-days: 7
