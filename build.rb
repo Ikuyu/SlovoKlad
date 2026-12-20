@@ -1012,7 +1012,9 @@ def build_executable(terminal_command = nil, ruby_version: nil)
   # between different SlovoKlad builds. Rename the finished executable back
   # to the stable public filename after Tebako has embedded that identity.
   payload_id = tebako_payload_id(STAGING_DIR)
-  package_name = "#{name}-#{payload_id}"
+  # CI can deliberately recreate the pre-fix package identity to seed a legacy cache.
+  package_name = ENV.fetch("SLOVOKLAD_TEBAKO_PACKAGE_NAME", "").strip
+  package_name = "#{name}-#{payload_id}" if package_name.empty?
   package_extension = platform == 'windows' ? '.exe' : ''
   package_output = File.join(platform_dir, "#{package_name}#{package_extension}")
   FileUtils.rm_f(package_output)
