@@ -103,7 +103,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           # First create the exact pre-fix package identity used by existing installations.
-          SLOVOKLAD_TEBAKO_PACKAGE_NAME=slovoklad ruby build.rb < /dev/null
+          SLOVOKLAD_TEBAKO_PACKAGE_NAME=slovoklad SLOVOKLAD_ALLOW_LAZY_SEED=1 ruby build.rb < /dev/null
           cp dist/linux/slovoklad "$RUNNER_TEMP/slovoklad-legacy"
           tebako inspect "$RUNNER_TEMP/slovoklad-legacy" --json --manifest | sed -n '/^{/,$p' > "$RUNNER_TEMP/legacy-package.json"
           if ! jq -e '[.slots[].manifest.identity.name] | any(. == "slovoklad")' "$RUNNER_TEMP/legacy-package.json" >/dev/null; then
@@ -119,6 +119,12 @@ jobs:
           if ! jq -e '[.slots[].manifest.identity.name | select(type == "string")] | any(startswith("slovoklad-"))' "$RUNNER_TEMP/fixed-package.json" >/dev/null; then
             cat "$RUNNER_TEMP/fixed-package.json"
             echo "Fixed executable still embeds the legacy slovoklad payload identity; output-file renaming is not a fix."
+            exit 1
+          fi
+
+          if ! jq -e '.package.flags | index("no-install") != null' "$RUNNER_TEMP/fixed-package.json" >/dev/null; then
+            cat "$RUNNER_TEMP/fixed-package.json"
+            echo "Fixed Linux executable is missing Tebako's NO_INSTALL flag; lazy cache seeding remains enabled."
             exit 1
           fi
 
