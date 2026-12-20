@@ -138,6 +138,15 @@ jobs:
             exit 1
           fi
 
+          # Prove the legacy payload really entered this HOME's Tebako cache.
+          # A timeout alone is not evidence that lazy seeding completed.
+          env HOME="$RUNNER_TEMP/legacy-home" tebako info payloads > legacy-cache.txt
+          cat legacy-cache.txt
+          if ! grep -Fq 'slovoklad' legacy-cache.txt; then
+            echo "Legacy executable did not seed slovoklad into the isolated Tebako cache."
+            exit 1
+          fi
+
           # Now run the fixed executable against that exact same cache.
           set +e
           env HOME="$RUNNER_TEMP/legacy-home" \
