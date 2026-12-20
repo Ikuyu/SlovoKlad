@@ -1,18 +1,22 @@
 require 'rbconfig'
 require_relative '../../models/update_service'
 require 'thread'
+require_relative '../../lib/runtime_logger'
 
 module UpdateHandler
   def start_manual_update_check
     return if @manual_update_thread&.alive?
 
+    SlovoKladRuntimeLog.write('manual_update_check_requested')
     @manual_update_pending = true
     @manual_update_result = Queue.new
     @manual_update_thread = Thread.new do
       begin
         result = UpdateService.new.check
+        SlovoKladRuntimeLog.write('manual_update_check_finished', status: result.status, version: result.version, error: result.error, behind: result.behind)
         @manual_update_result << result
       rescue StandardError => e
+        SlovoKladRuntimeLog.write('manual_update_check_exception', class: e.class.name, message: e.message, backtrace: e.backtrace)
         @manual_update_result << UpdateService::Result.new(status: :error, error: e.message)
       end
     end
@@ -43,6 +47,7 @@ module UpdateHandler
 
     result = @manual_update_result.pop(true)
     @manual_update_pending = false
+    SlovoKladRuntimeLog.write('manual_update_result_processed', status: result.status, version: result.version, error: result.error)
     case result.status
     when :available
       @awaiting_update_confirmation = result
@@ -91,13 +96,19 @@ module UpdateHandler
   def handle_update_confirmation(answer)
     case answer
     when 'y'
+      SlovoKladRuntimeLog.write('manual_update_confirmation', answer: 'yes')
       @awaiting_update_confirmation = nil
       @update_execution_pending = true
       @update_execution_result = Queue.new
       @update_execution_thread = Thread.new do
-        @update_execution_result << UpdateService.new.update!
-      rescue StandardError => e
-        @update_execution_result << UpdateService::Result.new(status: :error, error: e.message)
+        begin
+          update_result = UpdateService.new.update!
+          SlovoKladRuntimeLog.write('update_execution_finished', status: update_result.status, version: update_result.version, error: update_result.error, executable_path: update_result.executable_path)
+          @update_execution_result << update_result
+        rescue StandardError => e
+          SlovoKladRuntimeLog.write('update_execution_exception', class: e.class.name, message: e.message, backtrace: e.backtrace)
+          @update_execution_result << UpdateService::Result.new(status: :error, error: e.message)
+        end
       end
       trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_update_installing), type: :info, beep: false, expires: false)
       @active_focus = :command_mode
@@ -105,6 +116,7 @@ module UpdateHandler
       restore_command_mode_focus
       false
     when 'n'
+      SlovoKladRuntimeLog.write('manual_update_confirmation', answer: 'no')
       @awaiting_update_confirmation = nil
       finish_update_prompt
       trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_update_cancelled), type: :info, beep: false)
@@ -125,6 +137,7 @@ module UpdateHandler
 
     result = @update_execution_result.pop(true)
     @update_execution_pending = false
+    SlovoKladRuntimeLog.write('update_execution_result_processed', status: result.status, version: result.version, error: result.error)
     case result.status
     when :scheduled
       # Windows cannot replace the running executable; its helper waits for a clean exit.
