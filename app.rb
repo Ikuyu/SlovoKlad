@@ -690,6 +690,14 @@ class RatatuiRubyApp
     if @restart_command
       SlovoKladRuntimeLog.write('restart_exec_start', command: @restart_command, cwd: Dir.pwd)
       begin
+        if @clear_tebako_cache_before_restart
+          cache_path = File.join(Dir.home, '.tebako')
+          SlovoKladRuntimeLog.write('restart_tebako_cache_clear_start', path: cache_path)
+          FileUtils.rm_rf(cache_path)
+          raise "Tebako cache still exists after cleanup: #{cache_path}" if File.exist?(cache_path)
+
+          SlovoKladRuntimeLog.write('restart_tebako_cache_cleared', path: cache_path)
+        end
         exec(*@restart_command)
       rescue StandardError => e
         SlovoKladRuntimeLog.write('restart_exec_failed', class: e.class.name, message: e.message, backtrace: e.backtrace)
