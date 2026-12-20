@@ -50,7 +50,7 @@ class UpdateServiceTest < Minitest::Test
 
   def test_test_override_allows_only_app_info_yml_to_be_modified
     with_source_repository do |directory|
-      File.write(File.join(directory, 'app_info.yml'), "app_version: 0.14.3\\n")
+      File.write(File.join(directory, 'app_info.yml'), "app_version: 0.14.3\n")
       service = UpdateService.new(root: directory, executable: false)
 
       with_app_info_test_override do
@@ -61,7 +61,7 @@ class UpdateServiceTest < Minitest::Test
 
   def test_test_override_still_blocks_other_local_changes
     with_source_repository do |directory|
-      File.write(File.join(directory, 'app_info.yml'), "app_version: 0.14.3\\n")
+      File.write(File.join(directory, 'app_info.yml'), "app_version: 0.14.3\n")
       File.write(File.join(directory, 'local-change.txt'), 'local data')
       service = UpdateService.new(root: directory, executable: false)
 
@@ -75,7 +75,7 @@ class UpdateServiceTest < Minitest::Test
   def test_test_override_restores_app_info_yml_before_update
     with_source_repository do |directory|
       original = File.read(File.join(directory, 'app_info.yml'))
-      File.write(File.join(directory, 'app_info.yml'), "app_version: 0.14.3\\n")
+      File.write(File.join(directory, 'app_info.yml'), "app_version: 0.14.3\n")
       service = UpdateService.new(root: directory, executable: false)
 
       with_app_info_test_override do
