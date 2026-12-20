@@ -994,9 +994,9 @@ def build_executable(terminal_command = nil, ruby_version: nil)
   ]
 
   if legacy_tebako_build?
-    # Keep the v0.14.4 self-contained packaging mode while using the
-    # newest Ruby runtime supported by the installed Tebako CLI.
-    command.concat(['-R', ruby_version, '-m', 'self-contained'])
+    # Match the v0.14.4 invocation exactly: let Tebako resolve its newest
+    # supported Ruby runtime instead of forcing a separately cached -R runtime.
+    command.concat(['-m', 'self-contained'])
   else
     command.concat(['-R', ruby_version, '--embed=all'])
   end
@@ -1061,9 +1061,14 @@ begin
   install_latest_tebako_cli unless legacy_build
   ensure_icon_tools
 
-  ruby_version = tebako_ruby_version
-  info("Tebako Ruby runtime version: #{ruby_version}")
-  info('Using v0.14.4-compatible Tebako press arguments.') if legacy_build
+  if legacy_build
+    info('Tebako will select the newest supported Ruby runtime automatically.')
+    ruby_version = nil
+    info('Using the exact v0.14.4-compatible Tebako press arguments.')
+  else
+    ruby_version = tebako_ruby_version
+    info("Tebako Ruby runtime version: #{ruby_version}")
+  end
 
   prepare_staging_directory
   prepare_icon_assets
