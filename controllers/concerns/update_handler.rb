@@ -144,9 +144,6 @@ module UpdateHandler
       @quit_requested = true
     when :replaced
       # Leave the TUI cleanly before exec so the terminal state is restored.
-      # The replacement may carry a different Tebako payload digest; discard
-      # the shared legacy cache only after the TUI has fully shut down.
-      @clear_tebako_cache_before_restart = true
       @restart_command = [result.executable_path, *original_application_arguments]
       @quit_requested = true
     when :updated
@@ -181,18 +178,6 @@ module UpdateHandler
     @update_return_focus = nil
     @status_message = nil
     @status_message_expires_at = nil
-  end
-
-  def clear_tebako_cache_before_restart!
-    configured_home = ENV['TEBAKO_HOME'].to_s.strip
-    cache_path = configured_home.empty? ? File.join(Dir.home, '.tebako') : File.expand_path(configured_home)
-
-    SlovoKladRuntimeLog.write('restart_tebako_cache_clear_start', path: cache_path)
-    FileUtils.rm_rf(cache_path)
-    raise "Tebako cache still exists after cleanup: #{cache_path}" if File.exist?(cache_path)
-
-    SlovoKladRuntimeLog.write('restart_tebako_cache_cleared', path: cache_path)
-    cache_path
   end
 
   def original_application_arguments
