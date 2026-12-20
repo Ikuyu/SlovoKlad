@@ -170,11 +170,22 @@ jobs:
 
           echo "Fixed executable started against a cache seeded by legacy slovoklad@0.0.0 without a digest collision."
 
+          # Restore the tested fixed executable as the artifact source. The build above
+          # temporarily overwrote dist/linux/slovoklad with the legacy fixture.
+          cp "$RUNNER_TEMP/slovoklad-fixed" dist/linux/slovoklad
+
       - name: Stage diagnostic executable
+        shell: bash
         run: |
           test -f dist/linux/slovoklad
           mkdir -p diagnostic-artifact
           cp dist/linux/slovoklad diagnostic-artifact/slovoklad-linux-x86_64-diagnostic
+          tebako inspect diagnostic-artifact/slovoklad-linux-x86_64-diagnostic --json --manifest | sed -n '/^{/,$p' > "$RUNNER_TEMP/artifact-package.json"
+          if ! jq -e '[.slots[].manifest.identity.name | select(type == "string")] | any(startswith("slovoklad-"))' "$RUNNER_TEMP/artifact-package.json" >/dev/null; then
+            cat "$RUNNER_TEMP/artifact-package.json"
+            echo "Diagnostic artifact does not contain the fixed, content-versioned package identity."
+            exit 1
+          fi
 
       - name: Upload diagnostic artifact (not published)
         uses: actions/upload-artifact@v4
