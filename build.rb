@@ -69,6 +69,7 @@
 # when intentionally pinning a specific runtime.
 
 require 'fileutils'
+require 'digest'
 require 'find'
 require 'open3'
 require 'set'
@@ -744,7 +745,7 @@ def create_macos_app_bundle
     elif [ -d "/Applications/Ghostty.app" ] || [ -d "$HOME/Applications/Ghostty.app" ]; then
       open -a Ghostty --args -e "$executable"
     else
-      osascript -e 'display alert "Geen geschikte terminal gevonden" message "Installeer iTerm2 of Ghostty om SlovoKlad te starten."'
+      osascript -e 'display alert "No suitable terminal found" message "Install iTerm2 or Ghostty to launch SlovoKlad."'
     fi
   BASH
 
@@ -955,14 +956,44 @@ def print_build_overview(name)
       puts "#{CLR_GREEN}OK#{CLR_RESET}  #{label.ljust(8)} " \
            "#{filename} (#{format('%.1f', size_mb)} MB)"
     else
-      puts "#{CLR_YELLOW}--#{CLR_RESET}  #{label.ljust(8)} Nog niet gebouwd"
+      puts "#{CLR_YELLOW}--#{CLR_RESET}  #{label.ljust(8)} Not built yet"
     end
   end
 
   puts
 end
 
-def build_executable(terminal_command = nil, ruby_version: tebako_ruby_version)
+# Tebako 2.8.x assigns every pressed executable package version 0.0.0.
+# Include a per-build nonce in the package name so even a repeat build of the
+# same staged files cannot collide with older bytes in the runtime cache.
+# The public executable filename remains unchanged.
+def tebako_payload_id(directory)
+  digest = Digest::SHA256.new
+  digest.update(Time.now.utc.iso8601(9))
+  Find.find(directory) do |path|
+    next unless File.file?(path) && !File.symlink?(path)
+
+    relative = path.delete_prefix("#{directory}#{File::SEPARATOR}").tr('\\\\', '/')
+    digest.update(relative)
+    digest.update("\\0")
+    File.open(path, 'rb') do |file|
+      buffer = +' '
+      buffer.clear
+      buffer.force_encoding(Encoding::BINARY)
+      digest.update(buffer) while file.read(1024 * 1024, buffer)
+    end
+    digest.update("\\0")
+  end
+  digest.hexdigest[0, 12]
+end
+
+def legacy_tebako_build?
+  # Linux uses the last known working packaging mode (v0.14.4).
+  # The environment switch remains available to compare other platforms.
+  current_platform == 'linux' || ENV['SLOVOKLAD_LEGACY_TEBAKO_BUILD'] == '1'
+end
+
+def build_executable(terminal_command = nil, ruby_version: nil)
   platform = current_platform
   name = application_name
 
@@ -976,18 +1007,37 @@ def build_executable(terminal_command = nil, ruby_version: tebako_ruby_version)
 
   info("Building #{platform.upcase} executable...")
 
-  # Tebako appends .exe automatically on Windows; pass the extensionless
-  # path there while still verifying the final .exe output below.
-  packager_output = platform == 'windows' ? File.join(platform_dir, name) : output
+  # Tebako 2.8.x fixes the package version at 0.0.0. Its runtime cache
+  # therefore needs a content-specific package name to avoid digest clashes
+  # between different SlovoKlad builds. Rename the finished executable back
+  # to the stable public filename after Tebako has embedded that identity.
+  payload_id = tebako_payload_id(STAGING_DIR)
+  # CI can deliberately recreate the pre-fix package identity to seed a legacy cache.
+  package_name = ENV.fetch("SLOVOKLAD_TEBAKO_PACKAGE_NAME", "").strip
+  package_name = "#{name}-#{payload_id}" if package_name.empty?
+  package_extension = platform == 'windows' ? '.exe' : ''
+  package_output = File.join(platform_dir, "#{package_name}#{package_extension}")
+  FileUtils.rm_f(package_output)
+  packager_output = platform == 'windows' ? File.join(platform_dir, package_name) : package_output
 
   command = [
     'tebako', 'press',
     '-r', STAGING_DIR,
     '-e', ENTRY_POINT,
-    '-o', packager_output,
-    '-R', ruby_version,
-    '--embed=all'
+    '-o', packager_output
   ]
+
+  if legacy_tebako_build?
+    # Preserve the v0.14.4 self-contained packaging mode while explicitly
+    # selecting the newest complete runtime from Tebako's remote catalogue.
+    command.concat(['-R', ruby_version, '-m', 'self-contained'])
+    # A self-contained package is already runnable from its carried bytes.
+    # Prevent Tebako's best-effort lazy cache seeding: an older cached
+    # slovoklad@0.0.0 must not trigger a digest-conflict warning at startup.
+    command << '--no-install' if platform == 'linux' && ENV['SLOVOKLAD_ALLOW_LAZY_SEED'] != '1'
+  else
+    command.concat(['-R', ruby_version, '--embed=all'])
+  end
 
   puts command.join(' ')
   puts
@@ -997,12 +1047,13 @@ def build_executable(terminal_command = nil, ruby_version: tebako_ruby_version)
     exit(1)
   end
 
-  unless File.file?(output)
-    error('Tebako reported success but the output file is missing.')
+  unless File.file?(package_output)
+    error('Tebako reported success but the content-versioned package is missing.')
     exit(1)
   end
 
-  success("Executable created: #{output}")
+  FileUtils.mv(package_output, output) unless File.expand_path(package_output) == File.expand_path(output)
+  success("Executable created: #{output} (Tebako package identity: #{package_name}@0.0.0)")
 
   create_macos_app_bundle
   create_linux_desktop_entry(terminal_command)
@@ -1043,11 +1094,15 @@ begin
 
   prepare_gem_executable_path
   ensure_tebako_installed
+  legacy_build = legacy_tebako_build?
+
+  # Test and build with the current Tebako CLI, including on Linux.
   install_latest_tebako_cli
   ensure_icon_tools
 
   ruby_version = tebako_ruby_version
   info("Tebako Ruby runtime version: #{ruby_version}")
+  info('Using v0.14.4-compatible self-contained packaging mode.') if legacy_build
 
   prepare_staging_directory
   prepare_icon_assets
