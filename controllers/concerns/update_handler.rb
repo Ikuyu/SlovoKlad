@@ -51,7 +51,7 @@ module UpdateHandler
     case result.status
     when :available
       @awaiting_update_confirmation = result
-      message = AppConfig.settings.language_string(:statusbar_update_confirm).gsub('%{version}', update_prompt_version(result))
+      message = AppConfig.settings.language_string(:statusbar_update_confirm)
       trigger_statusbar_message(message, type: :info, beep: false, expires: false)
       @active_focus = :command_mode
       @command_mode_visible = true
@@ -85,8 +85,7 @@ module UpdateHandler
       @statusbar_field.text = '' if @statusbar_field
       @statusbar_field.cursor_index = 0 if @statusbar_field&.respond_to?(:cursor_index=)
       message = AppConfig.settings.language_string(:statusbar_update_confirm)
-      version = update_prompt_version(@awaiting_update_confirmation)
-      trigger_statusbar_message(message.gsub('%{version}', version), type: :warning, beep: false, expires: false)
+      trigger_statusbar_message(message, type: :warning, beep: false, expires: false)
       @active_focus = :command_mode
       restore_command_mode_focus
     end
@@ -125,8 +124,7 @@ module UpdateHandler
       @statusbar_field.text = '' if @statusbar_field
       @statusbar_field.cursor_index = 0 if @statusbar_field&.respond_to?(:cursor_index=)
       message = AppConfig.settings.language_string(:statusbar_update_confirm)
-      version = @awaiting_update_confirmation.version
-      trigger_statusbar_message(message.gsub('%{version}', "v#{version}"), type: :warning, beep: false, expires: false)
+      trigger_statusbar_message(message, type: :warning, beep: false, expires: false)
       @active_focus = :command_mode
       false
     end
@@ -182,13 +180,6 @@ module UpdateHandler
 
   def original_application_arguments
     defined?(APP_ORIGINAL_ARGV) ? APP_ORIGINAL_ARGV : ARGV
-  end
-
-  def update_prompt_version(result)
-    version = "v#{result.version.to_s.sub(/\Av/i, '')}"
-    behind = result.behind if result.respond_to?(:behind)
-    version += " (#{behind} commits)" if behind.to_i.positive?
-    version
   end
 
   def show_update_error(error)
