@@ -600,7 +600,15 @@ class RatatuiRubyApp
     end
 
     # Restart only after RatatuiRuby and the terminal cleanup hooks have returned.
-    exec(*@restart_command) if @restart_command
+    if @restart_command
+      SlovoKladRuntimeLog.write('restart_exec_start', command: @restart_command, cwd: Dir.pwd)
+      begin
+        exec(*@restart_command)
+      rescue StandardError => e
+        SlovoKladRuntimeLog.write('restart_exec_failed', class: e.class.name, message: e.message, backtrace: e.backtrace)
+        raise
+      end
+    end
   end
 
   # CENTRAL AUTOMATIC TIMER TICK (ACTIVE):
