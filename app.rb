@@ -1524,13 +1524,43 @@ class RatatuiRubyApp
       event = poll_application_event(tui)
 
       if event
-        break if process_application_event(event)
+        begin
+          break if process_application_event(event)
+        rescue StandardError => e
+          report_runtime_error('application event', e)
+        end
         next if @popup.active?
       end
 
       # Verwerk een verlopen Quiz-antwoord pas nadat eventuele invoer is afgehandeld.
       handle_quiz_pending_card_advance
     end
+  end
+
+  # Keep an unexpected input-handler exception from terminating the TUI process.
+  # The diagnostic log makes the original failure available even when the terminal
+  # emulator closes or the status message is difficult to read.
+  def report_runtime_error(context, error)
+    details = [
+      "[#{Time.now.utc.iso8601}] #{context}: #{error.class}: #{error.message}",
+      *Array(error.backtrace)
+    ].join("\n")
+    log_path = File.join(Dir.home, '.local', 'state', 'slovoklad', 'runtime-errors.log')
+
+    begin
+      FileUtils.mkdir_p(File.dirname(log_path))
+      File.open(log_path, 'a') { |file| file.puts(details, "---") }
+    rescue StandardError
+      # Reporting the original error must not trigger a second application failure.
+    end
+
+    trigger_statusbar_message(
+      "Interne fout bij invoer; SlovoKlad blijft actief. Log: #{log_path}",
+      type: :error,
+      beep: false
+    )
+    warn(details)
+    false
   end
 
   def render_application(tui)
