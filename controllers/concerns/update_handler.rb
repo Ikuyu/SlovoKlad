@@ -192,7 +192,11 @@ module UpdateHandler
   end
 
   def show_update_error(error)
-    message = AppConfig.settings.language_string(:statusbar_update_error).gsub('%{error}', error.to_s.gsub('%', '%%'))
+    if error.to_s == UpdateService::SOURCE_UPDATE_LOCAL_CHANGES
+      message = AppConfig.settings.language_string(:statusbar_update_local_changes)
+    else
+      message = AppConfig.settings.language_string(:statusbar_update_error).gsub('%{error}', error.to_s.gsub('%', '%%'))
+    end
     trigger_statusbar_message(message, type: :error, beep: true)
   end
 end
