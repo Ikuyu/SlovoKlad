@@ -744,7 +744,7 @@ def create_macos_app_bundle
     elif [ -d "/Applications/Ghostty.app" ] || [ -d "$HOME/Applications/Ghostty.app" ]; then
       open -a Ghostty --args -e "$executable"
     else
-      osascript -e 'display alert "Geen geschikte terminal gevonden" message "Installeer iTerm2 of Ghostty om SlovoKlad te starten."'
+      osascript -e 'display alert "No suitable terminal found" message "Install iTerm2 or Ghostty to launch SlovoKlad."'
     fi
   BASH
 
@@ -955,7 +955,7 @@ def print_build_overview(name)
       puts "#{CLR_GREEN}OK#{CLR_RESET}  #{label.ljust(8)} " \
            "#{filename} (#{format('%.1f', size_mb)} MB)"
     else
-      puts "#{CLR_YELLOW}--#{CLR_RESET}  #{label.ljust(8)} Nog niet gebouwd"
+      puts "#{CLR_YELLOW}--#{CLR_RESET}  #{label.ljust(8)} Not built yet"
     end
   end
 
