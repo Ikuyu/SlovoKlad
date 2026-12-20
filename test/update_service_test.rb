@@ -48,6 +48,45 @@ class UpdateServiceTest < Minitest::Test
     end
   end
 
+  def test_test_override_allows_only_app_info_yml_to_be_modified
+    with_source_repository do |directory|
+      File.write(File.join(directory, 'app_info.yml'), "app_version: 0.14.3\\n")
+      service = UpdateService.new(root: directory, executable: false)
+
+      with_app_info_test_override do
+        assert service.send(:validate_source_install!)
+      end
+    end
+  end
+
+  def test_test_override_still_blocks_other_local_changes
+    with_source_repository do |directory|
+      File.write(File.join(directory, 'app_info.yml'), "app_version: 0.14.3\\n")
+      File.write(File.join(directory, 'local-change.txt'), 'local data')
+      service = UpdateService.new(root: directory, executable: false)
+
+      with_app_info_test_override do
+        error = assert_raises(RuntimeError) { service.send(:validate_source_install!) }
+        assert_equal UpdateService::SOURCE_UPDATE_LOCAL_CHANGES, error.message
+      end
+    end
+  end
+
+  def test_test_override_restores_app_info_yml_before_update
+    with_source_repository do |directory|
+      original = File.read(File.join(directory, 'app_info.yml'))
+      File.write(File.join(directory, 'app_info.yml'), "app_version: 0.14.3\\n")
+      service = UpdateService.new(root: directory, executable: false)
+
+      with_app_info_test_override do
+        service.send(:restore_app_info_for_test!)
+      end
+
+      assert_equal original, File.read(File.join(directory, 'app_info.yml'))
+      assert_equal '', git!(directory, 'status', '--porcelain', '--', 'app_info.yml').strip
+    end
+  end
+
   def test_blocks_source_updates_on_a_non_main_branch
     with_source_repository do |directory|
       git!(directory, 'checkout', '-b', 'feature/local')
@@ -59,6 +98,14 @@ class UpdateServiceTest < Minitest::Test
   end
 
   private
+
+  def with_app_info_test_override
+    previous = ENV['SLOVOKLAD_IGNORE_APP_INFO']
+    ENV['SLOVOKLAD_IGNORE_APP_INFO'] = '1'
+    yield
+  ensure
+    previous.nil? ? ENV.delete('SLOVOKLAD_IGNORE_APP_INFO') : ENV['SLOVOKLAD_IGNORE_APP_INFO'] = previous
+  end
 
   def with_source_repository
     Dir.mktmpdir('slovoklad-update-test-') do |directory|
