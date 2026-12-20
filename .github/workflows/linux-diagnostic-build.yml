@@ -180,3 +180,10 @@ jobs:
           # temporarily overwrote dist/linux/slovoklad with the legacy fixture.
           cp "$RUNNER_TEMP/slovoklad-fixed" dist/linux/slovoklad
 
+      - name: Upload tested Linux executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: slovoklad-linux-x86_64
+          path: dist/linux/slovoklad
+          if-no-files-found: error
+          retention-days: 7
