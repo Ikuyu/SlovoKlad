@@ -103,7 +103,7 @@ module UpdateHandler
       @update_execution_thread = Thread.new do
         begin
           update_result = UpdateService.new.update!
-          SlovoKladRuntimeLog.write('update_execution_finished', status: update_result.status, version: update_result.version, error: update_result.error, executable_path: update_result.executable_path)
+          SlovoKladRuntimeLog.write('update_execution_finished', status: update_result.status, version: update_result.version, error: update_result.error, executable_path: (update_result.executable_path if update_result.respond_to?(:executable_path)))
           @update_execution_result << update_result
         rescue StandardError => e
           SlovoKladRuntimeLog.write('update_execution_exception', class: e.class.name, message: e.message, backtrace: e.backtrace)
