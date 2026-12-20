@@ -8,10 +8,16 @@ module UpdateHandler
 
     @manual_update_pending = true
     @manual_update_result = Queue.new
+    report_runtime_event('manual update check requested') if respond_to?(:report_runtime_event, true)
     @manual_update_thread = Thread.new do
-      @manual_update_result << UpdateService.new.check
-    rescue StandardError => e
-      @manual_update_result << UpdateService::Result.new(status: :error, error: e.message)
+      begin
+        result = UpdateService.new.check
+        report_runtime_event("manual update check finished: status=#{result.status.inspect}, version=#{result.version.inspect}, error=#{result.error.inspect}") if respond_to?(:report_runtime_event, true)
+        @manual_update_result << result
+      rescue StandardError => e
+        report_runtime_error('manual update worker', e) if respond_to?(:report_runtime_error, true)
+        @manual_update_result << UpdateService::Result.new(status: :error, error: e.message)
+      end
     end
 
     @update_return_focus =
