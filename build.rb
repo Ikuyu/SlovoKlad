@@ -1077,7 +1077,7 @@ def build_executable(terminal_command = nil, ruby_version: nil)
     # A self-contained package is already runnable from its carried bytes.
     # Prevent Tebako's best-effort lazy cache seeding: an older cached
     # slovoklad@0.0.0 must not trigger a digest-conflict warning at startup.
-    command << '--no-install' if platform == 'linux'
+    command << '--no-install' if platform == 'linux' && ENV['SLOVOKLAD_ALLOW_LAZY_SEED'] != '1'
   else
     command.concat(['-R', ruby_version, '--embed=all'])
   end
