@@ -994,9 +994,9 @@ def build_executable(terminal_command = nil, ruby_version: nil)
   ]
 
   if legacy_tebako_build?
-    # Keep the v0.14.4 self-contained packaging mode, but pin the runtime.
-    # Letting Tebako choose automatically can select an older Ruby release.
-    command.concat(['-R', ruby_version || '4.0.10', '-m', 'self-contained'])
+    # Keep the v0.14.4 self-contained packaging mode while using the
+    # newest Ruby runtime supported by the installed Tebako CLI.
+    command.concat(['-R', ruby_version, '-m', 'self-contained'])
   else
     command.concat(['-R', ruby_version, '--embed=all'])
   end
@@ -1061,7 +1061,7 @@ begin
   install_latest_tebako_cli unless legacy_build
   ensure_icon_tools
 
-  ruby_version = legacy_build ? (ENV.fetch('TEBAKO_RUBY_VERSION', '4.0.10').strip) : tebako_ruby_version
+  ruby_version = tebako_ruby_version
   info("Tebako Ruby runtime version: #{ruby_version}")
   info('Using v0.14.4-compatible Tebako press arguments.') if legacy_build
 
