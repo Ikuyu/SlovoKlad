@@ -160,7 +160,7 @@ jobs:
               XDG_STATE_HOME="$RUNNER_TEMP/legacy-state" \
               XDG_CONFIG_HOME="$RUNNER_TEMP/legacy-config" \
               TERM=xterm SLOVOKLAD_BOOT_DIAGNOSTICS=1 \
-              timeout 15s script -q -c '"$RUNNER_TEMP/slovoklad-fixed"' /dev/null > fixed-diagnostics.log 2>&1
+              timeout 15s script -e -q -c '"$RUNNER_TEMP/slovoklad-fixed"' /dev/null > fixed-diagnostics.log 2>&1
           diagnostic_status=$?
           set -e
 
