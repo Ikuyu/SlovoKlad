@@ -69,6 +69,7 @@
 # when intentionally pinning a specific runtime.
 
 require 'fileutils'
+require 'digest'
 require 'find'
 require 'open3'
 require 'set'
@@ -962,6 +963,29 @@ def print_build_overview(name)
   puts
 end
 
+# Tebako 2.8.x assigns every pressed executable package version 0.0.0.
+# Give each distinct staged payload a distinct package name so the runtime
+# cache cannot confuse a new SlovoKlad build with older bytes under the same
+# slovoklad@0.0.0 identity. The public executable filename remains unchanged.
+def tebako_payload_id(directory)
+  digest = Digest::SHA256.new
+  Find.find(directory) do |path|
+    next unless File.file?(path) && !File.symlink?(path)
+
+    relative = path.delete_prefix("#{directory}#{File::SEPARATOR}").tr('\\\\', '/')
+    digest.update(relative)
+    digest.update("\\0")
+    File.open(path, 'rb') do |file|
+      buffer = +' '
+      buffer.clear
+      buffer.force_encoding(Encoding::BINARY)
+      digest.update(buffer) while file.read(1024 * 1024, buffer)
+    end
+    digest.update("\\0")
+  end
+  digest.hexdigest[0, 12]
+end
+
 def legacy_tebako_build?
   # Linux uses the last known working packaging mode (v0.14.4).
   # The environment switch remains available to compare other platforms.
@@ -982,9 +1006,16 @@ def build_executable(terminal_command = nil, ruby_version: nil)
 
   info("Building #{platform.upcase} executable...")
 
-  # Tebako appends .exe automatically on Windows; pass the extensionless
-  # path there while still verifying the final .exe output below.
-  packager_output = platform == 'windows' ? File.join(platform_dir, name) : output
+  # Tebako 2.8.x fixes the package version at 0.0.0. Its runtime cache
+  # therefore needs a content-specific package name to avoid digest clashes
+  # between different SlovoKlad builds. Rename the finished executable back
+  # to the stable public filename after Tebako has embedded that identity.
+  payload_id = tebako_payload_id(STAGING_DIR)
+  package_name = "#{name}-#{payload_id}"
+  package_extension = platform == 'windows' ? '.exe' : ''
+  package_output = File.join(platform_dir, "#{package_name}#{package_extension}")
+  FileUtils.rm_f(package_output)
+  packager_output = platform == 'windows' ? File.join(platform_dir, package_name) : package_output
 
   command = [
     'tebako', 'press',
@@ -1009,12 +1040,13 @@ def build_executable(terminal_command = nil, ruby_version: nil)
     exit(1)
   end
 
-  unless File.file?(output)
-    error('Tebako reported success but the output file is missing.')
+  unless File.file?(package_output)
+    error('Tebako reported success but the content-versioned package is missing.')
     exit(1)
   end
 
-  success("Executable created: #{output}")
+  FileUtils.mv(package_output, output)
+  success("Executable created: #{output} (Tebako package identity: #{package_name}@0.0.0)")
 
   create_macos_app_bundle
   create_linux_desktop_entry(terminal_command)
