@@ -46,10 +46,9 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE: '1'
           HOMEBREW_NO_INSTALL_CLEANUP: '1'
         run: |
-          if ! command -v magick >/dev/null 2>&1 && ! command -v convert >/dev/null 2>&1; then
-            brew install --formula --quiet imagemagick
-          fi
+          brew install --formula --quiet imagemagick fribidi
           command -v magick || command -v convert
+          test -f "$(brew --prefix fribidi)/lib/libfribidi.dylib"
 
       - name: Install Tebako v2
         shell: bash
