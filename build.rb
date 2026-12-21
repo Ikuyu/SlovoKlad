@@ -571,6 +571,37 @@ def prepare_staging_directory
     FileUtils.cp(source, destination, preserve: true)
   end
 
+  # Bundle FriBidi beside the Ruby sources. RatinField loads it through FFI,
+  # so relying on a Homebrew/system installation at end-user runtime is unsafe.
+  native_dir = File.join(STAGING_DIR, 'lib', 'native')
+  FileUtils.mkdir_p(native_dir)
+  native_library = case current_platform
+                   when 'macos'
+                     prefix, status = Open3.capture2('brew', '--prefix', 'fribidi')
+                     File.join(prefix.strip, 'lib', 'libfribidi.dylib') if status.success?
+                   when 'linux'
+                     candidates = %w[/usr/lib/x86_64-linux-gnu/libfribidi.so.0
+                                     /usr/lib/aarch64-linux-gnu/libfribidi.so.0
+                                     /usr/lib64/libfribidi.so.0
+                                     /usr/lib/libfribidi.so.0]
+                     candidates.find { |path| File.file?(path) }
+                   when 'windows'
+                     ENV['FRIBIDI_LIBRARY']
+                   end
+
+  unless native_library && File.file?(native_library)
+    error('FriBidi native library was not found. Install FriBidi before building (or set FRIBIDI_LIBRARY on Windows).')
+    exit(1)
+  end
+
+  native_filename = case current_platform
+                    when 'macos' then 'libfribidi.dylib'
+                    when 'linux' then 'libfribidi.so.0'
+                    when 'windows' then 'libfribidi-0.dll'
+                    end
+  FileUtils.cp(File.realpath(native_library), File.join(native_dir, native_filename))
+  success("Bundled FriBidi native library: #{native_filename}")
+
   # This marker lets the packaged application distinguish a Tebako build
   # from a source checkout even when Ruby reports its virtual stub.rb path.
   File.write(File.join(STAGING_DIR, 'slovoklad-packaged-build.flag'), '1')
