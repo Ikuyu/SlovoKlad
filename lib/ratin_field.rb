@@ -39,7 +39,7 @@ module FriBidiNative
     end
 
   bundled_library = File.expand_path("native/#{library_name}", __dir__)
-  library = File.file?(bundled_library) ? bundled_library : library_name.sub(/\\.dll\\z/, '')
+  library = File.file?(bundled_library) ? bundled_library : library_name.sub(/\.dll\z/, '')
 
   begin
     ffi_lib library
