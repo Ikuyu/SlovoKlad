@@ -187,7 +187,7 @@ module UpdateHandler
   def update_prompt_version(result)
     version = "v#{result.version.to_s.sub(/\Av/i, '')}"
     behind = result.behind if result.respond_to?(:behind)
-    version += " (#{behind} commits)" if behind.to_i.positive?
+    version += " (#{behind} commits)" if behind && behind.to_i.positive?
     version
   end
 
