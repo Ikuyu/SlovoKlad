@@ -76,6 +76,8 @@ jobs:
           import signal
           import subprocess
           import tempfile
+          import time
+          import select
           from pathlib import Path
 
           executable = str(Path("dist/macos/slovoklad").resolve())
@@ -100,20 +102,40 @@ jobs:
                   close_fds=True,
               )
               os.close(slave)
+              output = bytearray()
+              deadline = time.monotonic() + 10
               try:
-                  try:
-                      status = process.wait(timeout=10)
+                  while time.monotonic() < deadline:
+                      if process.poll() is not None:
+                          raise SystemExit(
+                              f"Packaged app exited before smoke-test window (status {process.returncode})."
+                          )
+                      readable, _, _ = select.select([master], [], [], 0.25)
+                      if readable:
+                          try:
+                              chunk = os.read(master, 8192)
+                          except OSError:
+                              chunk = b""
+                          output.extend(chunk)
+                          if len(output) > 262144:
+                              del output[:-262144]
+                      log = output.decode("utf-8", errors="replace")
+                      if any(marker in log.lower() for marker in (
+                          "cannot execute runtime", "lazy seed", "fatal error"
+                      )):
+                          raise SystemExit(f"Tebako startup failure detected:\\n{log}")
+                  if process.poll() is not None:
                       raise SystemExit(
-                          f"Packaged app exited before smoke-test window (status {status})."
+                          f"Packaged app exited at end of smoke-test window (status {process.returncode})."
                       )
-                  except subprocess.TimeoutExpired:
+              finally:
+                  if process.poll() is None:
                       os.killpg(process.pid, signal.SIGTERM)
                       try:
                           process.wait(timeout=5)
                       except subprocess.TimeoutExpired:
                           os.killpg(process.pid, signal.SIGKILL)
                           process.wait()
-              finally:
                   os.close(master)
           print("Tebako v2 macOS ARM64 package remained active for the startup smoke test.")
           PY
