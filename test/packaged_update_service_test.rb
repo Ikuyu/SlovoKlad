@@ -24,7 +24,7 @@ class PackagedUpdateServiceTest < Minitest::Test
     assert_raises(RuntimeError) { PackagedUpdateService.platform_key('wasm32-wasi') }
   end
 
-  def test_uses_original_argv0_to_locate_the_macos_launcher
+  def test_uses_original_argv0_to_locate_the_packaged_launcher
     service = PackagedUpdateService.new
 
     Dir.mktmpdir do |directory|
@@ -32,12 +32,12 @@ class PackagedUpdateServiceTest < Minitest::Test
       File.write(launcher, 'launcher')
 
       Process.stub(:argv0, launcher) do
-        assert_equal launcher, service.send(:macos_executable_path)
+        assert_equal launcher, service.send(:original_launcher_path)
       end
     end
   end
 
-  def test_fails_closed_when_original_macos_launcher_path_is_missing
+  def test_fails_closed_when_original_launcher_path_is_missing
     service = PackagedUpdateService.new
 
     Dir.mktmpdir do |directory|
