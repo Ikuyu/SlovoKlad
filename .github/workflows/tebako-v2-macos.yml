@@ -107,8 +107,18 @@ jobs:
               try:
                   while time.monotonic() < deadline:
                       if process.poll() is not None:
+                          while select.select([master], [], [], 0)[0]:
+                              try:
+                                  chunk = os.read(master, 8192)
+                              except OSError:
+                                  break
+                              if not chunk:
+                                  break
+                              output.extend(chunk)
+                          log = output.decode("utf-8", errors="replace")
                           raise SystemExit(
-                              f"Packaged app exited before smoke-test window (status {process.returncode})."
+                              "Packaged app exited before smoke-test window "
+                              f"(status {process.returncode}). Output:\\n{log or '<no output captured>'}"
                           )
                       readable, _, _ = select.select([master], [], [], 0.25)
                       if readable:
