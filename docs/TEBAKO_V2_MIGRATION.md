@@ -23,9 +23,16 @@ internals are migrated.
 - Replace the v1-era packaged updater assumptions. An application update
   must identify and atomically replace the SlovoKlad package itself; it must
   never select a shared runtime path as the update target.
+- The v2 launcher ABI currently passes the package as the special `self`
+  token in `--tebako-image self:<slot>:<mount>`. The driver parses that
+  token but the documented Ruby-facing contract does not expose the
+  resolved host package path. Do not assume `Process.argv0` or `$0` is that
+  path. We need an explicit, documented driver-provided environment
+  variable/API (requested upstream) before the app updater can safely
+  locate its own package.
 - Add an end-to-end test that records the actual executable/package path
-  handed to the running application by the v2 launcher. Mocked argv values
-  are not sufficient.
+  exposed by that driver contract on a real v2 macOS ARM64 package. Mocked
+  argv values are not sufficient.
 - Confirm Gemfile/Bundler deployment and native extensions on every target
   platform. The lockfile currently contains native platform variants for
   macOS ARM64 and Linux x86_64; other platforms need explicit validation.
