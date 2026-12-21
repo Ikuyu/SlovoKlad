@@ -39,7 +39,15 @@ module FriBidiNative
     end
 
   bundled_library = File.expand_path("native/#{library_name}", __dir__)
-  library = File.file?(bundled_library) ? bundled_library : library_name.sub(/\.dll\z/, '')
+  if File.file?(bundled_library)
+    # Windows may resolve a DLL's transitive dependencies through PATH.
+    if RbConfig::CONFIG['host_os'] =~ /mswin|mingw|cygwin/i
+      ENV['PATH'] = [File.dirname(bundled_library), ENV['PATH']].compact.join(File::PATH_SEPARATOR)
+    end
+    library = bundled_library
+  else
+    library = library_name.sub(/\.dll\z/, '')
+  end
 
   begin
     ffi_lib library
