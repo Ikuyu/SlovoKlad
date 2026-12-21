@@ -1028,7 +1028,7 @@ def build_executable(terminal_command = nil, ruby_version: nil)
 
   # SlovoKlad ships as a standalone executable, not as a Tebako-managed
   # installed payload. --no-install prevents tebako install and lazy seeding
-  # of carried artifacts into the shared payload cache.
+  # of carried artifacts into the shared machine cache.
   # The explicit override is used only by the Linux cache-collision fixture.
   command << '--no-install' unless ENV['SLOVOKLAD_ALLOW_LAZY_SEED'] == '1'
 
