@@ -8,9 +8,11 @@ Ruby/gem-era Tebako v1 implementation.
 
 All platform builds must use the v2 Ruby engine and its
 `self-contained` package mode. A self-contained v2 package carries the
-runtime executable and runtime environment image as package slots. It must
-not update or overwrite the shared Tebako runtime cache as a substitute for
-updating the application package.
+runtime executable and runtime environment image as package slots.
+SlovoKlad also uses `--no-install`: the distributed app is a standalone
+executable, not a Tebako-managed installed payload. In v2 this freezes
+`tebako install` attempts and suppresses lazy seeding of carried artifacts
+into the shared cache, avoiding cross-version payload identity collisions.
 
 The release build still produces the existing stable SlovoKlad executable
 filenames. This keeps the publishing layout unchanged while the package
