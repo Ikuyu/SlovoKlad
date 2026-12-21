@@ -97,7 +97,7 @@ jobs:
       - name: Verify bundled FriBidi DLL
         shell: pwsh
         run: |
-          $dll = 'dist\windows\lib\native\libfribidi-0.dll'
+          $dll = 'dist_staging\lib\native\libfribidi-0.dll'
           if (-not (Test-Path $dll)) { throw "Bundled FriBidi DLL missing: $dll" }
           $objdump = 'C:\msys64\ucrt64\bin\objdump.exe'
           if (Test-Path $objdump) {
