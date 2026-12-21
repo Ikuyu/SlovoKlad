@@ -6,9 +6,10 @@ Ruby/gem-era Tebako v1 implementation.
 
 ## First migration step
 
-All platform builds use the v2 Ruby press flow. The `Gemfile` identifies
+All platform builds use the v2 Ruby press flow. The canonical mode name is
+`self-contained`; `fat` remains a deprecated CLI alias. The `Gemfile` identifies
 the project as Ruby; the engine is resolved from project metadata rather
-than an invented `--engine` switch. `-m fat` carries the runtime pair in
+than an invented `--engine` switch. `-m self-contained` carries the runtime pair in
 the executable, so the distributed file does not need a runtime download
 on first launch. `--no-install` marks the package standalone-only: `tebako install` refuses
 it, and Tebako does not lazily seed any carried artifacts into the shared
