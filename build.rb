@@ -1015,22 +1015,20 @@ def build_executable(terminal_command = nil, ruby_version: nil)
   FileUtils.rm_f(package_output)
   packager_output = platform == 'windows' ? File.join(platform_dir, package_name) : package_output
 
-  # Use the v2 Ruby engine and self-contained package mode on every
-  # platform. The package carries the runtime pair; it must not rely on
-  # replacing Tebako's shared machine runtime during an application update.
+  # Gemfile marks this as a Ruby project; v2 resolves the engine from its
+  # project metadata. Use fat mode so the runtime pair travels in the package.
   command = [
     'tebako', 'press',
-    '--engine', 'ruby',
     '-r', STAGING_DIR,
     '-e', ENTRY_POINT,
     '-o', packager_output,
     '-R', ruby_version,
-    '-m', 'self-contained'
+    '-m', 'fat'
   ]
 
   # SlovoKlad ships as a standalone executable, not as a Tebako-managed
-  # installed payload. Freeze installation and suppress v2 lazy seeding
-  # into the shared payload cache (which could collide across app builds).
+  # installed payload. --no-install prevents later tebako install operations;
+  # it is independent of runtime-cache seeding.
   # The explicit override is used only by the Linux cache-collision fixture.
   command << '--no-install' unless ENV['SLOVOKLAD_ALLOW_LAZY_SEED'] == '1'
 
