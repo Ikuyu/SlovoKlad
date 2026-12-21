@@ -45,7 +45,7 @@ class PackagedUpdateServiceTest < Minitest::Test
 
       Process.stub(:argv0, missing_launcher) do
         error = assert_raises(RuntimeError) do
-          service.send(:macos_executable_path)
+          service.send(:original_launcher_path)
         end
         assert_includes error.message, 'original SlovoKlad executable'
       end
