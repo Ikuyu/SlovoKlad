@@ -43,19 +43,21 @@ jobs:
           ruby-version: '3.3'
 
       - name: Install FriBidi
-        uses: msys2/setup-msys2@v2
-        with:
-          msystem: UCRT64
-          update: false
-          install: mingw-w64-ucrt-x86_64-fribidi
+        shell: pwsh
+        run: |
+          # ruby/setup-ruby already provisions an MSYS2 UCRT64 environment.
+          # Reuse it instead of installing a second MSYS2 tree.
+          ridk exec pacman -S --noconfirm --needed mingw-w64-ucrt-x86_64-fribidi
+          if ($LASTEXITCODE -ne 0) { throw 'Could not install FriBidi into Ruby MSYS2.' }
 
       - name: Configure FriBidi DLL
         shell: pwsh
         run: |
-          $library = 'C:\msys64\ucrt64\bin\fribidi-0.dll'
+          $ucrtBin = Join-Path $env:RI_DEVKIT 'ucrt64\bin'
+          $library = Join-Path $ucrtBin 'fribidi-0.dll'
           if (-not (Test-Path $library)) { throw "FriBidi DLL not found: $library" }
           "FRIBIDI_LIBRARY=$library" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "C:\msys64\ucrt64\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $ucrtBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Install ImageMagick
         run: choco install imagemagick.app -y
