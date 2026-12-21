@@ -251,28 +251,18 @@ class PackagedUpdateService
   end
 
   def macos_executable_path
-    handle = Fiddle.dlopen(nil)
-    function = Fiddle::Function.new(
-      handle['_NSGetExecutablePath'],
-      [Fiddle::TYPE_VOIDP, Fiddle::TYPE_VOIDP],
-      Fiddle::TYPE_INT
-    )
+    # Tebako execs its shared runtime but preserves the original package path
+    # as argv[0]. _NSGetExecutablePath therefore points at the shared runtime,
+    # not at the SlovoKlad launcher that must be replaced.
+    path = Process.argv0.to_s
+    raise 'macOS did not return the original SlovoKlad executable path.' if path.empty?
 
-    size_pointer = Fiddle::Pointer.malloc(4)
-    size_pointer[0, 4] = [4096].pack('L')
-    buffer = Fiddle::Pointer.malloc(4096)
-    result = function.call(buffer, size_pointer)
-
-    if result != 0
-      required_size = size_pointer[0, 4].unpack1('L')
-      buffer = Fiddle::Pointer.malloc(required_size)
-      size_pointer[0, 4] = [required_size].pack('L')
-      result = function.call(buffer, size_pointer)
+    path = File.expand_path(path)
+    unless File.file?(path)
+      raise 'Could not locate the original SlovoKlad executable from argv[0].'
     end
 
-    raise 'macOS did not return the executable path.' unless result.zero?
-
-    buffer.to_s
+    path
   end
 
   def windows_executable_path
