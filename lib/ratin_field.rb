@@ -28,18 +28,18 @@ module FriBidiNative
 
   extend FFI::Library
 
-  library =
+  library_name =
     case RbConfig::CONFIG['host_os']
-    when /darwin/i
-      'fribidi'
-    when /linux/i
-      'libfribidi.so.0'
-    when /mswin|mingw|cygwin/i
-      'libfribidi-0'
+    when /darwin/i then 'libfribidi.dylib'
+    when /linux/i then 'libfribidi.so.0'
+    when /mswin|mingw|cygwin/i then 'libfribidi-0.dll'
     else
       raise FriBidiNative::Unavailable,
             "\e[31mError:\e[0m FriBidi is not supported on this operating system."
     end
+
+  bundled_library = File.expand_path("native/#{library_name}", __dir__)
+  library = File.file?(bundled_library) ? bundled_library : library_name.sub(/\\.dll\\z/, '')
 
   begin
     ffi_lib library
