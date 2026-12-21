@@ -99,7 +99,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $library = 'C:\\msys64\\ucrt64\\bin\\fribidi-0.dll'
+          $library = 'C:\msys64\ucrt64\bin\fribidi-0.dll'
           if (-not (Test-Path $library)) { throw "FriBidi DLL not found: $library" }
           "FRIBIDI_LIBRARY=$library" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
