@@ -7,22 +7,22 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Version label to embed in the build (for example v0.14.6-test.1)
-        required: true
+        description: Optional version label; test runs generate a unique version automatically
+        required: false
         type: string
       source_ref:
-        description: Optional branch or commit to build (defaults to the tag)
+        description: Optional branch or commit to build (test runs default to main)
         required: false
         type: string
       test_publish:
         description: Publish only the macOS ARM64 test build under the isolated /test path
         required: true
-        default: false
+        default: true
         type: boolean
       platform:
         description: Build all platforms or only one platform
         required: true
-        default: all
+        default: macos-arm64
         type: choice
         options:
           - all
@@ -40,7 +40,7 @@ on:
       publish:
         description: Publish the combined release files to one.com after building
         required: true
-        default: true
+        default: false
         type: boolean
 
 permissions:
@@ -59,7 +59,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.source_ref || github.event.inputs.tag || github.ref }}
+          ref: ${{ github.event.inputs.source_ref || (inputs.test_publish && 'main') || github.event.inputs.tag || github.ref }}
           persist-credentials: false
 
       - name: Set up Ruby
@@ -175,7 +175,7 @@ jobs:
       - name: Verify release version
         shell: bash
         run: |
-          tag="${{ github.event.inputs.tag || github.ref_name }}"
+          tag="${{ github.event.inputs.tag || (inputs.test_publish && format('v0.14.6-test.{0}', github.run_number)) || github.ref_name }}"
           version="${tag#v}"
           app_version="$(ruby -e "require 'yaml'; puts YAML.safe_load_file('app_info.yml').fetch('app_version')")"
           if [[ "${{ inputs.test_publish }}" == "true" && "${{ inputs.platform }}" != "macos-arm64" ]]; then
@@ -292,7 +292,7 @@ jobs:
       - name: Generate isolated macOS ARM64 test manifest
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_publish }}
         env:
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ inputs.tag || format('v0.14.6-test.{0}', github.run_number) }}
         run: |
           python - <<'PY'
           import hashlib, json, os
