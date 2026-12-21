@@ -1023,7 +1023,7 @@ def build_executable(terminal_command = nil, ruby_version: nil)
     '-e', ENTRY_POINT,
     '-o', packager_output,
     '-R', ruby_version,
-    '-m', 'fat'
+    '-m', 'self-contained'
   ]
 
   # SlovoKlad ships as a standalone executable, not as a Tebako-managed
