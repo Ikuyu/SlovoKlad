@@ -987,11 +987,6 @@ def tebako_payload_id(directory)
   digest.hexdigest[0, 12]
 end
 
-def legacy_tebako_build?
-  # Linux uses the last known working packaging mode (v0.14.4).
-  # The environment switch remains available to compare other platforms.
-  current_platform == 'linux' || ENV['SLOVOKLAD_LEGACY_TEBAKO_BUILD'] == '1'
-end
 
 def build_executable(terminal_command = nil, ruby_version: nil)
   platform = current_platform
@@ -1020,24 +1015,22 @@ def build_executable(terminal_command = nil, ruby_version: nil)
   FileUtils.rm_f(package_output)
   packager_output = platform == 'windows' ? File.join(platform_dir, package_name) : package_output
 
+  # Use the v2 Ruby engine and self-contained package mode on every
+  # platform. The package carries the runtime pair; it must not rely on
+  # replacing Tebako's shared machine runtime during an application update.
   command = [
     'tebako', 'press',
+    '--engine', 'ruby',
     '-r', STAGING_DIR,
     '-e', ENTRY_POINT,
-    '-o', packager_output
+    '-o', packager_output,
+    '-R', ruby_version,
+    '-m', 'self-contained'
   ]
 
-  if legacy_tebako_build?
-    # Preserve the v0.14.4 self-contained packaging mode while explicitly
-    # selecting the newest complete runtime from Tebako's remote catalogue.
-    command.concat(['-R', ruby_version, '-m', 'self-contained'])
-    # A self-contained package is already runnable from its carried bytes.
-    # Prevent Tebako's best-effort lazy cache seeding: an older cached
-    # slovoklad@0.0.0 must not trigger a digest-conflict warning at startup.
-    command << '--no-install' if platform == 'linux' && ENV['SLOVOKLAD_ALLOW_LAZY_SEED'] != '1'
-  else
-    command.concat(['-R', ruby_version, '--embed=all'])
-  end
+  # A self-contained package is runnable from its carried bytes. Prevent
+  # best-effort lazy cache seeding of an older package identity.
+  command << '--no-install' if ENV['SLOVOKLAD_ALLOW_LAZY_SEED'] != '1'
 
   puts command.join(' ')
   puts
@@ -1094,16 +1087,12 @@ begin
 
   prepare_gem_executable_path
   ensure_tebako_installed
-  legacy_build = legacy_tebako_build?
-
   # Test and build with the current Tebako CLI, including on Linux.
   install_latest_tebako_cli
   ensure_icon_tools
 
   ruby_version = tebako_ruby_version
   info("Tebako Ruby runtime version: #{ruby_version}")
-  info('Using v0.14.4-compatible self-contained packaging mode.') if legacy_build
-
   prepare_staging_directory
   prepare_icon_assets
   terminal_command = select_linux_terminal
