@@ -17,6 +17,12 @@ machine cache. The runtime pair remains carried in the fat package.
 The content-specific package name remains the protection against payload
 identity collisions between successive SlovoKlad builds.
 
+The FriBidi native library used by the terminal text editor is copied into
+`lib/native` during staging and loaded from the package first. Build runners
+must provide the matching host-platform FriBidi library; release workflows
+install it for Linux/macOS and provide the UCRT64 DLL for Windows. This avoids
+requiring users to install FriBidi separately.
+
 The release build still produces the existing stable SlovoKlad executable
 filenames. This keeps the publishing layout unchanged while the package
 internals are migrated.
