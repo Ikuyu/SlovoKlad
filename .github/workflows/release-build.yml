@@ -326,7 +326,6 @@ jobs:
           set net:max-retries 2
           set cmd:fail-exit yes
           cd "$ONECOM_SFTP_PATH"
-          mkdir -p test
           cd test
           put release-assets/slovoklad-macos-arm64
           put release-assets/update-manifest.json -o update-manifest.json
