@@ -1025,12 +1025,14 @@ def build_executable(terminal_command = nil, ruby_version: nil)
     '-e', ENTRY_POINT,
     '-o', packager_output,
     '-R', ruby_version,
-    '-m', 'self-contained',
-    # SlovoKlad ships as a standalone executable, not as a Tebako-managed
-    # installed payload. Freeze installation and suppress v2 lazy seeding
-    # into the shared payload cache (which could collide across app builds).
-    '--no-install'
+    '-m', 'self-contained'
   ]
+
+  # SlovoKlad ships as a standalone executable, not as a Tebako-managed
+  # installed payload. Freeze installation and suppress v2 lazy seeding
+  # into the shared payload cache (which could collide across app builds).
+  # The explicit override is used only by the Linux cache-collision fixture.
+  command << '--no-install' unless ENV['SLOVOKLAD_ALLOW_LAZY_SEED'] == '1'
 
 
   puts command.join(' ')
