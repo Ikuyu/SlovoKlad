@@ -24,30 +24,41 @@ class PackagedUpdateServiceTest < Minitest::Test
     assert_raises(RuntimeError) { PackagedUpdateService.platform_key('wasm32-wasi') }
   end
 
-  def test_uses_original_argv0_to_locate_the_packaged_launcher
+  def test_uses_explicit_tebako_launcher_path
     service = PackagedUpdateService.new
 
     Dir.mktmpdir do |directory|
       launcher = File.join(directory, 'expected-update')
       File.write(launcher, 'launcher')
 
-      Process.stub(:argv0, launcher) do
+      ENV.stub(:[], ->(key) { key == 'TEBAKO_LAUNCHER_PATH' ? launcher : nil }) do
         assert_equal launcher, service.send(:original_launcher_path)
       end
     end
   end
 
-  def test_fails_closed_when_original_launcher_path_is_missing
+  def test_fails_closed_when_tebako_does_not_provide_launcher_path
+    service = PackagedUpdateService.new
+
+    ENV.stub(:[], ->(key) { nil }) do
+      error = assert_raises(RuntimeError) do
+        service.send(:original_launcher_path)
+      end
+      assert_includes error.message, 'TEBAKO_LAUNCHER_PATH'
+    end
+  end
+
+  def test_fails_closed_when_tebako_launcher_path_does_not_exist
     service = PackagedUpdateService.new
 
     Dir.mktmpdir do |directory|
       missing_launcher = File.join(directory, 'missing-update')
 
-      Process.stub(:argv0, missing_launcher) do
+      ENV.stub(:[], ->(key) { key == 'TEBAKO_LAUNCHER_PATH' ? missing_launcher : nil }) do
         error = assert_raises(RuntimeError) do
           service.send(:original_launcher_path)
         end
-        assert_includes error.message, 'original SlovoKlad executable'
+        assert_includes error.message, 'existing SlovoKlad package'
       end
     end
   end
