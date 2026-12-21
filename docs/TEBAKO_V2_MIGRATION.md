@@ -10,8 +10,9 @@ All platform builds use the v2 Ruby press flow. The `Gemfile` identifies
 the project as Ruby; the engine is resolved from project metadata rather
 than an invented `--engine` switch. `-m fat` carries the runtime pair in
 the executable, so the distributed file does not need a runtime download
-on first launch. `--no-install` marks the package standalone-only and
-makes `tebako install` refuse it; it does not disable runtime-cache seeding.
+on first launch. `--no-install` marks the package standalone-only: `tebako install` refuses
+it, and Tebako does not lazily seed its carried payload artifacts into the
+shared payload cache. The runtime pair remains carried in the fat package.
 The content-specific package name remains the protection against payload
 identity collisions between successive SlovoKlad builds.
 
