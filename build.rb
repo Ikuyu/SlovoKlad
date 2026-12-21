@@ -1028,9 +1028,10 @@ def build_executable(terminal_command = nil, ruby_version: nil)
     '-m', 'self-contained'
   ]
 
-  # A self-contained package is runnable from its carried bytes. Prevent
-  # best-effort lazy cache seeding of an older package identity.
-  command << '--no-install' if ENV['SLOVOKLAD_ALLOW_LAZY_SEED'] != '1'
+  # Linux release builds disable best-effort lazy cache seeding because
+  # older cached package identities can conflict with the content-versioned
+  # package name. Keep the existing diagnostic override.
+  command << '--no-install' if platform == 'linux' && ENV['SLOVOKLAD_ALLOW_LAZY_SEED'] != '1'
 
   puts command.join(' ')
   puts
