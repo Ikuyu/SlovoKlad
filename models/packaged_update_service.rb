@@ -1,6 +1,5 @@
 require 'base64'
 require 'digest'
-require 'fiddle'
 require 'fileutils'
 require 'json'
 require 'net/http'
@@ -234,28 +233,19 @@ class PackagedUpdateService
 
   def executable_path
     host_os = RbConfig::CONFIG['host_os']
+    unless host_os.match?(/linux|darwin|mswin|mingw|cygwin/i)
+      raise "Cannot locate the running SlovoKlad executable on #{host_os}."
+    end
 
-    path = if host_os.match?(/linux/i)
-             File.realpath('/proc/self/exe')
-           elsif host_os.match?(/darwin/i)
-             macos_executable_path
-           elsif host_os.match?(/mswin|mingw|cygwin/i)
-             windows_executable_path
-           else
-             raise "Cannot locate the running SlovoKlad executable on #{host_os}."
-           end
-
-    raise 'Could not locate the running SlovoKlad executable.' unless File.file?(path)
-
-    File.realpath(path)
+    File.realpath(original_launcher_path)
   end
 
-  def macos_executable_path
-    # Tebako execs its shared runtime but preserves the original package path
-    # as argv[0]. _NSGetExecutablePath therefore points at the shared runtime,
-    # not at the SlovoKlad launcher that must be replaced.
+  def original_launcher_path
+    # Tebako hands off to a shared runtime while preserving the original
+    # package path as argv[0]. OS executable-path APIs identify that runtime,
+    # not the SlovoKlad package that must be replaced.
     path = Process.argv0.to_s
-    raise 'macOS did not return the original SlovoKlad executable path.' if path.empty?
+    raise 'The original SlovoKlad executable path is unavailable.' if path.empty?
 
     path = File.expand_path(path)
     unless File.file?(path)
@@ -263,21 +253,6 @@ class PackagedUpdateService
     end
 
     path
-  end
-
-  def windows_executable_path
-    handle = Fiddle.dlopen('kernel32.dll')
-    function = Fiddle::Function.new(
-      handle['GetModuleFileNameW'],
-      [Fiddle::TYPE_VOIDP, Fiddle::TYPE_VOIDP, Fiddle::TYPE_LONG],
-      Fiddle::TYPE_LONG
-    )
-
-    buffer = Fiddle::Pointer.malloc(32_768 * 2)
-    length = function.call(0, buffer, 32_768)
-    raise 'Windows did not return the executable path.' if length.zero? || length >= 32_768
-
-    buffer[0, length * 2].force_encoding(Encoding::UTF_16LE).encode(Encoding::UTF_8)
   end
 
   def replace_unix_executable!(temporary, target)
