@@ -1,0 +1,119 @@
+name: Tebako v2 macOS ARM64 validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/tebako-v2-macos.yml'
+      - 'app.rb'
+      - 'app_info.yml'
+      - 'Gemfile'
+      - 'Gemfile.lock'
+      - 'build.rb'
+      - 'assets/**'
+      - 'audio/**'
+      - 'config/**'
+      - 'controllers/**'
+      - 'lib/**'
+      - 'locales/**'
+      - 'models/**'
+      - 'services/**'
+      - 'views/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos-arm64:
+    name: Build and launch Tebako v2 on Apple Silicon
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Install ImageMagick
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        run: |
+          if ! command -v magick >/dev/null 2>&1 && ! command -v convert >/dev/null 2>&1; then
+            brew install --formula --quiet imagemagick
+          fi
+          command -v magick || command -v convert
+
+      - name: Install Tebako v2
+        shell: bash
+        run: |
+          curl -fsSL https://tebako.org/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/bin:$PATH"
+          tebako info system --json
+
+      - name: Build macOS ARM64 executable
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ruby build.rb < /dev/null
+
+      - name: Inspect package contract
+        run: tebako inspect --contract dist/macos/slovoklad
+
+      - name: Smoke-test packaged application startup
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import pty
+          import signal
+          import subprocess
+          import tempfile
+          from pathlib import Path
+
+          executable = str(Path("dist/macos/slovoklad").resolve())
+          with tempfile.TemporaryDirectory(prefix="slovoklad-v2-") as root:
+              env = os.environ.copy()
+              env.update({
+                  "HOME": root,
+                  "XDG_STATE_HOME": str(Path(root) / "state"),
+                  "XDG_CONFIG_HOME": str(Path(root) / "config"),
+                  "TERM": "xterm-256color",
+              })
+              Path(env["XDG_STATE_HOME"]).mkdir()
+              Path(env["XDG_CONFIG_HOME"]).mkdir()
+              master, slave = pty.openpty()
+              process = subprocess.Popen(
+                  [executable],
+                  stdin=slave,
+                  stdout=slave,
+                  stderr=slave,
+                  env=env,
+                  start_new_session=True,
+                  close_fds=True,
+              )
+              os.close(slave)
+              try:
+                  try:
+                      status = process.wait(timeout=10)
+                      raise SystemExit(
+                          f"Packaged app exited before smoke-test window (status {status})."
+                      )
+                  except subprocess.TimeoutExpired:
+                      os.killpg(process.pid, signal.SIGTERM)
+                      try:
+                          process.wait(timeout=5)
+                      except subprocess.TimeoutExpired:
+                          os.killpg(process.pid, signal.SIGKILL)
+                          process.wait()
+              finally:
+                  os.close(master)
+          print("Tebako v2 macOS ARM64 package remained active for the startup smoke test.")
+          PY
