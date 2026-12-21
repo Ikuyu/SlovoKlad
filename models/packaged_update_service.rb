@@ -241,15 +241,14 @@ class PackagedUpdateService
   end
 
   def original_launcher_path
-    # Tebako hands off to a shared runtime while preserving the original
-    # package path as argv[0]. OS executable-path APIs identify that runtime,
-    # not the SlovoKlad package that must be replaced.
-    path = Process.argv0.to_s
-    raise 'The original SlovoKlad executable path is unavailable.' if path.empty?
+    # Tebako v2 must explicitly expose the host package path. Process.argv0
+    # and $0 identify the shared runtime / mounted entrypoint, not this app.
+    path = ENV['TEBAKO_PACKAGE_PATH'].to_s.strip
+    raise 'Tebako did not provide TEBAKO_PACKAGE_PATH; packaged updates are disabled.' if path.empty?
 
     path = File.expand_path(path)
     unless File.file?(path)
-      raise 'Could not locate the original SlovoKlad executable from argv[0].'
+      raise 'TEBAKO_PACKAGE_PATH does not identify an existing SlovoKlad package.'
     end
 
     path
