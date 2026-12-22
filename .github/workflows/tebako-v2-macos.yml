@@ -83,8 +83,10 @@ jobs:
           with tempfile.TemporaryDirectory(prefix="slovoklad-v2-") as root:
               env = os.environ.copy()
               trace_path = str(Path(root) / "boot-trace.log")
+              build_store = str(Path.home() / ".tebako-slovoklad-build")
               env.update({
                   "HOME": root,
+                  "TEBAKO_HOME": build_store,
                   "XDG_STATE_HOME": str(Path(root) / "state"),
                   "XDG_CONFIG_HOME": str(Path(root) / "config"),
                   "SLOVOKLAD_BOOT_TRACE": trace_path,
