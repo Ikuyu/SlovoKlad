@@ -8,7 +8,7 @@ module SlovoKladBootTrace
     return if path.empty?
 
     File.open(path, 'a') do |file|
-      file.puts("#{Time.now.utc.iso8601(3)} #{stage}")
+      file.puts("#{Time.now.to_f} #{stage}")
       file.flush
     end
   rescue StandardError
