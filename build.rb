@@ -150,9 +150,10 @@ rescue StandardError => e
   exit(1)
 end
 
-# Keep production builds on the runtime verified by the macOS launch tests.
-# Override explicitly with TEBAKO_RUBY_VERSION when testing a newer runtime.
-DEFAULT_TEBAKO_RUBY_VERSION = '3.3.14'.freeze
+# Ruby 4.0.10 has now passed both the clean-cache minimal-package test and
+# the full SlovoKlad macOS launch test. Keep an explicit override for
+# reproducible cross-version testing.
+DEFAULT_TEBAKO_RUBY_VERSION = '4.0.10'.freeze
 
 def tebako_ruby_version
   override = ENV.fetch('TEBAKO_RUBY_VERSION', '').strip
@@ -505,14 +506,14 @@ def prepare_gem_executable_path
               .compact.reject(&:empty?).uniq.join(File::PATH_SEPARATOR)
 end
 
-# Keep SlovoKlad's build-time runtime cache separate from Tebako's shared
-# machine cache. A stale or manually carried runtime in ~/.tebako must not
-# poison a fresh package build; Tebako verifies newly resolved artifacts in
-# this dedicated store. Set TEBAKO_HOME explicitly to override this location.
-def configure_tebako_build_store
+# Keep each Ruby runtime in its own SlovoKlad build cache. This prevents
+# artifacts left by a different Ruby version (or by Tebako's shared
+# ~/.tebako cache) from being reused accidentally. Set TEBAKO_HOME explicitly
+# to use a disposable cache for a clean build or another custom location.
+def configure_tebako_build_store(ruby_version)
   return unless ENV['TEBAKO_HOME'].to_s.strip.empty?
 
-  build_store = File.join(Dir.home, '.tebako-slovoklad-build')
+  build_store = File.join(Dir.home, '.tebako-slovoklad-build', "ruby-#{ruby_version}")
   ENV['TEBAKO_HOME'] = build_store
   info("Using isolated Tebako build store: #{build_store}")
 end
@@ -1207,7 +1208,6 @@ begin
   Dir.chdir(ROOT_DIR)
 
   prepare_gem_executable_path
-  configure_tebako_build_store
   ensure_tebako_installed
   # Set TEBAKO_SKIP_CLI_UPDATE=1 to keep the installed CLI fixed for reproducible
   # runtime comparisons. Normal builds continue checking the latest complete release.
@@ -1219,6 +1219,7 @@ begin
   ensure_icon_tools
 
   ruby_version = tebako_ruby_version
+  configure_tebako_build_store(ruby_version)
   info("Tebako Ruby runtime version: #{ruby_version}")
   prepare_staging_directory
   prepare_icon_assets
