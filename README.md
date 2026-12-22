@@ -350,30 +350,39 @@ On macOS, some trackpads and mice do not provide a middle-click gesture. The thi
 
 For Hebrew and Cyrillic, handwritten letters can look different from their printed forms. SlovoKlad can switch between writing styles with **F3** (toggle handwritten lettering), provided the selected font supports the relevant characters.
 
-For iTerm2, the previous recommended setup uses:
+For macOS, **Bloxwap Mono Hebrew** is the recommended Hebrew fallback when displaying Hebrew with niqqud. It is a monospaced font with Hebrew glyphs and OpenType mark positioning. In testing with SlovoKlad, its Hebrew text and niqqud rendered correctly in Ghostty and iTerm2. The longer Hebrew test also remained correctly positioned during and after resizing in Ghostty. Terminal and font versions may behave differently, so verify the result in your own setup.
+
+Install **Bloxwap Mono Hebrew** separately (for example, with Font Book). Select **Regular** for normal text.
+
+For iTerm2, use:
 
 1. **JetBrains Mono Regular** as the regular font.
 2. **Victor Mono Regular** as the Non-ASCII Font.
-3. In **Manage Special Exceptions for this Font**, add the range `U+2500`–`U+259F` and assign it to JetBrains Mono (or the font used for the box-drawing characters).
+3. In **Manage Special Exceptions for this Font**, keep the range `U+2500`–`U+259F` assigned to JetBrains Mono (or the font used for the box-drawing characters).
+4. Add the Hebrew range `U+0590`–`U+05FF` as a special exception and assign it to **Bloxwap Mono Hebrew**.
 
-Restart iTerm2 after changing the font configuration.
+This keeps Victor Mono as the general Non-ASCII font while using Bloxwap specifically for the Hebrew Unicode block. Restart iTerm2 after changing the font configuration.
 
-On macOS, install the fonts with Homebrew:
+On macOS, install JetBrains Mono and Victor Mono with Homebrew:
 
 ```bash
 brew install --cask font-victor-mono
 brew install --cask font-jetbrains-mono
 ```
 
-For Ghostty, the repository's [configuration example](ghostty-config.txt) includes the font setup:
+For Ghostty, add Bloxwap Mono Hebrew after the existing font families in the repository's [configuration example](ghostty-config.txt):
 
 ```ini
-font-family = "JetBrains Mono", "Victor Mono"
-font-style = "Regular"
+font-family = "JetBrains Mono"
+font-family = "Victor Mono"
+font-family = "Bloxwap Mono Hebrew"
+
+font-family-italic = "Victor Mono"
 font-style-italic = "Italic"
+font-style = "Regular"
 ```
 
-Font rendering can vary by terminal, operating system, and installed font version.
+This makes Bloxwap available as a later fallback while retaining JetBrains Mono and Victor Mono for the other text styles. Font rendering can vary by terminal, operating system, and installed font version.
 
 ## Additional terminal configuration
 
@@ -416,7 +425,7 @@ ruby app.rb --help
 
 ## Known limitations
 
-- Hebrew niqqud are not currently rendered reliably because of a limitation in Ratatui's handling of combining marks ([Ratatui issue #2855](https://github.com/ratatui/ratatui/issues/2855)).
+- Hebrew niqqud rendering depends on terminal font fallback. On macOS, assigning Hebrew characters to **Bloxwap Mono Hebrew** has produced correct rendering in the tested Ghostty and iTerm2 setups. The underlying combining-mark issue reported in [Ratatui issue #2855](https://github.com/ratatui/ratatui/issues/2855) remains relevant to other fonts and terminal configurations; the font fallback is a tested workaround, not a Ratatui fix.
 - In mixed bidirectional (Bidi) text, navigation, selection, and editing may not yet work reliably in all cases.
 
 ## Verb table meanings
