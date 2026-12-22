@@ -41,18 +41,22 @@ RUBY
 
 echo "Building minimal package: Ruby $RUBY_VERSION, mode $MODE..."
 
-PRESS_ARGS=()
 if [[ "$NO_INSTALL" == "1" ]]; then
-  PRESS_ARGS+=(--no-install)
+  "$TEBAKO_CMD" press \
+    -r "$WORK_DIR/source" \
+    -e main.rb \
+    -o "$WORK_DIR/minimal-app" \
+    -R "$RUBY_VERSION" \
+    -m "$MODE" \
+    --no-install
+else
+  "$TEBAKO_CMD" press \
+    -r "$WORK_DIR/source" \
+    -e main.rb \
+    -o "$WORK_DIR/minimal-app" \
+    -R "$RUBY_VERSION" \
+    -m "$MODE"
 fi
-
-"$TEBAKO_CMD" press \
-  -r "$WORK_DIR/source" \
-  -e main.rb \
-  -o "$WORK_DIR/minimal-app" \
-  -R "$RUBY_VERSION" \
-  -m "$MODE" \
-  "${PRESS_ARGS[@]}"
 
 test -x "$WORK_DIR/minimal-app" || {
   echo "ERROR: Tebako did not create an executable package." >&2
