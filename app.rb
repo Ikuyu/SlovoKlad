@@ -1,16 +1,13 @@
 # app.rb
 
 # Opt-in bootstrap checkpoints for diagnosing packaged startup failures.
-# Set SLOVOKLAD_BOOT_TRACE to a writable log path; otherwise this is inert.
+# Write to stderr because Tebako virtualizes filesystem access inside the package.
 module SlovoKladBootTrace
   def self.mark(stage)
-    path = ENV['SLOVOKLAD_BOOT_TRACE'].to_s
-    return if path.empty?
+    return if ENV['SLOVOKLAD_BOOT_TRACE'].to_s.empty?
 
-    File.open(path, 'a') do |file|
-      file.puts("#{Time.now.to_f} #{stage}")
-      file.flush
-    end
+    $stderr.puts("SLOVOKLAD_BOOT_TRACE: #{stage}")
+    $stderr.flush
   rescue StandardError
     nil
   end
