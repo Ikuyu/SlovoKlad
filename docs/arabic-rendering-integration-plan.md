@@ -27,12 +27,16 @@ Hebrew and Arabic need separate script runs. Latin text embedded in Arabic text 
 
 ### 1. Turn the CLI prototype into a reusable native renderer
 
-Replace the per-invocation command-line boundary with a small native library API. Create and retain the FreeType library, font face, and HarfBuzz font across calls. A render call should accept a UTF-8 run plus script, direction, language, size, and color, and return:
-- RGBA pixels and image dimensions;
-- glyph advances and offsets;
-- HarfBuzz cluster/source-range information.
+**Initial C API added; build/runtime validation is still pending.**
 
-Expose explicit create, render, and destroy operations. Keep memory ownership and error reporting explicit. The current CLI test should remain available as a regression harness until the library API is validated.
+- `harfbuzz_freetype_renderer.h` declares the opaque renderer/result types and the public API.
+- `harfbuzz_freetype_renderer.c` retains the FreeType library, face, and HarfBuzz font in an `SKRenderer`. Each render creates a fresh HarfBuzz buffer and returns an owned `SKRenderResult`.
+- The API exposes create, render, renderer-destroy, and result-destroy operations, plus getters for RGBA pixels, dimensions, and per-glyph metadata.
+- Each glyph record includes its glyph ID, HarfBuzz cluster, 26.6 advances/offsets, bitmap metrics, and pixel position in the returned image.
+- Cluster values from `hb_buffer_add_utf8` are UTF-8 byte offsets within that input run. They are not yet editor character/grapheme indices or complete source ranges; the caller must derive ranges from the cluster sequence and map the run back to SlovoKlad's logical indices.
+- The renderer is deliberately documented as not thread-safe. Calls that change the face size or render must be serialized.
+
+The existing CLI test remains unchanged as a visual regression harness. The new C API has **not yet been compiled or exercised** in this change, so the next task is to add a small Ruby/Fiddle adapter or native test harness and validate repeated render calls before connecting it to the application.
 
 ### 2. Add a terminal-image backend
 
