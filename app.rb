@@ -28,60 +28,60 @@ APP_ORIGINAL_ARGV = ARGV.dup.freeze unless defined?(APP_ORIGINAL_ARGV)
 SlovoKladBootTrace.mark('before require ratatui_ruby')
 require 'ratatui_ruby'
 SlovoKladBootTrace.mark('after require ratatui_ruby')
-SlovoKladBootTrace.mark('before require 'fileutils'')
+SlovoKladBootTrace.mark("before require 'fileutils'")
 require 'fileutils'
-SlovoKladBootTrace.mark('after require 'fileutils'')
-SlovoKladBootTrace.mark('before require 'time'')
+SlovoKladBootTrace.mark("after require 'fileutils'")
+SlovoKladBootTrace.mark("before require 'time'")
 require 'time'
-SlovoKladBootTrace.mark('after require 'time'')
-SlovoKladBootTrace.mark('before require_relative 'lib/performance_diagnostics'')
+SlovoKladBootTrace.mark("after require 'time'")
+SlovoKladBootTrace.mark("before require_relative 'lib/performance_diagnostics'")
 require_relative 'lib/performance_diagnostics'
-SlovoKladBootTrace.mark('after require_relative 'lib/performance_diagnostics'')
-SlovoKladBootTrace.mark('before require 'clipboard'')
+SlovoKladBootTrace.mark("after require_relative 'lib/performance_diagnostics'")
+SlovoKladBootTrace.mark("before require 'clipboard'")
 require 'clipboard'
-SlovoKladBootTrace.mark('after require 'clipboard'')
-SlovoKladBootTrace.mark('before require 'io/console'')
+SlovoKladBootTrace.mark("after require 'clipboard'")
+SlovoKladBootTrace.mark("before require 'io/console'")
 require 'io/console'
-SlovoKladBootTrace.mark('after require 'io/console'')
-SlovoKladBootTrace.mark('before require 'yaml'')
+SlovoKladBootTrace.mark("after require 'io/console'")
+SlovoKladBootTrace.mark("before require 'yaml'")
 require 'yaml'
-SlovoKladBootTrace.mark('after require 'yaml'')
-SlovoKladBootTrace.mark('before require 'unicode/display_width'')
+SlovoKladBootTrace.mark("after require 'yaml'")
+SlovoKladBootTrace.mark("before require 'unicode/display_width'")
 require 'unicode/display_width'
-SlovoKladBootTrace.mark('after require 'unicode/display_width'')
-SlovoKladBootTrace.mark('before require_relative 'models/library'')
+SlovoKladBootTrace.mark("after require 'unicode/display_width'")
+SlovoKladBootTrace.mark("before require_relative 'models/library'")
 require_relative 'models/library'
-SlovoKladBootTrace.mark('after require_relative 'models/library'')
-SlovoKladBootTrace.mark('before require_relative 'models/deck_context_generation_service'')
+SlovoKladBootTrace.mark("after require_relative 'models/library'")
+SlovoKladBootTrace.mark("before require_relative 'models/deck_context_generation_service'")
 require_relative 'models/deck_context_generation_service'
-SlovoKladBootTrace.mark('after require_relative 'models/deck_context_generation_service'')
-SlovoKladBootTrace.mark('before require_relative 'models/verb_table_meaning_fill_service'')
+SlovoKladBootTrace.mark("after require_relative 'models/deck_context_generation_service'")
+SlovoKladBootTrace.mark("before require_relative 'models/verb_table_meaning_fill_service'")
 require_relative 'models/verb_table_meaning_fill_service'
-SlovoKladBootTrace.mark('after require_relative 'models/verb_table_meaning_fill_service'')
-SlovoKladBootTrace.mark('before require_relative 'models/cygnet_verb_meaning_lookup'')
+SlovoKladBootTrace.mark("after require_relative 'models/verb_table_meaning_fill_service'")
+SlovoKladBootTrace.mark("before require_relative 'models/cygnet_verb_meaning_lookup'")
 require_relative 'models/cygnet_verb_meaning_lookup'
-SlovoKladBootTrace.mark('after require_relative 'models/cygnet_verb_meaning_lookup'')
-SlovoKladBootTrace.mark('before require_relative 'models/cloudflare_ai_context_generator'')
+SlovoKladBootTrace.mark("after require_relative 'models/cygnet_verb_meaning_lookup'")
+SlovoKladBootTrace.mark("before require_relative 'models/cloudflare_ai_context_generator'")
 require_relative 'models/cloudflare_ai_context_generator'
-SlovoKladBootTrace.mark('after require_relative 'models/cloudflare_ai_context_generator'')
-SlovoKladBootTrace.mark('before require_relative 'models/provider_credentials_store'')
+SlovoKladBootTrace.mark("after require_relative 'models/cloudflare_ai_context_generator'")
+SlovoKladBootTrace.mark("before require_relative 'models/provider_credentials_store'")
 require_relative 'models/provider_credentials_store'
-SlovoKladBootTrace.mark('after require_relative 'models/provider_credentials_store'')
-SlovoKladBootTrace.mark('before require_relative 'lib/library_history_manager'')
+SlovoKladBootTrace.mark("after require_relative 'models/provider_credentials_store'")
+SlovoKladBootTrace.mark("before require_relative 'lib/library_history_manager'")
 require_relative 'lib/library_history_manager'
-SlovoKladBootTrace.mark('after require_relative 'lib/library_history_manager'')
-SlovoKladBootTrace.mark('before require_relative 'lib/rattree'')
+SlovoKladBootTrace.mark("after require_relative 'lib/library_history_manager'")
+SlovoKladBootTrace.mark("before require_relative 'lib/rattree'")
 require_relative 'lib/rattree'
-SlovoKladBootTrace.mark('after require_relative 'lib/rattree'')
-SlovoKladBootTrace.mark('before require_relative 'config/software_cursor'')
+SlovoKladBootTrace.mark("after require_relative 'lib/rattree'")
+SlovoKladBootTrace.mark("before require_relative 'config/software_cursor'")
 require_relative 'config/software_cursor'
-SlovoKladBootTrace.mark('after require_relative 'config/software_cursor'')
-SlovoKladBootTrace.mark('before require_relative 'audio/sound_manager'')
+SlovoKladBootTrace.mark("after require_relative 'config/software_cursor'")
+SlovoKladBootTrace.mark("before require_relative 'audio/sound_manager'")
 require_relative 'audio/sound_manager'
-SlovoKladBootTrace.mark('after require_relative 'audio/sound_manager'')
-SlovoKladBootTrace.mark('before require_relative 'config/terminal_theme_resolver'')
+SlovoKladBootTrace.mark("after require_relative 'audio/sound_manager'")
+SlovoKladBootTrace.mark("before require_relative 'config/terminal_theme_resolver'")
 require_relative 'config/terminal_theme_resolver'
-SlovoKladBootTrace.mark('after require_relative 'config/terminal_theme_resolver'')
+SlovoKladBootTrace.mark("after require_relative 'config/terminal_theme_resolver'")
 
 # LOAD-BEARING INITIALIZATION: Load all configuration files FIRST, including AppConfig!
 # This makes AppConfig available to the Library classes immediately.
