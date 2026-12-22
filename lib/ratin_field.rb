@@ -1277,10 +1277,10 @@ class RatinField
   def self.visual_text(text)
     value = text.to_s
     return value if value.empty?
-    return value unless app_handles_bidi?
 
-    # Use the same FriBidi-based layout as the editor.
-    layout = app_visual_layout(text)
+    # SlovoKlad owns bidi ordering in every terminal. app.rb disables terminal
+    # reordering with ESC [ 8 l, so never branch on TERM_PROGRAM here.
+    layout = app_visual_layout(value)
     layout.map { |item| item[:char] }.join
   end
 
@@ -1304,14 +1304,6 @@ class RatinField
     return if @selection_start.nil?
 
     @selection_start = [[@selection_start.to_i, 0].max, max_index].min
-  end
-
-  def self.app_handles_bidi?
-    term_program = ENV['TERM_PROGRAM'].to_s.downcase
-
-    return false if term_program.include?('iterm')
-
-    true
   end
 
   def self.rtl_char?(char)
