@@ -335,6 +335,41 @@ rescue StandardError => e
   nil
 end
 
+def download_https_text(uri, max_redirects: 5)
+  current_uri = uri
+
+  max_redirects.times do
+    unless current_uri.is_a?(URI::HTTPS)
+      raise "Refusing non-HTTPS Tebako download URL: #{current_uri}"
+    end
+
+    response = Net::HTTP.start(
+      current_uri.host,
+      current_uri.port,
+      use_ssl: true,
+      open_timeout: 10,
+      read_timeout: 30
+    ) do |http|
+      request = Net::HTTP::Get.new(current_uri)
+      request['User-Agent'] = 'SlovoKlad-build'
+      http.request(request)
+    end
+
+    return response if response.is_a?(Net::HTTPSuccess)
+
+    if response.is_a?(Net::HTTPRedirection) && response['location']
+      current_uri = URI.join(current_uri.to_s, response['location'])
+      next
+    end
+
+    raise "Could not download #{uri} (HTTP #{response.code})."
+  end
+
+  raise "Too many redirects while downloading #{uri}."
+rescue StandardError => e
+  raise "Could not download #{uri}: #{e.message}"
+end
+
 def tebako_executable_path
   executable_names = if RUBY_PLATFORM.match?(/mingw|mswin|cygwin/)
                        ENV.fetch('PATHEXT', '.COM;.EXE;.BAT;.CMD')
@@ -422,18 +457,29 @@ def install_latest_tebako_cli
   end
 
   info("Trying Tebako update from #{current} to #{latest}...")
-  installer_uri = URI('https://tebako.org/install.sh')
-  response = download_https_text(installer_uri)
+  begin
+    installer_uri = URI('https://tebako.org/install.sh')
+    response = download_https_text(installer_uri)
 
-  _stdout, stderr, status = Open3.capture3(
-    {
-      # The installer uses the GitHub release tag, including its leading "v".
-      'TEBAKO_VERSION' => release[:tag],
-      'PATH' => [install_dir, ENV.fetch('PATH', '')].reject(&:empty?).join(File::PATH_SEPARATOR)
-    },
-    'sh',
-    stdin_data: response.body
-  )
+    _stdout, stderr, status = Open3.capture3(
+      {
+        # The installer uses the GitHub release tag, including its leading "v".
+        'TEBAKO_VERSION' => release[:tag],
+        'PATH' => [install_dir, ENV.fetch('PATH', '')].reject(&:empty?).join(File::PATH_SEPARATOR)
+      },
+      'sh',
+      stdin_data: response.body
+    )
+  rescue StandardError => e
+    warning("Tebako #{latest} update could not be completed (#{e.message}). Restoring Tebako #{current}.")
+    restored = restore_tebako_cli(backup_path, install_dir)
+    unless restored == current
+      error("Could not restore Tebako #{current}; expected #{current}, found #{restored || 'unknown'}.")
+      exit(1)
+    end
+    success("Continuing with fallback Tebako #{restored}.")
+    return
+  end
 
   ENV['PATH'] = [install_dir, ENV.fetch('PATH', '')].reject(&:empty?).join(File::PATH_SEPARATOR)
   updated = tebako_cli_version
