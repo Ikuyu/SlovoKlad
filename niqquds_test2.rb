@@ -118,16 +118,51 @@ module SlovoKladBidi
     # Reassemble using the ORIGINAL contents of each cluster.
     visual_cluster_order.map { |index| clusters[index] }.join
   end
+
+  # Return FriBidi's actual visual codepoint sequence.
+  # This is deliberately separate from visual_text, which reorders
+  # complete grapheme clusters and may not preserve Arabic joining context.
+  def codepoint_visual_text(text)
+    value = text.to_s
+    return value if value.empty?
+
+    codepoints = value.codepoints
+    count = codepoints.length
+
+    input_ptr = FFI::MemoryPointer.new(:uint32, count)
+    input_ptr.write_array_of_uint32(codepoints)
+    visual_ptr = FFI::MemoryPointer.new(:uint32, count)
+    base_direction_ptr = FFI::MemoryPointer.new(:uint32)
+
+    base_codepoint =
+      paragraph_direction(value) == :rtl ? 0x05D0 : 0x0041
+
+    base_direction_ptr.write_uint32(
+      FriBidiNative.fribidi_get_bidi_type(base_codepoint)
+    )
+
+    result = FriBidiNative.fribidi_log2vis(
+      input_ptr,
+      count,
+      base_direction_ptr,
+      visual_ptr,
+      nil,
+      nil,
+      nil
+    )
+
+    return value if result.zero?
+
+    visual_ptr.get_array_of_uint32(0, count).pack('U*')
+  end
 end
 
 # ============================================================
 # CONFIGURATION
 # ============================================================
 
-# Disable terminal-side bidi processing.
-# FriBidi must be the only bidi engine.
-USE_BIDI_DISABLE = true
-
+# Keep logical Unicode as the default terminal input.
+# The terminal may perform bidi and Arabic shaping itself.
 TEXT = 'שָׁלוֹם עֲלֵיכֶם, מַה שְּׁלוֹמְךָ?'
 ARABIC_TEXT = 'السَّلَامُ عَلَيْكُمْ'
 # All four letters are dual-joining; useful for checking Arabic shaping.
@@ -152,7 +187,7 @@ puts "TERM_PROGRAM_VERSION: #{ENV['TERM_PROGRAM_VERSION'].inspect}"
 puts "TERM: #{ENV['TERM'].inspect}"
 puts "TTY: #{$stdout.tty?}"
 puts
-puts "Terminal bidi disabled: #{USE_BIDI_DISABLE}"
+puts 'Terminal bidi mode: logical Unicode is sent unchanged.'
 puts
 puts "Logical text: #{TEXT}"
 puts "Visual text:  #{SlovoKladBidi.visual_text(TEXT)}"
@@ -172,6 +207,12 @@ puts 'Press q to quit.'
 # ============================================================
 
 FRIBIDI_TEXT = SlovoKladBidi.visual_text(TEXT)
+ARABIC_FRIBIDI_CODEPOINTS = SlovoKladBidi.codepoint_visual_text(ARABIC_TEXT)
+MIXED_FRIBIDI_CODEPOINTS = SlovoKladBidi.codepoint_visual_text(ARABIC_MIXED_TEST)
+
+puts "\n--- FRIБIDI CODEPOINT VISUAL OUTPUT ---"
+puts "Arabic visual: #{ARABIC_FRIBIDI_CODEPOINTS}"
+puts "Mixed visual:  #{MIXED_FRIBIDI_CODEPOINTS}"
 
 puts "\n--- ORIGINAL GRAPHEME CLUSTERS ---"
 
@@ -262,6 +303,14 @@ widget_persian_sentence = RatatuiRuby::Widgets::Paragraph.new(
   text: PERSIAN_SENTENCE_TEST
 )
 
+widget_arabic_fribidi_codepoints = RatatuiRuby::Widgets::Paragraph.new(
+  text: ARABIC_FRIBIDI_CODEPOINTS
+)
+
+widget_mixed_fribidi_codepoints = RatatuiRuby::Widgets::Paragraph.new(
+  text: MIXED_FRIBIDI_CODEPOINTS
+)
+
 # ============================================================
 # TERMINAL INITIALIZATION
 # ============================================================
@@ -271,11 +320,6 @@ begin
   $stdout.flush
 
   RatatuiRuby.run do |tui|
-    if USE_BIDI_DISABLE
-      print "\e[8l"
-      $stdout.flush
-    end
-
     running = true
 
     while running
@@ -292,7 +336,9 @@ begin
           [18, '7. Mixed RTL/LTR text (logical Unicode, no FriBidi)', widget_arabic_mixed],
           [21, '8. Persian letters (logical Unicode, no FriBidi)', widget_persian_letters],
           [24, '9. Arabic diacritics (logical Unicode, no FriBidi)', widget_arabic_diacritics],
-          [27, '10. Persian sentence (logical Unicode, no FriBidi)', widget_persian_sentence]
+          [27, '10. Persian sentence (logical Unicode, no FriBidi)', widget_persian_sentence],
+          [30, '11. Arabic FriBidi visual codepoints (experimental)', widget_arabic_fribidi_codepoints],
+          [33, '12. Mixed FriBidi visual codepoints (experimental)', widget_mixed_fribidi_codepoints]
         ]
 
         rows.each do |offset, label, widget|
@@ -354,10 +400,7 @@ begin
     end
   end
 ensure
-  sequences = +''
-
-  sequences << "\e[8h" if USE_BIDI_DISABLE
-  sequences << "\e[0m\e[?25h"
+  sequences = "\e[0m\e[?25h"
 
   $stdout.write(sequences)
   $stdout.flush
