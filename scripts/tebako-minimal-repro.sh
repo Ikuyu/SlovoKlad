@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Isolate Tebako's launcher/runtime from SlovoKlad, its gems, and native libraries.
-# Example: TEBAKO_RUBY_VERSION=3.4.2 TEBAKO_MODE=shared-runtime bash scripts/tebako-minimal-repro.sh
+# Example: TEBAKO_RUBY_VERSION=3.4.2 TEBAKO_MODE=shared-runtime TEBAKO_NO_INSTALL=0 bash scripts/tebako-minimal-repro.sh
 RUBY_VERSION="${TEBAKO_RUBY_VERSION:-4.0.10}"
 MODE="${TEBAKO_MODE:-self-contained}"
 NO_INSTALL="${TEBAKO_NO_INSTALL:-1}"
@@ -23,13 +23,18 @@ echo "Tebako CLI:"
 tebako --version
 echo "Building minimal package: Ruby $RUBY_VERSION, mode $MODE..."
 
+PRESS_ARGS=()
+if [[ "$NO_INSTALL" == "1" ]]; then
+  PRESS_ARGS+=(--no-install)
+fi
+
 tebako press \
   -r "$WORK_DIR/source" \
   -e main.rb \
   -o "$WORK_DIR/minimal-app" \
   -R "$RUBY_VERSION" \
   -m "$MODE" \
-  ${NO_INSTALL:+--no-install}
+  "${PRESS_ARGS[@]}"
 
 test -x "$WORK_DIR/minimal-app" || {
   echo "ERROR: Tebako did not create an executable package." >&2
