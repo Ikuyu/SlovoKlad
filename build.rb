@@ -1240,8 +1240,13 @@ begin
   prepare_gem_executable_path
   configure_tebako_build_store
   ensure_tebako_installed
-  # Test and build with the current Tebako CLI, including on Linux.
-  install_latest_tebako_cli
+  # Set TEBAKO_SKIP_CLI_UPDATE=1 to keep the installed CLI fixed for reproducible
+  # runtime comparisons. Normal builds continue checking the latest complete release.
+  if ENV['TEBAKO_SKIP_CLI_UPDATE'] == '1'
+    warning('Skipping automatic Tebako CLI update (TEBAKO_SKIP_CLI_UPDATE=1).')
+  else
+    install_latest_tebako_cli
+  end
   ensure_icon_tools
 
   ruby_version = tebako_ruby_version
