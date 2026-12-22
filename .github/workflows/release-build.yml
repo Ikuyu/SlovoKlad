@@ -348,8 +348,15 @@ jobs:
           bye
           LFTP
 
+      # Do not replace the production update manifest with v2 packages until
+      # the v1-to-v2 migration path and v2 package-path updater contract are proven.
+      - name: Explain skipped production updater publication
+        if: ${{ (github.event_name != 'workflow_dispatch' || (inputs.publish && !inputs.test_publish)) && vars.SLOVOKLAD_ENABLE_V2_UPDATER != 'true' }}
+        run: |
+          echo "::warning::Production update publication is disabled. Set repository variable SLOVOKLAD_ENABLE_V2_UPDATER=true only after the v1 migration and v2 updater safety gates are complete."
+
       - name: Upload release files to one.com over SFTP
-        if: ${{ github.event_name != 'workflow_dispatch' || (inputs.publish && !inputs.test_publish) }}
+        if: ${{ (github.event_name != 'workflow_dispatch' || (inputs.publish && !inputs.test_publish)) && vars.SLOVOKLAD_ENABLE_V2_UPDATER == 'true' }}
         env:
           ONECOM_SFTP_HOST: ssh.cu3xil2vh.service.one
           ONECOM_SFTP_USERNAME: cu3xil2vh_ssh
