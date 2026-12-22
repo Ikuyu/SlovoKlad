@@ -82,10 +82,12 @@ jobs:
           executable = str(Path("dist/macos/slovoklad").resolve())
           with tempfile.TemporaryDirectory(prefix="slovoklad-v2-") as root:
               env = os.environ.copy()
+              trace_path = str(Path(root) / "boot-trace.log")
               env.update({
                   "HOME": root,
                   "XDG_STATE_HOME": str(Path(root) / "state"),
                   "XDG_CONFIG_HOME": str(Path(root) / "config"),
+                  "SLOVOKLAD_BOOT_TRACE": trace_path,
                   "TERM": "xterm-256color",
               })
               Path(env["XDG_STATE_HOME"]).mkdir()
@@ -146,5 +148,11 @@ jobs:
                           os.killpg(process.pid, signal.SIGKILL)
                           process.wait()
                   os.close(master)
-          print("Tebako v2 macOS ARM64 package remained active for the startup smoke test.")
+          trace = Path(trace_path).read_text() if Path(trace_path).exists() else ""
+          if "before App.run" not in trace:
+              raise SystemExit(
+                  "Packaged process stayed alive but SlovoKlad did not reach App.run. "
+                  f"Last bootstrap checkpoints:\\n{trace or '<no checkpoints written>'}"
+              )
+          print("Tebako v2 macOS ARM64 package reached App.run and remained active for the startup smoke test.")
           PY
