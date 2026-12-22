@@ -130,6 +130,7 @@ int sk_renderer_render(SKRenderer *renderer, const char *utf8,
     SKGlyphBitmap *bitmaps = NULL;
     SKRenderResult *result = NULL;
     int status = 0;
+    unsigned int bitmap_count = 0;
     int min_x = 0, min_y = 0, max_x = 0, max_y = 0;
     int have_ink = 0;
     int64_t pen_x = 0, pen_y = 0;
@@ -185,6 +186,7 @@ int sk_renderer_render(SKRenderer *renderer, const char *utf8,
         sk_set_error(error_message, error_capacity, "Could not allocate render result.");
         goto cleanup;
     }
+    bitmap_count = glyph_count;
     result->glyphs = calloc(glyph_count, sizeof(*result->glyphs));
     if (!result->glyphs) {
         sk_set_error(error_message, error_capacity, "Could not allocate glyph metadata.");
@@ -339,8 +341,7 @@ int sk_renderer_render(SKRenderer *renderer, const char *utf8,
 
 cleanup:
     if (bitmaps) {
-        unsigned int count = result ? (unsigned int)result->glyph_count : 0;
-        for (unsigned int i = 0; i < count; i++) free(bitmaps[i].pixels);
+        for (unsigned int i = 0; i < bitmap_count; i++) free(bitmaps[i].pixels);
         free(bitmaps);
     }
     if (buffer) hb_buffer_destroy(buffer);
