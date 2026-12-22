@@ -44,6 +44,10 @@ begin
   $stdout.flush
 
   RatatuiRuby.run do |tui|
+    # Match app.rb: SlovoKlad owns bidi ordering, not the terminal.
+    print "\e[8l"
+    $stdout.flush
+
     running = true
 
     while running
