@@ -150,9 +150,11 @@ jobs:
                   os.close(master)
           trace = Path(trace_path).read_text() if Path(trace_path).exists() else ""
           if "before App.run" not in trace:
+              log = output.decode("utf-8", errors="replace")
               raise SystemExit(
                   "Packaged process stayed alive but SlovoKlad did not reach App.run. "
-                  f"Last bootstrap checkpoints:\\n{trace or '<no checkpoints written>'}"
+                  f"Last bootstrap checkpoints:\\n{trace or '<no checkpoints written>'}\\n"
+                  f"Captured launcher output:\\n{log or '<no output captured>'}"
               )
           print("Tebako v2 macOS ARM64 package reached App.run and remained active for the startup smoke test.")
           PY
