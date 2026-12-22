@@ -1,287 +1,43 @@
 # frozen_string_literal: true
 
 require 'ratatui_ruby'
-require 'ffi'
+require_relative 'lib/ratin_field'
 
-# ============================================================
-# FRIBIDI NATIVE INTERFACE
-# ============================================================
+# Exercise the same FriBidi layout used by RatinField#display_value.
+# Each test occupies one terminal row so all eight cases remain visible.
+TESTS = [
+  ['Hebrew niqqud', 'שָׁלוֹם עֲלֵיכֶם, מַה שְּׁלוֹמְךָ?'],
+  ['Hebrew punctuation', 'מִי אַתָּה וּמֵאַיִן בָּאתָ?'],
+  ['Arabic marks', 'بَتِثُجْ؟'],
+  ['Arabic sentence', 'السَّلَامُ عَلَيْكُمْ؟'],
+  ['Arabic joining', 'بتثج؟'],
+  ['Persian', 'سلام، حال شما چطور است؟'],
+  ['Mixed LTR/RTL', 'ABC العربية 123 XYZ؟'],
+  ['Mixed Hebrew', 'ABC שָׁלוֹם 123 XYZ?']
+].freeze
 
-module FriBidiNative
-  extend FFI::Library
+def visual_line(label, logical_text)
+  field = RatinField.new
+  field.text = logical_text
 
-  ffi_lib 'fribidi'
-
-  attach_function :fribidi_log2vis,
-                  %i[pointer int32 pointer pointer pointer pointer pointer],
-                  :int
-
-  attach_function :fribidi_get_bidi_type,
-                  [:uint32],
-                  :uint32
-end
-
-# ============================================================
-# FRIBIDI PROCESSING
-# ============================================================
-
-module SlovoKladBidi
-  module_function
-
-  def rtl_char?(char)
-    return false unless char
-
-    cp = char.ord
-
-    (0x0590..0x08FF).cover?(cp) ||
-      (0xFB1D..0xFDFF).cover?(cp) ||
-      (0xFE70..0xFEFF).cover?(cp)
-  end
-
-  # Determine paragraph direction from the first strong character.
-  def paragraph_direction(text)
-    first_strong = text.to_s.scan(/\X/).lazy.map do |cluster|
-      cluster.each_char.find do |char|
-        char.match?(/\p{L}/) && !char.match?(/\p{M}/)
-      end
-    end.find(&:itself)
-
-    first_strong && rtl_char?(first_strong) ? :rtl : :ltr
-  end
-
-  # Convert logical Unicode text into visual Unicode text using FriBidi.
-  def visual_text(text)
-    value = text.to_s
-    return value if value.empty?
-
-    # Keep the original grapheme clusters intact.
-    clusters = value.scan(/\X/)
-    logical_codepoints = value.codepoints
-    count = logical_codepoints.length
-
-    input_ptr = FFI::MemoryPointer.new(:uint32, count)
-    input_ptr.write_array_of_uint32(logical_codepoints)
-
-    visual_ptr = FFI::MemoryPointer.new(:uint32, count)
-    logical_to_visual_ptr = FFI::MemoryPointer.new(:int32, count)
-    visual_to_logical_ptr = FFI::MemoryPointer.new(:int32, count)
-    levels_ptr = FFI::MemoryPointer.new(:uint8, count)
-
-    base_direction_ptr = FFI::MemoryPointer.new(:uint32)
-
-    base_codepoint =
-      paragraph_direction(value) == :rtl ? 0x05D0 : 0x0041
-
-    base_direction_ptr.write_uint32(
-      FriBidiNative.fribidi_get_bidi_type(base_codepoint)
+  # editor_visual_layout is the app's own FriBidi-to-grapheme mapping.
+  # Build spans in that exact visual order, just as display_value does.
+  spans = [
+    RatatuiRuby::Text::Span.new(
+      content: "#{label}: ",
+      style: {}
     )
+  ]
 
-    result = FriBidiNative.fribidi_log2vis(
-      input_ptr,
-      count,
-      base_direction_ptr,
-      visual_ptr,
-      logical_to_visual_ptr,
-      visual_to_logical_ptr,
-      levels_ptr
+  field.editor_visual_layout.each do |item|
+    spans << RatatuiRuby::Text::Span.new(
+      content: item[:char],
+      style: {}
     )
-
-    return value if result.zero?
-
-    # Map every logical codepoint to its original grapheme cluster.
-    logical_index_to_cluster = Array.new(count)
-
-    logical_index = 0
-
-    clusters.each_with_index do |cluster, cluster_index|
-      cluster.codepoints.each do
-        logical_index_to_cluster[logical_index] = cluster_index
-        logical_index += 1
-      end
-    end
-
-    # Use FriBidi's visual-to-logical mapping to determine
-    # the visual order of grapheme clusters.
-    visual_to_logical =
-      visual_to_logical_ptr.get_array_of_int32(0, count)
-
-    visual_cluster_order = visual_to_logical.filter_map do |logical_position|
-      next if logical_position.negative?
-
-      logical_index_to_cluster[logical_position]
-    end.uniq
-
-    # Preserve any clusters not represented in the mapping.
-    visual_cluster_order +=
-      (0...clusters.length).to_a - visual_cluster_order
-
-    # Reassemble using the ORIGINAL contents of each cluster.
-    visual_cluster_order.map { |index| clusters[index] }.join
   end
 
-  # Return FriBidi's actual visual codepoint sequence.
-  # This is deliberately separate from visual_text, which reorders
-  # complete grapheme clusters and may not preserve Arabic joining context.
-  def codepoint_visual_text(text)
-    value = text.to_s
-    return value if value.empty?
-
-    codepoints = value.codepoints
-    count = codepoints.length
-
-    input_ptr = FFI::MemoryPointer.new(:uint32, count)
-    input_ptr.write_array_of_uint32(codepoints)
-    visual_ptr = FFI::MemoryPointer.new(:uint32, count)
-    base_direction_ptr = FFI::MemoryPointer.new(:uint32)
-
-    base_codepoint =
-      paragraph_direction(value) == :rtl ? 0x05D0 : 0x0041
-
-    base_direction_ptr.write_uint32(
-      FriBidiNative.fribidi_get_bidi_type(base_codepoint)
-    )
-
-    result = FriBidiNative.fribidi_log2vis(
-      input_ptr,
-      count,
-      base_direction_ptr,
-      visual_ptr,
-      nil,
-      nil,
-      nil
-    )
-
-    return value if result.zero?
-
-    visual_ptr.get_array_of_uint32(0, count).pack('U*')
-  end
+  RatatuiRuby::Text::Line.new(spans: spans)
 end
-
-# ============================================================
-# CONFIGURATION
-# ============================================================
-
-# Keep logical Unicode as the default terminal input.
-# The terminal may perform bidi and Arabic shaping itself.
-TEXT = 'שָׁלוֹם עֲלֵיכֶם, מַה שְּׁלוֹמְךָ?'
-ARABIC_TEXT = 'السَّلَامُ عَلَيْكُمْ؟'
-# All four letters are dual-joining; useful for checking Arabic shaping.
-ARABIC_JOINING_TEST = 'بتثج؟'
-# Mixed-direction probe: Latin, Arabic, digits, and Latin in one LTR paragraph.
-ARABIC_MIXED_TEST = 'ABC العربية 123 XYZ؟'
-# Persian letters, including non-joining and joining letter behavior.
-PERSIAN_LETTERS_TEST = 'پچژگ'
-# Arabic letters with fatha, kasra, damma, and sukun.
-ARABIC_DIACRITICS_TEST = 'بَتِثُجْ'
-# A longer Persian RTL sentence with spaces and punctuation.
-PERSIAN_SENTENCE_TEST = 'سلام، حال شما چطور است؟'
-
-# ============================================================
-# TERMINAL INFORMATION
-# ============================================================
-
-puts "RatatuiRuby: #{defined?(RatatuiRuby)}"
-puts "Version: #{Gem.loaded_specs['ratatui_ruby']&.version}"
-puts "TERM_PROGRAM: #{ENV['TERM_PROGRAM'].inspect}"
-puts "TERM_PROGRAM_VERSION: #{ENV['TERM_PROGRAM_VERSION'].inspect}"
-puts "TERM: #{ENV['TERM'].inspect}"
-puts "TTY: #{$stdout.tty?}"
-puts
-puts 'Terminal bidi mode: logical Unicode is sent unchanged.'
-puts
-puts "Logical text: #{TEXT}"
-puts "Visual text:  #{SlovoKladBidi.visual_text(TEXT)}"
-puts
-puts '--- ARABIC DIRECT OUTPUT (NO RATATUI) ---'
-puts "Arabic phrase: #{ARABIC_TEXT}"
-puts "Joining test:  #{ARABIC_JOINING_TEST}"
-puts "Mixed RTL/LTR:  #{ARABIC_MIXED_TEST}"
-puts "Persian letters: #{PERSIAN_LETTERS_TEST}"
-puts "Arabic marks:    #{ARABIC_DIACRITICS_TEST}"
-puts "Persian sentence: #{PERSIAN_SENTENCE_TEST}"
-puts
-puts 'Press q to quit.'
-
-# ============================================================
-# TEXT VARIANTS
-# ============================================================
-
-FRIBIDI_TEXT = SlovoKladBidi.visual_text(TEXT)
-ARABIC_FRIBIDI_CODEPOINTS = SlovoKladBidi.codepoint_visual_text(ARABIC_TEXT)
-ARABIC_JOINING_FRIBIDI_CODEPOINTS =
-  SlovoKladBidi.codepoint_visual_text(ARABIC_JOINING_TEST)
-MIXED_FRIBIDI_CODEPOINTS = SlovoKladBidi.codepoint_visual_text(ARABIC_MIXED_TEST)
-
-puts "\n--- FRIБIDI CODEPOINT VISUAL OUTPUT ---"
-puts "Arabic visual: #{ARABIC_FRIBIDI_CODEPOINTS}"
-puts "Mixed visual:  #{MIXED_FRIBIDI_CODEPOINTS}"
-
-puts "\n--- ORIGINAL GRAPHEME CLUSTERS ---"
-
-TEXT.scan(/\X/).each do |cluster|
-  puts "#{cluster.inspect}: " +
-       cluster.codepoints.map { |cp| 'U+%04X' % cp }.join(' ')
-end
-
-puts "\n--- FRIBIDI GRAPHEME CLUSTERS ---"
-
-FRIBIDI_TEXT.scan(/\X/).each do |cluster|
-  puts "#{cluster.inspect}: " +
-       cluster.codepoints.map { |cp| 'U+%04X' % cp }.join(' ')
-end
-
-def show_clusters(label, text)
-  puts "\n#{label}"
-
-  text.scan(/\X/).each_with_index do |cluster, index|
-    codepoints = cluster.codepoints.map do |cp|
-      'U+%04X' % cp
-    end
-
-    puts format('%2d: %-12s %s', index, cluster, codepoints.join(' '))
-  end
-end
-
-show_clusters('ORIGINAL', TEXT)
-show_clusters('FRIBIDI', FRIBIDI_TEXT)
-
-puts "\nOriginal codepoints:"
-puts TEXT.codepoints.map { |cp| 'U+%04X' % cp }.join(' ')
-
-puts "\nFriBidi codepoints:"
-puts FRIBIDI_TEXT.codepoints.map { |cp| 'U+%04X' % cp }.join(' ')
-
-FRIBIDI_CLUSTERS = FRIBIDI_TEXT.scan(/\X/)
-
-# 1. Original logical text (reference only).
-widget_hebrew_logical = RatatuiRuby::Widgets::Paragraph.new(
-  text: TEXT
-)
-widget_hebrew_fribidi = RatatuiRuby::Widgets::Paragraph.new(
-  text: SlovoKladBidi.codepoint_visual_text(TEXT)
-)
-widget_arabic_logical = RatatuiRuby::Widgets::Paragraph.new(
-  text: ARABIC_TEXT
-)
-widget_arabic_fribidi = RatatuiRuby::Widgets::Paragraph.new(
-  text: ARABIC_FRIBIDI_CODEPOINTS
-)
-widget_joining_logical = RatatuiRuby::Widgets::Paragraph.new(
-  text: ARABIC_JOINING_TEST
-)
-widget_joining_fribidi = RatatuiRuby::Widgets::Paragraph.new(
-  text: ARABIC_JOINING_FRIBIDI_CODEPOINTS
-)
-widget_mixed_logical = RatatuiRuby::Widgets::Paragraph.new(
-  text: ARABIC_MIXED_TEST
-)
-widget_mixed_fribidi = RatatuiRuby::Widgets::Paragraph.new(
-  text: MIXED_FRIBIDI_CODEPOINTS
-)
-
-# ============================================================
-# TERMINAL INITIALIZATION
-# ============================================================
 
 begin
   print "\e[?25l"
@@ -294,55 +50,16 @@ begin
       tui.draw do |frame|
         area = frame.area
 
-        rows = [
-          [0, '1. Hebrew logical + ?', widget_hebrew_logical],
-          [2, '2. Hebrew FriBidi visual + ?', widget_hebrew_fribidi],
-          [4, '3. Arabic logical + ؟', widget_arabic_logical],
-          [6, '4. Arabic FriBidi visual + ؟', widget_arabic_fribidi],
-          [8, '5. Arabic joining logical + ؟', widget_joining_logical],
-          [10, '6. Arabic joining FriBidi + ؟', widget_joining_fribidi],
-          [12, '7. Mixed RTL/LTR logical + ؟', widget_mixed_logical],
-          [14, '8. Mixed RTL/LTR FriBidi + ؟', widget_mixed_fribidi]
-        ]
-
-        rows.each do |offset, label, widget|
-          y = area.y + offset
-
-          next if y >= area.y + area.height
+        TESTS.each_with_index do |(label, logical_text), index|
+          next if index >= area.height
 
           frame.render_widget(
-            RatatuiRuby::Widgets::Paragraph.new(text: label),
+            RatatuiRuby::Widgets::Paragraph.new(
+              text: visual_line(label, logical_text)
+            ),
             RatatuiRuby::Layout::Rect.new(
               x: area.x,
-              y: y,
-              width: area.width,
-              height: 1
-            )
-          )
-
-          next if y + 1 >= area.y + area.height
-
-          frame.render_widget(
-            widget,
-            RatatuiRuby::Layout::Rect.new(
-              x: area.x,
-              y: y + 1,
-              width: area.width,
-              height: 1
-            )
-          )
-        end
-
-        info = 'Compare each logical row with its FriBidi row | Press q to quit'
-
-        info_y = area.y + area.height - 1
-
-        if info_y > area.y
-          frame.render_widget(
-            RatatuiRuby::Widgets::Paragraph.new(text: info),
-            RatatuiRuby::Layout::Rect.new(
-              x: area.x,
-              y: info_y,
+              y: area.y + index,
               width: area.width,
               height: 1
             )
@@ -354,18 +71,11 @@ begin
       next unless event
 
       event_text = "#{event} #{event.inspect}"
-
-      if event_text.match?(/(?:char|key).*q/i) ||
-         event_text.match?(/Char\(["']?q["']?\)/i)
-        running = false
-      end
+      running = false if event_text.match?(/(?:char|key).*q/i) ||
+                         event_text.match?(/Char\(["']?q["']?\)/i)
     end
   end
 ensure
-  sequences = "\e[0m\e[?25h"
-
-  $stdout.write(sequences)
+  $stdout.write("\e[0m\e[?25h")
   $stdout.flush
 end
-
-puts 'Test completed.'
