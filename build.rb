@@ -417,15 +417,22 @@ def install_latest_tebako_cli
 end
 
 def prepare_gem_executable_path
-  # `gem install` can place executables outside the current PATH.
-  # Resolve the installed gem's executable when available, while still
-  # allowing a standalone Tebako installation already present in PATH.
+  # The official Tebako installer places its CLI in ~/.local/bin. Keep that
+  # directory ahead of RubyGems' executable directories: otherwise an older
+  # gem-installed `tebako` shadows the freshly updated standalone CLI on the
+  # next build invocation.
+  install_dir = File.join(Dir.home, '.local', 'bin')
+
+  # `gem install` can also place executables outside the current PATH.
+  # Retain those locations as fallbacks for machines using a gem installation.
   gem_bin = begin
     File.dirname(Gem.bin_path('tebako', 'tebako'))
   rescue Gem::GemNotFoundException
     nil
   end
-  ENV['PATH'] = [gem_bin, Gem.bindir, ENV.fetch('PATH', '')].compact.reject(&:empty?).uniq.join(File::PATH_SEPARATOR)
+
+  ENV['PATH'] = [install_dir, gem_bin, Gem.bindir, ENV.fetch('PATH', '')]
+              .compact.reject(&:empty?).uniq.join(File::PATH_SEPARATOR)
 end
 
 # Keep SlovoKlad's build-time runtime cache separate from Tebako's shared
