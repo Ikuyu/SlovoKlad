@@ -428,6 +428,18 @@ def prepare_gem_executable_path
   ENV['PATH'] = [gem_bin, Gem.bindir, ENV.fetch('PATH', '')].compact.reject(&:empty?).uniq.join(File::PATH_SEPARATOR)
 end
 
+# Keep SlovoKlad's build-time runtime cache separate from Tebako's shared
+# machine cache. A stale or manually carried runtime in ~/.tebako must not
+# poison a fresh package build; Tebako verifies newly resolved artifacts in
+# this dedicated store. Set TEBAKO_HOME explicitly to override this location.
+def configure_tebako_build_store
+  return unless ENV['TEBAKO_HOME'].to_s.strip.empty?
+
+  build_store = File.join(Dir.home, '.tebako-slovoklad-build')
+  ENV['TEBAKO_HOME'] = build_store
+  info("Using isolated Tebako build store: #{build_store}")
+end
+
 def ensure_tebako_installed
   # --version is not a reliable health check for all Tebako CLI releases.
   return if system('tebako', 'info', 'system', '--json', out: File::NULL, err: File::NULL)
@@ -1118,6 +1130,7 @@ begin
   Dir.chdir(ROOT_DIR)
 
   prepare_gem_executable_path
+  configure_tebako_build_store
   ensure_tebako_installed
   # Test and build with the current Tebako CLI, including on Linux.
   install_latest_tebako_cli
