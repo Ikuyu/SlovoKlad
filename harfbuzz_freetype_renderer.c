@@ -181,9 +181,13 @@ int sk_renderer_render(SKRenderer *renderer, const char *utf8,
 
     result = calloc(1, sizeof(*result));
     bitmaps = calloc(glyph_count, sizeof(*bitmaps));
-    result->glyphs = calloc(glyph_count, sizeof(*result->glyphs));
-    if (!result || !bitmaps || !result->glyphs) {
+    if (!result || !bitmaps) {
         sk_set_error(error_message, error_capacity, "Could not allocate render result.");
+        goto cleanup;
+    }
+    result->glyphs = calloc(glyph_count, sizeof(*result->glyphs));
+    if (!result->glyphs) {
+        sk_set_error(error_message, error_capacity, "Could not allocate glyph metadata.");
         goto cleanup;
     }
     result->glyph_count = glyph_count;
