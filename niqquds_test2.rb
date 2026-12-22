@@ -208,6 +208,8 @@ puts 'Press q to quit.'
 
 FRIBIDI_TEXT = SlovoKladBidi.visual_text(TEXT)
 ARABIC_FRIBIDI_CODEPOINTS = SlovoKladBidi.codepoint_visual_text(ARABIC_TEXT)
+ARABIC_JOINING_FRIBIDI_CODEPOINTS =
+  SlovoKladBidi.codepoint_visual_text(ARABIC_JOINING_TEST)
 MIXED_FRIBIDI_CODEPOINTS = SlovoKladBidi.codepoint_visual_text(ARABIC_MIXED_TEST)
 
 puts "\n--- FRIБIDI CODEPOINT VISUAL OUTPUT ---"
@@ -252,62 +254,28 @@ puts FRIBIDI_TEXT.codepoints.map { |cp| 'U+%04X' % cp }.join(' ')
 FRIBIDI_CLUSTERS = FRIBIDI_TEXT.scan(/\X/)
 
 # 1. Original logical text (reference only).
-widget_logical = RatatuiRuby::Widgets::Paragraph.new(
+widget_hebrew_logical = RatatuiRuby::Widgets::Paragraph.new(
   text: TEXT
 )
-
-# 2. Complete visual text produced by FriBidi.
-widget_visual = RatatuiRuby::Widgets::Paragraph.new(
-  text: FRIBIDI_TEXT
+widget_hebrew_fribidi = RatatuiRuby::Widgets::Paragraph.new(
+  text: SlovoKladBidi.codepoint_visual_text(TEXT)
 )
-
-# 3. FriBidi visual output represented as grapheme spans.
-spans_visual = FRIBIDI_CLUSTERS.map do |cluster|
-  RatatuiRuby::Text::Span.new(content: cluster)
-end
-
-widget_visual_spans = RatatuiRuby::Widgets::Paragraph.new(
-  text: RatatuiRuby::Text::Line.new(spans: spans_visual)
-)
-
-# 4. FriBidi visual output represented as individual codepoint spans.
-spans_codepoints = FRIBIDI_TEXT.each_char.map do |char|
-  RatatuiRuby::Text::Span.new(content: char)
-end
-
-widget_codepoint_spans = RatatuiRuby::Widgets::Paragraph.new(
-  text: RatatuiRuby::Text::Line.new(spans: spans_codepoints)
-)
-
-widget_arabic = RatatuiRuby::Widgets::Paragraph.new(
+widget_arabic_logical = RatatuiRuby::Widgets::Paragraph.new(
   text: ARABIC_TEXT
 )
-
-widget_arabic_joining = RatatuiRuby::Widgets::Paragraph.new(
-  text: ARABIC_JOINING_TEST
-)
-
-widget_arabic_mixed = RatatuiRuby::Widgets::Paragraph.new(
-  text: ARABIC_MIXED_TEST
-)
-
-widget_persian_letters = RatatuiRuby::Widgets::Paragraph.new(
-  text: PERSIAN_LETTERS_TEST
-)
-
-widget_arabic_diacritics = RatatuiRuby::Widgets::Paragraph.new(
-  text: ARABIC_DIACRITICS_TEST
-)
-
-widget_persian_sentence = RatatuiRuby::Widgets::Paragraph.new(
-  text: PERSIAN_SENTENCE_TEST
-)
-
-widget_arabic_fribidi_codepoints = RatatuiRuby::Widgets::Paragraph.new(
+widget_arabic_fribidi = RatatuiRuby::Widgets::Paragraph.new(
   text: ARABIC_FRIBIDI_CODEPOINTS
 )
-
-widget_mixed_fribidi_codepoints = RatatuiRuby::Widgets::Paragraph.new(
+widget_joining_logical = RatatuiRuby::Widgets::Paragraph.new(
+  text: ARABIC_JOINING_TEST
+)
+widget_joining_fribidi = RatatuiRuby::Widgets::Paragraph.new(
+  text: ARABIC_JOINING_FRIBIDI_CODEPOINTS
+)
+widget_mixed_logical = RatatuiRuby::Widgets::Paragraph.new(
+  text: ARABIC_MIXED_TEST
+)
+widget_mixed_fribidi = RatatuiRuby::Widgets::Paragraph.new(
   text: MIXED_FRIBIDI_CODEPOINTS
 )
 
@@ -327,18 +295,14 @@ begin
         area = frame.area
 
         rows = [
-          [0, '1. Original logical text (reference)', widget_logical],
-          [3, '2. FriBidi visual text', widget_visual],
-          [6, '3. FriBidi visual grapheme spans', widget_visual_spans],
-          [9, '4. FriBidi visual codepoint spans', widget_codepoint_spans],
-          [12, '5. Arabic logical Unicode text', widget_arabic],
-          [15, '6. Arabic joining test (logical Unicode, no FriBidi)', widget_arabic_joining],
-          [18, '7. Mixed RTL/LTR text (logical Unicode, no FriBidi)', widget_arabic_mixed],
-          [21, '8. Persian letters (logical Unicode, no FriBidi)', widget_persian_letters],
-          [24, '9. Arabic diacritics (logical Unicode, no FriBidi)', widget_arabic_diacritics],
-          [27, '10. Persian sentence (logical Unicode, no FriBidi)', widget_persian_sentence],
-          [30, '11. Arabic FriBidi visual codepoints (experimental)', widget_arabic_fribidi_codepoints],
-          [33, '12. Mixed FriBidi visual codepoints (experimental)', widget_mixed_fribidi_codepoints]
+          [0, '1. Hebrew logical (terminal baseline)', widget_hebrew_logical],
+          [2, '2. Hebrew FriBidi visual codepoints', widget_hebrew_fribidi],
+          [4, '3. Arabic logical (terminal baseline)', widget_arabic_logical],
+          [6, '4. Arabic FriBidi visual codepoints', widget_arabic_fribidi],
+          [8, '5. Arabic joining logical', widget_joining_logical],
+          [10, '6. Arabic joining FriBidi codepoints', widget_joining_fribidi],
+          [12, '7. Mixed RTL/LTR logical', widget_mixed_logical],
+          [14, '8. Mixed RTL/LTR FriBidi codepoints', widget_mixed_fribidi]
         ]
 
         rows.each do |offset, label, widget|
@@ -369,9 +333,7 @@ begin
           )
         end
 
-        info = "Logical clusters: #{TEXT.scan(/\X/).length} | " \
-               "Visual clusters: #{FRIBIDI_CLUSTERS.length} | " \
-               'Press q to quit'
+        info = 'Compare each logical row with its FriBidi row | Press q to quit'
 
         info_y = area.y + area.height - 1
 
