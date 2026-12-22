@@ -48,8 +48,6 @@ class HarfBuzzFreeTypeRenderer
 
   ERROR_BUFFER_SIZE = 512
   GLYPH_INFO_SIZE = 48
-  UINT32_SIZE = 4
-  INT32_SIZE = 4
 
   attr_reader :font_path, :pixel_size
 
@@ -134,7 +132,7 @@ class HarfBuzzFreeTypeRenderer
   private
 
   def build_library(compiler)
-    root = File.expand_path('../..', __dir__)
+    root = File.expand_path('..', __dir__)
     source = File.join(root, 'harfbuzz_freetype_renderer.c')
     header = File.join(root, 'harfbuzz_freetype_renderer.h')
     raise Error, "Native source not found: #{source}" unless File.file?(source) && File.file?(header)
