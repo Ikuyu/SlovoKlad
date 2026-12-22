@@ -87,6 +87,7 @@ begin
     end
   end
 ensure
-  $stdout.write("\e[0m\e[?25h")
+  # Restore terminal bidi mode and cursor state, as app.rb does on exit.
+  $stdout.write("\e[8h\e[0m\e[?25h")
   $stdout.flush
 end
