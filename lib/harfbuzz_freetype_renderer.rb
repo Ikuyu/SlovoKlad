@@ -21,21 +21,6 @@ class HarfBuzzFreeTypeRenderer
   )
   Result = Struct.new(:width, :height, :pixels, :glyphs, keyword_init: true)
 
-  class Native
-    extend Fiddle::Importer
-
-    extern 'void* sk_renderer_create(char*, unsigned int, char*, size_t)'
-    extern 'int sk_renderer_render(void*, char*, size_t, char*, char*, char*, unsigned int, unsigned char, unsigned char, unsigned char, void*, char*, size_t)'
-    extern 'void sk_renderer_destroy(void*)'
-    extern 'void sk_render_result_destroy(void*)'
-    extern 'unsigned int sk_render_result_width(void*)'
-    extern 'unsigned int sk_render_result_height(void*)'
-    extern 'void* sk_render_result_pixels(void*)'
-    extern 'size_t sk_render_result_pixel_bytes(void*)'
-    extern 'size_t sk_render_result_glyph_count(void*)'
-    extern 'void* sk_render_result_glyphs(void*)'
-  end
-
   ERROR_BUFFER_SIZE = 512
   GLYPH_INFO_SIZE = 48
 
@@ -51,8 +36,7 @@ class HarfBuzzFreeTypeRenderer
     path = library_path ? File.expand_path(library_path) : build_library(compiler)
     raise Error, "Native library not found: #{path}" unless File.file?(path)
 
-    Native.dlload(path)
-    @native = Native
+    @native = load_native(path)
     error = Fiddle::Pointer.malloc(ERROR_BUFFER_SIZE)
     error[0, ERROR_BUFFER_SIZE] = "\0" * ERROR_BUFFER_SIZE
     @renderer = @native.sk_renderer_create(@font_path, @pixel_size, error, ERROR_BUFFER_SIZE)
@@ -120,6 +104,24 @@ class HarfBuzzFreeTypeRenderer
   end
 
   private
+
+  def load_native(path)
+    api = Module.new
+    api.extend(Fiddle::Importer)
+    api.dlload(path)
+
+    api.extern 'void* sk_renderer_create(char*, unsigned int, char*, size_t)'
+    api.extern 'int sk_renderer_render(void*, char*, size_t, char*, char*, char*, unsigned int, unsigned char, unsigned char, unsigned char, void*, char*, size_t)'
+    api.extern 'void sk_renderer_destroy(void*)'
+    api.extern 'void sk_render_result_destroy(void*)'
+    api.extern 'unsigned int sk_render_result_width(void*)'
+    api.extern 'unsigned int sk_render_result_height(void*)'
+    api.extern 'void* sk_render_result_pixels(void*)'
+    api.extern 'size_t sk_render_result_pixel_bytes(void*)'
+    api.extern 'size_t sk_render_result_glyph_count(void*)'
+    api.extern 'void* sk_render_result_glyphs(void*)'
+    api
+  end
 
   def build_library(compiler)
     root = File.expand_path('..', __dir__)
