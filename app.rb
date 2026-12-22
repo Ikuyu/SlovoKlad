@@ -1,5 +1,21 @@
 # app.rb
 
+# Opt-in bootstrap checkpoints for diagnosing packaged startup failures.
+# Set SLOVOKLAD_BOOT_TRACE to a writable log path; otherwise this is inert.
+module SlovoKladBootTrace
+  def self.mark(stage)
+    path = ENV['SLOVOKLAD_BOOT_TRACE'].to_s
+    return if path.empty?
+
+    File.open(path, 'a') do |file|
+      file.puts("#{Time.now.utc.iso8601(3)} #{stage}")
+      file.flush
+    end
+  rescue StandardError
+    nil
+  end
+end
+
 APP_ROOT = begin
   File.realpath(__dir__)
 rescue SystemCallError
@@ -9,39 +25,89 @@ end.freeze unless defined?(APP_ROOT)
 # Preserve the original CLI arguments before the CLI parser can consume them.
 APP_ORIGINAL_ARGV = ARGV.dup.freeze unless defined?(APP_ORIGINAL_ARGV)
 
+SlovoKladBootTrace.mark('before require ratatui_ruby')
 require 'ratatui_ruby'
+SlovoKladBootTrace.mark('after require ratatui_ruby')
+SlovoKladBootTrace.mark('before require 'fileutils'')
 require 'fileutils'
+SlovoKladBootTrace.mark('after require 'fileutils'')
+SlovoKladBootTrace.mark('before require 'time'')
 require 'time'
+SlovoKladBootTrace.mark('after require 'time'')
+SlovoKladBootTrace.mark('before require_relative 'lib/performance_diagnostics'')
 require_relative 'lib/performance_diagnostics'
+SlovoKladBootTrace.mark('after require_relative 'lib/performance_diagnostics'')
+SlovoKladBootTrace.mark('before require 'clipboard'')
 require 'clipboard'
+SlovoKladBootTrace.mark('after require 'clipboard'')
+SlovoKladBootTrace.mark('before require 'io/console'')
 require 'io/console'
+SlovoKladBootTrace.mark('after require 'io/console'')
+SlovoKladBootTrace.mark('before require 'yaml'')
 require 'yaml'
+SlovoKladBootTrace.mark('after require 'yaml'')
+SlovoKladBootTrace.mark('before require 'unicode/display_width'')
 require 'unicode/display_width'
+SlovoKladBootTrace.mark('after require 'unicode/display_width'')
+SlovoKladBootTrace.mark('before require_relative 'models/library'')
 require_relative 'models/library'
+SlovoKladBootTrace.mark('after require_relative 'models/library'')
+SlovoKladBootTrace.mark('before require_relative 'models/deck_context_generation_service'')
 require_relative 'models/deck_context_generation_service'
+SlovoKladBootTrace.mark('after require_relative 'models/deck_context_generation_service'')
+SlovoKladBootTrace.mark('before require_relative 'models/verb_table_meaning_fill_service'')
 require_relative 'models/verb_table_meaning_fill_service'
+SlovoKladBootTrace.mark('after require_relative 'models/verb_table_meaning_fill_service'')
+SlovoKladBootTrace.mark('before require_relative 'models/cygnet_verb_meaning_lookup'')
 require_relative 'models/cygnet_verb_meaning_lookup'
+SlovoKladBootTrace.mark('after require_relative 'models/cygnet_verb_meaning_lookup'')
+SlovoKladBootTrace.mark('before require_relative 'models/cloudflare_ai_context_generator'')
 require_relative 'models/cloudflare_ai_context_generator'
+SlovoKladBootTrace.mark('after require_relative 'models/cloudflare_ai_context_generator'')
+SlovoKladBootTrace.mark('before require_relative 'models/provider_credentials_store'')
 require_relative 'models/provider_credentials_store'
+SlovoKladBootTrace.mark('after require_relative 'models/provider_credentials_store'')
+SlovoKladBootTrace.mark('before require_relative 'lib/library_history_manager'')
 require_relative 'lib/library_history_manager'
+SlovoKladBootTrace.mark('after require_relative 'lib/library_history_manager'')
+SlovoKladBootTrace.mark('before require_relative 'lib/rattree'')
 require_relative 'lib/rattree'
+SlovoKladBootTrace.mark('after require_relative 'lib/rattree'')
+SlovoKladBootTrace.mark('before require_relative 'config/software_cursor'')
 require_relative 'config/software_cursor'
+SlovoKladBootTrace.mark('after require_relative 'config/software_cursor'')
+SlovoKladBootTrace.mark('before require_relative 'audio/sound_manager'')
 require_relative 'audio/sound_manager'
+SlovoKladBootTrace.mark('after require_relative 'audio/sound_manager'')
+SlovoKladBootTrace.mark('before require_relative 'config/terminal_theme_resolver'')
 require_relative 'config/terminal_theme_resolver'
+SlovoKladBootTrace.mark('after require_relative 'config/terminal_theme_resolver'')
 
 # LOAD-BEARING INITIALIZATION: Load all configuration files FIRST, including AppConfig!
 # This makes AppConfig available to the Library classes immediately.
-Dir[File.join(__dir__, 'config', '*.rb')].sort.each { |file| require_relative file }
+SlovoKladBootTrace.mark('before loading config files')
+Dir[File.join(__dir__, 'config', '*.rb')].sort.each do |file|
+  SlovoKladBootTrace.mark("before config/#{File.basename(file)}")
+  require_relative file
+  SlovoKladBootTrace.mark("after config/#{File.basename(file)}")
+end
+SlovoKladBootTrace.mark('after loading config files')
 
 Dir[File.join(__dir__, 'controllers', 'concerns', '*_mouse_handler.rb')].sort.each do |file|
+  SlovoKladBootTrace.mark("before #{file.delete_prefix("#{__dir__}/")}")
   require_relative file
+  SlovoKladBootTrace.mark("after #{file.delete_prefix("#{__dir__}/")}")
 end
 
 # 🚀 ACTIVATED: Only now enable the CLI handler gatekeeper.
 require_relative 'config/cli_handler'
+SlovoKladBootTrace.mark('before CliHandler.handle_arguments')
 target_file = CliHandler.handle_arguments
+SlovoKladBootTrace.mark('after CliHandler.handle_arguments')
 
+SlovoKladBootTrace.mark('before AppConfig.settings.load')
 AppConfig.settings.load
+SlovoKladBootTrace.mark('after AppConfig.settings.load')
 
 if target_file && !target_file.empty?
   target_file = "#{target_file}.json" if File.extname(target_file).empty?
@@ -51,15 +117,24 @@ end
 
 begin
   Dir[File.join(__dir__, 'views', '*.rb')].sort.each do |file|
+    SlovoKladBootTrace.mark("before views/#{File.basename(file)}")
     require_relative file
+    SlovoKladBootTrace.mark("after views/#{File.basename(file)}")
   end
 
   search_handler_path = File.join(__dir__, 'controllers', 'search_input_handler.rb')
-  require_relative search_handler_path if File.exist?(search_handler_path)
+  if File.exist?(search_handler_path)
+    SlovoKladBootTrace.mark('before controllers/search_input_handler.rb')
+    require_relative search_handler_path
+    SlovoKladBootTrace.mark('after controllers/search_input_handler.rb')
+  end
 
   Dir[File.join(__dir__, 'controllers', '*.rb')].sort.each do |file|
+    SlovoKladBootTrace.mark("before controllers/#{File.basename(file)}")
     require_relative file
+    SlovoKladBootTrace.mark("after controllers/#{File.basename(file)}")
   end
+  SlovoKladBootTrace.mark('after loading views and controllers')
 rescue FriBidiNative::Unavailable => e
   warn e.message
   exit 1
@@ -3384,8 +3459,13 @@ class RatatuiRubyApp
 end
 
 # Install optional, low-overhead diagnostics before the app instance is created.
+SlovoKladBootTrace.mark('before performance diagnostics install')
 SlovoKladPerformanceDiagnostics.install!(RatatuiRubyApp)
+SlovoKladBootTrace.mark('after performance diagnostics install')
 
 # Start app
+SlovoKladBootTrace.mark('before RatatuiRubyApp.new')
 App = RatatuiRubyApp.new
+SlovoKladBootTrace.mark('after RatatuiRubyApp.new')
+SlovoKladBootTrace.mark('before App.run')
 App.run
