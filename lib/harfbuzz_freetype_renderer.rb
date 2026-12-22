@@ -200,7 +200,7 @@ class HarfBuzzFreeTypeRenderer
   end
 
   def native_error(pointer)
-    pointer[0, ERROR_BUFFER_SIZE].split("\\0", 2).first.to_s.then { |message| message.empty? ? 'Native renderer failed' : message }
+    pointer[0, ERROR_BUFFER_SIZE].split("\0", 2).first.to_s.then { |message| message.empty? ? 'Native renderer failed' : message }
   end
 
   def pointer_unpack_format
