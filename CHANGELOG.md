@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.14.5 - 2026-12-22
+
+- **In-app updates:** Add update support for source and packaged installations, use the configured update source for startup notices, and improve update prompts, result handling, error reporting, and diagnostic logging.
+- **Safe source updates:** Detect modified source installations and explain when an automatic update cannot safely proceed.
+- **Performance:** Cache parsed verb datasets, seed each verb table only once per session, and move operating-system keyboard-layout detection off the render thread. Layout checks now run asynchronously in the background.
+- **Reliability:** Keep SlovoKlad responsive after update failures, cancellations, and input-handler errors; improve update-related messages and translations.
+- **Branding and assets:** Refine the application logo and add PNG and Windows ICO logo assets.
+- **Maintenance:** Remove the unvalidated executable build and executable-publishing workflows from the main branch. Executable packaging remains under development on a separate branch.
+
 ## v0.14.4 - 2026-12-19
 
 - **Verb meanings:** Add Cygnet as an offline verb-to-verb lookup source and retain Google Translate as the online option. Support filling empty meanings or replacing all meanings, share lookup services between CLI and TUI, and add sourced Russian-to-Dutch verb meanings.
