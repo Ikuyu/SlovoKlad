@@ -19,67 +19,6 @@
 - Work with right-to-left languages, including Arabic and Hebrew (see the limitations below).
 - Use keyboard shortcuts, mouse interaction, and built-in help.
 
-## Verb-table data sources
-
-The curated initial verb lists are staged in `data/verb_tables/initial/`:
-
-- **English:** 109 common irregular verbs.
-- **German:** 133 common strong, mixed, modal, and irregular verbs.
-- **French:** 100 common verbs, with Présent (je) and Participe passé.
-- **Spanish:** 109 common verbs, with Presente (yo), Pretérito indefinido (yo), and Participio.
-- **Italian:** 100 common verbs, with Presente (io) and Participio passato.
-- **Russian:** 110 common verbs, with aspect, first-person singular present or future, and four past-tense forms.
-- **Hebrew:** 85 common Modern Hebrew verbs, with present and past masculine/feminine singular forms and first-person singular future.
-
-The lists are compact learner references, not exhaustive dictionaries. The bundled starter datasets now target Dutch; existing English meanings are retained in `meanings.en` where available. Japanese (`ja`) and Portuguese (`pt`) are also available as verb-table languages for user-created tables, with language-specific form fields; they do not yet have bundled starter datasets. Their meanings must currently be added manually. Each dataset records its sources and per-verb provenance. See
-[the verb-table dataset notes](data/verb_tables/initial/README.md) for attribution and licensing details.
-
-The bundled datasets are imported locally. Missing target-language verb
-meanings can be filled for an existing library with `--fill-verb-meanings LANG`.
-Here, `LANG` is the target language code (for example, `nl`); the source
-language is read from each verb table. In the TUI, each Fill meanings action first asks for a target language code and validates it, then asks for the route (1 = Cygnet, 2 = Google Translate). These numbered choices and the y/n download question use the same single-key status-bar interaction as other SlovoKlad prompts; only the language code is typed and confirmed with Enter. If the Cygnet database is missing, SlovoKlad asks before downloading it (about 90 MB compressed). Declining the download uses Google Translate for that action only. The choice is asked again on the next action. The CLI receives the target language as the LANG argument and uses the same lookup service. You then choose whether to fill empty meaning fields only (preserving existing meanings) or fetch all meanings again. The latter requires a y/n confirmation because it replaces existing meanings in the selected target language, including manually entered meanings, and sends every lookup directly to the selected route (without using the curated pair-data shortcut). If a lookup returns no replacement, the old meaning is retained. This choice is made for every action.
-
-To translate a list of general terms and import them into an existing Deck,
-use `--fill-and-import INDEX TERMS_FILE --language LANG LIBRARY_FILE`.
-The text file must contain at least five terms, with one term per line.
-The `--language LANG` option specifies the target language. Existing cards
-with meanings are preserved; cards with empty meanings can be filled.
-The command sends uncached exact source forms to Google's unofficial public
-Translate endpoint in batches of up to 50 forms per source/target-language pair
-(using repeated `q` parameters), then falls back to the anonymous MyMemory API
-if Google is temporarily unavailable or rate-limited. Single remaining forms
-use the single-text endpoint. Both providers use the same local cache and the
-same language-neutral validation pipeline. Candidates are checked against
-Wikidata Lexemes first, then Wiktionary's language-neutral verb entries. If a translation is an inflected verb form,
-Wiktionary's explicit verb form-of templates are used to find its lemma, which
-is then checked by Wikidata or Wiktionary as a verb. One positive dictionary
-confirmation is sufficient. Only confirmed verb lemmas
-are saved; uncertain candidates remain unfilled. Existing meanings are preserved by
-default; the explicit fetch-all action can replace them.
-Translations and positive lexical checks are cached under
-`~/.cache/slovoklad/verb_meanings.json`.
-Google's consumer endpoints are undocumented and may rate-limit or change without
-notice. Batch requests reduce the number of HTTP calls; they do not guarantee
-availability or bypass provider limits. MyMemory has a limited anonymous daily quota, which may also be exhausted.
-The fallback improves resilience but does not make translation unlimited or
-guarantee that a provider is always available. Wikidata and Wiktionary do not have complete or uniform coverage. A valid word
-may remain unconfirmed when neither source contains a matching entry.
-
-The lists are not imported automatically. To explicitly replace the verb tables
-in an existing library, run:
-
-```bash
-bundle exec ruby app.rb --import-verb-tables path/to/library.json
-```
-
-The command asks for confirmation before rebuilding every verb table. Verbs you
-added yourself and manual changes to conjugated forms are lost, but existing
-meanings for verbs with matching infinitives are retained. Other library
-vocabulary is preserved. You can optionally select a dataset language with
-`--language LANG`; if omitted, English (`en`) is used. To remove all verb
-tables while preserving the rest of the library, use `--reset-verb-tables`;
-this requires explicit confirmation. The library filename can appear before
-or after the options.
 
 ## Screenshots
 
@@ -283,6 +222,68 @@ It then returns the synthesized WAV data as base64:
 ```
 
 A worker may omit the readiness message if it does not need a separate model-loading phase.
+
+## Verb-table data sources
+
+The curated initial verb lists are staged in `data/verb_tables/initial/`:
+
+- **English:** 109 common irregular verbs.
+- **German:** 133 common strong, mixed, modal, and irregular verbs.
+- **French:** 100 common verbs, with Présent (je) and Participe passé.
+- **Spanish:** 109 common verbs, with Presente (yo), Pretérito indefinido (yo), and Participio.
+- **Italian:** 100 common verbs, with Presente (io) and Participio passato.
+- **Russian:** 110 common verbs, with aspect, first-person singular present or future, and four past-tense forms.
+- **Hebrew:** 85 common Modern Hebrew verbs, with present and past masculine/feminine singular forms and first-person singular future.
+
+The lists are compact learner references, not exhaustive dictionaries. The bundled starter datasets now target Dutch; existing English meanings are retained in `meanings.en` where available. Japanese (`ja`) and Portuguese (`pt`) are also available as verb-table languages for user-created tables, with language-specific form fields; they do not yet have bundled starter datasets. Their meanings must currently be added manually. Each dataset records its sources and per-verb provenance. See
+[the verb-table dataset notes](data/verb_tables/initial/README.md) for attribution and licensing details.
+
+The bundled datasets are imported locally. Missing target-language verb
+meanings can be filled for an existing library with `--fill-verb-meanings LANG`.
+Here, `LANG` is the target language code (for example, `nl`); the source
+language is read from each verb table. In the TUI, each Fill meanings action first asks for a target language code and validates it, then asks for the route (1 = Cygnet, 2 = Google Translate). These numbered choices and the y/n download question use the same single-key status-bar interaction as other SlovoKlad prompts; only the language code is typed and confirmed with Enter. If the Cygnet database is missing, SlovoKlad asks before downloading it (about 90 MB compressed). Declining the download uses Google Translate for that action only. The choice is asked again on the next action. The CLI receives the target language as the LANG argument and uses the same lookup service. You then choose whether to fill empty meaning fields only (preserving existing meanings) or fetch all meanings again. The latter requires a y/n confirmation because it replaces existing meanings in the selected target language, including manually entered meanings, and sends every lookup directly to the selected route (without using the curated pair-data shortcut). If a lookup returns no replacement, the old meaning is retained. This choice is made for every action.
+
+To translate a list of general terms and import them into an existing Deck,
+use `--fill-and-import INDEX TERMS_FILE --language LANG LIBRARY_FILE`.
+The text file must contain at least five terms, with one term per line.
+The `--language LANG` option specifies the target language. Existing cards
+with meanings are preserved; cards with empty meanings can be filled.
+The command sends uncached exact source forms to Google's unofficial public
+Translate endpoint in batches of up to 50 forms per source/target-language pair
+(using repeated `q` parameters), then falls back to the anonymous MyMemory API
+if Google is temporarily unavailable or rate-limited. Single remaining forms
+use the single-text endpoint. Both providers use the same local cache and the
+same language-neutral validation pipeline. Candidates are checked against
+Wikidata Lexemes first, then Wiktionary's language-neutral verb entries. If a translation is an inflected verb form,
+Wiktionary's explicit verb form-of templates are used to find its lemma, which
+is then checked by Wikidata or Wiktionary as a verb. One positive dictionary
+confirmation is sufficient. Only confirmed verb lemmas
+are saved; uncertain candidates remain unfilled. Existing meanings are preserved by
+default; the explicit fetch-all action can replace them.
+Translations and positive lexical checks are cached under
+`~/.cache/slovoklad/verb_meanings.json`.
+Google's consumer endpoints are undocumented and may rate-limit or change without
+notice. Batch requests reduce the number of HTTP calls; they do not guarantee
+availability or bypass provider limits. MyMemory has a limited anonymous daily quota, which may also be exhausted.
+The fallback improves resilience but does not make translation unlimited or
+guarantee that a provider is always available. Wikidata and Wiktionary do not have complete or uniform coverage. A valid word
+may remain unconfirmed when neither source contains a matching entry.
+
+The lists are not imported automatically. To explicitly replace the verb tables
+in an existing library, run:
+
+```bash
+bundle exec ruby app.rb --import-verb-tables path/to/library.json
+```
+
+The command asks for confirmation before rebuilding every verb table. Verbs you
+added yourself and manual changes to conjugated forms are lost, but existing
+meanings for verbs with matching infinitives are retained. Other library
+vocabulary is preserved. You can optionally select a dataset language with
+`--language LANG`; if omitted, English (`en`) is used. To remove all verb
+tables while preserving the rest of the library, use `--reset-verb-tables`;
+this requires explicit confirmation. The library filename can appear before
+or after the options.
 
 ## Input-field keyboard shortcuts
 
