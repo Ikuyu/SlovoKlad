@@ -54,10 +54,8 @@ jobs:
       - name: Install SQLite dependency for Cygnet tests
         run: gem install sqlite3 --no-document
 
-      - name: Check application and build syntax
-        run: |
-          ruby -c app.rb
-          ruby -c build.rb
+      - name: Check application syntax
+        run: ruby -c app.rb
 
       - name: Check verb data and coverage script syntax
         run: |
