@@ -36,7 +36,7 @@ Hebrew and Arabic need separate script runs. Latin text embedded in Arabic text 
 - Cluster values from `hb_buffer_add_utf8` are UTF-8 byte offsets within that input run. They are not yet editor character/grapheme indices or complete source ranges; the caller must derive ranges from the cluster sequence and map the run back to SlovoKlad's logical indices.
 - The renderer is deliberately documented as not thread-safe. Calls that change the face size or render must be serialized.
 
-The existing CLI test remains unchanged as a visual regression harness. The new C API has **not yet been compiled or exercised** in this change, so the next task is to add a small Ruby/Fiddle adapter or native test harness and validate repeated render calls before connecting it to the application.
+The existing CLI test remains unchanged as a visual regression harness. The Ruby/Fiddle adapter and a two-call smoke test have now been added in `lib/harfbuzz_freetype_renderer.rb` and `harfbuzz_freetype_renderer_test.rb`. The adapter compiles a temporary shared library by default, keeps one native renderer alive across calls, copies RGBA and glyph metadata into Ruby-owned values, and releases native resources with `close`. The smoke test checks two sequential Arabic renders, dimensions, non-transparent pixels, and cluster offsets. **Neither compilation nor runtime execution has yet been verified in this change.** Run the smoke test on macOS and Linux before connecting the adapter to the application.
 
 ### 2. Add a terminal-image backend
 
