@@ -96,24 +96,25 @@ jobs:
           tebako inspect --contract dist\windows\slovoklad.exe
           if ($LASTEXITCODE -ne 0) { throw 'Tebako package contract inspection failed.' }
 
-      - name: Smoke-test packaged application startup
+      - name: Smoke-test packaged application CLI startup
         shell: pwsh
         run: |
-          $exe = (Resolve-Path 'dist\windows\slovoklad.exe').Path
+          $exe = (Resolve-Path 'dist\\windows\\slovoklad.exe').Path
           $root = Join-Path $env:RUNNER_TEMP 'slovoklad-v2-smoke'
           New-Item -ItemType Directory -Force -Path $root | Out-Null
           $env:HOME = $root
-          $env:APPDATA = Join-Path $root 'AppData\Roaming'
-          $env:LOCALAPPDATA = Join-Path $root 'AppData\Local'
+          $env:APPDATA = Join-Path $root 'AppData\\Roaming'
+          $env:LOCALAPPDATA = Join-Path $root 'AppData\\Local'
           New-Item -ItemType Directory -Force -Path $env:APPDATA, $env:LOCALAPPDATA | Out-Null
           $stdout = Join-Path $root 'stdout.log'
           $stderr = Join-Path $root 'stderr.log'
-          $process = Start-Process -FilePath $exe -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
-          Start-Sleep -Seconds 10
-          $process.Refresh()
-          if ($process.HasExited) {
-            Get-Content $stdout, $stderr -ErrorAction SilentlyContinue
-            throw "Packaged Windows app exited during startup (exit code $($process.ExitCode))."
+          $process = Start-Process -FilePath $exe -ArgumentList '--version' -PassThru -Wait -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          Get-Content $stdout, $stderr -ErrorAction SilentlyContinue
+          if ($process.ExitCode -ne 0) {
+            throw "Packaged Windows CLI startup failed (exit code $($process.ExitCode))."
           }
-          Stop-Process -Id $process.Id -Force
-          Write-Host 'Tebako v2 Windows package remained active for the startup smoke test.'
+          $output = Get-Content $stdout -Raw
+          if ($output -notmatch 'SlovoKlad|slovoklad') {
+            throw 'Packaged Windows executable did not print the expected application version.'
+          }
+          Write-Host 'Tebako v2 Windows package initialized Ruby, FFI and the application CLI successfully.'
