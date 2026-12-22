@@ -284,20 +284,6 @@ It then returns the synthesized WAV data as base64:
 
 A worker may omit the readiness message if it does not need a separate model-loading phase.
 
-## Build a standalone application
-
-SlovoKlad can be packaged with [Tebako](https://github.com/tamatebako/tebako). Install Ruby, Mise, Tebako, the application dependencies, and ImageMagick, then run:
-
-```bash
-ruby build.rb
-```
-
-The build script detects the host operating system and creates the corresponding files under `dist/`. Cross-platform builds must be run on the respective target operating system.
-
-- **macOS:** the build uses `iconutil`. The `.app` bundle tries iTerm2 first and Ghostty as a fallback; one of them must be installed to launch the bundle.
-- **Linux:** ImageMagick generates the PNG icon. Run `./dist/linux/install.sh` to install the application in your user menu, or launch `./dist/linux/Slovoklad` directly.
-- **Windows:** ImageMagick generates the ICO icon, and [rcedit](https://github.com/electron/rcedit) must be installed and available on `PATH`.
-
 ## Input-field keyboard shortcuts
 
 The following shortcuts are available while editing text fields. Some key combinations depend on your terminal emulator and keyboard configuration.
