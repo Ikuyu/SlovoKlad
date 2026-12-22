@@ -84,6 +84,17 @@ jobs:
           & (Join-Path $installDir 'tebako.exe') info system --json
           if ($LASTEXITCODE -ne 0) { throw 'Tebako system check failed.' }
 
+      - name: Verify bundled FriBidi DLL
+        shell: pwsh
+        run: |
+          $dll = 'dist_staging\lib\native\libfribidi-0.dll'
+          if (-not (Test-Path $dll)) { throw "Bundled FriBidi DLL missing: $dll" }
+          $objdump = Join-Path $env:RI_DEVKIT 'ucrt64\bin\objdump.exe'
+          if (Test-Path $objdump) {
+            & $objdump -p $dll | Select-String 'DLL Name'
+            if ($LASTEXITCODE -ne 0) { throw 'Could not inspect FriBidi DLL dependencies.' }
+          }
+
       - name: Build Windows executable
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -95,17 +106,6 @@ jobs:
         run: |
           tebako inspect --contract dist\windows\slovoklad.exe
           if ($LASTEXITCODE -ne 0) { throw 'Tebako package contract inspection failed.' }
-
-      - name: Verify bundled FriBidi DLL
-        shell: pwsh
-        run: |
-          $dll = 'dist_staging\lib\native\libfribidi-0.dll'
-          if (-not (Test-Path $dll)) { throw "Bundled FriBidi DLL missing: $dll" }
-          $objdump = Join-Path $env:RI_DEVKIT 'ucrt64\bin\objdump.exe'
-          if (Test-Path $objdump) {
-            & $objdump -p $dll | Select-String 'DLL Name'
-            if ($LASTEXITCODE -ne 0) { throw 'Could not inspect FriBidi DLL dependencies.' }
-          }
 
       - name: Smoke-test packaged application startup
         shell: pwsh
