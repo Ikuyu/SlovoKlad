@@ -291,7 +291,7 @@ def tebako_cli_version
   "#{output}\n#{error_output}"[/\b(?:version\s*)?v?([0-9]+\.[0-9]+\.[0-9]+)\b/i, 1]
 end
 
-def latest_tebako_cli_version
+def latest_tebako_cli_release
   uri = URI('https://api.github.com/repos/tamatebako/tebako/releases/latest')
   response = Net::HTTP.start(
     uri.host,
@@ -310,59 +310,58 @@ def latest_tebako_cli_version
 
   unless response.is_a?(Net::HTTPSuccess)
     error("Could not check the latest Tebako CLI release (HTTP #{response.code}).")
-    exit(1)
+    return nil
   end
 
-  tag = JSON.parse(response.body)['tag_name'].to_s
+  release = JSON.parse(response.body)
+  tag = release['tag_name'].to_s
   version = tag.delete_prefix('v')
   unless version.match?(/\A\d+\.\d+\.\d+\z/)
     error("Unexpected latest Tebako release tag: #{tag.inspect}.")
-    exit(1)
+    return nil
   end
 
-  version
+  asset_names = Array(release['assets']).map { |asset| asset['name'].to_s }
+  required_assets = %w[SHA256SUMS manifest.json]
+  missing_assets = required_assets.reject { |name| asset_names.include?(name) }
+
+  {
+    version: version,
+    tag: tag,
+    missing_assets: missing_assets
+  }
 rescue StandardError => e
   error("Could not check the latest Tebako CLI release: #{e.message}")
-  exit(1)
+  nil
 end
 
-def download_https_text(uri, max_redirects: 5)
-  current_uri = uri
+def tebako_executable_path
+  executable_names = if RUBY_PLATFORM.match?(/mingw|mswin|cygwin/)
+                       ENV.fetch('PATHEXT', '.COM;.EXE;.BAT;.CMD')
+                          .split(';')
+                          .map { |extension| "tebako#{extension}" }
+                     else
+                       ['tebako']
+                     end
 
-  max_redirects.times do |attempt|
-    unless current_uri.is_a?(URI::HTTPS)
-      error("Refusing non-HTTPS Tebako download URL: #{current_uri}")
-      exit(1)
+  ENV.fetch('PATH', '').split(File::PATH_SEPARATOR).each do |directory|
+    executable_names.each do |name|
+      candidate = File.join(directory, name)
+      return candidate if File.file?(candidate) &&
+                          (RUBY_PLATFORM.match?(/mingw|mswin|cygwin/) || File.executable?(candidate))
     end
-
-    response = Net::HTTP.start(
-      current_uri.host,
-      current_uri.port,
-      use_ssl: true,
-      open_timeout: 10,
-      read_timeout: 30
-    ) do |http|
-      request = Net::HTTP::Get.new(current_uri)
-      request['User-Agent'] = 'SlovoKlad-build'
-      http.request(request)
-    end
-
-    return response if response.is_a?(Net::HTTPSuccess)
-
-    if response.is_a?(Net::HTTPRedirection) && response['location']
-      current_uri = URI.join(current_uri.to_s, response['location'])
-      next
-    end
-
-    error("Could not download #{uri} (HTTP #{response.code}).")
-    exit(1)
   end
 
-  error("Too many redirects while downloading #{uri}.")
-  exit(1)
-rescue StandardError => e
-  error("Could not download #{uri}: #{e.message}")
-  exit(1)
+  nil
+end
+
+def restore_tebako_cli(backup_path, install_dir)
+  fallback_path = File.join(install_dir, 'tebako')
+  FileUtils.mkdir_p(install_dir)
+  FileUtils.cp(backup_path, fallback_path)
+  FileUtils.chmod(0o755, fallback_path) unless RUBY_PLATFORM.match?(/mingw|mswin|cygwin/)
+  ENV['PATH'] = [install_dir, ENV.fetch('PATH', '')].reject(&:empty?).join(File::PATH_SEPARATOR)
+  tebako_cli_version
 end
 
 def install_latest_tebako_cli
@@ -372,48 +371,88 @@ def install_latest_tebako_cli
     exit(1)
   end
 
-  latest = latest_tebako_cli_version
+  release = latest_tebako_cli_release
+  unless release
+    warning("Could not verify the latest Tebako release. Continuing with installed Tebako #{current}.")
+    return
+  end
+
+  latest = release[:version]
   if Gem::Version.new(current) >= Gem::Version.new(latest)
     info("Tebako CLI is up to date (#{current}).")
     return
   end
 
+  unless release[:missing_assets].empty?
+    warning(
+      "Tebako #{latest} is not ready for installation; missing " \
+      "#{release[:missing_assets].join(', ')}. Continuing with Tebako #{current}."
+    )
+    return
+  end
+
   if RUBY_PLATFORM.match?(/mingw|mswin|cygwin/)
-    error("Tebako #{latest} is available; automatic CLI updates on Windows are not supported by this build script.")
-    puts 'Update Tebako with its official Windows installer, then run ruby build.rb again.'
+    warning(
+      "Tebako #{latest} is available, but automatic CLI updates on Windows are not supported. " \
+      "Continuing with installed Tebako #{current}."
+    )
+    puts 'Update Tebako with its official Windows installer when convenient.'
     puts 'https://github.com/tamatebako/tebako/releases/latest'
-    exit(1)
+    return
   end
 
   install_dir = File.join(Dir.home, '.local', 'bin')
   FileUtils.mkdir_p(install_dir)
-  info("Updating Tebako CLI from #{current} to #{latest}...")
+
+  active_executable = tebako_executable_path
+  unless active_executable
+    warning("Could not locate the installed Tebako executable for backup. Continuing with #{current}.")
+    return
+  end
+
+  # Preserve the last working CLI before the installer can replace it.
+  # Keep the versioned copy after a successful upgrade as the rollback point.
+  backup_path = File.join(install_dir, "tebako-#{current}")
+  begin
+    FileUtils.cp(File.realpath(active_executable), backup_path)
+    FileUtils.chmod(0o755, backup_path)
+  rescue StandardError => e
+    warning("Could not preserve Tebako #{current} as a fallback (#{e.message}). Skipping upgrade.")
+    return
+  end
+
+  info("Trying Tebako update from #{current} to #{latest}...")
   installer_uri = URI('https://tebako.org/install.sh')
   response = download_https_text(installer_uri)
 
   _stdout, stderr, status = Open3.capture3(
     {
       # The installer uses the GitHub release tag, including its leading "v".
-      'TEBAKO_VERSION' => "v#{latest}",
+      'TEBAKO_VERSION' => release[:tag],
       'PATH' => [install_dir, ENV.fetch('PATH', '')].reject(&:empty?).join(File::PATH_SEPARATOR)
     },
     'sh',
     stdin_data: response.body
   )
 
-  unless status.success?
-    error("The official Tebako installer failed: #{stderr}")
-    exit(1)
-  end
-
   ENV['PATH'] = [install_dir, ENV.fetch('PATH', '')].reject(&:empty?).join(File::PATH_SEPARATOR)
   updated = tebako_cli_version
-  unless updated == latest
-    error("Tebako update verification failed. Expected #{latest}, found #{updated || 'unknown'}.")
-    exit(1)
+
+  unless status.success? && updated == latest
+    warning(
+      "Tebako #{latest} could not be installed and verified. " \
+      "Restoring the previous working version #{current}. Installer output: #{stderr.strip}"
+    )
+    restored = restore_tebako_cli(backup_path, install_dir)
+    unless restored == current
+      error("Could not restore Tebako #{current}; expected #{current}, found #{restored || 'unknown'}.")
+      exit(1)
+    end
+    success("Continuing with fallback Tebako #{restored}.")
+    return
   end
 
-  success("Tebako CLI updated to #{updated}.")
+  success("Tebako CLI updated to #{updated}. Previous version #{current} is preserved at #{backup_path}.")
 end
 
 def prepare_gem_executable_path
