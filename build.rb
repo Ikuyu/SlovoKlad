@@ -689,7 +689,15 @@ def prepare_staging_directory
                     when 'linux' then 'libfribidi.so.0'
                     when 'windows' then 'libfribidi-0.dll'
                     end
-  FileUtils.cp(File.realpath(native_library), File.join(native_dir, native_filename))
+  staged_library = File.join(native_dir, native_filename)
+  FileUtils.cp(File.realpath(native_library), staged_library)
+
+  # Homebrew ships some Mach-O libraries read-only. Tebako's macOS
+  # packaging step strips native libraries and re-applies an ad-hoc
+  # signature, so make our private staging copy writable without changing
+  # the Homebrew installation itself.
+  FileUtils.chmod(0o644, staged_library) if current_platform == 'macos'
+
   success("Bundled FriBidi native library: #{native_filename}")
 
   # This marker lets the packaged application distinguish a Tebako build
