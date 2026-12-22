@@ -110,7 +110,7 @@ class HarfBuzzFreeTypeRenderer
         raise Error, 'Native renderer returned invalid RGBA dimensions or data'
       end
 
-      pixels = Fiddle::Pointer.new(pixel_pointer)[0, byte_count].dup.force_encoding(Encoding::BINARY)
+      pixels = pointer_view(pixel_pointer)[0, byte_count].dup.force_encoding(Encoding::BINARY)
       glyphs = read_glyphs(result_pointer)
 
       Result.new(width: width, height: height, pixels: pixels, glyphs: glyphs)
@@ -168,7 +168,7 @@ class HarfBuzzFreeTypeRenderer
     pointer = @native.sk_render_result_glyphs(result_pointer)
     raise Error, 'Native renderer returned invalid glyph metadata' if count.positive? && null_pointer?(pointer)
 
-    base = Fiddle::Pointer.new(pointer)
+    base = pointer_view(pointer)
     Array.new(count) do |index|
       bytes = base[index * GLYPH_INFO_SIZE, GLYPH_INFO_SIZE]
       values = bytes.unpack('L< L< l< l< l< l< l< l< l< l< L< L<')
@@ -205,6 +205,10 @@ class HarfBuzzFreeTypeRenderer
 
   def pointer_unpack_format
     Fiddle::SIZEOF_VOIDP == 8 ? 'Q<' : 'L<'
+  end
+
+  def pointer_view(pointer)
+    pointer.is_a?(Fiddle::Pointer) ? pointer : Fiddle::Pointer.new(pointer.to_i)
   end
 
   def null_pointer?(pointer)
