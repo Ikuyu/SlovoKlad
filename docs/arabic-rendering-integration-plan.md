@@ -72,4 +72,4 @@ Keep each test short and include a final punctuation mark so visual reading orde
 
 ## Current decision
 
-The next implementation task is Stage 1: a persistent native renderer with cluster metadata. Do not integrate the current one-shot CLI into the editor's frame loop; compiling and spawning a process for each frame would be unsuitable for interactive editing.
+Stage 1 now has an initial C API, Ruby/Fiddle adapter, and sequential-render smoke test. The next gate is to compile and run the smoke test on macOS and Linux, resolve any ABI/build issues, and verify repeated renders and resource cleanup. Do not connect this adapter to the application frame loop until those checks pass. After validation, proceed to Stage 2: the terminal-image backend behind the existing image hook.
