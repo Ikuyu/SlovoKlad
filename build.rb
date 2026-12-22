@@ -481,8 +481,19 @@ def install_latest_tebako_cli
     return
   end
 
-  ENV['PATH'] = [install_dir, ENV.fetch('PATH', '')].reject(&:empty?).join(File::PATH_SEPARATOR)
-  updated = tebako_cli_version
+  begin
+    ENV['PATH'] = [install_dir, ENV.fetch('PATH', '')].reject(&:empty?).join(File::PATH_SEPARATOR)
+    updated = tebako_cli_version
+  rescue StandardError => e
+    warning("Could not verify the installed Tebako version (#{e.message}). Restoring Tebako #{current}.")
+    restored = restore_tebako_cli(backup_path, install_dir)
+    unless restored == current
+      error("Could not restore Tebako #{current}; expected #{current}, found #{restored || 'unknown'}.")
+      exit(1)
+    end
+    success("Continuing with fallback Tebako #{restored}.")
+    return
+  end
 
   unless status.success? && updated == latest
     warning(
