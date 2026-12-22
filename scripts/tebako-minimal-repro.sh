@@ -2,10 +2,16 @@
 set -euo pipefail
 
 # Isolate Tebako's launcher/runtime from SlovoKlad, its gems, and native libraries.
-# Override TEBAKO_RUBY_VERSION to reproduce a different runtime release.
+# Example: TEBAKO_RUBY_VERSION=3.4.2 TEBAKO_MODE=shared-runtime bash scripts/tebako-minimal-repro.sh
 RUBY_VERSION="${TEBAKO_RUBY_VERSION:-4.0.10}"
+MODE="${TEBAKO_MODE:-self-contained}"
+NO_INSTALL="${TEBAKO_NO_INSTALL:-1}"
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/tebako-minimal-XXXXXX")"
 trap 'rm -rf "$WORK_DIR"' EXIT
+
+# Match build.rb: the official standalone CLI in ~/.local/bin must win over
+# any older RubyGems-installed executable.
+export PATH="$HOME/.local/bin:$PATH"
 
 mkdir -p "$WORK_DIR/source"
 cat > "$WORK_DIR/source/main.rb" <<'RUBY'
@@ -14,16 +20,16 @@ STDOUT.flush
 RUBY
 
 echo "Tebako CLI:"
-tebako --version || true
-echo "Building minimal package with Ruby $RUBY_VERSION..."
+tebako --version
+echo "Building minimal package: Ruby $RUBY_VERSION, mode $MODE..."
 
 tebako press \
   -r "$WORK_DIR/source" \
   -e main.rb \
   -o "$WORK_DIR/minimal-app" \
   -R "$RUBY_VERSION" \
-  -m self-contained \
-  --no-install
+  -m "$MODE" \
+  ${NO_INSTALL:+--no-install}
 
 test -x "$WORK_DIR/minimal-app" || {
   echo "ERROR: Tebako did not create an executable package." >&2
