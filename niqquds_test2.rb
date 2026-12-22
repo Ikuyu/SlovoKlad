@@ -164,11 +164,11 @@ end
 # Keep logical Unicode as the default terminal input.
 # The terminal may perform bidi and Arabic shaping itself.
 TEXT = 'שָׁלוֹם עֲלֵיכֶם, מַה שְּׁלוֹמְךָ?'
-ARABIC_TEXT = 'السَّلَامُ عَلَيْكُمْ'
+ARABIC_TEXT = 'السَّلَامُ عَلَيْكُمْ؟'
 # All four letters are dual-joining; useful for checking Arabic shaping.
-ARABIC_JOINING_TEST = 'بتثج'
+ARABIC_JOINING_TEST = 'بتثج؟'
 # Mixed-direction probe: Latin, Arabic, digits, and Latin in one LTR paragraph.
-ARABIC_MIXED_TEST = 'ABC العربية 123 XYZ'
+ARABIC_MIXED_TEST = 'ABC العربية 123 XYZ؟'
 # Persian letters, including non-joining and joining letter behavior.
 PERSIAN_LETTERS_TEST = 'پچژگ'
 # Arabic letters with fatha, kasra, damma, and sukun.
@@ -295,14 +295,14 @@ begin
         area = frame.area
 
         rows = [
-          [0, '1. Hebrew logical (terminal baseline)', widget_hebrew_logical],
-          [2, '2. Hebrew FriBidi visual codepoints', widget_hebrew_fribidi],
-          [4, '3. Arabic logical (terminal baseline)', widget_arabic_logical],
-          [6, '4. Arabic FriBidi visual codepoints', widget_arabic_fribidi],
-          [8, '5. Arabic joining logical', widget_joining_logical],
-          [10, '6. Arabic joining FriBidi codepoints', widget_joining_fribidi],
-          [12, '7. Mixed RTL/LTR logical', widget_mixed_logical],
-          [14, '8. Mixed RTL/LTR FriBidi codepoints', widget_mixed_fribidi]
+          [0, '1. Hebrew logical + ?', widget_hebrew_logical],
+          [2, '2. Hebrew FriBidi visual + ?', widget_hebrew_fribidi],
+          [4, '3. Arabic logical + ؟', widget_arabic_logical],
+          [6, '4. Arabic FriBidi visual + ؟', widget_arabic_fribidi],
+          [8, '5. Arabic joining logical + ؟', widget_joining_logical],
+          [10, '6. Arabic joining FriBidi + ؟', widget_joining_fribidi],
+          [12, '7. Mixed RTL/LTR logical + ؟', widget_mixed_logical],
+          [14, '8. Mixed RTL/LTR FriBidi + ؟', widget_mixed_fribidi]
         ]
 
         rows.each do |offset, label, widget|
