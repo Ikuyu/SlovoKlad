@@ -1,11 +1,6 @@
 # frozen_string_literal: true
 
 # Ruby/Fiddle adapter for the persistent HarfBuzz + FreeType renderer.
-#
-# The native library is compiled once per adapter instance when no prebuilt
-# library path is supplied. The resulting shared library and native renderer
-# stay alive until #close is called.
-#
 # This adapter deliberately does not integrate with Ratatui or the app loop.
 
 require 'fiddle'
@@ -24,26 +19,21 @@ class HarfBuzzFreeTypeRenderer
     :x, :y, :bitmap_left, :bitmap_top, :bitmap_width, :bitmap_rows,
     keyword_init: true
   )
-
   Result = Struct.new(:width, :height, :pixels, :glyphs, keyword_init: true)
 
   class Native
-    include Fiddle::Importer
+    extend Fiddle::Importer
 
-    def initialize(library_path)
-      dlload library_path
-
-      extern 'void* sk_renderer_create(char*, unsigned int, char*, size_t)'
-      extern 'int sk_renderer_render(void*, char*, size_t, char*, char*, char*, unsigned int, unsigned char, unsigned char, unsigned char, void*, char*, size_t)'
-      extern 'void sk_renderer_destroy(void*)'
-      extern 'void sk_render_result_destroy(void*)'
-      extern 'unsigned int sk_render_result_width(void*)'
-      extern 'unsigned int sk_render_result_height(void*)'
-      extern 'void* sk_render_result_pixels(void*)'
-      extern 'size_t sk_render_result_pixel_bytes(void*)'
-      extern 'size_t sk_render_result_glyph_count(void*)'
-      extern 'void* sk_render_result_glyphs(void*)'
-    end
+    extern 'void* sk_renderer_create(char*, unsigned int, char*, size_t)'
+    extern 'int sk_renderer_render(void*, char*, size_t, char*, char*, char*, unsigned int, unsigned char, unsigned char, unsigned char, void*, char*, size_t)'
+    extern 'void sk_renderer_destroy(void*)'
+    extern 'void sk_render_result_destroy(void*)'
+    extern 'unsigned int sk_render_result_width(void*)'
+    extern 'unsigned int sk_render_result_height(void*)'
+    extern 'void* sk_render_result_pixels(void*)'
+    extern 'size_t sk_render_result_pixel_bytes(void*)'
+    extern 'size_t sk_render_result_glyph_count(void*)'
+    extern 'void* sk_render_result_glyphs(void*)'
   end
 
   ERROR_BUFFER_SIZE = 512
@@ -61,7 +51,8 @@ class HarfBuzzFreeTypeRenderer
     path = library_path ? File.expand_path(library_path) : build_library(compiler)
     raise Error, "Native library not found: #{path}" unless File.file?(path)
 
-    @native = Native.new(path)
+    Native.dlload(path)
+    @native = Native
     error = Fiddle::Pointer.malloc(ERROR_BUFFER_SIZE)
     error[0, ERROR_BUFFER_SIZE] = "\0" * ERROR_BUFFER_SIZE
     @renderer = @native.sk_renderer_create(@font_path, @pixel_size, error, ERROR_BUFFER_SIZE)
@@ -110,7 +101,6 @@ class HarfBuzzFreeTypeRenderer
 
       pixels = pointer_view(pixel_pointer)[0, byte_count].dup.force_encoding(Encoding::BINARY)
       glyphs = read_glyphs(result_pointer)
-
       Result.new(width: width, height: height, pixels: pixels, glyphs: glyphs)
     ensure
       @native.sk_render_result_destroy(result_pointer)
@@ -155,7 +145,6 @@ class HarfBuzzFreeTypeRenderer
     ]
     _stdout, stderr, compile_status = Open3.capture3(*command)
     raise Error, "Could not compile native renderer:\n#{stderr}" unless compile_status.success?
-
     output
   rescue Errno::ENOENT => e
     raise Error, "Required build command not found: #{e.message}"
