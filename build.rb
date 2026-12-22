@@ -939,7 +939,7 @@ def create_macos_installer
     SOURCE_APP="$SCRIPT_DIR/Slovoklad.app"
     APPLICATIONS_DIR="/Applications"
     TARGET_APP="$APPLICATIONS_DIR/Slovoklad.app"
-    TEMP_APP="$APPLICATIONS_DIR/.Slovoklad.app.installing.$"
+    TEMP_APP="$APPLICATIONS_DIR/.Slovoklad.app.installing"
 
     if [ ! -d "$SOURCE_APP" ]; then
       echo "Error: Slovoklad.app was not found next to this installer." >&2
@@ -949,10 +949,12 @@ def create_macos_installer
     echo "Installing SlovoKlad into /Applications..."
 
     if [ -w "$APPLICATIONS_DIR" ]; then
+      rm -rf "$TEMP_APP"
       ditto "$SOURCE_APP" "$TEMP_APP"
       rm -rf "$TARGET_APP"
       mv "$TEMP_APP" "$TARGET_APP"
     else
+      sudo rm -rf "$TEMP_APP"
       sudo ditto "$SOURCE_APP" "$TEMP_APP"
       sudo rm -rf "$TARGET_APP"
       sudo mv "$TEMP_APP" "$TARGET_APP"
