@@ -862,12 +862,19 @@ def create_macos_app_bundle
   FileUtils.mkdir_p(macos_dir)
   FileUtils.mkdir_p(resources_dir)
 
+  # Keep the actual Tebako executable inside the app bundle so the .app
+  # remains self-contained when install.sh moves it to /Applications.
+  bundled_executable = File.join(macos_dir, "#{application_name}-bin")
+  FileUtils.cp(executable, bundled_executable)
+  FileUtils.chmod(0o755, bundled_executable)
+
   FileUtils.cp(icon, File.join(resources_dir, 'Slovoklad.icns'))
 
   launcher = <<~'BASH'
     #!/bin/bash
 
-    executable="__EXECUTABLE__"
+    script_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
+    executable="$script_dir/__BUNDLED_EXECUTABLE__"
 
     if [ -d "/Applications/iTerm.app" ] || [ -d "$HOME/Applications/iTerm.app" ]; then
       open -a iTerm "$executable"
@@ -878,7 +885,7 @@ def create_macos_app_bundle
     fi
   BASH
 
-  launcher = launcher.sub('__EXECUTABLE__', executable)
+  launcher = launcher.sub('__BUNDLED_EXECUTABLE__', "#{application_name}-bin")
 
   launcher_path = File.join(macos_dir, application_name)
   File.write(launcher_path, launcher)
@@ -915,6 +922,50 @@ def create_macos_app_bundle
   File.write(File.join(contents, 'Info.plist'), plist)
 
   success("macOS application bundle created: #{app_bundle}")
+end
+
+
+def create_macos_installer
+  return unless current_platform == 'macos'
+
+  platform_dir = File.join(DIST_DIR, 'macos')
+  installer = File.join(platform_dir, 'install.sh')
+
+  script = <<~'BASH'
+    #!/bin/bash
+    set -euo pipefail
+
+    SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+    SOURCE_APP="$SCRIPT_DIR/Slovoklad.app"
+    APPLICATIONS_DIR="/Applications"
+    TARGET_APP="$APPLICATIONS_DIR/Slovoklad.app"
+    TEMP_APP="$APPLICATIONS_DIR/.Slovoklad.app.installing.$"
+
+    if [ ! -d "$SOURCE_APP" ]; then
+      echo "Error: Slovoklad.app was not found next to this installer." >&2
+      exit 1
+    fi
+
+    echo "Installing SlovoKlad into /Applications..."
+
+    if [ -w "$APPLICATIONS_DIR" ]; then
+      ditto "$SOURCE_APP" "$TEMP_APP"
+      rm -rf "$TARGET_APP"
+      mv "$TEMP_APP" "$TARGET_APP"
+    else
+      sudo ditto "$SOURCE_APP" "$TEMP_APP"
+      sudo rm -rf "$TARGET_APP"
+      sudo mv "$TEMP_APP" "$TARGET_APP"
+    fi
+
+    echo "SlovoKlad is installed at /Applications/Slovoklad.app"
+    echo "You can now launch it from Applications, Finder, or Spotlight."
+  BASH
+
+  File.write(installer, script)
+  FileUtils.chmod(0o755, installer)
+
+  success("macOS installer created: #{installer}")
 end
 
 def select_linux_terminal
@@ -1179,6 +1230,7 @@ def build_executable(terminal_command = nil, ruby_version: nil)
   success("Executable created: #{output} (Tebako package identity: #{package_name}@0.0.0)")
 
   create_macos_app_bundle
+  create_macos_installer
   create_linux_desktop_entry(terminal_command)
   create_linux_installer(terminal_command)
 
