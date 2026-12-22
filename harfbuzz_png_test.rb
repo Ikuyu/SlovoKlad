@@ -68,7 +68,7 @@ Tempfile.create(['slovoklad-harfbuzz-', '.png']) do |image|
   # Kitty Graphics Protocol: transmit the PNG and display it at the cursor.
   chunks.each_with_index do |chunk, index|
     more = index == chunks.length - 1 ? 0 : 1
-    header = index.zero? ? "a=T,t=f,f=100,m=#{more};" : "m=#{more};"
+    header = index.zero? ? "a=T,t=d,f=100,m=#{more};" : "m=#{more};"
     $stdout.write("\e_G#{header}#{chunk}\e\\")
   end
 
