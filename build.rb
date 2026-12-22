@@ -150,6 +150,10 @@ rescue StandardError => e
   exit(1)
 end
 
+# Keep production builds on the runtime verified by the macOS launch tests.
+# Override explicitly with TEBAKO_RUBY_VERSION when testing a newer runtime.
+DEFAULT_TEBAKO_RUBY_VERSION = '3.3.14'.freeze
+
 def tebako_ruby_version
   override = ENV.fetch('TEBAKO_RUBY_VERSION', '').strip
   unless override.empty?
@@ -157,47 +161,12 @@ def tebako_ruby_version
       error("Invalid TEBAKO_RUBY_VERSION: #{override.inspect}. Expected x.y.z.")
       exit(1)
     end
+    info("Using explicitly requested Tebako Ruby runtime: #{override}")
     return override
   end
 
-  info('Checking the latest Ruby runtime available from Tebako...')
-  output, status = Open3.capture2('tebako', 'info', 'runtimes', '--remote', '--json')
-  unless status.success?
-    error('Could not query the remote Tebako runtime catalogue.')
-    exit(1)
-  end
-
-  catalogue = parse_tebako_json(output, 'Tebako runtime catalogue')
-  tags = Array(catalogue['remote']).filter_map do |entry|
-    entry.to_s[/\A(v[^:]+):/, 1]
-  end.uniq
-
-  if tags.empty?
-    error('Tebako did not report any remote Ruby runtime releases.')
-    exit(1)
-  end
-
-  platform = tebako_host_platform
-  versions = []
-
-  tags.each do |tag|
-    release = github_release(tag)
-    Array(release['assets']).each do |asset|
-      filename = asset['name'].to_s
-      match = filename.match(/\Atebako-runtime-[^-]+-ruby-(\d+\.\d+\.\d+)-#{Regexp.escape(platform)}(?:\.|\z)/)
-      versions << match[1] if match
-    end
-  end
-
-  latest = versions.uniq.max_by { |version| Gem::Version.new(version) }
-  unless latest
-    error("No Ruby runtime for Tebako platform #{platform} was found in the remote releases.")
-    puts 'Check whether this platform is supported by Tebako, or set TEBAKO_RUBY_VERSION explicitly.'
-    exit(1)
-  end
-
-  info("Latest compatible Tebako Ruby runtime: #{latest} (#{platform})")
-  latest
+  info("Using verified Tebako Ruby runtime: #{DEFAULT_TEBAKO_RUBY_VERSION}")
+  DEFAULT_TEBAKO_RUBY_VERSION
 end
 
 # Files and folders that must never enter the package.
