@@ -371,19 +371,7 @@ brew install --cask font-victor-mono
 brew install --cask font-jetbrains-mono
 ```
 
-For Ghostty, add Bloxwap Mono Hebrew after the existing font families in the repository's [configuration example](ghostty-config.txt):
-
-```ini
-font-family = "JetBrains Mono"
-font-family = "Victor Mono"
-font-family = "Bloxwap Mono Hebrew"
-
-font-family-italic = "Victor Mono"
-font-style-italic = "Italic"
-font-style = "Regular"
-```
-
-This makes Bloxwap available as a later fallback while retaining JetBrains Mono and Victor Mono for the other text styles. Font rendering can vary by terminal, operating system, and installed font version.
+For Ghostty, see the repository's [configuration example](ghostty-config.txt), which includes the recommended font fallback settings. Font rendering can vary by terminal, operating system, and installed font version.
 
 ## Additional terminal configuration
 
