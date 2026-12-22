@@ -21,6 +21,13 @@ def visual_line(label, logical_text)
   field.text = logical_text
 
   # editor_visual_layout is the app's own FriBidi-to-grapheme mapping.
+  # The public visual_text helper must produce the same order on every terminal.
+  expected_visual = field.editor_visual_layout.map { |item| item[:char] }.join
+  actual_visual = RatinField.visual_text(logical_text)
+  unless actual_visual == expected_visual
+    raise "Bidi helper mismatch for #{label}: #{actual_visual.inspect} != #{expected_visual.inspect}"
+  end
+
   # Build spans in that exact visual order, just as display_value does.
   spans = [
     RatatuiRuby::Text::Span.new(
