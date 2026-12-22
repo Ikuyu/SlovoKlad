@@ -6,12 +6,32 @@ set -euo pipefail
 RUBY_VERSION="${TEBAKO_RUBY_VERSION:-4.0.10}"
 MODE="${TEBAKO_MODE:-self-contained}"
 NO_INSTALL="${TEBAKO_NO_INSTALL:-1}"
+EXPECTED_VERSION="${TEBAKO_EXPECTED_VERSION:-2.8.107}"
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/tebako-minimal-XXXXXX")"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
 # Match build.rb: the official standalone CLI in ~/.local/bin must win over
-# any older RubyGems-installed executable.
+# any older RubyGems-installed executable. TEBAKO_BIN can pin an exact binary.
 export PATH="$HOME/.local/bin:$PATH"
+if [[ -n "${TEBAKO_BIN:-}" ]]; then
+  TEBAKO_CMD="$TEBAKO_BIN"
+else
+  TEBAKO_CMD="$(command -v tebako || true)"
+fi
+
+if [[ -z "$TEBAKO_CMD" || ! -x "$TEBAKO_CMD" ]]; then
+  echo "ERROR: no executable Tebako CLI found. Checked PATH and ~/.local/bin." >&2
+  exit 2
+fi
+
+echo "Tebako executable: $TEBAKO_CMD"
+CLI_VERSION="$("$TEBAKO_CMD" --version 2>&1)"
+echo "$CLI_VERSION"
+if [[ "$CLI_VERSION" != *"version $EXPECTED_VERSION"* ]]; then
+  echo "ERROR: expected Tebako CLI $EXPECTED_VERSION, but selected: $CLI_VERSION" >&2
+  echo "Set TEBAKO_BIN to the correct executable or install the expected CLI first." >&2
+  exit 2
+fi
 
 mkdir -p "$WORK_DIR/source"
 cat > "$WORK_DIR/source/main.rb" <<'RUBY'
@@ -19,8 +39,6 @@ puts "TEBAKO_MINIMAL_OK"
 STDOUT.flush
 RUBY
 
-echo "Tebako CLI:"
-tebako --version
 echo "Building minimal package: Ruby $RUBY_VERSION, mode $MODE..."
 
 PRESS_ARGS=()
@@ -28,7 +46,7 @@ if [[ "$NO_INSTALL" == "1" ]]; then
   PRESS_ARGS+=(--no-install)
 fi
 
-tebako press \
+"$TEBAKO_CMD" press \
   -r "$WORK_DIR/source" \
   -e main.rb \
   -o "$WORK_DIR/minimal-app" \
