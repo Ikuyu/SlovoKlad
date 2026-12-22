@@ -417,15 +417,34 @@ def install_latest_tebako_cli
 end
 
 def prepare_gem_executable_path
-  # `gem install` can place executables outside the current PATH.
-  # Resolve the installed gem's executable when available, while still
-  # allowing a standalone Tebako installation already present in PATH.
+  # The official Tebako installer places its CLI in ~/.local/bin. Keep that
+  # directory ahead of RubyGems' executable directories: otherwise an older
+  # gem-installed `tebako` shadows the freshly updated standalone CLI on the
+  # next build invocation.
+  install_dir = File.join(Dir.home, '.local', 'bin')
+
+  # `gem install` can also place executables outside the current PATH.
+  # Retain those locations as fallbacks for machines using a gem installation.
   gem_bin = begin
     File.dirname(Gem.bin_path('tebako', 'tebako'))
   rescue Gem::GemNotFoundException
     nil
   end
-  ENV['PATH'] = [gem_bin, Gem.bindir, ENV.fetch('PATH', '')].compact.reject(&:empty?).uniq.join(File::PATH_SEPARATOR)
+
+  ENV['PATH'] = [install_dir, gem_bin, Gem.bindir, ENV.fetch('PATH', '')]
+              .compact.reject(&:empty?).uniq.join(File::PATH_SEPARATOR)
+end
+
+# Keep SlovoKlad's build-time runtime cache separate from Tebako's shared
+# machine cache. A stale or manually carried runtime in ~/.tebako must not
+# poison a fresh package build; Tebako verifies newly resolved artifacts in
+# this dedicated store. Set TEBAKO_HOME explicitly to override this location.
+def configure_tebako_build_store
+  return unless ENV['TEBAKO_HOME'].to_s.strip.empty?
+
+  build_store = File.join(Dir.home, '.tebako-slovoklad-build')
+  ENV['TEBAKO_HOME'] = build_store
+  info("Using isolated Tebako build store: #{build_store}")
 end
 
 def ensure_tebako_installed
@@ -570,6 +589,37 @@ def prepare_staging_directory
     FileUtils.mkdir_p(File.dirname(destination))
     FileUtils.cp(source, destination, preserve: true)
   end
+
+  # Bundle FriBidi beside the Ruby sources. RatinField loads it through FFI,
+  # so relying on a Homebrew/system installation at end-user runtime is unsafe.
+  native_dir = File.join(STAGING_DIR, 'lib', 'native')
+  FileUtils.mkdir_p(native_dir)
+  native_library = case current_platform
+                   when 'macos'
+                     prefix, status = Open3.capture2('brew', '--prefix', 'fribidi')
+                     File.join(prefix.strip, 'lib', 'libfribidi.dylib') if status.success?
+                   when 'linux'
+                     candidates = %w[/usr/lib/x86_64-linux-gnu/libfribidi.so.0
+                                     /usr/lib/aarch64-linux-gnu/libfribidi.so.0
+                                     /usr/lib64/libfribidi.so.0
+                                     /usr/lib/libfribidi.so.0]
+                     candidates.find { |path| File.file?(path) }
+                   when 'windows'
+                     ENV['FRIBIDI_LIBRARY']
+                   end
+
+  unless native_library && File.file?(native_library)
+    error('FriBidi native library was not found. Install FriBidi before building (or set FRIBIDI_LIBRARY on Windows).')
+    exit(1)
+  end
+
+  native_filename = case current_platform
+                    when 'macos' then 'libfribidi.dylib'
+                    when 'linux' then 'libfribidi.so.0'
+                    when 'windows' then 'libfribidi-0.dll'
+                    end
+  FileUtils.cp(File.realpath(native_library), File.join(native_dir, native_filename))
+  success("Bundled FriBidi native library: #{native_filename}")
 
   # This marker lets the packaged application distinguish a Tebako build
   # from a source checkout even when Ruby reports its virtual stub.rb path.
@@ -987,11 +1037,6 @@ def tebako_payload_id(directory)
   digest.hexdigest[0, 12]
 end
 
-def legacy_tebako_build?
-  # Linux uses the last known working packaging mode (v0.14.4).
-  # The environment switch remains available to compare other platforms.
-  current_platform == 'linux' || ENV['SLOVOKLAD_LEGACY_TEBAKO_BUILD'] == '1'
-end
 
 def build_executable(terminal_command = nil, ruby_version: nil)
   platform = current_platform
@@ -1020,24 +1065,23 @@ def build_executable(terminal_command = nil, ruby_version: nil)
   FileUtils.rm_f(package_output)
   packager_output = platform == 'windows' ? File.join(platform_dir, package_name) : package_output
 
+  # Gemfile marks this as a Ruby project; v2 resolves the engine from its
+  # project metadata. Use fat mode so the runtime pair travels in the package.
   command = [
     'tebako', 'press',
     '-r', STAGING_DIR,
     '-e', ENTRY_POINT,
-    '-o', packager_output
+    '-o', packager_output,
+    '-R', ruby_version,
+    '-m', 'self-contained'
   ]
 
-  if legacy_tebako_build?
-    # Preserve the v0.14.4 self-contained packaging mode while explicitly
-    # selecting the newest complete runtime from Tebako's remote catalogue.
-    command.concat(['-R', ruby_version, '-m', 'self-contained'])
-    # A self-contained package is already runnable from its carried bytes.
-    # Prevent Tebako's best-effort lazy cache seeding: an older cached
-    # slovoklad@0.0.0 must not trigger a digest-conflict warning at startup.
-    command << '--no-install' if platform == 'linux' && ENV['SLOVOKLAD_ALLOW_LAZY_SEED'] != '1'
-  else
-    command.concat(['-R', ruby_version, '--embed=all'])
-  end
+  # SlovoKlad ships as a standalone executable, not as a Tebako-managed
+  # installed payload. --no-install prevents tebako install and lazy seeding
+  # of carried artifacts into the shared machine cache.
+  # The explicit override is used only by the Linux cache-collision fixture.
+  command << '--no-install' unless ENV['SLOVOKLAD_ALLOW_LAZY_SEED'] == '1'
+
 
   puts command.join(' ')
   puts
@@ -1093,17 +1137,14 @@ begin
   Dir.chdir(ROOT_DIR)
 
   prepare_gem_executable_path
+  configure_tebako_build_store
   ensure_tebako_installed
-  legacy_build = legacy_tebako_build?
-
   # Test and build with the current Tebako CLI, including on Linux.
   install_latest_tebako_cli
   ensure_icon_tools
 
   ruby_version = tebako_ruby_version
   info("Tebako Ruby runtime version: #{ruby_version}")
-  info('Using v0.14.4-compatible self-contained packaging mode.') if legacy_build
-
   prepare_staging_directory
   prepare_icon_assets
   terminal_command = select_linux_terminal

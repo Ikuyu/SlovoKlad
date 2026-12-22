@@ -1,0 +1,120 @@
+name: Tebako v2 Windows validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/tebako-v2-windows.yml'
+      - '.github/workflows/release-build.yml'
+      - 'app.rb'
+      - 'app_info.yml'
+      - 'Gemfile'
+      - 'Gemfile.lock'
+      - 'build.rb'
+      - 'assets/**'
+      - 'audio/**'
+      - 'config/**'
+      - 'controllers/**'
+      - 'lib/**'
+      - 'locales/**'
+      - 'models/**'
+      - 'services/**'
+      - 'views/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x86_64:
+    name: Build and launch Tebako v2 on Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Install FriBidi
+        shell: pwsh
+        run: |
+          # ruby/setup-ruby already provisions an MSYS2 UCRT64 environment.
+          # Reuse it instead of installing a second MSYS2 tree.
+          ridk exec pacman -S --noconfirm --needed mingw-w64-ucrt-x86_64-fribidi
+          if ($LASTEXITCODE -ne 0) { throw 'Could not install FriBidi into Ruby MSYS2.' }
+
+      - name: Configure FriBidi DLL
+        shell: pwsh
+        run: |
+          $ucrtBin = Join-Path $env:RI_DEVKIT 'ucrt64\bin'
+          $library = Join-Path $ucrtBin 'libfribidi-0.dll'
+          if (-not (Test-Path $library)) { throw "FriBidi DLL not found: $library" }
+          "FRIBIDI_LIBRARY=$library" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $ucrtBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Install ImageMagick
+        run: choco install imagemagick.app -y
+
+      - name: Install Tebako v2
+        shell: pwsh
+        run: |
+          $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/tamatebako/tebako/releases/latest'
+          $version = $release.tag_name.TrimStart('v')
+          $installDir = Join-Path $env:RUNNER_TEMP 'tebako'
+          New-Item -ItemType Directory -Force -Path $installDir | Out-Null
+          $binaries = @{
+            "tebako-$version-windows-ucrt64.exe" = 'tebako.exe'
+            "tebako-bootstrap-$version-windows-ucrt64.exe" = 'tebako-bootstrap.exe'
+            "tebako-pkg-$version-windows-ucrt64.exe" = 'tebako-pkg.exe'
+            "tfs-$version-windows-ucrt64.exe" = 'tfs.exe'
+          }
+          foreach ($assetName in $binaries.Keys) {
+            $asset = $release.assets | Where-Object { $_.name -eq $assetName } | Select-Object -First 1
+            if (-not $asset) { throw "Tebako release asset not found: $assetName" }
+            Invoke-WebRequest -Uri $asset.browser_download_url -OutFile (Join-Path $installDir $binaries[$assetName])
+          }
+          Add-Content -Path $env:GITHUB_PATH -Value $installDir
+          & (Join-Path $installDir 'tebako.exe') info system --json
+          if ($LASTEXITCODE -ne 0) { throw 'Tebako system check failed.' }
+
+      - name: Build Windows executable
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SLOVOKLAD_SKIP_WINDOWS_ICON: '1'
+        run: ruby build.rb
+
+      - name: Inspect package contract
+        shell: pwsh
+        run: |
+          tebako inspect --contract dist\windows\slovoklad.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Tebako package contract inspection failed.' }
+
+      - name: Smoke-test packaged application CLI startup
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path 'dist\\windows\\slovoklad.exe').Path
+          $root = Join-Path $env:RUNNER_TEMP 'slovoklad-v2-smoke'
+          New-Item -ItemType Directory -Force -Path $root | Out-Null
+          $env:HOME = $root
+          $env:APPDATA = Join-Path $root 'AppData\\Roaming'
+          $env:LOCALAPPDATA = Join-Path $root 'AppData\\Local'
+          New-Item -ItemType Directory -Force -Path $env:APPDATA, $env:LOCALAPPDATA | Out-Null
+          $stdout = Join-Path $root 'stdout.log'
+          $stderr = Join-Path $root 'stderr.log'
+          $process = Start-Process -FilePath $exe -ArgumentList '--version' -PassThru -Wait -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          Get-Content $stdout, $stderr -ErrorAction SilentlyContinue
+          if ($process.ExitCode -ne 0) {
+            throw "Packaged Windows CLI startup failed (exit code $($process.ExitCode))."
+          }
+          $output = Get-Content $stdout -Raw
+          if ($output -notmatch 'SlovoKlad|slovoklad') {
+            throw 'Packaged Windows executable did not print the expected application version.'
+          }
+          Write-Host 'Tebako v2 Windows package initialized Ruby, FFI and the application CLI successfully.'

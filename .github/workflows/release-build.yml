@@ -71,21 +71,37 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential imagemagick fonts-liberation libarchive-dev libssl-dev libyaml-dev libsqlite3-dev zlib1g-dev libreadline-dev libffi-dev
+          sudo apt-get install -y build-essential imagemagick fonts-liberation libarchive-dev libssl-dev libyaml-dev libsqlite3-dev zlib1g-dev libreadline-dev libffi-dev libfribidi-dev
 
       - name: Install macOS build dependencies
-        if: runner.os == 'macOS' && matrix.platform != 'macos-x86_64'
+        if: runner.os == 'macOS'
         timeout-minutes: 10
         env:
           HOMEBREW_NO_AUTO_UPDATE: '1'
           HOMEBREW_NO_INSTALL_CLEANUP: '1'
         run: |
-          if command -v magick >/dev/null 2>&1 || command -v convert >/dev/null 2>&1; then
-            echo "ImageMagick is already available on this runner."
-          else
+          brew install --formula --quiet fribidi
+          if [[ "${{ matrix.platform }}" != "macos-x86_64" ]]; then
             brew install --formula --quiet imagemagick
+            command -v magick || command -v convert
           fi
-          command -v magick || command -v convert
+          test -f "$(brew --prefix fribidi)/lib/libfribidi.dylib"
+
+      - name: Install Windows FriBidi
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: mingw-w64-ucrt-x86_64-fribidi
+
+      - name: Configure Windows FriBidi path
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $library = 'C:\msys64\ucrt64\bin\libfribidi-0.dll'
+          if (-not (Test-Path $library)) { throw "FriBidi DLL not found: $library" }
+          "FRIBIDI_LIBRARY=$library" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Install Windows build dependencies
         if: runner.os == 'Windows'
@@ -332,8 +348,15 @@ jobs:
           bye
           LFTP
 
+      # Do not replace the production update manifest with v2 packages until
+      # the v1-to-v2 migration path and v2 package-path updater contract are proven.
+      - name: Explain skipped production updater publication
+        if: ${{ (github.event_name != 'workflow_dispatch' || (inputs.publish && !inputs.test_publish)) && vars.SLOVOKLAD_ENABLE_V2_UPDATER != 'true' }}
+        run: |
+          echo "::warning::Production update publication is disabled. Set repository variable SLOVOKLAD_ENABLE_V2_UPDATER=true only after the v1 migration and v2 updater safety gates are complete."
+
       - name: Upload release files to one.com over SFTP
-        if: ${{ github.event_name != 'workflow_dispatch' || (inputs.publish && !inputs.test_publish) }}
+        if: ${{ (github.event_name != 'workflow_dispatch' || (inputs.publish && !inputs.test_publish)) && vars.SLOVOKLAD_ENABLE_V2_UPDATER == 'true' }}
         env:
           ONECOM_SFTP_HOST: ssh.cu3xil2vh.service.one
           ONECOM_SFTP_USERNAME: cu3xil2vh_ssh
