@@ -132,6 +132,8 @@ TEXT = 'שָׁלוֹם עֲלֵיכֶם, מַה שְּׁלוֹמְךָ?'
 ARABIC_TEXT = 'السَّلَامُ عَلَيْكُمْ'
 # All four letters are dual-joining; useful for checking Arabic shaping.
 ARABIC_JOINING_TEST = 'بتثج'
+# Mixed-direction probe: Latin, Arabic, digits, and Latin in one LTR paragraph.
+ARABIC_MIXED_TEST = 'ABC العربية 123 XYZ'
 
 # ============================================================
 # TERMINAL INFORMATION
@@ -152,6 +154,7 @@ puts
 puts '--- ARABIC DIRECT OUTPUT (NO RATATUI) ---'
 puts "Arabic phrase: #{ARABIC_TEXT}"
 puts "Joining test:  #{ARABIC_JOINING_TEST}"
+puts "Mixed RTL/LTR:  #{ARABIC_MIXED_TEST}"
 puts
 puts 'Press q to quit.'
 
@@ -234,6 +237,10 @@ widget_arabic_joining = RatatuiRuby::Widgets::Paragraph.new(
   text: ARABIC_JOINING_TEST
 )
 
+widget_arabic_mixed = RatatuiRuby::Widgets::Paragraph.new(
+  text: ARABIC_MIXED_TEST
+)
+
 # ============================================================
 # TERMINAL INITIALIZATION
 # ============================================================
@@ -260,7 +267,8 @@ begin
           [6, '3. FriBidi visual grapheme spans', widget_visual_spans],
           [9, '4. FriBidi visual codepoint spans', widget_codepoint_spans],
           [12, '5. Arabic logical Unicode text', widget_arabic],
-          [15, '6. Arabic joining test (logical Unicode, no FriBidi)', widget_arabic_joining]
+          [15, '6. Arabic joining test (logical Unicode, no FriBidi)', widget_arabic_joining],
+          [18, '7. Mixed RTL/LTR text (logical Unicode, no FriBidi)', widget_arabic_mixed]
         ]
 
         rows.each do |offset, label, widget|
