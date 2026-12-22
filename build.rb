@@ -321,9 +321,14 @@ def latest_tebako_cli_release
     return nil
   end
 
-  asset_names = Array(release['assets']).map { |asset| asset['name'].to_s }
+  assets_by_name = Array(release['assets']).each_with_object({}) do |asset, assets|
+    assets[asset['name'].to_s] = asset
+  end
   required_assets = %w[SHA256SUMS manifest.json]
-  missing_assets = required_assets.reject { |name| asset_names.include?(name) }
+  missing_assets = required_assets.reject do |name|
+    asset = assets_by_name[name]
+    asset && asset['state'] == 'uploaded' && asset['size'].to_i.positive?
+  end
 
   {
     version: version,
