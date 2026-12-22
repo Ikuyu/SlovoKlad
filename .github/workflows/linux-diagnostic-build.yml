@@ -61,7 +61,19 @@ jobs:
       - name: Install Tebako
         shell: bash
         run: |
-          curl -fsSL https://tebako.org/install.sh | sh
+          # GitHub release asset downloads can transiently return 5xx responses.
+          # Retry the installer as a whole; it is safe to re-run for the same version.
+          for attempt in 1 2 3; do
+            if curl --retry 3 --retry-all-errors --retry-delay 3 -fsSL https://tebako.org/install.sh | sh; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Tebako installation failed after three attempts."
+              exit 1
+            fi
+            echo "Tebako installation attempt $attempt failed; retrying shortly."
+            sleep 10
+          done
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           export PATH="$HOME/.local/bin:$PATH"
           tebako info system --json
