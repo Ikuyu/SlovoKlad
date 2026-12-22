@@ -22,6 +22,9 @@ def visual_clusters(logical_text)
   field.editor_visual_layout.map { |item| item[:char].to_s }
 end
 
+# Compute FriBidi layouts once; terminal resize only changes where they are drawn.
+VISUAL_TESTS = TESTS.map { |label, text| [label, visual_clusters(text)] }.freeze
+
 # These test strings contain only single-cell base characters. Combining marks
 # stay inside their grapheme cluster and therefore share the base character's
 # explicit terminal-cell position.
@@ -29,11 +32,10 @@ def terminal_cells(cluster)
   cluster.match?(/\A\p{M}+\z/) ? 0 : 1
 end
 
-def render_direct(console)
-  rows, columns = console.winsize
+def render_direct(rows, columns)
   output = +"\e[2J"
 
-  TESTS.each_with_index do |(label, logical_text), index|
+  VISUAL_TESTS.each_with_index do |(label, clusters), index|
     row = index + 1
     break if row > rows
 
@@ -41,7 +43,7 @@ def render_direct(console)
     output << "\e[#{row};1H#{prefix}"
     column = prefix.length + 1
 
-    visual_clusters(logical_text).each do |cluster|
+    clusters.each do |cluster|
       width = terminal_cells(cluster)
       next if width.zero?
       break if column + width - 1 > columns
@@ -66,8 +68,16 @@ begin
   $stdout.flush
 
   console.raw do
+    last_size = nil
+
     loop do
-      render_direct(console)
+      # Poll the window size, but redraw only when it actually changes.
+      size = console.winsize
+      if size != last_size
+        render_direct(*size)
+        last_size = size
+      end
+
       ready = IO.select([console], nil, nil, 0.1)
       next unless ready
 
