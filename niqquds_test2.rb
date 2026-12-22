@@ -134,6 +134,12 @@ ARABIC_TEXT = 'السَّلَامُ عَلَيْكُمْ'
 ARABIC_JOINING_TEST = 'بتثج'
 # Mixed-direction probe: Latin, Arabic, digits, and Latin in one LTR paragraph.
 ARABIC_MIXED_TEST = 'ABC العربية 123 XYZ'
+# Persian letters, including non-joining and joining letter behavior.
+PERSIAN_LETTERS_TEST = 'پچژگ'
+# Arabic letters with fatha, kasra, damma, and sukun.
+ARABIC_DIACRITICS_TEST = 'بَتِثُجْ'
+# A longer Persian RTL sentence with spaces and punctuation.
+PERSIAN_SENTENCE_TEST = 'سلام، حال شما چطور است؟'
 
 # ============================================================
 # TERMINAL INFORMATION
@@ -155,6 +161,9 @@ puts '--- ARABIC DIRECT OUTPUT (NO RATATUI) ---'
 puts "Arabic phrase: #{ARABIC_TEXT}"
 puts "Joining test:  #{ARABIC_JOINING_TEST}"
 puts "Mixed RTL/LTR:  #{ARABIC_MIXED_TEST}"
+puts "Persian letters: #{PERSIAN_LETTERS_TEST}"
+puts "Arabic marks:    #{ARABIC_DIACRITICS_TEST}"
+puts "Persian sentence: #{PERSIAN_SENTENCE_TEST}"
 puts
 puts 'Press q to quit.'
 
@@ -241,6 +250,18 @@ widget_arabic_mixed = RatatuiRuby::Widgets::Paragraph.new(
   text: ARABIC_MIXED_TEST
 )
 
+widget_persian_letters = RatatuiRuby::Widgets::Paragraph.new(
+  text: PERSIAN_LETTERS_TEST
+)
+
+widget_arabic_diacritics = RatatuiRuby::Widgets::Paragraph.new(
+  text: ARABIC_DIACRITICS_TEST
+)
+
+widget_persian_sentence = RatatuiRuby::Widgets::Paragraph.new(
+  text: PERSIAN_SENTENCE_TEST
+)
+
 # ============================================================
 # TERMINAL INITIALIZATION
 # ============================================================
@@ -268,7 +289,10 @@ begin
           [9, '4. FriBidi visual codepoint spans', widget_codepoint_spans],
           [12, '5. Arabic logical Unicode text', widget_arabic],
           [15, '6. Arabic joining test (logical Unicode, no FriBidi)', widget_arabic_joining],
-          [18, '7. Mixed RTL/LTR text (logical Unicode, no FriBidi)', widget_arabic_mixed]
+          [18, '7. Mixed RTL/LTR text (logical Unicode, no FriBidi)', widget_arabic_mixed],
+          [21, '8. Persian letters (logical Unicode, no FriBidi)', widget_persian_letters],
+          [24, '9. Arabic diacritics (logical Unicode, no FriBidi)', widget_arabic_diacritics],
+          [27, '10. Persian sentence (logical Unicode, no FriBidi)', widget_persian_sentence]
         ]
 
         rows.each do |offset, label, widget|
