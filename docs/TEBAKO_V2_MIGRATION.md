@@ -27,6 +27,31 @@ The release build still produces the existing stable SlovoKlad executable
 filenames. This keeps the publishing layout unchanged while the package
 internals are migrated.
 
+## Existing v1 installations and update publication
+
+Do not publish a v2 executable to the production update manifest while v1
+installations may still consume it. The v1-era updater derives its replacement
+target from `Process.argv0`; on the affected macOS runtime this resolves to the
+shared Tebako runtime, not the SlovoKlad package. Replacing that path could
+damage the shared runtime. The v2 updater therefore fails closed unless the
+driver supplies a verified package path.
+
+Production uploads from `.github/workflows/release-build.yml` are now gated by
+the repository Actions variable `SLOVOKLAD_ENABLE_V2_UPDATER=true`. Leave this
+variable unset (or set to any other value) until all of the following are true:
+
+1. A supported migration procedure for existing v1 installations is documented
+   and tested without overwriting user data or shared runtimes.
+2. The Tebako v2 driver exposes a documented host-package-path contract.
+3. A real packaged-app test proves that the updater targets the v2 package,
+   never the shared runtime.
+4. Production update publication and rollback have been tested.
+
+Until then, v2 release artifacts may be built and inspected, and isolated test
+publishing remains separate; the production update manifest must remain
+unchanged. Existing v1 users must use a separately documented/manual migration
+once that procedure is approved. Do not promise in-place v1-to-v2 updates.
+
 ## Remaining migration work
 
 - Verify the v2 press and cold-start behavior on macOS ARM64 first, then
