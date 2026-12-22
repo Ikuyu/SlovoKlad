@@ -130,6 +130,8 @@ USE_BIDI_DISABLE = true
 
 TEXT = 'שָׁלוֹם עֲלֵיכֶם, מַה שְּׁלוֹמְךָ?'
 ARABIC_TEXT = 'السَّلَامُ عَلَيْكُمْ'
+# All four letters are dual-joining; useful for checking Arabic shaping.
+ARABIC_JOINING_TEST = 'بتثج'
 
 # ============================================================
 # TERMINAL INFORMATION
@@ -148,7 +150,8 @@ puts "Logical text: #{TEXT}"
 puts "Visual text:  #{SlovoKladBidi.visual_text(TEXT)}"
 puts
 puts '--- ARABIC DIRECT OUTPUT (NO RATATUI) ---'
-puts ARABIC_TEXT
+puts "Arabic phrase: #{ARABIC_TEXT}"
+puts "Joining test:  #{ARABIC_JOINING_TEST}"
 puts
 puts 'Press q to quit.'
 
@@ -227,6 +230,10 @@ widget_arabic = RatatuiRuby::Widgets::Paragraph.new(
   text: ARABIC_TEXT
 )
 
+widget_arabic_joining = RatatuiRuby::Widgets::Paragraph.new(
+  text: ARABIC_JOINING_TEST
+)
+
 # ============================================================
 # TERMINAL INITIALIZATION
 # ============================================================
@@ -252,7 +259,8 @@ begin
           [3, '2. FriBidi visual text', widget_visual],
           [6, '3. FriBidi visual grapheme spans', widget_visual_spans],
           [9, '4. FriBidi visual codepoint spans', widget_codepoint_spans],
-          [12, '5. Arabic logical Unicode text', widget_arabic]
+          [12, '5. Arabic logical Unicode text', widget_arabic],
+          [15, '6. Arabic joining test (logical Unicode, no FriBidi)', widget_arabic_joining]
         ]
 
         rows.each do |offset, label, widget|
