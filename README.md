@@ -90,12 +90,7 @@ For a manual installation or development checkout, install the native build tool
 | Arch Linux | `sudo pacman -S base-devel pkgconf` |
 | Windows (MSYS2 MinGW 64-bit) | `pacman -S --needed base-devel mingw-w64-x86_64-toolchain` |
 
-### Linux audio note
-
-The Linux native-extension loading issue in `native_audio` was fixed upstream in version **0.5.10**. SlovoKlad requires `native_audio` 0.5.10 or newer, so the old manual patch to the installed gem is no longer needed.
-
-This fix addresses locating the compiled extension at runtime; it does not remove the need for native build tools when Bundler compiles the gem. GNU FriBidi is a separate SlovoKlad dependency and is still required.
-
+### GNU FriBidi
 
 Install the GNU FriBidi library and development files for a manual installation:
 
