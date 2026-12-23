@@ -45,7 +45,7 @@ class TerminalImageRendererTest < Minitest::Test
     @output.rewind
 
     @renderer.display_terminal_image(@request)
-    assert_includes @output.string, "a=d,d=i,i=#{TerminalImageRenderer::IMAGE_ID}"
+    assert_includes @output.string, "a=d,d=I,i=#{TerminalImageRenderer::IMAGE_ID}"
 
     @output.truncate(0)
     @output.rewind
