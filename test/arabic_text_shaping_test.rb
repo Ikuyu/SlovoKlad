@@ -97,6 +97,27 @@ class ArabicTextShapingTest < Minitest::Test
     end
   end
 
+  def test_undo_restores_cursor_before_deleted_arabic_diacritic_after_prior_undo
+    field = RatinField.new(direction: :rtl)
+    field.text = 'سَلَام'
+    field.is_focused = true
+
+    # Create an earlier history entry, then undo it. The next edit happens
+    # at a different cursor position while the same text remains on the stack.
+    field.handle_key('backspace')
+    field.handle_key('z', ['ctrl'])
+    assert_equal 'سَلَام', field.text
+
+    field.cursor_index = 2
+    field.handle_key('backspace')
+    assert_equal 'سلام', field.text
+
+    field.handle_key('z', ['ctrl'])
+
+    assert_equal 'سَلَام', field.text
+    assert_equal 2, field.cursor_index
+  end
+
   def test_visual_shaping_does_not_change_logical_cursor_or_selection_indices
     field = RatinField.new(direction: :rtl)
     field.text = 'السَّلَامُ שלום؟'
