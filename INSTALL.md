@@ -71,12 +71,11 @@ SlovoKlad requires **iTerm2 3.7.3 or newer**. The macOS installer checks the ins
 
 The macOS installer automatically adds a dedicated **SlovoKlad** profile through iTerm2 Dynamic Profiles. It includes the key mappings, Option-key behavior, regular and Non-ASCII fonts, and Unicode font exceptions. The SlovoKlad macOS app launcher opens a window using this profile. Your existing profiles and default profile are left unchanged. The profile file is [`SlovoKlad.itermprofile.json`](SlovoKlad.itermprofile.json); for a manual installation, copy it to `~/Library/Application Support/iTerm2/DynamicProfiles/`.
 
-The profile maps Command+1 through Command+5 to SlovoKlad shortcuts, so those combinations do not switch tabs while using the SlovoKlad profile.
+The profile maps Command+1 through Command+5 to SlovoKlad shortcuts, so those combinations do not switch tabs while using the SlovoKlad profile. It also disables **Save lines to scrollback in alternate screen mode** for SlovoKlad.
 
-Two settings still require manual attention:
+One setting still requires manual attention:
 
 - Under **Settings → Pointer**, enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu**.
-- **Required:** turn OFF **Save lines to scrollback in alternate screen mode** in the SlovoKlad profile. The installer deliberately leaves this preference unchanged. Keep it OFF whenever you use SlovoKlad.
 
 iTerm2 documents the alternate-screen scrollback preference at https://iterm2.com/documentation-preferences-profiles-terminal.html.
 
