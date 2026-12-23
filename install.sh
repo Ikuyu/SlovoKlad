@@ -517,7 +517,7 @@ if [[ "$OS" == macos ]]; then
   fi
   [[ -f "$INSTALL_DIR/SlovoKlad.itermprofile.json" ]] || fail "The SlovoKlad iTerm2 profile is missing from $INSTALL_DIR. Check that the installer and application checkout use the same branch ($REPO_BRANCH)."
   cp "$INSTALL_DIR/SlovoKlad.itermprofile.json" "$ITERM_PROFILE_FILE"
-  printf '%s\\n' "$ITERM_PROFILE_FILE" > "$INSTALL_DIR/.slovoklad-iterm-profile-path"
+  printf '%s\n' "$ITERM_PROFILE_FILE" > "$INSTALL_DIR/.slovoklad-iterm-profile-path"
   info "Installed the SlovoKlad iTerm2 profile for future use. iTerm2 will load it automatically when installed."
 fi
 
