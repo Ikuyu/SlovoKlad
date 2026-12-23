@@ -46,9 +46,7 @@ begin
 
   # Approximate terminal cell dimensions for placement. Kitty scales the
   # raster image to this cell rectangle; the source remains full-resolution.
-  columns = [(image.width.to_f / 8).ceil, 1].max
-
-  puts "Font: #{font_path}"
+    puts "Font: #{font_path}"
   puts "Rendered #{image.width}x#{image.height}px; #{image.glyphs.length} glyphs."
   puts 'The anchor will be at row 3, column 3; the image directly below it.'
   $stdout.flush
@@ -71,7 +69,6 @@ begin
     height: image.height,
     x: 2,
     y: 3,
-    columns: columns
   )
 
   sleep 8
