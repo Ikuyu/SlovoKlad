@@ -2268,7 +2268,11 @@ class RatinField
 
     target_column = [target_column, 0].max
 
-    @history.save_state(@text, @cursor_index, visual_caret: position) if @history&.respond_to?(:save_state)
+    @history.save_state(
+      @text, @cursor_index,
+      force: deleting_combining_mark,
+      visual_caret: position
+    ) if @history&.respond_to?(:save_state)
 
     replace_text_range(codepoint_index, codepoint_index + 1, '')
     sync_text_direction!
