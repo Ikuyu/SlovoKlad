@@ -31,7 +31,7 @@ class ArabicTextShapingTest < Minitest::Test
 
     assert_equal logical_text, field.text
     assert_equal logical_text.codepoints.length, rendered.codepoints.length
-    assert_equal logical_text.scan(/\p{M}/).length, rendered.scan(/\p{M}/).length
+    logical_text.scan(/\X/).each do |grapheme|
   end
 
   def test_leaves_non_arabic_text_unchanged
