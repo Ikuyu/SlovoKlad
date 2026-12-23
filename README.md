@@ -33,7 +33,13 @@
 
 ### Installer
 
-A guided installer is available for macOS/Linux (`install.sh`) and Windows (`install.ps1`). It installs Mise if needed, installs the Ruby version selected by the repository's `mise.toml`, and installs SlovoKlad's gems into a private `vendor/bundle` directory. It does not build or install an executable.
+A guided installer is available for macOS/Linux (`install.sh`) and Windows (`install.ps1`). It:
+
+- Installs Mise if needed and the Ruby version selected by the repository's `mise.toml`.
+- Installs SlovoKlad's gems into a private `vendor/bundle` directory; no system-wide Ruby or Bundler installation is required.
+- Checks for native build tools and GNU FriBidi and offers to install any missing dependencies.
+
+It does not build or install an executable.
 
 macOS / Linux:
 
@@ -75,9 +81,7 @@ The uninstallers remove SlovoKlad's program files, launchers, and only the fonts
 
 ### Requirements
 
-The guided installer installs the Ruby runtime through Mise, so a system-wide Ruby or Bundler installation is not required. For a manual installation or development checkout, use Ruby **3.2 or newer**; the project selects its Ruby version through `mise.toml` (currently `ruby = "latest"`). Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
-
-GNU FriBidi and native build tools are external system dependencies. The guided installer detects missing dependencies and offers to install them: on macOS it uses Homebrew (and offers to install Homebrew if missing), on supported Linux distributions it uses the system package manager, and on Windows it uses MSYS2 MinGW 64-bit (offering to install MSYS2 with winget when available).
+For a manual installation or development checkout, use Ruby **3.2 or newer**, GNU FriBidi, and the platform's native build tools. The project selects its Ruby version through `mise.toml` (currently `ruby = "latest"`). Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
 
 For a manual installation or development checkout, install the native build tools:
 
