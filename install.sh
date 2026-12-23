@@ -100,6 +100,9 @@ git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
 info "Installing Ruby dependencies"
 (cd "$INSTALL_DIR" && bundle install)
 
+FONT_MANIFEST="$INSTALL_DIR/.slovoklad-installed-fonts"
+: > "$FONT_MANIFEST"
+
 install_official_font() {
   local url="$1" expected="$2" archive="$3" extract="$FONT_TMP/$3"
   mkdir -p "$extract"
@@ -108,7 +111,12 @@ install_official_font() {
   local font
   font="$(find "$extract" -type f -iname "$expected" -print -quit)"
   [[ -n "$font" ]] || fail "Could not find $expected in $archive."
-  cp "$font" "$FONT_DIR/"
+  if [[ -e "$FONT_DIR/$expected" ]]; then
+    warn "$expected already exists; leaving the existing font untouched."
+  else
+    cp "$font" "$FONT_DIR/$expected"
+    printf '%s\n' "$FONT_DIR/$expected" >> "$FONT_MANIFEST"
+  fi
 }
 info "Installing JetBrains Mono Regular"
 JETBRAINS_URL="$(curl --fail --location --silent --show-error https://api.github.com/repos/JetBrains/JetBrainsMono/releases/latest | ruby -rjson -e 'release=JSON.parse(STDIN.read); asset=release.fetch("assets").find { |item| item.fetch("name").end_with?(".zip") }; abort "No JetBrains Mono ZIP asset found" unless asset; puts asset.fetch("browser_download_url")')"
