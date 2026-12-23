@@ -137,7 +137,7 @@ if [[ "$OS" == linux ]] && command -v fc-cache >/dev/null; then
 fi
 
 # Preserve the user's Ghostty config and manage only a clearly marked block.
-if command -v ghostty >/dev/null || [[ -d "$HOME/.config/ghostty" ]]; then
+if command -v ghostty >/dev/null || [[ -n "${GHOSTTY_APP:-}" ]] || [[ -d "$HOME/.config/ghostty" ]]; then
   GHOSTTY_DIR="$HOME/.config/ghostty"
   GHOSTTY_CONFIG="$GHOSTTY_DIR/config"
   mkdir -p "$GHOSTTY_DIR"
