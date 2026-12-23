@@ -190,8 +190,16 @@ if [[ "$OS" == macos ]]; then
   fi
 fi
 
+RESUME_INSTALL=0
 if [[ -e "$INSTALL_DIR" ]]; then
-  fail "Target already exists: $INSTALL_DIR. The installer will not overwrite or update an existing folder. Set SLOVOKLAD_INSTALL_DIR to choose another location."
+  if [[ -f "$INSTALL_DIR/.slovoklad-install-marker" &&
+        -d "$INSTALL_DIR/.git" &&
+        -f "$INSTALL_DIR/app.rb" ]]; then
+    RESUME_INSTALL=1
+    info "Found an incomplete SlovoKlad installation; continuing in $INSTALL_DIR."
+  else
+    fail "Target already exists and is not a recognized incomplete SlovoKlad installation: $INSTALL_DIR. The installer will not overwrite it. Set SLOVOKLAD_INSTALL_DIR to choose another location."
+  fi
 fi
 
 if [[ "$OS" == macos && -e "$HOME/Applications/SlovoKlad.app" ]]; then
@@ -204,10 +212,14 @@ fi
 mkdir -p "$DATA_DIR"
 DATA_DIR="$(cd "$DATA_DIR" && pwd -P)"
 mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR" "$FONT_DIR"
-info "Cloning SlovoKlad into $INSTALL_DIR"
-git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
+if [[ "$RESUME_INSTALL" -eq 1 ]]; then
+  info "Reusing the existing application checkout."
+else
+  info "Cloning SlovoKlad into $INSTALL_DIR"
+  git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
+  : > "$INSTALL_DIR/.slovoklad-install-marker"
+fi
 
-: > "$INSTALL_DIR/.slovoklad-install-marker"
 printf '%s\n' "$DATA_DIR" > "$INSTALL_DIR/.slovoklad-data-dir"
 printf '%s\n' "$BIN_DIR" > "$INSTALL_DIR/.slovoklad-bin-dir"
 printf '%s\n' "$FONT_DIR" > "$INSTALL_DIR/.slovoklad-font-dir"
