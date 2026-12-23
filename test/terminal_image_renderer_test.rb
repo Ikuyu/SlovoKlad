@@ -57,7 +57,7 @@ class TerminalImageRendererTest < Minitest::Test
 
   def test_chunks_large_rgba_payloads
     request = @request.merge(
-      pixels: ("\\xAA".b * (1025 * 4)),
+      pixels: ("\xAA".b * (1025 * 4)),
       width: 1025
     )
 
