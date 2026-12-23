@@ -455,7 +455,7 @@ LAUNCHER
   if [[ "$TERMINAL_CHOICE" == iterm ]]; then
     cat <<'ITERM_STEPS'
 
-The installer added the SlovoKlad profile with its fonts, Unicode exceptions, and key mappings.
+The SlovoKlad profile includes its fonts, Unicode exceptions, and key mappings.
   In iTerm2, enable both right-click and Control-click reporting to apps under Settings > Pointer.
   REQUIRED: turn OFF "Save lines to scrollback in alternate screen mode" in the SlovoKlad profile.
   Keep it OFF whenever you use SlovoKlad; the installer deliberately leaves this setting unchanged.
