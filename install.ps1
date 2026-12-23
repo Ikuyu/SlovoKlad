@@ -6,8 +6,9 @@ $FontDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
 $BinDir = Join-Path $InstallDir 'bin'
 $BackupStamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 Write-Host ''
-Write-Host 'SlovoKlad Setup' -ForegroundColor Cyan
-Write-Host '═══════════════' -ForegroundColor Cyan
+Write-Host '================================' -ForegroundColor Cyan
+Write-Host '          SLOVOKLAD SETUP' -ForegroundColor Cyan
+Write-Host '================================' -ForegroundColor Cyan
 Write-Host ''
 Write-Host 'Welcome to SlovoKlad!'
 Write-Host 'This installer will guide you through setting up the application.'
@@ -21,11 +22,6 @@ Write-Host '  5. Configure the Windows terminal integration and shortcuts.'
 Write-Host ''
 Write-Host 'Before you continue:'
 Write-Host '  • No system-wide Ruby or Bundler installation is required.'
-Write-Host '  • On macOS, iTerm2 profile settings and key mappings must be configured manually.'
-Write-Host '    See README.md under "Fonts and Writing Styles" for instructions.'
-Write-Host '  • In iTerm2, turn OFF "Save lines to scrollback in alternate screen mode"'
-Write-Host '    in the profile used for SlovoKlad. See README.md under'
-Write-Host '    "Fonts and Writing Styles" for instructions.'
 Write-Host ''
 $Documents = [Environment]::GetFolderPath('MyDocuments')
 if ([string]::IsNullOrWhiteSpace($Documents)) { $Documents = Join-Path $env:USERPROFILE 'Documents' }
