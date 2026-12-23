@@ -116,8 +116,6 @@ begin
             format('changed_percent=%.2f', difference[:changed_percent]),
             format('mean_channel_difference=%.4f', difference[:mean_channel_difference])
           ].join(' ')
-        else
-          puts "bitmap_vs_normal=#{hinting} render=#{index + 1} dimensions_match=false"
         end
       end
     end
