@@ -28,7 +28,8 @@ typedef struct {
 
 /*
  * Create one renderer and retain its FreeType library, face, and HarfBuzz font.
- * pixel_size is in pixels and must be between 8 and 256.
+ * pixel_size is in pixels and must be between 8 and 256. Glyphs are loaded
+ * from outlines (FT_LOAD_NO_BITMAP) and grayscale-rasterized by FreeType.
  * The renderer is not thread-safe; serialize calls to render/destroy.
  */
 SKRenderer *sk_renderer_create(
