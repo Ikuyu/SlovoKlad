@@ -34,9 +34,12 @@ class TerminalImageRendererTest < Minitest::Test
     output = @output.string
     assert_includes output, "\e7"
     assert_includes output, "\e[3;5H"
-    assert_includes output, "a=T,f=32,s=2,v=1,C=1,c=2,r=1,i=#{@renderer.image_id}"
+    assert_includes output, "a=T,f=32,s=2,v=1,i=#{@renderer.image_id}"
+    assert_includes output, "a=p,i=#{@renderer.image_id},c=2,r=1,C=1"
     assert_includes output, "\e8"
-    assert output.index("\e7") < output.index("\e8")
+    assert output.index("\e7") < output.index("a=T")
+    assert output.index("a=T") < output.index("a=p")
+    assert output.index("a=p") < output.index("\e8")
   end
 
   def test_replacing_and_clearing_an_image_deletes_previous_image
