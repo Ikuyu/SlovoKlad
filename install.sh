@@ -151,7 +151,16 @@ done
 TERMINAL_CHOICE=terminal
 
 if [[ "$OS" == macos && -e "$HOME/Applications/SlovoKlad.app" ]]; then
-  fail "The macOS launcher already exists at $HOME/Applications/SlovoKlad.app; move or remove it before installing."
+  EXISTING_APP="$HOME/Applications/SlovoKlad.app"
+  EXISTING_LAUNCHER="$EXISTING_APP/Contents/MacOS/SlovoKlad"
+  if [[ -d "$EXISTING_APP" && ! -L "$EXISTING_APP" &&
+        -f "$EXISTING_LAUNCHER" && ! -L "$EXISTING_LAUNCHER" ]] &&
+     grep -Fq 'No supported terminal was selected.' "$EXISTING_LAUNCHER" &&
+     grep -Fq 'tell application "iTerm" to create window with profile "SlovoKlad" command shellCommand' "$EXISTING_LAUNCHER"; then
+    info "An existing SlovoKlad-managed macOS launcher was found; it will be updated."
+  else
+    fail "A different item already exists at $EXISTING_APP; it will not be overwritten."
+  fi
 fi
 if [[ "$OS" == linux && -e "${XDG_DATA_HOME:-$HOME/.local/share}/applications/slovoklad.desktop" ]]; then
   fail "The desktop launcher already exists; move or remove it before installing."
