@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.14.6 - 2026-12-23
+
+- **Arabic and right-to-left text:** Integrate native Arabic bidirectional handling and shaping in terminal text input. Preserve logical Unicode as the source of truth for editing, cursor movement, undo, and history.
+- **Editing reliability:** Correct cursor restoration after editing Arabic diacritics and using Undo; add focused regression coverage.
+- **Terminal compatibility:** Document font configuration for Ghostty and iTerm2, including Arabic Presentation Forms-A and Forms-B ranges required for shaped glyphs.
+- **Maintenance:** Remove the unused Arabic image-rendering prototype from the active repository; the application renders Arabic as terminal text.
+
 ## v0.14.5 - 2026-12-22
 
 - **In-app updates:** Add update support for source and packaged installations, use the configured update source for startup notices, and improve update prompts, result handling, error reporting, and diagnostic logging.
