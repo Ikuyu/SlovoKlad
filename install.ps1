@@ -66,7 +66,7 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'SlovoKlad requires Ruby 3.2 or newer; check mise.toml.' }
 
   # RubyInstaller2 uses the MSYS2 MinGW64 toolchain for native extensions.
-  $MsysRoot = if ($env:MSYS2_ROOT) { $env:MSYS2_ROOT } else { 'C:\\msys64' }
+  $MsysRoot = if ($env:MSYS2_ROOT) { $env:MSYS2_ROOT } else { 'C:\msys64' }
   $Pacman = Join-Path $MsysRoot 'usr\\bin\\pacman.exe'
   if (-not (Test-Path $Pacman) -and (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
     $InstallMsys2 = Read-Host 'MSYS2 is required for the native build tools and FriBidi. Install MSYS2 with winget now? [y/N]'
@@ -430,10 +430,12 @@ Info 'Start Menu and Desktop shortcuts created.'
 Info 'Open a new terminal session, then run: slovoklad'
 Write-Warning 'Review INSTALL.md for terminal-specific instructions. iTerm2 preferences are not changed by the installer.'
 ) { throw 'Native build tools and GNU FriBidi installation was declined.' }
+  & $Pacman -Sy --noconfirm
+  if ($LASTEXITCODE -ne 0) { throw 'Could not refresh the MSYS2 package database.' }
   & $Pacman -S --needed --noconfirm base-devel mingw-w64-x86_64-toolchain mingw-w64-x86_64-fribidi
   if ($LASTEXITCODE -ne 0) { throw 'Could not install the MSYS2 native build tools and FriBidi packages.' }
-  $MsysBin = Join-Path $MsysRoot 'mingw64\\bin'
-  if (-not (Test-Path (Join-Path $MsysBin 'fribidi-0.dll'))) { throw 'FriBidi DLL was not found after the MSYS2 package installation.' }
+  $MsysBin = Join-Path $MsysRoot 'mingw64\bin'
+  if (-not (Test-Path (Join-Path $MsysBin 'libfribidi-0.dll'))) { throw 'FriBidi DLL was not found after the MSYS2 package installation.' }
   $env:Path = "$MsysBin;$env:Path"
   $UserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
   $UserEntries = @($UserPath -split ';' | Where-Object { $_ })
