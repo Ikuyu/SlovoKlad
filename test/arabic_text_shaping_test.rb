@@ -74,6 +74,29 @@ class ArabicTextShapingTest < Minitest::Test
     assert_equal logical_text, field.text
   end
 
+  def test_visual_caret_stops_do_not_split_arabic_or_hebrew_graphemes
+    logical_text = 'السَّلَامُ שלום SlovoKlad'
+    field = RatinField.new(direction: :rtl)
+    field.text = logical_text
+
+    logical_grapheme_boundaries = [0]
+    offset = 0
+    logical_text.scan(/\\X/).each do |grapheme|
+      offset += grapheme.length
+      logical_grapheme_boundaries << offset
+    end
+
+    visual_boundaries = field.visual_caret_boundaries
+
+    refute_empty visual_boundaries
+    assert_includes visual_boundaries, 0
+    assert_includes visual_boundaries, logical_text.length
+    visual_boundaries.each do |boundary|
+      assert_includes logical_grapheme_boundaries, boundary,
+                      "caret stop #{boundary} splits a grapheme cluster"
+    end
+  end
+
   def test_visual_shaping_does_not_change_logical_cursor_or_selection_indices
     field = RatinField.new(direction: :rtl)
     field.text = 'السَّلَامُ שלום؟'
