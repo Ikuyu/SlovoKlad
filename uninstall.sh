@@ -25,7 +25,8 @@ fi
 
 printf 'This removes SlovoKlad program files, launchers, and fonts installed by its installer.\n'
 printf 'Personal data folders are never removed (default: %s).\n' "$DATA_DIR"
-printf 'Ghostty personal settings and your iTerm2 profile will be preserved.\n\n'
+printf 'Existing Ghostty and iTerm2 profiles will be preserved.\n'
+printf 'The SlovoKlad iTerm2 profile will be backed up before removal.\n\n'
 if [[ -t 0 ]]; then
   read -r -p 'Continue with uninstall? [y/N] ' answer
 else
@@ -118,7 +119,4 @@ fi
 
 info "SlovoKlad program files and installer-created launchers have been removed."
 info "Personal data was kept at: $DATA_DIR"
-if [[ "$OS" == Darwin ]]; then
-  info "iTerm2 profile changes and imported key mappings were not changed; review them manually if desired."
-fi
 info "Open a new terminal session to refresh PATH."
