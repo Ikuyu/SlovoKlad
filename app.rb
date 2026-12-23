@@ -1555,9 +1555,12 @@ class RatatuiRubyApp
     end
 
     if @terminal_image_request
-      @terminal_image_renderer&.display_terminal_image(@terminal_image_request)
+      unless @arabic_preview_displayed
+        @arabic_preview_displayed = @terminal_image_renderer&.display_terminal_image(@terminal_image_request)
+      end
     else
       @terminal_image_renderer&.clear_terminal_image
+      @arabic_preview_displayed = false
     end
   end
 
