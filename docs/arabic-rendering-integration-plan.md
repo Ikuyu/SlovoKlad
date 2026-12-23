@@ -27,7 +27,7 @@ Hebrew and Arabic need separate script runs. Latin text embedded in Arabic text 
 
 ### 1. Turn the CLI prototype into a reusable native renderer
 
-**Initial C API added; build/runtime validation is still pending.**
+**Initial C API added; macOS build/runtime smoke test passed; Linux validation is pending.**
 
 - `harfbuzz_freetype_renderer.h` declares the opaque renderer/result types and the public API.
 - `harfbuzz_freetype_renderer.c` retains the FreeType library, face, and HarfBuzz font in an `SKRenderer`. Each render creates a fresh HarfBuzz buffer and returns an owned `SKRenderResult`.
@@ -36,7 +36,17 @@ Hebrew and Arabic need separate script runs. Latin text embedded in Arabic text 
 - Cluster values from `hb_buffer_add_utf8` are UTF-8 byte offsets within that input run. They are not yet editor character/grapheme indices or complete source ranges; the caller must derive ranges from the cluster sequence and map the run back to SlovoKlad's logical indices.
 - The renderer is deliberately documented as not thread-safe. Calls that change the face size or render must be serialized.
 
-The existing CLI test remains unchanged as a visual regression harness. The Ruby/Fiddle adapter and a two-call smoke test have now been added in `lib/harfbuzz_freetype_renderer.rb` and `harfbuzz_freetype_renderer_test.rb`. The adapter compiles a temporary shared library by default, keeps one native renderer alive across calls, copies RGBA and glyph metadata into Ruby-owned values, and releases native resources with `close`. The smoke test checks two sequential Arabic renders, dimensions, non-transparent pixels, and cluster offsets. **Neither compilation nor runtime execution has yet been verified in this change.** Run the smoke test on macOS and Linux before connecting the adapter to the application.
+The existing CLI test remains unchanged as a visual regression harness. The Ruby/Fiddle adapter and a two-call smoke test are in `lib/harfbuzz_freetype_renderer.rb` and `harfbuzz_freetype_renderer_test.rb`. The adapter compiles a temporary shared library by default, keeps one native renderer alive across calls, copies RGBA and glyph metadata into Ruby-owned values, and releases native resources with `close`. The smoke test checks two sequential Arabic renders, dimensions, non-transparent pixels, and cluster offsets.
+
+**macOS validation (maintainer-run): passed.** Using `BloxwapMonoArabic-Regular.ttf`, the smoke test compiled and loaded the native library, then completed two sequential renders with the same renderer:
+
+```text
+render=1 size=655x64 glyphs=39 clusters=23 rgba_bytes=167680
+render=2 size=252x62 glyphs=15 clusters=9 rgba_bytes=62496
+PASS: one native renderer completed two sequential Arabic renders.
+```
+
+This validates the macOS build, Fiddle ABI calls, repeated rendering, returned RGBA data, and glyph metadata for these samples. It does not yet verify display in a terminal, mixed-script run segmentation, editor coordinate mapping, or application integration. **Linux validation is still pending.** Run the same smoke test on Linux before connecting the adapter to the application.
 
 ### 2. Add a terminal-image backend
 
@@ -72,4 +82,4 @@ Keep each test short and include a final punctuation mark so visual reading orde
 
 ## Current decision
 
-Stage 1 now has an initial C API, Ruby/Fiddle adapter, and sequential-render smoke test. The next gate is to compile and run the smoke test on macOS and Linux, resolve any ABI/build issues, and verify repeated renders and resource cleanup. Do not connect this adapter to the application frame loop until those checks pass. After validation, proceed to Stage 2: the terminal-image backend behind the existing image hook.
+Stage 1 now has an initial C API, Ruby/Fiddle adapter, and sequential-render smoke test. The maintainer has successfully compiled and run the smoke test on macOS, including two sequential Arabic renders with one persistent native renderer. Linux validation remains the next gate. Do not connect this adapter to the application frame loop until the Linux check also passes and resource cleanup has been reviewed. After validation, proceed to Stage 2: the terminal-image backend behind the existing image hook.
