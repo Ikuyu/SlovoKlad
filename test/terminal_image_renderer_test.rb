@@ -34,7 +34,7 @@ class TerminalImageRendererTest < Minitest::Test
     output = @output.string
     assert_includes output, "\e7"
     assert_includes output, "\e[3;5H"
-    assert_includes output, "a=T,f=32,s=2,v=1,C=1,c=2,r=1,i=#{TerminalImageRenderer::IMAGE_ID}"
+    assert_includes output, "a=T,f=32,s=2,v=1,C=1,c=2,r=1,i=#{@renderer.image_id}"
     assert_includes output, "\e8"
     assert output.index("\e7") < output.index("\e8")
   end
@@ -45,13 +45,26 @@ class TerminalImageRendererTest < Minitest::Test
     @output.rewind
 
     @renderer.display_terminal_image(@request)
-    assert_includes @output.string, "a=d,d=I,i=#{TerminalImageRenderer::IMAGE_ID}"
+    assert_includes @output.string, "a=d,d=I,i=#{@renderer.image_id}"
 
     @output.truncate(0)
     @output.rewind
     assert @renderer.clear_terminal_image
-    assert_includes @output.string, "a=d,d=I,i=#{TerminalImageRenderer::IMAGE_ID}"
+    assert_includes @output.string, "a=d,d=I,i=#{@renderer.image_id}"
     refute @renderer.clear_terminal_image
+  end
+
+
+  def test_chunks_large_rgba_payloads
+    request = @request.merge(
+      pixels: ("\\xAA".b * (1025 * 4)),
+      width: 1025
+    )
+
+    @renderer.display_terminal_image(request)
+
+    assert_includes @output.string, "m=1,q=2;"
+    assert_includes @output.string, "m=0,q=2;"
   end
 
   def test_rejects_incomplete_rgba_data
