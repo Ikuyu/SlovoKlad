@@ -17,13 +17,14 @@ Write-Host 'SlovoKlad installer' -ForegroundColor Cyan
 Write-Host '───────────────────' -ForegroundColor Cyan
 Write-Host ''
 Write-Host 'This installer:'
-Write-Host '  • Installs the Ruby application and user fonts.'
-Write-Host '  • Creates a terminal launcher and Start Menu/Desktop shortcuts.'
+Write-Host '  • Installs Mise, the Ruby version configured for SlovoKlad, and its gems.'
+Write-Host '  • Installs user fonts and creates terminal and Start Menu/Desktop launchers.'
 Write-Host '  • Can add a managed Ghostty configuration block, with a backup'
 Write-Host '    of the existing configuration.'
 Write-Host ''
 Write-Host 'Requirements and manual configuration:'
-Write-Host '  • Ruby and the required native system libraries must already be installed.'
+Write-Host '  • Native build tools and GNU FriBidi must be installed for Windows.'
+Write-Host '  • No system Ruby or Bundler installation is required.'
 Write-Host '  • Terminal profile settings and key mappings may require manual configuration.'
 Write-Host ''
 function Info([string]$Message) { Write-Host "[SlovoKlad] $Message" -ForegroundColor Cyan }
@@ -31,11 +32,7 @@ function Require-Command([string]$Name) {
   if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) { throw "$Name is required. Install it and run this installer again." }
 }
 Require-Command git
-Require-Command ruby
-Require-Command bundle
 Require-Command curl.exe
-$rubyVersion = ruby -e 'print RUBY_VERSION'
-if ([version]$rubyVersion -lt [version]'3.2') { throw 'Ruby 3.2 or newer is required.' }
 if (Test-Path $InstallDir) { throw "Target already exists: $InstallDir. The installer will not overwrite existing files." }
 $StartMenuDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
 $DesktopDir = [Environment]::GetFolderPath('Desktop')
@@ -50,10 +47,32 @@ if ($LASTEXITCODE -ne 0) { throw 'Git clone failed.' }
 Set-Content -Path (Join-Path $InstallDir '.slovoklad-install-marker') -Value 'SlovoKlad installer-managed directory' -Encoding ASCII
 Set-Content -Path (Join-Path $InstallDir '.slovoklad-data-dir') -Value $DataDir -Encoding UTF8
 
-Info 'Installing Ruby dependencies'
+if (-not (Get-Command mise.exe -ErrorAction SilentlyContinue) -and
+    -not (Test-Path (Join-Path $HOME '.local\bin\mise.exe'))) {
+  Info 'Installing Mise'
+  Invoke-Expression (Invoke-RestMethod 'https://mise.run/powershell')
+}
+$MiseCommand = Get-Command mise.exe -ErrorAction SilentlyContinue
+$MiseExe = if ($MiseCommand) { $MiseCommand.Source } else { Join-Path $HOME '.local\bin\mise.exe' }
+if (-not (Test-Path $MiseExe)) { throw 'Mise could not be installed or located.' }
+$env:Path = "$(Split-Path $MiseExe);$env:Path"
+
+Info 'Installing the Ruby version configured for SlovoKlad with Mise'
 Push-Location $InstallDir
 try {
-  bundle install
+  & $MiseExe install
+  if ($LASTEXITCODE -ne 0) { throw 'Mise could not install the configured Ruby version.' }
+  $env:BUNDLE_GEMFILE = Join-Path $InstallDir 'Gemfile'
+  & $MiseExe exec -- bundle --version
+  if ($LASTEXITCODE -ne 0) {
+    Info 'Installing Bundler into the Mise-managed Ruby'
+    & $MiseExe exec -- gem install bundler
+    if ($LASTEXITCODE -ne 0) { throw 'Bundler installation failed.' }
+  }
+  Info 'Installing SlovoKlad gems into its private vendor/bundle directory'
+  & $MiseExe exec -- bundle config set --local path vendor/bundle
+  if ($LASTEXITCODE -ne 0) { throw 'Could not configure the private Bundler directory.' }
+  & $MiseExe exec -- bundle install
   if ($LASTEXITCODE -ne 0) { throw 'bundle install failed.' }
 } finally { Pop-Location }
 
@@ -178,8 +197,8 @@ $Launcher = Join-Path $BinDir 'slovoklad.cmd'
 @"
 @echo off
 set "BUNDLE_GEMFILE=$InstallDir\Gemfile"
-pushd "$DataDir"
-bundle exec ruby "$InstallDir\app.rb" %*
+pushd "$InstallDir"
+"$MiseExe" exec -- bundle exec ruby -e "Dir.chdir(ARGV.shift); load ARGV.shift" "$DataDir" "$InstallDir\app.rb" %*
 set "EXIT_CODE=%ERRORLEVEL%"
 popd
 exit /b %EXIT_CODE%
