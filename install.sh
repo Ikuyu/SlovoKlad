@@ -12,9 +12,19 @@ info() { printf '\n[SlovoKlad] %s\n' "$*"; }
 warn() { printf '[SlovoKlad] WARNING: %s\n' "$*" >&2; }
 fail() { printf '[SlovoKlad] ERROR: %s\n' "$*" >&2; exit 1; }
 
-info "This installer installs the Ruby app and user fonts, adds a terminal launcher, and creates a GUI shortcut."
-info "It can add a backed-up, managed Ghostty config block; it does not install Ruby or native system libraries."
-info "iTerm2 profile settings and key mappings must be configured manually; alternate-screen scrollback must be turned OFF in the profile used for SlovoKlad."
+printf '\nSlovoKlad installer\n'
+printf '%s\n' '───────────────────' ''
+printf '%s\n' 'This installer:'
+printf '%s\n' '  • Installs the Ruby application and user fonts.'
+printf '%s\n' '  • Creates a terminal launcher and a graphical application shortcut.'
+printf '%s\n' '  • Can add a managed Ghostty configuration block, with a backup'
+printf '%s\n' '    of the existing configuration.'
+printf '\n%s\n' 'Requirements and manual configuration:'
+printf '%s\n' '  • Ruby and the required native system libraries must already be installed.'
+printf '%s\n' '  • iTerm2 profile settings and key mappings require manual configuration.'
+printf '%s\n' '  • In iTerm2, "Save lines to scrollback in alternate screen mode"'
+printf '%s\n' '    must be turned OFF in the profile used for SlovoKlad.'
+printf '\n'
 
 case "$(uname -s)" in
   Darwin) OS=macos; FONT_DIR="$HOME/Library/Fonts" ;;
