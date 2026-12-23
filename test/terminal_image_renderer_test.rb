@@ -82,7 +82,7 @@ class TerminalImageRendererTest < Minitest::Test
 
     @renderer.display_terminal_image(request)
 
-    assert_includes @output.string, "m=1,q=2;"
+    assert_includes @output.string, "m=1,c=2,r=1,C=1,q=2;"
     assert_includes @output.string, "m=0,q=2;"
   end
 
