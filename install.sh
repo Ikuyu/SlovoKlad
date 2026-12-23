@@ -45,16 +45,16 @@ read_key_choice() {
       answer=''
       IFS= read -r -n 1 answer || true
       printf '\n' >&2
-      answer="${answer,,}"
+      answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
       [[ -z "$answer" ]] && answer="$default"
       allowed="${choices//[^[:alpha:]]/}"
-      allowed="${allowed,,}"
+      allowed="$(printf '%s' "$allowed" | tr '[:upper:]' '[:lower:]')"
       if [[ "$allowed" == *"$answer"* ]]; then printf '%s' "$answer"; return 0; fi
       printf 'Please press one of the displayed keys.\n' >&2
     done
   else
     IFS= read -r answer || true
-    answer="${answer,,}"
+    answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
     [[ -z "$answer" ]] && answer="$default"
     printf '%s' "$answer"
   fi
