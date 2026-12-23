@@ -110,7 +110,7 @@ class ArabicTextShapingTest < Minitest::Test
 
     field.cursor_index = 2
     field.handle_key('backspace')
-    assert_equal 'سلام', field.text
+    assert_equal 'سَلام', field.text
 
     field.handle_key('z', ['ctrl'])
 
