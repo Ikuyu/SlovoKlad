@@ -148,48 +148,14 @@ LAUNCHER
 chmod +x "$BIN_DIR/slovoklad"
 
 if [[ "$OS" == macos ]]; then
-  ITERM_PREFS="$HOME/Library/Preferences/com.googlecode.iterm2.plist"
-  PLIST_BUDDY="/usr/libexec/PlistBuddy"
-  if [[ -f "$ITERM_PREFS" && -x "$PLIST_BUDDY" ]]; then
-    if pgrep -x iTerm2 >/dev/null 2>&1; then
-      warn "iTerm2 is running, so its preferences were not edited. Quit iTerm2 and rerun the installer to enable alternate-screen scrollback automatically."
-    else
-      cp -p "$ITERM_PREFS" "$ITERM_PREFS.slovoklad-backup-$BACKUP_SUFFIX"
-      profile_index=0
-      profile_count=0
-      while "$PLIST_BUDDY" -c "Print ':New Bookmarks:$profile_index'" "$ITERM_PREFS" >/dev/null 2>&1; do
-        profile_path=":New Bookmarks:$profile_index:Scrollback in Alternate Screen"
-        if "$PLIST_BUDDY" -c "Set '$profile_path' true" "$ITERM_PREFS" >/dev/null 2>&1; then
-          :
-        else
-          "$PLIST_BUDDY" -c "Add '$profile_path' bool true" "$ITERM_PREFS" >/dev/null
-        fi
-        profile_count=$((profile_count + 1))
-        profile_index=$((profile_index + 1))
-      done
-      if (( profile_count > 0 )); then
-        info "Enabled alternate-screen scrollback in all $profile_count iTerm2 profiles."
-      else
-        warn "No iTerm2 profiles were found; enable alternate-screen scrollback manually."
-      fi
-    fi
-  else
-    info "iTerm2 preferences were not found; its profile settings will be shown as manual steps if you use iTerm2."
-  fi
   cat <<'ITERM'
-Complete these settings in the iTerm2 profile used for SlovoKlad:
-  1. Profiles → Terminal → enable "Save lines to scrollback in alternate screen mode".
-  2. Profiles → Keys → set Left Option Key to Esc+.
-  3. Profiles → Pointer → enable both "Right click reported to apps, does not open menu"
-     and "^-click reported to apps, does not open menu".
-  4. Import SlovoKlad.itermkeymap through Profiles → Keys → Key Mappings → Presets → Import.
-  5. Set JetBrains Mono Regular as Regular and Victor Mono Regular as Non-ASCII;
-     configure the Unicode font exceptions described in INSTALL.md.
-iTerm2's profile-specific settings are left to you; the installer does not overwrite
-existing key mappings or profile preferences.
+iTerm2 note:
+  The README recommends turning OFF "Save lines to scrollback in alternate screen mode"
+  only if you encounter scrollback problems while using SlovoKlad.
+  The installer deliberately leaves this profile-specific preference unchanged.
+  Other recommended iTerm2 setup steps are documented in INSTALL.md.
 ITERM
 fi
-
 info "Installed source: $INSTALL_DIR"
 info "Launcher: $BIN_DIR/slovoklad"
 case ":$PATH:" in
