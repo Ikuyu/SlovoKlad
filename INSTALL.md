@@ -10,7 +10,7 @@ The installer installs the **Ruby application only**. It does not invoke `build.
 ## Prerequisites
 
 - Git
-- `curl` and `unzip` on macOS/Linux; `curl.exe` on Windows
+- `curl`, `unzip`, and `tar` on macOS/Linux; `curl.exe` on Windows. When Mise must be bootstrapped on macOS/Linux, `shasum` or `sha256sum` is also required.
 - Native build tools needed by gems with native extensions
 - GNU FriBidi runtime/library
 
