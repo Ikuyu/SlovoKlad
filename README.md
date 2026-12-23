@@ -49,7 +49,9 @@ Invoke-WebRequest https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/install
 .\\install.ps1
 ```
 
-See [the installation guide](INSTALL.md) for prerequisites, terminal configuration, and the settings that still require manual confirmation.
+During installation, choose the location for personal SlovoKlad data (default: `Documents/SlovoKlad`). The installer creates a terminal-based graphical shortcut and a `slovoklad` command for launching from any working directory. Personal data is kept separately from the program files.
+
+See [the installation guide](INSTALL.md) for prerequisites, data-folder details, terminal configuration, and the settings that still require manual confirmation.
 
 ### Requirements
 
