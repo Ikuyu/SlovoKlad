@@ -30,6 +30,7 @@ typedef struct {
  * Create one renderer and retain its FreeType library, face, and HarfBuzz font.
  * pixel_size is in pixels and must be between 8 and 256. Glyphs are loaded
  * from outlines (FT_LOAD_NO_BITMAP) and grayscale-rasterized by FreeType.
+ * hinting_mode: 0=normal, 1=light, 2=none.
  * The renderer is not thread-safe; serialize calls to render/destroy.
  */
 SKRenderer *sk_renderer_create(
@@ -53,6 +54,7 @@ int sk_renderer_render(
     const char *direction,
     const char *language,
     uint32_t pixel_size,
+    uint32_t hinting_mode,
     uint8_t red,
     uint8_t green,
     uint8_t blue,
