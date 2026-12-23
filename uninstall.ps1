@@ -11,10 +11,13 @@ function Info([string]$Message) { Write-Host "[SlovoKlad] $Message" -ForegroundC
 if (-not (Test-Path $InstallDir)) {
   throw "SlovoKlad installation not found at $InstallDir. Set SLOVOKLAD_INSTALL_DIR if you used a custom location."
 }
+if (-not (Test-Path (Join-Path $InstallDir '.slovoklad-install-marker'))) {
+  throw "No SlovoKlad installer marker found in $InstallDir; refusing to remove this directory."
+}
 
 Write-Host ''
 Write-Host 'This removes SlovoKlad program files, launchers, and fonts installed by its installer.'
-Write-Host "Your personal data folder will be kept: $DataDir"
+Write-Host "Personal data folders are never removed (default: $DataDir)."
 Write-Host 'Ghostty personal settings will be preserved.'
 $answer = Read-Host 'Continue with uninstall? [y/N]'
 if ($answer -notin @('y','Y','yes','YES')) {
