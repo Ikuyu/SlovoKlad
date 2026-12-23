@@ -2,9 +2,25 @@
 set -Eeuo pipefail
 
 REPO_URL="https://github.com/Ikuyu/SlovoKlad.git"
-INSTALL_DIR="\${SLOVOKLAD_INSTALL_DIR:-$HOME/.local/share/slovoklad}"
-BIN_DIR="\${SLOVOKLAD_BIN_DIR:-$HOME/.local/bin}"
+INSTALL_DIR="${SLOVOKLAD_INSTALL_DIR:-$HOME/.local/share/slovoklad}"
+BIN_DIR="${SLOVOKLAD_BIN_DIR:-$HOME/.local/bin}"
 FONT_TMP="$(mktemp -d)"
+if [[ "$OS" == macos ]]; then
+  DEFAULT_DATA_DIR="$HOME/Documents/SlovoKlad"
+else
+  DEFAULT_DATA_DIR="$HOME/Documents/SlovoKlad"
+  if command -v xdg-user-dir >/dev/null; then
+    DOCUMENTS_DIR="$(xdg-user-dir DOCUMENTS 2>/dev/null || true)"
+    [[ -n "$DOCUMENTS_DIR" ]] && DEFAULT_DATA_DIR="$DOCUMENTS_DIR/SlovoKlad"
+  fi
+fi
+if [[ -t 0 ]]; then
+  printf 'SlovoKlad data folder [%s]: ' "$DEFAULT_DATA_DIR"
+  IFS= read -r DATA_DIR_INPUT || true
+else
+  DATA_DIR_INPUT=""
+fi
+DATA_DIR="${DATA_DIR_INPUT:-$DEFAULT_DATA_DIR}"
 BACKUP_SUFFIX="$(date +%Y%m%d-%H%M%S)"
 trap 'rm -rf "$FONT_TMP"' EXIT
 
@@ -14,7 +30,7 @@ fail() { printf '[SlovoKlad] ERROR: %s\n' "$*" >&2; exit 1; }
 
 case "$(uname -s)" in
   Darwin) OS=macos; FONT_DIR="$HOME/Library/Fonts" ;;
-  Linux) OS=linux; FONT_DIR="\${XDG_DATA_HOME:-$HOME/.local/share}/fonts" ;;
+  Linux) OS=linux; FONT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts" ;;
   *) fail "Use install.ps1 on Windows." ;;
 esac
 
@@ -28,7 +44,7 @@ if [[ -e "$INSTALL_DIR" ]]; then
   fail "Target already exists: $INSTALL_DIR. The installer will not overwrite or update an existing folder. Set SLOVOKLAD_INSTALL_DIR to choose another location."
 fi
 
-mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR" "$FONT_DIR"
+mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR" "$FONT_DIR" "$DATA_DIR"
 info "Cloning SlovoKlad into $INSTALL_DIR"
 git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
 
@@ -52,7 +68,7 @@ info "Installing Victor Mono Regular"
 install_official_font "https://raw.githubusercontent.com/rubjo/victor-mono/a5d059ff7a098a4c63ca74ab4c9ff8b9876534bf/public/VictorMonoAll.zip" "VictorMono-Regular.ttf" "victor-mono.zip"
 
 install_bloxwap() {
-  local archive="$1" expected="$2" extract="$FONT_TMP/\${archive%.zip}"
+  local archive="$1" expected="$2" extract="$FONT_TMP/${archive%.zip}"
   mkdir -p "$extract"
   curl --fail --location --silent --show-error \
     "https://github.com/bloxwap/font/releases/download/v0.4.0/$archive" \
@@ -158,6 +174,7 @@ ITERM
 fi
 info "Installed source: $INSTALL_DIR"
 info "Launcher: $BIN_DIR/slovoklad"
+info "Data folder: $DATA_DIR"
 case ":$PATH:" in
   *":$BIN_DIR:"*) ;;
   *) warn "$BIN_DIR is not on PATH. Add: export PATH=\"$BIN_DIR:\$PATH\"" ;;
