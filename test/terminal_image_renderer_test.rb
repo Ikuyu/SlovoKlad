@@ -42,6 +42,23 @@ class TerminalImageRendererTest < Minitest::Test
     assert output.index("a=p") < output.index("\e8")
   end
 
+
+  def test_allows_terminal_to_derive_rows_from_source_aspect_ratio
+    request = @request.reject { |key, _| key == :rows }
+
+    assert @renderer.display_terminal_image(request)
+    assert_includes @output.string, "a=p,i=#{@renderer.image_id},c=2,C=1"
+    refute_includes @output.string, "a=p,i=#{@renderer.image_id},c=2,r="
+  end
+
+  def test_requires_at_least_one_cell_dimension
+    request = @request.reject { |key, _| %i[columns rows].include?(key) }
+
+    assert_raises(ArgumentError) do
+      @renderer.display_terminal_image(request)
+    end
+  end
+
   def test_replacing_and_clearing_an_image_deletes_previous_image
     @renderer.display_terminal_image(@request)
     @output.truncate(0)
