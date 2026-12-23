@@ -20,7 +20,7 @@ printf '%s\n' '  • Installs user fonts and creates terminal and graphical laun
 printf '%s\n' '  • Can add a managed Ghostty configuration block, with a backup'
 printf '%s\n' '    of the existing configuration.'
 printf '\n%s\n' 'Requirements and manual configuration:'
-printf '%s\n' '  • Native build tools and GNU FriBidi must be installed for your platform.'
+printf '%s\n' '  • Checks for native build tools and GNU FriBidi and offers to install missing packages.'
 printf '%s\n' '  • No system Ruby or Bundler installation is required.'
 printf '%s\n' '  • iTerm2 profile settings and key mappings require manual configuration.'
 printf '%s\n' '  • In iTerm2, "Save lines to scrollback in alternate screen mode"'
