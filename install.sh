@@ -343,11 +343,21 @@ GHOSTTY
   fi
 fi
 
+if [[ "$OS" == macos ]]; then
+  FRIBIDI_LIB_DIR="$(pkg-config --variable=libdir fribidi 2>/dev/null || true)"
+  [[ -n "$FRIBIDI_LIB_DIR" ]] || FRIBIDI_LIB_DIR="$(brew --prefix fribidi)/lib"
+  printf '%s\\n' "$FRIBIDI_LIB_DIR" > "$INSTALL_DIR/.slovoklad-fribidi-lib-dir"
+fi
+
 mkdir -p "$BIN_DIR"
 cat > "$BIN_DIR/slovoklad" <<LAUNCHER
 #!/usr/bin/env bash
 cd "$INSTALL_DIR"
 export BUNDLE_GEMFILE="$INSTALL_DIR/Gemfile"
+if [[ -f "$INSTALL_DIR/.slovoklad-fribidi-lib-dir" ]]; then
+  FRIBIDI_LIB_DIR="\$(cat "$INSTALL_DIR/.slovoklad-fribidi-lib-dir")"
+  export DYLD_FALLBACK_LIBRARY_PATH="\$FRIBIDI_LIB_DIR\${DYLD_FALLBACK_LIBRARY_PATH:+:$DYLD_FALLBACK_LIBRARY_PATH}"
+fi
 exec "$MISE_BIN" exec -- bundle exec ruby -C "$DATA_DIR" "$INSTALL_DIR/app.rb" "\$@"
 LAUNCHER
 chmod +x "$BIN_DIR/slovoklad"
