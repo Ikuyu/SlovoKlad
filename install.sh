@@ -15,7 +15,6 @@ fail() { printf '[SlovoKlad] ERROR: %s\n' "$*" >&2; exit 1; }
 info "This installer installs the Ruby app and user fonts, adds a terminal launcher, and creates a GUI shortcut."
 info "It can add a backed-up, managed Ghostty config block; it does not install Ruby or native system libraries."
 info "iTerm2 profile settings and key mappings must be configured manually; alternate-screen scrollback must be turned OFF in the profile used for SlovoKlad."
-info "Executable packaging is not included. See INSTALL.md for the manual steps and limitations."
 
 case "$(uname -s)" in
   Darwin) OS=macos; FONT_DIR="$HOME/Library/Fonts" ;;
