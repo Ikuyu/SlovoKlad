@@ -27,6 +27,11 @@ Require-Command curl.exe
 $rubyVersion = ruby -e 'print RUBY_VERSION'
 if ([version]$rubyVersion -lt [version]'3.2') { throw 'Ruby 3.2 or newer is required.' }
 if (Test-Path $InstallDir) { throw "Target already exists: $InstallDir. The installer will not overwrite existing files." }
+$StartMenuDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
+$DesktopDir = [Environment]::GetFolderPath('Desktop')
+if ((Test-Path (Join-Path $StartMenuDir 'SlovoKlad.lnk')) -or (Test-Path (Join-Path $DesktopDir 'SlovoKlad.lnk'))) {
+  throw 'A SlovoKlad Start Menu or Desktop shortcut already exists. Move or remove it before installing.'
+}
 
 New-Item -ItemType Directory -Force -Path (Split-Path $InstallDir), $FontDir, $DataDir | Out-Null
 Info "Cloning SlovoKlad into $InstallDir"
