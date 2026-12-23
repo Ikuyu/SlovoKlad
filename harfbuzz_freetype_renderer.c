@@ -15,6 +15,7 @@
 #define SK_MAX_WIDTH 16384
 #define SK_MAX_HEIGHT 4096
 #define SK_PADDING 2
+#define SK_FT_LOAD_FLAGS (FT_LOAD_DEFAULT | FT_LOAD_NO_BITMAP)
 
 struct SKRenderer {
     FT_Library library;
@@ -96,7 +97,7 @@ SKRenderer *sk_renderer_create(const char *font_path, uint32_t pixel_size,
         sk_set_error(error_message, error_capacity, "Could not create the HarfBuzz FreeType font.");
         goto failure;
     }
-    hb_ft_font_set_load_flags(renderer->font, FT_LOAD_DEFAULT);
+    hb_ft_font_set_load_flags(renderer->font, SK_FT_LOAD_FLAGS);
     sk_set_error(error_message, error_capacity, "");
     return renderer;
 
@@ -195,7 +196,7 @@ int sk_renderer_render(SKRenderer *renderer, const char *utf8,
     result->glyph_count = glyph_count;
 
     for (unsigned int i = 0; i < glyph_count; i++) {
-        if (FT_Load_Glyph(renderer->face, infos[i].codepoint, FT_LOAD_DEFAULT) ||
+        if (FT_Load_Glyph(renderer->face, infos[i].codepoint, SK_FT_LOAD_FLAGS) ||
             FT_Render_Glyph(renderer->face->glyph, FT_RENDER_MODE_NORMAL)) {
             sk_set_error(error_message, error_capacity, "FreeType could not rasterize a shaped glyph.");
             goto cleanup;
