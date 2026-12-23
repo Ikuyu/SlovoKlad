@@ -47,7 +47,7 @@ class HarfBuzzFreeTypeRenderer
   end
 
   def render(text, script:, direction:, language:, pixel_size: @pixel_size,
-             foreground: [200, 214, 232])
+             hinting: :normal, foreground: [200, 214, 232])
     ensure_open!
     text = String(text).encode(Encoding::UTF_8)
     raise ArgumentError, 'Text must not be empty' if text.empty?
@@ -55,6 +55,9 @@ class HarfBuzzFreeTypeRenderer
     size = Integer(pixel_size)
     validate_pixel_size!(size)
     rgb = normalize_foreground(foreground)
+    hinting_mode = { normal: 0, light: 1, none: 2 }.fetch(hinting.to_sym) do
+      raise ArgumentError, 'Hinting must be :normal, :light, or :none'
+    end
 
     result_out = Fiddle::Pointer.malloc(Fiddle::SIZEOF_VOIDP)
     result_out[0, Fiddle::SIZEOF_VOIDP] = "\0" * Fiddle::SIZEOF_VOIDP
@@ -63,7 +66,7 @@ class HarfBuzzFreeTypeRenderer
 
     success = @native.sk_renderer_render(
       @renderer, text, text.bytesize, String(script), String(direction),
-      String(language), size, *rgb, result_out, error, ERROR_BUFFER_SIZE
+      String(language), size, hinting_mode, *rgb, result_out, error, ERROR_BUFFER_SIZE
     )
     raise Error, native_error(error) unless success == 1
 
@@ -111,7 +114,7 @@ class HarfBuzzFreeTypeRenderer
     api.dlload(path)
 
     api.extern 'void* sk_renderer_create(char*, unsigned int, char*, size_t)'
-    api.extern 'int sk_renderer_render(void*, char*, size_t, char*, char*, char*, unsigned int, unsigned char, unsigned char, unsigned char, void*, char*, size_t)'
+    api.extern 'int sk_renderer_render(void*, char*, size_t, char*, char*, char*, unsigned int, unsigned int, unsigned char, unsigned char, unsigned char, void*, char*, size_t)'
     api.extern 'void sk_renderer_destroy(void*)'
     api.extern 'void sk_render_result_destroy(void*)'
     api.extern 'unsigned int sk_render_result_width(void*)'
