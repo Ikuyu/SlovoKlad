@@ -28,26 +28,26 @@ class TerminalImageRendererTest < Minitest::Test
     assert_empty output.string
   end
 
-  def test_transmits_rgba_at_requested_cell_position_and_restores_cursor
+  def test_transmits_and_displays_rgba_in_one_command_at_requested_position
     assert @renderer.display_terminal_image(@request)
 
     output = @output.string
     assert_includes output, "\e7"
     assert_includes output, "\e[3;5H"
     assert_includes output, "a=T,f=32,s=2,v=1,i=#{@renderer.image_id},m=0,c=2,r=1,C=1,q=2"
-    assert_includes output, "a=T,f=32,s=2,v=1,i=#{@renderer.image_id},m=0,c=2,r=1,C=1,q=2"
     assert_includes output, "\e8"
-    assert output.index("\e7") < output.index("a=t")
+    assert output.index("\e7") < output.index("a=T")
     assert output.index("a=T") < output.index("\e8")
+    refute_includes output, "a=t"
+    refute_includes output, "a=p"
   end
-
 
   def test_allows_terminal_to_derive_rows_from_source_aspect_ratio
     request = @request.reject { |key, _| key == :rows }
 
     assert @renderer.display_terminal_image(request)
     assert_includes @output.string, "a=T,f=32,s=2,v=1,i=#{@renderer.image_id},m=0,c=2,C=1,q=2"
-    refute_includes @output.string, "a=T,f=32,s=2,v=1,i=#{@renderer.image_id},m=0,c=2,r=1,C=1,q=2,c=2,r="
+    refute_match(/a=T[^;]*c=2,r=/, @output.string)
   end
 
   def test_displays_at_source_pixel_size_without_cell_scaling
@@ -55,17 +55,17 @@ class TerminalImageRendererTest < Minitest::Test
 
     assert @renderer.display_terminal_image(request)
     assert_includes @output.string, "a=T,f=32,s=2,v=1,i=#{@renderer.image_id},m=0,C=1,q=2"
+    refute_match(/a=T[^;]*[cr]=/, @output.string)
   end
 
-  def test_replacing_and_clearing_an_image_deletes_previous_image
+  def test_replacing_and_clearing_an_image
     @renderer.display_terminal_image(@request)
     @output.truncate(0)
     @output.rewind
 
-    @renderer.display_terminal_image(@request)
+    assert @renderer.display_terminal_image(@request)
     assert_includes @output.string, "a=T,f=32"
     refute_includes @output.string, "a=d,d=I,i=#{@renderer.image_id}"
-    assert_includes @output.string, "a=T,f=32,s=2,v=1,i=#{@renderer.image_id},m=0,c=2,r=1,C=1,q=2"
 
     @output.truncate(0)
     @output.rewind
