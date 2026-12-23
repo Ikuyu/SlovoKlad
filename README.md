@@ -19,7 +19,6 @@
 - Work with right-to-left languages, including Arabic and Hebrew (see the limitations below).
 - Use keyboard shortcuts, mouse interaction, and built-in help.
 
-
 ## Screenshots
 
 <p align="center">
@@ -116,6 +115,116 @@ The repository includes [an iTerm2 keymap](SlovoKlad.itermkeymap) and a [Ghostty
 In iTerm2, import the keymap from **Settings → Profiles → Keys → Key Mappings → Presets → Import** and select `SlovoKlad.itermkeymap`. SlovoKlad uses **Alt+1** through **Alt+5** to start study sessions. iTerm2 normally reserves **Command+1** through **Command+5** for switching tabs; the supplied keymap maps those combinations to the corresponding application shortcuts instead. This means those Command-number combinations will no longer switch tabs in a profile using the imported keymap.
 
 For iTerm2 mouse context menus and modifier-click selection, enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu** under **Settings → Pointer → General**.
+
+## Fonts and writing styles
+
+For Hebrew and Cyrillic, handwritten letters can look different from their printed forms. SlovoKlad can switch between writing styles with **F3** (toggle handwritten lettering), provided the selected font supports the relevant characters.
+
+For macOS, **Bloxwap Mono Hebrew** is the recommended Hebrew fallback when displaying Hebrew with niqqud. It is a monospaced font with Hebrew glyphs and OpenType mark positioning. In testing with SlovoKlad, its Hebrew text and niqqud rendered correctly in Ghostty and iTerm2. The longer Hebrew test also remained correctly positioned during and after resizing in Ghostty. Terminal and font versions may behave differently, so verify the result in your own setup.
+
+Install **Bloxwap Mono Hebrew** separately (for example, with Font Book). The **Regular** style is sufficient for normal text.
+
+**Bloxwap Mono Arabic** is the recommended font for displaying Arabic text in SlovoKlad. It is available from the [official Bloxwap Font download page](https://bloxwap.github.io/font/docs/installation/). Download `BloxwapMonoArabic.zip`, extract `BloxwapMonoArabic-Regular.ttf`, and install it for your user. The **Regular** style is sufficient; no additional font weights are required. The Arabic family also includes Latin, Greek, and Cyrillic characters.
+
+For iTerm2, use:
+
+1. **JetBrains Mono Regular** as the regular font.
+2. **Victor Mono Regular** as the Non-ASCII Font.
+3. In **Manage Special Exceptions for this Font**, keep the range `U+2500`–`U+259F` assigned to JetBrains Mono (or the font used for the box-drawing characters).
+4. Add the Hebrew range `U+0590`–`U+05FF` as a special exception and assign it to **Bloxwap Mono Hebrew**.
+5. Add the Arabic base-block range `U+0600`–`U+06FF` as a special exception and assign it to **Bloxwap Mono Arabic**.
+6. Add the Arabic Presentation Forms-A range `U+FB50`–`U+FDFF` as a special exception and assign it to **Bloxwap Mono Arabic**.
+7. Add the Arabic Presentation Forms-B range `U+FE70`–`U+FEFF` as a special exception and assign it to **Bloxwap Mono Arabic**.
+
+The Hebrew exception is sufficient on its own: SlovoKlad displays Hebrew letters and niqqud using the Hebrew block (`U+0590`–`U+05FF`). It does not use the Hebrew Presentation Forms block (`U+FB1D`–`U+FB4F`) for its normal Hebrew text rendering, so no separate Hebrew Presentation Forms exception is needed.
+
+The three Arabic ranges serve different purposes. The base block (`U+0600`–`U+06FF`) contains Arabic combining marks, including vowel marks (harakat), which remain in that block when text is shaped. The Presentation Forms-A (`U+FB50`–`U+FDFF`) and Presentation Forms-B (`U+FE70`–`U+FEFF`) ranges contain the shaped Arabic letter forms produced by SlovoKlad. Assigning all three ranges to **Bloxwap Mono Arabic** ensures that both the shaped letters and their combining marks use the same font. Without these exceptions, iTerm2 may fall back to the general Non-ASCII font for some of these characters. This keeps Victor Mono as the general Non-ASCII font while assigning Bloxwap to Hebrew and Arabic text. Restart iTerm2 after changing the font configuration.
+
+On macOS, install JetBrains Mono and Victor Mono with Homebrew:
+
+```bash
+brew install --cask font-victor-mono
+brew install --cask font-jetbrains-mono
+```
+
+For Ghostty, see the repository's [configuration example](ghostty-config.txt), which includes the recommended font fallback settings. Font rendering can vary by terminal, operating system, and installed font version.
+
+## Right-to-left text
+
+SlovoKlad manages the terminal's bidirectional-text mode itself; the RTL setting in iTerm2 does not need to be enabled for the application's own handling. Arabic rendering has been reported to work in the tested iTerm2 and Ghostty setups without an additional manual Arabic-shaping step. Rendering and editing behavior can still vary, especially in mixed-direction text; see [Known limitations](#known-limitations).
+
+## Known limitations
+
+- Hebrew niqqud rendering depends on terminal font fallback. On macOS, assigning Hebrew characters to **Bloxwap Mono Hebrew** has produced correct rendering in the tested Ghostty and iTerm2 setups. The underlying combining-mark issue reported in [Ratatui issue #2855](https://github.com/ratatui/ratatui/issues/2855) remains relevant to other fonts and terminal configurations; the font fallback is a tested workaround, not a Ratatui fix.
+- In mixed bidirectional (Bidi) text, navigation, selection, and editing may not yet work reliably in all cases.
+
+## Additional terminal configuration
+
+For iTerm2, turn off **Settings → Profiles → Terminal → Save lines to scrollback in alternate screen mode** if you encounter scrollback problems while using SlovoKlad.
+
+The repository's [Ghostty configuration example](ghostty-config.txt) contains additional SlovoKlad-related settings and key bindings. Review it before copying it into `~/.config/ghostty/config`, because it also contains personal appearance settings such as theme, background, and font size.
+
+## Keyboard shortcuts
+
+The following shortcuts are available while editing text fields. Some key combinations depend on your terminal emulator and keyboard configuration.
+
+### Editing
+
+| Shortcut | Action |
+|---|---|
+| `Control+X` | Cut the selected text and copy it to the system clipboard. |
+| `Control+Y`, `Control+Shift+Z` | Redo. `Control+Shift+Z` is not supported by every terminal. |
+| `Control+Z` | Undo. |
+| `Control+T` | Swap the character behind the insertion point with the character in front of it. |
+
+### Navigation
+
+| Shortcut | Action |
+|---|---|
+| `Control+F`, `→` | Move one character forwards. |
+| `Control+B`, `←` | Move one character backwards. |
+| `Fn+↑`, `Fn+←`, `Alt+↑`, `Control+A` | Move to the beginning of the line. |
+| `Fn+↓`, `Fn+→`, `Alt+↓`, `Control+E` | Move to the end of the line. |
+| `Alt+F`, `Alt+←` | Move to the beginning of the previous word. |
+| `Alt+B`, `Alt+→` | Move to the end of the next word. |
+| `Control+L` | Centre the insertion point in the text. |
+| `Tab`, `Control+P` | Move to the next input field. |
+| `Backtab`, `Control+N` | Move to the previous input field. |
+
+### Removing text
+
+| Shortcut | Action |
+|---|---|
+| `Control+W`, `Alt+Backspace` | Delete the word to the left of the insertion point. |
+| `Alt+D`, `Fn+Alt+Backspace` | Delete the word to the right of the insertion point. |
+| `Control+H`, `Backspace` | Delete the character to the left of the insertion point. |
+| `Control+D`, `Fn+Backspace` | Delete the character to the right of the insertion point. |
+| `Control+K` | Delete text from the insertion point to the end of the line. |
+| `Control+U` | Delete text from the insertion point to the beginning of the line. |
+
+### Selecting text
+
+| Shortcut | Action |
+|---|---|
+| `Control+Shift+A` | Select all text. |
+| `Shift+↑`, `Fn+Shift+↑`, `Fn+Shift+←`, `Alt+Shift+↑` | Extend the selection to the beginning of the line. |
+| `Shift+↓`, `Fn+Shift+↓`, `Fn+Shift+→`, `Alt+Shift+↓` | Extend the selection to the end of the line. |
+| `Control+Shift+F`, `Shift+→` | Extend the selection one character to the right. |
+| `Control+Shift+B`, `Shift+←` | Extend the selection one character to the left. |
+| `Alt+Shift+F`, `Alt+Shift+→` | Extend the selection to the end of the current word; press again to include the next word. |
+| `Alt+Shift+B`, `Alt+Shift+←` | Extend the selection to the beginning of the current word; press again to include the previous word. |
+| `Control+Shift+L` | Extend the selection to the centre of the text. |
+
+## Mouse interaction
+
+In iTerm2, enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu** under **Settings → Pointer → General**. This allows SlovoKlad to receive these clicks instead of having iTerm2 consume them.
+
+- **Right-click** opens the SlovoKlad context menu.
+- **Ctrl+left-click** adds or removes individual items from the tree selection.
+- **Shift+left-click** selects a contiguous range of tree items. The terminal must forward Shift-click events to the application.
+- In **Drill**, **Quiz**, **Multiple Choice**, and **Two of a Kind**, **middle-click** performs the same action as pressing **Tab**.
+
+On macOS, some trackpads and mice do not provide a middle-click gesture. The third-party [MiddleClick](https://github.com/artginzburg/MiddleClick) utility can map a gesture to a middle-click.
 
 ## Study modes and guides
 
@@ -285,145 +394,6 @@ tables while preserving the rest of the library, use `--reset-verb-tables`;
 this requires explicit confirmation. The library filename can appear before
 or after the options.
 
-## Input-field keyboard shortcuts
-
-The following shortcuts are available while editing text fields. Some key combinations depend on your terminal emulator and keyboard configuration.
-
-### Editing
-
-| Shortcut | Action |
-|---|---|
-| `Control+X` | Cut the selected text and copy it to the system clipboard. |
-| `Control+Y`, `Control+Shift+Z` | Redo. `Control+Shift+Z` is not supported by every terminal. |
-| `Control+Z` | Undo. |
-| `Control+T` | Swap the character behind the insertion point with the character in front of it. |
-
-### Navigation
-
-| Shortcut | Action |
-|---|---|
-| `Control+F`, `→` | Move one character forwards. |
-| `Control+B`, `←` | Move one character backwards. |
-| `Fn+↑`, `Fn+←`, `Alt+↑`, `Control+A` | Move to the beginning of the line. |
-| `Fn+↓`, `Fn+→`, `Alt+↓`, `Control+E` | Move to the end of the line. |
-| `Alt+F`, `Alt+←` | Move to the beginning of the previous word. |
-| `Alt+B`, `Alt+→` | Move to the end of the next word. |
-| `Control+L` | Centre the insertion point in the text. |
-| `Tab`, `Control+P` | Move to the next input field. |
-| `Backtab`, `Control+N` | Move to the previous input field. |
-
-### Removing text
-
-| Shortcut | Action |
-|---|---|
-| `Control+W`, `Alt+Backspace` | Delete the word to the left of the insertion point. |
-| `Alt+D`, `Fn+Alt+Backspace` | Delete the word to the right of the insertion point. |
-| `Control+H`, `Backspace` | Delete the character to the left of the insertion point. |
-| `Control+D`, `Fn+Backspace` | Delete the character to the right of the insertion point. |
-| `Control+K` | Delete text from the insertion point to the end of the line. |
-| `Control+U` | Delete text from the insertion point to the beginning of the line. |
-
-### Selecting text
-
-| Shortcut | Action |
-|---|---|
-| `Control+Shift+A` | Select all text. |
-| `Shift+↑`, `Fn+Shift+↑`, `Fn+Shift+←`, `Alt+Shift+↑` | Extend the selection to the beginning of the line. |
-| `Shift+↓`, `Fn+Shift+↓`, `Fn+Shift+→`, `Alt+Shift+↓` | Extend the selection to the end of the line. |
-| `Control+Shift+F`, `Shift+→` | Extend the selection one character to the right. |
-| `Control+Shift+B`, `Shift+←` | Extend the selection one character to the left. |
-| `Alt+Shift+F`, `Alt+Shift+→` | Extend the selection to the end of the current word; press again to include the next word. |
-| `Alt+Shift+B`, `Alt+Shift+←` | Extend the selection to the beginning of the current word; press again to include the previous word. |
-| `Control+Shift+L` | Extend the selection to the centre of the text. |
-
-## Mouse interaction
-
-In iTerm2, enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu** under **Settings → Pointer → General**. This allows SlovoKlad to receive these clicks instead of having iTerm2 consume them.
-
-- **Right-click** opens the SlovoKlad context menu.
-- **Ctrl+left-click** adds or removes individual items from the tree selection.
-- **Shift+left-click** selects a contiguous range of tree items. The terminal must forward Shift-click events to the application.
-- In **Drill**, **Quiz**, **Multiple Choice**, and **Two of a Kind**, **middle-click** performs the same action as pressing **Tab**.
-
-On macOS, some trackpads and mice do not provide a middle-click gesture. The third-party [MiddleClick](https://github.com/artginzburg/MiddleClick) utility can map a gesture to a middle-click.
-
-## Fonts and writing styles
-
-For Hebrew and Cyrillic, handwritten letters can look different from their printed forms. SlovoKlad can switch between writing styles with **F3** (toggle handwritten lettering), provided the selected font supports the relevant characters.
-
-For macOS, **Bloxwap Mono Hebrew** is the recommended Hebrew fallback when displaying Hebrew with niqqud. It is a monospaced font with Hebrew glyphs and OpenType mark positioning. In testing with SlovoKlad, its Hebrew text and niqqud rendered correctly in Ghostty and iTerm2. The longer Hebrew test also remained correctly positioned during and after resizing in Ghostty. Terminal and font versions may behave differently, so verify the result in your own setup.
-
-Install **Bloxwap Mono Hebrew** separately (for example, with Font Book). The **Regular** style is sufficient for normal text.
-
-**Bloxwap Mono Arabic** is the recommended font for displaying Arabic text in SlovoKlad. It is available from the [official Bloxwap Font download page](https://bloxwap.github.io/font/docs/installation/). Download `BloxwapMonoArabic.zip`, extract `BloxwapMonoArabic-Regular.ttf`, and install it for your user. The **Regular** style is sufficient; no additional font weights are required. The Arabic family also includes Latin, Greek, and Cyrillic characters.
-
-For iTerm2, use:
-
-1. **JetBrains Mono Regular** as the regular font.
-2. **Victor Mono Regular** as the Non-ASCII Font.
-3. In **Manage Special Exceptions for this Font**, keep the range `U+2500`–`U+259F` assigned to JetBrains Mono (or the font used for the box-drawing characters).
-4. Add the Hebrew range `U+0590`–`U+05FF` as a special exception and assign it to **Bloxwap Mono Hebrew**.
-5. Add the Arabic base-block range `U+0600`–`U+06FF` as a special exception and assign it to **Bloxwap Mono Arabic**.
-6. Add the Arabic Presentation Forms-A range `U+FB50`–`U+FDFF` as a special exception and assign it to **Bloxwap Mono Arabic**.
-7. Add the Arabic Presentation Forms-B range `U+FE70`–`U+FEFF` as a special exception and assign it to **Bloxwap Mono Arabic**.
-
-The Hebrew exception is sufficient on its own: SlovoKlad displays Hebrew letters and niqqud using the Hebrew block (`U+0590`–`U+05FF`). It does not use the Hebrew Presentation Forms block (`U+FB1D`–`U+FB4F`) for its normal Hebrew text rendering, so no separate Hebrew Presentation Forms exception is needed.
-
-The three Arabic ranges serve different purposes. The base block (`U+0600`–`U+06FF`) contains Arabic combining marks, including vowel marks (harakat), which remain in that block when text is shaped. The Presentation Forms-A (`U+FB50`–`U+FDFF`) and Presentation Forms-B (`U+FE70`–`U+FEFF`) ranges contain the shaped Arabic letter forms produced by SlovoKlad. Assigning all three ranges to **Bloxwap Mono Arabic** ensures that both the shaped letters and their combining marks use the same font. Without these exceptions, iTerm2 may fall back to the general Non-ASCII font for some of these characters. This keeps Victor Mono as the general Non-ASCII font while assigning Bloxwap to Hebrew and Arabic text. Restart iTerm2 after changing the font configuration.
-
-On macOS, install JetBrains Mono and Victor Mono with Homebrew:
-
-```bash
-brew install --cask font-victor-mono
-brew install --cask font-jetbrains-mono
-```
-
-For Ghostty, see the repository's [configuration example](ghostty-config.txt), which includes the recommended font fallback settings. Font rendering can vary by terminal, operating system, and installed font version.
-
-## Additional terminal configuration
-
-For iTerm2, turn off **Settings → Profiles → Terminal → Save lines to scrollback in alternate screen mode** if you encounter scrollback problems while using SlovoKlad.
-
-The repository's [Ghostty configuration example](ghostty-config.txt) contains additional SlovoKlad-related settings and key bindings. Review it before copying it into `~/.config/ghostty/config`, because it also contains personal appearance settings such as theme, background, and font size.
-
-## Right-to-left text
-
-SlovoKlad manages the terminal's bidirectional-text mode itself; the RTL setting in iTerm2 does not need to be enabled for the application's own handling. Arabic rendering has been reported to work in the tested iTerm2 and Ghostty setups without an additional manual Arabic-shaping step. Rendering and editing behavior can still vary, especially in mixed-direction text; see [Known limitations](#known-limitations).
-
-## Updating development tools and dependencies
-
-For a development checkout using Homebrew and Mise, the following commands update the local toolchain and Ruby dependencies:
-
-```bash
-brew update
-brew upgrade mise fribidi
-mise upgrade ruby
-bundle update --bundler
-bundle update
-bundle install
-```
-
-Be aware that `bundle update` may update dependency versions within the constraints in the Gemfile and change the lockfile. Review the resulting changes before committing them.
-
-## Keyboard shortcuts and configuration
-
-SlovoKlad includes extensive shortcuts for navigation, editing, selection, and study sessions. Use the built-in help (**?**) for the current context.
-
-To import the supplied key bindings in **iTerm2**, open **Settings → Profiles → Keys → Key Mappings → Presets → Import** and select [`SlovoKlad.itermkeymap`](SlovoKlad.itermkeymap).
-
-For additional Ghostty settings, see the [Ghostty configuration example](ghostty-config.txt).
-
-To inspect all command-line options:
-
-```bash
-ruby app.rb --help
-```
-
-## Known limitations
-
-- Hebrew niqqud rendering depends on terminal font fallback. On macOS, assigning Hebrew characters to **Bloxwap Mono Hebrew** has produced correct rendering in the tested Ghostty and iTerm2 setups. The underlying combining-mark issue reported in [Ratatui issue #2855](https://github.com/ratatui/ratatui/issues/2855) remains relevant to other fonts and terminal configurations; the font fallback is a tested workaround, not a Ratatui fix.
-- In mixed bidirectional (Bidi) text, navigation, selection, and editing may not yet work reliably in all cases.
-
 ## Verb table meanings
 
 To fill missing meanings in an existing library, run:
@@ -447,6 +417,21 @@ quota may be exhausted. Wikidata or Wiktionary may also lack a matching entry
 for an otherwise valid verb. In either case, the command leaves the
 meaning blank rather than guessing. Network failures are reported without
 discarding existing meanings.
+
+## Updating development tools and dependencies
+
+For a development checkout using Homebrew and Mise, the following commands update the local toolchain and Ruby dependencies:
+
+```bash
+brew update
+brew upgrade mise fribidi
+mise upgrade ruby
+bundle update --bundler
+bundle update
+bundle install
+```
+
+Be aware that `bundle update` may update dependency versions within the constraints in the Gemfile and change the lockfile. Review the resulting changes before committing them.
 
 ## License
 
