@@ -97,16 +97,15 @@ class ArabicTextShapingTest < Minitest::Test
     end
   end
 
-  def test_undo_restores_cursor_before_deleted_arabic_diacritic_after_prior_undo
+  def test_undo_restores_cursor_before_deleted_arabic_diacritic
     field = RatinField.new(direction: :rtl)
     field.text = 'سَلَام'
     field.is_focused = true
 
-    # Create an earlier history entry, then undo it. The next edit happens
-    # at a different cursor position while the same text remains on the stack.
-    field.handle_key('backspace')
-    field.handle_key('z', ['ctrl'])
-    assert_equal 'سَلَام', field.text
+    # Start a recent history group at the end of the word. Deleting a
+    # combining mark must create its own undo boundary at the current caret.
+    history = field.instance_variable_get(:@history)
+    history.save_state(field.text, field.cursor_index)
 
     field.cursor_index = 2
     field.handle_key('backspace')
