@@ -69,4 +69,4 @@ ensure
   native&.close
 end
 
-warn 'PASS: Arabic RGBA image rendered and cleared through the terminal backend.'
+warn 'Finished: the RGBA image was sent and the terminal image was cleared.'
