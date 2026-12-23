@@ -35,6 +35,7 @@ case "$(uname -s)" in
   Darwin) OS=macos; FONT_DIR="$HOME/Library/Fonts" ;;
   Linux) OS=linux; FONT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts" ;;
   *) fail "Use install.ps1 on Windows." ;;
+esac
 
 read_key_choice() {
   local prompt="$1" choices="$2" default="$3" answer allowed
