@@ -33,7 +33,7 @@
 
 ### Installer
 
-A guided installer is available for macOS/Linux (`install.sh`) and Windows (`install.ps1`). It installs the Ruby version of SlovoKlad; it does not build or install an executable.
+A guided installer is available for macOS/Linux (`install.sh`) and Windows (`install.ps1`). It installs Mise if needed, installs the Ruby version selected by the repository's `mise.toml`, and installs SlovoKlad's gems into a private `vendor/bundle` directory. It does not build or install an executable.
 
 macOS / Linux:
 
@@ -75,27 +75,28 @@ The uninstallers remove SlovoKlad's program files, launchers, and only the fonts
 
 ### Requirements
 
-SlovoKlad requires **Ruby 3.2 or newer**, Bundler, Mise, and GNU FriBidi. Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
+SlovoKlad requires **Ruby 3.2 or newer** and GNU FriBidi. The project selects its Ruby version through `mise.toml` (currently `ruby = "latest"`). The guided installer installs Mise and that Ruby version automatically, so a system-wide Ruby or Bundler installation is not required. For a manual installation or development checkout, install Mise and run the commands below. Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
 
-Install the native build dependencies required by Ruby gems with native extensions:
+Install the native build tools required by Ruby gems with native extensions:
 
 | Platform | Command |
 |---|---|
-| Fedora | `sudo dnf install gcc make ruby-devel` |
-| Debian / Ubuntu / Linux Mint / WSL | `sudo apt install build-essential ruby-dev` |
-| Arch Linux | `sudo pacman -S base-devel ruby` |
+| macOS | `xcode-select --install` |
+| Fedora | `sudo dnf install gcc make` |
+| Debian / Ubuntu / Linux Mint / WSL | `sudo apt install build-essential` |
+| Arch Linux | `sudo pacman -S base-devel` |
 
 ### Linux audio note: native_audio 0.5.9
 
 On Linux, `native_audio` 0.5.9 may compile its native extension successfully but fail to load it because its loader looks beside the Ruby source file instead of in RubyGems' extension directory. SlovoKlad now continues starting if the native audio extension cannot be loaded; audio playback will remain unavailable until the gem is fixed or patched.
 
-As a temporary workaround, patch the installed gem after running `bundle install`:
+As a temporary workaround, patch the installed gem after running `mise exec -- bundle install`:
 
 ```bash
-gemdir="$(bundle info --path native_audio)"
+gemdir="$(mise exec -- bundle info --path native_audio)"
 cp "$gemdir/lib/native_audio.rb" "$gemdir/lib/native_audio.rb.bak"
 sed -i "s/require_relative '.\/audio'/require 'audio'/" "$gemdir/lib/native_audio.rb"
-bundle exec ruby -e 'require "native_audio"; puts "native_audio loaded"'
+mise exec -- bundle exec ruby -e 'require "native_audio"; puts "native_audio loaded"'
 ```
 
 This modifies the installed gem, not the SlovoKlad source. The backup can be restored with:
@@ -116,16 +117,18 @@ Install FriBidi for your platform:
 
 On Windows, make sure `C:\msys64\mingw64\bin` is on `PATH` so Ruby can find the FriBidi DLL.
 
-Install [Mise](https://mise.jdx.dev). It automatically selects the Ruby version configured for the project when you enter its directory.
+Install [Mise](https://mise.jdx.dev) if it is not already installed. It automatically selects the Ruby version configured for the project when you enter its directory.
 
 ### Install and run
 
 ```bash
 git clone https://github.com/Ikuyu/SlovoKlad.git
 cd SlovoKlad
-# If Bundler is not installed yet, run: gem install bundler
-bundle install
-bundle exec ruby app.rb example
+mise install
+# If Bundler is unavailable: mise exec -- gem install bundler
+mise exec -- bundle config set --local path vendor/bundle
+mise exec -- bundle install
+mise exec -- bundle exec ruby app.rb example
 ```
 
 On Windows, you can use the command launcher instead:
