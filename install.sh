@@ -177,7 +177,7 @@ case ":$PATH:" in
   *)
     for profile in "$HOME/.profile" "$HOME/.zprofile" "$HOME/.bashrc"; do
       touch "$profile"
-      grep -Fq 'export PATH="$HOME/.local/bin:$PATH"' "$profile" || printf '\n# SlovoKlad launcher\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$profile"
+      grep -Fq 'export PATH="$HOME/.local/bin:$PATH"' "$profile" || printf '\n# SlovoKlad launcher\nexport PATH="%s:$PATH"\n' "$BIN_DIR" >> "$profile"
     done
     warn "Added $BIN_DIR to common shell profiles. Open a new terminal session."
     ;;
