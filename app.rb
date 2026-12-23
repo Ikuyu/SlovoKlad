@@ -1550,8 +1550,17 @@ class RatatuiRubyApp
 
   def render_application(tui)
     @terminal_image_request = @arabic_preview_request
+    current_terminal_area = nil
     tui.draw do |frame|
+      current_terminal_area = [frame.area.width.to_i, frame.area.height.to_i]
       render_application_frame(tui, frame)
+    end
+
+    # A terminal resize can discard Kitty graphics independently of the
+    # Ratatui frame. Re-send the preview when the drawable area changes.
+    if current_terminal_area && @arabic_preview_last_terminal_area != current_terminal_area
+      @arabic_preview_displayed = false
+      @arabic_preview_last_terminal_area = current_terminal_area
     end
 
     if @terminal_image_request
