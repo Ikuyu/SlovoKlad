@@ -506,7 +506,7 @@ The SlovoKlad profile includes its fonts, Unicode exceptions, and key mappings.
 ITERM_STEPS
   fi
 fi
-if [[ "$OS" == macos && "$TERMINAL_CHOICE" == iterm ]]; then
+if [[ "$OS" == macos ]]; then
   ITERM_PROFILE_DIR="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
   ITERM_PROFILE_FILE="$ITERM_PROFILE_DIR/com.ikuyu.slovoklad.json"
   ITERM_PROFILE_BACKUP_DIR="$HOME/Library/Application Support/iTerm2/SlovoKladProfileBackups"
@@ -517,8 +517,8 @@ if [[ "$OS" == macos && "$TERMINAL_CHOICE" == iterm ]]; then
   fi
   [[ -f "$INSTALL_DIR/SlovoKlad.itermprofile.json" ]] || fail "The SlovoKlad iTerm2 profile is missing from $INSTALL_DIR. Check that the installer and application checkout use the same branch ($REPO_BRANCH)."
   cp "$INSTALL_DIR/SlovoKlad.itermprofile.json" "$ITERM_PROFILE_FILE"
-  printf '%s\n' "$ITERM_PROFILE_FILE" > "$INSTALL_DIR/.slovoklad-iterm-profile-path"
-  info "Added the SlovoKlad iTerm2 profile. iTerm2 reloads dynamic profiles automatically."
+  printf '%s\\n' "$ITERM_PROFILE_FILE" > "$INSTALL_DIR/.slovoklad-iterm-profile-path"
+  info "Installed the SlovoKlad iTerm2 profile for future use. iTerm2 will load it automatically when installed."
 fi
 
 warn "See INSTALL.md for remaining font prerequisites and terminal-specific instructions."
