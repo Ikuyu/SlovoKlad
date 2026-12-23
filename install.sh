@@ -108,6 +108,10 @@ git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
 : > "$INSTALL_DIR/.slovoklad-install-marker"
 printf '%s\n' "$DATA_DIR" > "$INSTALL_DIR/.slovoklad-data-dir"
 printf '%s\n' "$BIN_DIR" > "$INSTALL_DIR/.slovoklad-bin-dir"
+printf '%s\n' "$FONT_DIR" > "$INSTALL_DIR/.slovoklad-font-dir"
+if [[ "$OS" == linux ]]; then
+  printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/applications" > "$INSTALL_DIR/.slovoklad-app-dir"
+fi
 
 info "Installing Ruby dependencies"
 (cd "$INSTALL_DIR" && bundle install)
