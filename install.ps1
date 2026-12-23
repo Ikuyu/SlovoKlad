@@ -152,8 +152,12 @@ $StartMenuDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
 $DesktopDir = [Environment]::GetFolderPath('Desktop')
 foreach ($shortcutPath in @((Join-Path $StartMenuDir 'SlovoKlad.lnk'), (Join-Path $DesktopDir 'SlovoKlad.lnk'))) {
   $shortcut = $WshShell.CreateShortcut($shortcutPath)
+  $ghostty = Get-Command ghostty.exe -ErrorAction SilentlyContinue
   $wt = Get-Command wt.exe -ErrorAction SilentlyContinue
-  if ($wt) {
+  if ($ghostty) {
+    $shortcut.TargetPath = $ghostty.Source
+    $shortcut.Arguments = ('--working-directory="' + $DataDir + '" -e cmd.exe /k "' + $Launcher + '"')
+  } elseif ($wt) {
     $shortcut.TargetPath = $wt.Source
     $shortcut.Arguments = ('-d "' + $DataDir + '" cmd /k "' + $Launcher + '"')
   } else {
