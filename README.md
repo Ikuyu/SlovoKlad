@@ -118,7 +118,7 @@ Install FriBidi for your platform:
 
 On Windows, make sure `C:\msys64\mingw64\bin` is on `PATH` so Ruby can find the FriBidi DLL.
 
-Install [Mise](https://mise.jdx.dev) if it is not already installed. It automatically selects the Ruby version configured for the project when you enter its directory.
+Install [Mise](https://mise.jdx.dev) if it is not already installed. Mise reads the project's Ruby version from `mise.toml`; use `mise exec --` for project commands unless you have configured Mise shell activation.
 
 ### Install and run
 
