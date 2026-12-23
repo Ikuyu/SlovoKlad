@@ -430,8 +430,8 @@ Info 'Start Menu and Desktop shortcuts created.'
 Info 'Open a new terminal session, then run: slovoklad'
 Write-Warning 'Review INSTALL.md for terminal-specific instructions. iTerm2 preferences are not changed by the installer.'
 ) { throw 'Native build tools and GNU FriBidi installation was declined.' }
-  & $Pacman -Sy --noconfirm
-  if ($LASTEXITCODE -ne 0) { throw 'Could not refresh the MSYS2 package database.' }
+  & $Pacman -Syu --noconfirm
+  if ($LASTEXITCODE -ne 0) { throw 'Could not update the MSYS2 installation. Close any MSYS2 terminals, update it, and rerun the installer.' }
   & $Pacman -S --needed --noconfirm base-devel mingw-w64-x86_64-toolchain mingw-w64-x86_64-fribidi
   if ($LASTEXITCODE -ne 0) { throw 'Could not install the MSYS2 native build tools and FriBidi packages.' }
   $MsysBin = Join-Path $MsysRoot 'mingw64\bin'
