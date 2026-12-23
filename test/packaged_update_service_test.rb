@@ -105,6 +105,48 @@ class PackagedUpdateServiceTest < Minitest::Test
     assert_includes error.message, 'SHA-256'
   end
 
+  def test_update_flow_replaces_the_tebako_package_not_a_runtime
+    service = PackagedUpdateService.new
+    skip 'Unix-only update flow' if service.send(:windows_platform?)
+
+    Dir.mktmpdir do |directory|
+      package = File.join(directory, 'slovoklad-package')
+      runtime = File.join(directory, 'shared-tebako-runtime')
+      temporary = File.join(directory, '.slovoklad-update')
+      File.write(package, 'old package')
+      File.write(runtime, 'shared runtime')
+
+      platform = PackagedUpdateService.platform_key
+      manifest = {
+        'version' => '99.0.0',
+        'platforms' => {
+          platform => {
+            'url' => 'https://downloads.example.invalid/slovoklad',
+            'sha256' => 'a' * 64
+          }
+        }
+      }
+
+      ENV.stub(:[], ->(key) { key == 'TEBAKO_PACKAGE_PATH' ? package : nil }) do
+        service.stub(:fetch_json, manifest) do
+          service.stub(:current_application_version, Gem::Version.new('1.0.0')) do
+            service.stub(:download_executable, ->(_asset, _target) {
+              File.write(temporary, 'new package')
+              temporary
+            }) do
+              result = service.update!
+
+              assert_equal :replaced, result.status
+              assert_equal 'new package', File.read(package)
+              assert_equal 'shared runtime', File.read(runtime)
+              refute File.exist?(temporary)
+            end
+          end
+        end
+      end
+    end
+  end
+
   def test_replaces_unix_executable_atomically_without_a_helper
     service = PackagedUpdateService.new
     skip 'Unix-only atomic replacement path' if service.send(:windows_platform?)
