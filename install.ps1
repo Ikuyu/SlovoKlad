@@ -38,6 +38,7 @@ Info "Cloning SlovoKlad into $InstallDir"
 git clone --depth 1 $RepoUrl $InstallDir
 if ($LASTEXITCODE -ne 0) { throw 'Git clone failed.' }
 Set-Content -Path (Join-Path $InstallDir '.slovoklad-install-marker') -Value 'SlovoKlad installer-managed directory' -Encoding ASCII
+Set-Content -Path (Join-Path $InstallDir '.slovoklad-data-dir') -Value $DataDir -Encoding UTF8
 
 Info 'Installing Ruby dependencies'
 Push-Location $InstallDir
@@ -49,17 +50,26 @@ try {
 $FONT_MANIFEST = Join-Path $InstallDir '.slovoklad-installed-fonts'
 Set-Content -Path $FONT_MANIFEST -Value '' -Encoding UTF8
 
-function Register-UserFont([string]$Source, [string]$Destination, [string]$ExpectedFile) {
+function Register-UserFont([string]$Source, [string]$Destination, [string]$ExpectedFile, [string]$DisplayName) {
+  $regPath = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
+  New-Item -Path $regPath -Force | Out-Null
+  $existingRegistration = Get-ItemProperty -Path $regPath -Name $DisplayName -ErrorAction SilentlyContinue
+  if ($existingRegistration -and $existingRegistration.PSObject.Properties[$DisplayName]) {
+    Write-Warning "A Windows font registration named '$DisplayName' already exists; leaving it and $ExpectedFile untouched."
+    return
+  }
   if (Test-Path $Destination) {
-    Write-Warning "$ExpectedFile already exists; leaving the existing font untouched."
+    Write-Warning "$ExpectedFile already exists; leaving the existing font file untouched."
     return
   }
   Copy-Item $Source $Destination
-  $regPath = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
-  New-Item -Path $regPath -Force | Out-Null
-  $displayName = [IO.Path]::GetFileNameWithoutExtension($ExpectedFile) + ' (TrueType)'
-  New-ItemProperty -Path $regPath -Name $displayName -Value $Destination -PropertyType String -Force | Out-Null
-  Add-Content -Path $FONT_MANIFEST -Value $Destination -Encoding UTF8
+  try {
+    New-ItemProperty -Path $regPath -Name $DisplayName -Value $Destination -PropertyType String -ErrorAction Stop | Out-Null
+  } catch {
+    Remove-Item -LiteralPath $Destination -Force -ErrorAction SilentlyContinue
+    throw
+  }
+  Add-Content -Path $FONT_MANIFEST -Value "$Destination|$DisplayName" -Encoding UTF8
 }
 function Install-ZipFont([string]$Url, [string]$Archive, [string]$ExpectedFile) {
   $temp = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
@@ -72,7 +82,14 @@ function Install-ZipFont([string]$Url, [string]$Archive, [string]$ExpectedFile) 
     Expand-Archive -LiteralPath $zip -DestinationPath $expanded
     $font = Get-ChildItem -Path $expanded -Recurse -File | Where-Object { $_.Name -ieq $ExpectedFile } | Select-Object -First 1
     if (-not $font) { throw "Font file $ExpectedFile was not found in $Archive" }
-    Register-UserFont $font.FullName (Join-Path $FontDir $ExpectedFile) $ExpectedFile
+    $displayName = switch -Exact ($ExpectedFile) {
+      'JetBrainsMono-Regular.ttf' { 'JetBrains Mono Regular (TrueType)' }
+      'VictorMono-Regular.ttf' { 'Victor Mono Regular (TrueType)' }
+      'BloxwapMonoHebrew-Regular.ttf' { 'Bloxwap Mono Hebrew Regular (TrueType)' }
+      'BloxwapMonoArabic-Regular.ttf' { 'Bloxwap Mono Arabic Regular (TrueType)' }
+      default { throw "No Windows font registration name is defined for $ExpectedFile" }
+    }
+    Register-UserFont $font.FullName (Join-Path $FontDir $ExpectedFile) $ExpectedFile $displayName
   } finally { Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
