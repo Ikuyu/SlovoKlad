@@ -2,7 +2,7 @@
 
 require 'minitest/autorun'
 require 'stringio'
-require_relative 'terminal_image_renderer'
+require_relative '../lib/terminal_image_renderer'
 
 class TerminalImageRendererTest < Minitest::Test
   def setup
@@ -34,7 +34,7 @@ class TerminalImageRendererTest < Minitest::Test
     output = @output.string
     assert_includes output, "\e7"
     assert_includes output, "\e[3;5H"
-    assert_includes output, "a=T,f=32,s=2,v=1,c=2,r=1,i=#{TerminalImageRenderer::IMAGE_ID}"
+    assert_includes output, "a=T,f=32,s=2,v=1,C=1,c=2,r=1,i=#{TerminalImageRenderer::IMAGE_ID}"
     assert_includes output, "\e8"
     assert output.index("\e7") < output.index("\e8")
   end
@@ -50,7 +50,7 @@ class TerminalImageRendererTest < Minitest::Test
     @output.truncate(0)
     @output.rewind
     assert @renderer.clear_terminal_image
-    assert_includes @output.string, "a=d,d=i,i=#{TerminalImageRenderer::IMAGE_ID}"
+    assert_includes @output.string, "a=d,d=I,i=#{TerminalImageRenderer::IMAGE_ID}"
     refute @renderer.clear_terminal_image
   end
 
