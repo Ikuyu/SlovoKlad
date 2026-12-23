@@ -5,29 +5,32 @@ $InstallDir = if ($env:SLOVOKLAD_INSTALL_DIR) { $env:SLOVOKLAD_INSTALL_DIR } els
 $FontDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
 $BinDir = Join-Path $InstallDir 'bin'
 $BackupStamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+Write-Host ''
+Write-Host 'SlovoKlad Setup' -ForegroundColor Cyan
+Write-Host '═══════════════' -ForegroundColor Cyan
+Write-Host ''
+Write-Host 'Welcome to SlovoKlad!'
+Write-Host 'This installer will guide you through setting up the application.'
+Write-Host ''
+Write-Host 'Installation steps:'
+Write-Host '  1. Check for required system tools and libraries.'
+Write-Host '  2. Offer to install any missing native dependencies.'
+Write-Host '  3. Install Mise, the Ruby version configured for SlovoKlad, and its gems.'
+Write-Host '  4. Install fonts and create application launchers.'
+Write-Host '  5. Configure the Windows terminal integration and shortcuts.'
+Write-Host ''
+Write-Host 'Before you continue:'
+Write-Host '  • No system-wide Ruby or Bundler installation is required.'
+Write-Host '  • Terminal profile settings and key mappings may require manual configuration.'
+Write-Host ''
 $Documents = [Environment]::GetFolderPath('MyDocuments')
 if ([string]::IsNullOrWhiteSpace($Documents)) { $Documents = Join-Path $env:USERPROFILE 'Documents' }
 $DefaultDataDir = Join-Path $Documents 'SlovoKlad'
-$DataDirInput = Read-Host "SlovoKlad data folder [$DefaultDataDir] (Enter keeps default)"
+Write-Host 'Choose your data folder'
+Write-Host 'Your personal SlovoKlad data will be stored here and kept separate from the application.'
+$DataDirInput = Read-Host "Data folder [$DefaultDataDir] (press Enter to use the default)"
 $DataDir = if ([string]::IsNullOrWhiteSpace($DataDirInput)) { $DefaultDataDir } else { [Environment]::ExpandEnvironmentVariables($DataDirInput.Trim('"')) }
 $DataDir = [IO.Path]::GetFullPath($DataDir)
-
-Write-Host ''
-Write-Host 'SlovoKlad installer' -ForegroundColor Cyan
-Write-Host '───────────────────' -ForegroundColor Cyan
-Write-Host ''
-Write-Host 'This installer:'
-Write-Host '  • Installs Mise, the Ruby version configured for SlovoKlad, and its gems.'
-Write-Host '  • Installs user fonts and creates terminal and Start Menu/Desktop launchers.'
-Write-Host '  • Can add a managed Ghostty configuration block, with a backup'
-Write-Host '    of the existing configuration.'
-Write-Host ''
-Write-Host 'During installation:'
-Write-Host '  • Checks for native build tools and GNU FriBidi and offers to install missing dependencies.'
-Write-Host '  • No system-wide Ruby or Bundler installation is required.'
-Write-Host ''
-Write-Host 'Manual configuration:'
-Write-Host '  • Terminal profile settings and key mappings may require manual configuration.'
 Write-Host ''
 function Info([string]$Message) { Write-Host "[SlovoKlad] $Message" -ForegroundColor Cyan }
 function Require-Command([string]$Name) {
