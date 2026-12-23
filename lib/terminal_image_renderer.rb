@@ -83,14 +83,15 @@ class TerminalImageRenderer
     height = Integer(request.fetch(:height))
     x = Integer(request.fetch(:x, 0))
     y = Integer(request.fetch(:y, 0))
-    columns = Integer(request.fetch(:columns))
-    rows = Integer(request.fetch(:rows))
+    columns = request[:columns].nil? ? nil : Integer(request[:columns])
+    rows = request[:rows].nil? ? nil : Integer(request[:rows])
 
     unless pixels.is_a?(String) && pixels.bytesize == width * height * 4
       raise ArgumentError, 'RGBA pixel data must contain exactly width * height * 4 bytes'
     end
-    unless width.positive? && height.positive? && columns.positive? && rows.positive?
-      raise ArgumentError, 'Image pixel and cell dimensions must be positive'
+    unless width.positive? && height.positive? && (columns.nil? || columns.positive?) &&
+           (rows.nil? || rows.positive?) && (columns || rows)
+      raise ArgumentError, 'Image pixels must be positive and at least one cell dimension must be positive'
     end
     raise ArgumentError, 'Image position cannot be negative' if x.negative? || y.negative?
 
@@ -124,9 +125,11 @@ class TerminalImageRenderer
     end
 
     # Transmission stores the image; placement is a separate Kitty action.
-    @output.write(
-      "\e_Ga=p,i=#{@image_id},c=#{image[:columns]},r=#{image[:rows]},C=1,q=2;\e\\"
-    )
+    placement = ["a=p", "i=#{@image_id}"]
+    placement << "c=#{image[:columns]}" if image[:columns]
+    placement << "r=#{image[:rows]}" if image[:rows]
+    placement.concat(['C=1', 'q=2'])
+    @output.write("\e_G#{placement.join(',')} ;\e\\".sub(' ;', ';'))
   end
 
   def delete_current_image
