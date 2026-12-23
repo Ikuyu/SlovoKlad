@@ -61,7 +61,7 @@ Restart Ghostty after changing its config or installing fonts.
 
 SlovoKlad requires **iTerm2 3.7.3 or newer**. The macOS installer checks the installed version when iTerm2 is selected as the launch terminal and stops with an update message if the version is too old or cannot be determined. SlovoKlad also checks the version at runtime when launched inside iTerm2.
 
-iTerm2 stores settings per profile. The installer deliberately does not change the alternate-screen scrollback preference. Follow the README: leave **Save lines to scrollback in alternate screen mode** as configured by default, and turn it **off only if you encounter scrollback problems** while using SlovoKlad.
+iTerm2 stores settings per profile. **For SlovoKlad, “Save lines to scrollback in alternate screen mode” must always be turned OFF in the profile used to run the app.** This is a required setting, not an optional troubleshooting step. The installer deliberately does not change this profile-specific preference because it cannot safely determine which profile you use; it prints a reminder after installation.
 
 Complete these remaining steps in the profile used for SlovoKlad:
 
@@ -76,7 +76,7 @@ Complete these remaining steps in the profile used for SlovoKlad:
    - `U+FB50`–`U+FDFF` → Bloxwap Mono Arabic
    - `U+FE70`–`U+FEFF` → Bloxwap Mono Arabic
 
-If scrollback problems occur, turn off the alternate-screen scrollback option as described above. iTerm2 documents that it controls whether lines that scroll off the top in alternate-screen mode are saved to scrollback: https://iterm2.com/documentation-preferences-profiles-terminal.html
+Keep the alternate-screen scrollback option OFF whenever you use SlovoKlad. iTerm2 documents that this setting controls whether lines that scroll off the top in alternate-screen mode are saved to scrollback: https://iterm2.com/documentation-preferences-profiles-terminal.html
 
 ## What the installer does not promise
 
