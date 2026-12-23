@@ -509,23 +509,28 @@ class RatatuiRubyApp
     term_version = ENV['TERM_PROGRAM_VERSION'].to_s
 
     if term_program.include?('apple_terminal')
-      puts "\e[31mError:\e[0m #{@app_name} does not work in this terminal. Use a modern terminal emulator like Gostty or iTerm2."
+      puts "\e[31mError:\e[0m #{@app_name} does not work in Apple Terminal. Use a modern terminal emulator like Ghostty or iTerm2."
       exit(1)
     end
 
-    return unless term_program.include?('iterm') && term_version.empty?
+    return unless term_program.include?('iterm')
 
-    # Convert version strings safely into numerical arrays ("3.7.2" ->)
-    current_version = term_version.split('.').map(&:to_i)
     minimum_required = [3, 7, 3]
+    if term_version.empty?
+      puts "\e[31mError:\e[0m Could not determine the iTerm2 version."
+      puts "SlovoKlad requires iTerm2 #{minimum_required.join('.')} or higher."
+      puts 'Update iTerm2 and try again.'
+      exit(1)
+    end
 
-    # Array comparison in Ruby evaluates element-by-element left-to-right natively
-    return unless (current_version <=> minimum_required) < 0
-
-    puts "\e[31mError:\e[0m #{@app_name} requires \e[33miTerm2 version 3.7.3\e[0m or higher."
-    puts 'Reason: older versions have rendering bugs that affect pop-ups containing bidirectional (bidi) characters.'
-    puts "Current detected version: #{term_version}"
-    exit(1)
+    # Compare numeric version components, so e.g. 3.7.10 is newer than 3.7.3.
+    current_version = term_version.scan(/\d+/).map(&:to_i)
+    if current_version.empty? || (current_version <=> minimum_required) < 0
+      puts "\e[31mError:\e[0m #{@app_name} requires \e[33miTerm2 version 3.7.3\e[0m or higher."
+      puts 'Reason: older versions have rendering bugs that affect pop-ups containing bidirectional (bidi) characters.'
+      puts "Current detected version: #{term_version.empty? ? 'unknown' : term_version}"
+      exit(1)
+    end
   end
 
   def run
