@@ -15,7 +15,7 @@ The installer installs the **Ruby application only**. It does not invoke `build.
 
 The installer installs Mise when it is not already available, then uses the Ruby version declared in the repository's `mise.toml` (currently `latest`). It installs Bundler into that Mise-managed Ruby and installs SlovoKlad's gems into the application's private `vendor/bundle` directory. A system-wide Ruby or Bundler installation is not required.
 
-Mise and Ruby are installed for the current user. Native dependencies are installed through the platform's conventional package manager, only after confirmation:
+Mise and Ruby are installed for the current user. Interactive installer choices (such as yes/no and terminal selection) are accepted with a single keypress; pressing Enter selects the displayed default. The data-folder prompt remains a normal text-entry prompt. Native dependencies are installed through the platform's conventional package manager, only after confirmation:
 - **macOS:** Xcode Command Line Tools and Homebrew; if Homebrew is missing, the installer offers to install it using the official Homebrew installer. FriBidi is installed with `brew install fribidi`.
 - **Fedora:** `dnf` installs GCC, make, pkg-config, and `fribidi-devel`.
 - **Debian / Ubuntu / Linux Mint:** `apt` installs build-essential, pkg-config, and `libfribidi-dev`.
