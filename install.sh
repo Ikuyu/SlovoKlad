@@ -37,7 +37,7 @@ case "$(uname -s)" in
   *) fail "Use install.ps1 on Windows." ;;
 
 read_key_choice() {
-  local prompt="$1" choices="$2" default="$3" answer
+  local prompt="$1" choices="$2" default="$3" answer allowed
   if [[ -t 0 ]]; then
     while true; do
       printf '%s %s ' "$prompt" "$choices" >&2
@@ -50,7 +50,6 @@ read_key_choice() {
       allowed="${allowed,,}"
       if [[ "$allowed" == *"$answer"* ]]; then printf '%s' "$answer"; return 0; fi
       printf 'Please press one of the displayed keys.\n' >&2
-      esac
     done
   else
     IFS= read -r answer || true
