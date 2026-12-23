@@ -40,12 +40,20 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'bundle install failed.' }
 } finally { Pop-Location }
 
+$FONT_MANIFEST = Join-Path $InstallDir '.slovoklad-installed-fonts'
+Set-Content -Path $FONT_MANIFEST -Value '' -Encoding UTF8
+
 function Register-UserFont([string]$Source, [string]$Destination, [string]$ExpectedFile) {
-  Copy-Item $Source $Destination -Force
+  if (Test-Path $Destination) {
+    Write-Warning "$ExpectedFile already exists; leaving the existing font untouched."
+    return
+  }
+  Copy-Item $Source $Destination
   $regPath = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
   New-Item -Path $regPath -Force | Out-Null
   $displayName = [IO.Path]::GetFileNameWithoutExtension($ExpectedFile) + ' (TrueType)'
   New-ItemProperty -Path $regPath -Name $displayName -Value $Destination -PropertyType String -Force | Out-Null
+  Add-Content -Path $FONT_MANIFEST -Value $Destination -Encoding UTF8
 }
 function Install-ZipFont([string]$Url, [string]$Archive, [string]$ExpectedFile) {
   $temp = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
