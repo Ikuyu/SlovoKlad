@@ -12,10 +12,21 @@ $DataDirInput = Read-Host "SlovoKlad data folder [$DefaultDataDir] (Enter keeps 
 $DataDir = if ([string]::IsNullOrWhiteSpace($DataDirInput)) { $DefaultDataDir } else { [Environment]::ExpandEnvironmentVariables($DataDirInput.Trim('"')) }
 $DataDir = [IO.Path]::GetFullPath($DataDir)
 
+Write-Host ''
+Write-Host 'SlovoKlad installer' -ForegroundColor Cyan
+Write-Host '───────────────────' -ForegroundColor Cyan
+Write-Host ''
+Write-Host 'This installer:'
+Write-Host '  • Installs the Ruby application and user fonts.'
+Write-Host '  • Creates a terminal launcher and Start Menu/Desktop shortcuts.'
+Write-Host '  • Can add a managed Ghostty configuration block, with a backup'
+Write-Host '    of the existing configuration.'
+Write-Host ''
+Write-Host 'Requirements and manual configuration:'
+Write-Host '  • Ruby and the required native system libraries must already be installed.'
+Write-Host '  • Terminal profile settings and key mappings may require manual configuration.'
+Write-Host ''
 function Info([string]$Message) { Write-Host "[SlovoKlad] $Message" -ForegroundColor Cyan }
-Info 'This installer installs the Ruby app and user fonts, adds a terminal launcher, and creates Start Menu/Desktop shortcuts.'
-Info 'It can add a backed-up, managed Ghostty config block; it does not install Ruby or native system libraries.'
-Info 'iTerm2 profile settings and key mappings must be configured manually; its scrollback preference is left unchanged.'
 function Require-Command([string]$Name) {
   if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) { throw "$Name is required. Install it and run this installer again." }
 }
