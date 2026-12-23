@@ -13,6 +13,16 @@ fail() { printf '[SlovoKlad] ERROR: %s\n' "$*" >&2; exit 1; }
 [[ -d "$INSTALL_DIR" ]] || fail "Installation directory not found: $INSTALL_DIR. Set SLOVOKLAD_INSTALL_DIR if you used a custom location."
 [[ -f "$INSTALL_DIR/.slovoklad-install-marker" ]] || fail "No SlovoKlad installer marker found in $INSTALL_DIR; refusing to remove this directory."
 
+# Prefer the exact locations recorded by the installer, including custom paths.
+if [[ -f "$INSTALL_DIR/.slovoklad-data-dir" ]]; then
+  IFS= read -r recorded_data_dir < "$INSTALL_DIR/.slovoklad-data-dir" || true
+  [[ -n "${recorded_data_dir:-}" ]] && DATA_DIR="$recorded_data_dir"
+fi
+if [[ -f "$INSTALL_DIR/.slovoklad-bin-dir" ]]; then
+  IFS= read -r recorded_bin_dir < "$INSTALL_DIR/.slovoklad-bin-dir" || true
+  [[ -n "${recorded_bin_dir:-}" ]] && BIN_DIR="$recorded_bin_dir"
+fi
+
 printf 'This removes SlovoKlad program files, launchers, and fonts installed by its installer.\n'
 printf 'Personal data folders are never removed (default: %s).\n' "$DATA_DIR"
 printf 'Ghostty personal settings and iTerm2 profile settings will be preserved.\n\n'
