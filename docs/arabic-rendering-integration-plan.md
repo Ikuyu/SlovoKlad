@@ -58,7 +58,13 @@ Stage 1 is therefore validated on both macOS and Linux. These smoke tests do not
 
 ### 2. Add a terminal-image backend
 
-Implement the missing image renderer behind the existing `@terminal_image_renderer` hook. It should:
+**Initial isolated backend and unit tests added; terminal validation is pending.**
+
+`lib/terminal_image_renderer.rb` now provides a small Kitty Graphics Protocol backend independent of Ratatui. It accepts RGBA pixels plus explicit pixel dimensions and terminal-cell placement, chunks base64 payloads, saves/restores the terminal cursor, and deletes the previous image before replacement. `test/terminal_image_renderer_test.rb` covers disabled mode, cell positioning, replacement/clear, malformed pixel data, and environment-based enablement. These tests have been authored but have not yet been run in the maintainer's checkout.
+
+The backend is enabled automatically for Kitty, Ghostty, and WezTerm environment markers, or explicitly with `SLOVOKLAD_KITTY_GRAPHICS=1`. This is an environment heuristic, not an active terminal capability query; iTerm2 and other terminals require explicit opt-in until verified. The backend is not initialized by the application and is not connected to the frame loop yet.
+
+The backend should:
 - display a bitmap at an explicit terminal-cell position;
 - clear or replace the previous image reliably;
 - restore terminal cursor state after image output;
@@ -90,4 +96,4 @@ Keep each test short and include a final punctuation mark so visual reading orde
 
 ## Current decision
 
-Stage 1 now has an initial C API, Ruby/Fiddle adapter, and sequential-render smoke test. The maintainer has successfully compiled and run the test on both macOS and Fedora Linux, including two sequential Arabic renders with one persistent native renderer on each platform. The next gate is Stage 2: implement and independently test a terminal-image backend behind the existing image hook. Keep it isolated from editable fields; do not change global terminal bidi handling. Before wiring the renderer into the application frame loop, review native-resource cleanup, image replacement/clearing, cursor restoration, Kitty Graphics capability detection, and pixel-to-cell placement.
+Stage 1 now has an initial C API, Ruby/Fiddle adapter, and sequential-render smoke test. The maintainer has successfully compiled and run the test on both macOS and Fedora Linux, including two sequential Arabic renders with one persistent native renderer on each platform. Stage 2 now has an isolated Kitty image backend and unit tests, but neither the unit tests nor live terminal placement have been validated by the maintainer yet. Next, run the unit tests, then verify image placement, replacement, clearing, and cursor restoration in Ghostty. Test iTerm2 separately with `SLOVOKLAD_KITTY_GRAPHICS=1` before claiming support there. Keep the backend isolated from editable fields; do not change global terminal bidi handling. Only after these checks should it be initialized behind the existing app hook. Pixel-to-cell sizing still needs an explicit measurement before any editor overlay is attempted.
