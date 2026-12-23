@@ -25,7 +25,7 @@ fi
 
 printf 'This removes SlovoKlad program files, launchers, and fonts installed by its installer.\n'
 printf 'Personal data folders are never removed (default: %s).\n' "$DATA_DIR"
-printf 'Ghostty personal settings and iTerm2 profile settings will be preserved.\n\n'
+printf 'Ghostty personal settings and your iTerm2 profile will be preserved.\n\n'
 if [[ -t 0 ]]; then
   read -r -p 'Continue with uninstall? [y/N] ' answer
 else
@@ -95,6 +95,18 @@ for profile in "$HOME/.profile" "$HOME/.zprofile" "$HOME/.bashrc"; do
     rm -f "$tmp"
   fi
 done
+
+if [[ "$OS" == Darwin && -f "$INSTALL_DIR/.slovoklad-iterm-profile-path" ]]; then
+  ITERM_PROFILE_FILE="$(cat "$INSTALL_DIR/.slovoklad-iterm-profile-path")"
+  EXPECTED_ITERM_PROFILE="$HOME/Library/Application Support/iTerm2/DynamicProfiles/com.ikuyu.slovoklad.json"
+  if [[ "$ITERM_PROFILE_FILE" == "$EXPECTED_ITERM_PROFILE" && -f "$ITERM_PROFILE_FILE" ]]; then
+    ITERM_PROFILE_BACKUP_DIR="$HOME/Library/Application Support/iTerm2/SlovoKladProfileBackups"
+    mkdir -p "$ITERM_PROFILE_BACKUP_DIR"
+    cp -p "$ITERM_PROFILE_FILE" "$ITERM_PROFILE_BACKUP_DIR/com.ikuyu.slovoklad.json.pre-uninstall-$STAMP"
+    rm -f "$ITERM_PROFILE_FILE"
+    info "Removed the managed iTerm2 profile; a copy was retained in $ITERM_PROFILE_BACKUP_DIR."
+  fi
+fi
 
 rm -f "$BIN_DIR/slovoklad"
 rmdir "$BIN_DIR" 2>/dev/null || true
