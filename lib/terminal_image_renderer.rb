@@ -116,7 +116,7 @@ class TerminalImageRenderer
     chunks.each_with_index do |chunk, index|
       more = index == chunks.length - 1 ? 0 : 1
       header = if index.zero?
-                 "a=T,f=32,s=#{image[:width]},v=#{image[:height]}," \
+                 "a=T,f=32,s=#{image[:width]},v=#{image[:height]},C=1," \
                    "c=#{image[:columns]},r=#{image[:rows]},i=#{IMAGE_ID},m=#{more},q=2;"
                else
                  "m=#{more},q=2;"
@@ -126,7 +126,7 @@ class TerminalImageRenderer
   end
 
   def delete_current_image
-    @output.write("\e_Ga=d,d=i,i=#{IMAGE_ID},q=2;\e\\")
+    @output.write("\e_Ga=d,d=I,i=#{IMAGE_ID},q=2;\e\\")
     @displayed = false
   end
 end
