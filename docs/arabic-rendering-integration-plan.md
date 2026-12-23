@@ -27,7 +27,7 @@ Hebrew and Arabic need separate script runs. Latin text embedded in Arabic text 
 
 ### 1. Turn the CLI prototype into a reusable native renderer
 
-**Initial C API added; macOS build/runtime smoke test passed; Linux validation is pending.**
+**Initial C API added; macOS and Linux build/runtime smoke tests passed.**
 
 - `harfbuzz_freetype_renderer.h` declares the opaque renderer/result types and the public API.
 - `harfbuzz_freetype_renderer.c` retains the FreeType library, face, and HarfBuzz font in an `SKRenderer`. Each render creates a fresh HarfBuzz buffer and returns an owned `SKRenderResult`.
@@ -46,7 +46,15 @@ render=2 size=252x62 glyphs=15 clusters=9 rgba_bytes=62496
 PASS: one native renderer completed two sequential Arabic renders.
 ```
 
-This validates the macOS build, Fiddle ABI calls, repeated rendering, returned RGBA data, and glyph metadata for these samples. It does not yet verify display in a terminal, mixed-script run segmentation, editor coordinate mapping, or application integration. **Linux validation is still pending.** Run the same smoke test on Linux before connecting the adapter to the application.
+This validates the macOS build, Fiddle ABI calls, repeated rendering, returned RGBA data, and glyph metadata for these samples. The maintainer then ran the same test on Fedora Linux with the same font and received identical dimensions, glyph counts, cluster counts, and RGBA byte counts:
+
+```text
+render=1 size=655x64 glyphs=39 clusters=23 rgba_bytes=167680
+render=2 size=252x62 glyphs=15 clusters=9 rgba_bytes=62496
+PASS: one native renderer completed two sequential Arabic renders.
+```
+
+Stage 1 is therefore validated on both macOS and Linux. These smoke tests do not by themselves verify terminal display, mixed-script run segmentation, editor coordinate mapping, or application integration.
 
 ### 2. Add a terminal-image backend
 
@@ -82,4 +90,4 @@ Keep each test short and include a final punctuation mark so visual reading orde
 
 ## Current decision
 
-Stage 1 now has an initial C API, Ruby/Fiddle adapter, and sequential-render smoke test. The maintainer has successfully compiled and run the smoke test on macOS, including two sequential Arabic renders with one persistent native renderer. Linux validation remains the next gate. Do not connect this adapter to the application frame loop until the Linux check also passes and resource cleanup has been reviewed. After validation, proceed to Stage 2: the terminal-image backend behind the existing image hook.
+Stage 1 now has an initial C API, Ruby/Fiddle adapter, and sequential-render smoke test. The maintainer has successfully compiled and run the test on both macOS and Fedora Linux, including two sequential Arabic renders with one persistent native renderer on each platform. The next gate is Stage 2: implement and independently test a terminal-image backend behind the existing image hook. Keep it isolated from editable fields; do not change global terminal bidi handling. Before wiring the renderer into the application frame loop, review native-resource cleanup, image replacement/clearing, cursor restoration, Kitty Graphics capability detection, and pixel-to-cell placement.
