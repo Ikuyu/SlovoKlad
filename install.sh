@@ -168,9 +168,10 @@ if [[ "$OS" == macos && -e "$HOME/Applications/SlovoKlad.app" ]]; then
   EXISTING_APP="$HOME/Applications/SlovoKlad.app"
   EXISTING_LAUNCHER="$EXISTING_APP/Contents/MacOS/SlovoKlad"
   if [[ -d "$EXISTING_APP" && ! -L "$EXISTING_APP" &&
+        -f "$EXISTING_APP/Contents/Info.plist" && ! -L "$EXISTING_APP/Contents/Info.plist" &&
         -f "$EXISTING_LAUNCHER" && ! -L "$EXISTING_LAUNCHER" ]] &&
-     grep -Fq 'No supported terminal was selected.' "$EXISTING_LAUNCHER" &&
-     grep -Fq 'tell application "iTerm" to create window with profile "SlovoKlad" command shellCommand' "$EXISTING_LAUNCHER"; then
+     grep -Fq '<string>org.slovoklad.launcher</string>' "$EXISTING_APP/Contents/Info.plist" &&
+     grep -Fq '<key>CFBundleExecutable</key><string>SlovoKlad</string>' "$EXISTING_APP/Contents/Info.plist"; then
     info "An existing SlovoKlad-managed macOS launcher was found; it will be updated."
   else
     fail "A different item already exists at $EXISTING_APP; it will not be overwritten."
