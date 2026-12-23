@@ -33,8 +33,8 @@ The command-line launcher is `~/.local/bin/slovoklad` on macOS/Linux or `%LOCALA
 
 The installer also creates a graphical launcher that opens the TUI in a terminal:
 - macOS: `~/Applications/SlovoKlad.app`; it prefers Ghostty, then iTerm2, then Terminal.
-- Linux: a `.desktop` entry in the user's applications directory; the desktop environment opens its configured terminal.
-- Windows: Start Menu and Desktop shortcuts; Windows Terminal is used when available, otherwise Command Prompt.
+- Linux: a `.desktop` entry in the user's applications directory; it prefers Ghostty when installed, otherwise the desktop environment opens its configured terminal.
+- Windows: Start Menu and Desktop shortcuts; they prefer Ghostty, then Windows Terminal, then Command Prompt.
 
 The installer refuses to overwrite an existing program target directory. It does not run `git pull` or replace local changes.
 
