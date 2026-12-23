@@ -11,12 +11,19 @@ The installer installs the **Ruby application only**. It does not invoke `build.
 
 - Git
 - `curl`, `unzip`, and `tar` on macOS/Linux; `curl.exe` on Windows. When Mise must be bootstrapped on macOS/Linux, `shasum` or `sha256sum` is also required.
-- Native build tools needed by gems with native extensions
-- GNU FriBidi runtime/library
+- Native build tools and GNU FriBidi development files. The guided installer detects and offers to install these dependencies for supported platforms.
 
 The installer installs Mise when it is not already available, then uses the Ruby version declared in the repository's `mise.toml` (currently `latest`). It installs Bundler into that Mise-managed Ruby and installs SlovoKlad's gems into the application's private `vendor/bundle` directory. A system-wide Ruby or Bundler installation is not required.
 
-Mise and Ruby are installed for the current user. The installer does not request administrator privileges or silently install operating-system packages. Install the native build tools and GNU FriBidi for your platform before running the installer; see the platform-specific instructions in the README.
+Mise and Ruby are installed for the current user. Native dependencies are installed through the platform's conventional package manager, only after confirmation:
+- **macOS:** Xcode Command Line Tools and Homebrew; if Homebrew is missing, the installer offers to install it using the official Homebrew installer. FriBidi is installed with `brew install fribidi`.
+- **Fedora:** `dnf` installs GCC, make, pkg-config, and `fribidi-devel`.
+- **Debian / Ubuntu / Linux Mint:** `apt` installs build-essential, pkg-config, and `libfribidi-dev`.
+- **openSUSE Leap / Tumbleweed:** `zypper` installs GCC, make, pkg-config, and `fribidi-devel`.
+- **Arch Linux / Manjaro:** `pacman` installs base-devel, pkgconf, and `fribidi`.
+- **Windows:** MSYS2 MinGW 64-bit installs the compiler toolchain and FriBidi. When winget is available and MSYS2 is missing, the installer offers to install MSYS2 first.
+
+System package installation may request administrator credentials. Declining it stops the installer before Bundler tries to compile native dependencies. Existing package-manager installations are left to their package manager for future updates; the SlovoKlad uninstaller never removes system dependencies. See the README for manual installation commands and Windows MSYS2 details.
 
 ## Installation locations
 
