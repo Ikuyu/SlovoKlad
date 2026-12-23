@@ -5,13 +5,6 @@ $InstallDir = if ($env:SLOVOKLAD_INSTALL_DIR) { $env:SLOVOKLAD_INSTALL_DIR } els
 $FontDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
 $BinDir = Join-Path $InstallDir 'bin'
 $BackupStamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-Write-Host ''
-Write-Host '================================' -ForegroundColor Cyan
-Write-Host '          SLOVOKLAD SETUP' -ForegroundColor Cyan
-Write-Host '================================' -ForegroundColor Cyan
-Write-Host ''
-Write-Host 'Welcome to SlovoKlad!'
-Write-Host ''
 $Documents = [Environment]::GetFolderPath('MyDocuments')
 if ([string]::IsNullOrWhiteSpace($Documents)) { $Documents = Join-Path $env:USERPROFILE 'Documents' }
 $DefaultDataDir = Join-Path $Documents 'SlovoKlad'
