@@ -25,8 +25,10 @@ printf '%s\n' '  5. Offer to add a managed Ghostty configuration block (with a b
 printf '\n%s\n' 'Before you continue:'
 printf '%s\n' '  • No system-wide Ruby or Bundler installation is required.'
 printf '%s\n' '  • On macOS, iTerm2 profile settings and key mappings must be configured manually.'
+printf '%s\n' '    See README.md under "Fonts and Writing Styles" for instructions.'
 printf '%s\n' '  • In iTerm2, turn OFF "Save lines to scrollback in alternate screen mode"'
-printf '%s\n' '    in the profile used for SlovoKlad.'
+printf '%s\n' '    in the profile used for SlovoKlad. See README.md under'
+printf '%s\n' '    "Fonts and Writing Styles" for instructions.'
 printf '\n'
 
 case "$(uname -s)" in
