@@ -13,11 +13,6 @@ info() { printf '\n[SlovoKlad] %s\n' "$*"; }
 warn() { printf '[SlovoKlad] WARNING: %s\n' "$*" >&2; }
 fail() { printf '[SlovoKlad] ERROR: %s\n' "$*" >&2; exit 1; }
 
-printf '\n================================\n'
-printf '%s\n' '          SLOVOKLAD SETUP'
-printf '%s\n\n' '================================'
-printf '%s\n' 'Welcome to SlovoKlad!'
-printf '\n'
 
 case "$(uname -s)" in
   Darwin) OS=macos; FONT_DIR="$HOME/Library/Fonts" ;;
