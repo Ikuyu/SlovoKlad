@@ -98,9 +98,27 @@ Keep each test short and include a final punctuation mark so visual reading orde
 - Repeated rendering after changing the text, to check that old image data is cleared.
 - Fallback rendering when Kitty Graphics is unavailable.
 
-## Current decision
+## Current decision — text-first implementation
 
-Stage 1 now has an initial C API, Ruby/Fiddle adapter, and sequential-render smoke test. The maintainer has successfully compiled and run the test on both macOS and Fedora Linux, including two sequential Arabic renders with one persistent native renderer on each platform. Stage 2 has an isolated Kitty image backend; its maintainer-run unit tests pass (8 runs, 42 assertions), but live terminal placement has not yet been validated. Next, verify image placement, replacement, clearing, and cursor restoration in Ghostty. Test iTerm2 separately with `SLOVOKLAD_KITTY_GRAPHICS=1` before claiming support there. Keep the backend isolated from editable fields; do not change global terminal bidi handling. Only after these checks should it be initialized behind the existing app hook. Pixel-to-cell sizing still needs an explicit measurement before any editor overlay is attempted.
+The raster preview is no longer part of the application. `app.rb` no longer requires or initializes the HarfBuzz/FreeType image renderer or the Kitty image backend, and the post-frame image overlay has been removed. The standalone renderer and Kitty backend files remain in the branch as historical experiments and are not loaded by the app.
+
+The active editor path is text-based:
+- FriBidi determines visual bidi order and the visual-to-logical codepoint map.
+- FriBidi Arabic joining/shaping converts Arabic and Persian letters to Unicode presentation forms before they are projected into visual order.
+- Mandatory ligatures remain disabled so each logical codepoint retains a corresponding visual codepoint position.
+- The original logical Unicode string remains the source of truth for editing.
+- Hebrew and Latin characters are not passed through Arabic shaping; FriBidi continues to handle their bidi ordering.
+
+The maintainer has confirmed that the Arabic sample is joined and displayed correctly as text in the terminal. The focused Arabic shaping test has also passed in the maintainer's environment. Additional mixed-script, Persian, and cursor/selection regression tests have now been added, but have not yet been run.
+
+### Next validation work
+
+1. Run `ruby -Itest test/arabic_text_shaping_test.rb` after the new mixed-script tests are added.
+2. Verify Arabic/Persian mixed with Hebrew, Latin text, digits, punctuation, and combining marks in both Ghostty and iTerm2.
+3. Check cursor movement, selection, deletion, and mouse hit-testing around Arabic combining marks and mixed-direction runs.
+4. Only then consider removing the unused raster prototype files and expanding script coverage.
+
+The older sections below document the raster-rendering experiments for historical context; they are not the current implementation plan.
 
 
 ### Image scaling calibration follow-up
