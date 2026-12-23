@@ -101,3 +101,8 @@ Keep each test short and include a final punctuation mark so visual reading orde
 ## Current decision
 
 Stage 1 now has an initial C API, Ruby/Fiddle adapter, and sequential-render smoke test. The maintainer has successfully compiled and run the test on both macOS and Fedora Linux, including two sequential Arabic renders with one persistent native renderer on each platform. Stage 2 now has an isolated Kitty image backend and unit tests, but neither the unit tests nor live terminal placement have been validated by the maintainer yet. Next, run the unit tests, then verify image placement, replacement, clearing, and cursor restoration in Ghostty. Test iTerm2 separately with `SLOVOKLAD_KITTY_GRAPHICS=1` before claiming support there. Keep the backend isolated from editable fields; do not change global terminal bidi handling. Only after these checks should it be initialized behind the existing app hook. Pixel-to-cell sizing still needs an explicit measurement before any editor overlay is attempted.
+
+
+### Image scaling calibration follow-up
+
+The preview now supplies only its intended column count to the Kitty placement command. The terminal derives the row count from the source image aspect ratio. The Kitty Graphics Protocol specifies that supplying both columns and rows scales the image into that cell rectangle, while supplying only one dimension preserves the source aspect ratio. This avoids forcing the bitmap into a guessed 8x16 cell geometry. It remains a raster preview; it does not turn the image into native terminal text or remove bitmap antialiasing.
