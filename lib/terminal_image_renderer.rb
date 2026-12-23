@@ -18,6 +18,10 @@ class TerminalImageRenderer
     @image_id = ((Process.pid << 12) ^ object_id) & 0xFFFF_FFFF
     @image_id = 1 if @image_id.zero?
     @displayed = false
+    @transmitted = false
+    @source_pixels = nil
+    @source_dimensions = nil
+    @placement_id = 1
   end
 
   def supported?
@@ -34,18 +38,25 @@ class TerminalImageRenderer
     return false unless supported?
 
     image = normalize_request(request)
-    delete_current_image if @displayed
+    source_dimensions = [image[:width], image[:height]]
+    source_changed = @transmitted &&
+                     (@source_dimensions != source_dimensions || @source_pixels != image[:pixels])
+    delete_current_image if source_changed
 
     @output.write("\e7")
     begin
       @output.write("\e[#{image[:y] + 1};#{image[:x] + 1}H")
-      transmit_and_display(image)
+      transmit_image(image) unless @transmitted
+      place_image(image)
       @output.flush
       @displayed = true
     ensure
       @output.write("\e8")
       @output.flush
     end
+
+    @source_dimensions = source_dimensions
+    @source_pixels = image[:pixels].dup
 
     true
   end
@@ -54,6 +65,9 @@ class TerminalImageRenderer
     return false unless supported? && @displayed
 
     delete_current_image
+    @transmitted = false
+    @source_pixels = nil
+    @source_dimensions = nil
     @output.flush
     true
   end
@@ -110,7 +124,7 @@ class TerminalImageRenderer
     raise ArgumentError, "Invalid terminal image request: #{e.message}"
   end
 
-  def transmit_and_display(image)
+  def transmit_image(image)
     encoded = Base64.strict_encode64(image[:pixels])
     chunks = encoded.scan(/.{1,#{CHUNK_SIZE}}/)
 
@@ -123,9 +137,13 @@ class TerminalImageRenderer
                end
       @output.write("\e_G#{header}#{chunk}\e\\")
     end
+    @transmitted = true
+  end
 
-    # Transmission stores the image; placement is a separate Kitty action.
-    placement = ["a=p", "i=#{@image_id}"]
+  def place_image(image)
+    # A stable placement ID lets the terminal replace the previous location
+    # without deleting or retransmitting the source pixels.
+    placement = ["a=p", "i=#{@image_id}", "p=#{@placement_id}"]
     placement << "c=#{image[:columns]}" if image[:columns]
     placement << "r=#{image[:rows]}" if image[:rows]
     placement.concat(['C=1', 'q=2'])
@@ -135,5 +153,6 @@ class TerminalImageRenderer
   def delete_current_image
     @output.write("\e_Ga=d,d=I,i=#{@image_id},q=2;\e\\")
     @displayed = false
+    @transmitted = false
   end
 end
