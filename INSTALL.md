@@ -22,9 +22,21 @@ The installer checks Ruby and Bundler and runs `bundle install`. It does not sil
 - macOS / Linux: `~/.local/share/slovoklad`
 - Windows: `%LOCALAPPDATA%\SlovoKlad`
 
-The launcher is placed in `~/.local/bin/slovoklad` on macOS/Linux or `%LOCALAPPDATA%\SlovoKlad\bin\slovoklad.cmd` on Windows. Add that directory to PATH if it is not already there.
+The installer asks where SlovoKlad should keep personal data. The default is the user's **Documents/SlovoKlad** folder; enter another path at the prompt to choose a different location. On Linux, the installer uses the Documents path reported by `xdg-user-dir` when available. The selected folder is created if needed and becomes the working directory for the launcher, so the default library file (`slovoklad.json`) is stored there. The application still stores its preferences separately in the operating system's standard per-user configuration directory.
 
-The installer refuses to overwrite an existing target directory. It does not run `git pull` or replace local changes.
+- macOS / Linux program: `~/.local/share/slovoklad`
+- Windows program: `%LOCALAPPDATA%\SlovoKlad`
+- macOS / Linux data: `~/Documents/SlovoKlad` by default
+- Windows data: the Windows Documents known folder, then `SlovoKlad`
+
+The command-line launcher is `~/.local/bin/slovoklad` on macOS/Linux or `%LOCALAPPDATA%\SlovoKlad\bin\slovoklad.cmd` on Windows. The installer adds its launcher directory to the user's PATH; open a new terminal session before using `slovoklad` from any working directory.
+
+The installer also creates a graphical launcher that opens the TUI in a terminal:
+- macOS: `~/Applications/SlovoKlad.app`; it prefers Ghostty, then iTerm2, then Terminal.
+- Linux: a `.desktop` entry in the user's applications directory; the desktop environment opens its configured terminal.
+- Windows: Start Menu and Desktop shortcuts; Windows Terminal is used when available, otherwise Command Prompt.
+
+The installer refuses to overwrite an existing program target directory. It does not run `git pull` or replace local changes.
 
 ## Fonts
 
@@ -52,10 +64,10 @@ iTerm2 stores settings per profile. The installer deliberately does not change t
 Complete these remaining steps in the profile used for SlovoKlad:
 
 1. **Profiles → Keys:** set **Left Option Key** to **Esc+**.
-3. **Profiles → Keys → Key Mappings → Presets → Import:** import `SlovoKlad.itermkeymap`. Review the preset first: it maps Command+1 through Command+5 to SlovoKlad shortcuts, so those combinations no longer switch tabs in that profile.
-4. **Profiles → Pointer:** enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu**.
-5. **Profiles → Text:** use JetBrains Mono Regular as the regular font and Victor Mono Regular as the Non-ASCII font.
-6. In **Manage Special Exceptions for this Font**, assign:
+2. **Profiles → Keys → Key Mappings → Presets → Import:** import `SlovoKlad.itermkeymap`. Review the preset first: it maps Command+1 through Command+5 to SlovoKlad shortcuts, so those combinations no longer switch tabs in that profile.
+3. **Profiles → Pointer:** enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu**.
+4. **Profiles → Text:** use JetBrains Mono Regular as the regular font and Victor Mono Regular as the Non-ASCII font.
+5. In **Manage Special Exceptions for this Font**, assign:
    - `U+2500`–`U+259F` → JetBrains Mono (or your box-drawing font)
    - `U+0590`–`U+05FF` → Bloxwap Mono Hebrew
    - `U+0600`–`U+06FF` → Bloxwap Mono Arabic
