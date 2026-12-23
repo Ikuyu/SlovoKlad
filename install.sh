@@ -68,7 +68,7 @@ if [[ "$OS" == macos ]]; then
       printf '\nDetected terminals: Ghostty and iTerm2 (%s).\n' "${ITERM_VERSION:-version unknown}"
       printf 'Choose the terminal for the SlovoKlad app shortcut: [G]hostty or [i]Term2 [G]: '
       read -r TERMINAL_INPUT || true
-      case "${TERMINAL_INPUT,,}" in i|iterm|iterm2) TERMINAL_CHOICE=iterm ;; *) TERMINAL_CHOICE=ghostty ;; esac
+      case "$(printf '%s' "$TERMINAL_INPUT" | tr '[:upper:]' '[:lower:]')" in i|iterm|iterm2) TERMINAL_CHOICE=iterm ;; *) TERMINAL_CHOICE=ghostty ;; esac
     else
       TERMINAL_CHOICE=ghostty
     fi
@@ -85,7 +85,7 @@ if [[ "$OS" == macos ]]; then
   elif [[ "$TERMINAL_CHOICE" == ghostty ]]; then
     info "Selected Ghostty."
   else
-    info "No supported terminal app detected; the launcher will use macOS Terminal as a fallback."
+    fail "SlovoKlad requires Ghostty or iTerm2 on macOS. Install one of them and run the installer again."
   fi
 fi
 
@@ -291,13 +291,8 @@ end run
 APPLESCRIPT
     ;;
   *)
-    osascript - "$DATA_DIR" "$BIN_DIR/slovoklad" <<'APPLESCRIPT'
-on run argv
-  set shellCommand to "cd " & quoted form of (item 1 of argv) & " && " & quoted form of (item 2 of argv)
-  tell application "Terminal" to do script shellCommand
-  tell application "Terminal" to activate
-end run
-APPLESCRIPT
+    echo "No supported terminal was selected." >&2
+    exit 1
     ;;
 esac
 LAUNCHER
