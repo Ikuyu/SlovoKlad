@@ -1367,7 +1367,12 @@ class RatinField
   # aligned with the original logical text.
   def shape_arabic_codepoints(logical_codepoints, levels_ptr)
     count = logical_codepoints.length
-    return logical_codepoints if count.zero?
+    contains_arabic = logical_codepoints.any? do |codepoint|
+      (0x0600..0x08FF).cover?(codepoint) ||
+        (0xFB50..0xFEFF).cover?(codepoint) ||
+        (0x10EC0..0x10EFF).cover?(codepoint)
+    end
+    return logical_codepoints unless contains_arabic
 
     input_ptr = FFI::MemoryPointer.new(:uint32, count)
     input_ptr.write_array_of_uint32(logical_codepoints)
