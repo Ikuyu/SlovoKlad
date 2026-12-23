@@ -12,11 +12,13 @@ class TerminalImageRenderer
   CHUNK_SIZE = 4096
   IMAGE_ID = 31
 
-  attr_reader :supported
+  attr_reader :supported, :image_id
 
   def initialize(output: $stdout, env: ENV, supported: nil)
     @output = output
     @supported = supported.nil? ? detect_support(env) : !!supported
+    @image_id = ((Process.pid << 12) ^ object_id) & 0xFFFF_FFFF
+    @image_id = 1 if @image_id.zero?
     @displayed = false
   end
 
@@ -117,7 +119,7 @@ class TerminalImageRenderer
       more = index == chunks.length - 1 ? 0 : 1
       header = if index.zero?
                  "a=T,f=32,s=#{image[:width]},v=#{image[:height]},C=1," \
-                   "c=#{image[:columns]},r=#{image[:rows]},i=#{IMAGE_ID},m=#{more},q=2;"
+                   "c=#{image[:columns]},r=#{image[:rows]},i=#{@image_id},m=#{more},q=2;"
                else
                  "m=#{more},q=2;"
                end
