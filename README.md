@@ -355,6 +355,16 @@ For macOS, **Bloxwap Mono Hebrew** is the recommended Hebrew fallback when displ
 
 Install **Bloxwap Mono Hebrew** separately (for example, with Font Book). Select **Regular** for normal text.
 
+For the Arabic HarfBuzz/FreeType renderer smoke test on Linux, use **Bloxwap Mono Arabic** from the [official Bloxwap Font download page](https://bloxwap.github.io/font/docs/installation/). Download `BloxwapMonoArabic.zip`, extract `BloxwapMonoArabic-Regular.ttf`, and install it for your user:
+
+```bash
+mkdir -p ~/.local/share/fonts
+cp BloxwapMonoArabic-Regular.ttf ~/.local/share/fonts/
+fc-cache -f
+```
+
+Use the installed font file as the `FONT_FILE` argument when running `ruby harfbuzz_freetype_renderer_test.rb FONT_FILE`. The Arabic family includes Latin, Greek, and Cyrillic characters as well as Arabic.
+
 For iTerm2, use:
 
 1. **JetBrains Mono Regular** as the regular font.
