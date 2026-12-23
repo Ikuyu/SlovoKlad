@@ -180,7 +180,7 @@ SlovoKlad manages the terminal's bidirectional-text mode itself; the RTL setting
 
 ## Additional terminal configuration
 
-For iTerm2, enable **Settings → Profiles → Terminal → Save lines to scrollback in alternate screen mode**. SlovoKlad uses the alternate screen, and this setting is required to retain scrolled-off lines in the iTerm2 scrollback buffer.
+For iTerm2, turn off **Settings → Profiles → Terminal → Save lines to scrollback in alternate screen mode** if you encounter scrollback problems while using SlovoKlad.
 
 The repository's [Ghostty configuration example](ghostty-config.txt) contains additional SlovoKlad-related settings and key bindings. Review it before copying it into `~/.config/ghostty/config`, because it also contains personal appearance settings such as theme, background, and font size.
 
