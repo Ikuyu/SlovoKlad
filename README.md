@@ -353,17 +353,9 @@ For Hebrew and Cyrillic, handwritten letters can look different from their print
 
 For macOS, **Bloxwap Mono Hebrew** is the recommended Hebrew fallback when displaying Hebrew with niqqud. It is a monospaced font with Hebrew glyphs and OpenType mark positioning. In testing with SlovoKlad, its Hebrew text and niqqud rendered correctly in Ghostty and iTerm2. The longer Hebrew test also remained correctly positioned during and after resizing in Ghostty. Terminal and font versions may behave differently, so verify the result in your own setup.
 
-Install **Bloxwap Mono Hebrew** separately (for example, with Font Book). Select **Regular** for normal text.
+Install **Bloxwap Mono Hebrew** separately (for example, with Font Book). The **Regular** style is sufficient for normal text.
 
-For the Arabic HarfBuzz/FreeType renderer smoke test on Linux, use **Bloxwap Mono Arabic** from the [official Bloxwap Font download page](https://bloxwap.github.io/font/docs/installation/). Download `BloxwapMonoArabic.zip`, extract `BloxwapMonoArabic-Regular.ttf`, and install it for your user:
-
-```bash
-mkdir -p ~/.local/share/fonts
-cp BloxwapMonoArabic-Regular.ttf ~/.local/share/fonts/
-fc-cache -f
-```
-
-Use the installed font file as the `FONT_FILE` argument when running `ruby harfbuzz_freetype_renderer_test.rb FONT_FILE`. The Arabic family includes Latin, Greek, and Cyrillic characters as well as Arabic.
+**Bloxwap Mono Arabic** is the recommended font for displaying Arabic text in SlovoKlad. It is available from the [official Bloxwap Font download page](https://bloxwap.github.io/font/docs/installation/). Download `BloxwapMonoArabic.zip`, extract `BloxwapMonoArabic-Regular.ttf`, and install it for your user. The **Regular** style is sufficient; no additional font weights are required. The Arabic family also includes Latin, Greek, and Cyrillic characters.
 
 For iTerm2, use:
 
