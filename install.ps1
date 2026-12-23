@@ -62,6 +62,8 @@ Push-Location $InstallDir
 try {
   & $MiseExe install
   if ($LASTEXITCODE -ne 0) { throw 'Mise could not install the configured Ruby version.' }
+  & $MiseExe exec -- ruby -e 'require "rubygems/version"; abort "Ruby 3.2 or newer is required." if Gem::Version.new(RUBY_VERSION) < Gem::Version.new("3.2")'
+  if ($LASTEXITCODE -ne 0) { throw 'SlovoKlad requires Ruby 3.2 or newer; check mise.toml.' }
   $env:BUNDLE_GEMFILE = Join-Path $InstallDir 'Gemfile'
   & $MiseExe exec -- bundle --version
   if ($LASTEXITCODE -ne 0) {
@@ -198,7 +200,7 @@ $Launcher = Join-Path $BinDir 'slovoklad.cmd'
 @echo off
 set "BUNDLE_GEMFILE=$InstallDir\Gemfile"
 pushd "$InstallDir"
-"$MiseExe" exec -- bundle exec ruby -e "Dir.chdir(ARGV.shift); load ARGV.shift" "$DataDir" "$InstallDir\app.rb" %*
+"$MiseExe" exec -- bundle exec ruby -C "$DataDir" "$InstallDir\app.rb" %*
 set "EXIT_CODE=%ERRORLEVEL%"
 popd
 exit /b %EXIT_CODE%
