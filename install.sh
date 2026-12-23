@@ -44,7 +44,7 @@ read_key_choice() {
       printf '%s %s ' "$prompt" "$choices" >&2
       answer=''
       IFS= read -r -n 1 answer || true
-      printf '\\n'
+      printf '\n' >&2
       answer="${answer,,}"
       [[ -z "$answer" ]] && answer="$default"
       case "$answer" in
