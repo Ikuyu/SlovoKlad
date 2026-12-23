@@ -1,0 +1,77 @@
+# SlovoKlad installation
+
+The supported installer entry points are:
+
+- macOS / Linux: `install.sh`
+- Windows PowerShell: `install.ps1`
+
+The installer installs the **Ruby application only**. It does not invoke `build.rb`, Tebako, or create an executable.
+
+## Prerequisites
+
+- Git
+- Ruby 3.2 or newer
+- Bundler
+- Native build tools needed by gems with native extensions
+- GNU FriBidi runtime/library
+
+The installer checks Ruby and Bundler and runs `bundle install`. It does not silently install a Ruby toolchain or request administrator privileges to install system libraries. Follow the platform-specific dependency instructions in the README if a native dependency is missing.
+
+## Installation locations
+
+- macOS / Linux: `~/.local/share/slovoklad`
+- Windows: `%LOCALAPPDATA%\SlovoKlad`
+
+The launcher is placed in `~/.local/bin/slovoklad` on macOS/Linux or `%LOCALAPPDATA%\SlovoKlad\bin\slovoklad.cmd` on Windows. Add that directory to PATH if it is not already there.
+
+The installer refuses to overwrite an existing target directory. It does not run `git pull` or replace local changes.
+
+## Fonts
+
+The installer downloads the official Bloxwap Mono Hebrew and Arabic family archives and installs their Regular TTF faces for the current user. On macOS, it also requests JetBrains Mono through Homebrew when Homebrew is available.
+
+**Not yet automated:** Victor Mono installation, and JetBrains Mono installation on Linux/Windows. Install those from their official project sources before applying the full recommended iTerm2 font setup. The installer never installs fonts system-wide or requires administrator privileges.
+
+Official font sources:
+- [Bloxwap Font installation and downloads](https://bloxwap.github.io/font/docs/installation/)
+- [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)
+- [Victor Mono](https://github.com/rubjo/victor-mono)
+
+## Ghostty
+
+The installer backs up the existing config and appends a marked SlovoKlad settings block if one is not already present. It does not replace personal appearance settings such as theme, background, or font size.
+
+The following README configuration still needs to be merged manually into Ghostty's config for the full keyboard experience: the custom keybindings in [ghostty-config.txt](ghostty-config.txt). The installer currently adds font fallback and mouse-shift capture only. On macOS, add:
+
+```ini
+macos-option-as-alt = left
+```
+
+Restart Ghostty after changing its config or installing fonts.
+
+## iTerm2 (macOS)
+
+iTerm2 stores settings per profile. Its current profile UUID and existing key mappings are user-specific, so the installer does not overwrite the iTerm2 preferences plist or import a keymap preset automatically.
+
+Complete these steps in the profile used for SlovoKlad:
+
+1. **Profiles → Terminal:** enable **Save lines to scrollback in alternate screen mode**. This is required for SlovoKlad's scrollback workflow.
+2. **Profiles → Keys:** set **Left Option Key** to **Esc+**.
+3. **Profiles → Keys → Key Mappings → Presets → Import:** import `SlovoKlad.itermkeymap`. Review the preset first: it maps Command+1 through Command+5 to SlovoKlad shortcuts, so those combinations no longer switch tabs in that profile.
+4. **Profiles → Pointer:** enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu**.
+5. **Profiles → Text:** use JetBrains Mono Regular as the regular font and Victor Mono Regular as the Non-ASCII font.
+6. In **Manage Special Exceptions for this Font**, assign:
+   - `U+2500`–`U+259F` → JetBrains Mono (or your box-drawing font)
+   - `U+0590`–`U+05FF` → Bloxwap Mono Hebrew
+   - `U+0600`–`U+06FF` → Bloxwap Mono Arabic
+   - `U+FB50`–`U+FDFF` → Bloxwap Mono Arabic
+   - `U+FE70`–`U+FEFF` → Bloxwap Mono Arabic
+
+The alternate-screen scrollback option is intentionally called out as a required setting, not an optional troubleshooting suggestion. iTerm2's official documentation describes that option as controlling whether lines that scroll off the top in alternate-screen mode are saved to scrollback: https://iterm2.com/documentation-preferences-profiles-terminal.html
+
+## What the installer does not promise
+
+- It does not install or configure iTerm2 itself.
+- It does not overwrite existing terminal profiles or user key mappings.
+- It cannot guarantee that a terminal/font combination renders every mixed-direction string identically; verify Hebrew niqqud and Arabic shaping in your own terminal.
+- It does not install the optional executable build. That can be added later once the separate build branch is ready.
