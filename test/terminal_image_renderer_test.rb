@@ -35,7 +35,7 @@ class TerminalImageRendererTest < Minitest::Test
     assert_includes output, "\e7"
     assert_includes output, "\e[3;5H"
     assert_includes output, "a=t,f=32,s=2,v=1,i=#{@renderer.image_id}"
-    assert_includes output, "a=p,i=#{@renderer.image_id},c=2,r=1,C=1"
+    assert_includes output, "a=p,i=#{@renderer.image_id},p=1,c=2,r=1,C=1"
     assert_includes output, "\e8"
     assert output.index("\e7") < output.index("a=t")
     assert output.index("a=t") < output.index("a=p")
@@ -47,7 +47,7 @@ class TerminalImageRendererTest < Minitest::Test
     request = @request.reject { |key, _| key == :rows }
 
     assert @renderer.display_terminal_image(request)
-    assert_includes @output.string, "a=p,i=#{@renderer.image_id},c=2,C=1"
+    assert_includes @output.string, "a=p,i=#{@renderer.image_id},p=1,c=2,C=1"
     refute_includes @output.string, "a=p,i=#{@renderer.image_id},c=2,r="
   end
 
@@ -55,7 +55,7 @@ class TerminalImageRendererTest < Minitest::Test
     request = @request.reject { |key, _| %i[columns rows].include?(key) }
 
     assert @renderer.display_terminal_image(request)
-    assert_includes @output.string, "a=p,i=#{@renderer.image_id},C=1,q=2"
+    assert_includes @output.string, "a=p,i=#{@renderer.image_id},p=1,C=1,q=2"
     refute_match(/a=p[^;]*[cr]=/, @output.string)
   end
 
