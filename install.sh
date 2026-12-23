@@ -33,6 +33,69 @@ case "$(uname -s)" in
   *) fail "Use install.ps1 on Windows." ;;
 esac
 
+ask_to_install() {
+  local prompt="$1" answer
+  [[ -t 0 ]] || fail "$prompt Run the installer interactively to approve dependency installation."
+  printf '%s [y/N] ' "$prompt"
+  IFS= read -r answer || true
+  [[ "$answer" == [yY] || "$answer" == [yY][eE][sS] ]] || fail "Dependency installation was declined."
+}
+run_as_root() {
+  if [[ "$EUID" -eq 0 ]]; then "$@"
+  elif command -v sudo >/dev/null 2>&1; then sudo "$@"
+  else fail "Administrator privileges are required to install system dependencies (sudo not found)."; fi
+}
+ensure_native_dependencies() {
+  if [[ "$OS" == macos ]]; then
+    if ! xcode-select -p >/dev/null 2>&1; then
+      ask_to_install "Xcode Command Line Tools are required. Start their installation now?"
+      xcode-select --install || true
+      fail "Finish installing Xcode Command Line Tools, then run the SlovoKlad installer again."
+    fi
+    if ! command -v brew >/dev/null 2>&1; then
+      ask_to_install "Homebrew is not installed. Install Homebrew now? Its official installer may request your macOS password."
+      NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+      if [[ -x /opt/homebrew/bin/brew ]]; then eval "$(/opt/homebrew/bin/brew shellenv)"
+      elif [[ -x /usr/local/bin/brew ]]; then eval "$(/usr/local/bin/brew shellenv)"
+      fi
+    fi
+    command -v brew >/dev/null 2>&1 || fail "Homebrew installation did not complete."
+    if ! brew list --versions fribidi >/dev/null 2>&1; then
+      ask_to_install "GNU FriBidi is not installed through Homebrew. Install it now?"
+      brew install fribidi
+    fi
+    return
+  fi
+  local os_id os_like manager
+  local -a packages
+  os_id="$(. /etc/os-release 2>/dev/null; printf '%s' "${ID:-}")"
+  os_like="$(. /etc/os-release 2>/dev/null; printf '%s' "${ID_LIKE:-}")"
+  case " $os_id $os_like " in
+    *" fedora "*|*" rhel "*|*" centos "*) manager=dnf; packages=(gcc make pkgconf-pkg-config fribidi-devel) ;;
+    *" opensuse "*|*" suse "*) manager=zypper; packages=(gcc make pkg-config fribidi-devel) ;;
+    *" debian "*|*" ubuntu "*|*" linuxmint "*) manager=apt-get; packages=(build-essential pkg-config libfribidi-dev) ;;
+    *" arch "*|*" manjaro "*) manager=pacman; packages=(base-devel pkgconf fribidi) ;;
+    *) fail "Unsupported Linux distribution ($os_id). Install a C compiler, make, pkg-config, and the GNU FriBidi development package, then rerun the installer." ;;
+  esac
+  local need_install=0
+  command -v cc >/dev/null 2>&1 || need_install=1
+  command -v make >/dev/null 2>&1 || need_install=1
+  if ! command -v pkg-config >/dev/null 2>&1 || ! pkg-config --exists fribidi; then need_install=1; fi
+  if [[ "$need_install" -eq 1 ]]; then
+    ask_to_install "Native build tools and GNU FriBidi development files are missing. Install them using $manager?"
+    case "$manager" in
+      apt-get) run_as_root apt-get update; run_as_root apt-get install -y "${packages[@]}" ;;
+      dnf) run_as_root dnf install -y "${packages[@]}" ;;
+      zypper) run_as_root zypper --non-interactive install "${packages[@]}" ;;
+      pacman) run_as_root pacman -S --needed --noconfirm "${packages[@]}" ;;
+    esac
+  fi
+  command -v cc >/dev/null 2>&1 || fail "A C compiler is still unavailable after dependency installation."
+  command -v make >/dev/null 2>&1 || fail "make is still unavailable after dependency installation."
+  pkg-config --exists fribidi || fail "GNU FriBidi development files are still unavailable after dependency installation."
+}
+ensure_native_dependencies
+
 DOCUMENTS_DIR="$HOME/Documents"
 [[ -d "$DOCUMENTS_DIR" ]] && DOCUMENTS_DIR="$(cd "$DOCUMENTS_DIR" && pwd -P)"
 DEFAULT_DATA_DIR="$DOCUMENTS_DIR/SlovoKlad"
@@ -87,7 +150,7 @@ if [[ "$OS" == macos ]]; then
   fi
   if [[ "$TERMINAL_CHOICE" == iterm ]]; then
     [[ -n "$ITERM_VERSION" ]] || fail "Could not determine the installed iTerm2 version. SlovoKlad requires iTerm2 3.7.3 or newer."
-    ruby -e 'v=ARGV[0].scan(/\d+/).map(&:to_i); exit((v <=> [3,7,3]) >= 0 ? 0 : 1)' "$ITERM_VERSION" ||
+    awk -F. -v v="$ITERM_VERSION" 'BEGIN { split(v,a,/[^0-9]+/); exit !((a[1]>3) || (a[1]==3 && (a[2]>7 || (a[2]==7 && a[3]>=3)))) }' ||
       fail "SlovoKlad requires iTerm2 3.7.3 or newer; detected $ITERM_VERSION. Update iTerm2 or choose Ghostty."
     info "Selected iTerm2 $ITERM_VERSION (minimum required: 3.7.3)."
   elif [[ "$TERMINAL_CHOICE" == ghostty ]]; then
