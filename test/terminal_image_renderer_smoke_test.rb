@@ -61,6 +61,11 @@ begin
   puts 'Showing Arabic image below the anchor for 8 seconds...'
   $stdout.flush
 
+  # Hide Ghostty's blinking text cursor while the raster image is visible;
+  # it can otherwise appear over the Arabic question mark at the image edge.
+  $stdout.write("\e[?25l")
+  $stdout.flush
+
   terminal.display_terminal_image(
     pixels: image.pixels,
     width: image.width,
@@ -74,6 +79,8 @@ begin
   sleep 8
 ensure
   terminal.close
+  $stdout.write("\e[?25h")
+  $stdout.flush
   native&.close
 end
 
