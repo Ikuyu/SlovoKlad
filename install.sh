@@ -15,12 +15,13 @@ fail() { printf '[SlovoKlad] ERROR: %s\n' "$*" >&2; exit 1; }
 printf '\nSlovoKlad installer\n'
 printf '%s\n' '───────────────────' ''
 printf '%s\n' 'This installer:'
-printf '%s\n' '  • Installs the Ruby application and user fonts.'
-printf '%s\n' '  • Creates a terminal launcher and a graphical application shortcut.'
+printf '%s\n' '  • Installs Mise, the Ruby version configured for SlovoKlad, and its gems.'
+printf '%s\n' '  • Installs user fonts and creates terminal and graphical launchers.'
 printf '%s\n' '  • Can add a managed Ghostty configuration block, with a backup'
 printf '%s\n' '    of the existing configuration.'
 printf '\n%s\n' 'Requirements and manual configuration:'
-printf '%s\n' '  • Ruby and the required native system libraries must already be installed.'
+printf '%s\n' '  • Native build tools and GNU FriBidi must be installed for your platform.'
+printf '%s\n' '  • No system Ruby or Bundler installation is required.'
 printf '%s\n' '  • iTerm2 profile settings and key mappings require manual configuration.'
 printf '%s\n' '  • In iTerm2, "Save lines to scrollback in alternate screen mode"'
 printf '%s\n' '    must be turned OFF in the profile used for SlovoKlad.'
@@ -51,11 +52,9 @@ case "$DATA_DIR" in
   "~/"*) DATA_DIR="$HOME/${DATA_DIR#~/}" ;;
 esac
 
-for cmd in git curl unzip ruby bundle; do
+for cmd in git curl unzip; do
   command -v "$cmd" >/dev/null || fail "$cmd is required; install it and retry."
 done
-ruby -e 'require "rubygems/version"; exit(Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.2") ? 0 : 1)' ||
-  fail "Ruby 3.2 or newer is required."
 
 TERMINAL_CHOICE=terminal
 if [[ "$OS" == macos ]]; then
@@ -122,8 +121,33 @@ if [[ "$OS" == linux ]]; then
   printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/applications" > "$INSTALL_DIR/.slovoklad-app-dir"
 fi
 
-info "Installing Ruby dependencies"
-(cd "$INSTALL_DIR" && bundle install)
+MISE_BIN="$(command -v mise || true)"
+if [[ -z "$MISE_BIN" && -x "$HOME/.local/bin/mise" ]]; then
+  MISE_BIN="$HOME/.local/bin/mise"
+fi
+if [[ -z "$MISE_BIN" ]]; then
+  info "Installing Mise"
+  mkdir -p "$HOME/.local/bin"
+  curl --fail --location --silent --show-error https://mise.run |
+    MISE_INSTALL_PATH="$HOME/.local/bin/mise" sh
+  MISE_BIN="$HOME/.local/bin/mise"
+fi
+[[ -x "$MISE_BIN" ]] || fail "Mise installation failed."
+export PATH="$(dirname "$MISE_BIN"):$PATH"
+
+info "Installing the Ruby version configured for SlovoKlad with Mise"
+(cd "$INSTALL_DIR" && "$MISE_BIN" install)
+if ! (cd "$INSTALL_DIR" && "$MISE_BIN" exec -- bundle --version >/dev/null 2>&1); then
+  info "Installing Bundler into the Mise-managed Ruby"
+  (cd "$INSTALL_DIR" && "$MISE_BIN" exec -- gem install bundler)
+fi
+info "Installing SlovoKlad gems into its private vendor/bundle directory"
+(
+  cd "$INSTALL_DIR"
+  export BUNDLE_GEMFILE="$INSTALL_DIR/Gemfile"
+  "$MISE_BIN" exec -- bundle config set --local path vendor/bundle
+  "$MISE_BIN" exec -- bundle install
+)
 
 FONT_MANIFEST="$INSTALL_DIR/.slovoklad-installed-fonts"
 : > "$FONT_MANIFEST"
@@ -144,7 +168,7 @@ install_official_font() {
   fi
 }
 info "Installing JetBrains Mono Regular"
-JETBRAINS_URL="$(curl --fail --location --silent --show-error https://api.github.com/repos/JetBrains/JetBrainsMono/releases/latest | ruby -rjson -e 'release=JSON.parse(STDIN.read); asset=release.fetch("assets").find { |item| item.fetch("name").end_with?(".zip") }; abort "No JetBrains Mono ZIP asset found" unless asset; puts asset.fetch("browser_download_url")')"
+JETBRAINS_URL="$(cd "$INSTALL_DIR" && "$MISE_BIN" exec -- ruby -rjson -e 'release=JSON.parse(STDIN.read); asset=release.fetch("assets").find { |item| item.fetch("name").end_with?(".zip") }; abort "No JetBrains Mono ZIP asset found" unless asset; puts asset.fetch("browser_download_url")' < <(curl --fail --location --silent --show-error https://api.github.com/repos/JetBrains/JetBrainsMono/releases/latest))"
 install_official_font "$JETBRAINS_URL" "JetBrainsMono-Regular.ttf" "jetbrains-mono.zip"
 info "Installing Victor Mono Regular"
 install_official_font "https://raw.githubusercontent.com/rubjo/victor-mono/a5d059ff7a098a4c63ca74ab4c9ff8b9876534bf/public/VictorMonoAll.zip" "VictorMono-Regular.ttf" "victor-mono.zip"
@@ -245,9 +269,9 @@ fi
 mkdir -p "$BIN_DIR"
 cat > "$BIN_DIR/slovoklad" <<LAUNCHER
 #!/usr/bin/env bash
-cd "$DATA_DIR"
+cd "$INSTALL_DIR"
 export BUNDLE_GEMFILE="$INSTALL_DIR/Gemfile"
-exec bundle exec ruby "$INSTALL_DIR/app.rb" "\$@"
+exec "$MISE_BIN" exec -- bundle exec ruby -e 'Dir.chdir(ARGV.shift); load ARGV.shift' "$DATA_DIR" "$INSTALL_DIR/app.rb" "\$@"
 LAUNCHER
 chmod +x "$BIN_DIR/slovoklad"
 
