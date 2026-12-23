@@ -120,7 +120,7 @@ Install the GNU FriBidi library and development files for a manual installation:
 | Arch Linux | `sudo pacman -S fribidi` |
 | Windows (MSYS2 MinGW 64-bit) | `pacman -S mingw-w64-x86_64-fribidi` |
 
-On Windows, make sure `C:\\msys64\\mingw64\\bin` is on `PATH` so Ruby can find `libfribidi-0.dll`.
+On Windows, make sure `C:\msys64\mingw64\bin` is on `PATH` so Ruby can find `libfribidi-0.dll`.
 
 Install [Mise](https://mise.jdx.dev) if it is not already installed. Mise reads the project's Ruby version from `mise.toml`; use `mise exec --` for project commands unless you have configured Mise shell activation.
 
