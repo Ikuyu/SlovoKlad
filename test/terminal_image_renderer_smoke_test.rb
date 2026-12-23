@@ -47,7 +47,6 @@ begin
   # Approximate terminal cell dimensions for placement. Kitty scales the
   # raster image to this cell rectangle; the source remains full-resolution.
   columns = [(image.width.to_f / 8).ceil, 1].max
-  rows = [(image.height.to_f / 16).ceil, 1].max
 
   puts "Font: #{font_path}"
   puts "Rendered #{image.width}x#{image.height}px; #{image.glyphs.length} glyphs."
@@ -72,8 +71,7 @@ begin
     height: image.height,
     x: 2,
     y: 3,
-    columns: columns,
-    rows: rows
+    columns: columns
   )
 
   sleep 8
