@@ -100,10 +100,14 @@ if [[ "$OS" == linux && -e "${XDG_DATA_HOME:-$HOME/.local/share}/applications/sl
   fail "The desktop launcher already exists; move or remove it before installing."
 fi
 
-mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR" "$FONT_DIR" "$DATA_DIR"
+mkdir -p "$DATA_DIR"
+DATA_DIR="$(cd "$DATA_DIR" && pwd -P)"
+mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR" "$FONT_DIR"
 info "Cloning SlovoKlad into $INSTALL_DIR"
 git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
 : > "$INSTALL_DIR/.slovoklad-install-marker"
+printf '%s\n' "$DATA_DIR" > "$INSTALL_DIR/.slovoklad-data-dir"
+printf '%s\n' "$BIN_DIR" > "$INSTALL_DIR/.slovoklad-bin-dir"
 
 info "Installing Ruby dependencies"
 (cd "$INSTALL_DIR" && bundle install)
