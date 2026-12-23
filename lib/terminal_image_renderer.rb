@@ -37,15 +37,10 @@ class TerminalImageRenderer
     return false unless supported?
 
     image = normalize_request(request)
-    # Re-transmit on each display. Some terminal resize paths discard the
-    # stored Kitty image even though the image ID remains known to the client.
-    delete_current_image if @displayed
-
     @output.write("\e7")
     begin
       @output.write("\e[#{image[:y] + 1};#{image[:x] + 1}H")
-      transmit_image(image)
-      place_image(image)
+      transmit_and_display_image(image)
       @output.flush
       @displayed = true
     ensure
@@ -120,28 +115,27 @@ class TerminalImageRenderer
     raise ArgumentError, "Invalid terminal image request: #{e.message}"
   end
 
-  def transmit_image(image)
+  # Transmit and display in one Kitty command. This avoids a visible gap
+  # between sending the pixels and placing the image after a screen clear.
+  def transmit_and_display_image(image)
     encoded = Base64.strict_encode64(image[:pixels])
     chunks = encoded.scan(/.{1,#{CHUNK_SIZE}}/)
 
     chunks.each_with_index do |chunk, index|
       more = index == chunks.length - 1 ? 0 : 1
       header = if index.zero?
-                 "a=t,f=32,s=#{image[:width]},v=#{image[:height]},i=#{@image_id},m=#{more},q=2;"
+                 fields = ["a=T", "f=32", "s=#{image[:width]}", "v=#{image[:height]}",
+                           "i=#{@image_id}", "m=#{more}"]
+                 fields << "c=#{image[:columns]}" if image[:columns]
+                 fields << "r=#{image[:rows]}" if image[:rows]
+                 fields.concat(['C=1', 'q=2'])
+                 "#{fields.join(',')};"
                else
                  "m=#{more},q=2;"
                end
       @output.write("\e_G#{header}#{chunk}\e\\")
     end
     @transmitted = true
-  end
-
-  def place_image(image)
-    placement = ["a=p", "i=#{@image_id}"]
-    placement << "c=#{image[:columns]}" if image[:columns]
-    placement << "r=#{image[:rows]}" if image[:rows]
-    placement.concat(['C=1', 'q=2'])
-    @output.write("\e_G#{placement.join(',')};\e\\")
   end
 
   def delete_current_image
