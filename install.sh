@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 REPO_URL="https://github.com/Ikuyu/SlovoKlad.git"
-REPO_BRANCH="${SLOVOKLAD_BRANCH:-main}"
+REPO_BRANCH="${SLOVOKLAD_BRANCH:-feature/cross-platform-installer}"
 INSTALL_DIR="${SLOVOKLAD_INSTALL_DIR:-$HOME/.local/share/slovoklad}"
 BIN_DIR="${SLOVOKLAD_BIN_DIR:-$HOME/.local/bin}"
 FONT_TMP="$(mktemp -d)"
@@ -288,7 +288,7 @@ install_official_font() {
   font="$(find "$extract" -type f -iname "$expected" -print -quit)"
   [[ -n "$font" ]] || fail "Could not find $expected in $archive."
   if [[ -e "$FONT_DIR/$expected" ]]; then
-    warn "$expected already exists; leaving the existing font untouched."
+    info "$expected already exists; skipping."
   else
     cp "$font" "$FONT_DIR/$expected"
     printf '%s\n' "$FONT_DIR/$expected" >> "$FONT_MANIFEST"
@@ -300,7 +300,7 @@ curl --fail --location --silent --show-error \
   "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/master/fonts/ttf/JetBrainsMono-Regular.ttf" \
   -o "$JETBRAINS_FONT_TMP"
 if [[ -e "$FONT_DIR/JetBrainsMono-Regular.ttf" ]]; then
-  warn "JetBrainsMono-Regular.ttf already exists; leaving the existing font untouched."
+  info "JetBrainsMono-Regular.ttf already exists; skipping."
 else
   cp "$JETBRAINS_FONT_TMP" "$FONT_DIR/JetBrainsMono-Regular.ttf"
   printf '%s\n' "$FONT_DIR/JetBrainsMono-Regular.ttf" >> "$FONT_MANIFEST"
@@ -397,7 +397,7 @@ GHOSTTY
     } >> "$GHOSTTY_CONFIG"
     info "Added SlovoKlad Ghostty settings and keybindings."
   else
-    warn "A SlovoKlad-managed Ghostty block already exists; left it unchanged."
+    info "SlovoKlad Ghostty settings already exist; skipping."
   fi
 fi
 
@@ -513,8 +513,9 @@ if [[ "$OS" == macos && "$TERMINAL_CHOICE" == iterm ]]; then
   mkdir -p "$ITERM_PROFILE_DIR" "$ITERM_PROFILE_BACKUP_DIR"
   if [[ -e "$ITERM_PROFILE_FILE" ]]; then
     cp -p "$ITERM_PROFILE_FILE" "$ITERM_PROFILE_BACKUP_DIR/com.ikuyu.slovoklad.json.pre-install-$BACKUP_SUFFIX"
-    warn "Backed up the existing SlovoKlad iTerm2 dynamic profile."
+    info "Existing SlovoKlad iTerm2 profile found; backed it up before updating."
   fi
+  [[ -f "$INSTALL_DIR/SlovoKlad.itermprofile.json" ]] || fail "The SlovoKlad iTerm2 profile is missing from $INSTALL_DIR. Check that the installer and application checkout use the same branch ($REPO_BRANCH)."
   cp "$INSTALL_DIR/SlovoKlad.itermprofile.json" "$ITERM_PROFILE_FILE"
   printf '%s\n' "$ITERM_PROFILE_FILE" > "$INSTALL_DIR/.slovoklad-iterm-profile-path"
   info "Added the SlovoKlad iTerm2 profile. iTerm2 reloads dynamic profiles automatically."
