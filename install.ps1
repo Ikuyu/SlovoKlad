@@ -10,6 +10,7 @@ if ([string]::IsNullOrWhiteSpace($Documents)) { $Documents = Join-Path $env:USER
 $DefaultDataDir = Join-Path $Documents 'SlovoKlad'
 $DataDirInput = Read-Host "SlovoKlad data folder [$DefaultDataDir] (Enter keeps default)"
 $DataDir = if ([string]::IsNullOrWhiteSpace($DataDirInput)) { $DefaultDataDir } else { [Environment]::ExpandEnvironmentVariables($DataDirInput.Trim('"')) }
+$DataDir = [IO.Path]::GetFullPath($DataDir)
 
 function Info([string]$Message) { Write-Host "[SlovoKlad] $Message" -ForegroundColor Cyan }
 function Require-Command([string]$Name) {
@@ -19,7 +20,6 @@ Require-Command git
 Require-Command ruby
 Require-Command bundle
 Require-Command curl.exe
-Require-Command tar.exe
 $rubyVersion = ruby -e 'print RUBY_VERSION'
 if ([version]$rubyVersion -lt [version]'3.2') { throw 'Ruby 3.2 or newer is required.' }
 if (Test-Path $InstallDir) { throw "Target already exists: $InstallDir. The installer will not overwrite existing files." }
