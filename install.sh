@@ -405,8 +405,6 @@ exec "$MISE_BIN" exec -- bundle exec ruby -C "$DATA_DIR" "$INSTALL_DIR/app.rb" "
 LAUNCHER
 chmod +x "$BIN_DIR/slovoklad"
 
-if [[ "$OS" == macos ]]; then
-fi
 info "Installed source: $INSTALL_DIR"
 info "Launcher: $BIN_DIR/slovoklad"
 info "Data folder: $DATA_DIR"
