@@ -129,6 +129,10 @@ if [[ -z "$MISE_BIN" && -x "$HOME/.local/bin/mise" ]]; then
   MISE_BIN="$HOME/.local/bin/mise"
 fi
 if [[ -z "$MISE_BIN" ]]; then
+  command -v tar >/dev/null || fail "tar is required to install Mise."
+  if ! command -v shasum >/dev/null && ! command -v sha256sum >/dev/null; then
+    fail "shasum or sha256sum is required to verify the Mise download."
+  fi
   info "Installing Mise"
   mkdir -p "$HOME/.local/bin"
   curl --fail --location --silent --show-error https://mise.run |
