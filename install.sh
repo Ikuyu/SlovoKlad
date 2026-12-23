@@ -140,6 +140,7 @@ export PATH="$(dirname "$MISE_BIN"):$PATH"
 
 info "Installing the Ruby version configured for SlovoKlad with Mise"
 (cd "$INSTALL_DIR" && "$MISE_BIN" install)
+(cd "$INSTALL_DIR" && "$MISE_BIN" exec -- ruby -e 'require "rubygems/version"; abort "Ruby 3.2 or newer is required." if Gem::Version.new(RUBY_VERSION) < Gem::Version.new("3.2")')
 if ! (cd "$INSTALL_DIR" && "$MISE_BIN" exec -- bundle --version >/dev/null 2>&1); then
   info "Installing Bundler into the Mise-managed Ruby"
   (cd "$INSTALL_DIR" && "$MISE_BIN" exec -- gem install bundler)
@@ -274,7 +275,7 @@ cat > "$BIN_DIR/slovoklad" <<LAUNCHER
 #!/usr/bin/env bash
 cd "$INSTALL_DIR"
 export BUNDLE_GEMFILE="$INSTALL_DIR/Gemfile"
-exec "$MISE_BIN" exec -- bundle exec ruby -e 'Dir.chdir(ARGV.shift); load ARGV.shift' "$DATA_DIR" "$INSTALL_DIR/app.rb" "\$@"
+exec "$MISE_BIN" exec -- bundle exec ruby -C "$DATA_DIR" "$INSTALL_DIR/app.rb" "\$@"
 LAUNCHER
 chmod +x "$BIN_DIR/slovoklad"
 
