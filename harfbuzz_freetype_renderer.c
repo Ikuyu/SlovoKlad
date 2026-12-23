@@ -124,7 +124,8 @@ void sk_render_result_destroy(SKRenderResult *result) {
 int sk_renderer_render(SKRenderer *renderer, const char *utf8,
                        size_t utf8_length, const char *script,
                        const char *direction, const char *language,
-                       uint32_t pixel_size, uint8_t red, uint8_t green,
+                       uint32_t pixel_size, uint32_t hinting_mode,
+                       uint8_t red, uint8_t green,
                        uint8_t blue, SKRenderResult **result_out,
                        char *error_message, size_t error_capacity) {
     hb_buffer_t *buffer = NULL;
@@ -135,6 +136,7 @@ int sk_renderer_render(SKRenderer *renderer, const char *utf8,
     int min_x = 0, min_y = 0, max_x = 0, max_y = 0;
     int have_ink = 0;
     int64_t pen_x = 0, pen_y = 0;
+    FT_Int32 load_flags = SK_FT_LOAD_FLAGS;
 
     if (result_out) *result_out = NULL;
     if (!renderer || !utf8 || !script || !direction || !language || !result_out) {
@@ -149,6 +151,12 @@ int sk_renderer_render(SKRenderer *renderer, const char *utf8,
         sk_set_error(error_message, error_capacity, "Pixel size must be between 8 and 256.");
         return 0;
     }
+    if (hinting_mode > 2) {
+        sk_set_error(error_message, error_capacity, "Hinting mode must be 0 (normal), 1 (light), or 2 (none).");
+        return 0;
+    }
+    if (hinting_mode == 1) load_flags = FT_LOAD_NO_BITMAP | FT_LOAD_TARGET_LIGHT;
+    if (hinting_mode == 2) load_flags = FT_LOAD_NO_BITMAP | FT_LOAD_NO_HINTING;
     if (strcmp(direction, "rtl") != 0 && strcmp(direction, "ltr") != 0) {
         sk_set_error(error_message, error_capacity, "Direction must be 'rtl' or 'ltr'.");
         return 0;
@@ -158,6 +166,7 @@ int sk_renderer_render(SKRenderer *renderer, const char *utf8,
         sk_set_error(error_message, error_capacity, "Could not set the FreeType font size.");
         return 0;
     }
+    hb_ft_font_set_load_flags(renderer->font, load_flags);
     hb_ft_font_changed(renderer->font);
 
     buffer = hb_buffer_create();
@@ -196,7 +205,7 @@ int sk_renderer_render(SKRenderer *renderer, const char *utf8,
     result->glyph_count = glyph_count;
 
     for (unsigned int i = 0; i < glyph_count; i++) {
-        if (FT_Load_Glyph(renderer->face, infos[i].codepoint, SK_FT_LOAD_FLAGS) ||
+        if (FT_Load_Glyph(renderer->face, infos[i].codepoint, load_flags) ||
             FT_Render_Glyph(renderer->face->glyph, FT_RENDER_MODE_NORMAL)) {
             sk_set_error(error_message, error_capacity, "FreeType could not rasterize a shaped glyph.");
             goto cleanup;
