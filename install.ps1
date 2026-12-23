@@ -35,7 +35,10 @@ Write-Host ''
 function Info([string]$Message) { Write-Host "[SlovoKlad] $Message" -ForegroundColor Cyan }
 function Read-KeyChoice([string]$Prompt, [string[]]$Choices, [string]$Default) {
   while ($true) {
-    Write-Host "$Prompt [$($Choices -join '/')]" -NoNewline
+    $choiceLabels = @($Choices | ForEach-Object {
+      if ($_ -eq $Default) { $_.ToUpperInvariant() } else { $_ }
+    })
+    Write-Host "$Prompt [$($choiceLabels -join '/')]" -NoNewline
     if ([Console]::IsInputRedirected) {
       $answer = Read-Host
     } else {
