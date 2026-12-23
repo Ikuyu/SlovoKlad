@@ -14,7 +14,7 @@ fail() { printf '[SlovoKlad] ERROR: %s\n' "$*" >&2; exit 1; }
 
 info "This installer installs the Ruby app and user fonts, adds a terminal launcher, and creates a GUI shortcut."
 info "It can add a backed-up, managed Ghostty config block; it does not install Ruby or native system libraries."
-info "iTerm2 profile settings and key mappings must be configured manually; its scrollback preference is left unchanged."
+info "iTerm2 profile settings and key mappings must be configured manually; alternate-screen scrollback must be turned OFF in the profile used for SlovoKlad."
 info "Executable packaging is not included. See INSTALL.md for the manual steps and limitations."
 
 case "$(uname -s)" in
@@ -215,11 +215,11 @@ chmod +x "$BIN_DIR/slovoklad"
 
 if [[ "$OS" == macos ]]; then
   cat <<'ITERM'
-iTerm2 note:
-  The README recommends turning OFF "Save lines to scrollback in alternate screen mode"
-  only if you encounter scrollback problems while using SlovoKlad.
-  The installer deliberately leaves this profile-specific preference unchanged.
-  Other recommended iTerm2 setup steps are documented in INSTALL.md.
+iTerm2 required setting:
+  Before launching SlovoKlad, turn OFF "Save lines to scrollback in alternate screen mode"
+  in the iTerm2 profile you use for SlovoKlad. This must always be OFF while using SlovoKlad.
+  The installer leaves this profile-specific preference unchanged; it cannot safely choose
+  which iTerm2 profile you use. Other required setup steps are documented in INSTALL.md.
 ITERM
 fi
 info "Installed source: $INSTALL_DIR"
@@ -309,7 +309,8 @@ Before using SlovoKlad in iTerm2, complete these profile settings manually:
   4. Profiles > Text: JetBrains Mono Regular; Victor Mono Regular as Non-ASCII.
   5. Font exceptions: U+2500-U+259F JetBrains Mono; U+0590-U+05FF Bloxwap Hebrew;
      U+0600-U+06FF, U+FB50-FDFF and U+FE70-FEFF Bloxwap Arabic.
-  Alternate-screen scrollback is unchanged; turn it OFF only if scrollback problems occur.
+  REQUIRED: turn OFF "Save lines to scrollback in alternate screen mode" in this profile.
+  Keep it OFF whenever you use SlovoKlad. The installer cannot change profile-specific settings.
   Full instructions: INSTALL.md
 ITERM_STEPS
   fi
