@@ -52,7 +52,8 @@ class ArabicTextShapingTest < Minitest::Test
     assert_operator presentation_forms, :>, 0
     assert_equal logical_text.codepoints.length, rendered.codepoints.length
     assert_equal logical_text, field.text
-    assert_equal 4, rendered.scan(/[שלום]/).length
+    hebrew_letters = rendered.codepoints.count { |codepoint| (0x05D0..0x05EA).cover?(codepoint) }
+    assert_equal 4, hebrew_letters
     assert_includes rendered, 'SlovoKlad'
     assert_includes rendered, '123'
   end
@@ -86,5 +87,4 @@ class ArabicTextShapingTest < Minitest::Test
     assert_equal expected_cursor, field.cursor_index
     assert_equal expected_selection, field.selection_start
   end
-
 end
