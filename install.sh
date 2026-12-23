@@ -193,15 +193,27 @@ esac
 if [[ "$OS" == linux ]]; then
   APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
   mkdir -p "$APP_DIR"
-  cat > "$APP_DIR/slovoklad.desktop" <<DESKTOP
+  if command -v ghostty >/dev/null; then
+    cat > "$APP_DIR/slovoklad.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
 Name=SlovoKlad
-Comment=Launch SlovoKlad in a terminal
+Comment=Launch SlovoKlad in Ghostty
+Exec=ghostty --working-directory="$DATA_DIR" -e "$BIN_DIR/slovoklad"
+Terminal=false
+Categories=Education;Utility;
+DESKTOP
+  else
+    cat > "$APP_DIR/slovoklad.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=SlovoKlad
+Comment=Launch SlovoKlad in the default terminal
 Exec="$BIN_DIR/slovoklad"
 Terminal=true
 Categories=Education;Utility;
 DESKTOP
+  fi
   chmod 644 "$APP_DIR/slovoklad.desktop"
   info "Desktop launcher: $APP_DIR/slovoklad.desktop"
 else
