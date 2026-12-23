@@ -286,15 +286,20 @@ FONT_MANIFEST="$INSTALL_DIR/.slovoklad-installed-fonts"
 : > "$FONT_MANIFEST"
 
 install_official_font() {
-  local url="$1" expected="$2" archive="$3" extract="$FONT_TMP/${3%.zip}-extract"
+  local url="$1" expected="$2" archive="$3"
+  local archive_path="$FONT_TMP/download-$(date +%s)-$$.zip"
+  local extract="$FONT_TMP/${3%.zip}-extract"
   mkdir -p "$extract"
   if [[ "$url" != https://* ]]; then
     printf '[SlovoKlad] ERROR: Invalid download URL for %s: %q\n' "$expected" "$url" >&2
     fail "The font download URL was not a valid HTTPS URL."
   fi
   info "Downloading $expected from $url"
-  curl --fail --location --silent --show-error --url "$url" -o "$FONT_TMP/$archive"
-  unzip -q "$FONT_TMP/$archive" -d "$extract"
+  curl --fail --location --silent --show-error --url "$url" -o "$archive_path" ||
+    fail "Could not download $archive."
+  [[ -s "$archive_path" ]] || fail "The downloaded archive $archive is empty."
+  unzip -q "$archive_path" -d "$extract" ||
+    fail "Could not extract $archive."
   local font
   font="$(find "$extract" -type f -iname "$expected" -print -quit)"
   [[ -n "$font" ]] || fail "Could not find $expected in $archive."
