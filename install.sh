@@ -27,9 +27,6 @@ printf '%s\n' '  5. Offer to add a managed Ghostty configuration block (with a b
 printf '\n%s\n' 'Before you continue:'
 printf '%s\n' '  • No system-wide Ruby or Bundler installation is required.'
 printf '%s\n' '  • On macOS, the installer adds a dedicated SlovoKlad profile to iTerm2 when selected.'
-printf '%s\n' '  • In iTerm2, turn OFF "Save lines to scrollback in alternate screen mode"'
-printf '%s\n' '    in the profile used for SlovoKlad. See README.md under'
-printf '%s\n' '    "Fonts and Writing Styles" for instructions.'
 printf '\n'
 
 case "$(uname -s)" in
@@ -152,44 +149,6 @@ for cmd in git curl unzip; do
 done
 
 TERMINAL_CHOICE=terminal
-if [[ "$OS" == macos ]]; then
-  GHOSTTY_APP=""
-  ITERM_APP=""
-  for candidate in /Applications/Ghostty.app "$HOME/Applications/Ghostty.app"; do
-    [[ -d "$candidate" ]] && GHOSTTY_APP="$candidate" && break
-  done
-  for candidate in /Applications/iTerm.app "$HOME/Applications/iTerm.app"; do
-    [[ -d "$candidate" ]] && ITERM_APP="$candidate" && break
-  done
-  ITERM_VERSION=""
-  if [[ -n "$ITERM_APP" ]]; then
-    ITERM_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ITERM_APP/Contents/Info.plist" 2>/dev/null || true)"
-    [[ -n "$ITERM_VERSION" ]] || ITERM_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$ITERM_APP/Contents/Info.plist" 2>/dev/null || true)"
-  fi
-  if [[ -n "$GHOSTTY_APP" && -n "$ITERM_APP" ]]; then
-    if [[ -t 0 ]]; then
-      printf '\nDetected terminals: Ghostty and iTerm2 (%s).\n' "${ITERM_VERSION:-version unknown}"
-      TERMINAL_INPUT="$(read_key_choice 'Choose the terminal for the SlovoKlad app shortcut: Ghostty or iTerm2?' '[G/i]' 'g')"
-      case "$TERMINAL_INPUT" in i) TERMINAL_CHOICE=iterm ;; *) TERMINAL_CHOICE=ghostty ;; esac
-    else
-      TERMINAL_CHOICE=ghostty
-    fi
-  elif [[ -n "$GHOSTTY_APP" ]]; then
-    TERMINAL_CHOICE=ghostty
-  elif [[ -n "$ITERM_APP" ]]; then
-    TERMINAL_CHOICE=iterm
-  fi
-  if [[ "$TERMINAL_CHOICE" == iterm ]]; then
-    [[ -n "$ITERM_VERSION" ]] || fail "Could not determine the installed iTerm2 version. SlovoKlad requires iTerm2 3.7.3 or newer."
-    awk -F. -v v="$ITERM_VERSION" 'BEGIN { split(v,a,/[^0-9]+/); exit !((a[1]>3) || (a[1]==3 && (a[2]>7 || (a[2]==7 && a[3]>=3)))) }' ||
-      fail "SlovoKlad requires iTerm2 3.7.3 or newer; detected $ITERM_VERSION. Update iTerm2 or choose Ghostty."
-    info "Selected iTerm2 $ITERM_VERSION (minimum required: 3.7.3)."
-  elif [[ "$TERMINAL_CHOICE" == ghostty ]]; then
-    info "Selected Ghostty."
-  else
-    fail "SlovoKlad requires Ghostty or iTerm2 on macOS. Install one of them and run the installer again."
-  fi
-fi
 
 if [[ "$OS" == macos && -e "$HOME/Applications/SlovoKlad.app" ]]; then
   fail "The macOS launcher already exists at $HOME/Applications/SlovoKlad.app; move or remove it before installing."
@@ -527,8 +486,6 @@ LAUNCHER
 
 The SlovoKlad profile includes its fonts, Unicode exceptions, and key mappings.
   In iTerm2, enable both right-click and Control-click reporting to apps under Settings > Pointer.
-  REQUIRED: turn OFF "Save lines to scrollback in alternate screen mode" in the SlovoKlad profile.
-  Keep it OFF whenever you use SlovoKlad; the installer deliberately leaves this setting unchanged.
   Command+1 through Command+5 are SlovoKlad shortcuts in this profile, not tab-switching shortcuts.
   Full instructions: INSTALL.md
 ITERM_STEPS
