@@ -49,13 +49,17 @@ begin
   columns = [(image.width.to_f / 8).ceil, 1].max
   rows = [(image.height.to_f / 16).ceil, 1].max
 
-  warn "Font: #{font_path}"
-  warn "Rendered #{image.width}x#{image.height}px; #{image.glyphs.length} glyphs."
-  # Put a visible text anchor at terminal row 3, column 3. The image is
-  # explicitly positioned one row below it (zero-based x=2, y=3).
-  $stdout.write("\e[3;3HKitty image anchor")
+  puts "Font: #{font_path}"
+  puts "Rendered #{image.width}x#{image.height}px; #{image.glyphs.length} glyphs."
+  puts 'The anchor will be at row 3, column 3; the image directly below it.'
   $stdout.flush
-  warn 'Showing Arabic image below the anchor (row 4, column 3) for 8 seconds...'
+
+  # Print all diagnostics before moving the cursor. Keep the anchor and image
+  # placement independent of stderr/stdout buffering and shell output.
+  $stdout.write("\e[3;3H\e[2KKitty image anchor")
+  $stdout.flush
+  puts 'Showing Arabic image below the anchor for 8 seconds...'
+  $stdout.flush
 
   terminal.display_terminal_image(
     pixels: image.pixels,
