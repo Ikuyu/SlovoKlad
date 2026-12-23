@@ -60,8 +60,9 @@ ensure_native_dependencies() {
       fi
     fi
     command -v brew >/dev/null 2>&1 || fail "Homebrew installation did not complete."
-    if ! brew list --versions fribidi >/dev/null 2>&1; then
-      ask_to_install "GNU FriBidi is not installed through Homebrew. Install it now?"
+    if ! { command -v pkg-config >/dev/null 2>&1 && pkg-config --exists fribidi; } &&
+       ! brew list --versions fribidi >/dev/null 2>&1; then
+      ask_to_install "GNU FriBidi is not available. Install it through Homebrew now?"
       brew install fribidi
     fi
     return
