@@ -122,6 +122,9 @@ if [[ "$OS" == linux ]]; then
 fi
 
 MISE_BIN="$(command -v mise || true)"
+if [[ -n "$MISE_BIN" && ! -x "$MISE_BIN" ]]; then
+  MISE_BIN=""
+fi
 if [[ -z "$MISE_BIN" && -x "$HOME/.local/bin/mise" ]]; then
   MISE_BIN="$HOME/.local/bin/mise"
 fi
