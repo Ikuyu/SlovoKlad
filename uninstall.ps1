@@ -40,13 +40,14 @@ if (Test-Path $FontManifest) {
   $regPath = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
   foreach ($fontPath in (Get-Content $FontManifest | Where-Object { $_ })) {
     $fullFontPath = [IO.Path]::GetFullPath($fontPath)
-    if (-not $fullFontPath.StartsWith([IO.Path]::GetFullPath($FontDir), [StringComparison]::OrdinalIgnoreCase)) {
+    $fontRoot = [IO.Path]::GetFullPath($FontDir).TrimEnd('\') + '\'
+    if (-not $fullFontPath.StartsWith($fontRoot, [StringComparison]::OrdinalIgnoreCase)) {
       Write-Warning "Ignoring font path outside the user font directory: $fullFontPath"
       continue
     }
     $displayName = [IO.Path]::GetFileNameWithoutExtension($fullFontPath) + ' (TrueType)'
     $registered = Get-ItemProperty -Path $regPath -Name $displayName -ErrorAction SilentlyContinue
-    if ($registered -and $registered.$displayName -eq $fullFontPath) {
+    if ($registered -and $registered.PSObject.Properties[$displayName] -and $registered.PSObject.Properties[$displayName].Value -eq $fullFontPath) {
       Remove-ItemProperty -Path $regPath -Name $displayName -ErrorAction SilentlyContinue
     }
     Remove-Item -LiteralPath $fullFontPath -Force -ErrorAction SilentlyContinue
