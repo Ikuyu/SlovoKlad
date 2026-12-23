@@ -34,11 +34,11 @@ class TerminalImageRendererTest < Minitest::Test
     output = @output.string
     assert_includes output, "\e7"
     assert_includes output, "\e[3;5H"
-    assert_includes output, "a=T,f=32,s=2,v=1,i=#{@renderer.image_id}"
+    assert_includes output, "a=t,f=32,s=2,v=1,i=#{@renderer.image_id}"
     assert_includes output, "a=p,i=#{@renderer.image_id},c=2,r=1,C=1"
     assert_includes output, "\e8"
-    assert output.index("\e7") < output.index("a=T")
-    assert output.index("a=T") < output.index("a=p")
+    assert output.index("\e7") < output.index("a=t")
+    assert output.index("a=t") < output.index("a=p")
     assert output.index("a=p") < output.index("\e8")
   end
 
