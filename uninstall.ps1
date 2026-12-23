@@ -1,0 +1,73 @@
+# SlovoKlad uninstaller for Windows PowerShell 5.1+
+$ErrorActionPreference = 'Stop'
+$InstallDir = if ($env:SLOVOKLAD_INSTALL_DIR) { $env:SLOVOKLAD_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA 'SlovoKlad' }
+$FontDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
+$LauncherDir = Join-Path $InstallDir 'bin'
+$FontManifest = Join-Path $InstallDir '.slovoklad-installed-fonts'
+$Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$DataDir = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'SlovoKlad'
+
+function Info([string]$Message) { Write-Host "[SlovoKlad] $Message" -ForegroundColor Cyan }
+if (-not (Test-Path $InstallDir)) {
+  throw "SlovoKlad installation not found at $InstallDir. Set SLOVOKLAD_INSTALL_DIR if you used a custom location."
+}
+
+Write-Host ''
+Write-Host 'This removes SlovoKlad program files, launchers, and fonts installed by its installer.'
+Write-Host "Your personal data folder will be kept: $DataDir"
+Write-Host 'Ghostty personal settings will be preserved.'
+$answer = Read-Host 'Continue with uninstall? [y/N]'
+if ($answer -notin @('y','Y','yes','YES')) {
+  Info 'Uninstall cancelled.'
+  return
+}
+
+# Remove only the two shortcuts created by the installer.
+$StartMenuDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
+$DesktopDir = [Environment]::GetFolderPath('Desktop')
+Remove-Item (Join-Path $StartMenuDir 'SlovoKlad.lnk') -Force -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $DesktopDir 'SlovoKlad.lnk') -Force -ErrorAction SilentlyContinue
+
+# Remove only PATH entries that point to this installation's launcher directory.
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+$keptEntries = @($userPath -split ';' | Where-Object {
+  $_ -and ([IO.Path]::GetFullPath($_.TrimEnd('\')) -ine [IO.Path]::GetFullPath($LauncherDir.TrimEnd('\')))
+})
+[Environment]::SetEnvironmentVariable('Path', ($keptEntries -join ';'), 'User')
+
+# Remove only font files recorded by this installer and matching registry entries.
+if (Test-Path $FontManifest) {
+  $regPath = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
+  foreach ($fontPath in (Get-Content $FontManifest | Where-Object { $_ })) {
+    $fullFontPath = [IO.Path]::GetFullPath($fontPath)
+    if (-not $fullFontPath.StartsWith([IO.Path]::GetFullPath($FontDir), [StringComparison]::OrdinalIgnoreCase)) {
+      Write-Warning "Ignoring font path outside the user font directory: $fullFontPath"
+      continue
+    }
+    $displayName = [IO.Path]::GetFileNameWithoutExtension($fullFontPath) + ' (TrueType)'
+    $registered = Get-ItemProperty -Path $regPath -Name $displayName -ErrorAction SilentlyContinue
+    if ($registered -and $registered.$displayName -eq $fullFontPath) {
+      Remove-ItemProperty -Path $regPath -Name $displayName -ErrorAction SilentlyContinue
+    }
+    Remove-Item -LiteralPath $fullFontPath -Force -ErrorAction SilentlyContinue
+  }
+}
+
+# Back up Ghostty config, then remove only SlovoKlad's marked block.
+$GhosttyConfig = Join-Path $env:APPDATA 'ghostty\config'
+if (Test-Path $GhosttyConfig) {
+  $configText = Get-Content -LiteralPath $GhosttyConfig -Raw
+  $pattern = '(?ms)^# >>> SLOVOKLAD MANAGED SETTINGS >>>\r?\n.*?^# <<< SLOVOKLAD MANAGED SETTINGS <<<\r?\n?'
+  if ($configText -match $pattern) {
+    Copy-Item $GhosttyConfig "$GhosttyConfig.pre-uninstall-$Stamp"
+    $updated = [regex]::Replace($configText, $pattern, '')
+    Set-Content -LiteralPath $GhosttyConfig -Value $updated -NoNewline -Encoding UTF8
+    Info "Removed the managed Ghostty block (backup: $GhosttyConfig.pre-uninstall-$Stamp)."
+  }
+}
+
+Remove-Item -LiteralPath $InstallDir -Recurse -Force
+Info 'SlovoKlad program files and installer-created launchers have been removed.'
+Info "Personal data was kept at: $DataDir"
+Info 'Any iTerm2 profile changes or imported key mappings must be reviewed manually; this uninstaller does not alter iTerm2.'
+Info 'Open a new terminal session to refresh PATH.'
