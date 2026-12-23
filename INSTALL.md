@@ -10,12 +10,12 @@ The installer installs the **Ruby application only**. It does not invoke `build.
 ## Prerequisites
 
 - Git
-- Ruby 3.2 or newer
-- Bundler
 - Native build tools needed by gems with native extensions
 - GNU FriBidi runtime/library
 
-The installer checks Ruby and Bundler and runs `bundle install`. It does not silently install a Ruby toolchain or request administrator privileges to install system libraries. Follow the platform-specific dependency instructions in the README if a native dependency is missing.
+The installer installs Mise when it is not already available, then uses the Ruby version declared in the repository's `mise.toml` (currently `latest`). It installs Bundler into that Mise-managed Ruby and installs SlovoKlad's gems into the application's private `vendor/bundle` directory. A system-wide Ruby or Bundler installation is not required.
+
+Mise and Ruby are installed for the current user. The installer does not request administrator privileges or silently install operating-system packages. Install the native build tools and GNU FriBidi for your platform before running the installer; see the platform-specific instructions in the README.
 
 ## Installation locations
 
