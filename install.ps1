@@ -33,6 +33,23 @@ $DataDir = if ([string]::IsNullOrWhiteSpace($DataDirInput)) { $DefaultDataDir } 
 $DataDir = [IO.Path]::GetFullPath($DataDir)
 Write-Host ''
 function Info([string]$Message) { Write-Host "[SlovoKlad] $Message" -ForegroundColor Cyan }
+function Read-KeyChoice([string]$Prompt, [string[]]$Choices, [string]$Default) {
+  while ($true) {
+    Write-Host "$Prompt [$($Choices -join '/')]" -NoNewline
+    if ([Console]::IsInputRedirected) {
+      $answer = Read-Host
+    } else {
+      $key = [Console]::ReadKey($true)
+      $answer = [string]$key.KeyChar
+      if ([string]::IsNullOrEmpty($answer)) { continue }
+      Write-Host $answer
+    }
+    $answer = $answer.Trim().ToLowerInvariant()
+    if ([string]::IsNullOrEmpty($answer)) { $answer = $Default }
+    if ($Choices -contains $answer) { return $answer }
+    Write-Host "Please choose one of: $($Choices -join ', ')."
+  }
+}
 function Require-Command([string]$Name) {
   if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) { throw "$Name is required. Install it and run this installer again." }
 }
@@ -74,15 +91,15 @@ try {
   $MsysRoot = if ($env:MSYS2_ROOT) { $env:MSYS2_ROOT } else { 'C:\msys64' }
   $Pacman = Join-Path $MsysRoot 'usr\bin\pacman.exe'
   if (-not (Test-Path $Pacman) -and (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
-    $InstallMsys2 = Read-Host 'MSYS2 is required for native build tools and FriBidi. Install MSYS2 with winget now? [y/N]'
-    if ($InstallMsys2.Trim().ToLowerInvariant() -in @('y', 'yes')) {
+    $InstallMsys2 = Read-KeyChoice 'MSYS2 is required for native build tools and FriBidi. Install MSYS2 with winget now?' @('y', 'n') 'n'
+    if ($InstallMsys2 -eq 'y') {
       winget.exe install --id MSYS2.MSYS2 --exact --silent --accept-package-agreements --accept-source-agreements
       if ($LASTEXITCODE -ne 0) { throw 'MSYS2 installation failed. Install MSYS2 from https://www.msys2.org/ and rerun this installer.' }
     } else { throw 'MSYS2 is required. Install it from https://www.msys2.org/ and rerun this installer.' }
   }
   if (-not (Test-Path $Pacman)) { throw "MSYS2 pacman was not found at $Pacman. Install MSYS2 and set MSYS2_ROOT if it is in another location." }
-  $InstallMsysPackages = Read-Host 'Install the MSYS2 MinGW64 build tools and GNU FriBidi now? [y/N]'
-  if ($InstallMsysPackages.Trim().ToLowerInvariant() -notin @('y', 'yes')) { throw 'Native build tools and GNU FriBidi installation was declined.' }
+  $InstallMsysPackages = Read-KeyChoice 'Install the MSYS2 MinGW64 build tools and GNU FriBidi now?' @('y', 'n') 'n'
+  if ($InstallMsysPackages -ne 'y') { throw 'Native build tools and GNU FriBidi installation was declined.' }
   & $Pacman -Syu --noconfirm
   if ($LASTEXITCODE -ne 0) { throw 'Could not update MSYS2. Close MSYS2 terminals, update it, and rerun the installer.' }
   & $Pacman -S --needed --noconfirm base-devel mingw-w64-x86_64-toolchain mingw-w64-x86_64-fribidi
