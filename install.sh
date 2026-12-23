@@ -93,6 +93,13 @@ if [[ -e "$INSTALL_DIR" ]]; then
   fail "Target already exists: $INSTALL_DIR. The installer will not overwrite or update an existing folder. Set SLOVOKLAD_INSTALL_DIR to choose another location."
 fi
 
+if [[ "$OS" == macos && -e "$HOME/Applications/SlovoKlad.app" ]]; then
+  fail "The macOS launcher already exists at $HOME/Applications/SlovoKlad.app; move or remove it before installing."
+fi
+if [[ "$OS" == linux && -e "${XDG_DATA_HOME:-$HOME/.local/share}/applications/slovoklad.desktop" ]]; then
+  fail "The desktop launcher already exists; move or remove it before installing."
+fi
+
 mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR" "$FONT_DIR" "$DATA_DIR"
 info "Cloning SlovoKlad into $INSTALL_DIR"
 git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
