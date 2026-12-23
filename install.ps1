@@ -67,10 +67,32 @@ try {
 
   # RubyInstaller2 uses the MSYS2 MinGW64 toolchain for native extensions.
   $MsysRoot = if ($env:MSYS2_ROOT) { $env:MSYS2_ROOT } else { 'C:\msys64' }
-  $Pacman = Join-Path $MsysRoot 'usr\\bin\\pacman.exe'
+  $Pacman = Join-Path $MsysRoot 'usr\bin\pacman.exe'
   if (-not (Test-Path $Pacman) -and (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
-    $InstallMsys2 = Read-Host 'MSYS2 is required for the native build tools and FriBidi. Install MSYS2 with winget now? [y/N]'
-    if ($InstallMsys2 -match '^(y|yes)  & $MiseExe exec -- bundle --version
+    $InstallMsys2 = Read-Host 'MSYS2 is required for native build tools and FriBidi. Install MSYS2 with winget now? [y/N]'
+    if ($InstallMsys2.Trim().ToLowerInvariant() -in @('y', 'yes')) {
+      winget.exe install --id MSYS2.MSYS2 --exact --silent --accept-package-agreements --accept-source-agreements
+      if ($LASTEXITCODE -ne 0) { throw 'MSYS2 installation failed. Install MSYS2 from https://www.msys2.org/ and rerun this installer.' }
+    } else { throw 'MSYS2 is required. Install it from https://www.msys2.org/ and rerun this installer.' }
+  }
+  if (-not (Test-Path $Pacman)) { throw "MSYS2 pacman was not found at $Pacman. Install MSYS2 and set MSYS2_ROOT if it is in another location." }
+  $InstallMsysPackages = Read-Host 'Install the MSYS2 MinGW64 build tools and GNU FriBidi now? [y/N]'
+  if ($InstallMsysPackages.Trim().ToLowerInvariant() -notin @('y', 'yes')) { throw 'Native build tools and GNU FriBidi installation was declined.' }
+  & $Pacman -Syu --noconfirm
+  if ($LASTEXITCODE -ne 0) { throw 'Could not update MSYS2. Close MSYS2 terminals, update it, and rerun the installer.' }
+  & $Pacman -S --needed --noconfirm base-devel mingw-w64-x86_64-toolchain mingw-w64-x86_64-fribidi
+  if ($LASTEXITCODE -ne 0) { throw 'Could not install the MSYS2 native build tools and FriBidi packages.' }
+  $MsysBin = Join-Path $MsysRoot 'mingw64\bin'
+  if (-not (Test-Path (Join-Path $MsysBin 'libfribidi-0.dll'))) { throw 'FriBidi DLL was not found after the MSYS2 package installation.' }
+  $env:Path = "$MsysBin;$env:Path"
+  $UserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+  $UserEntries = @($UserPath -split ';' | Where-Object { $_ })
+  if ($UserEntries -notcontains $MsysBin) {
+    [Environment]::SetEnvironmentVariable('Path', ((@($UserEntries) + $MsysBin) -join ';'), 'User')
+  }
+
+  $env:BUNDLE_GEMFILE = Join-Path $InstallDir 'Gemfile'
+  & $MiseExe exec -- bundle --version
   if ($LASTEXITCODE -ne 0) {
     Info 'Installing Bundler into the Mise-managed Ruby'
     & $MiseExe exec -- gem install bundler
