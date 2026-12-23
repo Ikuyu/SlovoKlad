@@ -69,26 +69,20 @@ Restart Ghostty after changing its config or installing fonts.
 
 SlovoKlad requires **iTerm2 3.7.3 or newer**. The macOS installer checks the installed version when iTerm2 is selected as the launch terminal and stops with an update message if the version is too old or cannot be determined. SlovoKlad also checks the version at runtime when launched inside iTerm2.
 
-iTerm2 stores settings per profile. **For SlovoKlad, “Save lines to scrollback in alternate screen mode” must always be turned OFF in the profile used to run the app.** This is a required setting, not an optional troubleshooting step. The installer deliberately does not change this profile-specific preference because it cannot safely determine which profile you use; it prints a reminder after installation.
+The macOS installer automatically adds a dedicated **SlovoKlad** profile through iTerm2 Dynamic Profiles. It includes the key mappings, Option-key behavior, regular and Non-ASCII fonts, and Unicode font exceptions. The SlovoKlad macOS app launcher opens a window using this profile. Your existing profiles and default profile are left unchanged. The profile file is [`SlovoKlad.itermprofile.json`](SlovoKlad.itermprofile.json); for a manual installation, copy it to `~/Library/Application Support/iTerm2/DynamicProfiles/`.
 
-Complete these remaining steps in the profile used for SlovoKlad:
+The profile maps Command+1 through Command+5 to SlovoKlad shortcuts, so those combinations do not switch tabs while using the SlovoKlad profile.
 
-1. **Profiles → Keys:** set **Left Option Key** to **Esc+**.
-2. **Profiles → Keys → Key Mappings → Presets → Import:** import `SlovoKlad.itermkeymap`. Review the preset first: it maps Command+1 through Command+5 to SlovoKlad shortcuts, so those combinations no longer switch tabs in that profile.
-3. **Profiles → Pointer:** enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu**.
-4. **Profiles → Text:** use JetBrains Mono Regular as the regular font and Victor Mono Regular as the Non-ASCII font.
-5. In **Manage Special Exceptions for this Font**, assign:
-   - `U+2500`–`U+259F` → JetBrains Mono (or your box-drawing font)
-   - `U+0590`–`U+05FF` → Bloxwap Mono Hebrew
-   - `U+0600`–`U+06FF` → Bloxwap Mono Arabic
-   - `U+FB50`–`U+FDFF` → Bloxwap Mono Arabic
-   - `U+FE70`–`U+FEFF` → Bloxwap Mono Arabic
+Two settings still require manual attention:
 
-Keep the alternate-screen scrollback option OFF whenever you use SlovoKlad. iTerm2 documents that this setting controls whether lines that scroll off the top in alternate-screen mode are saved to scrollback: https://iterm2.com/documentation-preferences-profiles-terminal.html
+- Under **Settings → Pointer**, enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu**.
+- **Required:** turn OFF **Save lines to scrollback in alternate screen mode** in the SlovoKlad profile. The installer deliberately leaves this preference unchanged. Keep it OFF whenever you use SlovoKlad.
+
+iTerm2 documents the alternate-screen scrollback preference at https://iterm2.com/documentation-preferences-profiles-terminal.html.
 
 ## What the installer does not promise
 
-- It does not install or configure iTerm2 itself.
+- It does not install iTerm2 itself.
 - It does not overwrite existing terminal profiles or user key mappings.
 - It cannot guarantee that a terminal/font combination renders every mixed-direction string identically; verify Hebrew niqqud and Arabic shaping in your own terminal.
 - It does not install the optional executable build. That can be added later once the separate build branch is ready.
@@ -108,4 +102,4 @@ It also removes only the marked SlovoKlad block from the Ghostty config, making 
 
 The uninstallers do not remove Mise or the Ruby version it installed. Mise may be shared by other projects, so these user-level tools are deliberately retained. The SlovoKlad-specific gems in `vendor/bundle` are inside the program directory and are removed with it.
 
-The uninstallers do not reverse manual iTerm2 profile changes or imported key mappings. Review those manually if you want to restore your previous iTerm2 setup. Ghostty config backups and uninstall-time backups are retained.
+On macOS, the uninstaller removes the installer-managed SlovoKlad Dynamic Profile and keeps a timestamped backup in iTerm2's `SlovoKladProfileBackups` folder. It does not alter your other iTerm2 profiles or the default profile. Ghostty config backups and uninstall-time backups are retained.
