@@ -149,6 +149,20 @@ for cmd in git curl unzip; do
 done
 
 TERMINAL_CHOICE=terminal
+if [[ "$OS" == macos ]]; then
+  DEFAULT_TERMINAL_CHOICE=i
+  EXISTING_LAUNCHER="$HOME/Applications/SlovoKlad.app/Contents/MacOS/SlovoKlad"
+  if [[ -f "$EXISTING_LAUNCHER" ]]; then
+    if grep -Fq 'case "ghostty" in' "$EXISTING_LAUNCHER"; then DEFAULT_TERMINAL_CHOICE=g
+    elif grep -Fq 'case "iterm" in' "$EXISTING_LAUNCHER"; then DEFAULT_TERMINAL_CHOICE=i
+    fi
+  fi
+  TERMINAL_ANSWER="$(read_key_choice "Choose the terminal for the SlovoKlad launcher: Ghostty [g] / iTerm2 [i]" '[g/i]' "$DEFAULT_TERMINAL_CHOICE")"
+  case "$TERMINAL_ANSWER" in
+    g) TERMINAL_CHOICE=ghostty ;;
+    i) TERMINAL_CHOICE=iterm ;;
+  esac
+fi
 
 if [[ "$OS" == macos && -e "$HOME/Applications/SlovoKlad.app" ]]; then
   EXISTING_APP="$HOME/Applications/SlovoKlad.app"
