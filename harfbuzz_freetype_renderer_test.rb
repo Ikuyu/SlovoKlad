@@ -21,29 +21,43 @@ unless font_path
 end
 
 def bitmap_difference(reference, candidate)
-  unless reference.width == candidate.width && reference.height == candidate.height
-    return { dimensions_match: false }
-  end
-
-  reference_bytes = reference.pixels.bytes
-  candidate_bytes = candidate.pixels.bytes
+  # Center both images on a common transparent canvas. Hinting can change
+  # the ink bounds by a few pixels, so direct byte-for-byte comparison would
+  # otherwise fail before measuring the actual raster differences.
+  width = [reference.width, candidate.width].max
+  height = [reference.height, candidate.height].max
+  left_x = (width - reference.width) / 2
+  left_y = (height - reference.height) / 2
+  right_x = (width - candidate.width) / 2
+  right_y = (height - candidate.height) / 2
   changed_pixels = 0
   absolute_difference = 0
 
-  reference_bytes.each_slice(4).with_index do |pixel, index|
-    offset = index * 4
-    other = candidate_bytes.slice(offset, 4)
-    changed_pixels += 1 if pixel != other
-    pixel.zip(other).each { |left, right| absolute_difference += (left - right).abs }
+  height.times do |y|
+    width.times do |x|
+      left = [0, 0, 0, 0]
+      right = [0, 0, 0, 0]
+      if x >= left_x && x < left_x + reference.width &&
+         y >= left_y && y < left_y + reference.height
+        offset = ((y - left_y) * reference.width + (x - left_x)) * 4
+        left = reference.pixels.byteslice(offset, 4).bytes
+      end
+      if x >= right_x && x < right_x + candidate.width &&
+         y >= right_y && y < right_y + candidate.height
+        offset = ((y - right_y) * candidate.width + (x - right_x)) * 4
+        right = candidate.pixels.byteslice(offset, 4).bytes
+      end
+      changed_pixels += 1 if left != right
+      left.zip(right).each { |a, b| absolute_difference += (a - b).abs }
+    end
   end
 
-  total_pixels = reference.width * reference.height
-  total_channels = total_pixels * 4
+  total_pixels = width * height
   {
-    dimensions_match: true,
+    comparison_size: "#{width}x#{height}",
     changed_pixels: changed_pixels,
     changed_percent: (changed_pixels * 100.0 / total_pixels),
-    mean_channel_difference: (absolute_difference.to_f / total_channels)
+    mean_channel_difference: (absolute_difference.to_f / (total_pixels * 4))
   }
 end
 
@@ -93,10 +107,11 @@ begin
         baselines[index] = result
       else
         difference = bitmap_difference(baselines.fetch(index), result)
-        if difference[:dimensions_match]
+        if difference[:comparison_size]
           puts [
             "bitmap_vs_normal=#{hinting}",
             "render=#{index + 1}",
+            "comparison_size=#{difference[:comparison_size]}",
             "changed_pixels=#{difference[:changed_pixels]}",
             format('changed_percent=%.2f', difference[:changed_percent]),
             format('mean_channel_difference=%.4f', difference[:mean_channel_difference])
