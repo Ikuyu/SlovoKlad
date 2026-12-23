@@ -30,43 +30,46 @@ begin
     'مَرْحَبًا بِكَ؟'
   ]
 
-  samples.each_with_index do |sample, index|
-    result = renderer.render(
-      sample,
-      script: 'Arab',
-      direction: 'rtl',
-      language: 'ar',
-      hinting: :normal,
-      foreground: 'C8D6E8'
-    )
+  %i[normal light none].each do |hinting|
+    samples.each_with_index do |sample, index|
+      result = renderer.render(
+        sample,
+        script: 'Arab',
+        direction: 'rtl',
+        language: 'ar',
+        hinting: hinting,
+        foreground: 'C8D6E8'
+      )
 
-    unless result.width.positive? && result.height.positive? &&
-           result.pixels.bytesize == result.width * result.height * 4 &&
-           !result.glyphs.empty?
-      raise HarfBuzzFreeTypeRenderer::Error, "Render #{index + 1} returned incomplete data"
+      unless result.width.positive? && result.height.positive? &&
+             result.pixels.bytesize == result.width * result.height * 4 &&
+             !result.glyphs.empty?
+        raise HarfBuzzFreeTypeRenderer::Error, "Render #{index + 1} (#{hinting}) returned incomplete data"
+      end
+
+      invalid_cluster = result.glyphs.find do |glyph|
+        glyph.cluster >= sample.bytesize
+      end
+      if invalid_cluster
+        raise HarfBuzzFreeTypeRenderer::Error,
+              "Render #{index + 1} (#{hinting}) returned a cluster outside the UTF-8 input"
+      end
+
+      visible = result.pixels.bytes.each_slice(4).any? { |pixel| pixel[3].positive? }
+      raise HarfBuzzFreeTypeRenderer::Error, "Render #{index + 1} (#{hinting}) is fully transparent" unless visible
+
+      puts [
+        "hinting=#{hinting}",
+        "render=#{index + 1}",
+        "size=#{result.width}x#{result.height}",
+        "glyphs=#{result.glyphs.length}",
+        "clusters=#{result.glyphs.map(&:cluster).uniq.length}",
+        "rgba_bytes=#{result.pixels.bytesize}"
+      ].join(' ')
     end
-
-    invalid_cluster = result.glyphs.find do |glyph|
-      glyph.cluster >= sample.bytesize
-    end
-    if invalid_cluster
-      raise HarfBuzzFreeTypeRenderer::Error,
-            "Render #{index + 1} returned a cluster outside the UTF-8 input"
-    end
-
-    visible = result.pixels.bytes.each_slice(4).any? { |pixel| pixel[3].positive? }
-    raise HarfBuzzFreeTypeRenderer::Error, "Render #{index + 1} is fully transparent" unless visible
-
-    puts [
-      "render=#{index + 1}",
-      "size=#{result.width}x#{result.height}",
-      "glyphs=#{result.glyphs.length}",
-      "clusters=#{result.glyphs.map(&:cluster).uniq.length}",
-      "rgba_bytes=#{result.pixels.bytesize}"
-    ].join(' ')
   end
 
-  puts 'PASS: one native renderer completed two sequential Arabic renders.'
+  puts 'PASS: one native renderer completed six Arabic renders across all hinting modes.'
 rescue StandardError => e
   warn "#{e.class}: #{e.message}"
   exit 1
