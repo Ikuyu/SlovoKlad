@@ -11,17 +11,6 @@ Write-Host '          SLOVOKLAD SETUP' -ForegroundColor Cyan
 Write-Host '================================' -ForegroundColor Cyan
 Write-Host ''
 Write-Host 'Welcome to SlovoKlad!'
-Write-Host 'This installer will guide you through setting up the application.'
-Write-Host ''
-Write-Host 'Installation steps:'
-Write-Host '  1. Check for required system tools and libraries.'
-Write-Host '  2. Offer to install any missing native dependencies.'
-Write-Host '  3. Install Mise, the Ruby version configured for SlovoKlad, and its gems.'
-Write-Host '  4. Install fonts and create application launchers.'
-Write-Host '  5. Configure the Windows terminal integration and shortcuts.'
-Write-Host ''
-Write-Host 'Before you continue:'
-Write-Host '  • No system-wide Ruby or Bundler installation is required.'
 Write-Host ''
 $Documents = [Environment]::GetFolderPath('MyDocuments')
 if ([string]::IsNullOrWhiteSpace($Documents)) { $Documents = Join-Path $env:USERPROFILE 'Documents' }
