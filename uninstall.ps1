@@ -6,6 +6,11 @@ $LauncherDir = Join-Path $InstallDir 'bin'
 $FontManifest = Join-Path $InstallDir '.slovoklad-installed-fonts'
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $DataDir = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'SlovoKlad'
+$DataDirFile = Join-Path $InstallDir '.slovoklad-data-dir'
+if (Test-Path $DataDirFile) {
+  $recordedDataDir = (Get-Content -LiteralPath $DataDirFile -Raw).Trim()
+  if ($recordedDataDir) { $DataDir = $recordedDataDir }
+}
 
 function Info([string]$Message) { Write-Host "[SlovoKlad] $Message" -ForegroundColor Cyan }
 if (-not (Test-Path $InstallDir)) {
@@ -41,21 +46,29 @@ $keptEntries = @($userPath -split ';' | Where-Object {
 # Remove only font files recorded by this installer and matching registry entries.
 if (Test-Path $FontManifest) {
   $regPath = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
-  foreach ($fontPath in (Get-Content $FontManifest | Where-Object { $_ })) {
+  foreach ($manifestLine in (Get-Content $FontManifest | Where-Object { $_ })) {
+    $parts = $manifestLine -split '\|', 2
+    $fontPath = $parts[0]
     $fullFontPath = [IO.Path]::GetFullPath($fontPath)
     $fontRoot = [IO.Path]::GetFullPath($FontDir).TrimEnd('\') + '\'
     if (-not $fullFontPath.StartsWith($fontRoot, [StringComparison]::OrdinalIgnoreCase)) {
       Write-Warning "Ignoring font path outside the user font directory: $fullFontPath"
       continue
     }
-    $displayName = [IO.Path]::GetFileNameWithoutExtension($fullFontPath) + ' (TrueType)'
+    if ($parts.Count -gt 1 -and $parts[1]) {
+      $displayName = $parts[1]
+    } else {
+      # Backward compatibility with manifests created by earlier installer revisions.
+      $displayName = [IO.Path]::GetFileNameWithoutExtension($fullFontPath) + ' (TrueType)'
+    }
     $registered = Get-ItemProperty -Path $regPath -Name $displayName -ErrorAction SilentlyContinue
-    if ($registered -and $registered.PSObject.Properties[$displayName] -and $registered.PSObject.Properties[$displayName].Value -eq $fullFontPath) {
+    if ($registered -and $registered.PSObject.Properties[$displayName] -and
+        [string]$registered.PSObject.Properties[$displayName].Value -ieq $fullFontPath) {
       Remove-ItemProperty -Path $regPath -Name $displayName -ErrorAction SilentlyContinue
     }
     Remove-Item -LiteralPath $fullFontPath -Force -ErrorAction SilentlyContinue
   }
-}
+}}
 
 # Back up Ghostty config, then remove only SlovoKlad's marked block.
 $GhosttyConfig = Join-Path $env:APPDATA 'ghostty\config'
