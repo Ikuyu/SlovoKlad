@@ -35,10 +35,21 @@ git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
 info "Installing Ruby dependencies"
 (cd "$INSTALL_DIR" && bundle install)
 
-if [[ "$OS" == macos ]] && command -v brew >/dev/null; then
-  info "Installing JetBrains Mono through Homebrew"
-  brew install --cask font-jetbrains-mono
-fi
+install_official_font() {
+  local url="$1" expected="$2" archive="$3" extract="$FONT_TMP/$3"
+  mkdir -p "$extract"
+  curl --fail --location --silent --show-error "$url" -o "$FONT_TMP/$archive"
+  unzip -q "$FONT_TMP/$archive" -d "$extract"
+  local font
+  font="$(find "$extract" -type f -iname "$expected" -print -quit)"
+  [[ -n "$font" ]] || fail "Could not find $expected in $archive."
+  cp "$font" "$FONT_DIR/"
+}
+info "Installing JetBrains Mono Regular"
+JETBRAINS_URL="$(curl --fail --location --silent --show-error https://api.github.com/repos/JetBrains/JetBrainsMono/releases/latest | ruby -rjson -e 'release=JSON.parse(STDIN.read); asset=release.fetch("assets").find { |item| item.fetch("name").end_with?(".zip") }; abort "No JetBrains Mono ZIP asset found" unless asset; puts asset.fetch("browser_download_url")')"
+install_official_font "$JETBRAINS_URL" "JetBrainsMono-Regular.ttf" "jetbrains-mono.zip"
+info "Installing Victor Mono Regular"
+install_official_font "https://raw.githubusercontent.com/rubjo/victor-mono/a5d059ff7a098a4c63ca74ab4c9ff8b9876534bf/public/VictorMonoAll.zip" "VictorMono-Regular.ttf" "victor-mono.zip"
 
 install_bloxwap() {
   local archive="$1" expected="$2" extract="$FONT_TMP/\${archive%.zip}"
