@@ -98,4 +98,6 @@ It also removes only the marked SlovoKlad block from the Ghostty config, making 
 
 **Personal vocabulary and other user data are never deleted.** The selected data folder (by default `Documents/SlovoKlad`) remains in place. If you want to remove it, do so separately after making your own backup.
 
+The uninstallers do not remove Mise or the Ruby version it installed. Mise may be shared by other projects, so these user-level tools are deliberately retained. The SlovoKlad-specific gems in `vendor/bundle` are inside the program directory and are removed with it.
+
 The uninstallers do not reverse manual iTerm2 profile changes or imported key mappings. Review those manually if you want to restore your previous iTerm2 setup. Ghostty config backups and uninstall-time backups are retained.
