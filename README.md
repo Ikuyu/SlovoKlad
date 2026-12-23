@@ -171,13 +171,15 @@ For iTerm2, use:
 2. **Victor Mono Regular** as the Non-ASCII Font.
 3. In **Manage Special Exceptions for this Font**, keep the range `U+2500`–`U+259F` assigned to JetBrains Mono (or the font used for the box-drawing characters).
 4. Add the Hebrew range `U+0590`–`U+05FF` as a special exception and assign it to **Bloxwap Mono Hebrew**.
-5. Add the Arabic base-block range `U+0600`–`U+06FF` as a special exception and assign it to **Bloxwap Mono Arabic**.
-6. Add the Arabic Presentation Forms-A range `U+FB50`–`U+FDFF` as a special exception and assign it to **Bloxwap Mono Arabic**.
-7. Add the Arabic Presentation Forms-B range `U+FE70`–`U+FEFF` as a special exception and assign it to **Bloxwap Mono Arabic**.
+5. Add the Arabic range `U+0600`–`U+06FF` as a special exception and assign it to **Bloxwap Mono Arabic**.
+6. Add the Arabic Supplement range `U+0750`–`U+077F` as a special exception and assign it to **Bloxwap Mono Arabic**.
+7. Add the Arabic Extended-A range `U+08A0`–`U+08FF` as a special exception and assign it to **Bloxwap Mono Arabic**.
+8. Add the Arabic Presentation Forms-A range `U+FB50`–`U+FDFF` as a special exception and assign it to **Bloxwap Mono Arabic**.
+9. Add the Arabic Presentation Forms-B range `U+FE70`–`U+FEFF` as a special exception and assign it to **Bloxwap Mono Arabic**.
 
 The Hebrew exception is sufficient on its own: SlovoKlad displays Hebrew letters and niqqud using the Hebrew block (`U+0590`–`U+05FF`). It does not use the Hebrew Presentation Forms block (`U+FB1D`–`U+FB4F`) for its normal Hebrew text rendering, so no separate Hebrew Presentation Forms exception is needed.
 
-The three Arabic ranges serve different purposes. The base block (`U+0600`–`U+06FF`) contains Arabic combining marks, including vowel marks (harakat), which remain in that block when text is shaped. The Presentation Forms-A (`U+FB50`–`U+FDFF`) and Presentation Forms-B (`U+FE70`–`U+FEFF`) ranges contain the shaped Arabic letter forms produced by SlovoKlad. Assigning all three ranges to **Bloxwap Mono Arabic** ensures that both the shaped letters and their combining marks use the same font. Without these exceptions, iTerm2 may fall back to the general Non-ASCII font for some of these characters. This keeps Victor Mono as the general Non-ASCII font while assigning Bloxwap to Hebrew and Arabic text. Restart iTerm2 after changing the font configuration.
+The Arabic exceptions cover the base Arabic block, Arabic Supplement, Arabic Extended-A, and the two Arabic Presentation Forms blocks. The base block contains the Persian-specific letters as well as Arabic letters and combining marks; the supplementary blocks provide additional Arabic-script characters, while the Presentation Forms blocks contain shaped letter forms. Assign all five ranges to **Bloxwap Mono Arabic** so Arabic and Persian text use the same font for their letters, shaped forms, and combining marks. Bloxwap Mono Arabic includes Persian-script coverage, so a separate Persian font is not required. These exceptions keep Victor Mono as the general Non-ASCII font while assigning Bloxwap to Hebrew and Arabic-script text. Restart iTerm2 after changing the font configuration.
 
 On macOS, install JetBrains Mono and Victor Mono with Homebrew:
 
