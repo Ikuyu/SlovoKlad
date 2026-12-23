@@ -306,9 +306,10 @@ install_official_font() {
   fi
 }
 info "Installing JetBrains Mono Regular"
-JETBRAINS_FONT_URL="https://raw.githubusercontent.com/JetBrains/JetBrainsMono/master/fonts/ttf/JetBrainsMono-Regular.ttf"
 JETBRAINS_FONT_TMP="$FONT_TMP/JetBrainsMono-Regular.ttf"
-curl --fail --location --silent --show-error --url "$JETBRAINS_FONT_URL" -o "$JETBRAINS_FONT_TMP"
+curl --fail --location --silent --show-error \
+  "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/master/fonts/ttf/JetBrainsMono-Regular.ttf" \
+  -o "$JETBRAINS_FONT_TMP"
 if [[ -e "$FONT_DIR/JetBrainsMono-Regular.ttf" ]]; then
   warn "JetBrainsMono-Regular.ttf already exists; leaving the existing font untouched."
 else
