@@ -132,6 +132,7 @@ New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
 $Launcher = Join-Path $BinDir 'slovoklad.cmd'
 @"
 @echo off
+set "BUNDLE_GEMFILE=$InstallDir\Gemfile"
 pushd "$DataDir"
 bundle exec ruby "$InstallDir\app.rb" %*
 set "EXIT_CODE=%ERRORLEVEL%"
