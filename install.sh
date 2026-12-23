@@ -306,13 +306,15 @@ install_official_font() {
   fi
 }
 info "Installing JetBrains Mono Regular"
-JETBRAINS_RELEASE_JSON="$FONT_TMP/jetbrains-mono-release.json"
-curl --fail --location --silent --show-error \
-  https://api.github.com/repos/JetBrains/JetBrainsMono/releases/latest \
-  -o "$JETBRAINS_RELEASE_JSON"
-JETBRAINS_URL="$(awk -F '"' '/"browser_download_url":/ && /\\.zip/ { print $4; exit }' "$JETBRAINS_RELEASE_JSON")"
-[[ -n "$JETBRAINS_URL" ]] || fail "Could not find a JetBrains Mono ZIP download URL in the GitHub release response."
-install_official_font "$JETBRAINS_URL" "JetBrainsMono-Regular.ttf" "jetbrains-mono.zip"
+JETBRAINS_FONT_URL="https://raw.githubusercontent.com/JetBrains/JetBrainsMono/master/fonts/ttf/JetBrainsMono-Regular.ttf"
+JETBRAINS_FONT_TMP="$FONT_TMP/JetBrainsMono-Regular.ttf"
+curl --fail --location --silent --show-error --url "$JETBRAINS_FONT_URL" -o "$JETBRAINS_FONT_TMP"
+if [[ -e "$FONT_DIR/JetBrainsMono-Regular.ttf" ]]; then
+  warn "JetBrainsMono-Regular.ttf already exists; leaving the existing font untouched."
+else
+  cp "$JETBRAINS_FONT_TMP" "$FONT_DIR/JetBrainsMono-Regular.ttf"
+  printf '%s\\n' "$FONT_DIR/JetBrainsMono-Regular.ttf" >> "$FONT_MANIFEST"
+fi
 info "Installing Victor Mono Regular"
 install_official_font "https://raw.githubusercontent.com/rubjo/victor-mono/a5d059ff7a098a4c63ca74ab4c9ff8b9876534bf/public/VictorMonoAll.zip" "VictorMono-Regular.ttf" "victor-mono.zip"
 
