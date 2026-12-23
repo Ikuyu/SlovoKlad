@@ -55,6 +55,18 @@ module FriBidiNative
   attach_function :fribidi_get_bidi_type,
                   [:uint32],
                   :uint32
+
+  attach_function :fribidi_get_joining_types,
+                  %i[pointer int32 pointer],
+                  :void
+
+  attach_function :fribidi_join_arabic,
+                  %i[pointer int32 pointer pointer],
+                  :void
+
+  attach_function :fribidi_shape_arabic,
+                  %i[uint32 pointer int32 pointer pointer],
+                  :void
 end
 
 DIRECTION_MARKS = /[\u200E\u200F\u2068\u2069\u202B\u202C]/
@@ -1348,6 +1360,42 @@ class RatinField
     editor_visual_layout.sum { |item| item[:cell_width].to_i }
   end
 
+  # Convert Arabic letters to Unicode presentation forms for terminals that
+  # do not provide Arabic shaping themselves. This keeps the rendered content
+  # as ordinary text and preserves one output codepoint per input codepoint.
+  # Ligatures are intentionally excluded so cursor and selection indices stay
+  # aligned with the original logical text.
+  def shape_arabic_codepoints(logical_codepoints, levels_ptr)
+    count = logical_codepoints.length
+    return logical_codepoints if count.zero?
+
+    input_ptr = FFI::MemoryPointer.new(:uint32, count)
+    input_ptr.write_array_of_uint32(logical_codepoints)
+
+    bidi_types = logical_codepoints.map do |codepoint|
+      FriBidiNative.fribidi_get_bidi_type(codepoint)
+    end
+    bidi_types_ptr = FFI::MemoryPointer.new(:uint32, count)
+    bidi_types_ptr.write_array_of_uint32(bidi_types)
+
+    joining_props_ptr = FFI::MemoryPointer.new(:uint8, count)
+    FriBidiNative.fribidi_get_joining_types(
+      input_ptr, count, joining_props_ptr
+    )
+    FriBidiNative.fribidi_join_arabic(
+      bidi_types_ptr, count, levels_ptr, joining_props_ptr
+    )
+
+    shaped_ptr = FFI::MemoryPointer.new(:uint32, count)
+    shaped_ptr.write_array_of_uint32(logical_codepoints)
+    # FRIBIDI_FLAG_SHAPE_ARAB_PRES: presentation forms only; no ligatures.
+    FriBidiNative.fribidi_shape_arabic(
+      0x00000100, levels_ptr, count, joining_props_ptr, shaped_ptr
+    )
+    shaped_ptr.get_array_of_uint32(0, count)
+  end
+  private :shape_arabic_codepoints
+
   # Build the visual grapheme-cluster layout from FriBidi codepoint mappings.
   def editor_visual_layout
     text = @text.to_s
@@ -1391,6 +1439,25 @@ class RatinField
     visual_codepoints = visual_ptr.get_array_of_uint32(0, codepoint_count)
     visual_to_logical = visual_to_logical_ptr.get_array_of_int32(0, codepoint_count)
     bidi_levels = levels_ptr.get_array_of_uint8(0, codepoint_count)
+
+    # FriBidi's bidi pass gives us the original embedding levels and the
+    # visual-to-logical map. Use those same levels to form Arabic joining
+    # variants in the logical string, then project the one-to-one result into
+    # visual order. Mandatory ligatures are deliberately disabled because
+    # they would collapse logical codepoint positions used by the editor.
+    shaped_logical_codepoints = shape_arabic_codepoints(
+      logical_codepoints, levels_ptr
+    )
+    unless shaped_logical_codepoints == logical_codepoints
+      visual_codepoints = visual_to_logical.map.with_index do |logical_index, visual_index|
+        if logical_index.between?(0, codepoint_count - 1)
+          shaped_logical_codepoints[logical_index]
+        else
+          visual_codepoints[visual_index]
+        end
+      end
+    end
+
     visual_text = visual_codepoints.pack('U*')
 
     visual_offset = 0
