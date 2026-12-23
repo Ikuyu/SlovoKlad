@@ -106,3 +106,8 @@ Stage 1 now has an initial C API, Ruby/Fiddle adapter, and sequential-render smo
 ### Image scaling calibration follow-up
 
 The preview now supplies only its intended column count to the Kitty placement command. The terminal derives the row count from the source image aspect ratio. The Kitty Graphics Protocol specifies that supplying both columns and rows scales the image into that cell rectangle, while supplying only one dimension preserves the source aspect ratio. This avoids forcing the bitmap into a guessed 8x16 cell geometry. It remains a raster preview; it does not turn the image into native terminal text or remove bitmap antialiasing.
+
+
+### Native-pixel preview experiment
+
+The app preview and smoke test now omit both Kitty placement dimensions (c and r). Per the Kitty Graphics Protocol, this displays the RGBA image at its source pixel dimensions rather than scaling it to a terminal-cell rectangle. The image remains anchored at the requested terminal cell, but its visible size is now determined by the raster's actual pixel dimensions. This is a sharper diagnostic baseline: if it still looks soft, the softness is in rasterization/font resolution or terminal compositing rather than cell-rectangle scaling. It is still an image overlay, not native terminal text.
