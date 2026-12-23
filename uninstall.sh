@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-INSTALL_DIR="\${SLOVOKLAD_INSTALL_DIR:-$HOME/.local/share/slovoklad}"
-BIN_DIR="\${SLOVOKLAD_BIN_DIR:-$HOME/.local/bin}"
-DATA_DIR="\${SLOVOKLAD_DATA_DIR:-$HOME/Documents/SlovoKlad}"
+INSTALL_DIR="${SLOVOKLAD_INSTALL_DIR:-$HOME/.local/share/slovoklad}"
+BIN_DIR="${SLOVOKLAD_BIN_DIR:-$HOME/.local/bin}"
+DATA_DIR="${SLOVOKLAD_DATA_DIR:-$HOME/Documents/SlovoKlad}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 
 info() { printf '[SlovoKlad] %s\n' "$*"; }
@@ -18,9 +18,9 @@ printf 'Ghostty personal settings and iTerm2 profile settings will be preserved.
 if [[ -t 0 ]]; then
   read -r -p 'Continue with uninstall? [y/N] ' answer
 else
-  answer="\${SLOVOKLAD_UNINSTALL_CONFIRM:-}"
+  answer="${SLOVOKLAD_UNINSTALL_CONFIRM:-}"
 fi
-case "\${answer:-}" in
+case "${answer:-}" in
   y|Y|yes|YES) ;;
   *) info "Uninstall cancelled."; exit 0 ;;
 esac
@@ -30,8 +30,8 @@ if [[ "$OS" == Darwin ]]; then
   FONT_DIR="$HOME/Library/Fonts"
   rm -rf "$HOME/Applications/SlovoKlad.app"
 else
-  FONT_DIR="\${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
-  APP_DIR="\${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+  FONT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
+  APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
   rm -f "$APP_DIR/slovoklad.desktop"
 fi
 
@@ -52,13 +52,13 @@ if [[ -f "$GHOSTTY_CONFIG" ]] && grep -q '^# >>> SLOVOKLAD MANAGED SETTINGS >>>$
   tmp="$(mktemp)"
   awk '
     /^# >>> SLOVOKLAD MANAGED SETTINGS >>>$/ { skip=1; next }
-    /^# <<< SLOVOKLAD MANAGED SETTINGS <<<$ / { skip=0; next }
+    /^# <<< SLOVOKLAD MANAGED SETTINGS <<<$ { skip=0; next }
     !skip { print }
   ' "$GHOSTTY_CONFIG" > "$tmp"
   # Exact marker matching; preserve every line outside the managed block.
   awk '
     /^# >>> SLOVOKLAD MANAGED SETTINGS >>>$/ { skip=1; next }
-    /^# <<< SLOVOKLAD MANAGED SETTINGS <<<$ / { skip=0; next }
+    /^# <<< SLOVOKLAD MANAGED SETTINGS <<<$ { skip=0; next }
     !skip { print }
   ' "$GHOSTTY_CONFIG" > "$tmp"
   mv "$tmp" "$GHOSTTY_CONFIG"
