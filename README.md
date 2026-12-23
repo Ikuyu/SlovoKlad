@@ -125,7 +125,7 @@ Install [Mise](https://mise.jdx.dev) if it is not already installed. Mise reads 
 ```bash
 git clone https://github.com/Ikuyu/SlovoKlad.git
 cd SlovoKlad
-mise install
+mise install ruby@latest
 # If Bundler is unavailable: mise exec -- gem install bundler
 mise exec -- bundle config set --local path vendor/bundle
 mise exec -- bundle install
