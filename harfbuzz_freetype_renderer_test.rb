@@ -36,6 +36,7 @@ begin
       script: 'Arab',
       direction: 'rtl',
       language: 'ar',
+      hinting: :normal,
       foreground: 'C8D6E8'
     )
 
