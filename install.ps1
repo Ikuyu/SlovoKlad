@@ -21,7 +21,11 @@ Write-Host '  5. Configure the Windows terminal integration and shortcuts.'
 Write-Host ''
 Write-Host 'Before you continue:'
 Write-Host '  • No system-wide Ruby or Bundler installation is required.'
-Write-Host '  • Terminal profile settings and key mappings may require manual configuration.'
+Write-Host '  • On macOS, iTerm2 profile settings and key mappings must be configured manually.'
+Write-Host '    See README.md under "Fonts and Writing Styles" for instructions.'
+Write-Host '  • In iTerm2, turn OFF "Save lines to scrollback in alternate screen mode"'
+Write-Host '    in the profile used for SlovoKlad. See README.md under'
+Write-Host '    "Fonts and Writing Styles" for instructions.'
 Write-Host ''
 $Documents = [Environment]::GetFolderPath('MyDocuments')
 if ([string]::IsNullOrWhiteSpace($Documents)) { $Documents = Join-Path $env:USERPROFILE 'Documents' }
