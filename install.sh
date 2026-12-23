@@ -5,22 +5,6 @@ REPO_URL="https://github.com/Ikuyu/SlovoKlad.git"
 INSTALL_DIR="${SLOVOKLAD_INSTALL_DIR:-$HOME/.local/share/slovoklad}"
 BIN_DIR="${SLOVOKLAD_BIN_DIR:-$HOME/.local/bin}"
 FONT_TMP="$(mktemp -d)"
-if [[ "$OS" == macos ]]; then
-  DEFAULT_DATA_DIR="$HOME/Documents/SlovoKlad"
-else
-  DEFAULT_DATA_DIR="$HOME/Documents/SlovoKlad"
-  if command -v xdg-user-dir >/dev/null; then
-    DOCUMENTS_DIR="$(xdg-user-dir DOCUMENTS 2>/dev/null || true)"
-    [[ -n "$DOCUMENTS_DIR" ]] && DEFAULT_DATA_DIR="$DOCUMENTS_DIR/SlovoKlad"
-  fi
-fi
-if [[ -t 0 ]]; then
-  printf 'SlovoKlad data folder [%s]: ' "$DEFAULT_DATA_DIR"
-  IFS= read -r DATA_DIR_INPUT || true
-else
-  DATA_DIR_INPUT=""
-fi
-DATA_DIR="${DATA_DIR_INPUT:-$DEFAULT_DATA_DIR}"
 BACKUP_SUFFIX="$(date +%Y%m%d-%H%M%S)"
 trap 'rm -rf "$FONT_TMP"' EXIT
 
@@ -34,6 +18,19 @@ case "$(uname -s)" in
   *) fail "Use install.ps1 on Windows." ;;
 esac
 
+DEFAULT_DATA_DIR="$HOME/Documents/SlovoKlad"
+if [[ "$OS" == linux ]] && command -v xdg-user-dir >/dev/null; then
+  DOCUMENTS_DIR="$(xdg-user-dir DOCUMENTS 2>/dev/null || true)"
+  [[ -n "$DOCUMENTS_DIR" ]] && DEFAULT_DATA_DIR="$DOCUMENTS_DIR/SlovoKlad"
+fi
+if [[ -t 0 ]]; then
+  printf 'SlovoKlad data folder [%s]: ' "$DEFAULT_DATA_DIR"
+  IFS= read -r DATA_DIR_INPUT || true
+else
+  DATA_DIR_INPUT=""
+fi
+DATA_DIR="${DATA_DIR_INPUT:-$DEFAULT_DATA_DIR}"
+
 for cmd in git curl unzip ruby bundle; do
   command -v "$cmd" >/dev/null || fail "$cmd is required; install it and retry."
 done
@@ -44,7 +41,7 @@ if [[ -e "$INSTALL_DIR" ]]; then
   fail "Target already exists: $INSTALL_DIR. The installer will not overwrite or update an existing folder. Set SLOVOKLAD_INSTALL_DIR to choose another location."
 fi
 
-mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR" "$FONT_DIR" "$DATA_DIR"
+mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR" "$FONT_DIR" "$DATA_DIR" "$DATA_DIR"
 info "Cloning SlovoKlad into $INSTALL_DIR"
 git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
 
@@ -158,8 +155,8 @@ fi
 mkdir -p "$BIN_DIR"
 cat > "$BIN_DIR/slovoklad" <<LAUNCHER
 #!/usr/bin/env bash
-cd "$INSTALL_DIR"
-exec bundle exec ruby app.rb "\$@"
+cd "$DATA_DIR"
+exec bundle exec ruby "$INSTALL_DIR/app.rb" "\$@"
 LAUNCHER
 chmod +x "$BIN_DIR/slovoklad"
 
@@ -177,7 +174,48 @@ info "Launcher: $BIN_DIR/slovoklad"
 info "Data folder: $DATA_DIR"
 case ":$PATH:" in
   *":$BIN_DIR:"*) ;;
-  *) warn "$BIN_DIR is not on PATH. Add: export PATH=\"$BIN_DIR:\$PATH\"" ;;
+  *)
+    for profile in "$HOME/.profile" "$HOME/.zprofile" "$HOME/.bashrc"; do
+      touch "$profile"
+      grep -Fq 'export PATH="$HOME/.local/bin:$PATH"' "$profile" || printf '\n# SlovoKlad launcher\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$profile"
+    done
+    warn "Added $BIN_DIR to common shell profiles. Open a new terminal session."
+    ;;
 esac
+
+if [[ "$OS" == linux ]]; then
+  APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+  mkdir -p "$APP_DIR"
+  cat > "$APP_DIR/slovoklad.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=SlovoKlad
+Comment=Launch SlovoKlad in a terminal
+Exec=$BIN_DIR/slovoklad
+Terminal=true
+Categories=Education;Utility;
+DESKTOP
+  chmod 644 "$APP_DIR/slovoklad.desktop"
+  info "Desktop launcher: $APP_DIR/slovoklad.desktop"
+else
+  APP_BUNDLE="$HOME/Applications/SlovoKlad.app"
+  mkdir -p "$APP_BUNDLE/Contents/MacOS"
+  cat > "$APP_BUNDLE/Contents/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>SlovoKlad</string>
+<key>CFBundleIdentifier</key><string>org.slovoklad.launcher</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleExecutable</key><string>SlovoKlad</string>
+</dict></plist>
+PLIST
+  cat > "$APP_BUNDLE/Contents/MacOS/SlovoKlad" <<LAUNCHER
+#!/bin/bash
+osascript -e 'tell application "Terminal" to do script "cd \"$DATA_DIR\" && \"$BIN_DIR/slovoklad\""' -e 'tell application "Terminal" to activate'
+LAUNCHER
+  chmod +x "$APP_BUNDLE/Contents/MacOS/SlovoKlad"
+  info "macOS app launcher: $APP_BUNDLE"
+fi
 warn "See INSTALL.md for remaining font prerequisites and terminal-specific instructions."
 info "Restart your terminal before testing."
