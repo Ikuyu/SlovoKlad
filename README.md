@@ -46,7 +46,7 @@ Windows (PowerShell):
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/install.ps1 -OutFile install.ps1
-.\\install.ps1
+.\install.ps1
 ```
 
 During installation, choose the location for personal SlovoKlad data (default: `Documents/SlovoKlad`). The installer creates a terminal-based graphical shortcut and a `slovoklad` command for launching from any working directory. Personal data is kept separately from the program files.
@@ -68,7 +68,7 @@ Windows (PowerShell):
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/uninstall.ps1 -OutFile uninstall.ps1
-.\\uninstall.ps1
+.\uninstall.ps1
 ```
 
 The uninstallers remove SlovoKlad's program files, launchers, and only the fonts recorded as installed by the installer. They preserve your vocabulary/data folder and personal terminal settings. See [the installation guide](INSTALL.md) for details.
