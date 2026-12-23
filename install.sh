@@ -397,13 +397,6 @@ LAUNCHER
 chmod +x "$BIN_DIR/slovoklad"
 
 if [[ "$OS" == macos ]]; then
-  cat <<'ITERM'
-iTerm2 required setting:
-  Before launching SlovoKlad, turn OFF "Save lines to scrollback in alternate screen mode"
-  in the iTerm2 profile you use for SlovoKlad. This must always be OFF while using SlovoKlad.
-  The installer leaves this profile-specific preference unchanged; it cannot safely choose
-  which iTerm2 profile you use. Other required setup steps are documented in INSTALL.md.
-ITERM
 fi
 info "Installed source: $INSTALL_DIR"
 info "Launcher: $BIN_DIR/slovoklad"
