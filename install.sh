@@ -41,14 +41,15 @@ read_key_choice() {
   local prompt="$1" choices="$2" default="$3" answer
   if [[ -t 0 ]]; then
     while true; do
-      printf '%s %s ' "$prompt" "$choices"
+      printf '%s %s ' "$prompt" "$choices" >&2
+      answer=''
       IFS= read -r -n 1 answer || true
       printf '\\n'
       answer="${answer,,}"
       [[ -z "$answer" ]] && answer="$default"
       case "$answer" in
         y|n|g|i) printf '%s' "$answer"; return 0 ;;
-        *) printf 'Please press one of the displayed keys.\\n' ;;
+        *) printf 'Please press one of the displayed keys.\n' >&2 ;;
       esac
     done
   else
