@@ -363,6 +363,7 @@ For iTerm2, use:
 2. **Victor Mono Regular** as the Non-ASCII Font.
 3. In **Manage Special Exceptions for this Font**, keep the range `U+2500`–`U+259F` assigned to JetBrains Mono (or the font used for the box-drawing characters).
 4. Add the Hebrew range `U+0590`–`U+05FF` as a special exception and assign it to **Bloxwap Mono Hebrew**.
+5. Add the Arabic range `U+0600`–`U+06FF` as a special exception and assign it to **Bloxwap Mono Arabic**.
 
 This keeps Victor Mono as the general Non-ASCII font while using Bloxwap specifically for the Hebrew Unicode block. Restart iTerm2 after changing the font configuration.
 
