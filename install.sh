@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 
 REPO_URL="https://github.com/Ikuyu/SlovoKlad.git"
+REPO_BRANCH="${SLOVOKLAD_BRANCH:-main}"
 INSTALL_DIR="${SLOVOKLAD_INSTALL_DIR:-$HOME/.local/share/slovoklad}"
 BIN_DIR="${SLOVOKLAD_BIN_DIR:-$HOME/.local/bin}"
 FONT_TMP="$(mktemp -d)"
@@ -191,12 +192,22 @@ if [[ "$OS" == macos ]]; then
 fi
 
 RESUME_INSTALL=0
+INCOMPLETE_BACKUP=""
 if [[ -e "$INSTALL_DIR" ]]; then
   if [[ -f "$INSTALL_DIR/.slovoklad-install-marker" &&
         -d "$INSTALL_DIR/.git" &&
         -f "$INSTALL_DIR/app.rb" ]]; then
-    RESUME_INSTALL=1
-    info "Found an incomplete SlovoKlad installation; continuing in $INSTALL_DIR."
+    CURRENT_BRANCH="$(git -C "$INSTALL_DIR" branch --show-current 2>/dev/null || true)"
+    if [[ "$CURRENT_BRANCH" == "$REPO_BRANCH" ]]; then
+      RESUME_INSTALL=1
+      info "Found an incomplete SlovoKlad installation on branch $REPO_BRANCH; continuing in $INSTALL_DIR."
+    else
+      INCOMPLETE_BACKUP="$INSTALL_DIR.incomplete-backup-$BACKUP_SUFFIX"
+      [[ ! -e "$INCOMPLETE_BACKUP" ]] || fail "Backup path already exists: $INCOMPLETE_BACKUP"
+      info "The incomplete checkout uses branch '${CURRENT_BRANCH:-detached}', but '$REPO_BRANCH' is required."
+      info "Preserving the existing checkout at $INCOMPLETE_BACKUP before installing the requested branch."
+      mv "$INSTALL_DIR" "$INCOMPLETE_BACKUP"
+    fi
   else
     fail "Target already exists and is not a recognized incomplete SlovoKlad installation: $INSTALL_DIR. The installer will not overwrite it. Set SLOVOKLAD_INSTALL_DIR to choose another location."
   fi
@@ -215,9 +226,17 @@ mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR" "$FONT_DIR"
 if [[ "$RESUME_INSTALL" -eq 1 ]]; then
   info "Reusing the existing application checkout."
 else
-  info "Cloning SlovoKlad into $INSTALL_DIR"
-  git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
+  info "Cloning SlovoKlad branch '$REPO_BRANCH' into $INSTALL_DIR"
+  if ! git clone --depth 1 --single-branch --branch "$REPO_BRANCH" "$REPO_URL" "$INSTALL_DIR"; then
+    if [[ -n "$INCOMPLETE_BACKUP" && -d "$INCOMPLETE_BACKUP" && ! -e "$INSTALL_DIR" ]]; then
+      mv "$INCOMPLETE_BACKUP" "$INSTALL_DIR"
+    fi
+    fail "Could not clone SlovoKlad branch '$REPO_BRANCH'. The previous incomplete checkout has been preserved."
+  fi
   : > "$INSTALL_DIR/.slovoklad-install-marker"
+  if [[ -n "$INCOMPLETE_BACKUP" ]]; then
+    info "Previous incomplete checkout preserved at $INCOMPLETE_BACKUP."
+  fi
 fi
 
 printf '%s\n' "$DATA_DIR" > "$INSTALL_DIR/.slovoklad-data-dir"
