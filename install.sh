@@ -18,7 +18,9 @@ case "$(uname -s)" in
   *) fail "Use install.ps1 on Windows." ;;
 esac
 
-DEFAULT_DATA_DIR="$HOME/Documents/SlovoKlad"
+DOCUMENTS_DIR="$HOME/Documents"
+[[ -d "$DOCUMENTS_DIR" ]] && DOCUMENTS_DIR="$(cd "$DOCUMENTS_DIR" && pwd -P)"
+DEFAULT_DATA_DIR="$DOCUMENTS_DIR/SlovoKlad"
 if [[ "$OS" == linux ]] && command -v xdg-user-dir >/dev/null; then
   DOCUMENTS_DIR="$(xdg-user-dir DOCUMENTS 2>/dev/null || true)"
   [[ -n "$DOCUMENTS_DIR" ]] && DEFAULT_DATA_DIR="$DOCUMENTS_DIR/SlovoKlad"
@@ -30,6 +32,10 @@ else
   DATA_DIR_INPUT=""
 fi
 DATA_DIR="${DATA_DIR_INPUT:-$DEFAULT_DATA_DIR}"
+case "$DATA_DIR" in
+  "~") DATA_DIR="$HOME" ;;
+  "~/"*) DATA_DIR="$HOME/${DATA_DIR#~/}" ;;
+esac
 
 for cmd in git curl unzip ruby bundle; do
   command -v "$cmd" >/dev/null || fail "$cmd is required; install it and retry."
@@ -192,7 +198,7 @@ if [[ "$OS" == linux ]]; then
 Type=Application
 Name=SlovoKlad
 Comment=Launch SlovoKlad in a terminal
-Exec=$BIN_DIR/slovoklad
+Exec="$BIN_DIR/slovoklad"
 Terminal=true
 Categories=Education;Utility;
 DESKTOP
