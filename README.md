@@ -169,13 +169,14 @@ For iTerm2, use:
 
 1. **JetBrains Mono Regular** as the regular font.
 2. **Victor Mono Regular** as the Non-ASCII Font.
-3. In **Manage Special Exceptions for this Font**, keep the range `U+2500`–`U+259F` assigned to JetBrains Mono (or the font used for the box-drawing characters).
-4. Add the Hebrew range `U+0590`–`U+05FF` as a special exception and assign it to **Bloxwap Mono Hebrew**.
-5. Add the Arabic range `U+0600`–`U+06FF` as a special exception and assign it to **Bloxwap Mono Arabic**.
-6. Add the Arabic Supplement range `U+0750`–`U+077F` as a special exception and assign it to **Bloxwap Mono Arabic**.
-7. Add the Arabic Extended-A range `U+08A0`–`U+08FF` as a special exception and assign it to **Bloxwap Mono Arabic**.
-8. Add the Arabic Presentation Forms-A range `U+FB50`–`U+FDFF` as a special exception and assign it to **Bloxwap Mono Arabic**.
-9. Add the Arabic Presentation Forms-B range `U+FE70`–`U+FEFF` as a special exception and assign it to **Bloxwap Mono Arabic**.
+3. In **Manage Special Exceptions for this Font**, import the repository's [`Slovoklad.itse`](Slovoklad.itse) file. It assigns the box-drawing range to JetBrains Mono, Hebrew to Bloxwap Mono Hebrew, and the Arabic-script ranges to Bloxwap Mono Arabic.
+
+The imported exceptions cover these Unicode ranges:
+
+- Box Drawing and Block Elements: `U+2500`–`U+259F` — JetBrains Mono.
+- Hebrew: `U+0590`–`U+05FF` — Bloxwap Mono Hebrew.
+- Arabic: `U+0600`–`U+06FF`, `U+0750`–`U+077F`, `U+08A0`–`U+08FF`, `U+FB50`–`U+FDFF`, and `U+FE70`–`U+FEFF` — Bloxwap Mono Arabic.
+
 
 The Hebrew exception is sufficient on its own: SlovoKlad displays Hebrew letters and niqqud using the Hebrew block (`U+0590`–`U+05FF`). It does not use the Hebrew Presentation Forms block (`U+FB1D`–`U+FB4F`) for its normal Hebrew text rendering, so no separate Hebrew Presentation Forms exception is needed.
 
