@@ -1,0 +1,70 @@
+# frozen_string_literal: true
+
+require 'minitest/autorun'
+require 'stringio'
+require_relative 'terminal_image_renderer'
+
+class TerminalImageRendererTest < Minitest::Test
+  def setup
+    @output = StringIO.new
+    @renderer = TerminalImageRenderer.new(output: @output, supported: true)
+    @request = {
+      pixels: ([255, 0, 0, 255] * 2).pack('C*'),
+      width: 2,
+      height: 1,
+      x: 4,
+      y: 2,
+      columns: 2,
+      rows: 1
+    }
+  end
+
+  def test_disabled_backend_does_not_write_terminal_sequences
+    output = StringIO.new
+    renderer = TerminalImageRenderer.new(output: output, supported: false)
+
+    refute renderer.display_terminal_image(@request)
+    refute renderer.clear_terminal_image
+    assert_empty output.string
+  end
+
+  def test_transmits_rgba_at_requested_cell_position_and_restores_cursor
+    assert @renderer.display_terminal_image(@request)
+
+    output = @output.string
+    assert_includes output, "\e7"
+    assert_includes output, "\e[3;5H"
+    assert_includes output, "a=T,f=32,s=2,v=1,c=2,r=1,i=#{TerminalImageRenderer::IMAGE_ID}"
+    assert_includes output, "\e8"
+    assert output.index("\e7") < output.index("\e8")
+  end
+
+  def test_replacing_and_clearing_an_image_deletes_previous_image
+    @renderer.display_terminal_image(@request)
+    @output.truncate(0)
+    @output.rewind
+
+    @renderer.display_terminal_image(@request)
+    assert_includes @output.string, "a=d,d=i,i=#{TerminalImageRenderer::IMAGE_ID}"
+
+    @output.truncate(0)
+    @output.rewind
+    assert @renderer.clear_terminal_image
+    assert_includes @output.string, "a=d,d=i,i=#{TerminalImageRenderer::IMAGE_ID}"
+    refute @renderer.clear_terminal_image
+  end
+
+  def test_rejects_incomplete_rgba_data
+    request = @request.merge(pixels: "\x00".b)
+
+    assert_raises(ArgumentError) do
+      @renderer.display_terminal_image(request)
+    end
+  end
+
+  def test_detects_ghostty_and_explicit_opt_in
+    assert TerminalImageRenderer.new(output: StringIO.new, env: { 'TERM_PROGRAM' => 'ghostty' }).supported?
+    assert TerminalImageRenderer.new(output: StringIO.new, env: { 'SLOVOKLAD_KITTY_GRAPHICS' => '1' }).supported?
+    refute TerminalImageRenderer.new(output: StringIO.new, env: {}).supported?
+  end
+end
