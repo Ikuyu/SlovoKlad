@@ -51,12 +51,12 @@ class TerminalImageRendererTest < Minitest::Test
     refute_includes @output.string, "a=p,i=#{@renderer.image_id},c=2,r="
   end
 
-  def test_requires_at_least_one_cell_dimension
+  def test_displays_at_source_pixel_size_without_cell_scaling
     request = @request.reject { |key, _| %i[columns rows].include?(key) }
 
-    assert_raises(ArgumentError) do
-      @renderer.display_terminal_image(request)
-    end
+    assert @renderer.display_terminal_image(request)
+    assert_includes @output.string, "a=p,i=#{@renderer.image_id},C=1,q=2"
+    refute_match(/a=p[^;]*[cr]=/, @output.string)
   end
 
   def test_replacing_and_clearing_an_image_deletes_previous_image
