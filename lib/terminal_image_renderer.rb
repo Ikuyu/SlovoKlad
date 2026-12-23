@@ -90,8 +90,8 @@ class TerminalImageRenderer
       raise ArgumentError, 'RGBA pixel data must contain exactly width * height * 4 bytes'
     end
     unless width.positive? && height.positive? && (columns.nil? || columns.positive?) &&
-           (rows.nil? || rows.positive?) && (columns || rows)
-      raise ArgumentError, 'Image pixels must be positive and at least one cell dimension must be positive'
+           (rows.nil? || rows.positive?)
+      raise ArgumentError, 'Image pixel dimensions and optional cell dimensions must be positive'
     end
     raise ArgumentError, 'Image position cannot be negative' if x.negative? || y.negative?
 
