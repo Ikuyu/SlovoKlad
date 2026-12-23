@@ -21,7 +21,6 @@ class TerminalImageRenderer
     @transmitted = false
     @source_pixels = nil
     @source_dimensions = nil
-    @placement_id = 1
   end
 
   def supported?
@@ -138,9 +137,7 @@ class TerminalImageRenderer
   end
 
   def place_image(image)
-    # A stable placement ID lets the terminal replace the previous location
-    # without deleting or retransmitting the source pixels.
-    placement = ["a=p", "i=#{@image_id}", "p=#{@placement_id}"]
+    placement = ["a=p", "i=#{@image_id}"]
     placement << "c=#{image[:columns]}" if image[:columns]
     placement << "r=#{image[:rows]}" if image[:rows]
     placement.concat(['C=1', 'q=2'])
