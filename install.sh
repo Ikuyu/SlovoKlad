@@ -41,7 +41,7 @@ if [[ -e "$INSTALL_DIR" ]]; then
   fail "Target already exists: $INSTALL_DIR. The installer will not overwrite or update an existing folder. Set SLOVOKLAD_INSTALL_DIR to choose another location."
 fi
 
-mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR" "$FONT_DIR" "$DATA_DIR" "$DATA_DIR"
+mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR" "$FONT_DIR" "$DATA_DIR"
 info "Cloning SlovoKlad into $INSTALL_DIR"
 git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
 
@@ -156,6 +156,7 @@ mkdir -p "$BIN_DIR"
 cat > "$BIN_DIR/slovoklad" <<LAUNCHER
 #!/usr/bin/env bash
 cd "$DATA_DIR"
+export BUNDLE_GEMFILE="$INSTALL_DIR/Gemfile"
 exec bundle exec ruby "$INSTALL_DIR/app.rb" "\$@"
 LAUNCHER
 chmod +x "$BIN_DIR/slovoklad"
@@ -177,7 +178,7 @@ case ":$PATH:" in
   *)
     for profile in "$HOME/.profile" "$HOME/.zprofile" "$HOME/.bashrc"; do
       touch "$profile"
-      grep -Fq 'export PATH="$HOME/.local/bin:$PATH"' "$profile" || printf '\n# SlovoKlad launcher\nexport PATH="%s:$PATH"\n' "$BIN_DIR" >> "$profile"
+      grep -Fq "export PATH=\"$BIN_DIR:" "$profile" || printf '\n# SlovoKlad launcher\nexport PATH="%s:$PATH"\n' "$BIN_DIR" >> "$profile"
     done
     warn "Added $BIN_DIR to common shell profiles. Open a new terminal session."
     ;;
@@ -212,7 +213,22 @@ else
 PLIST
   cat > "$APP_BUNDLE/Contents/MacOS/SlovoKlad" <<LAUNCHER
 #!/bin/bash
-osascript -e 'tell application "Terminal" to do script "cd \"$DATA_DIR\" && \"$BIN_DIR/slovoklad\""' -e 'tell application "Terminal" to activate'
+if [[ -d /Applications/Ghostty.app || -d "$HOME/Applications/Ghostty.app" ]]; then
+  open -a Ghostty --args --working-directory="$DATA_DIR" -e "$BIN_DIR/slovoklad"
+else
+  osascript - "$DATA_DIR" "$BIN_DIR/slovoklad" <<'APPLESCRIPT'
+on run argv
+  set shellCommand to "cd " & quoted form of (item 1 of argv) & " && " & quoted form of (item 2 of argv)
+  if application "iTerm" exists then
+    tell application "iTerm" to create window with default profile command shellCommand
+    tell application "iTerm" to activate
+  else
+    tell application "Terminal" to do script shellCommand
+    tell application "Terminal" to activate
+  end if
+end run
+APPLESCRIPT
+fi
 LAUNCHER
   chmod +x "$APP_BUNDLE/Contents/MacOS/SlovoKlad"
   info "macOS app launcher: $APP_BUNDLE"
