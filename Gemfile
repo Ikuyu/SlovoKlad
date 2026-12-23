@@ -12,7 +12,7 @@ gem 'ffi'
 gem 'fiddle', '~> 1.1.8'
 gem 'unicode-display_width'
 
-gem 'native_audio'
+gem 'native_audio', '>= 0.5.10'
 gem 'base64'
 
 gem 'clipboard'
