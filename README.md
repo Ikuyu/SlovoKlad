@@ -85,6 +85,7 @@ Install the native build tools required by Ruby gems with native extensions:
 | Fedora | `sudo dnf install gcc make` |
 | Debian / Ubuntu / Linux Mint / WSL | `sudo apt install build-essential` |
 | Arch Linux | `sudo pacman -S base-devel` |
+| Windows (MSYS2 MinGW 64-bit) | `pacman -S --needed base-devel mingw-w64-x86_64-toolchain` |
 
 ### Linux audio note: native_audio 0.5.9
 
@@ -131,10 +132,10 @@ mise exec -- bundle install
 mise exec -- bundle exec ruby app.rb example
 ```
 
-On Windows, you can use the command launcher instead:
+On Windows, run the same Mise-managed command from PowerShell:
 
 ```powershell
-bin\\slovoklad.cmd example
+mise exec -- bundle exec ruby app.rb example
 ```
 
 The included `example.json` provides sample vocabulary data. You can omit the `.json` extension when passing the filename.
