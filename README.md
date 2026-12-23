@@ -33,7 +33,23 @@
 
 ### Installer
 
-A guided installer is available for macOS/Linux (`install.sh`) and Windows (`install.ps1`). It installs the Ruby version of SlovoKlad; it does not build or install an executable. See [the installation guide](INSTALL.md) for prerequisites, terminal configuration, and the settings that still require manual confirmation.
+A guided installer is available for macOS/Linux (`install.sh`) and Windows (`install.ps1`). It installs the Ruby version of SlovoKlad; it does not build or install an executable.
+
+macOS / Linux:
+
+```bash
+curl -fL https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/install.sh -o install.sh
+bash install.sh
+```
+
+Windows (PowerShell):
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/install.ps1 -OutFile install.ps1
+.\\install.ps1
+```
+
+See [the installation guide](INSTALL.md) for prerequisites, terminal configuration, and the settings that still require manual confirmation.
 
 ### Requirements
 
