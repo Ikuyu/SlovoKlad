@@ -57,10 +57,10 @@ $MiseExe = if ($MiseCommand) { $MiseCommand.Source } else { Join-Path $HOME '.lo
 if (-not (Test-Path $MiseExe)) { throw 'Mise could not be installed or located.' }
 $env:Path = "$(Split-Path $MiseExe);$env:Path"
 
-Info 'Installing the Ruby version configured for SlovoKlad with Mise'
+Info 'Installing the latest Ruby version requested by SlovoKlad with Mise'
 Push-Location $InstallDir
 try {
-  & $MiseExe install
+  & $MiseExe install ruby@latest
   if ($LASTEXITCODE -ne 0) { throw 'Mise could not install the configured Ruby version.' }
   & $MiseExe exec -- ruby -e 'require "rubygems/version"; abort "Ruby 3.2 or newer is required." if Gem::Version.new(RUBY_VERSION) < Gem::Version.new("3.2")'
   if ($LASTEXITCODE -ne 0) { throw 'SlovoKlad requires Ruby 3.2 or newer; check mise.toml.' }
