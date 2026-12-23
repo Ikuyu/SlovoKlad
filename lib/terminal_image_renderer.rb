@@ -116,7 +116,7 @@ class TerminalImageRenderer
     chunks.each_with_index do |chunk, index|
       more = index == chunks.length - 1 ? 0 : 1
       header = if index.zero?
-                 "a=T,f=32,s=#{image[:width]},v=#{image[:height]},i=#{@image_id},m=#{more},q=2;"
+                 "a=t,f=32,s=#{image[:width]},v=#{image[:height]},i=#{@image_id},m=#{more},q=2;"
                else
                  "m=#{more},q=2;"
                end
