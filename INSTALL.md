@@ -47,12 +47,11 @@ Restart Ghostty after changing its config or installing fonts.
 
 ## iTerm2 (macOS)
 
-iTerm2 stores settings per profile. When iTerm2 is not running and its preferences file already exists, the macOS installer backs up that plist and enables **Scrollback in Alternate Screen** for every existing profile. If iTerm2 is running, or no preferences file exists yet, the installer skips the plist edit; in that case, quit iTerm2 and rerun the installer, or enable the setting manually.
+iTerm2 stores settings per profile. The installer deliberately does not change the alternate-screen scrollback preference. Follow the README: leave **Save lines to scrollback in alternate screen mode** as configured by default, and turn it **off only if you encounter scrollback problems** while using SlovoKlad.
 
 Complete these remaining steps in the profile used for SlovoKlad:
 
-1. **Profiles → Terminal:** verify **Save lines to scrollback in alternate screen mode** is enabled. This is required for SlovoKlad's scrollback workflow.
-2. **Profiles → Keys:** set **Left Option Key** to **Esc+**.
+1. **Profiles → Keys:** set **Left Option Key** to **Esc+**.
 3. **Profiles → Keys → Key Mappings → Presets → Import:** import `SlovoKlad.itermkeymap`. Review the preset first: it maps Command+1 through Command+5 to SlovoKlad shortcuts, so those combinations no longer switch tabs in that profile.
 4. **Profiles → Pointer:** enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu**.
 5. **Profiles → Text:** use JetBrains Mono Regular as the regular font and Victor Mono Regular as the Non-ASCII font.
@@ -63,7 +62,7 @@ Complete these remaining steps in the profile used for SlovoKlad:
    - `U+FB50`–`U+FDFF` → Bloxwap Mono Arabic
    - `U+FE70`–`U+FEFF` → Bloxwap Mono Arabic
 
-The alternate-screen scrollback option is a required setting, not an optional troubleshooting suggestion. iTerm2 documents that it controls whether lines that scroll off the top in alternate-screen mode are saved to scrollback: https://iterm2.com/documentation-preferences-profiles-terminal.html
+If scrollback problems occur, turn off the alternate-screen scrollback option as described above. iTerm2 documents that it controls whether lines that scroll off the top in alternate-screen mode are saved to scrollback: https://iterm2.com/documentation-preferences-profiles-terminal.html
 
 ## What the installer does not promise
 
