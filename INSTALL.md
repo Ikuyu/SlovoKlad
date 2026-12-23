@@ -28,9 +28,9 @@ The installer refuses to overwrite an existing target directory. It does not run
 
 ## Fonts
 
-The installer downloads the official Bloxwap Mono Hebrew and Arabic family archives and installs their Regular TTF faces for the current user. On macOS, it also requests JetBrains Mono through Homebrew when Homebrew is available.
+The installer downloads and installs the Regular TTF faces of JetBrains Mono, Victor Mono, Bloxwap Mono Hebrew, and Bloxwap Mono Arabic for the current user. JetBrains Mono is obtained from its official latest GitHub release; Victor Mono is pinned to a specific upstream commit for repeatable downloads. The Bloxwap archives are downloaded from the official font project's release.
 
-**Not yet automated:** Victor Mono installation, and JetBrains Mono installation on Linux/Windows. Install those from their official project sources before applying the full recommended iTerm2 font setup. The installer never installs fonts system-wide or requires administrator privileges.
+The installer never installs fonts system-wide or requires administrator privileges.
 
 Official font sources:
 - [Bloxwap Font installation and downloads](https://bloxwap.github.io/font/docs/installation/)
@@ -47,11 +47,11 @@ Restart Ghostty after changing its config or installing fonts.
 
 ## iTerm2 (macOS)
 
-iTerm2 stores settings per profile. Its current profile UUID and existing key mappings are user-specific, so the installer does not overwrite the iTerm2 preferences plist or import a keymap preset automatically.
+iTerm2 stores settings per profile. When iTerm2 is not running and its preferences file already exists, the macOS installer backs up that plist and enables **Scrollback in Alternate Screen** for every existing profile. If iTerm2 is running, or no preferences file exists yet, the installer skips the plist edit; in that case, quit iTerm2 and rerun the installer, or enable the setting manually.
 
-Complete these steps in the profile used for SlovoKlad:
+Complete these remaining steps in the profile used for SlovoKlad:
 
-1. **Profiles → Terminal:** enable **Save lines to scrollback in alternate screen mode**. This is required for SlovoKlad's scrollback workflow.
+1. **Profiles → Terminal:** verify **Save lines to scrollback in alternate screen mode** is enabled. This is required for SlovoKlad's scrollback workflow.
 2. **Profiles → Keys:** set **Left Option Key** to **Esc+**.
 3. **Profiles → Keys → Key Mappings → Presets → Import:** import `SlovoKlad.itermkeymap`. Review the preset first: it maps Command+1 through Command+5 to SlovoKlad shortcuts, so those combinations no longer switch tabs in that profile.
 4. **Profiles → Pointer:** enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu**.
@@ -63,7 +63,7 @@ Complete these steps in the profile used for SlovoKlad:
    - `U+FB50`–`U+FDFF` → Bloxwap Mono Arabic
    - `U+FE70`–`U+FEFF` → Bloxwap Mono Arabic
 
-The alternate-screen scrollback option is intentionally called out as a required setting, not an optional troubleshooting suggestion. iTerm2's official documentation describes that option as controlling whether lines that scroll off the top in alternate-screen mode are saved to scrollback: https://iterm2.com/documentation-preferences-profiles-terminal.html
+The alternate-screen scrollback option is a required setting, not an optional troubleshooting suggestion. iTerm2 documents that it controls whether lines that scroll off the top in alternate-screen mode are saved to scrollback: https://iterm2.com/documentation-preferences-profiles-terminal.html
 
 ## What the installer does not promise
 
