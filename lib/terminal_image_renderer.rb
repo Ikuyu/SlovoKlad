@@ -1,0 +1,132 @@
+# frozen_string_literal: true
+
+require 'base64'
+
+# Minimal Kitty Graphics Protocol output for already-rasterized RGBA images.
+#
+# This backend is deliberately independent of Ratatui and the editor. Callers
+# provide pixel dimensions and the intended terminal-cell placement explicitly.
+# It is enabled automatically only in terminals with a known Kitty-graphics
+# environment marker, or explicitly with SLOVOKLAD_KITTY_GRAPHICS=1.
+class TerminalImageRenderer
+  CHUNK_SIZE = 4096
+  IMAGE_ID = 31
+
+  attr_reader :supported
+
+  def initialize(output: $stdout, env: ENV, supported: nil)
+    @output = output
+    @supported = supported.nil? ? detect_support(env) : !!supported
+    @displayed = false
+  end
+
+  def supported?
+    @supported
+  end
+
+  # Request keys:
+  #   :pixels   binary RGBA String
+  #   :width    source image width in pixels
+  #   :height   source image height in pixels
+  #   :x, :y    zero-based terminal-cell position
+  #   :columns, :rows  intended terminal-cell image size
+  def display_terminal_image(request)
+    return false unless supported?
+
+    image = normalize_request(request)
+    delete_current_image if @displayed
+
+    @output.write("\e7")
+    begin
+      @output.write("\e[#{image[:y] + 1};#{image[:x] + 1}H")
+      transmit_and_display(image)
+      @output.flush
+      @displayed = true
+    ensure
+      @output.write("\e8")
+      @output.flush
+    end
+
+    true
+  end
+
+  def clear_terminal_image
+    return false unless supported? && @displayed
+
+    delete_current_image
+    @output.flush
+    true
+  end
+
+  def close
+    clear_terminal_image
+  end
+
+  private
+
+  def detect_support(env)
+    return true if env['SLOVOKLAD_KITTY_GRAPHICS'] == '1'
+
+    term_program = env['TERM_PROGRAM'].to_s.downcase
+    env['TERM'].to_s == 'xterm-kitty' ||
+      !env['KITTY_WINDOW_ID'].to_s.empty? ||
+      !env['GHOSTTY_RESOURCES_DIR'].to_s.empty? ||
+      term_program == 'ghostty' ||
+      term_program == 'wezterm'
+  end
+
+  def normalize_request(request)
+    raise ArgumentError, 'Image request must be a Hash' unless request.is_a?(Hash)
+
+    pixels = request.fetch(:pixels)
+    width = Integer(request.fetch(:width))
+    height = Integer(request.fetch(:height))
+    x = Integer(request.fetch(:x, 0))
+    y = Integer(request.fetch(:y, 0))
+    columns = Integer(request.fetch(:columns))
+    rows = Integer(request.fetch(:rows))
+
+    unless pixels.is_a?(String) && pixels.bytesize == width * height * 4
+      raise ArgumentError, 'RGBA pixel data must contain exactly width * height * 4 bytes'
+    end
+    unless width.positive? && height.positive? && columns.positive? && rows.positive?
+      raise ArgumentError, 'Image pixel and cell dimensions must be positive'
+    end
+    raise ArgumentError, 'Image position cannot be negative' if x.negative? || y.negative?
+
+    {
+      pixels: pixels.b,
+      width: width,
+      height: height,
+      x: x,
+      y: y,
+      columns: columns,
+      rows: rows
+    }
+  rescue KeyError, TypeError, ArgumentError => e
+    raise e if e.message.start_with?('RGBA', 'Image')
+
+    raise ArgumentError, "Invalid terminal image request: #{e.message}"
+  end
+
+  def transmit_and_display(image)
+    encoded = Base64.strict_encode64(image[:pixels])
+    chunks = encoded.scan(/.{1,#{CHUNK_SIZE}}/)
+
+    chunks.each_with_index do |chunk, index|
+      more = index == chunks.length - 1 ? 0 : 1
+      header = if index.zero?
+                 "a=T,f=32,s=#{image[:width]},v=#{image[:height]}," \
+                   "c=#{image[:columns]},r=#{image[:rows]},i=#{IMAGE_ID},m=#{more},q=2;"
+               else
+                 "m=#{more},q=2;"
+               end
+      @output.write("\e_G#{header}#{chunk}\e\\")
+    end
+  end
+
+  def delete_current_image
+    @output.write("\e_Ga=d,d=i,i=#{IMAGE_ID},q=2;\e\\")
+    @displayed = false
+  end
+end
