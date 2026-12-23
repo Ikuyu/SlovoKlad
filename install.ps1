@@ -16,7 +16,6 @@ function Info([string]$Message) { Write-Host "[SlovoKlad] $Message" -ForegroundC
 Info 'This installer installs the Ruby app and user fonts, adds a terminal launcher, and creates Start Menu/Desktop shortcuts.'
 Info 'It can add a backed-up, managed Ghostty config block; it does not install Ruby or native system libraries.'
 Info 'iTerm2 profile settings and key mappings must be configured manually; its scrollback preference is left unchanged.'
-Info 'Executable packaging is not included. See INSTALL.md for the manual steps and limitations.'
 function Require-Command([string]$Name) {
   if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) { throw "$Name is required. Install it and run this installer again." }
 }
