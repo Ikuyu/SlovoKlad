@@ -111,3 +111,8 @@ The preview now supplies only its intended column count to the Kitty placement c
 ### Native-pixel preview experiment
 
 The app preview and smoke test now omit both Kitty placement dimensions (c and r). Per the Kitty Graphics Protocol, this displays the RGBA image at its source pixel dimensions rather than scaling it to a terminal-cell rectangle. The image remains anchored at the requested terminal cell, but its visible size is now determined by the raster's actual pixel dimensions. This is a sharper diagnostic baseline: if it still looks soft, the softness is in rasterization/font resolution or terminal compositing rather than cell-rectangle scaling. It is still an image overlay, not native terminal text.
+
+
+### FreeType rasterization control
+
+The native renderer now sets `FT_LOAD_NO_BITMAP` for both HarfBuzz's FreeType font and `FT_Load_Glyph`, so the preview consistently rasterizes outlines instead of selecting embedded bitmap strikes where present. FreeType continues to use normal grayscale antialiasing (`FT_RENDER_MODE_NORMAL`). The app preview pixel size can be overridden with `SLOVOKLAD_ARABIC_PIXEL_SIZE` (default 36) to calibrate against the terminal's actual cell-pixel height. This only changes the raster preview; it does not provide terminal-native glyph IDs or editable text behavior.
