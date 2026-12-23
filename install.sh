@@ -37,12 +37,32 @@ case "$(uname -s)" in
   *) fail "Use install.ps1 on Windows." ;;
 esac
 
+read_key_choice() {
+  local prompt="$1" choices="$2" default="$3" answer
+  if [[ -t 0 ]]; then
+    while true; do
+      printf '%s %s ' "$prompt" "$choices"
+      IFS= read -r -n 1 answer || true
+      printf '\\n'
+      answer="${answer,,}"
+      [[ -z "$answer" ]] && answer="$default"
+      case "$answer" in
+        y|n|g|i) printf '%s' "$answer"; return 0 ;;
+        *) printf 'Please press one of the displayed keys.\\n' ;;
+      esac
+    done
+  else
+    IFS= read -r answer || true
+    answer="${answer,,}"
+    [[ -z "$answer" ]] && answer="$default"
+    printf '%s' "$answer"
+  fi
+}
 ask_to_install() {
   local prompt="$1" answer
   [[ -t 0 ]] || fail "$prompt Run the installer interactively to approve dependency installation."
-  printf '%s [y/N] ' "$prompt"
-  IFS= read -r answer || true
-  [[ "$answer" == [yY] || "$answer" == [yY][eE][sS] ]] || fail "Dependency installation was declined."
+  answer="$(read_key_choice "$prompt" '[y/N]' 'n')"
+  [[ "$answer" == y ]] || fail "Dependency installation was declined."
 }
 run_as_root() {
   if [[ "$EUID" -eq 0 ]]; then "$@"
@@ -147,9 +167,8 @@ if [[ "$OS" == macos ]]; then
   if [[ -n "$GHOSTTY_APP" && -n "$ITERM_APP" ]]; then
     if [[ -t 0 ]]; then
       printf '\nDetected terminals: Ghostty and iTerm2 (%s).\n' "${ITERM_VERSION:-version unknown}"
-      printf 'Choose the terminal for the SlovoKlad app shortcut: [G]hostty or [i]Term2 [G]: '
-      read -r TERMINAL_INPUT || true
-      case "$(printf '%s' "$TERMINAL_INPUT" | tr '[:upper:]' '[:lower:]')" in i|iterm|iterm2) TERMINAL_CHOICE=iterm ;; *) TERMINAL_CHOICE=ghostty ;; esac
+      TERMINAL_INPUT="$(read_key_choice 'Choose the terminal for the SlovoKlad app shortcut: Ghostty or iTerm2?' '[G/i]' 'g')"
+      case "$TERMINAL_INPUT" in i) TERMINAL_CHOICE=iterm ;; *) TERMINAL_CHOICE=ghostty ;; esac
     else
       TERMINAL_CHOICE=ghostty
     fi
