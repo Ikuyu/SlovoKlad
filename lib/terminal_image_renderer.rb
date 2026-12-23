@@ -38,15 +38,14 @@ class TerminalImageRenderer
     return false unless supported?
 
     image = normalize_request(request)
-    source_dimensions = [image[:width], image[:height]]
-    source_changed = @transmitted &&
-                     (@source_dimensions != source_dimensions || @source_pixels != image[:pixels])
-    delete_current_image if source_changed
+    # Re-transmit on each display. Some terminal resize paths discard the
+    # stored Kitty image even though the image ID remains known to the client.
+    delete_current_image if @displayed
 
     @output.write("\e7")
     begin
       @output.write("\e[#{image[:y] + 1};#{image[:x] + 1}H")
-      transmit_image(image) unless @transmitted
+      transmit_image(image)
       place_image(image)
       @output.flush
       @displayed = true
@@ -55,9 +54,8 @@ class TerminalImageRenderer
       @output.flush
     end
 
-    @source_dimensions = source_dimensions
+    @source_dimensions = [image[:width], image[:height]]
     @source_pixels = image[:pixels].dup
-
     true
   end
 
@@ -65,7 +63,6 @@ class TerminalImageRenderer
     return false unless supported? && @displayed
 
     delete_current_image
-    @transmitted = false
     @source_pixels = nil
     @source_dimensions = nil
     @output.flush
