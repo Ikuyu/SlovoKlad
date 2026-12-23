@@ -47,9 +47,10 @@ read_key_choice() {
       printf '\n' >&2
       answer="${answer,,}"
       [[ -z "$answer" ]] && answer="$default"
-      case "$answer" in
-        y|n|g|i) printf '%s' "$answer"; return 0 ;;
-        *) printf 'Please press one of the displayed keys.\n' >&2 ;;
+      allowed="${choices//[^[:alpha:]]/}"
+      allowed="${allowed,,}"
+      if [[ "$allowed" == *"$answer"* ]]; then printf '%s' "$answer"; return 0; fi
+      printf 'Please press one of the displayed keys.\n' >&2
       esac
     done
   else
