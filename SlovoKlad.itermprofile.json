@@ -757,7 +757,6 @@
         "Red Component": 0
       },
       "Use Separate Colors for Light and Dark Mode": false,
-      "Scrollback in Alternate Screen": false,
       "Ansi 3 Color": {
         "Green Component": 0.7333333492279053,
         "Blue Component": 0,
