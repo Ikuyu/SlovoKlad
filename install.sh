@@ -462,7 +462,7 @@ PLIST
 #!/bin/bash
 case "$TERMINAL_CHOICE" in
   ghostty)
-    open -a "$GHOSTTY_APP" --args --working-directory="$DATA_DIR" -e "$BIN_DIR/slovoklad"
+    open -a "${GHOSTTY_APP:-/Applications/Ghostty.app}" --args --working-directory="$DATA_DIR" -e "$BIN_DIR/slovoklad"
     ;;
   iterm)
     osascript - "$DATA_DIR" "$BIN_DIR/slovoklad" <<'APPLESCRIPT'
