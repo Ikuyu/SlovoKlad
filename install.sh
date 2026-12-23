@@ -134,7 +134,12 @@ install_bloxwap() {
   local font
   font="$(find "$extract" -type f -iname "$expected" -print -quit)"
   [[ -n "$font" ]] || fail "Could not find $expected in $archive."
-  cp "$font" "$FONT_DIR/"
+  if [[ -e "$FONT_DIR/$expected" ]]; then
+    warn "$expected already exists; leaving the existing font untouched."
+  else
+    cp "$font" "$FONT_DIR/$expected"
+    printf '%s\n' "$FONT_DIR/$expected" >> "$FONT_MANIFEST"
+  fi
 }
 info "Installing Bloxwap Mono Hebrew and Arabic"
 install_bloxwap BloxwapMonoHebrew.zip BloxwapMonoHebrew-Regular.ttf
