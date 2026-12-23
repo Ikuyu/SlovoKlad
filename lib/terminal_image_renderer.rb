@@ -116,13 +116,17 @@ class TerminalImageRenderer
     chunks.each_with_index do |chunk, index|
       more = index == chunks.length - 1 ? 0 : 1
       header = if index.zero?
-                 "a=T,f=32,s=#{image[:width]},v=#{image[:height]},C=1," \
-                   "c=#{image[:columns]},r=#{image[:rows]},i=#{@image_id},m=#{more},q=2;"
+                 "a=T,f=32,s=#{image[:width]},v=#{image[:height]},i=#{@image_id},m=#{more},q=2;"
                else
                  "m=#{more},q=2;"
                end
       @output.write("\e_G#{header}#{chunk}\e\\")
     end
+
+    # Transmission stores the image; placement is a separate Kitty action.
+    @output.write(
+      "\e_Ga=p,i=#{@image_id},c=#{image[:columns]},r=#{image[:rows]},C=1,q=2;\e\\"
+    )
   end
 
   def delete_current_image
