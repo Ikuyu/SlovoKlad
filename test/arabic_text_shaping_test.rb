@@ -37,4 +37,54 @@ class ArabicTextShapingTest < Minitest::Test
   def test_leaves_non_arabic_text_unchanged
     assert_equal 'SlovoKlad 123', visual_text('SlovoKlad 123')
   end
+
+  def test_shapes_arabic_in_mixed_arabic_hebrew_and_latin_text
+    logical_text = 'שלום، سلام SlovoKlad 123؟'
+    field = RatinField.new(direction: :rtl)
+    field.text = logical_text
+
+    rendered = field.visual_text
+    presentation_forms = rendered.codepoints.count do |codepoint|
+      (0xFB50..0xFDFF).cover?(codepoint) ||
+        (0xFE70..0xFEFF).cover?(codepoint)
+    end
+
+    assert_operator presentation_forms, :>, 0
+    assert_equal logical_text.codepoints.length, rendered.codepoints.length
+    assert_equal logical_text, field.text
+    assert_equal 4, rendered.scan(/[שלום]/).length
+    assert_includes rendered, 'SlovoKlad'
+    assert_includes rendered, '123'
+  end
+
+  def test_shapes_persian_letters_without_changing_logical_text_length
+    logical_text = 'می‌روم؟'
+    field = RatinField.new(direction: :rtl)
+    field.text = logical_text
+
+    rendered = field.visual_text
+    presentation_forms = rendered.codepoints.count do |codepoint|
+      (0xFB50..0xFDFF).cover?(codepoint) ||
+        (0xFE70..0xFEFF).cover?(codepoint)
+    end
+
+    assert_operator presentation_forms, :>, 0
+    assert_equal logical_text.codepoints.length, rendered.codepoints.length
+    assert_equal logical_text, field.text
+  end
+
+  def test_visual_shaping_does_not_change_logical_cursor_or_selection_indices
+    field = RatinField.new(direction: :rtl)
+    field.text = 'السَّلَامُ שלום؟'
+    field.cursor_index = 7
+    field.selection_start = 2
+
+    expected_cursor = field.cursor_index
+    expected_selection = field.selection_start
+    field.visual_text
+
+    assert_equal expected_cursor, field.cursor_index
+    assert_equal expected_selection, field.selection_start
+  end
+
 end
