@@ -191,6 +191,13 @@ if [[ "$OS" == macos ]]; then
   fi
 fi
 
+if [[ "$OS" == macos && -e "$HOME/Applications/SlovoKlad.app" ]]; then
+  fail "The macOS launcher already exists at $HOME/Applications/SlovoKlad.app; move or remove it before installing."
+fi
+if [[ "$OS" == linux && -e "${XDG_DATA_HOME:-$HOME/.local/share}/applications/slovoklad.desktop" ]]; then
+  fail "The desktop launcher already exists; move or remove it before installing."
+fi
+
 RESUME_INSTALL=0
 INCOMPLETE_BACKUP=""
 if [[ -e "$INSTALL_DIR" ]]; then
@@ -211,13 +218,6 @@ if [[ -e "$INSTALL_DIR" ]]; then
   else
     fail "Target already exists and is not a recognized incomplete SlovoKlad installation: $INSTALL_DIR. The installer will not overwrite it. Set SLOVOKLAD_INSTALL_DIR to choose another location."
   fi
-fi
-
-if [[ "$OS" == macos && -e "$HOME/Applications/SlovoKlad.app" ]]; then
-  fail "The macOS launcher already exists at $HOME/Applications/SlovoKlad.app; move or remove it before installing."
-fi
-if [[ "$OS" == linux && -e "${XDG_DATA_HOME:-$HOME/.local/share}/applications/slovoklad.desktop" ]]; then
-  fail "The desktop launcher already exists; move or remove it before installing."
 fi
 
 mkdir -p "$DATA_DIR"
