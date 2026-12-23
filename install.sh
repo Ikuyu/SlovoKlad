@@ -302,8 +302,8 @@ install_official_font() {
 }
 info "Installing JetBrains Mono Regular"
 JETBRAINS_RELEASE_JSON="$FONT_TMP/jetbrains-mono-release.json"
-curl --fail --location --silent --show-error \\
-  https://api.github.com/repos/JetBrains/JetBrainsMono/releases/latest \\
+curl --fail --location --silent --show-error \
+  https://api.github.com/repos/JetBrains/JetBrainsMono/releases/latest \
   -o "$JETBRAINS_RELEASE_JSON"
 JETBRAINS_URL="$(cd "$INSTALL_DIR" && "$MISE_BIN" exec -- ruby -rjson -e 'release=JSON.parse(STDIN.read); asset=release.fetch("assets").find { |item| item.fetch("name").end_with?(".zip") }; abort "No JetBrains Mono ZIP asset found" unless asset; puts asset.fetch("browser_download_url")' < "$JETBRAINS_RELEASE_JSON")"
 install_official_font "$JETBRAINS_URL" "JetBrainsMono-Regular.ttf" "jetbrains-mono.zip"
