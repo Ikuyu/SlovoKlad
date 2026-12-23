@@ -1557,10 +1557,19 @@ class RatatuiRubyApp
     end
 
     # A terminal resize can discard Kitty graphics independently of the
-    # Ratatui frame. Re-send the preview when the drawable area changes.
-    if current_terminal_area && @arabic_preview_last_terminal_area != current_terminal_area
-      @arabic_preview_displayed = false
-      @arabic_preview_last_terminal_area = current_terminal_area
+    # Ratatui frame. Debounce resize events so a drag-resize does not trigger
+    # repeated full image uploads; re-place the preview once the size settles.
+    if current_terminal_area
+      if @arabic_preview_last_terminal_area.nil?
+        @arabic_preview_last_terminal_area = current_terminal_area
+      elsif @arabic_preview_last_terminal_area != current_terminal_area
+        @arabic_preview_last_terminal_area = current_terminal_area
+        @arabic_preview_resize_changed_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      elsif @arabic_preview_resize_changed_at &&
+            Process.clock_gettime(Process::CLOCK_MONOTONIC) - @arabic_preview_resize_changed_at >= 0.18
+        @arabic_preview_displayed = false
+        @arabic_preview_resize_changed_at = nil
+      end
     end
 
     if @terminal_image_request
