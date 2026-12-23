@@ -310,7 +310,8 @@ JETBRAINS_RELEASE_JSON="$FONT_TMP/jetbrains-mono-release.json"
 curl --fail --location --silent --show-error \
   https://api.github.com/repos/JetBrains/JetBrainsMono/releases/latest \
   -o "$JETBRAINS_RELEASE_JSON"
-JETBRAINS_URL="$(cd "$INSTALL_DIR" && "$MISE_BIN" exec -- ruby -rjson -e 'release=JSON.parse(STDIN.read); asset=release.fetch("assets").find { |item| item.fetch("name").end_with?(".zip") }; abort "No JetBrains Mono ZIP asset found" unless asset; puts asset.fetch("browser_download_url")' < "$JETBRAINS_RELEASE_JSON")"
+JETBRAINS_URL="$(awk -F '"' '/"browser_download_url":/ && /\\.zip/ { print $4; exit }' "$JETBRAINS_RELEASE_JSON")"
+[[ -n "$JETBRAINS_URL" ]] || fail "Could not find a JetBrains Mono ZIP download URL in the GitHub release response."
 install_official_font "$JETBRAINS_URL" "JetBrainsMono-Regular.ttf" "jetbrains-mono.zip"
 info "Installing Victor Mono Regular"
 install_official_font "https://raw.githubusercontent.com/rubjo/victor-mono/a5d059ff7a098a4c63ca74ab4c9ff8b9876534bf/public/VictorMonoAll.zip" "VictorMono-Regular.ttf" "victor-mono.zip"
