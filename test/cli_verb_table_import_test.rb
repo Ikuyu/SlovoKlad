@@ -165,7 +165,8 @@ class CliVerbTableImportTest < Minitest::Test
 
     assert_equal true, options[:generate_context]
     assert CliHandler.send(:data_action_requested?, options)
-    assert_includes parser.to_s, 'Use AI to generate 3–10 word example contexts'
+    help_text = parser.to_s.gsub(/\s+/, ' ')
+    assert_includes help_text, 'Use AI to generate 3–10 word example contexts'
 
     legacy_options = CliHandler.send(:default_options)
     legacy_parser = CliHandler.send(:build_option_parser, legacy_options)
