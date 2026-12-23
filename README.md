@@ -31,6 +31,10 @@
 
 ## Quick start
 
+### Installer
+
+A guided installer is available for macOS/Linux (`install.sh`) and Windows (`install.ps1`). It installs the Ruby version of SlovoKlad; it does not build or install an executable. See [the installation guide](INSTALL.md) for prerequisites, terminal configuration, and the settings that still require manual confirmation.
+
 ### Requirements
 
 SlovoKlad requires **Ruby 3.2 or newer**, Bundler, Mise, and GNU FriBidi. Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
