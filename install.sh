@@ -48,6 +48,47 @@ done
 ruby -e 'require "rubygems/version"; exit(Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.2") ? 0 : 1)' ||
   fail "Ruby 3.2 or newer is required."
 
+TERMINAL_CHOICE=terminal
+if [[ "$OS" == macos ]]; then
+  GHOSTTY_APP=""
+  ITERM_APP=""
+  for candidate in /Applications/Ghostty.app "$HOME/Applications/Ghostty.app"; do
+    [[ -d "$candidate" ]] && GHOSTTY_APP="$candidate" && break
+  done
+  for candidate in /Applications/iTerm.app "$HOME/Applications/iTerm.app"; do
+    [[ -d "$candidate" ]] && ITERM_APP="$candidate" && break
+  done
+  ITERM_VERSION=""
+  if [[ -n "$ITERM_APP" ]]; then
+    ITERM_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ITERM_APP/Contents/Info.plist" 2>/dev/null || true)"
+    [[ -n "$ITERM_VERSION" ]] || ITERM_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$ITERM_APP/Contents/Info.plist" 2>/dev/null || true)"
+  fi
+  if [[ -n "$GHOSTTY_APP" && -n "$ITERM_APP" ]]; then
+    if [[ -t 0 ]]; then
+      printf '\nDetected terminals: Ghostty and iTerm2 (%s).\n' "${ITERM_VERSION:-version unknown}"
+      printf 'Choose the terminal for the SlovoKlad app shortcut: [G]hostty or [i]Term2 [G]: '
+      read -r TERMINAL_INPUT || true
+      case "${TERMINAL_INPUT,,}" in i|iterm|iterm2) TERMINAL_CHOICE=iterm ;; *) TERMINAL_CHOICE=ghostty ;; esac
+    else
+      TERMINAL_CHOICE=ghostty
+    fi
+  elif [[ -n "$GHOSTTY_APP" ]]; then
+    TERMINAL_CHOICE=ghostty
+  elif [[ -n "$ITERM_APP" ]]; then
+    TERMINAL_CHOICE=iterm
+  fi
+  if [[ "$TERMINAL_CHOICE" == iterm ]]; then
+    [[ -n "$ITERM_VERSION" ]] || fail "Could not determine the installed iTerm2 version. SlovoKlad requires iTerm2 3.7.3 or newer."
+    ruby -e 'v=ARGV[0].scan(/\d+/).map(&:to_i); exit((v <=> [3,7,3]) >= 0 ? 0 : 1)' "$ITERM_VERSION" ||
+      fail "SlovoKlad requires iTerm2 3.7.3 or newer; detected $ITERM_VERSION. Update iTerm2 or choose Ghostty."
+    info "Selected iTerm2 $ITERM_VERSION (minimum required: 3.7.3)."
+  elif [[ "$TERMINAL_CHOICE" == ghostty ]]; then
+    info "Selected Ghostty."
+  else
+    info "No supported terminal app detected; the launcher will use macOS Terminal as a fallback."
+  fi
+fi
+
 if [[ -e "$INSTALL_DIR" ]]; then
   fail "Target already exists: $INSTALL_DIR. The installer will not overwrite or update an existing folder. Set SLOVOKLAD_INSTALL_DIR to choose another location."
 fi
@@ -236,25 +277,47 @@ else
 PLIST
   cat > "$APP_BUNDLE/Contents/MacOS/SlovoKlad" <<LAUNCHER
 #!/bin/bash
-if [[ -d /Applications/Ghostty.app || -d "$HOME/Applications/Ghostty.app" ]]; then
-  open -a Ghostty --args --working-directory="$DATA_DIR" -e "$BIN_DIR/slovoklad"
-else
-  osascript - "$DATA_DIR" "$BIN_DIR/slovoklad" <<'APPLESCRIPT'
+case "$TERMINAL_CHOICE" in
+  ghostty)
+    open -a "$GHOSTTY_APP" --args --working-directory="$DATA_DIR" -e "$BIN_DIR/slovoklad"
+    ;;
+  iterm)
+    osascript - "$DATA_DIR" "$BIN_DIR/slovoklad" <<'APPLESCRIPT'
 on run argv
   set shellCommand to "cd " & quoted form of (item 1 of argv) & " && " & quoted form of (item 2 of argv)
-  if application "iTerm" exists then
-    tell application "iTerm" to create window with default profile command shellCommand
-    tell application "iTerm" to activate
-  else
-    tell application "Terminal" to do script shellCommand
-    tell application "Terminal" to activate
-  end if
+  tell application "iTerm" to create window with default profile command shellCommand
+  tell application "iTerm" to activate
 end run
 APPLESCRIPT
-fi
+    ;;
+  *)
+    osascript - "$DATA_DIR" "$BIN_DIR/slovoklad" <<'APPLESCRIPT'
+on run argv
+  set shellCommand to "cd " & quoted form of (item 1 of argv) & " && " & quoted form of (item 2 of argv)
+  tell application "Terminal" to do script shellCommand
+  tell application "Terminal" to activate
+end run
+APPLESCRIPT
+    ;;
+esac
 LAUNCHER
   chmod +x "$APP_BUNDLE/Contents/MacOS/SlovoKlad"
-  info "macOS app launcher: $APP_BUNDLE"
+  info "macOS app launcher: $APP_BUNDLE (terminal: $TERMINAL_CHOICE)"
+  if [[ "$TERMINAL_CHOICE" == iterm ]]; then
+    cat <<'ITERM_STEPS'
+
+Before using SlovoKlad in iTerm2, complete these profile settings manually:
+  1. Profiles > Keys: set Left Option Key to Esc+.
+  2. Profiles > Keys > Key Mappings > Presets > Import: import SlovoKlad.itermkeymap.
+     Review it first: Command+1 through Command+5 become SlovoKlad shortcuts, not tab switching.
+  3. Profiles > Pointer: enable both right-click and Control-click reporting to apps.
+  4. Profiles > Text: JetBrains Mono Regular; Victor Mono Regular as Non-ASCII.
+  5. Font exceptions: U+2500-U+259F JetBrains Mono; U+0590-U+05FF Bloxwap Hebrew;
+     U+0600-U+06FF, U+FB50-FDFF and U+FE70-FEFF Bloxwap Arabic.
+  Alternate-screen scrollback is unchanged; turn it OFF only if scrollback problems occur.
+  Full instructions: INSTALL.md
+ITERM_STEPS
+  fi
 fi
 warn "See INSTALL.md for remaining font prerequisites and terminal-specific instructions."
 info "Restart your terminal before testing."
