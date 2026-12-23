@@ -1595,7 +1595,7 @@ class RatatuiRubyApp
     sample = @arabic_preview_renderer.render(
       'السَّلَامُ عَلَيْكُمْ؟',
       script: 'Arab', direction: 'rtl', language: 'ar',
-      foreground: [235, 235, 235]
+      foreground: AppConfig.settings.theme_item(:foreground) || '#EBEBEB'
     )
 
     # Initial calibration only: fixed terminal-cell anchor, not an editor region.
