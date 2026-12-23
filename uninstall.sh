@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+INSTALL_DIR="\${SLOVOKLAD_INSTALL_DIR:-$HOME/.local/share/slovoklad}"
+BIN_DIR="\${SLOVOKLAD_BIN_DIR:-$HOME/.local/bin}"
+DATA_DIR="\${SLOVOKLAD_DATA_DIR:-$HOME/Documents/SlovoKlad}"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+
+info() { printf '[SlovoKlad] %s\n' "$*"; }
+warn() { printf '[SlovoKlad] WARNING: %s\n' "$*" >&2; }
+fail() { printf '[SlovoKlad] ERROR: %s\n' "$*" >&2; exit 1; }
+
+[[ -d "$INSTALL_DIR" ]] || fail "Installation directory not found: $INSTALL_DIR. Set SLOVOKLAD_INSTALL_DIR if you used a custom location."
+
+printf 'This removes SlovoKlad program files, launchers, and fonts installed by its installer.\n'
+printf 'Your personal data folder will be kept: %s\n' "$DATA_DIR"
+printf 'Ghostty personal settings and iTerm2 profile settings will be preserved.\n\n'
+if [[ -t 0 ]]; then
+  read -r -p 'Continue with uninstall? [y/N] ' answer
+else
+  answer="\${SLOVOKLAD_UNINSTALL_CONFIRM:-}"
+fi
+case "\${answer:-}" in
+  y|Y|yes|YES) ;;
+  *) info "Uninstall cancelled."; exit 0 ;;
+esac
+
+OS="$(uname -s)"
+if [[ "$OS" == Darwin ]]; then
+  FONT_DIR="$HOME/Library/Fonts"
+  rm -rf "$HOME/Applications/SlovoKlad.app"
+else
+  FONT_DIR="\${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
+  APP_DIR="\${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+  rm -f "$APP_DIR/slovoklad.desktop"
+fi
+
+FONT_MANIFEST="$INSTALL_DIR/.slovoklad-installed-fonts"
+if [[ -f "$FONT_MANIFEST" ]]; then
+  while IFS= read -r font; do
+    [[ -n "$font" ]] || continue
+    case "$font" in
+      "$FONT_DIR"/*) rm -f -- "$font" ;;
+      *) warn "Ignoring font path outside the user font directory: $font" ;;
+    esac
+  done < "$FONT_MANIFEST"
+fi
+
+GHOSTTY_CONFIG="$HOME/.config/ghostty/config"
+if [[ -f "$GHOSTTY_CONFIG" ]] && grep -q '^# >>> SLOVOKLAD MANAGED SETTINGS >>>$' "$GHOSTTY_CONFIG"; then
+  cp -p "$GHOSTTY_CONFIG" "$GHOSTTY_CONFIG.pre-uninstall-$STAMP"
+  tmp="$(mktemp)"
+  awk '
+    /^# >>> SLOVOKLAD MANAGED SETTINGS >>>$/ { skip=1; next }
+    /^# <<< SLOVOKLAD MANAGED SETTINGS <<<$ / { skip=0; next }
+    !skip { print }
+  ' "$GHOSTTY_CONFIG" > "$tmp"
+  # Exact marker matching; preserve every line outside the managed block.
+  awk '
+    /^# >>> SLOVOKLAD MANAGED SETTINGS >>>$/ { skip=1; next }
+    /^# <<< SLOVOKLAD MANAGED SETTINGS <<<$ / { skip=0; next }
+    !skip { print }
+  ' "$GHOSTTY_CONFIG" > "$tmp"
+  mv "$tmp" "$GHOSTTY_CONFIG"
+  info "Removed the managed Ghostty block (backup: $GHOSTTY_CONFIG.pre-uninstall-$STAMP)."
+fi
+
+for profile in "$HOME/.profile" "$HOME/.zprofile" "$HOME/.bashrc"; do
+  [[ -f "$profile" ]] || continue
+  tmp="$(mktemp)"
+  awk -v entry="export PATH=\"$BIN_DIR:\$PATH\"" '
+    $0 == entry { next }
+    $0 == "# SlovoKlad launcher" { next }
+    { print }
+  ' "$profile" > "$tmp"
+  if ! cmp -s "$profile" "$tmp"; then
+    cp -p "$profile" "$profile.pre-uninstall-$STAMP"
+    mv "$tmp" "$profile"
+  else
+    rm -f "$tmp"
+  fi
+done
+
+rm -f "$BIN_DIR/slovoklad"
+rmdir "$BIN_DIR" 2>/dev/null || true
+rm -rf "$INSTALL_DIR"
+
+if [[ "$OS" == Linux ]] && command -v fc-cache >/dev/null; then
+  fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || true
+fi
+
+info "SlovoKlad program files and installer-created launchers have been removed."
+info "Personal data was kept at: $DATA_DIR"
+if [[ "$OS" == Darwin ]]; then
+  info "iTerm2 profile changes and imported key mappings were not changed; review them manually if desired."
+fi
+info "Open a new terminal session to refresh PATH."
