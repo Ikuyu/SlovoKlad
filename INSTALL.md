@@ -41,11 +41,7 @@ Official font sources:
 
 The installer backs up the existing config and appends a marked SlovoKlad settings block if one is not already present. It does not replace personal appearance settings such as theme, background, or font size.
 
-The following README configuration still needs to be merged manually into Ghostty's config for the full keyboard experience: the custom keybindings in [ghostty-config.txt](ghostty-config.txt). The installer currently adds font fallback and mouse-shift capture only. On macOS, add:
-
-```ini
-macos-option-as-alt = left
-```
+The installer adds the SlovoKlad keybindings, font fallback, and mouse-shift capture in a clearly marked block. It also adds `macos-option-as-alt = left` on macOS. It preserves personal appearance settings (theme, background, font size) and creates a timestamped backup before editing. The full reference configuration remains in [ghostty-config.txt](ghostty-config.txt).
 
 Restart Ghostty after changing its config or installing fonts.
 
