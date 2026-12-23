@@ -72,7 +72,7 @@ ensure_native_dependencies() {
   os_like="$(. /etc/os-release 2>/dev/null; printf '%s' "${ID_LIKE:-}")"
   case " $os_id $os_like " in
     *" fedora "*|*" rhel "*|*" centos "*) manager=dnf; packages=(gcc make pkgconf-pkg-config fribidi-devel) ;;
-    *" opensuse "*|*" suse "*) manager=zypper; packages=(gcc make pkg-config fribidi-devel) ;;
+    *" opensuse "*|*" opensuse-"*|*" suse "*) manager=zypper; packages=(gcc make pkg-config fribidi-devel) ;;
     *" debian "*|*" ubuntu "*|*" linuxmint "*) manager=apt-get; packages=(build-essential pkg-config libfribidi-dev) ;;
     *" arch "*|*" manjaro "*) manager=pacman; packages=(base-devel pkgconf fribidi) ;;
     *) fail "Unsupported Linux distribution ($os_id). Install a C compiler, make, pkg-config, and the GNU FriBidi development package, then rerun the installer." ;;
