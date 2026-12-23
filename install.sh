@@ -431,7 +431,7 @@ cd "$INSTALL_DIR"
 export BUNDLE_GEMFILE="$INSTALL_DIR/Gemfile"
 if [[ -f "$INSTALL_DIR/.slovoklad-fribidi-lib-dir" ]]; then
   FRIBIDI_LIB_DIR="\$(cat "$INSTALL_DIR/.slovoklad-fribidi-lib-dir")"
-  export DYLD_FALLBACK_LIBRARY_PATH="$FRIBIDI_LIB_DIR"
+  printf '%s\n' "  export DYLD_FALLBACK_LIBRARY_PATH=\"\$FRIBIDI_LIB_DIR:\${DYLD_FALLBACK_LIBRARY_PATH-}\"" >> "$BIN_DIR/slovoklad"
 fi
 exec "$MISE_BIN" exec -- bundle exec ruby -C "$DATA_DIR" "$INSTALL_DIR/app.rb" "\$@"
 LAUNCHER
