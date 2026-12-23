@@ -313,7 +313,7 @@ if [[ -e "$FONT_DIR/JetBrainsMono-Regular.ttf" ]]; then
   warn "JetBrainsMono-Regular.ttf already exists; leaving the existing font untouched."
 else
   cp "$JETBRAINS_FONT_TMP" "$FONT_DIR/JetBrainsMono-Regular.ttf"
-  printf '%s\\n' "$FONT_DIR/JetBrainsMono-Regular.ttf" >> "$FONT_MANIFEST"
+  printf '%s\n' "$FONT_DIR/JetBrainsMono-Regular.ttf" >> "$FONT_MANIFEST"
 fi
 info "Installing Victor Mono Regular"
 install_official_font "https://raw.githubusercontent.com/rubjo/victor-mono/a5d059ff7a098a4c63ca74ab4c9ff8b9876534bf/public/VictorMonoAll.zip" "VictorMono-Regular.ttf" "victor-mono.zip"
