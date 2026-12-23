@@ -51,14 +51,18 @@ begin
 
   warn "Font: #{font_path}"
   warn "Rendered #{image.width}x#{image.height}px; #{image.glyphs.length} glyphs."
-  warn 'Showing Arabic shaping in this terminal for 8 seconds...'
+  # Put a visible text anchor at terminal row 3, column 3. The image is
+  # explicitly positioned one row below it (zero-based x=2, y=3).
+  $stdout.write("\e[3;3HKitty image anchor")
+  $stdout.flush
+  warn 'Showing Arabic image below the anchor (row 4, column 3) for 8 seconds...'
 
   terminal.display_terminal_image(
     pixels: image.pixels,
     width: image.width,
     height: image.height,
     x: 2,
-    y: 2,
+    y: 3,
     columns: columns,
     rows: rows
   )
