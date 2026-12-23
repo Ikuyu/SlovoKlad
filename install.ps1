@@ -37,6 +37,7 @@ New-Item -ItemType Directory -Force -Path (Split-Path $InstallDir), $FontDir, $D
 Info "Cloning SlovoKlad into $InstallDir"
 git clone --depth 1 $RepoUrl $InstallDir
 if ($LASTEXITCODE -ne 0) { throw 'Git clone failed.' }
+Set-Content -Path (Join-Path $InstallDir '.slovoklad-install-marker') -Value 'SlovoKlad installer-managed directory' -Encoding ASCII
 
 Info 'Installing Ruby dependencies'
 Push-Location $InstallDir
