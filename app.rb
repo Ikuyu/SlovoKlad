@@ -1593,9 +1593,11 @@ class RatatuiRubyApp
 
     pixel_size = Integer(ENV.fetch('SLOVOKLAD_ARABIC_PIXEL_SIZE', '36'))
     @arabic_preview_renderer = HarfBuzzFreeTypeRenderer.new(font_path: font_path, pixel_size: pixel_size)
+    hinting = ENV.fetch('SLOVOKLAD_ARABIC_HINTING', 'normal').to_sym
     sample = @arabic_preview_renderer.render(
       'السَّلَامُ عَلَيْكُمْ؟',
       script: 'Arab', direction: 'rtl', language: 'ar',
+      hinting: hinting,
       foreground: AppConfig.settings.theme_item(:foreground) || '#EBEBEB'
     )
 
