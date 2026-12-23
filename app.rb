@@ -13,6 +13,8 @@ require 'ratatui_ruby'
 require 'fileutils'
 require 'time'
 require_relative 'lib/performance_diagnostics'
+require_relative 'lib/harfbuzz_freetype_renderer'
+require_relative 'lib/terminal_image_renderer'
 require 'clipboard'
 require 'io/console'
 require 'yaml'
@@ -532,6 +534,7 @@ class RatatuiRubyApp
     terminal_check
 
     initialize_terminal_theme
+    initialize_arabic_terminal_preview
 
     @kitty_keyboard_enabled = false
     @mouse_capture_enabled = false
@@ -597,6 +600,8 @@ class RatatuiRubyApp
     ensure
       SoundManager.shutdown
       restore_terminal_state
+      @terminal_image_renderer&.close
+      @arabic_preview_renderer&.close
     end
 
     # Restart only after RatatuiRuby and the terminal cleanup hooks have returned.
@@ -1544,7 +1549,7 @@ class RatatuiRubyApp
   end
 
   def render_application(tui)
-    @terminal_image_request = nil
+    @terminal_image_request = @arabic_preview_request
     tui.draw do |frame|
       render_application_frame(tui, frame)
     end
@@ -1554,6 +1559,59 @@ class RatatuiRubyApp
     else
       @terminal_image_renderer&.clear_terminal_image
     end
+  end
+
+  # Opt-in, non-editable Arabic preview for validating the terminal image path.
+  # Enable with SLOVOKLAD_ARABIC_PREVIEW=1; this does not change editor fields.
+  def initialize_arabic_terminal_preview
+    return unless ENV['SLOVOKLAD_ARABIC_PREVIEW'] == '1'
+
+    font_candidates = [
+      ENV['SLOVOKLAD_ARABIC_FONT'],
+      File.expand_path('~/Library/Fonts/BloxwapMonoArabic-Regular.ttf'),
+      File.expand_path('~/.local/share/fonts/BloxwapMonoArabic-Regular.ttf'),
+      File.expand_path('~/.fonts/BloxwapMonoArabic-Regular.ttf'),
+      '/usr/local/share/fonts/BloxwapMonoArabic-Regular.ttf',
+      '/usr/share/fonts/truetype/BloxwapMonoArabic-Regular.ttf'
+    ].compact
+    font_path = font_candidates.find { |path| File.file?(path) }
+    unless font_path
+      warn 'Arabic preview disabled: BloxwapMonoArabic-Regular.ttf was not found.'
+      return
+    end
+
+    @terminal_image_renderer = TerminalImageRenderer.new
+    unless @terminal_image_renderer.supported?
+      warn 'Arabic preview disabled: Kitty graphics support was not detected.'
+      @terminal_image_renderer.close
+      @terminal_image_renderer = nil
+      return
+    end
+
+    @arabic_preview_renderer = HarfBuzzFreeTypeRenderer.new(font_path: font_path, pixel_size: 36)
+    sample = @arabic_preview_renderer.render(
+      'السَّلَامُ عَلَيْكُمْ؟',
+      script: 'Arab', direction: 'rtl', language: 'ar',
+      foreground: [235, 235, 235]
+    )
+
+    # Initial calibration only: fixed terminal-cell anchor, not an editor region.
+    @arabic_preview_request = {
+      pixels: sample.pixels,
+      width: sample.width,
+      height: sample.height,
+      x: 2,
+      y: 3,
+      columns: [(sample.width.to_f / 8).ceil, 1].max,
+      rows: [(sample.height.to_f / 16).ceil, 1].max
+    }
+  rescue StandardError => e
+    warn "Arabic preview could not be initialized: #{e.class}: #{e.message}"
+    @terminal_image_renderer&.close
+    @terminal_image_renderer = nil
+    @arabic_preview_renderer&.close
+    @arabic_preview_renderer = nil
+    @arabic_preview_request = nil
   end
 
   def update_tree_visible_height(region)
