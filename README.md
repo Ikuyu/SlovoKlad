@@ -77,14 +77,17 @@ The uninstallers remove SlovoKlad's program files, launchers, and only the fonts
 
 SlovoKlad requires **Ruby 3.2 or newer** and GNU FriBidi. The project selects its Ruby version through `mise.toml` (currently `ruby = "latest"`). The guided installer installs Mise and that Ruby version automatically, so a system-wide Ruby or Bundler installation is not required. For a manual installation or development checkout, install Mise and run the commands below. Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
 
-Install the native build tools required by Ruby gems with native extensions:
+The guided installer detects and offers to install the native build tools and GNU FriBidi development files. On macOS it uses Homebrew (and offers to install Homebrew if missing); on supported Linux distributions it uses the system package manager. On Windows it uses MSYS2 MinGW 64-bit and offers to install MSYS2 with winget when available.
+
+For a manual installation or development checkout, install the native build tools:
 
 | Platform | Command |
 |---|---|
 | macOS | `xcode-select --install` |
-| Fedora | `sudo dnf install gcc make` |
-| Debian / Ubuntu / Linux Mint / WSL | `sudo apt install build-essential` |
-| Arch Linux | `sudo pacman -S base-devel` |
+| Fedora | `sudo dnf install gcc make pkgconf-pkg-config` |
+| Debian / Ubuntu / Linux Mint / WSL | `sudo apt install build-essential pkg-config` |
+| openSUSE Leap / Tumbleweed | `sudo zypper install gcc make pkg-config` |
+| Arch Linux | `sudo pacman -S base-devel pkgconf` |
 | Windows (MSYS2 MinGW 64-bit) | `pacman -S --needed base-devel mingw-w64-x86_64-toolchain` |
 
 ### Linux audio note: native_audio 0.5.9
@@ -106,17 +109,18 @@ This modifies the installed gem, not the SlovoKlad source. The backup can be res
 cp "$gemdir/lib/native_audio.rb.bak" "$gemdir/lib/native_audio.rb"
 ```
 
-Install FriBidi for your platform:
+Install the GNU FriBidi library and development files for a manual installation:
 
 | Platform | Command |
 |---|---|
 | macOS | `brew install fribidi` |
-| Debian / Ubuntu | `sudo apt install libfribidi0` |
-| Fedora | `sudo dnf install fribidi` |
+| Debian / Ubuntu | `sudo apt install libfribidi-dev` |
+| Fedora | `sudo dnf install fribidi-devel` |
+| openSUSE Leap / Tumbleweed | `sudo zypper install fribidi-devel` |
 | Arch Linux | `sudo pacman -S fribidi` |
 | Windows (MSYS2 MinGW 64-bit) | `pacman -S mingw-w64-x86_64-fribidi` |
 
-On Windows, make sure `C:\msys64\mingw64\bin` is on `PATH` so Ruby can find the FriBidi DLL.
+On Windows, make sure `C:\\msys64\\mingw64\\bin` is on `PATH` so Ruby can find `libfribidi-0.dll`.
 
 Install [Mise](https://mise.jdx.dev) if it is not already installed. Mise reads the project's Ruby version from `mise.toml`; use `mise exec --` for project commands unless you have configured Mise shell activation.
 
