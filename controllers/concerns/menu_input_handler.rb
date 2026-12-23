@@ -36,7 +36,7 @@ def handle_menu_input(key, _modifiers = [])
       @active_submenu_idx = 0
     else
       SoundManager.play(:switch)
-      trigger_spinner
+      trigger_spinner if respond_to?(:trigger_spinner)
       # OPTIMALISATIE: Grijp terug naar het actieve paneel vòòr het menu!
       # We gebruiken @cockpit_panel_anchor (die bewaart of :tree of :table actief was)
       target = defined?(@cockpit_panel_anchor) && @cockpit_panel_anchor ? @cockpit_panel_anchor : :tree

@@ -353,17 +353,9 @@ For Hebrew and Cyrillic, handwritten letters can look different from their print
 
 For macOS, **Bloxwap Mono Hebrew** is the recommended Hebrew fallback when displaying Hebrew with niqqud. It is a monospaced font with Hebrew glyphs and OpenType mark positioning. In testing with SlovoKlad, its Hebrew text and niqqud rendered correctly in Ghostty and iTerm2. The longer Hebrew test also remained correctly positioned during and after resizing in Ghostty. Terminal and font versions may behave differently, so verify the result in your own setup.
 
-Install **Bloxwap Mono Hebrew** separately (for example, with Font Book). Select **Regular** for normal text.
+Install **Bloxwap Mono Hebrew** separately (for example, with Font Book). The **Regular** style is sufficient for normal text.
 
-For the Arabic HarfBuzz/FreeType renderer smoke test on Linux, use **Bloxwap Mono Arabic** from the [official Bloxwap Font download page](https://bloxwap.github.io/font/docs/installation/). Download `BloxwapMonoArabic.zip`, extract `BloxwapMonoArabic-Regular.ttf`, and install it for your user:
-
-```bash
-mkdir -p ~/.local/share/fonts
-cp BloxwapMonoArabic-Regular.ttf ~/.local/share/fonts/
-fc-cache -f
-```
-
-Use the installed font file as the `FONT_FILE` argument when running `ruby harfbuzz_freetype_renderer_test.rb FONT_FILE`. The Arabic family includes Latin, Greek, and Cyrillic characters as well as Arabic.
+**Bloxwap Mono Arabic** is the recommended font for displaying Arabic text in SlovoKlad. It is available from the [official Bloxwap Font download page](https://bloxwap.github.io/font/docs/installation/). Download `BloxwapMonoArabic.zip`, extract `BloxwapMonoArabic-Regular.ttf`, and install it for your user. The **Regular** style is sufficient; no additional font weights are required. The Arabic family also includes Latin, Greek, and Cyrillic characters.
 
 For iTerm2, use:
 
@@ -371,8 +363,11 @@ For iTerm2, use:
 2. **Victor Mono Regular** as the Non-ASCII Font.
 3. In **Manage Special Exceptions for this Font**, keep the range `U+2500`–`U+259F` assigned to JetBrains Mono (or the font used for the box-drawing characters).
 4. Add the Hebrew range `U+0590`–`U+05FF` as a special exception and assign it to **Bloxwap Mono Hebrew**.
+5. Add the Arabic base-block range `U+0600`–`U+06FF` as a special exception and assign it to **Bloxwap Mono Arabic**.
+6. Add the Arabic Presentation Forms-A range `U+FB50`–`U+FDFF` as a special exception and assign it to **Bloxwap Mono Arabic**.
+7. Add the Arabic Presentation Forms-B range `U+FE70`–`U+FEFF` as a special exception and assign it to **Bloxwap Mono Arabic**.
 
-This keeps Victor Mono as the general Non-ASCII font while using Bloxwap specifically for the Hebrew Unicode block. Restart iTerm2 after changing the font configuration.
+The presentation-form ranges are important because SlovoKlad's Arabic shaping produces characters in those Unicode blocks. Without these exceptions, iTerm2 may continue using the general Non-ASCII font for the shaped letters. This keeps Victor Mono as the general Non-ASCII font while assigning Bloxwap to Hebrew and Arabic text. Restart iTerm2 after changing the font configuration.
 
 On macOS, install JetBrains Mono and Victor Mono with Homebrew:
 

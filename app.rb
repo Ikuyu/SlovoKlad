@@ -1544,15 +1544,8 @@ class RatatuiRubyApp
   end
 
   def render_application(tui)
-    @terminal_image_request = nil
     tui.draw do |frame|
       render_application_frame(tui, frame)
-    end
-
-    if @terminal_image_request
-      @terminal_image_renderer&.display_terminal_image(@terminal_image_request)
-    else
-      @terminal_image_renderer&.clear_terminal_image
     end
   end
 
@@ -3351,7 +3344,6 @@ class RatatuiRubyApp
   end
 
   def restore_terminal_state
-    @terminal_image_renderer&.clear_terminal_image
     RatatuiRuby.disable_mouse_capture! if @mouse_capture_enabled && RatatuiRuby.respond_to?(:disable_mouse_capture!)
   rescue StandardError => e
     warn "\e[31mMouse cleanup failed:\e[0m #{e.message}"

@@ -176,7 +176,10 @@ class DeckContextGenerationServiceTest < Minitest::Test
     end
     service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
 
-    stats = service.generate_library(Library.new([Subject.new([Source.new([deck])])]))
+    stats = service.generate_library(
+      Library.new([Subject.new([Source.new([deck])])]),
+      target_language: 'en'
+    )
 
     assert_equal 3, stats[:generation_failed]
     assert_equal 3, stats[:generation_rejections]['too short (2 words)']
@@ -216,7 +219,11 @@ class DeckContextGenerationServiceTest < Minitest::Test
     generator = Generator.new
     service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
 
-    stats = service.generate_library(Library.new([Subject.new([Source.new([deck])])]), overwrite_existing: true)
+    stats = service.generate_library(
+      Library.new([Subject.new([Source.new([deck])])]),
+      overwrite_existing: true,
+      target_language: 'fr'
+    )
 
     assert_equal 3, stats[:contexts_generated]
     assert_equal 2, stats[:contexts_overwritten]
@@ -234,7 +241,10 @@ class DeckContextGenerationServiceTest < Minitest::Test
     generator = Generator.new
     service = DeckContextGenerationService.new(language_detector: detector, context_generator: generator)
 
-    stats = service.generate_library(Library.new([Subject.new([Source.new([deck])])]))
+    stats = service.generate_library(
+      Library.new([Subject.new([Source.new([deck])])]),
+      target_language: 'fr'
+    )
 
     assert_equal 'Existing context stays.', existing.context
     assert_equal 'The learner uses this word.', missing.context

@@ -43,7 +43,7 @@ class GoogleTranslateDeckLanguageDetectorTest < Minitest::Test
 
     Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(http) }) do
       detector = GoogleTranslateDeckLanguageDetector.new
-      assert_equal 'he', detector.detect_language(terms: %w[שלום תודה בבקשה])
+      assert_equal 'he', detector.detect_language(terms: %w[שלום תודה בבקשה כן לא])
     end
   end
 end

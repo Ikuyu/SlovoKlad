@@ -19,10 +19,11 @@ class CloudflareAiContextGeneratorTest < Minitest::Test
     body = JSON.generate(result: { response: JSON.generate(contexts: [
       { id: 'card-1', context: 'The little dog sleeps beside the warm fireplace.' }
     ]) })
+    build_response = ->(status, response_body) { response(status, response_body) }
     http = Object.new
     http.define_singleton_method(:request) do |request|
       captured = request
-      response(200, body)
+      build_response.call(200, body)
     end
 
     Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(http) }) do
@@ -46,8 +47,9 @@ class CloudflareAiContextGeneratorTest < Minitest::Test
     body = JSON.generate(result: { response: JSON.generate(contexts: [
       { id: '1', context: 'Too short sentence.' }
     ]) })
+    build_response = ->(status, response_body) { response(status, response_body) }
     http = Object.new
-    http.define_singleton_method(:request) { |_request| response(200, body) }
+    http.define_singleton_method(:request) { |_request| build_response.call(200, body) }
 
     Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(http) }) do
       generator = CloudflareAiContextGenerator.new(account_id: 'a', api_token: 'b')
@@ -61,8 +63,9 @@ class CloudflareAiContextGeneratorTest < Minitest::Test
 
   def test_reports_daily_quota_as_a_blocking_quota_error
     body = JSON.generate(errors: [{ message: 'Daily neuron quota exhausted.' }])
+    build_response = ->(status, response_body) { response(status, response_body) }
     http = Object.new
-    http.define_singleton_method(:request) { |_request| response(429, body) }
+    http.define_singleton_method(:request) { |_request| build_response.call(429, body) }
 
     Net::HTTP.stub(:start, lambda { |_host, _port, **_options, &block| block.call(http) }) do
       generator = CloudflareAiContextGenerator.new(account_id: 'a', api_token: 'b')

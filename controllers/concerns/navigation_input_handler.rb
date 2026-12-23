@@ -759,7 +759,8 @@ module NavigationInputHandler
   end
 
   def activate_spinner(play_sound: true)
-    return unless AppConfig.settings.spinner_enabled
+    settings = AppConfig.settings
+    return unless settings.respond_to?(:spinner_enabled) && settings.spinner_enabled
 
     trigger_spinner(play_sound: play_sound)
   end

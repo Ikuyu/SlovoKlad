@@ -25,7 +25,11 @@ class RatinFieldHistoryManager
 
     # Clean commit or forced block
     # Avoid pushing duplicates of identical sequential states
-    if @undo_stack.empty? || @undo_stack.last[:text] != text
+    last_state = @undo_stack.last
+    if last_state.nil? ||
+       last_state[:text] != text ||
+       last_state[:cursor] != cursor_index ||
+       last_state[:visual_caret] != visual_caret
       @undo_stack << { text: text.dup, cursor: cursor_index, visual_caret: visual_caret }
       @undo_stack.shift if @undo_stack.size > @max_depth
     end
