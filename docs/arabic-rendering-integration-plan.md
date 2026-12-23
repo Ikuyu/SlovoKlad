@@ -116,3 +116,8 @@ The app preview and smoke test now omit both Kitty placement dimensions (c and r
 ### FreeType rasterization control
 
 The native renderer now sets `FT_LOAD_NO_BITMAP` for both HarfBuzz's FreeType font and `FT_Load_Glyph`, so the preview consistently rasterizes outlines instead of selecting embedded bitmap strikes where present. FreeType continues to use normal grayscale antialiasing (`FT_RENDER_MODE_NORMAL`). The app preview pixel size can be overridden with `SLOVOKLAD_ARABIC_PIXEL_SIZE` (default 36) to calibrate against the terminal's actual cell-pixel height. This only changes the raster preview; it does not provide terminal-native glyph IDs or editable text behavior.
+
+
+### Hinting comparison
+
+The native render API now supports three FreeType modes: `normal` (default grid-fitting), `light` (horizontal-only hinting), and `none` (unhinted outlines). The opt-in app preview selects a mode with `SLOVOKLAD_ARABIC_HINTING=normal|light|none`. Compare the same sample at the same pixel size; this is a controlled rasterization comparison, not a change to terminal text rendering. HarfBuzz and FreeType receive matching load flags for each mode.
