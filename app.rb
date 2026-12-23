@@ -1605,8 +1605,9 @@ class RatatuiRubyApp
       height: sample.height,
       x: 2,
       y: 3,
-      columns: [(sample.width.to_f / 8).ceil, 1].max,
-      rows: [(sample.height.to_f / 16).ceil, 1].max
+      # Let Kitty derive the row count from the source aspect ratio. Supplying
+      # both dimensions forces a fit into an approximate cell rectangle.
+      columns: [(sample.width.to_f / 8).ceil, 1].max
     }
   rescue StandardError => e
     warn "Arabic preview could not be initialized: #{e.class}: #{e.message}"
