@@ -129,7 +129,7 @@ class TerminalImageRenderer
     placement << "c=#{image[:columns]}" if image[:columns]
     placement << "r=#{image[:rows]}" if image[:rows]
     placement.concat(['C=1', 'q=2'])
-    @output.write("\e_G#{placement.join(',')} ;\e\\".sub(' ;', ';'))
+    @output.write("\e_G#{placement.join(',')};\e\\")
   end
 
   def delete_current_image
