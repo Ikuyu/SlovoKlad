@@ -25,8 +25,7 @@ printf '%s\n' '  4. Install fonts and create application launchers.'
 printf '%s\n' '  5. Offer to add a managed Ghostty configuration block (with a backup).'
 printf '\n%s\n' 'Before you continue:'
 printf '%s\n' '  • No system-wide Ruby or Bundler installation is required.'
-printf '%s\n' '  • On macOS, iTerm2 profile settings and key mappings must be configured manually.'
-printf '%s\n' '    See README.md under "Fonts and Writing Styles" for instructions.'
+printf '%s\n' '  • On macOS, the installer adds a dedicated SlovoKlad profile to iTerm2 when selected.'
 printf '%s\n' '  • In iTerm2, turn OFF "Save lines to scrollback in alternate screen mode"'
 printf '%s\n' '    in the profile used for SlovoKlad. See README.md under'
 printf '%s\n' '    "Fonts and Writing Styles" for instructions.'
@@ -187,6 +186,20 @@ DATA_DIR="$(cd "$DATA_DIR" && pwd -P)"
 mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR" "$FONT_DIR"
 info "Cloning SlovoKlad into $INSTALL_DIR"
 git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
+
+if [[ "$OS" == macos && "$TERMINAL_CHOICE" == iterm ]]; then
+  ITERM_PROFILE_DIR="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
+  ITERM_PROFILE_FILE="$ITERM_PROFILE_DIR/com.ikuyu.slovoklad.json"
+  ITERM_PROFILE_BACKUP_DIR="$HOME/Library/Application Support/iTerm2/SlovoKladProfileBackups"
+  mkdir -p "$ITERM_PROFILE_DIR" "$ITERM_PROFILE_BACKUP_DIR"
+  if [[ -e "$ITERM_PROFILE_FILE" ]]; then
+    cp -p "$ITERM_PROFILE_FILE" "$ITERM_PROFILE_BACKUP_DIR/com.ikuyu.slovoklad.json.pre-install-$BACKUP_SUFFIX"
+    warn "Backed up the existing SlovoKlad iTerm2 dynamic profile."
+  fi
+  cp "$INSTALL_DIR/SlovoKlad.itermprofile.json" "$ITERM_PROFILE_FILE"
+  printf '%s\n' "$ITERM_PROFILE_FILE" > "$INSTALL_DIR/.slovoklad-iterm-profile-path"
+  info "Added the SlovoKlad iTerm2 profile. iTerm2 reloads dynamic profiles automatically."
+fi
 : > "$INSTALL_DIR/.slovoklad-install-marker"
 printf '%s\n' "$DATA_DIR" > "$INSTALL_DIR/.slovoklad-data-dir"
 printf '%s\n' "$BIN_DIR" > "$INSTALL_DIR/.slovoklad-bin-dir"
@@ -439,7 +452,7 @@ case "$TERMINAL_CHOICE" in
     osascript - "$DATA_DIR" "$BIN_DIR/slovoklad" <<'APPLESCRIPT'
 on run argv
   set shellCommand to "cd " & quoted form of (item 1 of argv) & " && " & quoted form of (item 2 of argv)
-  tell application "iTerm" to create window with default profile command shellCommand
+  tell application "iTerm" to create window with profile "SlovoKlad" command shellCommand
   tell application "iTerm" to activate
 end run
 APPLESCRIPT
@@ -455,16 +468,11 @@ LAUNCHER
   if [[ "$TERMINAL_CHOICE" == iterm ]]; then
     cat <<'ITERM_STEPS'
 
-Before using SlovoKlad in iTerm2, complete these profile settings manually:
-  1. Profiles > Keys: set Left Option Key to Esc+.
-  2. Profiles > Keys > Key Mappings > Presets > Import: import SlovoKlad.itermkeymap.
-     Review it first: Command+1 through Command+5 become SlovoKlad shortcuts, not tab switching.
-  3. Profiles > Pointer: enable both right-click and Control-click reporting to apps.
-  4. Profiles > Text: JetBrains Mono Regular; Victor Mono Regular as Non-ASCII.
-  5. Font exceptions: U+2500-U+259F JetBrains Mono; U+0590-U+05FF Bloxwap Hebrew;
-     U+0600-U+06FF, U+FB50-FDFF and U+FE70-FEFF Bloxwap Arabic.
-  REQUIRED: turn OFF "Save lines to scrollback in alternate screen mode" in this profile.
-  Keep it OFF whenever you use SlovoKlad. The installer cannot change profile-specific settings.
+The installer added the SlovoKlad profile with its fonts, Unicode exceptions, and key mappings.
+  In iTerm2, enable both right-click and Control-click reporting to apps under Settings > Pointer.
+  REQUIRED: turn OFF "Save lines to scrollback in alternate screen mode" in the SlovoKlad profile.
+  Keep it OFF whenever you use SlovoKlad; the installer deliberately leaves this setting unchanged.
+  Command+1 through Command+5 are SlovoKlad shortcuts in this profile, not tab-switching shortcuts.
   Full instructions: INSTALL.md
 ITERM_STEPS
   fi
