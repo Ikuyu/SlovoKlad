@@ -83,6 +83,8 @@ The uninstallers remove SlovoKlad's program files, launchers, and only the fonts
 
 For a manual installation or development checkout, use Ruby **3.2 or newer**, GNU FriBidi, and the platform's native build tools. The project selects its Ruby version through `mise.toml` (currently `ruby = "latest"`). Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
 
+The guided installer checks for native build tools and GNU FriBidi and offers to install any missing dependencies. It also installs Mise and the configured Ruby version, so no system-wide Ruby or Bundler installation is required.
+
 For a manual installation or development checkout, install the native build tools:
 
 | Platform | Command |
