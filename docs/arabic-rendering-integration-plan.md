@@ -31,11 +31,10 @@ The tests cover Arabic presentation-form shaping, combining marks, unchanged non
 
 ## Remaining checks
 
-- The maintainer ran the complete `test/*_test.rb` loop on the experiment branch. All 48 test files passed, including the Arabic shaping, undo/redo, focus navigation, and terminal image renderer tests. Each file was run independently with `ruby -rminitest/mock -Itest`; this is not a claim that a separate CI workflow passed.
+- At the time of validation, the maintainer ran the complete `test/*_test.rb` loop on the experiment branch. All 48 test files passed, including the Arabic shaping, undo/redo, focus navigation, and then-present terminal image prototype tests. The unused terminal image prototype and its tests have since been removed. Each file was run independently with `ruby -rminitest/mock -Itest`; this is not a claim that a separate CI workflow passed.
 - Manual terminal validation in Ghostty and iTerm2 was previously confirmed by the maintainer: Arabic is rendered as connected Unicode text, and the visible cursor is restored correctly after deleting a combining mark and pressing Undo.
-- Keep the unused HarfBuzz/FreeType raster renderer and Kitty image prototype files out of the active application path. They are historical experiments and can be removed in a separate cleanup after checking for any remaining references and test dependencies.
 - Extend script-specific shaping only when a concrete language or rendering case requires it. Do not route Hebrew or Latin through the Arabic shaping function.
 
 ## Historical experiments
 
-Earlier iterations investigated HarfBuzz/FreeType rasterization and the Kitty Graphics Protocol. Those experiments are not the chosen implementation. The editor now uses native terminal text with FriBidi Arabic presentation-form shaping; image-based rendering is deliberately not part of the application.
+Earlier iterations investigated HarfBuzz/FreeType rasterization and the Kitty Graphics Protocol. Those experiments were removed during cleanup because they were not used by the application. The editor uses native terminal text with FriBidi Arabic presentation-form shaping; image-based rendering is deliberately not part of the application.
