@@ -286,7 +286,7 @@ FONT_MANIFEST="$INSTALL_DIR/.slovoklad-installed-fonts"
 : > "$FONT_MANIFEST"
 
 install_official_font() {
-  local url="$1" expected="$2" archive="$3" extract="$FONT_TMP/$3"
+  local url="$1" expected="$2" archive="$3" extract="$FONT_TMP/${3%.zip}-extract"
   mkdir -p "$extract"
   if [[ "$url" != https://* ]]; then
     printf '[SlovoKlad] ERROR: Invalid download URL for %s: %q\n' "$expected" "$url" >&2
