@@ -10,8 +10,6 @@ require 'base64'
 # environment marker, or explicitly with SLOVOKLAD_KITTY_GRAPHICS=1.
 class TerminalImageRenderer
   CHUNK_SIZE = 4096
-  IMAGE_ID = 31
-
   attr_reader :supported, :image_id
 
   def initialize(output: $stdout, env: ENV, supported: nil)
@@ -128,7 +126,7 @@ class TerminalImageRenderer
   end
 
   def delete_current_image
-    @output.write("\e_Ga=d,d=I,i=#{IMAGE_ID},q=2;\e\\")
+    @output.write("\e_Ga=d,d=I,i=#{@image_id},q=2;\e\\")
     @displayed = false
   end
 end
