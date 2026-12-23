@@ -147,11 +147,16 @@ The application has been tested with:
 To use **Alt** shortcuts, configure the Option key to act as Meta:
 
 - **Ghostty:** add `macos-option-as-alt = left` to `~/.config/ghostty/config`.
-- **iTerm2:** open **Settings → Profiles → Keys** and set **Left Option Key** to **Esc+**.
+- **iTerm2:** the guided installer adds a dedicated **SlovoKlad** profile automatically. It includes the Option-key behavior and SlovoKlad key mappings, and the macOS app launcher opens this profile. Command+1 through Command+5 are SlovoKlad shortcuts in this profile rather than tab-switching shortcuts.
 
-The repository includes [an iTerm2 keymap](SlovoKlad.itermkeymap) and a [Ghostty configuration example](ghostty-config.txt).
+The profile is supplied as [`SlovoKlad.itermprofile.json`](SlovoKlad.itermprofile.json). For a manual installation, copy it into iTerm2's Dynamic Profiles folder:
 
-In iTerm2, import the keymap from **Settings → Profiles → Keys → Key Mappings → Presets → Import** and select `SlovoKlad.itermkeymap`. SlovoKlad uses **Alt+1** through **Alt+5** to start study sessions. iTerm2 normally reserves **Command+1** through **Command+5** for switching tabs; the supplied keymap maps those combinations to the corresponding application shortcuts instead. This means those Command-number combinations will no longer switch tabs in a profile using the imported keymap.
+```bash
+mkdir -p "$HOME/Library/Application Support/iTerm2/DynamicProfiles"
+cp SlovoKlad.itermprofile.json "$HOME/Library/Application Support/iTerm2/DynamicProfiles/com.ikuyu.slovoklad.json"
+```
+
+iTerm2 watches this folder and loads the profile automatically. The installer does not change your default profile.
 
 For iTerm2 mouse context menus and modifier-click selection, enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu** under **Settings → Pointer → General**.
 
@@ -165,18 +170,13 @@ Install **Bloxwap Mono Hebrew** separately (for example, with Font Book). The **
 
 **Bloxwap Mono Arabic** is the recommended font for displaying Arabic text in SlovoKlad. It is available from the [official Bloxwap Font download page](https://bloxwap.github.io/font/docs/installation/). Download `BloxwapMonoArabic.zip`, extract `BloxwapMonoArabic-Regular.ttf`, and install it for your user. The **Regular** style is sufficient; no additional font weights are required. The Arabic family also includes Latin, Greek, and Cyrillic characters.
 
-For iTerm2, use:
+The automatically installed **SlovoKlad** iTerm2 profile sets JetBrains Mono Regular as the regular font, Victor Mono Regular as the Non-ASCII font, and assigns the following Unicode ranges to the appropriate fallback fonts. For a manual installation, use the profile file described under [macOS keyboard configuration](#macos-keyboard-configuration).
 
-1. **JetBrains Mono Regular** as the regular font.
-2. **Victor Mono Regular** as the Non-ASCII Font.
-3. In **Manage Special Exceptions for this Font**, import the repository's [`Slovoklad.itse`](Slovoklad.itse) file. It assigns the box-drawing range to JetBrains Mono, Hebrew to Bloxwap Mono Hebrew, and the Arabic-script ranges to Bloxwap Mono Arabic.
-
-The imported exceptions cover these Unicode ranges:
+The profile's font exceptions cover these Unicode ranges:
 
 - Box Drawing and Block Elements: `U+2500`–`U+259F` — JetBrains Mono.
 - Hebrew: `U+0590`–`U+05FF` — Bloxwap Mono Hebrew.
 - Arabic: `U+0600`–`U+06FF`, `U+0750`–`U+077F`, `U+08A0`–`U+08FF`, `U+FB50`–`U+FDFF`, and `U+FE70`–`U+FEFF` — Bloxwap Mono Arabic.
-
 
 The Hebrew exception is sufficient on its own: SlovoKlad displays Hebrew letters and niqqud using the Hebrew block (`U+0590`–`U+05FF`). It does not use the Hebrew Presentation Forms block (`U+FB1D`–`U+FB4F`) for its normal Hebrew text rendering, so no separate Hebrew Presentation Forms exception is needed.
 
