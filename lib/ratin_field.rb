@@ -1450,9 +1450,12 @@ class RatinField
     )
     unless shaped_logical_codepoints == logical_codepoints
       visual_codepoints = visual_to_logical.map.with_index do |logical_index, visual_index|
-        if logical_index.between?(0, codepoint_count - 1)
+        if logical_index.between?(0, codepoint_count - 1) &&
+           shaped_logical_codepoints[logical_index] != logical_codepoints[logical_index]
           shaped_logical_codepoints[logical_index]
         else
+          # Keep FriBidi's original visual codepoint for unchanged characters;
+          # this preserves its punctuation mirroring and NSM reordering.
           visual_codepoints[visual_index]
         end
       end
