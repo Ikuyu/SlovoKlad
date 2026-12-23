@@ -13,8 +13,6 @@ require 'ratatui_ruby'
 require 'fileutils'
 require 'time'
 require_relative 'lib/performance_diagnostics'
-require_relative 'lib/harfbuzz_freetype_renderer'
-require_relative 'lib/terminal_image_renderer'
 require 'clipboard'
 require 'io/console'
 require 'yaml'
@@ -534,7 +532,6 @@ class RatatuiRubyApp
     terminal_check
 
     initialize_terminal_theme
-    initialize_arabic_terminal_preview
 
     @kitty_keyboard_enabled = false
     @mouse_capture_enabled = false
@@ -600,8 +597,6 @@ class RatatuiRubyApp
     ensure
       SoundManager.shutdown
       restore_terminal_state
-      @terminal_image_renderer&.close
-      @arabic_preview_renderer&.close
     end
 
     # Restart only after RatatuiRuby and the terminal cleanup hooks have returned.
@@ -1549,90 +1544,9 @@ class RatatuiRubyApp
   end
 
   def render_application(tui)
-    @terminal_image_request = @arabic_preview_request
-    current_terminal_area = nil
     tui.draw do |frame|
-      current_terminal_area = [frame.area.width.to_i, frame.area.height.to_i]
       render_application_frame(tui, frame)
     end
-
-    # Ratatui redraws the screen on resize, which can clear Kitty graphics.
-    # Wait until the drawable area has been stable before re-sending the image.
-    if current_terminal_area
-      if @arabic_preview_last_terminal_area.nil?
-        @arabic_preview_last_terminal_area = current_terminal_area
-      elsif @arabic_preview_last_terminal_area != current_terminal_area
-        @arabic_preview_last_terminal_area = current_terminal_area
-        @arabic_preview_resize_changed_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      elsif @arabic_preview_resize_changed_at &&
-            Process.clock_gettime(Process::CLOCK_MONOTONIC) - @arabic_preview_resize_changed_at >= 0.25
-        @arabic_preview_displayed = false
-        @arabic_preview_resize_changed_at = nil
-      end
-    end
-
-    if @terminal_image_request
-      unless @arabic_preview_displayed
-        @arabic_preview_displayed = @terminal_image_renderer&.display_terminal_image(@terminal_image_request)
-      end
-    else
-      @terminal_image_renderer&.clear_terminal_image
-      @arabic_preview_displayed = false
-    end
-  end
-
-  # Opt-in, non-editable Arabic preview for validating the terminal image path.
-  # Enable with SLOVOKLAD_ARABIC_PREVIEW=1; this does not change editor fields.
-  def initialize_arabic_terminal_preview
-    return unless ENV['SLOVOKLAD_ARABIC_PREVIEW'] == '1'
-
-    font_candidates = [
-      ENV['SLOVOKLAD_ARABIC_FONT'],
-      File.expand_path('~/Library/Fonts/BloxwapMonoArabic-Regular.ttf'),
-      File.expand_path('~/.local/share/fonts/BloxwapMonoArabic-Regular.ttf'),
-      File.expand_path('~/.fonts/BloxwapMonoArabic-Regular.ttf'),
-      '/usr/local/share/fonts/BloxwapMonoArabic-Regular.ttf',
-      '/usr/share/fonts/truetype/BloxwapMonoArabic-Regular.ttf'
-    ].compact
-    font_path = font_candidates.find { |path| File.file?(path) }
-    unless font_path
-      warn 'Arabic preview disabled: BloxwapMonoArabic-Regular.ttf was not found.'
-      return
-    end
-
-    @terminal_image_renderer = TerminalImageRenderer.new
-    unless @terminal_image_renderer.supported?
-      warn 'Arabic preview disabled: Kitty graphics support was not detected.'
-      @terminal_image_renderer.close
-      @terminal_image_renderer = nil
-      return
-    end
-
-    pixel_size = Integer(ENV.fetch('SLOVOKLAD_ARABIC_PIXEL_SIZE', '36'))
-    @arabic_preview_renderer = HarfBuzzFreeTypeRenderer.new(font_path: font_path, pixel_size: pixel_size)
-    hinting = ENV.fetch('SLOVOKLAD_ARABIC_HINTING', 'normal').to_sym
-    sample = @arabic_preview_renderer.render(
-      'السَّلَامُ عَلَيْكُمْ؟',
-      script: 'Arab', direction: 'rtl', language: 'ar',
-      hinting: hinting,
-      foreground: AppConfig.settings.theme_item(:foreground) || '#EBEBEB'
-    )
-
-    # Initial calibration only: fixed terminal-cell anchor, not an editor region.
-    @arabic_preview_request = {
-      pixels: sample.pixels,
-      width: sample.width,
-      height: sample.height,
-      x: 2,
-      y: 3,
-    }
-  rescue StandardError => e
-    warn "Arabic preview could not be initialized: #{e.class}: #{e.message}"
-    @terminal_image_renderer&.close
-    @terminal_image_renderer = nil
-    @arabic_preview_renderer&.close
-    @arabic_preview_renderer = nil
-    @arabic_preview_request = nil
   end
 
   def update_tree_visible_height(region)
@@ -3430,7 +3344,6 @@ class RatatuiRubyApp
   end
 
   def restore_terminal_state
-    @terminal_image_renderer&.clear_terminal_image
     RatatuiRuby.disable_mouse_capture! if @mouse_capture_enabled && RatatuiRuby.respond_to?(:disable_mouse_capture!)
   rescue StandardError => e
     warn "\e[31mMouse cleanup failed:\e[0m #{e.message}"
