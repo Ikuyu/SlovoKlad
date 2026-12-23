@@ -147,9 +147,9 @@ The application has been tested with:
 To use **Alt** shortcuts, configure the Option key to act as Meta:
 
 - **Ghostty:** add `macos-option-as-alt = left` to `~/.config/ghostty/config`.
-- **iTerm2:** the guided installer adds a dedicated **SlovoKlad** profile automatically. It includes the Option-key behavior and SlovoKlad key mappings, and the macOS app launcher opens this profile. Command+1 through Command+5 are SlovoKlad shortcuts in this profile rather than tab-switching shortcuts.
+- **iTerm2:** the guided installer adds a dedicated **SlovoKlad** profile automatically. It includes the Option-key behavior, all SlovoKlad key mappings, and the font exceptions; the macOS app launcher opens this profile. Command+1 through Command+5 are SlovoKlad shortcuts in this profile rather than tab-switching shortcuts. No separate keymap or font-exceptions file needs to be imported.
 
-The profile is supplied as [`SlovoKlad.itermprofile.json`](SlovoKlad.itermprofile.json). For a manual installation, copy it into iTerm2's Dynamic Profiles folder:
+The complete profile is supplied as [`SlovoKlad.itermprofile.json`](SlovoKlad.itermprofile.json). For a manual installation, copy it into iTerm2's Dynamic Profiles folder:
 
 ```bash
 mkdir -p "$HOME/Library/Application Support/iTerm2/DynamicProfiles"
