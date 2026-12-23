@@ -75,9 +75,9 @@ The uninstallers remove SlovoKlad's program files, launchers, and only the fonts
 
 ### Requirements
 
-SlovoKlad requires **Ruby 3.2 or newer** and GNU FriBidi. The project selects its Ruby version through `mise.toml` (currently `ruby = "latest"`). The guided installer installs Mise and that Ruby version automatically, so a system-wide Ruby or Bundler installation is not required. For a manual installation or development checkout, install Mise and run the commands below. Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
+The guided installer installs the Ruby runtime through Mise, so a system-wide Ruby or Bundler installation is not required. For a manual installation or development checkout, use Ruby **3.2 or newer**; the project selects its Ruby version through `mise.toml` (currently `ruby = "latest"`). Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
 
-The guided installer detects and offers to install the native build tools and GNU FriBidi development files. On macOS it uses Homebrew (and offers to install Homebrew if missing); on supported Linux distributions it uses the system package manager. On Windows it uses MSYS2 MinGW 64-bit and offers to install MSYS2 with winget when available.
+GNU FriBidi and native build tools are external system dependencies. The guided installer detects missing dependencies and offers to install them: on macOS it uses Homebrew (and offers to install Homebrew if missing), on supported Linux distributions it uses the system package manager, and on Windows it uses MSYS2 MinGW 64-bit (offering to install MSYS2 with winget when available).
 
 For a manual installation or development checkout, install the native build tools:
 
