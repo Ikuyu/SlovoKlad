@@ -346,7 +346,7 @@ fi
 if [[ "$OS" == macos ]]; then
   FRIBIDI_LIB_DIR="$(pkg-config --variable=libdir fribidi 2>/dev/null || true)"
   [[ -n "$FRIBIDI_LIB_DIR" ]] || FRIBIDI_LIB_DIR="$(brew --prefix fribidi)/lib"
-  printf '%s\\n' "$FRIBIDI_LIB_DIR" > "$INSTALL_DIR/.slovoklad-fribidi-lib-dir"
+  printf '%s\n' "$FRIBIDI_LIB_DIR" > "$INSTALL_DIR/.slovoklad-fribidi-lib-dir"
 fi
 
 mkdir -p "$BIN_DIR"
