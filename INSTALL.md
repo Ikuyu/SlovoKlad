@@ -22,7 +22,7 @@ The installer checks Ruby and Bundler and runs `bundle install`. It does not sil
 - macOS / Linux: `~/.local/share/slovoklad`
 - Windows: `%LOCALAPPDATA%\SlovoKlad`
 
-The installer asks where SlovoKlad should keep personal data. The default is the user's **Documents/SlovoKlad** folder; enter another path at the prompt to choose a different location. On Linux, the installer uses the Documents path reported by `xdg-user-dir` when available. The selected folder is created if needed and becomes the working directory for the launcher, so the default library file (`slovoklad.json`) is stored there. The application still stores its preferences separately in the operating system's standard per-user configuration directory.
+The installer asks where SlovoKlad should keep personal data. The default is the user's **Documents/SlovoKlad** folder; enter another path at the prompt to choose a different location. On Linux, the installer uses the Documents path reported by `xdg-user-dir` when available. The selected folder is created if needed, converted to an absolute path, and recorded with the installation so the launcher and uninstaller refer to the same location. It becomes the working directory for the launcher, so the default library file (`slovoklad.json`) is stored there. The application still stores its preferences separately in the operating system's standard per-user configuration directory.
 
 - macOS / Linux program: `~/.local/share/slovoklad`
 - Windows program: `%LOCALAPPDATA%\SlovoKlad`
@@ -42,7 +42,7 @@ The installer refuses to overwrite an existing program target directory. It does
 
 The installer downloads and installs the Regular TTF faces of JetBrains Mono, Victor Mono, Bloxwap Mono Hebrew, and Bloxwap Mono Arabic for the current user. JetBrains Mono is obtained from its official latest GitHub release; Victor Mono is pinned to a specific upstream commit for repeatable downloads. The Bloxwap archives are downloaded from the official font project's release.
 
-The installer never installs fonts system-wide or requires administrator privileges.
+The installer never installs fonts system-wide or requires administrator privileges. On Windows, it also leaves an existing Windows font registration with the same display name untouched; it records the exact font registration name and file path for safe removal.
 
 Official font sources:
 - [Bloxwap Font installation and downloads](https://bloxwap.github.io/font/docs/installation/)
