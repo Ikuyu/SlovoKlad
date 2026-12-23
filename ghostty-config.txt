@@ -14,6 +14,7 @@ mouse-shift-capture = true
 font-family = "JetBrains Mono"
 font-family = "Victor Mono"
 font-family = "Bloxwap Mono Hebrew"
+font-family = "Bloxwap Mono Arabic"
 
 font-family-italic = "Victor Mono"
 font-style-italic = "Italic"
