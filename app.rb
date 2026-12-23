@@ -1557,10 +1557,18 @@ class RatatuiRubyApp
     end
 
     # Ratatui redraws the screen on resize, which can clear Kitty graphics.
-    # Re-display the preview after each changed drawable area.
-    if current_terminal_area && @arabic_preview_last_terminal_area != current_terminal_area
-      @arabic_preview_displayed = false
-      @arabic_preview_last_terminal_area = current_terminal_area
+    # Wait until the drawable area has been stable before re-sending the image.
+    if current_terminal_area
+      if @arabic_preview_last_terminal_area.nil?
+        @arabic_preview_last_terminal_area = current_terminal_area
+      elsif @arabic_preview_last_terminal_area != current_terminal_area
+        @arabic_preview_last_terminal_area = current_terminal_area
+        @arabic_preview_resize_changed_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      elsif @arabic_preview_resize_changed_at &&
+            Process.clock_gettime(Process::CLOCK_MONOTONIC) - @arabic_preview_resize_changed_at >= 0.25
+        @arabic_preview_displayed = false
+        @arabic_preview_resize_changed_at = nil
+      end
     end
 
     if @terminal_image_request
