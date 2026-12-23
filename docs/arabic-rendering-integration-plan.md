@@ -75,11 +75,11 @@ Do not assume the Kitty image's pixel dimensions equal terminal cell dimensions.
 
 ### 3. Add a narrowly scoped editor experiment
 
-**An opt-in, non-editable application preview is now wired to the existing post-frame image hook; maintainer validation is pending.**
+**An opt-in, non-editable application preview is wired to the existing post-frame image hook; the maintainer has visually inspected it.**
 
 Set `SLOVOKLAD_ARABIC_PREVIEW=1` to initialize the persistent HarfBuzz/FreeType renderer and Kitty image backend. The app renders one fixed Arabic sample and overlays it after each Ratatui frame at an initial fixed cell position (`x=2`, `y=3`). The preview is deliberately not connected to editable fields and does not change the existing FriBidi or terminal bidi handling. The font can be overridden with `SLOVOKLAD_ARABIC_FONT`.
 
-The initial pixel-to-cell conversion uses approximate 8x16 cell dimensions and is a calibration placeholder, not a general geometry solution. Verify placement and frame stability in Ghostty before treating this as an editor region. The image is cleared during terminal restoration, and both renderer resources are closed on exit.
+The initial pixel-to-cell conversion uses approximate 8x16 cell dimensions and is a calibration placeholder, not a general geometry solution. Verify placement and frame stability in Ghostty before treating this as an editor region. The image is cleared during terminal restoration, and both renderer resources are closed on exit. The maintainer confirmed that the preview is displayed and compared the `normal`, `light`, and `none` hinting modes at a larger pixel size. No perceptible visual difference was observed, so `normal` remains the default; the other modes remain available only for controlled experiments.
 
 Only after the preview is stable should the renderer be connected to editable fields. Cursor movement, selection, mouse hit-testing, wrapping, scrolling, zoom, and resize all need explicit logical-to-visual mapping.
 
@@ -120,4 +120,4 @@ The native renderer now sets `FT_LOAD_NO_BITMAP` for both HarfBuzz's FreeType fo
 
 ### Hinting comparison
 
-The native render API now supports three FreeType modes: `normal` (default grid-fitting), `light` (horizontal-only hinting), and `none` (unhinted outlines). The opt-in app preview selects a mode with `SLOVOKLAD_ARABIC_HINTING=normal|light|none`. Compare the same sample at the same pixel size; this is a controlled rasterization comparison, not a change to terminal text rendering. HarfBuzz and FreeType receive matching load flags for each mode.
+The native render API supports three FreeType modes: `normal` (default grid-fitting), `light` (horizontal-only hinting), and `none` (unhinted outlines). The opt-in app preview selects a mode with `SLOVOKLAD_ARABIC_HINTING=normal|light|none`. The maintainer compared all three modes at a larger pixel size and reported no perceptible visual difference. Keep `normal` as the default; do not infer a quality ranking from pixel-difference statistics. This is a rasterization control, not a change to terminal text rendering. HarfBuzz and FreeType receive matching load flags for each mode.
