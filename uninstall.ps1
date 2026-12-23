@@ -68,7 +68,7 @@ if (Test-Path $FontManifest) {
     }
     Remove-Item -LiteralPath $fullFontPath -Force -ErrorAction SilentlyContinue
   }
-}}
+}
 
 # Back up Ghostty config, then remove only SlovoKlad's marked block.
 $GhosttyConfig = Join-Path $env:APPDATA 'ghostty\config'
