@@ -84,3 +84,18 @@ Keep the alternate-screen scrollback option OFF whenever you use SlovoKlad. iTer
 - It does not overwrite existing terminal profiles or user key mappings.
 - It cannot guarantee that a terminal/font combination renders every mixed-direction string identically; verify Hebrew niqqud and Arabic shaping in your own terminal.
 - It does not install the optional executable build. That can be added later once the separate build branch is ready.
+
+## Uninstall
+
+Use the matching uninstaller from the repository:
+
+- macOS / Linux: download `uninstall.sh` and run it with `bash uninstall.sh`.
+- Windows: download `uninstall.ps1` and run it from PowerShell.
+
+The uninstaller asks for confirmation before removing anything. It removes the SlovoKlad program directory, its command-line and graphical launchers, and only font files recorded in the installer's manifest. The installer leaves pre-existing font files untouched, so the uninstaller does too.
+
+It also removes only the marked SlovoKlad block from the Ghostty config, making a timestamped backup first. On macOS/Linux it removes the exact SlovoKlad PATH entries from the common shell profiles and backs up any profile it changes. On Windows it removes the installer's PATH entry and only the font registry values that still point to the corresponding installer-created font files.
+
+**Personal vocabulary and other user data are never deleted.** The selected data folder (by default `Documents/SlovoKlad`) remains in place. If you want to remove it, do so separately after making your own backup.
+
+The uninstallers do not reverse manual iTerm2 profile changes or imported key mappings. Review those manually if you want to restore your previous iTerm2 setup. Ghostty config backups and uninstall-time backups are retained.
