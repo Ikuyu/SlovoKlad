@@ -75,7 +75,11 @@ Do not assume the Kitty image's pixel dimensions equal terminal cell dimensions.
 
 ### 3. Add a narrowly scoped editor experiment
 
-Start with one dedicated Arabic preview region, not all application views. Render one Arabic line from its logical source text, with a known font and fixed size. Compare its visual span and baseline against the existing cell-based rendering.
+**An opt-in, non-editable application preview is now wired to the existing post-frame image hook; maintainer validation is pending.**
+
+Set `SLOVOKLAD_ARABIC_PREVIEW=1` to initialize the persistent HarfBuzz/FreeType renderer and Kitty image backend. The app renders one fixed Arabic sample and overlays it after each Ratatui frame at an initial fixed cell position (`x=2`, `y=3`). The preview is deliberately not connected to editable fields and does not change the existing FriBidi or terminal bidi handling. The font can be overridden with `SLOVOKLAD_ARABIC_FONT`.
+
+The initial pixel-to-cell conversion uses approximate 8x16 cell dimensions and is a calibration placeholder, not a general geometry solution. Verify placement and frame stability in Ghostty before treating this as an editor region. The image is cleared during terminal restoration, and both renderer resources are closed on exit.
 
 Only after the preview is stable should the renderer be connected to editable fields. Cursor movement, selection, mouse hit-testing, wrapping, scrolling, zoom, and resize all need explicit logical-to-visual mapping.
 
