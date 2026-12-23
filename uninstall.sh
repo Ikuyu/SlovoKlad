@@ -43,6 +43,16 @@ if [[ "$OS" == Darwin ]]; then
 else
   FONT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
   APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+fi
+if [[ -f "$INSTALL_DIR/.slovoklad-font-dir" ]]; then
+  IFS= read -r recorded_font_dir < "$INSTALL_DIR/.slovoklad-font-dir" || true
+  [[ -n "${recorded_font_dir:-}" ]] && FONT_DIR="$recorded_font_dir"
+fi
+if [[ "$OS" == Linux ]]; then
+  if [[ -f "$INSTALL_DIR/.slovoklad-app-dir" ]]; then
+    IFS= read -r recorded_app_dir < "$INSTALL_DIR/.slovoklad-app-dir" || true
+    [[ -n "${recorded_app_dir:-}" ]] && APP_DIR="$recorded_app_dir"
+  fi
   rm -f "$APP_DIR/slovoklad.desktop"
 fi
 
