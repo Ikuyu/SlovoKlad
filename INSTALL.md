@@ -32,7 +32,7 @@ The installer asks where SlovoKlad should keep personal data. The default is the
 The command-line launcher is `~/.local/bin/slovoklad` on macOS/Linux or `%LOCALAPPDATA%\SlovoKlad\bin\slovoklad.cmd` on Windows. The installer adds its launcher directory to the user's PATH; open a new terminal session before using `slovoklad` from any working directory.
 
 The installer also creates a graphical launcher that opens the TUI in a terminal:
-- macOS: `~/Applications/SlovoKlad.app`; when both Ghostty and iTerm2 are installed, the installer asks which one to use. It validates iTerm2 3.7.3 or newer if iTerm2 is selected. If neither is detected, it falls back to Terminal.
+- macOS: `~/Applications/SlovoKlad.app`; when both Ghostty and iTerm2 are installed, the installer asks which one to use. It validates iTerm2 3.7.3 or newer if iTerm2 is selected. At least one of Ghostty or iTerm2 must be installed; Apple Terminal is not supported by SlovoKlad.
 - Linux: a `.desktop` entry in the user's applications directory; it prefers Ghostty when installed, otherwise the desktop environment opens its configured terminal.
 - Windows: Start Menu and Desktop shortcuts; they prefer Ghostty, then Windows Terminal, then Command Prompt.
 
