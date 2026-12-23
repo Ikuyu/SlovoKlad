@@ -85,15 +85,98 @@ if command -v ghostty >/dev/null || [[ -d "$HOME/.config/ghostty" ]]; then
   if ! grep -q '^# >>> SLOVOKLAD MANAGED SETTINGS >>>$' "$GHOSTTY_CONFIG"; then
     cat >> "$GHOSTTY_CONFIG" <<'GHOSTTY'
 
+
 # >>> SLOVOKLAD MANAGED SETTINGS >>>
 mouse-shift-capture = true
 font-family = "JetBrains Mono"
 font-family = "Victor Mono"
 font-family = "Bloxwap Mono Hebrew"
 font-family = "Bloxwap Mono Arabic"
+keybind = super+a=csi:97;6u
+keybind = ctrl+shift+a=csi:97;6u
+keybind = super+c=text:\x03
+keybind = super+v=text:\x16
+keybind = super+shift+c=copy_to_clipboard
+keybind = super+shift+v=paste_from_clipboard
+keybind = super+x=text:\x18
+keybind = super+z=text:\x1a
+keybind = super+shift+z=text:\x19
+keybind = ctrl+shift+z=csi:122;6u
+keybind = super+backspace=text:\x15
+keybind = super+shift+backspace=text:\x15
+keybind = alt+delete=esc:d
+keybind = super+up=csi:H
+keybind = super+down=csi:F
+keybind = super+left=csi:H
+keybind = super+right=csi:F
+keybind = shift+page_up=csi:5;2~
+keybind = shift+page_down=csi:6;2~
+keybind = super+shift+up=csi:1;10H
+keybind = super+shift+down=csi:1;10F
+keybind = super+shift+left=csi:1;10H
+keybind = super+shift+right=csi:1;10F
+keybind = super+f=text:\x06
+keybind = super+r=text:\x08
+keybind = super+shift+f=text:\x08
+keybind = ctrl+shift+f=csi:102;6u
+keybind = super+g=text:n
+keybind = super+shift+g=text:N
+keybind = ctrl+shift+l=csi:108;6u
+keybind = ctrl+shift+b=csi:98;6u
+keybind = super+physical:one=esc:1
+keybind = super+physical:two=esc:2
+keybind = super+physical:three=esc:3
+keybind = super+physical:four=esc:4
+keybind = super+physical:five=esc:5
+keybind = ctrl+quote=text:\u{0301}
 # <<< SLOVOKLAD MANAGED SETTINGS <<<
 GHOSTTY
-    info "Added SlovoKlad font and mouse settings to Ghostty."
+    if [[ "$OS" == macos ]] && ! grep -q '^macos-option-as-alt = left
+  else
+    warn "A SlovoKlad-managed Ghostty block already exists; left it unchanged."
+  fi
+fi
+
+mkdir -p "$BIN_DIR"
+cat > "$BIN_DIR/slovoklad" <<LAUNCHER
+#!/usr/bin/env bash
+cd "$INSTALL_DIR"
+exec bundle exec ruby app.rb "\$@"
+LAUNCHER
+chmod +x "$BIN_DIR/slovoklad"
+
+if [[ "$OS" == macos ]]; then
+  cat <<'ITERM'
+iTerm2 was detected only if its preferences/application are present. Complete these profile-specific steps in iTerm2:
+  1. Profiles → Terminal → enable "Save lines to scrollback in alternate screen mode".
+  2. Profiles → Keys → set Left Option Key to Esc+.
+  3. Profiles → Pointer → enable both "Right click reported to apps, does not open menu"
+     and "^-click reported to apps, does not open menu".
+  4. Import SlovoKlad.itermkeymap via Profiles → Keys → Key Mappings → Presets → Import.
+  5. Set JetBrains Mono as Regular and Victor Mono as Non-ASCII; add the Unicode exceptions
+     described in INSTALL.md for box drawing, Hebrew, and all three Arabic ranges.
+These are deliberately guided rather than edited in the iTerm2 plist: profile UUIDs and
+user key mappings vary, and blindly replacing them could destroy custom settings.
+ITERM
+fi
+
+cat <<EOF
+
+Installation files: $INSTALL_DIR
+Launcher: $BIN_DIR/slovoklad
+EOF
+
+case ":$PATH:" in
+  *":$BIN_DIR:"*) ;;
+  *) warn "$BIN_DIR is not on PATH. Add this to your shell profile: export PATH=\"$BIN_DIR:\$PATH\"" ;;
+esac
+
+warn "Check INSTALL.md for platform dependencies, Ghostty keybindings, and the remaining terminal-specific steps."
+info "Installation completed. Restart your terminal before testing fonts."
+ "$GHOSTTY_CONFIG"; then
+      printf '\\nmacos-option-as-alt = left\\n' >> "$GHOSTTY_CONFIG"
+    fi
+    info "Added SlovoKlad Ghostty settings and keybindings."
   else
     warn "A SlovoKlad-managed Ghostty block already exists; left it unchanged."
   fi
