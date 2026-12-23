@@ -53,6 +53,11 @@ ensure_native_dependencies() {
       fail "Finish installing Xcode Command Line Tools, then run the SlovoKlad installer again."
     fi
     if ! command -v brew >/dev/null 2>&1; then
+      if [[ -x /opt/homebrew/bin/brew ]]; then eval "$(/opt/homebrew/bin/brew shellenv)"
+      elif [[ -x /usr/local/bin/brew ]]; then eval "$(/usr/local/bin/brew shellenv)"
+      fi
+    fi
+    if ! command -v brew >/dev/null 2>&1; then
       ask_to_install "Homebrew is not installed. Install Homebrew now? Its official installer may request your macOS password."
       NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
       if [[ -x /opt/homebrew/bin/brew ]]; then eval "$(/opt/homebrew/bin/brew shellenv)"
