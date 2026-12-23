@@ -31,7 +31,8 @@ The tests cover Arabic presentation-form shaping, combining marks, unchanged non
 
 ## Remaining checks
 
-- Run the repository's broader Ruby test suite before merging the branch. The focused shaping tests and manual terminal checks have passed; the full suite has not been confirmed in this work session.
+- The maintainer ran the complete `test/*_test.rb` loop on the experiment branch. All 48 test files passed, including the Arabic shaping, undo/redo, focus navigation, and terminal image renderer tests. Each file was run independently with `ruby -rminitest/mock -Itest`; this is not a claim that a separate CI workflow passed.
+- Manual terminal validation in Ghostty and iTerm2 was previously confirmed by the maintainer: Arabic is rendered as connected Unicode text, and the visible cursor is restored correctly after deleting a combining mark and pressing Undo.
 - Keep the unused HarfBuzz/FreeType raster renderer and Kitty image prototype files out of the active application path. They are historical experiments and can be removed in a separate cleanup after checking for any remaining references and test dependencies.
 - Extend script-specific shaping only when a concrete language or rendering case requires it. Do not route Hebrew or Latin through the Arabic shaping function.
 
