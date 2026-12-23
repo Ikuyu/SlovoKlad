@@ -55,12 +55,6 @@ if [[ -f "$GHOSTTY_CONFIG" ]] && grep -q '^# >>> SLOVOKLAD MANAGED SETTINGS >>>$
     /^# <<< SLOVOKLAD MANAGED SETTINGS <<<$ { skip=0; next }
     !skip { print }
   ' "$GHOSTTY_CONFIG" > "$tmp"
-  # Exact marker matching; preserve every line outside the managed block.
-  awk '
-    /^# >>> SLOVOKLAD MANAGED SETTINGS >>>$/ { skip=1; next }
-    /^# <<< SLOVOKLAD MANAGED SETTINGS <<<$ { skip=0; next }
-    !skip { print }
-  ' "$GHOSTTY_CONFIG" > "$tmp"
   mv "$tmp" "$GHOSTTY_CONFIG"
   info "Removed the managed Ghostty block (backup: $GHOSTTY_CONFIG.pre-uninstall-$STAMP)."
 fi
