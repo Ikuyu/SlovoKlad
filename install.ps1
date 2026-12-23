@@ -70,6 +70,43 @@ font-family = "JetBrains Mono"
 font-family = "Victor Mono"
 font-family = "Bloxwap Mono Hebrew"
 font-family = "Bloxwap Mono Arabic"
+keybind = super+a=csi:97;6u
+keybind = ctrl+shift+a=csi:97;6u
+keybind = super+c=text:\x03
+keybind = super+v=text:\x16
+keybind = super+shift+c=copy_to_clipboard
+keybind = super+shift+v=paste_from_clipboard
+keybind = super+x=text:\x18
+keybind = super+z=text:\x1a
+keybind = super+shift+z=text:\x19
+keybind = ctrl+shift+z=csi:122;6u
+keybind = super+backspace=text:\x15
+keybind = super+shift+backspace=text:\x15
+keybind = alt+delete=esc:d
+keybind = super+up=csi:H
+keybind = super+down=csi:F
+keybind = super+left=csi:H
+keybind = super+right=csi:F
+keybind = shift+page_up=csi:5;2~
+keybind = shift+page_down=csi:6;2~
+keybind = super+shift+up=csi:1;10H
+keybind = super+shift+down=csi:1;10F
+keybind = super+shift+left=csi:1;10H
+keybind = super+shift+right=csi:1;10F
+keybind = super+f=text:\x06
+keybind = super+r=text:\x08
+keybind = super+shift+f=text:\x08
+keybind = ctrl+shift+f=csi:102;6u
+keybind = super+g=text:n
+keybind = super+shift+g=text:N
+keybind = ctrl+shift+l=csi:108;6u
+keybind = ctrl+shift+b=csi:98;6u
+keybind = super+physical:one=esc:1
+keybind = super+physical:two=esc:2
+keybind = super+physical:three=esc:3
+keybind = super+physical:four=esc:4
+keybind = super+physical:five=esc:5
+keybind = ctrl+quote=text:\u{0301}
 # <<< SLOVOKLAD MANAGED SETTINGS <<<
 '@
     Info 'Added SlovoKlad font and mouse settings to Ghostty.'
