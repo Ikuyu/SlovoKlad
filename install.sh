@@ -103,6 +103,7 @@ fi
 mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR" "$FONT_DIR" "$DATA_DIR"
 info "Cloning SlovoKlad into $INSTALL_DIR"
 git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
+: > "$INSTALL_DIR/.slovoklad-install-marker"
 
 info "Installing Ruby dependencies"
 (cd "$INSTALL_DIR" && bundle install)
