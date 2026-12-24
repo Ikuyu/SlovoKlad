@@ -528,9 +528,6 @@ LAUNCHER
       reset=''
     fi
     printf '%sThe SlovoKlad profile includes its fonts, Unicode exceptions, and key mappings.%s\n' "$cyan" "$reset"
-    printf '  %sIn iTerm2, open Settings > Pointer > General and enable:%s\n' "$yellow" "$reset"
-    printf '    %sRight click reported to apps, does not open menu%s\n' "$yellow" "$reset"
-    printf '    %s^-Click reported to apps, does not open menu%s\n' "$yellow" "$reset"
     printf '  %sCommand+1 through Command+5 are SlovoKlad shortcuts in this profile, not tab-switching shortcuts.%s\n' "$yellow" "$reset"
     printf '  %sFull instructions:%s INSTALL.md\n' "$cyan" "$reset"
   fi
@@ -552,3 +549,9 @@ fi
 
 warn "See INSTALL.md for remaining font prerequisites and terminal-specific instructions."
 info "Restart your terminal before testing."
+if [[ "$TERMINAL_CHOICE" == iterm ]]; then
+  printf '  %sIn iTerm2, open Settings > Pointer > General and enable:%s\n' "$yellow" "$reset"
+  printf '    %sRight click reported to apps, does not open menu%s\n' "$yellow" "$reset"
+  printf '    %s^-Click reported to apps, does not open menu%s\n' "$yellow" "$reset"
+fi
+
