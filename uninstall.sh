@@ -6,6 +6,29 @@ BIN_DIR="${SLOVOKLAD_BIN_DIR:-$HOME/.local/bin}"
 DATA_DIR="${SLOVOKLAD_DATA_DIR:-$HOME/Documents/SlovoKlad}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 
+read_key_choice() {
+  local prompt="$1" choices="$2" default="$3" answer allowed
+  if [[ -t 0 ]]; then
+    while true; do
+      printf '%s %s ' "$prompt" "$choices" >&2
+      answer=''
+      IFS= read -r -n 1 answer || true
+      printf '\\n' >&2
+      answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
+      [[ -z "$answer" ]] && answer="$default"
+      allowed="${choices//[^[:alpha:]]/}"
+      allowed="$(printf '%s' "$allowed" | tr '[:upper:]' '[:lower:]')"
+      if [[ "$allowed" == *"$answer"* ]]; then printf '%s' "$answer"; return 0; fi
+      printf 'Please press one of the displayed keys.\\n' >&2
+    done
+  else
+    IFS= read -r answer || true
+    answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
+    [[ -z "$answer" ]] && answer="$default"
+    printf '%s' "$answer"
+  fi
+}
+
 info() { printf '[SlovoKlad] %s\n' "$*"; }
 warn() { printf '[SlovoKlad] WARNING: %s\n' "$*" >&2; }
 fail() { printf '[SlovoKlad] ERROR: %s\n' "$*" >&2; exit 1; }
@@ -27,10 +50,12 @@ printf 'This removes SlovoKlad program files, launchers, and fonts installed by 
 printf 'Personal data folders are never removed (default: %s).\n' "$DATA_DIR"
 printf 'Existing Ghostty and iTerm2 profiles will be preserved.\n'
 printf 'The SlovoKlad iTerm2 profile will be backed up before removal.\n\n'
-if [[ -t 0 ]]; then
-  read -r -p 'Continue with uninstall? [y/N] ' answer
+if [[ -n "${SLOVOKLAD_UNINSTALL_CONFIRM:-}" ]]; then
+  answer="$(printf '%s' "$SLOVOKLAD_UNINSTALL_CONFIRM" | tr '[:upper:]' '[:lower:]')"
+elif [[ -t 0 ]]; then
+  answer="$(read_key_choice 'Continue with uninstall?' '[y/N]' 'n')"
 else
-  answer="${SLOVOKLAD_UNINSTALL_CONFIRM:-}"
+  answer='n'
 fi
 case "${answer:-}" in
   y|Y|yes|YES) ;;
@@ -63,7 +88,7 @@ FONT_MANIFEST="$INSTALL_DIR/.slovoklad-installed-fonts"
 REMOVE_FONTS="${SLOVOKLAD_UNINSTALL_REMOVE_FONTS:-}"
 if [[ -f "$FONT_MANIFEST" ]]; then
   if [[ -z "$REMOVE_FONTS" && -t 0 ]]; then
-    read -r -p 'Also remove fonts installed by SlovoKlad? [y/N] ' REMOVE_FONTS
+    REMOVE_FONTS="$(read_key_choice 'Also remove fonts installed by SlovoKlad?' '[y/N]' 'n')"
   fi
   case "${REMOVE_FONTS:-}" in
     y|Y|yes|YES|1|true|TRUE)
