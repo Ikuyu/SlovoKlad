@@ -194,8 +194,7 @@ if [[ "$OS" == macos && -e "/Applications/SlovoKlad.app" ]]; then
         -f "$EXISTING_APP/Contents/Info.plist" && ! -L "$EXISTING_APP/Contents/Info.plist" &&
         -f "$EXISTING_LAUNCHER" && ! -L "$EXISTING_LAUNCHER" ]] &&
      grep -Fq '<string>org.slovoklad.launcher</string>' "$EXISTING_APP/Contents/Info.plist" &&
-     grep -Fq '<key>CFBundleExecutable</key><string>SlovoKlad</string>
-<key>CFBundleIconFile</key><string>SlovoKlad</string>' "$EXISTING_APP/Contents/Info.plist"; then
+     grep -Fq '<key>CFBundleExecutable</key><string>SlovoKlad</string>' "$EXISTING_APP/Contents/Info.plist"; then
     info "An existing SlovoKlad-managed macOS launcher was found; it will be updated."
   else
     fail "A different item already exists at $EXISTING_APP; it will not be overwritten."
@@ -468,6 +467,7 @@ Comment=Launch SlovoKlad in Ghostty
 Exec=ghostty --working-directory="$DATA_DIR" -e "$BIN_DIR/slovoklad"
 Terminal=false
 Categories=Education;Utility;
+Icon=$INSTALL_DIR/assets/logo.png
 DESKTOP
   else
     cat > "$APP_DIR/slovoklad.desktop" <<DESKTOP
