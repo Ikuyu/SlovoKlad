@@ -136,6 +136,9 @@ try {
   Invoke-WithSpinner 'Installing SlovoKlad gems' 'exec -- bundle install'
 } finally { Pop-Location }
 
+# Clear any remembered library once after this installation is first launched.
+Set-Content -Path (Join-Path $InstallDir '.slovoklad-first-launch') -Value 'installed' -Encoding ASCII
+
 $FONT_MANIFEST = Join-Path $InstallDir '.slovoklad-installed-fonts'
 Set-Content -Path $FONT_MANIFEST -Value '' -Encoding UTF8
 
