@@ -45,7 +45,7 @@ AppConfig.settings.load
 
 # A library is opened only when the user explicitly supplies a FILE argument.
 # Do not silently restore the previously opened library on a plain app launch.
-APP_STARTUP_TARGET_FILE = target_file unless defined?(APP_STARTUP_TARGET_FILE)
+APP_STARTUP_TARGET_FILE = target_file.to_s.strip.empty? ? nil : target_file unless defined?(APP_STARTUP_TARGET_FILE)
 
 if APP_STARTUP_TARGET_FILE && !APP_STARTUP_TARGET_FILE.empty?
   AppConfig.settings.last_opened_filename = APP_STARTUP_TARGET_FILE
