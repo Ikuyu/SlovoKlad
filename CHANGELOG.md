@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.15.0 - 2026-12-24
+
+- **Cross-platform installation:** Add a Ruby source installer for macOS, Linux, and Windows, with platform-specific uninstall scripts.
+- **Terminal integration:** Add Ghostty configuration support and an iTerm2 Dynamic Profile on macOS, plus support for installing required fonts and launchers.
+- **Installer and uninstaller UX:** Improve status messages and platform-specific guidance; preserve personal data and existing personal terminal settings during uninstall. On macOS, back up the SlovoKlad iTerm2 profile before removal. System dependencies and Mise are retained.
+- **Documentation:** Clarify that installation is optional and SlovoKlad can be run directly from a cloned repository.
+- **Testing:** Manually test installation, uninstallation, and application startup on macOS and Linux. Windows PowerShell syntax checks and the automated uninstaller smoke test pass; manual Windows installer and uninstaller testing has not yet been performed. GitHub Actions smoke tests pass on Ubuntu and Windows.
+
 ## v0.14.6 - 2026-12-23
 
 - **Arabic and right-to-left text:** Integrate native Arabic bidirectional handling and shaping in terminal text input. Preserve logical Unicode as the source of truth for editing, cursor movement, undo, and history.
