@@ -25,11 +25,35 @@ nested-package override, and update replacement) and Linux x86_64/aarch64
 update replacement). These are upstream results, not SlovoKlad's own
 end-to-end updater acceptance tests.
 
-The macOS arm64 v0.17.26 runtime assets are still pending publication. A
-separate upstream fix for launching a second pressed package from a packaged
-payload is in Tebako PR #1317 and is targeted for Tebako v2.8.110 /
-runtime v0.17.27. That edge is distinct from SlovoKlad's current updater flow,
-which replaces the currently running package.
+The Ruby 4.0.10 runtime pair v0.17.26 is now published for all eight supported
+runtime platforms. The upstream registry on `main` confirms the platform
+artifacts, SHA-256 values, and per-line release shard tags below. The registry
+is the machine-readable source of truth:
+`tamatebako/tebako-runtime-ruby/tpkg-registry.yaml`, entry
+`payloads[ruby].versions[4.0.10-0.17.26]`.
+
+| Platform | Artifact | SHA-256 | Release tag |
+| --- | --- | --- | --- |
+| x86_64-linux-gnu | `tebako-runtime-0.17.26-ruby-4.0.10-linux-gnu-x86_64` | `5d267102e783a83609eda0f53f9773d23696f9bf36099a10128963cba96138d2` | `v0.17.26-ruby4.0-linux-gnu` |
+| aarch64-linux-gnu | `tebako-runtime-0.17.26-ruby-4.0.10-linux-gnu-arm64` | `61b61ae817dec25e2058377898f5ac4f27d2ff4eeb437ae0042c0de1c9a7a516` | `v0.17.26-ruby4.0-linux-gnu` |
+| x86_64-linux-musl | `tebako-runtime-0.17.26-ruby-4.0.10-linux-musl-x86_64` | `9b6ed8957a641e98bf451c793a7dcfb69b574b856b6da84716b3f91ca38d0f9b` | `v0.17.26-ruby4.0-linux-musl` |
+| aarch64-linux-musl | `tebako-runtime-0.17.26-ruby-4.0.10-linux-musl-arm64` | `5c309a0196323b030a5492b34bd727f96bd596ea3de160684211fcdd4d6c256c` | `v0.17.26-ruby4.0-linux-musl` |
+| x86_64-macos | `tebako-runtime-0.17.26-ruby-4.0.10-macos-x86_64` | `00b9ef3b72e2b0ec92f67a4f93e65a06b350357b332737a1903c041f11ea9eb9` | `v0.17.26-ruby4.0-macos` |
+| aarch64-macos | `tebako-runtime-0.17.26-ruby-4.0.10-macos-arm64` | `aa650aee9f9b0c5a90c33998c5ae474cc0489cbe1704777f80180b2145ee96ba` | `v0.17.26-ruby4.0-macos` |
+| x86_64-windows-ucrt | `tebako-runtime-0.17.26-ruby-4.0.10-windows-ucrt64` | `dcfea6c45829c3cc341af6874cf6e5c28bd27f88716af590837f3b245823050a` | `v0.17.26-ruby4.0-windows` |
+| aarch64-windows-ucrt | `tebako-runtime-0.17.26-ruby-4.0.10-windows-ucrt-arm64` | `16dc9431d4e5fcd1c56f9b38eb8a62121c7705018ce2242f1ee2d74e39834aec` | `v0.17.26-ruby4.0-windows` |
+
+The registry default for Ruby 4.0.10 is now `4.0.10-0.17.26`. SlovoKlad's
+`build.rb` selects Ruby 4.0.10 by default; Tebako resolves the matching
+runtime pair from its registry. Use Tebako CLI 2.8.109 or newer; 2.8.110 is
+recommended. Verify a downloaded runtime artifact against its published
+`.sha256` sidecar before using it.
+
+Runtime v0.17.27 / Tebako v2.8.110 also includes the fix for launching a
+second pressed package from within a packaged payload (the nested-package
+boot issue tracked upstream in Tebako PR #1317). That edge is distinct from
+SlovoKlad's current updater flow, which replaces the currently running
+package; v0.17.26 is sufficient for that updater scenario.
 
 ## First migration step
 
@@ -95,7 +119,8 @@ migration once that procedure is approved.
 ## Remaining migration work
 
 - Confirm the actual Tebako CLI and Ruby runtime versions embedded in each
-  SlovoKlad artifact; the upstream v0.17.26 macOS arm64 asset is still pending.
+  SlovoKlad artifact, including the selected v0.17.26 pair on every build
+  platform.
 - Add and run real packaged SlovoKlad update-and-restart acceptance tests on
   Linux x86_64, Linux aarch64, macOS arm64, and Windows x64.
 - Confirm that a failed download, invalid digest, interrupted replacement,
