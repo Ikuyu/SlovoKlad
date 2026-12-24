@@ -35,7 +35,6 @@ fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 if [[ ! -d "$INSTALL_DIR" ]]; then
   info "SlovoKlad installation not found. It may already have been removed."
-  info "Nothing was changed."
   if [[ -z "${SLOVOKLAD_INSTALL_DIR:-}" ]]; then
     info "If SlovoKlad is installed in a custom location, set SLOVOKLAD_INSTALL_DIR and run this script again."
   fi
