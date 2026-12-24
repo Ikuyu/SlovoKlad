@@ -428,6 +428,9 @@ if [[ "$OS" == macos ]]; then
   printf '%s\n' "$FRIBIDI_LIB_DIR" > "$INSTALL_DIR/.slovoklad-fribidi-lib-dir"
 fi
 
+# Clear any remembered library once after this installation is first launched.
+printf '%s\n' "installed" > "$INSTALL_DIR/.slovoklad-first-launch"
+
 mkdir -p "$BIN_DIR"
 cat > "$BIN_DIR/slovoklad" <<LAUNCHER
 #!/usr/bin/env bash
