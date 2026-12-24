@@ -15,6 +15,34 @@ $DataDir = if ([string]::IsNullOrWhiteSpace($DataDirInput)) { $DefaultDataDir } 
 $DataDir = [IO.Path]::GetFullPath($DataDir)
 Write-Host ''
 function Info([string]$Message) { Write-Host "[SlovoKlad] $Message" -ForegroundColor Cyan }
+
+function Invoke-WithSpinner([string]$Message, [string]$Arguments) {
+  $stdoutLog = [IO.Path]::GetTempFileName()
+  $stderrLog = [IO.Path]::GetTempFileName()
+  try {
+    $process = Start-Process -FilePath $MiseExe -ArgumentList $Arguments -WorkingDirectory $InstallDir -NoNewWindow -PassThru -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog
+    $frames = @('⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏')
+    $index = 0
+    $showSpinner = -not [Console]::IsOutputRedirected -and $env:TERM -ne 'dumb'
+    while (-not $process.HasExited) {
+      if ($showSpinner) {
+        [Console]::Write("`r{0} {1}" -f $frames[$index % $frames.Length], $Message)
+        $index++
+      }
+      Start-Sleep -Milliseconds 100
+      $process.Refresh()
+    }
+    $process.WaitForExit()
+    if ($showSpinner) { [Console]::Write("`r{0}`r" -f (' ' * ($Message.Length + 3))) }
+    if ($process.ExitCode -ne 0) {
+      if (Test-Path $stdoutLog) { Get-Content $stdoutLog | ForEach-Object { [Console]::Error.WriteLine($_) } }
+      if (Test-Path $stderrLog) { Get-Content $stderrLog | ForEach-Object { [Console]::Error.WriteLine($_) } }
+      throw "$Message failed (exit code $($process.ExitCode))."
+    }
+  } finally {
+    Remove-Item $stdoutLog, $stderrLog -Force -ErrorAction SilentlyContinue
+  }
+}
 function Read-KeyChoice([string]$Prompt, [string[]]$Choices, [string]$Default) {
   while ($true) {
     $choiceLabels = @($Choices | ForEach-Object {
@@ -101,15 +129,11 @@ try {
   $env:BUNDLE_GEMFILE = Join-Path $InstallDir 'Gemfile'
   & $MiseExe exec -- bundle --version
   if ($LASTEXITCODE -ne 0) {
-    Info 'Installing Bundler into the Mise-managed Ruby'
-    & $MiseExe exec -- gem install bundler
-    if ($LASTEXITCODE -ne 0) { throw 'Bundler installation failed.' }
+    Invoke-WithSpinner 'Installing Bundler' 'exec -- gem install bundler'
   }
-  Info 'Installing SlovoKlad gems into its private vendor/bundle directory'
   & $MiseExe exec -- bundle config set --local path vendor/bundle
   if ($LASTEXITCODE -ne 0) { throw 'Could not configure the private Bundler directory.' }
-  & $MiseExe exec -- bundle install
-  if ($LASTEXITCODE -ne 0) { throw 'bundle install failed.' }
+  Invoke-WithSpinner 'Installing SlovoKlad gems' 'exec -- bundle install'
 } finally { Pop-Location }
 
 $FONT_MANIFEST = Join-Path $InstallDir '.slovoklad-installed-fonts'
