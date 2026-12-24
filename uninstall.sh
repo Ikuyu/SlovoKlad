@@ -59,7 +59,7 @@ else
 fi
 case "${answer:-}" in
   y|Y|yes|YES) ;;
-  *) info "Cancelled: uninstall."; exit 0 ;;
+  *) info "Cancelled: Uninstall."; exit 0 ;;
 esac
 
 OS="$(uname -s)"
@@ -96,13 +96,13 @@ if [[ -f "$FONT_MANIFEST" ]]; then
         [[ -n "$font" ]] || continue
         case "$font" in
           "$FONT_DIR"/*) rm -f -- "$font" ;;
-          *) warn "Ignored: font path outside the user font directory: $font" ;;
+          *) warn "Ignored: Font path outside the user font directory: $font" ;;
         esac
       done < "$FONT_MANIFEST"
-      info "Removed: fonts installed by SlovoKlad."
+      info "Removed: Fonts installed by SlovoKlad."
       ;;
     *)
-      info "Kept: fonts installed by SlovoKlad."
+      info "Kept: Fonts installed by SlovoKlad."
       ;;
   esac
 fi
@@ -116,7 +116,7 @@ if [[ -f "$GHOSTTY_CONFIG" ]] && grep -q '^# >>> SLOVOKLAD MANAGED SETTINGS >>>$
     !skip { print }
   ' "$GHOSTTY_CONFIG" > "$tmp"
   mv "$tmp" "$GHOSTTY_CONFIG"
-  info "Removed: SlovoKlad Ghostty settings (backup: $GHOSTTY_CONFIG.pre-uninstall-$STAMP)."
+  info "Removed: SlovoKlad Ghostty settings (Backup: $GHOSTTY_CONFIG.pre-uninstall-$STAMP)."
 fi
 
 for profile in "$HOME/.profile" "$HOME/.zprofile" "$HOME/.bashrc"; do
@@ -143,7 +143,7 @@ if [[ "$OS" == Darwin && -f "$INSTALL_DIR/.slovoklad-iterm-profile-path" ]]; the
     mkdir -p "$ITERM_PROFILE_BACKUP_DIR"
     cp -p "$ITERM_PROFILE_FILE" "$ITERM_PROFILE_BACKUP_DIR/com.ikuyu.slovoklad.json.pre-uninstall-$STAMP"
     rm -f "$ITERM_PROFILE_FILE"
-    info "Removed: SlovoKlad iTerm2 profile (backup: $ITERM_PROFILE_BACKUP_DIR)."
+    info "Removed: SlovoKlad iTerm2 profile (Backup: $ITERM_PROFILE_BACKUP_DIR)."
   fi
 fi
 
@@ -156,5 +156,5 @@ if [[ "$OS" == Linux ]] && command -v fc-cache >/dev/null; then
 fi
 
 info "Removed: SlovoKlad program files and installer-created launchers."
-info "Kept: personal data at $DATA_DIR"
-info "Next step: open a new terminal session to refresh PATH."
+info "Kept: Personal data at $DATA_DIR"
+info "Next step: Open a new terminal session to refresh PATH."
