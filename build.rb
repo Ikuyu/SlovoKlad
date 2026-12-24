@@ -826,7 +826,7 @@ def prepare_icon_assets
     sizes.each do |filename, size|
       destination = File.join(iconset, filename)
 
-      next if system(
+      next if run_with_spinner("Generating macOS icon #{size}×#{size}", 
         image_magick_command,
         '-background', 'none',
         source,
@@ -840,7 +840,7 @@ def prepare_icon_assets
       exit(1)
     end
 
-    unless system('iconutil', '-c', 'icns', iconset, '-o', output)
+    unless run_with_spinner('Creating macOS ICNS icon', 'iconutil', '-c', 'icns', iconset, '-o', output)
       error('Could not create the macOS ICNS icon.')
       exit(1)
     end
@@ -850,7 +850,7 @@ def prepare_icon_assets
   when 'windows'
     output = File.join(platform_dir, 'Slovoklad.ico')
 
-    unless system(
+    unless run_with_spinner('Generating Windows application icon',
       image_magick_command,
       '-background', 'none',
       source,
@@ -867,7 +867,7 @@ def prepare_icon_assets
   when 'linux'
     output = File.join(platform_dir, 'Slovoklad.png')
 
-    unless system(
+    unless run_with_spinner('Generating Linux application icon',
       image_magick_command,
       '-background', 'none',
       source,
