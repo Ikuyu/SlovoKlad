@@ -512,7 +512,7 @@ LAUNCHER
   chmod +x "$APP_BUNDLE/Contents/MacOS/SlovoKlad"
   info "macOS app launcher: $APP_BUNDLE (terminal: $TERMINAL_CHOICE)"
   if [[ "$TERMINAL_CHOICE" == iterm ]]; then
-    if [[ -t 1 && -z "\${NO_COLOR:-}" && "\${TERM:-}" != dumb ]]; then
+    if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-}" != dumb ]]; then
       cyan=$'\033[36m'
       yellow=$'\033[33m'
       reset=$'\033[0m'
