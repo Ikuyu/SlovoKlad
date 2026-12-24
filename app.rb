@@ -99,7 +99,11 @@ class RatatuiRubyApp
     @popup = PopupManager.new
 
     settings = AppConfig.settings
-    initialize_corrupt_settings_warning(settings.load)
+    settings_loaded = settings.load
+    # Settings#load restores the persisted last-opened filename, but startup
+    # data must come exclusively from an explicit CLI FILE argument.
+    settings.last_opened_filename = APP_STARTUP_TARGET_FILE
+    initialize_corrupt_settings_warning(settings_loaded)
 
     load_tui_app_info
 
