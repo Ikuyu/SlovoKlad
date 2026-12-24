@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 REPO_URL="https://github.com/Ikuyu/SlovoKlad.git"
-REPO_BRANCH="${SLOVOKLAD_BRANCH:-feature/cross-platform-installer}"
+REPO_BRANCH="${SLOVOKLAD_BRANCH:-main}"
 INSTALL_DIR="${SLOVOKLAD_INSTALL_DIR:-$HOME/.local/share/slovoklad}"
 BIN_DIR="${SLOVOKLAD_BIN_DIR:-$HOME/.local/bin}"
 FONT_TMP="$(mktemp -d)"
