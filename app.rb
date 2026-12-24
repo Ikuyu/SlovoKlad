@@ -43,10 +43,16 @@ target_file = CliHandler.handle_arguments
 
 AppConfig.settings.load
 
-if target_file && !target_file.empty?
-  target_file = "#{target_file}.json" if File.extname(target_file).empty?
-  AppConfig.settings.last_opened_filename = target_file
+# A library is opened only when the user explicitly supplies a FILE argument.
+# Do not silently restore the previously opened library on a plain app launch.
+APP_STARTUP_TARGET_FILE = target_file unless defined?(APP_STARTUP_TARGET_FILE)
+
+if APP_STARTUP_TARGET_FILE && !APP_STARTUP_TARGET_FILE.empty?
+  APP_STARTUP_TARGET_FILE = "#{APP_STARTUP_TARGET_FILE}.json" if File.extname(APP_STARTUP_TARGET_FILE).empty?
+  AppConfig.settings.last_opened_filename = APP_STARTUP_TARGET_FILE
   AppConfig.settings.save
+else
+  AppConfig.settings.last_opened_filename = nil
 end
 
 begin
@@ -230,28 +236,18 @@ class RatatuiRubyApp
   end
 
   def load_library
-    # Retrieve the last-opened workspace directly from persistent settings.
-    configured_last_file = AppConfig.settings.last_opened_filename
-    last_file = configured_last_file
-
-    if last_file.nil? || last_file.to_s.strip.empty?
-      fallback_name = defined?(@app_name) && @app_name ? "#{@app_name.to_s.downcase}.json" : "#{@app_name}.json"
-      last_file = fallback_name
-    end
-
-    # =========================================================================
-    # MATCH THE STATUS BAR HANDLER (THE DEFINITIVE FIX)
-    # 👉 Instead of using the unreliable 'Library.load' class loader,
-    # instantiate a clean Library and call the proven '.open' method.
-    # This is the same logic that works inside the app.
-    # =========================================================================
+    # Never restore a library from settings implicitly. Only an explicit CLI
+    # FILE argument is allowed to select data at startup.
+    last_file = APP_STARTUP_TARGET_FILE
     db = Library.new
-    if File.exist?(last_file)
+    return db if last_file.nil? || last_file.to_s.strip.empty?
+
+    if File.file?(last_file)
       open_result = db.open(last_file)
       @library_load_error = { filename: last_file, error: open_result } if open_result.is_a?(StandardError)
       remembered_table_id = AppConfig.settings.last_selected_verb_table_id
       db.select_verb_table(remembered_table_id) if !open_result.is_a?(StandardError) && remembered_table_id.is_a?(String)
-    elsif configured_last_file && !configured_last_file.to_s.strip.empty?
+    else
       @library_load_error = {
         filename: last_file,
         error: Errno::ENOENT.new("Library file not found: #{last_file}")
@@ -264,13 +260,11 @@ class RatatuiRubyApp
   end
 
   def initialize_default_verb_table_if_needed
+    return unless APP_STARTUP_TARGET_FILE && !APP_STARTUP_TARGET_FILE.to_s.strip.empty?
     return unless Array(@library.verb_tables).empty?
     return if @library_load_error
 
-    filename = AppConfig.settings.last_opened_filename
-    if filename.nil? || filename.to_s.strip.empty?
-      filename = "#{@app_name.to_s.downcase}.json"
-    end
+    filename = APP_STARTUP_TARGET_FILE
 
     begin
       AppConfig.settings.last_opened_filename = filename
@@ -320,24 +314,8 @@ class RatatuiRubyApp
     new_sub.sources << new_src
     @library.subjects << new_sub
 
-    # Keep this safe default when the configured workspace failed to load;
-    # do not silently replace it with a different file.
-    return if @library_load_error
-
-    # 3. THE RECONSTRUCTION LOCK:
-    # Try to open the file defensively. If opening fails or leaves the subjects array
-    # completely empty, restore the default structure immediately.
-    fallback_is_file = defined?(@app_name) && @app_name ? "#{@app_name.to_s.downcase}.json" : "#{@app_name}.json"
-
-    return unless File.exist?(fallback_is_file)
-
-    open_result = @library.open(fallback_is_file)
-
-    # If the opened file contains corrupt JSON (StandardError) or no data at all:
-    return unless open_result.is_a?(StandardError) || @library.subjects.nil? || @library.subjects.empty?
-
-    # Remove the empty shell and restore the default structure permanently.
-    @library.subjects = [new_sub]
+    # An empty launch stays empty. Do not fall back to an app-named JSON file;
+    # data is opened only when an explicit CLI FILE argument was supplied.
   end
 
   def initialize_application_state
