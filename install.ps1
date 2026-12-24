@@ -127,7 +127,7 @@ try {
   }
 
   $env:BUNDLE_GEMFILE = Join-Path $InstallDir 'Gemfile'
-  & $MiseExe exec -- bundle --version
+  & $MiseExe exec -- bundle --version *> $null
   if ($LASTEXITCODE -ne 0) {
     Invoke-WithSpinner 'Installing Bundler' 'exec -- gem install bundler'
   }
