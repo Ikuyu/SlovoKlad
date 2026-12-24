@@ -32,7 +32,7 @@ function Read-KeyChoice([string]$Prompt, [string[]]$Choices, [string]$Default) {
     Write-Host "Please choose one of: $($Choices -join ', ')."
   }
 }
-function Info([string]$Message) { Write-Host "[SlovoKlad] $Message" -ForegroundColor Cyan }
+function Info([string]$Message) { Write-Host $Message }
 if (-not (Test-Path $InstallDir)) {
   throw "SlovoKlad installation not found at $InstallDir. Set SLOVOKLAD_INSTALL_DIR if you used a custom location."
 }
