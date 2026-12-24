@@ -29,9 +29,9 @@ read_key_choice() {
   fi
 }
 
-info() { printf '[SlovoKlad] %s\n' "$*"; }
-warn() { printf '[SlovoKlad] WARNING: %s\n' "$*" >&2; }
-fail() { printf '[SlovoKlad] ERROR: %s\n' "$*" >&2; exit 1; }
+info() { printf '%s\n' "$*"; }
+warn() { printf 'WARNING: %s\n' "$*" >&2; }
+fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 [[ -d "$INSTALL_DIR" ]] || fail "Installation directory not found: $INSTALL_DIR. Set SLOVOKLAD_INSTALL_DIR if you used a custom location."
 [[ -f "$INSTALL_DIR/.slovoklad-install-marker" ]] || fail "No SlovoKlad installer marker found in $INSTALL_DIR; refusing to remove this directory."
