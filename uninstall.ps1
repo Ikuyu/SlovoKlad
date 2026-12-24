@@ -46,7 +46,7 @@ if (-not (Test-Path (Join-Path $InstallDir '.slovoklad-install-marker'))) {
 
 Write-Host ''
 Write-Host 'This removes SlovoKlad program files, launchers, and fonts installed by its installer.'
-Write-Host "Personal data folders are never removed (default: $DataDir)."
+Write-Host "Personal data will not be removed (default: $DataDir)."
 Write-Host 'Ghostty personal settings will be preserved.'
 $answer = if ($env:SLOVOKLAD_UNINSTALL_CONFIRM) {
   $env:SLOVOKLAD_UNINSTALL_CONFIRM.Trim().ToLowerInvariant()
