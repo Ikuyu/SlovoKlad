@@ -33,7 +33,7 @@
 
 ### Installer
 
-A guided installer is available for macOS/Linux (`install.sh`) and Windows (`install.ps1`). It:
+A guided installer is available for macOS/Linux (`install.sh`) and Windows (`install.ps1`). Run the installer using the commands below; they download the scripts directly from GitHub, so you do not need to clone the repository first. The installer:
 
 - Installs Mise if needed and the Ruby version selected by the repository's `mise.toml`.
 - Installs SlovoKlad's gems into a private `vendor/bundle` directory; no system-wide Ruby or Bundler installation is required.
