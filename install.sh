@@ -330,7 +330,8 @@ info "Installing Victor Mono Regular"
 install_official_font "https://raw.githubusercontent.com/rubjo/victor-mono/a5d059ff7a098a4c63ca74ab4c9ff8b9876534bf/public/VictorMonoAll.zip" "VictorMono-Regular.ttf" "victor-mono.zip"
 
 install_bloxwap() {
-  local archive="$1" expected="$2" extract="$FONT_TMP/${archive%.zip}"
+  local archive="$1" expected="$2" extract
+  extract="$FONT_TMP/${archive%.zip}"
   mkdir -p "$extract"
   curl --fail --location --silent --show-error \
     "https://github.com/bloxwap/font/releases/download/v0.4.0/$archive" \
