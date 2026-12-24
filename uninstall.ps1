@@ -12,6 +12,26 @@ if (Test-Path $DataDirFile) {
   if ($recordedDataDir) { $DataDir = $recordedDataDir }
 }
 
+function Read-KeyChoice([string]$Prompt, [string[]]$Choices, [string]$Default) {
+  while ($true) {
+    $choiceLabels = @($Choices | ForEach-Object {
+      if ($_ -eq $Default) { $_.ToUpperInvariant() } else { $_ }
+    })
+    Write-Host "$Prompt [$($choiceLabels -join '/')]" -NoNewline
+    if ([Console]::IsInputRedirected) {
+      $answer = Read-Host
+    } else {
+      $key = [Console]::ReadKey($true)
+      $answer = [string]$key.KeyChar
+      if ([string]::IsNullOrEmpty($answer)) { continue }
+      Write-Host $answer
+    }
+    $answer = $answer.Trim().ToLowerInvariant()
+    if ([string]::IsNullOrEmpty($answer)) { $answer = $Default }
+    if ($Choices -contains $answer) { return $answer }
+    Write-Host "Please choose one of: $($Choices -join ', ')."
+  }
+}
 function Info([string]$Message) { Write-Host "[SlovoKlad] $Message" -ForegroundColor Cyan }
 if (-not (Test-Path $InstallDir)) {
   throw "SlovoKlad installation not found at $InstallDir. Set SLOVOKLAD_INSTALL_DIR if you used a custom location."
@@ -24,8 +44,12 @@ Write-Host ''
 Write-Host 'This removes SlovoKlad program files, launchers, and fonts installed by its installer.'
 Write-Host "Personal data folders are never removed (default: $DataDir)."
 Write-Host 'Ghostty personal settings will be preserved.'
-$answer = Read-Host 'Continue with uninstall? [y/N]'
-if ($answer -notin @('y','Y','yes','YES')) {
+$answer = if ($env:SLOVOKLAD_UNINSTALL_CONFIRM) {
+  $env:SLOVOKLAD_UNINSTALL_CONFIRM.Trim().ToLowerInvariant()
+} else {
+  Read-KeyChoice 'Continue with uninstall?' @('y','n') 'n'
+}
+if ($answer -notin @('y','yes')) {
   Info 'Uninstall cancelled.'
   return
 }
@@ -48,7 +72,7 @@ $keptEntries = @($userPath -split ';' | Where-Object {
 $RemoveFonts = $env:SLOVOKLAD_UNINSTALL_REMOVE_FONTS
 if (Test-Path $FontManifest) {
   if ([string]::IsNullOrWhiteSpace($RemoveFonts)) {
-    $RemoveFonts = Read-Host 'Also remove fonts installed by SlovoKlad? [y/N]'
+    $RemoveFonts = Read-KeyChoice 'Also remove fonts installed by SlovoKlad?' @('y','n') 'n'
   }
   if ($RemoveFonts -in @('y','Y','yes','YES','1','true','TRUE')) {
     $regPath = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
