@@ -495,6 +495,7 @@ else
 <key>CFBundleIdentifier</key><string>org.slovoklad.launcher</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleExecutable</key><string>SlovoKlad</string>
+<key>CFBundleIconFile</key><string>SlovoKlad</string>
 </dict></plist>
 PLIST
   cat > "$APP_STAGE/Contents/MacOS/SlovoKlad" <<LAUNCHER
