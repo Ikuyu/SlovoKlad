@@ -38,6 +38,7 @@ A guided installer is available for macOS/Linux (`install.sh`) and Windows (`ins
 - Installs Mise if needed and the Ruby version selected by the repository's `mise.toml`.
 - Installs SlovoKlad's gems into a private `vendor/bundle` directory; no system-wide Ruby or Bundler installation is required.
 - Checks for native build tools and GNU FriBidi and offers to install any missing dependencies.
+- Downloads and installs the recommended Regular fonts (JetBrains Mono, Victor Mono, Bloxwap Mono Hebrew, and Bloxwap Mono Arabic) for the current user.
 
 It does not build or install an executable.
 
