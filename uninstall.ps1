@@ -43,33 +43,42 @@ $keptEntries = @($userPath -split ';' | Where-Object {
 })
 [Environment]::SetEnvironmentVariable('Path', ($keptEntries -join ';'), 'User')
 
-# Remove only font files recorded by this installer and matching registry entries.
+# Remove fonts only when the user explicitly opts in. The manifest contains
+# only fonts installed by this installer, never pre-existing user fonts.
+$RemoveFonts = $env:SLOVOKLAD_UNINSTALL_REMOVE_FONTS
 if (Test-Path $FontManifest) {
-  $regPath = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
-  foreach ($manifestLine in (Get-Content $FontManifest | Where-Object { $_ })) {
-    $parts = $manifestLine -split '\|', 2
-    $fontPath = $parts[0]
-    $fullFontPath = [IO.Path]::GetFullPath($fontPath)
-    $fontRoot = [IO.Path]::GetFullPath($FontDir).TrimEnd('\') + '\'
-    if (-not $fullFontPath.StartsWith($fontRoot, [StringComparison]::OrdinalIgnoreCase)) {
-      Write-Warning "Ignoring font path outside the user font directory: $fullFontPath"
-      continue
+  if ([string]::IsNullOrWhiteSpace($RemoveFonts)) {
+    $RemoveFonts = Read-Host 'Also remove fonts installed by SlovoKlad? [y/N]'
+  }
+  if ($RemoveFonts -in @('y','Y','yes','YES','1','true','TRUE')) {
+    $regPath = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
+    foreach ($manifestLine in (Get-Content $FontManifest | Where-Object { $_ })) {
+      $parts = $manifestLine -split '\|', 2
+      $fontPath = $parts[0]
+      $fullFontPath = [IO.Path]::GetFullPath($fontPath)
+      $fontRoot = [IO.Path]::GetFullPath($FontDir).TrimEnd('\') + '\'
+      if (-not $fullFontPath.StartsWith($fontRoot, [StringComparison]::OrdinalIgnoreCase)) {
+        Write-Warning "Ignoring font path outside the user font directory: $fullFontPath"
+        continue
+      }
+      if ($parts.Count -gt 1 -and $parts[1]) {
+        $displayName = $parts[1]
+      } else {
+        # Backward compatibility with manifests created by earlier installer revisions.
+        $displayName = [IO.Path]::GetFileNameWithoutExtension($fullFontPath) + ' (TrueType)'
+      }
+      $registered = Get-ItemProperty -Path $regPath -Name $displayName -ErrorAction SilentlyContinue
+      if ($registered -and $registered.PSObject.Properties[$displayName] -and
+          [string]$registered.PSObject.Properties[$displayName].Value -ieq $fullFontPath) {
+        Remove-ItemProperty -Path $regPath -Name $displayName -ErrorAction SilentlyContinue
+      }
+      Remove-Item -LiteralPath $fullFontPath -Force -ErrorAction SilentlyContinue
     }
-    if ($parts.Count -gt 1 -and $parts[1]) {
-      $displayName = $parts[1]
-    } else {
-      # Backward compatibility with manifests created by earlier installer revisions.
-      $displayName = [IO.Path]::GetFileNameWithoutExtension($fullFontPath) + ' (TrueType)'
-    }
-    $registered = Get-ItemProperty -Path $regPath -Name $displayName -ErrorAction SilentlyContinue
-    if ($registered -and $registered.PSObject.Properties[$displayName] -and
-        [string]$registered.PSObject.Properties[$displayName].Value -ieq $fullFontPath) {
-      Remove-ItemProperty -Path $regPath -Name $displayName -ErrorAction SilentlyContinue
-    }
-    Remove-Item -LiteralPath $fullFontPath -Force -ErrorAction SilentlyContinue
+    Info 'Removed fonts installed by SlovoKlad.'
+  } else {
+    Info 'Keeping fonts installed by SlovoKlad.'
   }
 }
-
 # Back up Ghostty config, then remove only SlovoKlad's marked block.
 $GhosttyConfig = Join-Path $env:APPDATA 'ghostty\config'
 if (Test-Path $GhosttyConfig) {
