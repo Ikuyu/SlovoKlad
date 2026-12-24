@@ -64,7 +64,7 @@ During installation, choose the location for personal SlovoKlad data (default: `
 
 SlovoKlad runs in **Ghostty** on Linux and Windows. On macOS, it runs in **Ghostty** or **iTerm2 3.7.3 or newer**. Other terminal emulators have not been tested and may not work with SlovoKlad.
 
-See [the installation guide](INSTALL.md) for prerequisites, data-folder details, terminal configuration, and the settings that still require manual confirmation.
+See [the installation guide](INSTALL.md) for prerequisites, data-folder details, and terminal configuration, including the iTerm2 setting for saving lines to scrollback in alternate-screen mode.
 
 ### Uninstall
 
