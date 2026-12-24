@@ -550,7 +550,7 @@ if [[ "$TERMINAL_CHOICE" == iterm ]]; then
   info "To select the profile manually in iTerm2, choose Profiles > SlovoKlad from the menu."
   info "The SlovoKlad.app launcher opens a window using this profile automatically."
   info "For mouse support, open iTerm2 > Settings > Pointer > General and enable:"
-  info "  Right click reported to apps, does not open menu"
-  info "  ^-Click reported to apps, does not open menu"
+  info "  - Right click reported to apps, does not open menu"
+  info "  - ^-Click reported to apps, does not open menu"
 fi
 
