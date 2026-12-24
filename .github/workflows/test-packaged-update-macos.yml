@@ -51,7 +51,7 @@ jobs:
       - name: Verify source version and build tools
         shell: bash
         run: |
-          version="$(ruby -e \"require 'yaml'; print YAML.safe_load_file('app_info.yml').fetch('app_version')\")"
+          version="$(ruby -e 'require "yaml"; print YAML.safe_load_file("app_info.yml").fetch("app_version")')"
           echo "Building SlovoKlad v$version"
           test "$version" = "0.15.0"
           test "$(uname -m)" = "arm64"
@@ -66,7 +66,7 @@ jobs:
         shell: bash
         run: |
           output="$(./dist/macos/slovoklad -v 2>&1)"
-          printf '%s\n' "$output"
+          printf '%s\\n' "$output"
           grep -F "SlovoKlad v0.15.0" <<< "$output"
 
       - name: Create isolated test manifest and prerelease
@@ -75,24 +75,24 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          version="$(ruby -e "require 'yaml'; print YAML.safe_load_file('app_info.yml').fetch('app_version')")"
+          version="$(ruby -e 'require "yaml"; print YAML.safe_load_file("app_info.yml").fetch("app_version")')"
           tag="test-update-v${version}-run${GITHUB_RUN_NUMBER}"
           executable="dist/macos/slovoklad"
           digest="$(shasum -a 256 "$executable" | awk '{print $1}')"
           download_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/slovoklad"
 
-          jq -n \
-            --arg version "$version" \
-            --arg url "$download_url" \
-            --arg sha256 "$digest" \
-            '{version: $version, platforms: {"macos-arm64": {url: $url, sha256: $sha256}}}' \
+          jq -n \\
+            --arg version "$version" \\
+            --arg url "$download_url" \\
+            --arg sha256 "$digest" \\
+            '{version: $version, platforms: {"macos-arm64": {url: $url, sha256: $sha256}}}' \\
             > update-manifest.json
 
-          gh release create "$tag" \
-            "$executable#slovoklad-macos-arm64" \
-            "update-manifest.json#update-manifest.json" \
-            --prerelease \
-            --title "SlovoKlad v${version} — isolated updater test" \
+          gh release create "$tag" \\
+            "$executable#slovoklad-macos-arm64" \\
+            "update-manifest.json#update-manifest.json" \\
+            --prerelease \\
+            --title "SlovoKlad v${version} — isolated updater test" \\
             --notes "Temporary macOS ARM64 updater test build from main. This prerelease does not modify the production update feed."
 
           echo "TEST_VERSION=$version" >> "$GITHUB_ENV"
