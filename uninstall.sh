@@ -112,7 +112,7 @@ if [[ -f "$GHOSTTY_CONFIG" ]] && grep -q '^# >>> SLOVOKLAD MANAGED SETTINGS >>>$
   tmp="$(mktemp)"
   awk '
     /^# >>> SLOVOKLAD MANAGED SETTINGS >>>$/ { skip=1; next }
-    /^# <<< SLOVOKLAD MANAGED SETTINGS <<<$ { skip=0; next }
+    /^# <<< SLOVOKLAD MANAGED SETTINGS <<<$/ { skip=0; next }
     !skip { print }
   ' "$GHOSTTY_CONFIG" > "$tmp"
   mv "$tmp" "$GHOSTTY_CONFIG"
