@@ -528,7 +528,6 @@ LAUNCHER
       reset=''
     fi
     printf '%sThe SlovoKlad profile includes its fonts, Unicode exceptions, and key mappings.%s\n' "$cyan" "$reset"
-    printf '  %sCommand+1 through Command+5 are SlovoKlad shortcuts in this profile, not tab-switching shortcuts.%s\n' "$yellow" "$reset"
     printf '  %sFull instructions:%s INSTALL.md\n' "$cyan" "$reset"
   fi
 fi
