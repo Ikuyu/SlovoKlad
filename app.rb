@@ -49,10 +49,12 @@ first_launch_marker = File.join(APP_ROOT, '.slovoklad-first-launch')
 first_launch = File.file?(first_launch_marker)
 requested_file = target_file.to_s.strip
 
-if first_launch
-  AppConfig.settings.last_opened_filename = nil if requested_file.empty?
-  AppConfig.settings.save
-  File.delete(first_launch_marker)
+# On the first launch after installation, clear any stale remembered file.
+# Keep the marker until that reset (or an explicit CLI selection) is persisted.
+first_launch_settings_saved = true
+if first_launch && requested_file.empty?
+  AppConfig.settings.last_opened_filename = nil
+  first_launch_settings_saved = AppConfig.settings.save
 end
 
 # An explicit CLI FILE takes precedence; otherwise restore the last library.
@@ -64,8 +66,11 @@ end unless defined?(APP_STARTUP_TARGET_FILE)
 
 if !requested_file.empty?
   AppConfig.settings.last_opened_filename = APP_STARTUP_TARGET_FILE
-  AppConfig.settings.save
+  first_launch_settings_saved = AppConfig.settings.save if first_launch
+  AppConfig.settings.save unless first_launch
 end
+
+File.delete(first_launch_marker) if first_launch && first_launch_settings_saved && File.file?(first_launch_marker)
 
 begin
   Dir[File.join(__dir__, 'views', '*.rb')].sort.each do |file|
