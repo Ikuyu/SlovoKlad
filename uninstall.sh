@@ -60,7 +60,7 @@ fi
 
 OS="$(uname -s)"
 printf 'This removes SlovoKlad program files, launchers, and fonts installed by its installer.\n'
-printf 'Personal data folders are never removed (default: %s).\n' "$DATA_DIR"
+printf 'Personal data will not be removed (default: %s).\n' "$DATA_DIR"
 if [[ "$OS" == Darwin ]]; then
   printf 'Existing Ghostty and iTerm2 profiles will be preserved.\n'
   printf 'The SlovoKlad iTerm2 profile will be backed up before removal.\n'
