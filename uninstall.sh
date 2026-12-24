@@ -59,7 +59,7 @@ else
 fi
 case "${answer:-}" in
   y|Y|yes|YES) ;;
-  *) info "Uninstall cancelled."; exit 0 ;;
+  *) info "Cancelled: uninstall."; exit 0 ;;
 esac
 
 OS="$(uname -s)"
@@ -96,13 +96,13 @@ if [[ -f "$FONT_MANIFEST" ]]; then
         [[ -n "$font" ]] || continue
         case "$font" in
           "$FONT_DIR"/*) rm -f -- "$font" ;;
-          *) warn "Ignoring font path outside the user font directory: $font" ;;
+          *) warn "Ignored: font path outside the user font directory: $font" ;;
         esac
       done < "$FONT_MANIFEST"
-      info "Removed fonts installed by SlovoKlad."
+      info "Removed: fonts installed by SlovoKlad."
       ;;
     *)
-      info "Keeping fonts installed by SlovoKlad."
+      info "Kept: fonts installed by SlovoKlad."
       ;;
   esac
 fi
@@ -116,7 +116,7 @@ if [[ -f "$GHOSTTY_CONFIG" ]] && grep -q '^# >>> SLOVOKLAD MANAGED SETTINGS >>>$
     !skip { print }
   ' "$GHOSTTY_CONFIG" > "$tmp"
   mv "$tmp" "$GHOSTTY_CONFIG"
-  info "Removed the managed Ghostty block (backup: $GHOSTTY_CONFIG.pre-uninstall-$STAMP)."
+  info "Removed: SlovoKlad Ghostty settings (backup: $GHOSTTY_CONFIG.pre-uninstall-$STAMP)."
 fi
 
 for profile in "$HOME/.profile" "$HOME/.zprofile" "$HOME/.bashrc"; do
@@ -143,7 +143,7 @@ if [[ "$OS" == Darwin && -f "$INSTALL_DIR/.slovoklad-iterm-profile-path" ]]; the
     mkdir -p "$ITERM_PROFILE_BACKUP_DIR"
     cp -p "$ITERM_PROFILE_FILE" "$ITERM_PROFILE_BACKUP_DIR/com.ikuyu.slovoklad.json.pre-uninstall-$STAMP"
     rm -f "$ITERM_PROFILE_FILE"
-    info "Removed the managed iTerm2 profile; a copy was retained in $ITERM_PROFILE_BACKUP_DIR."
+    info "Removed: SlovoKlad iTerm2 profile (backup: $ITERM_PROFILE_BACKUP_DIR)."
   fi
 fi
 
@@ -155,6 +155,6 @@ if [[ "$OS" == Linux ]] && command -v fc-cache >/dev/null; then
   fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || true
 fi
 
-info "SlovoKlad program files and installer-created launchers have been removed."
-info "Personal data was kept at: $DATA_DIR"
-info "Open a new terminal session to refresh PATH."
+info "Removed: SlovoKlad program files and installer-created launchers."
+info "Kept: personal data at $DATA_DIR"
+info "Next step: open a new terminal session to refresh PATH."
