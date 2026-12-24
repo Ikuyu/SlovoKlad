@@ -40,7 +40,7 @@ A guided installer is available for macOS/Linux (`install.sh`) and Windows (`ins
 - Checks for native build tools and GNU FriBidi and offers to install any missing dependencies.
 - Downloads and installs the recommended Regular fonts (JetBrains Mono, Victor Mono, Bloxwap Mono Hebrew, and Bloxwap Mono Arabic) for the current user.
 
-It does not build or install an executable.
+The installer sets up SlovoKlad as a Ruby application; it does not install a standalone executable.
 
 **The installer is optional.** If you prefer to keep using SlovoKlad directly from the cloned repository folder, you do not need to run either the installer or the uninstaller. Follow the [manual setup and run instructions](#install-and-run) below instead. The installer is for users who want a separate, guided setup with launch shortcuts and a `slovoklad` command available from any working directory.
 
