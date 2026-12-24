@@ -512,79 +512,19 @@ LAUNCHER
   chmod +x "$APP_BUNDLE/Contents/MacOS/SlovoKlad"
   info "macOS app launcher: $APP_BUNDLE (terminal: $TERMINAL_CHOICE)"
   if [[ "$TERMINAL_CHOICE" == iterm ]]; then
-    if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-}" != dumb ]]; then
-      cyan=
-  fi
-fi
-if [[ "$OS" == macos ]]; then
-  ITERM_PROFILE_DIR="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
-  ITERM_PROFILE_FILE="$ITERM_PROFILE_DIR/com.ikuyu.slovoklad.json"
-  ITERM_PROFILE_BACKUP_DIR="$HOME/Library/Application Support/iTerm2/SlovoKladProfileBackups"
-  mkdir -p "$ITERM_PROFILE_DIR" "$ITERM_PROFILE_BACKUP_DIR"
-  if [[ -e "$ITERM_PROFILE_FILE" ]]; then
-    cp -p "$ITERM_PROFILE_FILE" "$ITERM_PROFILE_BACKUP_DIR/com.ikuyu.slovoklad.json.pre-install-$BACKUP_SUFFIX"
-    info "Existing SlovoKlad iTerm2 profile found; backed it up before updating."
-  fi
-  [[ -f "$INSTALL_DIR/SlovoKlad.itermprofile.json" ]] || fail "The SlovoKlad iTerm2 profile is missing from $INSTALL_DIR. Check that the installer and application checkout use the same branch ($REPO_BRANCH)."
-  cp "$INSTALL_DIR/SlovoKlad.itermprofile.json" "$ITERM_PROFILE_FILE"
-  printf '%s\n' "$ITERM_PROFILE_FILE" > "$INSTALL_DIR/.slovoklad-iterm-profile-path"
-  info "Installed the SlovoKlad iTerm2 profile for future use. iTerm2 will load it automatically when installed."
-fi
-
-warn "See INSTALL.md for remaining font prerequisites and terminal-specific instructions."
-info "Restart your terminal before testing."
-\\033[36m'
-      yellow=
-  fi
-fi
-if [[ "$OS" == macos ]]; then
-  ITERM_PROFILE_DIR="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
-  ITERM_PROFILE_FILE="$ITERM_PROFILE_DIR/com.ikuyu.slovoklad.json"
-  ITERM_PROFILE_BACKUP_DIR="$HOME/Library/Application Support/iTerm2/SlovoKladProfileBackups"
-  mkdir -p "$ITERM_PROFILE_DIR" "$ITERM_PROFILE_BACKUP_DIR"
-  if [[ -e "$ITERM_PROFILE_FILE" ]]; then
-    cp -p "$ITERM_PROFILE_FILE" "$ITERM_PROFILE_BACKUP_DIR/com.ikuyu.slovoklad.json.pre-install-$BACKUP_SUFFIX"
-    info "Existing SlovoKlad iTerm2 profile found; backed it up before updating."
-  fi
-  [[ -f "$INSTALL_DIR/SlovoKlad.itermprofile.json" ]] || fail "The SlovoKlad iTerm2 profile is missing from $INSTALL_DIR. Check that the installer and application checkout use the same branch ($REPO_BRANCH)."
-  cp "$INSTALL_DIR/SlovoKlad.itermprofile.json" "$ITERM_PROFILE_FILE"
-  printf '%s\n' "$ITERM_PROFILE_FILE" > "$INSTALL_DIR/.slovoklad-iterm-profile-path"
-  info "Installed the SlovoKlad iTerm2 profile for future use. iTerm2 will load it automatically when installed."
-fi
-
-warn "See INSTALL.md for remaining font prerequisites and terminal-specific instructions."
-info "Restart your terminal before testing."
-\\033[33m'
-      reset=
-  fi
-fi
-if [[ "$OS" == macos ]]; then
-  ITERM_PROFILE_DIR="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
-  ITERM_PROFILE_FILE="$ITERM_PROFILE_DIR/com.ikuyu.slovoklad.json"
-  ITERM_PROFILE_BACKUP_DIR="$HOME/Library/Application Support/iTerm2/SlovoKladProfileBackups"
-  mkdir -p "$ITERM_PROFILE_DIR" "$ITERM_PROFILE_BACKUP_DIR"
-  if [[ -e "$ITERM_PROFILE_FILE" ]]; then
-    cp -p "$ITERM_PROFILE_FILE" "$ITERM_PROFILE_BACKUP_DIR/com.ikuyu.slovoklad.json.pre-install-$BACKUP_SUFFIX"
-    info "Existing SlovoKlad iTerm2 profile found; backed it up before updating."
-  fi
-  [[ -f "$INSTALL_DIR/SlovoKlad.itermprofile.json" ]] || fail "The SlovoKlad iTerm2 profile is missing from $INSTALL_DIR. Check that the installer and application checkout use the same branch ($REPO_BRANCH)."
-  cp "$INSTALL_DIR/SlovoKlad.itermprofile.json" "$ITERM_PROFILE_FILE"
-  printf '%s\n' "$ITERM_PROFILE_FILE" > "$INSTALL_DIR/.slovoklad-iterm-profile-path"
-  info "Installed the SlovoKlad iTerm2 profile for future use. iTerm2 will load it automatically when installed."
-fi
-
-warn "See INSTALL.md for remaining font prerequisites and terminal-specific instructions."
-info "Restart your terminal before testing."
-\\033[0m'
+    if [[ -t 1 && -z "\${NO_COLOR:-}" && "\${TERM:-}" != dumb ]]; then
+      cyan=$'\033[36m'
+      yellow=$'\033[33m'
+      reset=$'\033[0m'
     else
       cyan=''
       yellow=''
       reset=''
     fi
-    printf '\\n%sThe SlovoKlad profile includes its fonts, Unicode exceptions, and key mappings.%s\\n' "$cyan" "$reset"
-    printf '  %sIn iTerm2, enable both right-click and Control-click reporting to apps under Settings > Pointer.%s\\n' "$yellow" "$reset"
-    printf '  %sCommand+1 through Command+5 are SlovoKlad shortcuts in this profile, not tab-switching shortcuts.%s\\n' "$yellow" "$reset"
-    printf '  %sFull instructions:%s INSTALL.md\\n' "$cyan" "$reset"
+    printf '\n%sThe SlovoKlad profile includes its fonts, Unicode exceptions, and key mappings.%s\n' "$cyan" "$reset"
+    printf '  %sIn iTerm2, enable both right-click and Control-click reporting to apps under Settings > Pointer.%s\n' "$yellow" "$reset"
+    printf '  %sCommand+1 through Command+5 are SlovoKlad shortcuts in this profile, not tab-switching shortcuts.%s\n' "$yellow" "$reset"
+    printf '  %sFull instructions:%s INSTALL.md\n' "$cyan" "$reset"
   fi
 fi
 if [[ "$OS" == macos ]]; then
