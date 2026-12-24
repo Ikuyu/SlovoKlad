@@ -495,7 +495,7 @@ else
 <key>CFBundleIdentifier</key><string>org.slovoklad.launcher</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleExecutable</key><string>SlovoKlad</string>
-<key>CFBundleIconFile</key><string>SlovoKlad</string>
+<key>CFBundleIconFile</key><string>SlovoKlad.icns</string>
 </dict></plist>
 PLIST
   cat > "$APP_STAGE/Contents/MacOS/SlovoKlad" <<LAUNCHER
@@ -507,7 +507,7 @@ case "$TERMINAL_CHOICE" in
   iterm)
     osascript - "$DATA_DIR" "$BIN_DIR/slovoklad" <<'APPLESCRIPT'
 on run argv
-  set shellCommand to "cd " & quoted form of (item 1 of argv) & " && " & quoted form of (item 2 of argv)
+  set shellCommand to "cd " & quoted form of (item 1 of argv) & " && exec " & quoted form of (item 2 of argv)
   tell application "iTerm2"
     set newWindow to (create window with profile "SlovoKlad")
     tell current session of newWindow
@@ -537,6 +537,7 @@ LAUNCHER
   info "macOS will ask for your password to install SlovoKlad.app in /Applications."
   /usr/bin/sudo -v
   /usr/bin/sudo mkdir -p /Applications
+  /usr/bin/sudo rm -rf "$APP_BUNDLE"
   /usr/bin/sudo ditto "$APP_STAGE" "$APP_BUNDLE"
   /usr/bin/sudo /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$APP_BUNDLE" >/dev/null 2>&1 || true
   rm -rf "$APP_STAGE"
