@@ -150,10 +150,11 @@ rescue StandardError => e
   exit(1)
 end
 
-# Ruby 4.0.10 has now passed both the clean-cache minimal-package test and
-# the full SlovoKlad macOS launch test. Keep an explicit override for
-# reproducible cross-version testing.
+# Keep the Ruby language version separate from the Tebako runtime/toolchain
+# release. The latter selects the published runtime factory artifacts used by
+# press; pin it so a stale local cache cannot silently select an older release.
 DEFAULT_TEBAKO_RUBY_VERSION = '4.0.10'.freeze
+DEFAULT_TEBAKO_RUNTIME_RELEASE = '0.17.26'.freeze
 
 def tebako_ruby_version
   override = ENV.fetch('TEBAKO_RUBY_VERSION', '').strip
@@ -1250,7 +1251,8 @@ def build_executable(terminal_command = nil, ruby_version: nil)
     '-e', ENTRY_POINT,
     '-o', packager_output,
     '-R', ruby_version,
-    '-m', 'self-contained'
+    '-m', 'self-contained',
+    '--tebako-version', DEFAULT_TEBAKO_RUNTIME_RELEASE
   ]
 
   # SlovoKlad ships as a standalone executable, not as a Tebako-managed
