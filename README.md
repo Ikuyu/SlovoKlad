@@ -62,7 +62,7 @@ Invoke-WebRequest https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/install
 
 During installation, choose the location for personal SlovoKlad data (default: `Documents/SlovoKlad`). The installer creates a terminal-based graphical shortcut and a `slovoklad` command for launching from any working directory. Personal data is kept separately from the program files.
 
-SlovoKlad runs in **Ghostty** on Linux and Windows. On macOS, it runs in **Ghostty** or **iTerm2 3.7.3 or newer**. Windows Terminal, Command Prompt, and other terminal emulators are not supported.
+SlovoKlad runs in **Ghostty** on Linux and Windows. On macOS, it runs in **Ghostty** or **iTerm2 3.7.3 or newer**. Other terminal emulators have not been tested and may not work with SlovoKlad.
 
 See [the installation guide](INSTALL.md) for prerequisites, data-folder details, terminal configuration, and the settings that still require manual confirmation.
 
@@ -140,7 +140,7 @@ The included `example.json` provides sample vocabulary data. You can omit the `.
 
 ## Terminal requirements
 
-SlovoKlad is a terminal application built with Ratatui Ruby. It runs only in **Ghostty** on Linux and Windows, and in **Ghostty** or **iTerm2 3.7.3 or newer** on macOS. Other terminal emulators, including the default macOS Terminal app, are not supported.
+SlovoKlad is a terminal application built with Ratatui Ruby. It runs in **Ghostty** on Linux and Windows, and in **Ghostty** or **iTerm2 3.7.3 or newer** on macOS. Other terminal emulators, including the default macOS Terminal app, have not been tested and may not work with SlovoKlad.
 
 The application has been tested with:
 
