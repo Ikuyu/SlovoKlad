@@ -13,13 +13,13 @@ read_key_choice() {
       printf '%s %s ' "$prompt" "$choices" >&2
       answer=''
       IFS= read -r -n 1 answer || true
-      printf '\x5cn' >&2
+      printf '\n' >&2
       answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
       [[ -z "$answer" ]] && answer="$default"
       allowed="${choices//[^[:alpha:]]/}"
       allowed="$(printf '%s' "$allowed" | tr '[:upper:]' '[:lower:]')"
       if [[ "$allowed" == *"$answer"* ]]; then printf '%s' "$answer"; return 0; fi
-      printf 'Please press one of the displayed keys.\\n' >&2
+      printf 'Please press one of the displayed keys.\n' >&2
     done
   else
     IFS= read -r answer || true
@@ -49,7 +49,7 @@ fi
 printf 'This removes SlovoKlad program files, launchers, and fonts installed by its installer.\n'
 printf 'Personal data folders are never removed (default: %s).\n' "$DATA_DIR"
 printf 'Existing Ghostty and iTerm2 profiles will be preserved.\n'
-printf 'The SlovoKlad iTerm2 profile will be backed up before removal.\n\n'
+printf 'The SlovoKlad iTerm2 profile will be backed up before removal.\n'
 if [[ -n "${SLOVOKLAD_UNINSTALL_CONFIRM:-}" ]]; then
   answer="$(printf '%s' "$SLOVOKLAD_UNINSTALL_CONFIRM" | tr '[:upper:]' '[:lower:]')"
 elif [[ -t 0 ]]; then
