@@ -123,5 +123,5 @@ if (Test-Path $GhosttyConfig) {
 Remove-Item -LiteralPath $InstallDir -Recurse -Force
 Info 'Removed: SlovoKlad program files and installer-created launchers.'
 Info "Kept: Personal data at $DataDir"
-Info 'Not changed: iTerm2 profile settings and imported key mappings. Review these manually if needed.'
+
 Info 'Next step: Open a new terminal session to refresh PATH.'
