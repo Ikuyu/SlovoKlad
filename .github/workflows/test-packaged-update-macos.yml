@@ -30,7 +30,9 @@ jobs:
           path: .build-tools
 
       - name: Use the migration branch build script
-        run: cp .build-tools/build.rb ./build.rb
+        run: |
+          cp .build-tools/build.rb ./build.rb
+          rm -rf .build-tools
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -49,8 +51,9 @@ jobs:
       - name: Verify source version and build tools
         shell: bash
         run: |
-          ruby -e "require 'yaml'; puts YAML.safe_load_file('app_info.yml').fetch('app_version')" | tee app-version.txt
-          test "$(cat app-version.txt)" = "0.15.0"
+          version="$(ruby -e \"require 'yaml'; print YAML.safe_load_file('app_info.yml').fetch('app_version')\")"
+          echo "Building SlovoKlad v$version"
+          test "$version" = "0.15.0"
           test "$(uname -m)" = "arm64"
           "$HOME/.local/bin/tebako" info system --json
 
