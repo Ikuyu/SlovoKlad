@@ -48,7 +48,6 @@ AppConfig.settings.load
 APP_STARTUP_TARGET_FILE = target_file unless defined?(APP_STARTUP_TARGET_FILE)
 
 if APP_STARTUP_TARGET_FILE && !APP_STARTUP_TARGET_FILE.empty?
-  APP_STARTUP_TARGET_FILE = "#{APP_STARTUP_TARGET_FILE}.json" if File.extname(APP_STARTUP_TARGET_FILE).empty?
   AppConfig.settings.last_opened_filename = APP_STARTUP_TARGET_FILE
   AppConfig.settings.save
 else
