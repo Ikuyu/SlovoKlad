@@ -288,6 +288,7 @@ foreach ($shortcutPath in @((Join-Path $StartMenuDir 'SlovoKlad.lnk'), (Join-Pat
     $shortcut.TargetPath = "$env:WINDIR\System32\cmd.exe"
     $shortcut.Arguments = ('/k "' + $Launcher + '"')
   }
+  $shortcut.IconLocation = (Join-Path $InstallDir 'assets\logo.ico') + ',0'
   $shortcut.WorkingDirectory = $DataDir
   $shortcut.Save()
 }
