@@ -40,7 +40,9 @@ esac
 OS="$(uname -s)"
 if [[ "$OS" == Darwin ]]; then
   FONT_DIR="$HOME/Library/Fonts"
-  rm -rf "$HOME/Applications/SlovoKlad.app"
+  if [[ -e "/Applications/SlovoKlad.app" ]]; then
+    if [[ -w /Applications ]]; then rm -rf "/Applications/SlovoKlad.app"; else sudo rm -rf "/Applications/SlovoKlad.app"; fi
+  fi
 else
   FONT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
   APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
