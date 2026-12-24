@@ -528,7 +528,9 @@ LAUNCHER
       reset=''
     fi
     printf '%sThe SlovoKlad profile includes its fonts, Unicode exceptions, and key mappings.%s\n' "$cyan" "$reset"
-    printf '  %sIn iTerm2, enable both right-click and Control-click reporting to apps under Settings > Pointer.%s\n' "$yellow" "$reset"
+    printf '  %sIn iTerm2, open Settings > Pointer > General and enable:%s\\n' "$yellow" "$reset"
+    printf '    Right click reported to apps, does not open menu\\n'
+    printf '    ^-Click reported to apps, does not open menu\\n'
     printf '  %sCommand+1 through Command+5 are SlovoKlad shortcuts in this profile, not tab-switching shortcuts.%s\n' "$yellow" "$reset"
     printf '  %sFull instructions:%s INSTALL.md\n' "$cyan" "$reset"
   fi
