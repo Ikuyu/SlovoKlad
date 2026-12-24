@@ -528,6 +528,7 @@ LAUNCHER
   done
   iconutil -c icns "$ICONSET" -o "$APP_STAGE/Contents/Resources/SlovoKlad.icns"
   rm -rf "$ICONSET"
+  info "macOS will ask for your password to install SlovoKlad.app in /Applications."
   /usr/bin/sudo -v
   /usr/bin/sudo mkdir -p /Applications
   /usr/bin/sudo ditto "$APP_STAGE" "$APP_BUNDLE"
