@@ -60,16 +60,27 @@ if [[ "$OS" == Linux ]]; then
 fi
 
 FONT_MANIFEST="$INSTALL_DIR/.slovoklad-installed-fonts"
+REMOVE_FONTS="${SLOVOKLAD_UNINSTALL_REMOVE_FONTS:-}"
 if [[ -f "$FONT_MANIFEST" ]]; then
-  while IFS= read -r font; do
-    [[ -n "$font" ]] || continue
-    case "$font" in
-      "$FONT_DIR"/*) rm -f -- "$font" ;;
-      *) warn "Ignoring font path outside the user font directory: $font" ;;
-    esac
-  done < "$FONT_MANIFEST"
+  if [[ -z "$REMOVE_FONTS" && -t 0 ]]; then
+    read -r -p 'Also remove fonts installed by SlovoKlad? [y/N] ' REMOVE_FONTS
+  fi
+  case "${REMOVE_FONTS:-}" in
+    y|Y|yes|YES|1|true|TRUE)
+      while IFS= read -r font; do
+        [[ -n "$font" ]] || continue
+        case "$font" in
+          "$FONT_DIR"/*) rm -f -- "$font" ;;
+          *) warn "Ignoring font path outside the user font directory: $font" ;;
+        esac
+      done < "$FONT_MANIFEST"
+      info "Removed fonts installed by SlovoKlad."
+      ;;
+    *)
+      info "Keeping fonts installed by SlovoKlad."
+      ;;
+  esac
 fi
-
 GHOSTTY_CONFIG="$HOME/.config/ghostty/config"
 if [[ -f "$GHOSTTY_CONFIG" ]] && grep -q '^# >>> SLOVOKLAD MANAGED SETTINGS >>>$' "$GHOSTTY_CONFIG"; then
   cp -p "$GHOSTTY_CONFIG" "$GHOSTTY_CONFIG.pre-uninstall-$STAMP"
