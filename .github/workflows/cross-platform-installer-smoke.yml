@@ -1,0 +1,120 @@
+name: Cross-platform installer smoke tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - feature/cross-platform-installer
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unix-uninstaller:
+    name: Shell installer syntax and uninstaller smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate shell script syntax
+        run: |
+          bash -n install.sh
+          bash -n uninstall.sh
+
+      - name: Exercise uninstaller safely in temporary home
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test_root="$(mktemp -d)"
+          trap 'rm -rf "$test_root"' EXIT
+          export HOME="$test_root/home"
+          export SLOVOKLAD_INSTALL_DIR="$HOME/.local/share/slovoklad"
+          export SLOVOKLAD_BIN_DIR="$HOME/.local/bin"
+          export SLOVOKLAD_DATA_DIR="$HOME/Documents/SlovoKlad"
+          mkdir -p "$SLOVOKLAD_INSTALL_DIR" "$SLOVOKLAD_BIN_DIR" "$SLOVOKLAD_DATA_DIR" "$HOME/.config/ghostty"
+          touch "$SLOVOKLAD_INSTALL_DIR/.slovoklad-install-marker"
+          printf '%s\n' "$SLOVOKLAD_DATA_DIR" > "$SLOVOKLAD_INSTALL_DIR/.slovoklad-data-dir"
+          printf '%s\n' "$SLOVOKLAD_BIN_DIR" > "$SLOVOKLAD_INSTALL_DIR/.slovoklad-bin-dir"
+          printf 'launcher\n' > "$SLOVOKLAD_BIN_DIR/slovoklad"
+          printf 'user-setting = true\n# >>> SLOVOKLAD MANAGED SETTINGS >>>\nmanaged-setting = true\n# <<< SLOVOKLAD MANAGED SETTINGS <<<\n' > "$HOME/.config/ghostty/config"
+          printf 'user data\n' > "$SLOVOKLAD_DATA_DIR/keep.txt"
+          printf 'export PATH="%s:$PATH"\n' "$SLOVOKLAD_BIN_DIR" > "$HOME/.profile"
+
+          SLOVOKLAD_UNINSTALL_CONFIRM=n bash ./uninstall.sh
+          test -f "$SLOVOKLAD_INSTALL_DIR/.slovoklad-install-marker"
+
+          SLOVOKLAD_UNINSTALL_CONFIRM=y SLOVOKLAD_UNINSTALL_REMOVE_FONTS=n bash ./uninstall.sh
+          test ! -e "$SLOVOKLAD_INSTALL_DIR"
+          test ! -e "$SLOVOKLAD_BIN_DIR/slovoklad"
+          test -f "$SLOVOKLAD_DATA_DIR/keep.txt"
+          grep -Fq 'user-setting = true' "$HOME/.config/ghostty/config"
+          ! grep -Fq 'managed-setting = true' "$HOME/.config/ghostty/config"
+          ! grep -Fq "$SLOVOKLAD_BIN_DIR" "$HOME/.profile"
+
+  windows-uninstaller:
+    name: PowerShell syntax and uninstaller smoke test
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate PowerShell syntax
+        shell: powershell
+        run: |
+          $files = @('install.ps1', 'uninstall.ps1')
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error $_.Message }
+              throw "PowerShell syntax validation failed for $file"
+            }
+          }
+
+      - name: Exercise uninstaller safely in temporary directories
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $testRoot = Join-Path $env:TEMP ("SlovoKlad-uninstall-test-" + [guid]::NewGuid().ToString('N'))
+          $installDir = Join-Path $testRoot 'install'
+          $dataDir = Join-Path $testRoot 'personal-data'
+          $appData = Join-Path $testRoot 'appdata'
+          $localAppData = Join-Path $testRoot 'localappdata'
+          $ghosttyDir = Join-Path $appData 'ghostty'
+          New-Item -ItemType Directory -Force -Path $installDir, $dataDir, $appData, $localAppData, $ghosttyDir | Out-Null
+          try {
+            Set-Content -LiteralPath (Join-Path $installDir '.slovoklad-install-marker') -Value 'test'
+            Set-Content -LiteralPath (Join-Path $installDir '.slovoklad-data-dir') -Value $dataDir
+            New-Item -ItemType Directory -Force -Path (Join-Path $installDir 'bin') | Out-Null
+            Set-Content -LiteralPath (Join-Path $installDir 'bin/slovoklad.cmd') -Value '@echo off'
+            Set-Content -LiteralPath (Join-Path $dataDir 'keep.txt') -Value 'personal data'
+            Set-Content -LiteralPath (Join-Path $ghosttyDir 'config') -Value @(
+              'user-setting = true'
+              '# >>> SLOVOKLAD MANAGED SETTINGS >>>'
+              'managed-setting = true'
+              '# <<< SLOVOKLAD MANAGED SETTINGS <<<'
+            )
+
+            $env:SLOVOKLAD_INSTALL_DIR = $installDir
+            $env:APPDATA = $appData
+            $env:LOCALAPPDATA = $localAppData
+            $env:SLOVOKLAD_UNINSTALL_CONFIRM = 'n'
+            & (Join-Path $PWD 'uninstall.ps1')
+            if (-not (Test-Path $installDir)) { throw 'Declining uninstall should preserve the installation.' }
+
+            $env:SLOVOKLAD_UNINSTALL_CONFIRM = 'y'
+            & (Join-Path $PWD 'uninstall.ps1')
+            if (Test-Path $installDir) { throw 'Uninstaller did not remove the test installation.' }
+            if (-not (Test-Path (Join-Path $dataDir 'keep.txt'))) { throw 'Uninstaller removed personal data.' }
+            $config = Get-Content -LiteralPath (Join-Path $ghosttyDir 'config') -Raw
+            if ($config -notmatch 'user-setting = true') { throw 'Uninstaller did not preserve the user Ghostty setting.' }
+            if ($config -match 'managed-setting = true') { throw 'Uninstaller did not remove the managed Ghostty setting.' }
+          }
+          finally {
+            Remove-Item -LiteralPath $testRoot -Recurse -Force -ErrorAction SilentlyContinue
+            Remove-Item Env:SLOVOKLAD_INSTALL_DIR -ErrorAction SilentlyContinue
+            Remove-Item Env:SLOVOKLAD_UNINSTALL_CONFIRM -ErrorAction SilentlyContinue
+          }

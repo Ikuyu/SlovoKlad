@@ -31,65 +31,108 @@
 
 ## Quick start
 
+### Installer
+
+A guided installer is available for macOS/Linux (`install.sh`) and Windows (`install.ps1`). It:
+
+- Installs Mise if needed and the Ruby version selected by the repository's `mise.toml`.
+- Installs SlovoKlad's gems into a private `vendor/bundle` directory; no system-wide Ruby or Bundler installation is required.
+- Checks for native build tools and GNU FriBidi and offers to install any missing dependencies.
+
+It does not build or install an executable.
+
+**The installer is optional.** If you prefer to keep using SlovoKlad directly from the cloned repository folder, you do not need to run either the installer or the uninstaller. Follow the [manual setup and run instructions](#install-and-run) below instead. The installer is for users who want a separate, guided setup with launch shortcuts and a `slovoklad` command available from any working directory.
+
+**Platform testing:** The installation and uninstallation scripts have been run manually on macOS and Linux, and the application was started successfully after installation on both platforms. On Windows, the scripts have had syntax checks, and the uninstaller has passed an automated smoke test; neither script has yet been run manually on a Windows system.
+
+macOS / Linux:
+
+```bash
+curl -fL https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/install.sh -o install.sh
+bash install.sh
+```
+
+Windows (PowerShell):
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/install.ps1 -OutFile install.ps1
+.\install.ps1
+```
+
+During installation, choose the location for personal SlovoKlad data (default: `Documents/SlovoKlad`). The installer creates a terminal-based graphical shortcut and a `slovoklad` command for launching from any working directory. Personal data is kept separately from the program files.
+
+On macOS, Ghostty or iTerm2 is required; iTerm2 must be version 3.7.3 or newer.
+
+See [the installation guide](INSTALL.md) for prerequisites, data-folder details, terminal configuration, and the settings that still require manual confirmation.
+
+### Uninstall
+
+macOS / Linux:
+
+```bash
+curl -fL https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/uninstall.sh -o uninstall.sh
+bash uninstall.sh
+```
+
+Windows (PowerShell):
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/uninstall.ps1 -OutFile uninstall.ps1
+.\uninstall.ps1
+```
+
+The uninstallers remove SlovoKlad's program files, launchers, and only the fonts recorded as installed by the installer. They preserve your vocabulary/data folder and personal terminal settings. See [the installation guide](INSTALL.md) for details.
+
 ### Requirements
 
-SlovoKlad requires **Ruby 3.2 or newer**, Bundler, Mise, and GNU FriBidi. Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
+For a manual installation or development checkout, use Ruby **3.2 or newer**, GNU FriBidi, and the platform's native build tools. The project selects its Ruby version through `mise.toml` (currently `ruby = "latest"`). Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
 
-Install the native build dependencies required by Ruby gems with native extensions:
+The guided installer checks for native build tools and GNU FriBidi and offers to install any missing dependencies. It also installs Mise and the configured Ruby version, so no system-wide Ruby or Bundler installation is required.
+
+For a manual installation or development checkout, install the native build tools:
 
 | Platform | Command |
 |---|---|
-| Fedora | `sudo dnf install gcc make ruby-devel` |
-| Debian / Ubuntu / Linux Mint / WSL | `sudo apt install build-essential ruby-dev` |
-| Arch Linux | `sudo pacman -S base-devel ruby` |
+| macOS | `xcode-select --install` |
+| Fedora | `sudo dnf install gcc make pkgconf-pkg-config` |
+| Debian / Ubuntu / Linux Mint / WSL | `sudo apt install build-essential pkg-config` |
+| openSUSE Leap / Tumbleweed | `sudo zypper install gcc make pkg-config` |
+| Arch Linux | `sudo pacman -S base-devel pkgconf` |
+| Windows (MSYS2 MinGW 64-bit) | `pacman -S --needed base-devel mingw-w64-x86_64-toolchain` |
 
-### Linux audio note: native_audio 0.5.9
+### GNU FriBidi
 
-On Linux, `native_audio` 0.5.9 may compile its native extension successfully but fail to load it because its loader looks beside the Ruby source file instead of in RubyGems' extension directory. SlovoKlad now continues starting if the native audio extension cannot be loaded; audio playback will remain unavailable until the gem is fixed or patched.
-
-As a temporary workaround, patch the installed gem after running `bundle install`:
-
-```bash
-gemdir="$(bundle info --path native_audio)"
-cp "$gemdir/lib/native_audio.rb" "$gemdir/lib/native_audio.rb.bak"
-sed -i "s/require_relative '.\/audio'/require 'audio'/" "$gemdir/lib/native_audio.rb"
-bundle exec ruby -e 'require "native_audio"; puts "native_audio loaded"'
-```
-
-This modifies the installed gem, not the SlovoKlad source. The backup can be restored with:
-
-```bash
-cp "$gemdir/lib/native_audio.rb.bak" "$gemdir/lib/native_audio.rb"
-```
-
-Install FriBidi for your platform:
+Install the GNU FriBidi library and development files for a manual installation:
 
 | Platform | Command |
 |---|---|
 | macOS | `brew install fribidi` |
-| Debian / Ubuntu | `sudo apt install libfribidi0` |
-| Fedora | `sudo dnf install fribidi` |
+| Debian / Ubuntu | `sudo apt install libfribidi-dev` |
+| Fedora | `sudo dnf install fribidi-devel` |
+| openSUSE Leap / Tumbleweed | `sudo zypper install fribidi-devel` |
 | Arch Linux | `sudo pacman -S fribidi` |
 | Windows (MSYS2 MinGW 64-bit) | `pacman -S mingw-w64-x86_64-fribidi` |
 
-On Windows, make sure `C:\msys64\mingw64\bin` is on `PATH` so Ruby can find the FriBidi DLL.
+On Windows, make sure `C:\msys64\mingw64\bin` is on `PATH` so Ruby can find `libfribidi-0.dll`.
 
-Install [Mise](https://mise.jdx.dev). It automatically selects the Ruby version configured for the project when you enter its directory.
+Install [Mise](https://mise.jdx.dev) if it is not already installed. Mise reads the project's Ruby version from `mise.toml`; use `mise exec --` for project commands unless you have configured Mise shell activation.
 
 ### Install and run
 
 ```bash
 git clone https://github.com/Ikuyu/SlovoKlad.git
 cd SlovoKlad
-# If Bundler is not installed yet, run: gem install bundler
-bundle install
-bundle exec ruby app.rb example
+mise install ruby@latest
+# If Bundler is unavailable: mise exec -- gem install bundler
+mise exec -- bundle config set --local path vendor/bundle
+mise exec -- bundle install
+mise exec -- bundle exec ruby app.rb example
 ```
 
-On Windows, you can use the command launcher instead:
+On Windows, run the same Mise-managed command from PowerShell:
 
 ```powershell
-bin\\slovoklad.cmd example
+mise exec -- bundle exec ruby app.rb example
 ```
 
 The included `example.json` provides sample vocabulary data. You can omit the `.json` extension when passing the filename.
@@ -108,11 +151,16 @@ The application has been tested with:
 To use **Alt** shortcuts, configure the Option key to act as Meta:
 
 - **Ghostty:** add `macos-option-as-alt = left` to `~/.config/ghostty/config`.
-- **iTerm2:** open **Settings → Profiles → Keys** and set **Left Option Key** to **Esc+**.
+- **iTerm2:** on macOS, the guided installer always adds a dedicated **SlovoKlad** profile, even if iTerm2 is not installed or Ghostty is selected as the launch terminal. If you install iTerm2 later, the profile is ready to use. It includes the Option-key behavior, all SlovoKlad key mappings, and the font exceptions; when iTerm2 is selected, the macOS app launcher opens this profile. No separate keymap or font-exceptions file needs to be imported.
 
-The repository includes [an iTerm2 keymap](SlovoKlad.itermkeymap) and a [Ghostty configuration example](ghostty-config.txt).
+The complete profile is supplied as [`SlovoKlad.itermprofile.json`](SlovoKlad.itermprofile.json). For a manual installation, copy it into iTerm2's Dynamic Profiles folder:
 
-In iTerm2, import the keymap from **Settings → Profiles → Keys → Key Mappings → Presets → Import** and select `SlovoKlad.itermkeymap`. SlovoKlad uses **Alt+1** through **Alt+5** to start study sessions. iTerm2 normally reserves **Command+1** through **Command+5** for switching tabs; the supplied keymap maps those combinations to the corresponding application shortcuts instead. This means those Command-number combinations will no longer switch tabs in a profile using the imported keymap.
+```bash
+mkdir -p "$HOME/Library/Application Support/iTerm2/DynamicProfiles"
+cp SlovoKlad.itermprofile.json "$HOME/Library/Application Support/iTerm2/DynamicProfiles/com.ikuyu.slovoklad.json"
+```
+
+iTerm2 watches this folder and loads the profile automatically. The installer does not change your default profile.
 
 For iTerm2 mouse context menus and modifier-click selection, enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu** under **Settings → Pointer → General**.
 
@@ -126,19 +174,17 @@ Install **Bloxwap Mono Hebrew** separately (for example, with Font Book). The **
 
 **Bloxwap Mono Arabic** is the recommended font for displaying Arabic text in SlovoKlad. It is available from the [official Bloxwap Font download page](https://bloxwap.github.io/font/docs/installation/). Download `BloxwapMonoArabic.zip`, extract `BloxwapMonoArabic-Regular.ttf`, and install it for your user. The **Regular** style is sufficient; no additional font weights are required. The Arabic family also includes Latin, Greek, and Cyrillic characters.
 
-For iTerm2, use:
+The automatically installed **SlovoKlad** iTerm2 profile sets JetBrains Mono Regular as the regular font, Victor Mono Regular as the Non-ASCII font, and assigns the following Unicode ranges to the appropriate fallback fonts. For a manual installation, use the profile file described under [macOS keyboard configuration](#macos-keyboard-configuration).
 
-1. **JetBrains Mono Regular** as the regular font.
-2. **Victor Mono Regular** as the Non-ASCII Font.
-3. In **Manage Special Exceptions for this Font**, keep the range `U+2500`–`U+259F` assigned to JetBrains Mono (or the font used for the box-drawing characters).
-4. Add the Hebrew range `U+0590`–`U+05FF` as a special exception and assign it to **Bloxwap Mono Hebrew**.
-5. Add the Arabic base-block range `U+0600`–`U+06FF` as a special exception and assign it to **Bloxwap Mono Arabic**.
-6. Add the Arabic Presentation Forms-A range `U+FB50`–`U+FDFF` as a special exception and assign it to **Bloxwap Mono Arabic**.
-7. Add the Arabic Presentation Forms-B range `U+FE70`–`U+FEFF` as a special exception and assign it to **Bloxwap Mono Arabic**.
+The profile's font exceptions cover these Unicode ranges:
+
+- Box Drawing and Block Elements: `U+2500`–`U+259F` — JetBrains Mono.
+- Hebrew: `U+0590`–`U+05FF` — Bloxwap Mono Hebrew.
+- Arabic: `U+0600`–`U+06FF`, `U+0750`–`U+077F`, `U+08A0`–`U+08FF`, `U+FB50`–`U+FDFF`, and `U+FE70`–`U+FEFF` — Bloxwap Mono Arabic.
 
 The Hebrew exception is sufficient on its own: SlovoKlad displays Hebrew letters and niqqud using the Hebrew block (`U+0590`–`U+05FF`). It does not use the Hebrew Presentation Forms block (`U+FB1D`–`U+FB4F`) for its normal Hebrew text rendering, so no separate Hebrew Presentation Forms exception is needed.
 
-The three Arabic ranges serve different purposes. The base block (`U+0600`–`U+06FF`) contains Arabic combining marks, including vowel marks (harakat), which remain in that block when text is shaped. The Presentation Forms-A (`U+FB50`–`U+FDFF`) and Presentation Forms-B (`U+FE70`–`U+FEFF`) ranges contain the shaped Arabic letter forms produced by SlovoKlad. Assigning all three ranges to **Bloxwap Mono Arabic** ensures that both the shaped letters and their combining marks use the same font. Without these exceptions, iTerm2 may fall back to the general Non-ASCII font for some of these characters. This keeps Victor Mono as the general Non-ASCII font while assigning Bloxwap to Hebrew and Arabic text. Restart iTerm2 after changing the font configuration.
+The Arabic exceptions cover the base Arabic block, Arabic Supplement, Arabic Extended-A, and the two Arabic Presentation Forms blocks. The base block contains the Persian-specific letters as well as Arabic letters and combining marks; the supplementary blocks provide additional Arabic-script characters, while the Presentation Forms blocks contain shaped letter forms. Assign all five ranges to **Bloxwap Mono Arabic** so Arabic and Persian text use the same font for their letters, shaped forms, and combining marks. Bloxwap Mono Arabic includes Persian-script coverage, so a separate Persian font is not required. These exceptions keep Victor Mono as the general Non-ASCII font while assigning Bloxwap to Hebrew and Arabic-script text. Restart iTerm2 after changing the font configuration.
 
 On macOS, install JetBrains Mono and Victor Mono with Homebrew:
 
@@ -160,7 +206,7 @@ SlovoKlad manages the terminal's bidirectional-text mode itself; the RTL setting
 
 ## Additional terminal configuration
 
-For iTerm2, turn off **Settings → Profiles → Terminal → Save lines to scrollback in alternate screen mode** if you encounter scrollback problems while using SlovoKlad.
+The SlovoKlad iTerm2 profile automatically turns off **Save lines to scrollback in alternate screen mode**. This profile setting is included in the Dynamic Profile and applies whenever you use SlovoKlad.
 
 The repository's [Ghostty configuration example](ghostty-config.txt) contains additional SlovoKlad-related settings and key bindings. Review it before copying it into `~/.config/ghostty/config`, because it also contains personal appearance settings such as theme, background, and font size.
 

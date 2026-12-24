@@ -43,11 +43,34 @@ target_file = CliHandler.handle_arguments
 
 AppConfig.settings.load
 
-if target_file && !target_file.empty?
-  target_file = "#{target_file}.json" if File.extname(target_file).empty?
-  AppConfig.settings.last_opened_filename = target_file
-  AppConfig.settings.save
+# The installer marks a fresh installation so stale settings from an older
+# installation cannot reopen example.json on the first launch.
+first_launch_marker = File.join(APP_ROOT, '.slovoklad-first-launch')
+first_launch = File.file?(first_launch_marker)
+requested_file = target_file.to_s.strip
+
+# On the first launch after installation, clear any stale remembered file.
+# Keep the marker until that reset (or an explicit CLI selection) is persisted.
+first_launch_settings_saved = true
+if first_launch && requested_file.empty?
+  AppConfig.settings.last_opened_filename = nil
+  first_launch_settings_saved = AppConfig.settings.save
 end
+
+# An explicit CLI FILE takes precedence; otherwise restore the last library.
+APP_STARTUP_TARGET_FILE = begin
+  remembered_file = AppConfig.settings.last_opened_filename.to_s.strip
+  selected_file = requested_file.empty? ? remembered_file : requested_file
+  selected_file.empty? ? nil : selected_file
+end unless defined?(APP_STARTUP_TARGET_FILE)
+
+if !requested_file.empty?
+  AppConfig.settings.last_opened_filename = APP_STARTUP_TARGET_FILE
+  first_launch_settings_saved = AppConfig.settings.save if first_launch
+  AppConfig.settings.save unless first_launch
+end
+
+File.delete(first_launch_marker) if first_launch && first_launch_settings_saved && File.file?(first_launch_marker)
 
 begin
   Dir[File.join(__dir__, 'views', '*.rb')].sort.each do |file|
@@ -94,7 +117,11 @@ class RatatuiRubyApp
     @popup = PopupManager.new
 
     settings = AppConfig.settings
-    initialize_corrupt_settings_warning(settings.load)
+    settings_loaded = settings.load
+    # Settings#load restores the persisted last-opened filename, but startup
+    # data must come exclusively from an explicit CLI FILE argument.
+    settings.last_opened_filename = APP_STARTUP_TARGET_FILE
+    initialize_corrupt_settings_warning(settings_loaded)
 
     load_tui_app_info
 
@@ -230,28 +257,18 @@ class RatatuiRubyApp
   end
 
   def load_library
-    # Retrieve the last-opened workspace directly from persistent settings.
-    configured_last_file = AppConfig.settings.last_opened_filename
-    last_file = configured_last_file
-
-    if last_file.nil? || last_file.to_s.strip.empty?
-      fallback_name = defined?(@app_name) && @app_name ? "#{@app_name.to_s.downcase}.json" : "#{@app_name}.json"
-      last_file = fallback_name
-    end
-
-    # =========================================================================
-    # MATCH THE STATUS BAR HANDLER (THE DEFINITIVE FIX)
-    # 👉 Instead of using the unreliable 'Library.load' class loader,
-    # instantiate a clean Library and call the proven '.open' method.
-    # This is the same logic that works inside the app.
-    # =========================================================================
+    # Never restore a library from settings implicitly. Only an explicit CLI
+    # FILE argument is allowed to select data at startup.
+    last_file = APP_STARTUP_TARGET_FILE
     db = Library.new
-    if File.exist?(last_file)
+    return db if last_file.nil? || last_file.to_s.strip.empty?
+
+    if File.file?(last_file)
       open_result = db.open(last_file)
       @library_load_error = { filename: last_file, error: open_result } if open_result.is_a?(StandardError)
       remembered_table_id = AppConfig.settings.last_selected_verb_table_id
       db.select_verb_table(remembered_table_id) if !open_result.is_a?(StandardError) && remembered_table_id.is_a?(String)
-    elsif configured_last_file && !configured_last_file.to_s.strip.empty?
+    else
       @library_load_error = {
         filename: last_file,
         error: Errno::ENOENT.new("Library file not found: #{last_file}")
@@ -264,13 +281,11 @@ class RatatuiRubyApp
   end
 
   def initialize_default_verb_table_if_needed
+    return unless APP_STARTUP_TARGET_FILE && !APP_STARTUP_TARGET_FILE.to_s.strip.empty?
     return unless Array(@library.verb_tables).empty?
     return if @library_load_error
 
-    filename = AppConfig.settings.last_opened_filename
-    if filename.nil? || filename.to_s.strip.empty?
-      filename = "#{@app_name.to_s.downcase}.json"
-    end
+    filename = APP_STARTUP_TARGET_FILE
 
     begin
       AppConfig.settings.last_opened_filename = filename
@@ -320,24 +335,8 @@ class RatatuiRubyApp
     new_sub.sources << new_src
     @library.subjects << new_sub
 
-    # Keep this safe default when the configured workspace failed to load;
-    # do not silently replace it with a different file.
-    return if @library_load_error
-
-    # 3. THE RECONSTRUCTION LOCK:
-    # Try to open the file defensively. If opening fails or leaves the subjects array
-    # completely empty, restore the default structure immediately.
-    fallback_is_file = defined?(@app_name) && @app_name ? "#{@app_name.to_s.downcase}.json" : "#{@app_name}.json"
-
-    return unless File.exist?(fallback_is_file)
-
-    open_result = @library.open(fallback_is_file)
-
-    # If the opened file contains corrupt JSON (StandardError) or no data at all:
-    return unless open_result.is_a?(StandardError) || @library.subjects.nil? || @library.subjects.empty?
-
-    # Remove the empty shell and restore the default structure permanently.
-    @library.subjects = [new_sub]
+    # An empty launch stays empty. Do not fall back to an app-named JSON file;
+    # data is opened only when an explicit CLI FILE argument was supplied.
   end
 
   def initialize_application_state
@@ -509,23 +508,28 @@ class RatatuiRubyApp
     term_version = ENV['TERM_PROGRAM_VERSION'].to_s
 
     if term_program.include?('apple_terminal')
-      puts "\e[31mError:\e[0m #{@app_name} does not work in this terminal. Use a modern terminal emulator like Gostty or iTerm2."
+      puts "\e[31mError:\e[0m #{@app_name} does not work in Apple Terminal. Use a modern terminal emulator like Ghostty or iTerm2."
       exit(1)
     end
 
-    return unless term_program.include?('iterm') && term_version.empty?
+    return unless term_program.include?('iterm')
 
-    # Convert version strings safely into numerical arrays ("3.7.2" ->)
-    current_version = term_version.split('.').map(&:to_i)
     minimum_required = [3, 7, 3]
+    if term_version.empty?
+      puts "\e[31mError:\e[0m Could not determine the iTerm2 version."
+      puts "SlovoKlad requires iTerm2 #{minimum_required.join('.')} or higher."
+      puts 'Update iTerm2 and try again.'
+      exit(1)
+    end
 
-    # Array comparison in Ruby evaluates element-by-element left-to-right natively
-    return unless (current_version <=> minimum_required) < 0
-
-    puts "\e[31mError:\e[0m #{@app_name} requires \e[33miTerm2 version 3.7.3\e[0m or higher."
-    puts 'Reason: older versions have rendering bugs that affect pop-ups containing bidirectional (bidi) characters.'
-    puts "Current detected version: #{term_version}"
-    exit(1)
+    # Compare numeric version components, so e.g. 3.7.10 is newer than 3.7.3.
+    current_version = term_version.scan(/\d+/).map(&:to_i)
+    if current_version.empty? || (current_version <=> minimum_required) < 0
+      puts "\e[31mError:\e[0m #{@app_name} requires \e[33miTerm2 version 3.7.3\e[0m or higher."
+      puts 'Reason: older versions have rendering bugs that affect pop-ups containing bidirectional (bidi) characters.'
+      puts "Current detected version: #{term_version.empty? ? 'unknown' : term_version}"
+      exit(1)
+    end
   end
 
   def run
