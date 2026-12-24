@@ -174,7 +174,7 @@ done
 TERMINAL_CHOICE=terminal
 if [[ "$OS" == macos ]]; then
   DEFAULT_TERMINAL_CHOICE=i
-  EXISTING_LAUNCHER="$HOME/Applications/SlovoKlad.app/Contents/MacOS/SlovoKlad"
+  EXISTING_LAUNCHER="/Applications/SlovoKlad.app/Contents/MacOS/SlovoKlad"
   if [[ -f "$EXISTING_LAUNCHER" ]]; then
     if grep -Fq 'case "ghostty" in' "$EXISTING_LAUNCHER"; then DEFAULT_TERMINAL_CHOICE=g
     elif grep -Fq 'case "iterm" in' "$EXISTING_LAUNCHER"; then DEFAULT_TERMINAL_CHOICE=i
@@ -187,14 +187,15 @@ if [[ "$OS" == macos ]]; then
   esac
 fi
 
-if [[ "$OS" == macos && -e "$HOME/Applications/SlovoKlad.app" ]]; then
-  EXISTING_APP="$HOME/Applications/SlovoKlad.app"
+if [[ "$OS" == macos && -e "/Applications/SlovoKlad.app" ]]; then
+  EXISTING_APP="/Applications/SlovoKlad.app"
   EXISTING_LAUNCHER="$EXISTING_APP/Contents/MacOS/SlovoKlad"
   if [[ -d "$EXISTING_APP" && ! -L "$EXISTING_APP" &&
         -f "$EXISTING_APP/Contents/Info.plist" && ! -L "$EXISTING_APP/Contents/Info.plist" &&
         -f "$EXISTING_LAUNCHER" && ! -L "$EXISTING_LAUNCHER" ]] &&
      grep -Fq '<string>org.slovoklad.launcher</string>' "$EXISTING_APP/Contents/Info.plist" &&
-     grep -Fq '<key>CFBundleExecutable</key><string>SlovoKlad</string>' "$EXISTING_APP/Contents/Info.plist"; then
+     grep -Fq '<key>CFBundleExecutable</key><string>SlovoKlad</string>
+<key>CFBundleIconFile</key><string>SlovoKlad</string>' "$EXISTING_APP/Contents/Info.plist"; then
     info "An existing SlovoKlad-managed macOS launcher was found; it will be updated."
   else
     fail "A different item already exists at $EXISTING_APP; it will not be overwritten."
@@ -482,9 +483,11 @@ DESKTOP
   chmod 644 "$APP_DIR/slovoklad.desktop"
   info "Desktop launcher: $APP_DIR/slovoklad.desktop"
 else
-  APP_BUNDLE="$HOME/Applications/SlovoKlad.app"
-  mkdir -p "$APP_BUNDLE/Contents/MacOS"
-  cat > "$APP_BUNDLE/Contents/Info.plist" <<'PLIST'
+  APP_STAGE="$INSTALL_DIR/.SlovoKlad.app"
+  APP_BUNDLE="/Applications/SlovoKlad.app"
+  rm -rf "$APP_STAGE"
+  mkdir -p "$APP_STAGE/Contents/MacOS" "$APP_STAGE/Contents/Resources"
+  cat > "$APP_STAGE/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -494,7 +497,7 @@ else
 <key>CFBundleExecutable</key><string>SlovoKlad</string>
 </dict></plist>
 PLIST
-  cat > "$APP_BUNDLE/Contents/MacOS/SlovoKlad" <<LAUNCHER
+  cat > "$APP_STAGE/Contents/MacOS/SlovoKlad" <<LAUNCHER
 #!/bin/bash
 case "$TERMINAL_CHOICE" in
   ghostty)
@@ -515,7 +518,20 @@ APPLESCRIPT
     ;;
 esac
 LAUNCHER
-  chmod +x "$APP_BUNDLE/Contents/MacOS/SlovoKlad"
+  chmod +x "$APP_STAGE/Contents/MacOS/SlovoKlad"
+  ICONSET="$INSTALL_DIR/.SlovoKlad.iconset"
+  mkdir -p "$ICONSET"
+  for SIZE in 16 32 64 128 256 512; do
+    sips -s format png -z "$SIZE" "$SIZE" "$INSTALL_DIR/assets/logo.png" --out "$ICONSET/icon_${SIZE}x${SIZE}.png" >/dev/null
+    DOUBLE=$((SIZE * 2))
+    sips -s format png -z "$DOUBLE" "$DOUBLE" "$INSTALL_DIR/assets/logo.png" --out "$ICONSET/icon_${SIZE}x${SIZE}@2x.png" >/dev/null
+  done
+  iconutil -c icns "$ICONSET" -o "$APP_STAGE/Contents/Resources/SlovoKlad.icns"
+  rm -rf "$ICONSET"
+  /usr/bin/sudo -v
+  /usr/bin/sudo mkdir -p /Applications
+  /usr/bin/sudo ditto "$APP_STAGE" "$APP_BUNDLE"
+  rm -rf "$APP_STAGE"
   info "macOS app launcher: $APP_BUNDLE (terminal: $TERMINAL_CHOICE)"
   if [[ "$TERMINAL_CHOICE" == iterm ]]; then
     if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-}" != dumb ]]; then
