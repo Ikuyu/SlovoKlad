@@ -9,9 +9,9 @@ FONT_TMP="$(mktemp -d)"
 BACKUP_SUFFIX="$(date +%Y%m%d-%H%M%S)"
 trap 'rm -rf "$FONT_TMP"' EXIT
 
-info() { printf '\n[SlovoKlad] %s\n' "$*"; }
-warn() { printf '[SlovoKlad] WARNING: %s\n' "$*" >&2; }
-fail() { printf '[SlovoKlad] ERROR: %s\n' "$*" >&2; exit 1; }
+info() { printf '\n%s\n' "$*"; }
+warn() { printf 'WARNING: %s\n' "$*" >&2; }
+fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 run_with_spinner() {
   local message="$1" log_file spinner_pid command_pid status
@@ -290,7 +290,7 @@ install_official_font() {
   extract="$FONT_TMP/${3%.zip}-extract"
   mkdir -p "$extract"
   if [[ "$url" != https://* ]]; then
-    printf '[SlovoKlad] ERROR: Invalid download URL for %s: %q\n' "$expected" "$url" >&2
+    printf 'ERROR: Invalid download URL for %s: %q\n' "$expected" "$url" >&2
     fail "The font download URL was not a valid HTTPS URL."
   fi
   info "Downloading $expected from $url"
