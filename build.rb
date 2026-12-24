@@ -489,7 +489,6 @@ def install_latest_tebako_cli
     }
     update_ok = run_with_spinner("Updating Tebako CLI to #{latest}", 'sh',
                                  stdin_data: response.body, env: update_env)
-    status = Struct.new(:success?).new(update_ok)
     stderr = ''
   rescue StandardError => e
     warning("Tebako #{latest} update could not be completed (#{e.message}). Restoring Tebako #{current}.")
@@ -516,7 +515,7 @@ def install_latest_tebako_cli
     return
   end
 
-  unless status.success? && updated == latest
+  unless update_ok && updated == latest
     warning(
       "Tebako #{latest} could not be installed and verified. " \
       "Restoring the previous working version #{current}. Installer output: #{stderr.strip}"
