@@ -527,8 +527,7 @@ LAUNCHER
       yellow=''
       reset=''
     fi
-    printf '%sThe SlovoKlad profile includes its fonts, Unicode exceptions, and key mappings.%s\n' "$cyan" "$reset"
-    printf '  %sFull instructions:%s INSTALL.md\n' "$cyan" "$reset"
+    printf '%sThe SlovoKlad profile is installed and will be used by the SlovoKlad.app launcher.%s\n' "$cyan" "$reset"
   fi
 fi
 if [[ "$OS" == macos ]]; then
@@ -547,10 +546,11 @@ if [[ "$OS" == macos ]]; then
 fi
 
 warn "See INSTALL.md for remaining font prerequisites and terminal-specific instructions."
-info "Restart your terminal before testing."
 if [[ "$TERMINAL_CHOICE" == iterm ]]; then
-  printf '  %sIn iTerm2, open Settings > Pointer > General and enable:%s\n' "$yellow" "$reset"
-  printf '    %sRight click reported to apps, does not open menu%s\n' "$yellow" "$reset"
-  printf '    %s^-Click reported to apps, does not open menu%s\n' "$yellow" "$reset"
+  info "To select the profile manually in iTerm2, choose Profiles > SlovoKlad from the menu."
+  info "The SlovoKlad.app launcher opens a window using this profile automatically."
+  info "For mouse support, open iTerm2 > Settings > Pointer > General and enable:"
+  info "  Right click reported to apps, does not open menu"
+  info "  ^-Click reported to apps, does not open menu"
 fi
 
