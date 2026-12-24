@@ -10,7 +10,13 @@ BACKUP_SUFFIX="$(date +%Y%m%d-%H%M%S)"
 trap 'rm -rf "$FONT_TMP"' EXIT
 
 info() { printf '%s\n' "$*"; }
-warn() { printf 'WARNING: %s\n' "$*" >&2; }
+warn() {
+  if [[ -t 2 && -z "${NO_COLOR:-}" && "${TERM:-}" != dumb ]]; then
+    printf '\\033[33mWARNING:\\033[39m %s\\n' "$*" >&2
+  else
+    printf 'WARNING: %s\\n' "$*" >&2
+  fi
+}
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 run_with_spinner() {
