@@ -334,7 +334,7 @@ install_bloxwap() {
   font="$(find "$extract" -type f -iname "$expected" -print -quit)"
   [[ -n "$font" ]] || fail "Could not find $expected in $archive."
   if [[ -e "$FONT_DIR/$expected" ]]; then
-    warn "$expected already exists; leaving the existing font untouched."
+    info "$expected already exists; skipping."
   else
     cp "$font" "$FONT_DIR/$expected"
     printf '%s\n' "$FONT_DIR/$expected" >> "$FONT_MANIFEST"
