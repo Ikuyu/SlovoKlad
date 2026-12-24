@@ -214,6 +214,52 @@ def error(message)
   warn "#{CLR_RED}ERROR#{CLR_RESET} #{message}"
 end
 
+
+# Run a long operation with the same braille spinner used by install.sh.
+# Command output stays quiet during success and is replayed on failure.
+def run_with_spinner(message, *command, stdin_data: nil, env: {})
+  log = +''
+  status = nil
+  if $stderr.tty? && ENV.fetch('TERM', '') != 'dumb'
+    frames = %w[⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏]
+    running = true
+    spinner = Thread.new do
+      index = 0
+      while running
+        $stderr.print("\\r#{CLR_CYAN}#{frames[index % frames.length]}\\e[39m #{message}")
+        $stderr.flush
+        index += 1
+        sleep 0.1
+      end
+    end
+  end
+
+  begin
+    stdout, stderr, status = Open3.capture3(env, *command, stdin_data: stdin_data)
+    log = [stdout, stderr].reject(&:empty?).join
+  ensure
+    if defined?(spinner) && spinner
+      running = false
+      spinner.join
+      $stderr.print("\\r\\e[2K")
+      $stderr.flush
+    end
+  end
+
+  unless status&.success?
+    $stderr.write(log) unless log.empty?
+  end
+  status&.success?
+rescue StandardError => e
+  if defined?(spinner) && spinner
+    running = false
+    spinner.join
+    $stderr.print("\\r\\e[2K")
+  end
+  error("#{message} failed: #{e.message}")
+  false
+end
+
 def image_magick_command
   return 'magick' if system('magick', '-version', out: File::NULL, err: File::NULL)
   return 'convert' if system('convert', '-version', out: File::NULL, err: File::NULL)
@@ -436,15 +482,15 @@ def install_latest_tebako_cli
     installer_uri = URI('https://tebako.org/install.sh')
     response = download_https_text(installer_uri)
 
-    _stdout, stderr, status = Open3.capture3(
-      {
-        # The installer uses the GitHub release tag, including its leading "v".
-        'TEBAKO_VERSION' => release[:tag],
-        'PATH' => [install_dir, ENV.fetch('PATH', '')].reject(&:empty?).join(File::PATH_SEPARATOR)
-      },
-      'sh',
-      stdin_data: response.body
-    )
+    update_env = {
+      # The installer uses the GitHub release tag, including its leading "v".
+      'TEBAKO_VERSION' => release[:tag],
+      'PATH' => [install_dir, ENV.fetch('PATH', '')].reject(&:empty?).join(File::PATH_SEPARATOR)
+    }
+    update_ok = run_with_spinner("Updating Tebako CLI to #{latest}", 'sh',
+                                 stdin_data: response.body, env: update_env)
+    status = Struct.new(:success?).new(update_ok)
+    stderr = ''
   rescue StandardError => e
     warning("Tebako #{latest} update could not be completed (#{e.message}). Restoring Tebako #{current}.")
     restored = restore_tebako_cli(backup_path, install_dir)
@@ -1218,7 +1264,7 @@ def build_executable(terminal_command = nil, ruby_version: nil)
   puts command.join(' ')
   puts
 
-  unless system(*command)
+  unless run_with_spinner("Building #{platform.upcase} self-contained executable", *command)
     error("Build failed for #{platform}.")
     exit(1)
   end
