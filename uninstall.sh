@@ -32,9 +32,9 @@ read_key_choice() {
 info() { printf '%s\n' "$*"; }
 warn() {
   if [[ -t 2 && -z "${NO_COLOR:-}" && "${TERM:-}" != dumb ]]; then
-    printf '\\033[33mWARNING:\\033[39m %s\\n' "$*" >&2
+    printf '\033[33mWARNING:\033[39m %s\n' "$*" >&2
   else
-    printf 'WARNING: %s\\n' "$*" >&2
+    printf 'WARNING: %s\n' "$*" >&2
   fi
 }
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
