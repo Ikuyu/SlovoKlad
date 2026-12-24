@@ -226,7 +226,7 @@ def run_with_spinner(message, *command, stdin_data: nil, env: {})
     spinner = Thread.new do
       index = 0
       while running
-        $stderr.print("\\r#{CLR_CYAN}#{frames[index % frames.length]}\\e[39m #{message}")
+        $stderr.print("\r#{CLR_CYAN}#{frames[index % frames.length]}\\e[39m #{message}")
         $stderr.flush
         index += 1
         sleep 0.1
@@ -241,7 +241,7 @@ def run_with_spinner(message, *command, stdin_data: nil, env: {})
     if defined?(spinner) && spinner
       running = false
       spinner.join
-      $stderr.print("\\r\\e[2K")
+      $stderr.print("\r\e[2K")
       $stderr.flush
     end
   end
@@ -254,7 +254,7 @@ rescue StandardError => e
   if defined?(spinner) && spinner
     running = false
     spinner.join
-    $stderr.print("\\r\\e[2K")
+    $stderr.print("\r\e[2K")
   end
   error("#{message} failed: #{e.message}")
   false
