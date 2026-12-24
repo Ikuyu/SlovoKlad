@@ -507,8 +507,13 @@ case "$TERMINAL_CHOICE" in
     osascript - "$DATA_DIR" "$BIN_DIR/slovoklad" <<'APPLESCRIPT'
 on run argv
   set shellCommand to "cd " & quoted form of (item 1 of argv) & " && " & quoted form of (item 2 of argv)
-  tell application "iTerm" to create window with profile "SlovoKlad" command shellCommand
-  tell application "iTerm" to activate
+  tell application "iTerm2"
+    set newWindow to (create window with profile "SlovoKlad")
+    tell current session of newWindow
+      write text shellCommand
+    end tell
+    activate
+  end tell
 end run
 APPLESCRIPT
     ;;
