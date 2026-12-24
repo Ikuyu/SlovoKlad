@@ -521,7 +521,7 @@ LAUNCHER
   chmod +x "$APP_STAGE/Contents/MacOS/SlovoKlad"
   ICONSET="$INSTALL_DIR/.SlovoKlad.iconset"
   mkdir -p "$ICONSET"
-  for SIZE in 16 32 64 128 256 512; do
+  for SIZE in 16 32 128 256 512; do
     sips -s format png -z "$SIZE" "$SIZE" "$INSTALL_DIR/assets/logo.png" --out "$ICONSET/icon_${SIZE}x${SIZE}.png" >/dev/null
     DOUBLE=$((SIZE * 2))
     sips -s format png -z "$DOUBLE" "$DOUBLE" "$INSTALL_DIR/assets/logo.png" --out "$ICONSET/icon_${SIZE}x${SIZE}@2x.png" >/dev/null
@@ -532,6 +532,7 @@ LAUNCHER
   /usr/bin/sudo -v
   /usr/bin/sudo mkdir -p /Applications
   /usr/bin/sudo ditto "$APP_STAGE" "$APP_BUNDLE"
+  /usr/bin/sudo /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$APP_BUNDLE" >/dev/null 2>&1 || true
   rm -rf "$APP_STAGE"
   info "macOS app launcher: $APP_BUNDLE (terminal: $TERMINAL_CHOICE)"
   if [[ "$TERMINAL_CHOICE" == iterm ]]; then
