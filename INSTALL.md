@@ -41,8 +41,8 @@ The command-line launcher is `~/.local/bin/slovoklad` on macOS/Linux or `%LOCALA
 
 The installer also creates a graphical launcher that opens the TUI in a terminal:
 - macOS: `~/Applications/SlovoKlad.app`; when both Ghostty and iTerm2 are installed, the installer asks which one to use. It validates iTerm2 3.7.3 or newer if iTerm2 is selected. At least one of Ghostty or iTerm2 must be installed; Apple Terminal is not supported.
-- Linux: a `.desktop` entry in the user's applications directory. **Ghostty is required**; other terminal emulators are not supported.
-- Windows: Start Menu and Desktop shortcuts. **Ghostty is required**; Windows Terminal and Command Prompt are not supported.
+- Linux: a `.desktop` entry in the user's applications directory. **Ghostty is required**; other terminal emulators have not been tested and may not work with SlovoKlad.
+- Windows: Start Menu and Desktop shortcuts. **Ghostty is required**; Windows Terminal, Command Prompt, and other terminal emulators have not been tested and may not work with SlovoKlad.
 
 The installer refuses to overwrite an existing program target directory. It does not run `git pull` or replace local changes.
 
