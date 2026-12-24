@@ -14,7 +14,7 @@ $DataDirInput = Read-Host "Data folder [$DefaultDataDir] (press Enter to use the
 $DataDir = if ([string]::IsNullOrWhiteSpace($DataDirInput)) { $DefaultDataDir } else { [Environment]::ExpandEnvironmentVariables($DataDirInput.Trim('"')) }
 $DataDir = [IO.Path]::GetFullPath($DataDir)
 Write-Host ''
-function Info([string]$Message) { Write-Host "[SlovoKlad] $Message" -ForegroundColor Cyan }
+function Info([string]$Message) { Write-Host "$Message" -ForegroundColor Cyan }
 
 function Invoke-WithSpinner([string]$Message, [string]$Arguments) {
   $stdoutLog = [IO.Path]::GetTempFileName()
