@@ -13,6 +13,38 @@ info() { printf '\n[SlovoKlad] %s\n' "$*"; }
 warn() { printf '[SlovoKlad] WARNING: %s\n' "$*" >&2; }
 fail() { printf '[SlovoKlad] ERROR: %s\n' "$*" >&2; exit 1; }
 
+run_with_spinner() {
+  local message="$1" log_file spinner_pid command_pid status
+  shift
+  log_file="$(mktemp)"
+  if [[ -t 2 && "${TERM:-}" != dumb ]]; then
+    (
+      local frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏)
+      local index=0
+      while :; do
+        printf '\r\033[36m%s\033[39m %s' "${frames[index % ${#frames[@]}]}" "$message" >&2
+        index=$((index + 1))
+        sleep 0.1
+      done
+    ) &
+    spinner_pid=$!
+    "$@" >"$log_file" 2>&1 &
+    command_pid=$!
+    if wait "$command_pid"; then status=0; else status=$?; fi
+    kill "$spinner_pid" 2>/dev/null || true
+    wait "$spinner_pid" 2>/dev/null || true
+    printf '\r\033[2K' >&2
+  else
+    if "$@" >"$log_file" 2>&1; then status=0; else status=$?; fi
+  fi
+  if (( status != 0 )); then
+    cat "$log_file" >&2
+    rm -f "$log_file"
+    return "$status"
+  fi
+  rm -f "$log_file"
+}
+
 
 case "$(uname -s)" in
   Darwin) OS=macos; FONT_DIR="$HOME/Library/Fonts" ;;
@@ -239,15 +271,13 @@ info "Installing the latest Ruby version requested by SlovoKlad with Mise"
 (cd "$INSTALL_DIR" && "$MISE_BIN" install ruby@latest)
 (cd "$INSTALL_DIR" && "$MISE_BIN" exec -- ruby -e 'require "rubygems/version"; abort "Ruby 3.2 or newer is required." if Gem::Version.new(RUBY_VERSION) < Gem::Version.new("3.2")')
 if ! (cd "$INSTALL_DIR" && "$MISE_BIN" exec -- bundle --version >/dev/null 2>&1); then
-  info "Installing Bundler into the Mise-managed Ruby"
-  (cd "$INSTALL_DIR" && "$MISE_BIN" exec -- gem install bundler)
+  run_with_spinner "Installing Bundler" bash -c 'cd "$1" && "$2" exec -- gem install bundler' _ "$INSTALL_DIR" "$MISE_BIN" || fail "Bundler installation failed."
 fi
-info "Installing SlovoKlad gems into its private vendor/bundle directory"
 (
   cd "$INSTALL_DIR"
   export BUNDLE_GEMFILE="$INSTALL_DIR/Gemfile"
   "$MISE_BIN" exec -- bundle config set --local path vendor/bundle
-  "$MISE_BIN" exec -- bundle install
+  run_with_spinner "Installing SlovoKlad gems" "$MISE_BIN" exec -- bundle install || fail "Gem installation failed."
 )
 
 FONT_MANIFEST="$INSTALL_DIR/.slovoklad-installed-fonts"
