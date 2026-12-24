@@ -79,7 +79,7 @@ jobs:
           tag="test-update-v${version}-run${GITHUB_RUN_NUMBER}"
           executable="dist/macos/slovoklad"
           digest="$(shasum -a 256 "$executable" | awk '{print $1}')"
-          download_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/slovoklad-macos-arm64"
+          download_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/slovoklad"
 
           jq -n \
             --arg version "$version" \
