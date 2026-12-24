@@ -35,7 +35,6 @@ function Read-KeyChoice([string]$Prompt, [string[]]$Choices, [string]$Default) {
 function Info([string]$Message) { Write-Host $Message }
 if (-not (Test-Path $InstallDir)) {
   Info 'SlovoKlad installation not found. It may already have been removed.'
-  Info 'Nothing was changed.'
   if (-not $env:SLOVOKLAD_INSTALL_DIR) {
     Info 'If SlovoKlad is installed in a custom location, set SLOVOKLAD_INSTALL_DIR and run this script again.'
   }
