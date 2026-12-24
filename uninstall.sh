@@ -33,7 +33,14 @@ info() { printf '%s\n' "$*"; }
 warn() { printf 'WARNING: %s\n' "$*" >&2; }
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
-[[ -d "$INSTALL_DIR" ]] || fail "Installation directory not found: $INSTALL_DIR. Set SLOVOKLAD_INSTALL_DIR if you used a custom location."
+if [[ ! -d "$INSTALL_DIR" ]]; then
+  info "SlovoKlad installation not found. It may already have been removed."
+  info "Nothing was changed."
+  if [[ -z "${SLOVOKLAD_INSTALL_DIR:-}" ]]; then
+    info "If SlovoKlad is installed in a custom location, set SLOVOKLAD_INSTALL_DIR and run this script again."
+  fi
+  exit 0
+fi
 [[ -f "$INSTALL_DIR/.slovoklad-install-marker" ]] || fail "No SlovoKlad installer marker found in $INSTALL_DIR; refusing to remove this directory."
 
 # Prefer the exact locations recorded by the installer, including custom paths.
