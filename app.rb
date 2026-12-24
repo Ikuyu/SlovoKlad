@@ -43,16 +43,26 @@ target_file = CliHandler.handle_arguments
 
 AppConfig.settings.load
 
+# The installer marks a fresh installation so stale settings from an older
+# installation cannot reopen example.json on the first launch.
+first_launch_marker = File.join(APP_ROOT, '.slovoklad-first-launch')
+first_launch = File.file?(first_launch_marker)
+requested_file = target_file.to_s.strip
+
+if first_launch
+  AppConfig.settings.last_opened_filename = nil if requested_file.empty?
+  AppConfig.settings.save
+  File.delete(first_launch_marker)
+end
+
 # An explicit CLI FILE takes precedence; otherwise restore the last library.
-# On a first launch this setting is empty, so the app starts with a blank library.
 APP_STARTUP_TARGET_FILE = begin
-  requested_file = target_file.to_s.strip
   remembered_file = AppConfig.settings.last_opened_filename.to_s.strip
   selected_file = requested_file.empty? ? remembered_file : requested_file
   selected_file.empty? ? nil : selected_file
 end unless defined?(APP_STARTUP_TARGET_FILE)
 
-if target_file && !target_file.to_s.strip.empty?
+if !requested_file.empty?
   AppConfig.settings.last_opened_filename = APP_STARTUP_TARGET_FILE
   AppConfig.settings.save
 end
