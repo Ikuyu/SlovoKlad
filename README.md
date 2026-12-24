@@ -62,7 +62,7 @@ Invoke-WebRequest https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/install
 
 During installation, choose the location for personal SlovoKlad data (default: `Documents/SlovoKlad`). The installer creates a terminal-based graphical shortcut and a `slovoklad` command for launching from any working directory. Personal data is kept separately from the program files.
 
-On macOS, Ghostty or iTerm2 is required; iTerm2 must be version 3.7.3 or newer.
+On macOS, Ghostty or iTerm2 is required; iTerm2 must be version 3.7.3 or newer. On Linux and Windows, Ghostty is the recommended terminal. The installer prefers Ghostty when available; on Windows it falls back to Windows Terminal and then Command Prompt, while on Linux it uses the desktop environment's configured terminal if Ghostty is not installed.
 
 See [the installation guide](INSTALL.md) for prerequisites, data-folder details, terminal configuration, and the settings that still require manual confirmation.
 
