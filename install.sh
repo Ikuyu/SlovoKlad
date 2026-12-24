@@ -9,7 +9,7 @@ FONT_TMP="$(mktemp -d)"
 BACKUP_SUFFIX="$(date +%Y%m%d-%H%M%S)"
 trap 'rm -rf "$FONT_TMP"' EXIT
 
-info() { printf '\n%s\n' "$*"; }
+info() { printf '%s\n' "$*"; }
 warn() { printf 'WARNING: %s\n' "$*" >&2; }
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
