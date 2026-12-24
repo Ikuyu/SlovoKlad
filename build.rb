@@ -226,7 +226,7 @@ def run_with_spinner(message, *command, stdin_data: nil, env: {})
     spinner = Thread.new do
       index = 0
       while running
-        $stderr.print("\r#{CLR_CYAN}#{frames[index % frames.length]}\\e[39m #{message}")
+        $stderr.print("\r#{CLR_CYAN}#{frames[index % frames.length]}\e[39m #{message}")
         $stderr.flush
         index += 1
         sleep 0.1
