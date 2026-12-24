@@ -50,7 +50,7 @@ $answer = if ($env:SLOVOKLAD_UNINSTALL_CONFIRM) {
   Read-KeyChoice 'Continue with uninstall?' @('y','n') 'n'
 }
 if ($answer -notin @('y','yes')) {
-  Info 'Uninstall cancelled.'
+  Info 'Cancelled: uninstall.'
   return
 }
 
@@ -82,7 +82,7 @@ if (Test-Path $FontManifest) {
       $fullFontPath = [IO.Path]::GetFullPath($fontPath)
       $fontRoot = [IO.Path]::GetFullPath($FontDir).TrimEnd('\') + '\'
       if (-not $fullFontPath.StartsWith($fontRoot, [StringComparison]::OrdinalIgnoreCase)) {
-        Write-Warning "Ignoring font path outside the user font directory: $fullFontPath"
+        Write-Warning "Ignored: font path outside the user font directory: $fullFontPath"
         continue
       }
       if ($parts.Count -gt 1 -and $parts[1]) {
@@ -98,9 +98,9 @@ if (Test-Path $FontManifest) {
       }
       Remove-Item -LiteralPath $fullFontPath -Force -ErrorAction SilentlyContinue
     }
-    Info 'Removed fonts installed by SlovoKlad.'
+    Info 'Removed: fonts installed by SlovoKlad.'
   } else {
-    Info 'Keeping fonts installed by SlovoKlad.'
+    Info 'Kept: fonts installed by SlovoKlad.'
   }
 }
 # Back up Ghostty config, then remove only SlovoKlad's marked block.
@@ -112,12 +112,12 @@ if (Test-Path $GhosttyConfig) {
     Copy-Item $GhosttyConfig "$GhosttyConfig.pre-uninstall-$Stamp"
     $updated = [regex]::Replace($configText, $pattern, '')
     Set-Content -LiteralPath $GhosttyConfig -Value $updated -NoNewline -Encoding UTF8
-    Info "Removed the managed Ghostty block (backup: $GhosttyConfig.pre-uninstall-$Stamp)."
+    Info "Removed: SlovoKlad Ghostty settings (backup: $GhosttyConfig.pre-uninstall-$Stamp)."
   }
 }
 
 Remove-Item -LiteralPath $InstallDir -Recurse -Force
-Info 'SlovoKlad program files and installer-created launchers have been removed.'
-Info "Personal data was kept at: $DataDir"
-Info 'Any iTerm2 profile changes or imported key mappings must be reviewed manually; this uninstaller does not alter iTerm2.'
-Info 'Open a new terminal session to refresh PATH.'
+Info 'Removed: SlovoKlad program files and installer-created launchers.'
+Info "Kept: personal data at $DataDir"
+Info 'Not changed: iTerm2 profile settings and imported key mappings. Review these manually if needed.'
+Info 'Next step: open a new terminal session to refresh PATH.'
