@@ -66,7 +66,10 @@ function Read-KeyChoice([string]$Prompt, [string[]]$Choices, [string]$Default) {
 function Require-Command([string]$Name) {
   if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) { throw "$Name is required. Install it and run this installer again." }
 }
-$InstallMode = Read-KeyChoice 'Choose installation type: 1) Ruby environment + Git repository (Preferred) 2) Standalone executable (downloads the ready-to-run release)' @('1', '2') '1'
+Write-Host "Choose how to install SlovoKlad:"
+Write-Host "[1] Ruby environment + Git repository (Preferred)"
+Write-Host "[2] Standalone executable (downloads the ready-to-run release)"
+$InstallMode = Read-KeyChoice 'Select installation' @('1', '2') '1'
 if ($InstallMode -eq '1') { $InstallMode = 'source' } else { $InstallMode = 'standalone' }
 Require-Command curl.exe
 if ($InstallMode -eq 'source') { Require-Command git }
