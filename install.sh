@@ -154,7 +154,7 @@ if [[ -n "${SLOVOKLAD_INSTALL_MODE:-}" ]]; then
 elif [[ -t 0 ]]; then
   info "Choose how to install SlovoKlad:"
   info "  1) Ruby environment + Git repository (Preferred)"
-  info "  2) Standalone executable — downloads the ready-to-run release"
+  info "  2) Standalone executable (downloads the ready-to-run release)"
   INSTALL_ANSWER="$(read_key_choice "Installation type" '[1/2]' '1')"
   case "$INSTALL_ANSWER" in
     1) INSTALL_MODE=source ;;
