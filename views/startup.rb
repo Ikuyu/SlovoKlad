@@ -35,9 +35,12 @@ module StartupView
       content
     end
 
-    # The file is already opened as UTF-8. Preserve valid Unicode glyphs exactly;
-    # only replace malformed byte sequences instead of re-encoding the rows.
-    lines = source.lines.map { |line| line.chomp.scrub }
+    # Strip only explicit line-ending bytes. String#chomp uses the process-wide
+    # input record separator, which may be changed by other application code.
+    # Using it here can strip FIGfont glyph characters from otherwise valid rows.
+    lines = source.lines.map do |line|
+      line.delete_suffix("\n").delete_suffix("\r")
+    end
     return nil if lines.empty?
 
     # FIGfont header: signature/hardblank followed by height and comment_lines.
