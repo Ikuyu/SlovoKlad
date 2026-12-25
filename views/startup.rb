@@ -796,9 +796,9 @@ module StartupView
                      File.basename(configured_font, '.flf')
                    )
 
-    if glyph_probe
-      write_figfont_debug_log(font_path, font_data, app_title, region, glyph_layout)
-    elsif position_probe
+    write_figfont_debug_log(font_path, font_data, app_title, region, glyph_layout) if glyph_probe
+
+    if position_probe
       glyph_layout.each_with_index do |glyph, char_idx|
         style = {
           fg: font_colors[[char_idx, font_colors.length - 1].min],
