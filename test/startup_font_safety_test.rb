@@ -18,6 +18,17 @@ class StartupFontSafetyTest < Minitest::Test
     refute_empty result[:matrix]
   end
 
+  def test_unicode_glyph_fonts_use_legacy_whole_line_rendering
+    %w[calvin_s maxiwi miniwi terminus terminus_dots tubes 3d].each do |font_name|
+      path = File.expand_path("../fonts/#{font_name}.flf", __dir__)
+      font_data = send(:parse_local_flf_font, path)
+
+      refute_nil font_data, "#{font_name} should parse"
+      assert send(:font_title_contains_non_ascii_glyphs?, 'SlovoKlad', font_data),
+             "#{font_name} should use legacy whole-line rendering"
+    end
+  end
+
   def test_russian_startup_logo_has_all_required_pixel_glyphs
     'СЛОВОКЛАД'.each_char do |character|
       glyph = StartupView::STARTUP_PIXEL_FONT.fetch(character)
