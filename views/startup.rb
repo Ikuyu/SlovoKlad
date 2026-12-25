@@ -534,13 +534,14 @@ module StartupView
     if russian_title || AppConfig.settings.startup_screen_use_custom_logo != false
       return if render_custom_startup_logo(tui, frame, region, bg_color)
 
-      fallback_lines = [
-        "#{app_title}",
-        '',
-        '[Window too small for logo]',
-        '',
-        '— Press any key to continue —'
-      ]
+      # Keep the size warning visible even when the terminal is too short
+      # to display the full multi-line startup fallback.
+      size_warning = '[Window too small for pixel logo]'
+      fallback_lines = if reg_height >= 5
+                         [app_title, '', size_warning, '', '— Press any key to continue —']
+                       else
+                         [size_warning]
+                       end
       text_style = { fg: AppConfig.settings.theme_item(:table_header_text), bg: bg_color,
                      modifiers: [:bold] }
       prompt_style = { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color,
