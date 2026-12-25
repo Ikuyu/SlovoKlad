@@ -81,6 +81,7 @@ module StartupView
 
       break if index + height > lines.length
 
+      glyph_start_index = index
       glyph_rows = lines[index, height]
       index += height
       next_ascii_code = code + 1 unless tag
@@ -90,6 +91,17 @@ module StartupView
       endmark = glyph_rows.last.to_s[-1]
       next if endmark.nil?
 
+      debug_glyph = ENV['SLOVOKLAD_DEBUG_FIGFONT_GLYPH'] == '1' &&
+                    'SlovoKlad'.include?(code.chr(Encoding::UTF_8)) rescue false
+      if debug_glyph
+        log_path = File.join(Dir.home, 'slovoklad-figfont-debug.log')
+        File.open(log_path, 'a:utf-8') do |file|
+          file.puts("\\n--- Parser glyph U+#{code.to_s(16).upcase} at source line #{glyph_start_index + 1} ---")
+          file.puts("tag=#{tag && tag[1].inspect} next_ascii_code=#{next_ascii_code} height=#{height} hardblank=#{hardblank.inspect} endmark=#{endmark.inspect}")
+          glyph_rows.each_with_index { |row, row_index| file.puts("raw#{row_index}=#{row.inspect}") }
+        end
+      end
+
       cleaned_rows = glyph_rows.each_with_index.map do |row, row_index|
         # Every FIGcharacter row has one endmark; only the final row has two.
         # Removing up to two from every row can accidentally eat real glyph
@@ -97,6 +109,12 @@ module StartupView
         cleaned = row.delete_suffix(endmark)
         cleaned = cleaned.delete_suffix(endmark) if row_index == height - 1
         cleaned.gsub(hardblank, ' ')
+      end
+
+      if debug_glyph
+        File.open(File.join(Dir.home, 'slovoklad-figfont-debug.log'), 'a:utf-8') do |file|
+          cleaned_rows.each_with_index { |row, row_index| file.puts("clean#{row_index}=#{row.inspect}") }
+        end
       end
 
       begin
