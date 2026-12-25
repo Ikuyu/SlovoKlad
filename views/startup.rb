@@ -94,14 +94,14 @@ module StartupView
       debug_glyph = ENV['SLOVOKLAD_DEBUG_FIGFONT_GLYPH'] == '1' &&
                     code.between?(0, 127) && 'SlovoKlad'.include?(code.chr)
       if debug_glyph
-        log_path = File.join(Dir.home, 'slovoklad-figfont-debug.log')
-        File.open(log_path, 'a:utf-8') do |file|
-          file.puts("\n--- Parser glyph U+#{code.to_s(16).upcase} at source line #{glyph_start_index + 1} ---")
-          file.puts("tag=#{tag && tag[1].inspect} next_ascii_code=#{next_ascii_code} height=#{height} hardblank=#{hardblank.inspect} endmark=#{endmark.inspect}")
-          file.puts("index=#{glyph_start_index} lines_at_index=#{lines[glyph_start_index].inspect}")
-          file.puts("source_at_index=#{source.lines[glyph_start_index].inspect}")
-          file.puts("glyph_rows_first=#{glyph_rows.first.inspect}")
-          glyph_rows.each_with_index { |row, row_index| file.puts("raw#{row_index}=#{row.inspect}") }
+        raw_source_line = source.lines[glyph_start_index]
+        normalized_line = lines[glyph_start_index]
+        File.open(File.join(Dir.home, 'slovoklad-figfont-debug.log'), 'a:utf-8') do |file|
+          file.puts(
+            "U+#{code.to_s(16).upcase}: source=#{source.encoding}/#{source.valid_encoding?} " \
+            "source_line=#{raw_source_line&.encoding}:#{raw_source_line.inspect} " \
+            "normalized=#{normalized_line&.encoding}:#{normalized_line.inspect}"
+          )
         end
       end
 
@@ -137,16 +137,14 @@ module StartupView
   def write_figfont_debug_log(font_path, font_data, app_title, region, glyph_layout)
     log_path = File.join(Dir.home, 'slovoklad-figfont-debug.log')
     File.open(log_path, 'a:utf-8') do |file|
-      file.puts("\n=== Startup FIGfont debug: #{Time.now.utc} ===")
-      file.puts("font=#{File.basename(font_path)} path=#{font_path}")
-      file.puts("title=#{app_title.inspect} viewport=#{region.width}x#{region.height} at #{region.x},#{region.y}")
-      file.puts("font_height=#{font_data[:height]} glyphs=#{glyph_layout.length}")
       glyph_layout.each do |glyph|
-        file.puts("glyph=#{glyph[:char].inspect} codepoint=U+#{glyph[:char].ord.to_s(16).upcase} x=#{glyph[:x]} width=#{glyph[:width]}")
-        Array(glyph[:rows]).each_with_index do |row, index|
-          visible = row.each_char.map { |char| char.match?(/\A\s\z/) ? ' ' : '#' }.join
-          file.puts("  row#{index}=#{row.inspect} bytes=#{row.bytesize} chars=#{row.each_char.count} visible=#{visible.inspect}")
-        end
+        first_row = glyph[:rows]&.first
+        file.puts(
+          "render U+#{glyph[:char].ord.to_s(16).upcase}: " \
+          "row_encoding=#{first_row&.encoding} row=#{first_row.inspect} " \
+          "display_width=#{first_row ? Unicode::DisplayWidth.of(first_row) : 0} " \
+          "rect_width=#{glyph[:width]}"
+        )
       end
     end
     log_path
