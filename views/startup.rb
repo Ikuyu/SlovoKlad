@@ -726,24 +726,31 @@ module StartupView
       glyph_rows ? glyph_rows.map { |row| Unicode::DisplayWidth.of(row) }.max : 4
     end
 
+    # Render each FIGfont glyph in its own terminal cell region. Combining all
+    # glyphs into one rich-text line can cause Unicode-heavy FIGfonts to vanish
+    # in RatatuiRuby, even when their parsed rows and measured widths are valid.
+    centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
+    glyph_styles = font_colors.map do |color|
+      { fg: color, bg: bg_color, modifiers: [:bold] }
+    end
+
     effective_visual_height.times do |line_idx|
-      next_segments = []
+      glyph_x = centered_x
       app_title.each_char.with_index do |char, char_idx|
         glyph_rows = font_data[:matrix][char]
         glyph_line = glyph_rows ? glyph_rows[line_idx].to_s : ''
         glyph_width = glyph_widths[char_idx]
-        padding = [glyph_width - Unicode::DisplayWidth.of(glyph_line), 0].max
+        style = glyph_styles[[char_idx, glyph_styles.length - 1].min]
 
-        next_segments << [glyph_line, font_colors[[char_idx, font_colors.length - 1].min]]
-        next_segments << [' ' * padding, bg_color] if padding.positive?
-        next_segments << [' ', bg_color] if char_idx < app_title.length - 1
+        unless glyph_line.empty?
+          frame.render_widget(
+            tui.paragraph(text: glyph_line, style: style),
+            RatatuiRuby::Layout::Rect.new(glyph_x, start_y + line_idx, glyph_width, 1)
+          )
+        end
+
+        glyph_x += glyph_width + (char_idx < app_title.length - 1 ? 1 : 0)
       end
-
-      centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
-      frame.render_widget(
-        tui.paragraph(text: startup_line_from_segments(next_segments, bg_color)),
-        RatatuiRuby::Layout::Rect.new(centered_x, start_y + line_idx, total_ascii_width, 1)
-      )
     end
 
     # Font notice at + 1.
