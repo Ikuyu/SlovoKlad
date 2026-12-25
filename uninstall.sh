@@ -59,7 +59,10 @@ if [[ "$OS" == Darwin ]]; then
   APP_BUNDLE="/Applications/SlovoKlad.app"
   if [[ -f "$APP_BUNDLE/Contents/Info.plist" ]] &&
      grep -Fq '<string>org.slovoklad.launcher</string>' "$APP_BUNDLE/Contents/Info.plist"; then
-    sudo rm -rf "$APP_BUNDLE"
+    # Try without administrator privileges first; /Applications may be user-writable.
+    if ! rm -rf "$APP_BUNDLE" 2>/dev/null; then
+      sudo rm -rf "$APP_BUNDLE"
+    fi
   fi
   ITERM_PROFILE_PATH="$(cat "$INSTALL_DIR/.slovoklad-iterm-profile-path" 2>/dev/null || true)"
   if [[ -n "$ITERM_PROFILE_PATH" && -f "$ITERM_PROFILE_PATH" ]]; then
