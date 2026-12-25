@@ -758,7 +758,10 @@ module StartupView
       # This deliberately avoids the FIGfont glyph origin and narrow glyph rects.
       glyph = glyph_layout.first
       parsed_rows = glyph[:rows] || []
-      diagnostic_header = "FIGfont parser: #{parsed_rows.length} rows, height #{font_data[:height]}"
+      row_summary = parsed_rows.first(8).map do |row|
+        "#{row.bytesize}b/#{row.each_char.count { |char| !char.match?(/\\s/) }}c"
+      end.join(' ')
+      diagnostic_header = "FIGfont parser: #{parsed_rows.length} rows, height #{font_data[:height]} | #{row_summary}"
       frame.render_widget(
         tui.paragraph(text: diagnostic_header),
         RatatuiRuby::Layout::Rect.new(region.x, region.y, reg_width, 1)
