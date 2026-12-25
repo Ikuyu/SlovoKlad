@@ -9,8 +9,9 @@ $DataDir = if (Test-Path $DataDirFile) { Get-Content $DataDirFile -Raw } else { 
 Write-Host "This will remove SlovoKlad from $InstallDir." -ForegroundColor Cyan
 Write-Host "Personal data will be preserved at $DataDir."
 $answer = Read-Host 'Continue? [y/N]'
-if ($answer -notmatch '^(?i)y
-
+if ($answer -notmatch '^(?i)y$') { return }
+$keepFonts = Read-Host 'Keep installed fonts? [Y/n]'
+$removeFonts = $keepFonts -match '^(?i)n$'
 $BinDirFile = Join-Path $InstallDir '.slovoklad-bin-dir'
 $BinDir = if (Test-Path $BinDirFile) { (Get-Content $BinDirFile -Raw).Trim() } else { Join-Path $InstallDir 'bin' }
 $FontDirFile = Join-Path $InstallDir '.slovoklad-font-dir'
