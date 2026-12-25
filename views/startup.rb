@@ -159,6 +159,12 @@ module StartupView
     'С' => %w[0111 1000 1000 1000 0111]
   }.freeze
 
+  def font_title_contains_non_ascii_glyphs?(app_title, font_data)
+    app_title.each_char.any? do |char|
+      font_data[:matrix][char]&.any? { |row| !row.ascii_only? }
+    end
+  end
+
   def startup_span(content, fg, bg_color)
     RatatuiRuby::Text::Span.new(content: content, style: { fg: fg, bg: bg_color, modifiers: [:bold] })
   end
@@ -707,7 +713,21 @@ module StartupView
       font_data[:matrix].key?(char) ? font_data[:matrix][char].map(&:length).max : 4
     end
 
+    legacy_glyph_rendering = font_title_contains_non_ascii_glyphs?(app_title, font_data)
+
     effective_visual_height.times do |line_idx|
+      centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
+
+      if legacy_glyph_rendering
+        # Preserve the original whole-line rendering for FIGfonts whose glyphs
+        # contain Unicode characters; per-character spans can disrupt their display.
+        frame.render_widget(
+          tui.paragraph(text: final_ascii_lines[line_idx], style: text_style),
+          RatatuiRuby::Layout::Rect.new(centered_x, start_y + line_idx, total_ascii_width, 1)
+        )
+        next
+      end
+
       next_segments = []
       app_title.each_char.with_index do |char, char_idx|
         glyph_rows = font_data[:matrix][char]
@@ -717,7 +737,6 @@ module StartupView
         next_segments << [' ', bg_color] if char_idx < app_title.length - 1
       end
 
-      centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
       frame.render_widget(
         tui.paragraph(text: startup_line_from_segments(next_segments, bg_color)),
         RatatuiRuby::Layout::Rect.new(centered_x, start_y + line_idx, total_ascii_width, 1)
