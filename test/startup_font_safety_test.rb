@@ -60,6 +60,26 @@ class StartupFontSafetyTest < Minitest::Test
     end
   end
 
+  def test_problem_figfonts_have_non_overlapping_glyph_render_positions
+    %w[calvin_s maxiwi miniwi terminus terminus_dots tubes 3d].each do |font_name|
+      path = File.expand_path("../fonts/#{font_name}.flf", __dir__)
+      font_data = send(:parse_local_flf_font, path)
+      layout = send(:build_figfont_glyph_layout, 'SlovoKlad', font_data, 10, 1)
+
+      assert_equal 'SlovoKlad'.length, layout.length, "#{font_name} should lay out every title glyph"
+      layout.each_with_index do |glyph, index|
+        assert_operator glyph[:width], :>, 0, "#{font_name} glyph #{glyph[:char]} should have a positive width"
+        assert glyph[:rows].any? { |row| !row.strip.empty? },
+               "#{font_name} glyph #{glyph[:char]} should retain visible rows"
+        next if index == layout.length - 1
+
+        next_glyph = layout[index + 1]
+        assert_equal glyph[:x] + glyph[:width] + 1, next_glyph[:x],
+                     "#{font_name} glyph positions should not overlap"
+      end
+    end
+  end
+
   def test_russian_startup_logo_has_all_required_pixel_glyphs
     'СЛОВОКЛАД'.each_char do |character|
       glyph = StartupView::STARTUP_PIXEL_FONT.fetch(character)
