@@ -114,7 +114,7 @@ module StartupView
     letter_widths = {}
     app_title.each_char do |char|
       letter_widths[char] = if matrix.key?(char)
-                              matrix[char].map(&:length).max
+                              matrix[char].map { |row| Unicode::DisplayWidth.of(row) }.max
                             else
                               4
                             end
@@ -126,7 +126,8 @@ module StartupView
       app_title.each_char.with_index do |char, char_idx|
         if matrix.key?(char)
           raw_segment = matrix[char][line_idx].to_s
-          padding = [letter_widths[char] - raw_segment.length, 0].max
+          raw_width = Unicode::DisplayWidth.of(raw_segment)
+          padding = [letter_widths[char] - raw_width, 0].max
 
           banner_lines[line_idx] << raw_segment
           banner_lines[line_idx] << (' ' * padding)
@@ -138,7 +139,7 @@ module StartupView
       end
     end
 
-    total_width = banner_lines.first.to_s.length
+    total_width = Unicode::DisplayWidth.of(banner_lines.first.to_s)
     [banner_lines, total_width, height]
   end
 
@@ -719,27 +720,7 @@ module StartupView
     end
 
     legacy_glyph_rendering = font_title_contains_non_ascii_glyphs?(app_title, font_data)
-    diagnostic_font_names = %w[calvin_s maxiwi miniwi terminus terminus_dots tubes 3d]
-    force_ascii_diagnostic = !russian_title &&
-                             diagnostic_font_names.include?(File.basename(configured_font, '.flf'))
-
-    if force_ascii_diagnostic
-      diagnostic_title = 'SlovoKlad'
-      diagnostic_x = region.x + ((reg_width - diagnostic_title.length) / 2).floor
-      diagnostic_y = start_y + ((effective_visual_height - 1) / 2)
-      diagnostic_style = {
-        fg: AppConfig.settings.theme_item(:window_shortcut_section),
-        bg: bg_color,
-        modifiers: [:bold]
-      }
-      frame.render_widget(
-        tui.paragraph(text: diagnostic_title, style: diagnostic_style),
-        RatatuiRuby::Layout::Rect.new(diagnostic_x, diagnostic_y, diagnostic_title.length, 1)
-      )
-    end
-
     effective_visual_height.times do |line_idx|
-      next if force_ascii_diagnostic
       centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
 
       if legacy_glyph_rendering
