@@ -531,7 +531,7 @@ module StartupView
     reg_width = region.width.to_i
     reg_height = region.height.to_i
 
-    if AppConfig.settings.startup_screen_use_custom_logo != false
+    if russian_title || AppConfig.settings.startup_screen_use_custom_logo != false
       return if render_custom_startup_logo(tui, frame, region, bg_color)
 
       fallback_lines = [
