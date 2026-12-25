@@ -23,7 +23,7 @@ class StartupFontSafetyTest < Minitest::Test
       glyph = StartupView::STARTUP_PIXEL_FONT.fetch(character)
 
       assert_equal 5, glyph.length
-      assert glyph.all? { |row| row.match?(/\\A[01]{4}\\z/) }
+      assert glyph.all? { |row| row.match?(/\A[01]{4}\z/) }
     end
   end
 
