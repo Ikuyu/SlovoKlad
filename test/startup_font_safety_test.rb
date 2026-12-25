@@ -83,6 +83,40 @@ class StartupFontSafetyTest < Minitest::Test
     end
   end
 
+  def test_problem_figfonts_render_visible_glyphs_to_a_terminal_buffer
+    require 'ratatui_ruby/test_helper'
+
+    %w[calvin_s maxiwi miniwi terminus terminus_dots tubes 3d].each do |font_name|
+      path = File.expand_path("../fonts/#{font_name}.flf", __dir__)
+      font_data = send(:parse_local_flf_font, path)
+      _lines, total_width, font_height = send(:build_dynamic_flf_banner, 'SlovoKlad', font_data, 1)
+      layout = send(:build_figfont_glyph_layout, 'SlovoKlad', font_data, (122 - total_width) / 2, 1)
+      visual_height = font_height
+      start_y = (30 - (visual_height + 3)) / 2
+
+      with_test_terminal(122, 30) do
+        tui = RatatuiRuby::TUI.new
+        RatatuiRuby.draw do |frame|
+          visual_height.times do |line_idx|
+            layout.each do |glyph|
+              glyph_line = glyph[:rows] ? glyph[:rows][line_idx].to_s : ''
+              next if glyph_line.empty?
+
+              frame.render_widget(
+                tui.paragraph(text: glyph_line),
+                RatatuiRuby::Layout::Rect.new(glyph[:x], start_y + line_idx, glyph[:width], 1)
+              )
+            end
+          end
+        end
+
+        rendered_rows = buffer_content.drop(start_y).take(visual_height)
+        assert rendered_rows.any? { |row| !row.strip.empty? },
+               "#{font_name} should render visible FIGfont pixels into the terminal buffer"
+      end
+    end
+  end
+
   def test_russian_startup_logo_has_all_required_pixel_glyphs
     'СЛОВОКЛАД'.each_char do |character|
       glyph = StartupView::STARTUP_PIXEL_FONT.fetch(character)
