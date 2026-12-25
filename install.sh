@@ -74,10 +74,8 @@ read_key_choice() {
       printf 'Please press one of the displayed keys.\n' >&2
     done
   else
-    IFS= read -r answer || true
-    answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
-    [[ -z "$answer" ]] && answer="$default"
-    printf '%s' "$answer"
+    # Never read from stdin here: the installer itself may be running via curl | bash.
+    printf '%s' "$default"
   fi
 }
 ask_to_install() {
@@ -146,16 +144,26 @@ ensure_native_dependencies() {
   command -v make >/dev/null 2>&1 || fail "make is still unavailable after dependency installation."
   pkg-config --exists fribidi || fail "GNU FriBidi development files are still unavailable after dependency installation."
 }
-INSTALL_MODE=standalone
-info "Choose how to install SlovoKlad:"
-info "  1) Standalone executable — downloads the ready-to-run release (no Ruby toolchain required)"
-info "  2) Ruby environment + Git repository (Preferred) — installs Ruby with Mise and gems with Bundler"
-INSTALL_ANSWER="$(read_key_choice "Installation type" '[1/2]' '2')"
-case "$INSTALL_ANSWER" in
-  1) INSTALL_MODE=standalone ;;
-  2) INSTALL_MODE=source ;;
-  *) fail "Choose 1 for standalone or 2 for the Ruby + Git installation." ;;
-esac
+INSTALL_MODE=source
+if [[ -n "${SLOVOKLAD_INSTALL_MODE:-}" ]]; then
+  case "${SLOVOKLAD_INSTALL_MODE,,}" in
+    standalone|1) INSTALL_MODE=standalone ;;
+    source|2) INSTALL_MODE=source ;;
+    *) fail "SLOVOKLAD_INSTALL_MODE must be 'standalone' or 'source'." ;;
+  esac
+elif [[ -t 0 ]]; then
+  info "Choose how to install SlovoKlad:"
+  info "  1) Standalone executable — downloads the ready-to-run release (no Ruby toolchain required)"
+  info "  2) Ruby environment + Git repository (Preferred) — installs Ruby with Mise and gems with Bundler"
+  INSTALL_ANSWER="$(read_key_choice "Installation type" '[1/2]' '2')"
+  case "$INSTALL_ANSWER" in
+    1) INSTALL_MODE=standalone ;;
+    2) INSTALL_MODE=source ;;
+    *) fail "Choose 1 for standalone or 2 for the Ruby + Git installation." ;;
+  esac
+else
+  info "Non-interactive install: using the preferred Ruby + Git installation. Set SLOVOKLAD_INSTALL_MODE=standalone to choose the standalone release."
+fi
 if [[ "$INSTALL_MODE" == source ]]; then ensure_native_dependencies; fi
 
 DOCUMENTS_DIR="$HOME/Documents"
