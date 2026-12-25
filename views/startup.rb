@@ -149,7 +149,14 @@ module StartupView
     'L' => %w[1000 1000 1000 1000 1111],
     'O' => %w[0110 1001 1001 1001 0110],
     'S' => %w[0111 1000 0110 0001 1110],
-    'V' => %w[1001 1001 1001 0110 0110]
+    'V' => %w[1001 1001 1001 0110 0110],
+    'А' => %w[0110 1001 1111 1001 1001],
+    'В' => %w[1110 1001 1110 1001 1110],
+    'Д' => %w[0110 1001 1001 1111 1001],
+    'К' => %w[1001 1010 1100 1010 1001],
+    'Л' => %w[0011 0101 1001 1001 1001],
+    'О' => %w[0110 1001 1001 1001 0110],
+    'С' => %w[0111 1000 1000 1000 0111]
   }.freeze
 
   def startup_span(content, fg, bg_color)
@@ -387,7 +394,7 @@ module StartupView
     green = color.call(:window_title)
     width = region.width.to_i
     height = region.height.to_i
-    word = 'SLOVOKLAD'
+    word = CliHandler.options[:russian_title] == true ? 'СЛОВОКЛАД' : 'SLOVOKLAD'
     glyphs = word.chars.map do |char|
       STARTUP_PIXEL_FONT.fetch(char).map do |row|
         row.chars.map { |pixel| pixel * 2 }.join.tr('1', '█').tr('0', ' ')
@@ -519,7 +526,8 @@ module StartupView
     bg_block = RatatuiRuby::Widgets::Block.new(style: { bg: bg_color }, borders: [:none])
     frame.render_widget(bg_block, region)
 
-    app_title = @app_name.to_s
+    russian_title = CliHandler.options[:russian_title] == true
+    app_title = russian_title ? 'СловоКлад' : @app_name.to_s
     reg_width = region.width.to_i
     reg_height = region.height.to_i
 
@@ -546,6 +554,28 @@ module StartupView
         frame.render_widget(
           tui.paragraph(text: line_content, style: idx.zero? ? text_style : prompt_style),
           RatatuiRuby::Layout::Rect.new(centered_x, start_y + idx, [line_w, reg_width].min, 1)
+        )
+      end
+      return
+    end
+
+    # FIGfonts generally do not contain Cyrillic glyphs. When the custom logo is
+    # disabled, render the Russian brand name as ordinary terminal text instead.
+    if russian_title
+      title_style = { fg: AppConfig.settings.theme_item(:table_header_text), bg: bg_color,
+                      modifiers: [:bold] }
+      prompt_style = { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color,
+                       modifiers: %i[dim] }
+      lines = [app_title, '', '— Press any key to continue —']
+      start_y = region.y + [((reg_height - lines.length) / 2).floor, 0].max
+      lines.each_with_index do |line_content, idx|
+        line_width = line_content.length
+        centered_x = region.x + [((reg_width - line_width) / 2).floor, 0].max
+        next unless (start_y + idx) < (region.y + reg_height)
+
+        frame.render_widget(
+          tui.paragraph(text: line_content, style: idx.zero? ? title_style : prompt_style),
+          RatatuiRuby::Layout::Rect.new(centered_x, start_y + idx, [line_width, reg_width].min, 1)
         )
       end
       return
