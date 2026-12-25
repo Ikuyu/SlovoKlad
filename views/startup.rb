@@ -113,6 +113,27 @@ module StartupView
 
   # Return stable cell positions for each FIGfont character. Rendering each
   # glyph separately avoids Unicode-heavy banners disappearing as rich-text spans.
+  def write_figfont_debug_log(font_path, font_data, app_title, region, glyph_layout)
+    log_path = File.join(Dir.home, 'slovoklad-figfont-debug.log')
+    File.open(log_path, 'a:utf-8') do |file|
+      file.puts("\\n=== Startup FIGfont debug: #{Time.now.utc.iso8601} ===")
+      file.puts("font=#{File.basename(font_path)} path=#{font_path}")
+      file.puts("title=#{app_title.inspect} viewport=#{region.width}x#{region.height} at #{region.x},#{region.y}")
+      file.puts("font_height=#{font_data[:height]} glyphs=#{glyph_layout.length}")
+      glyph_layout.each do |glyph|
+        file.puts("glyph=#{glyph[:char].inspect} codepoint=U+#{glyph[:char].ord.to_s(16).upcase} x=#{glyph[:x]} width=#{glyph[:width]}")
+        Array(glyph[:rows]).each_with_index do |row, index|
+          visible = row.each_char.map { |char| char.match?(/\\A\\s\\z/) ? ' ' : '#' }.join
+          file.puts("  row#{index}=#{row.inspect} bytes=#{row.bytesize} chars=#{row.each_char.count} visible=#{visible.inspect}")
+        end
+      end
+    end
+    log_path
+  rescue StandardError => error
+    warn("SlovoKlad FIGfont debug log failed: #{error.class}: #{error.message}")
+    nil
+  end
+
   def build_figfont_glyph_layout(app_title, font_data, start_x, spacing)
     x = start_x
     app_title.each_char.with_index.map do |char, char_idx|
@@ -754,25 +775,7 @@ module StartupView
                    )
 
     if glyph_probe
-      # Render parser output as plain ASCII at the full startup viewport width.
-      # This deliberately avoids the FIGfont glyph origin and narrow glyph rects.
-      glyph = glyph_layout.first
-      parsed_rows = glyph[:rows] || []
-      row_summary = parsed_rows.first(8).map do |row|
-        "#{row.bytesize}b/#{row.each_char.count { |char| !char.match?(/\\s/) }}c"
-      end.join(' ')
-      diagnostic_header = "FIGfont parser: #{parsed_rows.length} rows, height #{font_data[:height]} | #{row_summary}"
-      frame.render_widget(
-        tui.paragraph(text: diagnostic_header),
-        RatatuiRuby::Layout::Rect.new(region.x, region.y, reg_width, 1)
-      )
-      parsed_rows.each_with_index do |glyph_line, line_idx|
-        diagnostic_line = glyph_line.gsub(/[^\s]/, '#')
-        frame.render_widget(
-          tui.paragraph(text: diagnostic_line),
-          RatatuiRuby::Layout::Rect.new(region.x, region.y + line_idx + 1, reg_width, 1)
-        )
-      end
+      write_figfont_debug_log(font_path, font_data, app_title, region, glyph_layout)
     elsif position_probe
       glyph_layout.each_with_index do |glyph, char_idx|
         style = {
