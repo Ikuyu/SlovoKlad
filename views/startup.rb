@@ -724,15 +724,22 @@ module StartupView
       centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
 
       if legacy_glyph_rendering
-        # Preserve the original whole-line rendering for FIGfonts whose glyphs
-        # contain Unicode characters; per-character spans can disrupt their display.
-        frame.render_widget(
-          tui.paragraph(
-            text: final_ascii_lines[line_idx],
-            style: { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color }
-          ),
-          RatatuiRuby::Layout::Rect.new(centered_x, start_y + line_idx, total_ascii_width, 1)
-        )
+        # Diagnostic substitute: these Unicode FIGfonts currently render no
+        # visible title on the user's terminal. Put plain ASCII text in the
+        # same banner area to determine whether the rendering region works.
+        if line_idx.zero?
+          diagnostic_title = 'SlovoKlad'
+          diagnostic_x = region.x + ((reg_width - diagnostic_title.length) / 2).floor
+          diagnostic_y = start_y + (effective_visual_height / 2)
+          frame.render_widget(
+            tui.paragraph(
+              text: diagnostic_title,
+              style: { fg: AppConfig.settings.theme_item(:window_shortcut_section),
+                       bg: bg_color, modifiers: [:bold] }
+            ),
+            RatatuiRuby::Layout::Rect.new(diagnostic_x, diagnostic_y, diagnostic_title.length, 1)
+          )
+        end
         next
       end
 
