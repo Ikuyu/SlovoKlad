@@ -748,7 +748,29 @@ module StartupView
                        File.basename(configured_font, '.flf')
                      )
 
-    if position_probe
+    glyph_probe = ENV['SLOVOKLAD_DEBUG_FIGFONT_GLYPH'] == '1' &&
+                   %w[calvin_s maxiwi miniwi terminus terminus_dots tubes 3d].include?(
+                     File.basename(configured_font, '.flf')
+                   )
+
+    if glyph_probe
+      # Render only the first FIGfont character, but give each row the full
+      # remaining viewport width and use the terminal's default background
+      # and weight. This isolates glyph clipping and styling from glyph data.
+      glyph = glyph_layout.first
+      effective_visual_height.times do |line_idx|
+        glyph_line = glyph[:rows] ? glyph[:rows][line_idx].to_s : ''
+        next if glyph_line.empty?
+
+        frame.render_widget(
+          tui.paragraph(text: glyph_line, style: { fg: font_colors[0] }),
+          RatatuiRuby::Layout::Rect.new(
+            glyph[:x], start_y + line_idx,
+            [region.x + reg_width - glyph[:x], 1].max, 1
+          )
+        )
+      end
+    elsif position_probe
       glyph_layout.each_with_index do |glyph, char_idx|
         style = {
           fg: font_colors[[char_idx, font_colors.length - 1].min],
