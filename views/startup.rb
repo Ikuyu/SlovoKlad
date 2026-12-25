@@ -704,15 +704,44 @@ module StartupView
     prompt_style = { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color,
                      modifiers: %i[dim] }
 
-    # Render each FIGfont banner as one complete line, as in the original
-    # renderer. Per-character colored spans caused several Unicode FIGfonts
-    # to disappear in the terminal.
-    final_ascii_lines.each_with_index do |line_content, line_idx|
-      next if line_idx >= effective_visual_height
+    # Keep the original banner geometry, but apply the logo palette per glyph.
+    # FIGfont rows can contain multi-column Unicode characters, so use terminal
+    # display width (not String#length) for both glyph sizing and padding.
+    contrast_palette = startup_contrast_palette(
+      AppConfig.settings, AppThemes::THEME_DATA[:default], bg_color
+    )
+    font_colors = [
+      contrast_palette[:search_results_background],
+      contrast_palette[:search_results_background],
+      contrast_palette[:search_results_background],
+      contrast_palette[:window_shortcut_section],
+      contrast_palette[:selected_row_background],
+      contrast_palette[:window_title],
+      contrast_palette[:foreground],
+      contrast_palette[:foreground],
+      contrast_palette[:foreground]
+    ]
+    glyph_widths = app_title.each_char.map do |char|
+      glyph_rows = font_data[:matrix][char]
+      glyph_rows ? glyph_rows.map { |row| Unicode::DisplayWidth.of(row) }.max : 4
+    end
+
+    effective_visual_height.times do |line_idx|
+      next_segments = []
+      app_title.each_char.with_index do |char, char_idx|
+        glyph_rows = font_data[:matrix][char]
+        glyph_line = glyph_rows ? glyph_rows[line_idx].to_s : ''
+        glyph_width = glyph_widths[char_idx]
+        padding = [glyph_width - Unicode::DisplayWidth.of(glyph_line), 0].max
+
+        next_segments << [glyph_line, font_colors[[char_idx, font_colors.length - 1].min]]
+        next_segments << [' ' * padding, bg_color] if padding.positive?
+        next_segments << [' ', bg_color] if char_idx < app_title.length - 1
+      end
 
       centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
       frame.render_widget(
-        tui.paragraph(text: line_content, style: text_style),
+        tui.paragraph(text: startup_line_from_segments(next_segments, bg_color)),
         RatatuiRuby::Layout::Rect.new(centered_x, start_y + line_idx, total_ascii_width, 1)
       )
     end
