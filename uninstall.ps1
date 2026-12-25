@@ -6,8 +6,8 @@ if (-not (Test-Path $Marker)) { throw "No installer-managed SlovoKlad installati
 
 $DataDirFile = Join-Path $InstallDir '.slovoklad-data-dir'
 $DataDir = if (Test-Path $DataDirFile) { Get-Content $DataDirFile -Raw } else { '(unknown)' }
-Write-Host "This will remove SlovoKlad from $InstallDir." -ForegroundColor Cyan
-Write-Host "Personal data will be preserved at $DataDir."
+Write-Host "This will remove the SlovoKlad application installed at: $InstallDir" -ForegroundColor Cyan
+Write-Host "Personal data will be kept at: $DataDir"
 
 Write-Host -NoNewline 'Continue? [y/N] '
 $answer = [Console]::ReadKey($true)
