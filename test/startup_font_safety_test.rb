@@ -29,6 +29,22 @@ class StartupFontSafetyTest < Minitest::Test
     end
   end
 
+  def test_unicode_figfont_banners_use_terminal_display_width
+    %w[calvin_s maxiwi miniwi terminus terminus_dots tubes 3d].each do |font_name|
+      path = File.expand_path("../fonts/#{font_name}.flf", __dir__)
+      font_data = send(:parse_local_flf_font, path)
+      lines, total_width, = send(:build_dynamic_flf_banner, 'SlovoKlad', font_data, 1)
+
+      refute lines.all?(&:empty?), "#{font_name} should produce visible banner rows"
+      assert_equal Unicode::DisplayWidth.of(lines.first), total_width,
+                   "#{font_name} should report terminal cell width"
+      lines.each do |line|
+        assert_equal total_width, Unicode::DisplayWidth.of(line),
+                     "#{font_name} banner rows should have consistent display width"
+      end
+    end
+  end
+
   def test_russian_startup_logo_has_all_required_pixel_glyphs
     'СЛОВОКЛАД'.each_char do |character|
       glyph = StartupView::STARTUP_PIXEL_FONT.fetch(character)
