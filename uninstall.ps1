@@ -11,7 +11,10 @@ Write-Host "Personal data will be preserved at $DataDir."
 $answer = Read-Host 'Continue? [y/N]'
 if ($answer -notmatch '^(?i)y$') { return }
 
-$BinDir = Join-Path $InstallDir 'bin'
+$BinDirFile = Join-Path $InstallDir '.slovoklad-bin-dir'
+$BinDir = if (Test-Path $BinDirFile) { (Get-Content $BinDirFile -Raw).Trim() } else { Join-Path $InstallDir 'bin' }
+$FontDirFile = Join-Path $InstallDir '.slovoklad-font-dir'
+$FontDir = if (Test-Path $FontDirFile) { (Get-Content $FontDirFile -Raw).Trim() } else { Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts' }
 $Launcher = Join-Path $BinDir 'slovoklad.cmd'
 if ((Test-Path $Launcher) -and (Select-String -Path $Launcher -SimpleMatch $InstallDir -Quiet)) {
   Remove-Item -LiteralPath $Launcher -Force
@@ -25,6 +28,9 @@ if (Test-Path $FontManifest) {
     $parts = $line -split '\|', 2
     if ($parts.Count -ne 2) { continue }
     $fontPath, $displayName = $parts
+    $fontRoot = [IO.Path]::GetFullPath($FontDir).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
+    try { $resolvedFontPath = [IO.Path]::GetFullPath($fontPath) } catch { continue }
+    if (-not $resolvedFontPath.StartsWith($fontRoot, [StringComparison]::OrdinalIgnoreCase)) { continue }
     $registered = Get-ItemProperty -Path $FontRegistry -Name $displayName -ErrorAction SilentlyContinue
     if ($registered -and $registered.PSObject.Properties[$displayName] -and
         [string]$registered.$displayName -eq $fontPath) {
