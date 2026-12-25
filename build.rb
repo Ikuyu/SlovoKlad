@@ -1064,6 +1064,11 @@ def build_executable(ruby_version: nil)
   platform_dir = File.join(DIST_DIR, platform)
   FileUtils.mkdir_p(platform_dir)
 
+  # Remove legacy platform-specific installers from previous builds.
+  %w[macos linux].each do |target_platform|
+    FileUtils.rm_f(File.join(DIST_DIR, target_platform, 'install.sh'))
+  end
+
   extension = platform == 'windows' ? '.exe' : ''
   output = File.join(platform_dir, "#{name}#{extension}")
   previous_output = File.join(platform_dir, "Slovoklad#{extension}")
