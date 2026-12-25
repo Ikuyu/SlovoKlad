@@ -14,17 +14,21 @@ APP_DIR="$(cat "$INSTALL_DIR/.slovoklad-app-dir" 2>/dev/null || true)"
 
 printf 'This will remove the SlovoKlad application installed at:\n  %s\n' "$INSTALL_DIR"
 printf 'Personal data will be kept at:\n  %s\n' "${DATA_DIR:-unknown}"
-printf 'Fonts and installer-managed launchers/configuration will be removed where ownership is recorded.\n'
+printf 'Installer-managed launchers and configuration will be removed.\n'
 read -r -p 'Continue? [y/N] ' answer
 answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
 [[ "$answer" == y ]] || exit 0
+read -r -p 'Keep installed fonts? [Y/n] ' keep_fonts
+keep_fonts="$(printf '%s' "$keep_fonts" | tr '[:upper:]' '[:lower:]')"
+REMOVE_FONTS=0
+[[ "$keep_fonts" == n ]] && REMOVE_FONTS=1
 
 if [[ -n "$BIN_DIR" && -f "$BIN_DIR/slovoklad" && ! -L "$BIN_DIR/slovoklad" ]] &&
    grep -Fq "$INSTALL_DIR" "$BIN_DIR/slovoklad"; then
   rm -f "$BIN_DIR/slovoklad"
 fi
 
-if [[ -f "$INSTALL_DIR/.slovoklad-installed-fonts" && -n "$FONT_DIR" ]]; then
+if [[ "$REMOVE_FONTS" == 1 && -f "$INSTALL_DIR/.slovoklad-installed-fonts" && -n "$FONT_DIR" ]]; then
   while IFS= read -r font; do
     [[ -n "$font" && "$font" == "$FONT_DIR/"* ]] && rm -f -- "$font"
   done < "$INSTALL_DIR/.slovoklad-installed-fonts"
