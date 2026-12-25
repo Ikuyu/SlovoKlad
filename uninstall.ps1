@@ -9,12 +9,12 @@ $DataDir = if (Test-Path $DataDirFile) { Get-Content $DataDirFile -Raw } else { 
 Write-Host "Application to remove: $InstallDir" -ForegroundColor Cyan
 Write-Host "Personal data will be kept at: $DataDir"
 
-Write-Host -NoNewline 'Continue? [y/N] '
+Write-Host -NoNewline 'Continue? [y/N]: '
 $answer = [Console]::ReadKey($true)
 Write-Host $answer.KeyChar
 if ($answer.KeyChar -notmatch '^(?i)y$') { return }
 
-Write-Host -NoNewline 'Keep installed fonts? [Y/n] '
+Write-Host -NoNewline 'Keep installed fonts? [Y/n]: '
 $keepFonts = [Console]::ReadKey($true)
 Write-Host $keepFonts.KeyChar
 $removeFonts = $keepFonts.KeyChar -match '^(?i)n$'
