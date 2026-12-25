@@ -740,20 +740,42 @@ module StartupView
     centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
     glyph_layout = build_figfont_glyph_layout(app_title, font_data, centered_x, 1)
 
-    effective_visual_height.times do |line_idx|
-      glyph_layout.each_with_index do |glyph, char_idx|
-        glyph_line = glyph[:rows] ? glyph[:rows][line_idx].to_s : ''
-        next if glyph_line.empty?
+    # Diagnostic override: draw each character in the terminal's regular text
+    # font at the exact FIGfont glyph origin. This separates layout/viewport
+    # problems from FIGfont glyph rendering problems.
+    position_probe = ENV['SLOVOKLAD_DEBUG_FIGFONT_POSITIONS'] == '1' &&
+                     %w[calvin_s maxiwi miniwi terminus terminus_dots tubes 3d].include?(
+                       File.basename(configured_font, '.flf')
+                     )
 
+    if position_probe
+      glyph_layout.each_with_index do |glyph, char_idx|
         style = {
           fg: font_colors[[char_idx, font_colors.length - 1].min],
           bg: bg_color,
           modifiers: [:bold]
         }
         frame.render_widget(
-          tui.paragraph(text: glyph_line, style: style),
-          RatatuiRuby::Layout::Rect.new(glyph[:x], start_y + line_idx, glyph[:width], 1)
+          tui.paragraph(text: glyph[:char].to_s, style: style),
+          RatatuiRuby::Layout::Rect.new(glyph[:x], start_y, [glyph[:width], 1].max, 1)
         )
+      end
+    else
+      effective_visual_height.times do |line_idx|
+        glyph_layout.each_with_index do |glyph, char_idx|
+          glyph_line = glyph[:rows] ? glyph[:rows][line_idx].to_s : ''
+          next if glyph_line.empty?
+
+          style = {
+            fg: font_colors[[char_idx, font_colors.length - 1].min],
+            bg: bg_color,
+            modifiers: [:bold]
+          }
+          frame.render_widget(
+            tui.paragraph(text: glyph_line, style: style),
+            RatatuiRuby::Layout::Rect.new(glyph[:x], start_y + line_idx, glyph[:width], 1)
+          )
+        end
       end
     end
 
