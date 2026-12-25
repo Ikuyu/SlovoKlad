@@ -595,7 +595,12 @@ module StartupView
       return
     end
 
-    text_style = { fg: AppConfig.settings.theme_item(:table_header_text), bg: bg_color, modifiers: [:bold] }
+    # Use the same contrast-safe theme palette as the custom startup logo so
+    # FIGfont glyphs remain visible against the active background.
+    contrast_palette = startup_contrast_palette(
+      AppConfig.settings, AppThemes::THEME_DATA[:default], bg_color
+    )
+    text_style = { fg: contrast_palette[:table_header_text], bg: bg_color, modifiers: [:bold] }
     prompt_style = { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color,
                      modifiers: %i[dim] }
 
