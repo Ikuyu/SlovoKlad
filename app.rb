@@ -2138,7 +2138,11 @@ class RatatuiRubyApp
 
     is_input_active = %i[command_mode popup].include?(@active_focus) || (defined?(@popup) && @popup&.active?)
 
-    if two_of_a_kind_draw_animation_active?
+    if @active_focus == :startup_screen && @startup_animation_started_at &&
+       Process.clock_gettime(Process::CLOCK_MONOTONIC) - @startup_animation_started_at < 1.8
+      # Keep the mosaic title animation moving while remaining responsive to input.
+      tui.poll_event(timeout: 0.04)
+    elsif two_of_a_kind_draw_animation_active?
       # Render again every 40 ms while the timer is running.
       tui.poll_event(timeout: 0.04)
     elsif @tree_drag_selecting || @table_drag_selecting
