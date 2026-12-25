@@ -52,7 +52,7 @@ module StartupView
       0
     end
     comment_lines = begin
-      Integer(header_parts[4], 10)
+      Integer(header_parts[5], 10)
     rescue StandardError
       0
     end
