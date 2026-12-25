@@ -971,168 +971,9 @@ def create_macos_app_bundle
 end
 
 
-def create_macos_installer
-  return unless current_platform == 'macos'
 
-  platform_dir = File.join(DIST_DIR, 'macos')
-  installer = File.join(platform_dir, 'install.sh')
 
-  script = <<~'BASH'
-    #!/bin/bash
-    set -euo pipefail
 
-    SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-    SOURCE_APP="$SCRIPT_DIR/Slovoklad.app"
-    APPLICATIONS_DIR="/Applications"
-    TARGET_APP="$APPLICATIONS_DIR/Slovoklad.app"
-    TEMP_APP="$APPLICATIONS_DIR/.Slovoklad.app.installing"
-
-    if [ ! -d "$SOURCE_APP" ]; then
-      echo "Error: Slovoklad.app was not found next to this installer." >&2
-      exit 1
-    fi
-
-    echo "Installing SlovoKlad into /Applications..."
-
-    if [ -w "$APPLICATIONS_DIR" ]; then
-      rm -rf "$TEMP_APP"
-      ditto "$SOURCE_APP" "$TEMP_APP"
-      rm -rf "$TARGET_APP"
-      mv "$TEMP_APP" "$TARGET_APP"
-    else
-      sudo rm -rf "$TEMP_APP"
-      sudo ditto "$SOURCE_APP" "$TEMP_APP"
-      sudo rm -rf "$TARGET_APP"
-      sudo mv "$TEMP_APP" "$TARGET_APP"
-    fi
-
-    echo "SlovoKlad is installed at /Applications/Slovoklad.app"
-    echo "You can now launch it from Applications, Finder, or Spotlight."
-  BASH
-
-  File.write(installer, script)
-  FileUtils.chmod(0o755, installer)
-
-  success("macOS installer created: #{installer}")
-end
-
-def select_linux_terminal
-  return unless current_platform == 'linux'
-
-  default_terminal = 'ghostty'
-  print "Terminal command [#{default_terminal}]: "
-  terminal = STDIN.gets.to_s.strip
-  terminal = default_terminal if terminal.empty?
-
-  unless terminal.match?(/\A[a-zA-Z0-9._+-]+\z/)
-    error('Enter only the terminal executable name, without arguments or a path.')
-    exit(1)
-  end
-
-  info("Linux terminal selected: #{terminal}")
-  terminal
-end
-
-def create_linux_desktop_entry(terminal_command)
-  return unless current_platform == 'linux'
-
-  platform_dir = File.join(DIST_DIR, 'linux')
-  executable = File.join(platform_dir, application_name)
-  icon = File.join(platform_dir, 'Slovoklad.png')
-  desktop_file = File.join(platform_dir, 'Slovoklad.desktop')
-
-  unless File.file?(executable) && File.file?(icon)
-    error('Linux executable or PNG icon is missing.')
-    exit(1)
-  end
-
-  info('Creating Linux desktop entry...')
-
-  escape_exec = lambda do |path|
-    path.gsub(/[\\\"`$]/) { |char| "\\#{char}" }
-  end
-
-  desktop_entry = <<~DESKTOP
-    [Desktop Entry]
-    Version=1.0
-    Type=Application
-    Name=SlovoKlad
-    Comment=SlovoKlad study application
-    Exec=#{terminal_command} -e #{escape_exec.call(executable)}
-    Path=#{platform_dir}
-    Icon=#{icon}
-    Terminal=false
-    Categories=Education;
-    StartupNotify=false
-  DESKTOP
-
-  File.write(desktop_file, desktop_entry)
-  FileUtils.chmod(0o755, desktop_file)
-
-  success("Linux desktop entry created: #{desktop_file}")
-end
-
-def create_linux_installer(terminal_command)
-  return unless current_platform == 'linux'
-
-  platform_dir = File.join(DIST_DIR, 'linux')
-  installer = File.join(platform_dir, 'install.sh')
-
-  script = <<~'BASH'
-    #!/bin/bash
-    set -e
-
-    SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-    APP_DIR="$HOME/.local/share/slovoklad"
-    APPLICATIONS_DIR="$HOME/.local/share/applications"
-
-    mkdir -p "$APP_DIR" "$APPLICATIONS_DIR"
-
-    cp "$SCRIPT_DIR/__APP_EXECUTABLE__" "$APP_DIR/__APP_EXECUTABLE__"
-    cp "$SCRIPT_DIR/Slovoklad.png" "$APP_DIR/Slovoklad.png"
-    chmod +x "$APP_DIR/__APP_EXECUTABLE__"
-
-    escape_desktop_value() {
-      local value="$1"
-      value="${value//\\/\\\\}"
-      value="${value//\"/\\\"}"
-      value="${value//\`/\\\`}"
-      value="${value//\$/\\\$}"
-      printf '%s' "$value"
-    }
-
-    EXEC_PATH="$(escape_desktop_value "$APP_DIR/__APP_EXECUTABLE__")"
-    APP_PATH="$(escape_desktop_value "$APP_DIR")"
-    ICON_PATH="$(escape_desktop_value "$APP_DIR/Slovoklad.png")"
-    TERMINAL_COMMAND="__TERMINAL_COMMAND__"
-
-    cat > "$APPLICATIONS_DIR/Slovoklad.desktop" <<EOF
-    [Desktop Entry]
-    Version=1.0
-    Type=Application
-    Name=SlovoKlad
-    Comment=SlovoKlad study application
-    Exec=$TERMINAL_COMMAND -e $EXEC_PATH
-    Path=$APP_PATH
-    Icon=$ICON_PATH
-    Terminal=false
-    Categories=Education;
-    StartupNotify=false
-    EOF
-
-    chmod +x "$APPLICATIONS_DIR/Slovoklad.desktop"
-
-    echo "SlovoKlad has been installed in your application menu."
-  BASH
-
-  script = script.sub('__TERMINAL_COMMAND__', terminal_command)
-  script = script.gsub('__APP_EXECUTABLE__', application_name)
-
-  File.write(installer, script)
-  FileUtils.chmod(0o755, installer)
-
-  success("Linux installer created: #{installer}")
-end
 
 def ensure_icon_tools
   platform = current_platform
@@ -1216,7 +1057,7 @@ def tebako_payload_id(directory)
 end
 
 
-def build_executable(terminal_command = nil, ruby_version: nil)
+def build_executable(ruby_version: nil)
   platform = current_platform
   name = application_name
 
@@ -1279,9 +1120,6 @@ def build_executable(terminal_command = nil, ruby_version: nil)
   success("Executable created: #{output} (Tebako package identity: #{package_name}@0.0.0)")
 
   create_macos_app_bundle
-  create_macos_installer
-  create_linux_desktop_entry(terminal_command)
-  create_linux_installer(terminal_command)
 
   if platform == 'windows'
     minimum_size = 20 * 1024 * 1024
@@ -1332,8 +1170,7 @@ begin
   info("Tebako Ruby runtime version: #{ruby_version}")
   prepare_staging_directory
   prepare_icon_assets
-  terminal_command = select_linux_terminal
-  build_executable(terminal_command, ruby_version: ruby_version)
+  build_executable(ruby_version: ruby_version)
 
   puts
   success('Build completed successfully.')
