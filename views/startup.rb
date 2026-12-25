@@ -719,27 +719,38 @@ module StartupView
     end
 
     legacy_glyph_rendering = font_title_contains_non_ascii_glyphs?(app_title, font_data)
+    diagnostic_font_names = %w[calvin_s maxiwi miniwi terminus terminus_dots tubes 3d]
+    force_ascii_diagnostic = !russian_title &&
+                             diagnostic_font_names.include?(File.basename(configured_font, '.flf'))
+
+    if force_ascii_diagnostic
+      diagnostic_title = 'SlovoKlad'
+      diagnostic_x = region.x + ((reg_width - diagnostic_title.length) / 2).floor
+      diagnostic_y = start_y + ((effective_visual_height - 1) / 2)
+      diagnostic_style = {
+        fg: AppConfig.settings.theme_item(:window_shortcut_section),
+        bg: bg_color,
+        modifiers: [:bold]
+      }
+      frame.render_widget(
+        tui.paragraph(text: diagnostic_title, style: diagnostic_style),
+        RatatuiRuby::Layout::Rect.new(diagnostic_x, diagnostic_y, diagnostic_title.length, 1)
+      )
+    end
 
     effective_visual_height.times do |line_idx|
+      next if force_ascii_diagnostic
       centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
 
       if legacy_glyph_rendering
-        # Diagnostic substitute: these Unicode FIGfonts currently render no
-        # visible title on the user's terminal. Put plain ASCII text in the
-        # same banner area to determine whether the rendering region works.
-        if line_idx.zero?
-          diagnostic_title = 'SlovoKlad'
-          diagnostic_x = region.x + ((reg_width - diagnostic_title.length) / 2).floor
-          diagnostic_y = start_y + (effective_visual_height / 2)
-          frame.render_widget(
-            tui.paragraph(
-              text: diagnostic_title,
-              style: { fg: AppConfig.settings.theme_item(:window_shortcut_section),
-                       bg: bg_color, modifiers: [:bold] }
-            ),
-            RatatuiRuby::Layout::Rect.new(diagnostic_x, diagnostic_y, diagnostic_title.length, 1)
-          )
-        end
+        # Keep Unicode FIGfonts on the original whole-line rendering path.
+        frame.render_widget(
+          tui.paragraph(
+            text: final_ascii_lines[line_idx],
+            style: { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color }
+          ),
+          RatatuiRuby::Layout::Rect.new(centered_x, start_y + line_idx, total_ascii_width, 1)
+        )
         next
       end
 
