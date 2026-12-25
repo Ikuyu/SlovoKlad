@@ -100,6 +100,8 @@ if ($InstallMode -eq 'source') {
 Set-Content -Path (Join-Path $InstallDir '.slovoklad-install-mode') -Value $InstallMode -Encoding ASCII
 Set-Content -Path (Join-Path $InstallDir '.slovoklad-install-marker') -Value 'SlovoKlad installer-managed directory' -Encoding ASCII
 Set-Content -Path (Join-Path $InstallDir '.slovoklad-data-dir') -Value $DataDir -Encoding UTF8
+Set-Content -Path (Join-Path $InstallDir '.slovoklad-bin-dir') -Value $BinDir -Encoding UTF8
+Set-Content -Path (Join-Path $InstallDir '.slovoklad-font-dir') -Value $FontDir -Encoding UTF8
 
 if ($InstallMode -eq 'source') {
 if (-not (Get-Command mise.exe -ErrorAction SilentlyContinue) -and
