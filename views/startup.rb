@@ -90,8 +90,13 @@ module StartupView
       endmark = glyph_rows.last.to_s[-1]
       next if endmark.nil?
 
-      cleaned_rows = glyph_rows.map do |row|
-        row.sub(/#{Regexp.escape(endmark)}{1,2}\z/, '').gsub(hardblank, ' ')
+      cleaned_rows = glyph_rows.each_with_index.map do |row, row_index|
+        # Every FIGcharacter row has one endmark; only the final row has two.
+        # Removing up to two from every row can accidentally eat real glyph
+        # content when its last visible character matches the endmark.
+        cleaned = row.delete_suffix(endmark)
+        cleaned = cleaned.delete_suffix(endmark) if row_index == height - 1
+        cleaned.gsub(hardblank, ' ')
       end
 
       begin
