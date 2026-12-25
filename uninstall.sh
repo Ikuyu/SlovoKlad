@@ -16,7 +16,8 @@ printf 'This will remove the SlovoKlad application installed at:\n  %s\n' "$INST
 printf 'Personal data will be kept at:\n  %s\n' "${DATA_DIR:-unknown}"
 printf 'Fonts and installer-managed launchers/configuration will be removed where ownership is recorded.\n'
 read -r -p 'Continue? [y/N] ' answer
-[[ "${answer,,}" == y ]] || exit 0
+answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
+[[ "$answer" == y ]] || exit 0
 
 if [[ -n "$BIN_DIR" && -f "$BIN_DIR/slovoklad" && ! -L "$BIN_DIR/slovoklad" ]] &&
    grep -Fq "$INSTALL_DIR" "$BIN_DIR/slovoklad"; then
