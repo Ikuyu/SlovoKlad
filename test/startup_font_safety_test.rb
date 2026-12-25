@@ -2,11 +2,13 @@
 
 require 'minitest/autorun'
 require 'tmpdir'
+require 'ratatui_ruby/test_helper'
 
 require_relative '../views/startup'
 
 class StartupFontSafetyTest < Minitest::Test
   include StartupView
+  include RatatuiRuby::TestHelper
 
   def test_parses_a_bundled_font
     path = File.expand_path('../fonts/tubes.flf', __dir__)
@@ -18,14 +20,14 @@ class StartupFontSafetyTest < Minitest::Test
     refute_empty result[:matrix]
   end
 
-  def test_unicode_glyph_fonts_use_legacy_whole_line_rendering
+  def test_unicode_glyph_fonts_retain_non_ascii_glyphs
     %w[calvin_s maxiwi miniwi terminus terminus_dots tubes 3d].each do |font_name|
       path = File.expand_path("../fonts/#{font_name}.flf", __dir__)
       font_data = send(:parse_local_flf_font, path)
 
       refute_nil font_data, "#{font_name} should parse"
       assert send(:font_title_contains_non_ascii_glyphs?, 'SlovoKlad', font_data),
-             "#{font_name} should use legacy whole-line rendering"
+             "#{font_name} should contain non-ASCII glyph data"
     end
   end
 
@@ -84,8 +86,6 @@ class StartupFontSafetyTest < Minitest::Test
   end
 
   def test_problem_figfonts_render_visible_glyphs_to_a_terminal_buffer
-    require 'ratatui_ruby/test_helper'
-
     %w[calvin_s maxiwi miniwi terminus terminus_dots tubes 3d].each do |font_name|
       path = File.expand_path("../fonts/#{font_name}.flf", __dir__)
       font_data = send(:parse_local_flf_font, path)
