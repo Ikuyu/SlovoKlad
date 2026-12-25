@@ -33,7 +33,7 @@ $FontRegistry = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
 if ($removeFonts -and (Test-Path $FontManifest)) {
   foreach ($line in Get-Content $FontManifest) {
     if ([string]::IsNullOrWhiteSpace($line)) { continue }
-    $parts = $line -split '\\|', 2
+    $parts = $line -split '\|', 2
     if ($parts.Count -ne 2) { continue }
     $fontPath, $displayName = $parts
     $fontRoot = [IO.Path]::GetFullPath($FontDir).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
