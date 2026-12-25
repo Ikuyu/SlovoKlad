@@ -456,10 +456,13 @@ printf '%s\n' "installed" > "$INSTALL_DIR/.slovoklad-first-launch"
 mkdir -p "$BIN_DIR"
 cat > "$BIN_DIR/slovoklad" <<LAUNCHER
 #!/usr/bin/env bash
-cd "$DATA_DIR"
 if [[ "$INSTALL_MODE" == standalone ]]; then
+  cd "$DATA_DIR"
   exec "$INSTALL_DIR/slovoklad" "\$@"
 fi
+# Mise discovers mise.toml from the current directory. Run it from the
+# installation directory, while keeping SlovoKlad data as the app cwd.
+cd "$INSTALL_DIR"
 export BUNDLE_GEMFILE="$INSTALL_DIR/Gemfile"
 if [[ -f "$INSTALL_DIR/.slovoklad-fribidi-lib-dir" ]]; then
   FRIBIDI_LIB_DIR="\$(cat "$INSTALL_DIR/.slovoklad-fribidi-lib-dir")"
