@@ -900,6 +900,13 @@ end
 def handle_startup_screen_input(key, has_shift: false)
   settings = AppConfig.settings
 
+  # FIGfonts in the bundled collection do not provide the Cyrillic glyphs
+  # needed by the Russian title, so font cycling is disabled in this mode.
+  if CliHandler.options[:russian_title] == true && %w[f F].include?(key)
+    SoundManager.stop(:chime)
+    return true
+  end
+
   case key
   when 'f'
     SoundManager.stop(:chime)

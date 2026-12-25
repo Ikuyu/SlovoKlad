@@ -35,8 +35,11 @@ module StartupView
       content
     end
 
+    # Strip only explicit line-ending bytes. String#chomp uses the process-wide
+    # input record separator, which may be changed by other application code.
+    # Using it here can strip FIGfont glyph characters from otherwise valid rows.
     lines = source.lines.map do |line|
-      line.chomp.encode('UTF-8', invalid: :replace, undef: :replace, replace: '')
+      line.delete_suffix("\n").delete_suffix("\r")
     end
     return nil if lines.empty?
 
@@ -90,8 +93,13 @@ module StartupView
       endmark = glyph_rows.last.to_s[-1]
       next if endmark.nil?
 
-      cleaned_rows = glyph_rows.map do |row|
-        row.sub(/#{Regexp.escape(endmark)}{1,2}\z/, '').gsub(hardblank, ' ')
+      cleaned_rows = glyph_rows.each_with_index.map do |row, row_index|
+        # Every FIGcharacter row has one endmark; only the final row has two.
+        # Removing up to two from every row can accidentally eat real glyph
+        # content when its last visible character matches the endmark.
+        cleaned = row.delete_suffix(endmark)
+        cleaned = cleaned.delete_suffix(endmark) if row_index == height - 1
+        cleaned.gsub(hardblank, ' ')
       end
 
       begin
@@ -106,6 +114,17 @@ module StartupView
     { matrix: font_matrix, height: height }
   end
 
+  def build_figfont_glyph_layout(app_title, font_data, start_x, spacing)
+    x = start_x
+    app_title.each_char.with_index.map do |char, char_idx|
+      rows = font_data[:matrix][char]
+      width = rows ? rows.map { |row| Unicode::DisplayWidth.of(row) }.max : 4
+      glyph = { char: char, rows: rows, x: x, width: width }
+      x += width + (char_idx < app_title.length - 1 ? spacing : 0)
+      glyph
+    end
+  end
+
   # 📊 DE GEZUIVERDE STRIPING EN CENTRERINGS ENGINE
   def build_dynamic_flf_banner(app_title, font_data, spacing)
     matrix = font_data[:matrix]
@@ -114,7 +133,7 @@ module StartupView
     letter_widths = {}
     app_title.each_char do |char|
       letter_widths[char] = if matrix.key?(char)
-                              matrix[char].map(&:length).max
+                              matrix[char].map { |row| Unicode::DisplayWidth.of(row) }.max
                             else
                               4
                             end
@@ -126,7 +145,8 @@ module StartupView
       app_title.each_char.with_index do |char, char_idx|
         if matrix.key?(char)
           raw_segment = matrix[char][line_idx].to_s
-          padding = [letter_widths[char] - raw_segment.length, 0].max
+          raw_width = Unicode::DisplayWidth.of(raw_segment)
+          padding = [letter_widths[char] - raw_width, 0].max
 
           banner_lines[line_idx] << raw_segment
           banner_lines[line_idx] << (' ' * padding)
@@ -138,7 +158,7 @@ module StartupView
       end
     end
 
-    total_width = banner_lines.first.to_s.length
+    total_width = Unicode::DisplayWidth.of(banner_lines.first.to_s)
     [banner_lines, total_width, height]
   end
 
@@ -149,8 +169,21 @@ module StartupView
     'L' => %w[1000 1000 1000 1000 1111],
     'O' => %w[0110 1001 1001 1001 0110],
     'S' => %w[0111 1000 0110 0001 1110],
-    'V' => %w[1001 1001 1001 0110 0110]
+    'V' => %w[1001 1001 1001 0110 0110],
+    'А' => %w[0110 1001 1111 1001 1001],
+    'В' => %w[1110 1001 1110 1001 1110],
+    'Д' => %w[0110 1001 1001 1111 1001],
+    'К' => %w[1001 1010 1100 1010 1001],
+    'Л' => %w[0011 0101 1001 1001 1001],
+    'О' => %w[0110 1001 1001 1001 0110],
+    'С' => %w[0111 1000 1000 1000 0111]
   }.freeze
+
+  def font_title_contains_non_ascii_glyphs?(app_title, font_data)
+    app_title.each_char.any? do |char|
+      font_data[:matrix][char]&.any? { |row| !row.ascii_only? }
+    end
+  end
 
   def startup_span(content, fg, bg_color)
     RatatuiRuby::Text::Span.new(content: content, style: { fg: fg, bg: bg_color, modifiers: [:bold] })
@@ -387,13 +420,18 @@ module StartupView
     green = color.call(:window_title)
     width = region.width.to_i
     height = region.height.to_i
-    word = 'SLOVOKLAD'
+    word = CliHandler.options[:russian_title] == true ? 'СЛОВОКЛАД' : 'SLOVOKLAD'
+    # Reveal the title as a mosaic of individual two-cell pixels.
+    @startup_animation_started_at ||= Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    animation_duration = 1.8
+    elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - @startup_animation_started_at
+    progress = [[elapsed / animation_duration, 0.0].max, 1.0].min
+    pixel_count = word.length * 20
+    revealed_count = (pixel_count * progress).floor
     glyphs = word.chars.map do |char|
-      STARTUP_PIXEL_FONT.fetch(char).map do |row|
-        row.chars.map { |pixel| pixel * 2 }.join.tr('1', '█').tr('0', ' ')
-      end
+      STARTUP_PIXEL_FONT.fetch(char)
     end
-    logo_width = glyphs.sum { |glyph| glyph.first.length } + glyphs.length - 1
+    logo_width = glyphs.sum { |glyph| glyph.first.length * 2 } + glyphs.length - 1
     return false if width < logo_width
 
     logo_colors = [yellow, yellow, yellow, purple, red, green, foreground, foreground, foreground]
@@ -456,9 +494,15 @@ module StartupView
     rows << nil
     5.times do |row|
       segments = []
-      glyphs.each_with_index do |glyph, index|
-        segments << [glyph[row], logo_colors[index]]
-        segments << [' ', bg_color] unless index == glyphs.length - 1
+      glyphs.each_with_index do |glyph, glyph_index|
+        pixels = glyph[row].chars.each_with_index.map do |pixel, column|
+          pixel_index = (glyph_index * 20) + (row * 4) + column
+          sequence_position = (pixel_index * 73) % pixel_count
+          visible = pixel == '1' && sequence_position < revealed_count
+          visible ? '██' : '  '
+        end.join
+        segments << [pixels, logo_colors[glyph_index]]
+        segments << [' ', bg_color] unless glyph_index == glyphs.length - 1
       end
       rows << segments
     end
@@ -519,20 +563,22 @@ module StartupView
     bg_block = RatatuiRuby::Widgets::Block.new(style: { bg: bg_color }, borders: [:none])
     frame.render_widget(bg_block, region)
 
-    app_title = @app_name.to_s
+    russian_title = CliHandler.options[:russian_title] == true
+    app_title = russian_title ? 'СловоКлад' : @app_name.to_s
     reg_width = region.width.to_i
     reg_height = region.height.to_i
 
-    if AppConfig.settings.startup_screen_use_custom_logo != false
+    if russian_title || AppConfig.settings.startup_screen_use_custom_logo != false
       return if render_custom_startup_logo(tui, frame, region, bg_color)
 
-      fallback_lines = [
-        "#{app_title}",
-        '',
-        '[Window too small for logo]',
-        '',
-        '— Press any key to continue —'
-      ]
+      # Keep the size warning visible even when the terminal is too short
+      # to display the full multi-line startup fallback.
+      size_warning = '[Window too small for pixel logo]'
+      fallback_lines = if reg_height >= 5
+                         [app_title, '', size_warning, '', '— Press any key to continue —']
+                       else
+                         [size_warning]
+                       end
       text_style = { fg: AppConfig.settings.theme_item(:table_header_text), bg: bg_color,
                      modifiers: [:bold] }
       prompt_style = { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color,
@@ -558,7 +604,34 @@ module StartupView
     )
     font_data = parse_local_flf_font(font_path)
 
-    text_style = { fg: AppConfig.settings.theme_item(:table_header_text), bg: bg_color, modifiers: [:bold] }
+    # Use a FIGfont for the Russian title when it contains every required
+    # Cyrillic glyph; otherwise keep the readable plain-text fallback.
+    if russian_title && (font_data.nil? || app_title.each_char.any? { |char| !font_data[:matrix].key?(char) })
+      title_style = { fg: AppConfig.settings.theme_item(:table_header_text), bg: bg_color,
+                      modifiers: [:bold] }
+      prompt_style = { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color,
+                       modifiers: %i[dim] }
+      lines = [app_title, '', '— Press any key to continue —']
+      start_y = region.y + [((reg_height - lines.length) / 2).floor, 0].max
+      lines.each_with_index do |line_content, idx|
+        line_width = line_content.length
+        centered_x = region.x + [((reg_width - line_width) / 2).floor, 0].max
+        next unless (start_y + idx) < (region.y + reg_height)
+
+        frame.render_widget(
+          tui.paragraph(text: line_content, style: idx.zero? ? title_style : prompt_style),
+          RatatuiRuby::Layout::Rect.new(centered_x, start_y + idx, [line_width, reg_width].min, 1)
+        )
+      end
+      return
+    end
+
+    # Use the same contrast-safe theme palette as the custom startup logo so
+    # FIGfont glyphs remain visible against the active background.
+    contrast_palette = startup_contrast_palette(
+      AppConfig.settings, AppThemes::THEME_DATA[:default], bg_color
+    )
+    text_style = { fg: contrast_palette[:table_header_text], bg: bg_color, modifiers: [:bold] }
     prompt_style = { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color,
                      modifiers: %i[dim] }
 
@@ -589,6 +662,30 @@ module StartupView
       return
     end
 
+    # Do not silently render missing FIGfont glyphs as blank spaces. This also
+    # identifies the selected font when diagnosing startup-screen rendering.
+    missing_glyphs = app_title.each_char.reject { |char| font_data[:matrix].key?(char) }
+    unless missing_glyphs.empty?
+      missing_label = "[Font missing glyphs: #{File.basename(font_path)}]"
+      fallback_lines = if reg_height >= 5
+                         [app_title, '', missing_label, '', '— Press any key to continue —']
+                       else
+                         [missing_label]
+                       end
+      start_y = region.y + [((reg_height - fallback_lines.length) / 2).floor, 0].max
+      fallback_lines.each_with_index do |line_content, idx|
+        line_w = line_content.length
+        centered_x = region.x + [((reg_width - line_w) / 2).floor, 0].max
+        next unless (start_y + idx) < (region.y + reg_height)
+
+        frame.render_widget(
+          tui.paragraph(text: line_content, style: idx.zero? ? text_style : prompt_style),
+          RatatuiRuby::Layout::Rect.new(centered_x, start_y + idx, [line_w, reg_width].min, 1)
+        )
+      end
+      return
+    end
+
     # CONFIGURATION ARGUMENT: Change the third argument (currently '1') to add extra spacing between letters.
     final_ascii_lines, total_ascii_width, font_height = build_dynamic_flf_banner(app_title, font_data, 1)
 
@@ -604,13 +701,12 @@ module StartupView
 
     # VEILIGHEIDS-POORTWACHTER VOOR RESIZING:
     if reg_height < (effective_visual_height + 8) || reg_width < (total_ascii_width + 6)
-      fallback_lines = [
-        "#{app_title}",
-        '',
-        "[Window too small for font: #{File.basename(font_path)}]",
-        '',
-        '— Press any key to continue —'
-      ]
+      size_warning = "[Window too small for font: #{File.basename(font_path)}]"
+      fallback_lines = if reg_height >= 5
+                         [app_title, '', size_warning, '', '— Press any key to continue —']
+                       else
+                         [size_warning]
+                       end
 
       start_y = region.y + [((reg_height - fallback_lines.length) / 2).floor, 0].max
       fallback_lines.each_with_index do |line_content, idx|
@@ -632,8 +728,7 @@ module StartupView
     prompt_style = { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color,
                      modifiers: %i[dim] }
 
-    # Match each font glyph to the same color role used by the custom logo:
-    # S/L/O use yellow, V purple, O red, K green, and the remaining letters foreground.
+    # Render FIGfont glyphs separately with terminal-aware display widths.
     contrast_palette = startup_contrast_palette(
       AppConfig.settings, AppThemes::THEME_DATA[:default], bg_color
     )
@@ -648,38 +743,27 @@ module StartupView
       contrast_palette[:foreground],
       contrast_palette[:foreground]
     ]
-    glyph_widths = app_title.each_char.map do |char|
-      font_data[:matrix].key?(char) ? font_data[:matrix][char].map(&:length).max : 4
-    end
+    # Render each FIGfont glyph in its own terminal cell region.
+    centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
+    glyph_layout = build_figfont_glyph_layout(app_title, font_data, centered_x, 1)
 
     effective_visual_height.times do |line_idx|
-      next_segments = []
-      app_title.each_char.with_index do |char, char_idx|
-        glyph_rows = font_data[:matrix][char]
-        glyph_line = glyph_rows ? glyph_rows[line_idx].to_s : ''
-        glyph_line = glyph_line.ljust(glyph_widths[char_idx])
-        next_segments << [glyph_line, font_colors[[char_idx, font_colors.length - 1].min]]
-        next_segments << [' ', bg_color] if char_idx < app_title.length - 1
-      end
+      glyph_layout.each_with_index do |glyph, char_idx|
+        glyph_line = glyph[:rows] ? glyph[:rows][line_idx].to_s.dup.force_encoding(Encoding::UTF_8).scrub : ''
+        next if glyph_line.empty?
 
-      centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
-      frame.render_widget(
-        tui.paragraph(text: startup_line_from_segments(next_segments, bg_color)),
-        RatatuiRuby::Layout::Rect.new(centered_x, start_y + line_idx, total_ascii_width, 1)
-      )
+        style = {
+          fg: font_colors[[char_idx, font_colors.length - 1].min],
+          bg: bg_color,
+          modifiers: [:bold]
+        }
+        frame.render_widget(
+          tui.paragraph(text: glyph_line, style: style),
+          RatatuiRuby::Layout::Rect.new(glyph[:x], start_y + line_idx, glyph[:width], 1)
+        )
+      end
     end
 
-    # Font notice at + 1.
-    clean_font_display = "Font: #{File.basename(configured_font, '.flf')}"
-    font_msg_w = clean_font_display.length
-    font_msg_x = region.x + ((reg_width - font_msg_w) / 2).floor
-
-    # frame.render_widget(
-    #  tui.paragraph(text: clean_font_display, style: prompt_style),
-    #  RatatuiRuby::Layout::Rect.new(font_msg_x, start_y + effective_visual_height + 1, font_msg_w, 1)
-    # )
-
-    # Leave two empty rows between the font banner and the dismiss prompt.
     prompt_msg = '— Press any key to continue —'
     prompt_w = prompt_msg.length
     prompt_x = region.x + ((reg_width - prompt_w) / 2).floor
