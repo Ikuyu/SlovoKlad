@@ -65,7 +65,10 @@ class StartupFontSafetyTest < Minitest::Test
       path = File.expand_path("../fonts/#{font_name}.flf", __dir__)
       font_data = send(:parse_local_flf_font, path)
       layout = send(:build_figfont_glyph_layout, 'SlovoKlad', font_data, 10, 1)
+      _lines, total_width, = send(:build_dynamic_flf_banner, 'SlovoKlad', font_data, 1)
 
+      assert_equal total_width, layout.last[:x] + layout.last[:width] - 10,
+                   "#{font_name} glyph layout should match the banner's measured width"
       assert_equal 'SlovoKlad'.length, layout.length, "#{font_name} should lay out every title glyph"
       layout.each_with_index do |glyph, index|
         assert_operator glyph[:width], :>, 0, "#{font_name} glyph #{glyph[:char]} should have a positive width"
