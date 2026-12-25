@@ -29,6 +29,21 @@ class StartupFontSafetyTest < Minitest::Test
     end
   end
 
+  def test_problem_figfonts_keep_visible_title_glyph_content
+    %w[calvin_s maxiwi miniwi terminus terminus_dots tubes 3d].each do |font_name|
+      path = File.expand_path("../fonts/#{font_name}.flf", __dir__)
+      font_data = send(:parse_local_flf_font, path)
+
+      refute_nil font_data, "#{font_name} should parse"
+      'SlovoKlad'.each_char do |character|
+        glyph = font_data[:matrix][character]
+        refute_nil glyph, "#{font_name} should contain #{character}"
+        assert glyph.any? { |row| !row.strip.empty? },
+               "#{font_name} should retain visible content for #{character}"
+      end
+    end
+  end
+
   def test_unicode_figfont_banners_use_terminal_display_width
     %w[calvin_s maxiwi miniwi terminus terminus_dots tubes 3d].each do |font_name|
       path = File.expand_path("../fonts/#{font_name}.flf", __dir__)
