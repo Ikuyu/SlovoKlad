@@ -82,4 +82,4 @@ for profile in "$HOME/.profile" "$HOME/.zprofile" "$HOME/.bashrc"; do
 done
 
 rm -rf "$INSTALL_DIR"
-printf '\nSlovoKlad application removed. Personal data was preserved.\n'
+printf 'SlovoKlad application removed. Personal data was preserved.\n'
