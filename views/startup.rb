@@ -35,9 +35,9 @@ module StartupView
       content
     end
 
-    lines = source.lines.map do |line|
-      line.chomp.encode('UTF-8', invalid: :replace, undef: :replace, replace: '')
-    end
+    # The file is already opened as UTF-8. Preserve valid Unicode glyphs exactly;
+    # only replace malformed byte sequences instead of re-encoding the rows.
+    lines = source.lines.map { |line| line.chomp.scrub }
     return nil if lines.empty?
 
     # FIGfont header: signature/hardblank followed by height and comment_lines.
