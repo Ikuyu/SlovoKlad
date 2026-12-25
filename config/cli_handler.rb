@@ -347,7 +347,7 @@ module CliHandler
   # Parse ARGV and show the existing error message for invalid CLI options.
   private_class_method def self.parse_cli_arguments!(parser)
     # Hidden startup branding switch; intentionally omitted from --help for now.
-    @options[:russian_title] = true if ARGV.delete('--russian-title')
+    @options[:russian_title] = true if ARGV.delete('--ru-title')
     parser.parse!(ARGV)
   rescue OptionParser::InvalidOption, OptionParser::MissingArgument, OptionParser::InvalidArgument => e
     warn "\e[31mError:\e[0m #{e.message}"
