@@ -762,7 +762,7 @@ module StartupView
         glyph_line = glyph[:rows] ? glyph[:rows][line_idx].to_s : ''
         next if glyph_line.empty?
 
-        diagnostic_line = glyph_line.gsub(/[^\\x00-\\x7F]/, '#')
+        diagnostic_line = glyph_line.gsub(/[^\\s]/, '#')
         frame.render_widget(
           tui.paragraph(text: diagnostic_line),
           RatatuiRuby::Layout::Rect.new(
