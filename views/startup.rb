@@ -722,10 +722,7 @@ module StartupView
         # Preserve the original whole-line rendering for FIGfonts whose glyphs
         # contain Unicode characters; per-character spans can disrupt their display.
         frame.render_widget(
-          tui.paragraph(
-            text: final_ascii_lines[line_idx],
-            style: { fg: font_colors.first, bg: bg_color, modifiers: [:bold] }
-          ),
+          tui.paragraph(text: final_ascii_lines[line_idx], style: text_style),
           RatatuiRuby::Layout::Rect.new(centered_x, start_y + line_idx, total_ascii_width, 1)
         )
         next
