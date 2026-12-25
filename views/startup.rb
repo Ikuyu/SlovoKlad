@@ -94,20 +94,6 @@ module StartupView
       endmark = glyph_rows.last.to_s[-1]
       next if endmark.nil?
 
-      debug_glyph = ENV['SLOVOKLAD_DEBUG_FIGFONT_GLYPH'] == '1' &&
-                    code.between?(0, 127) && 'SlovoKlad'.include?(code.chr)
-      if debug_glyph
-        raw_source_line = source.lines[glyph_start_index]
-        normalized_line = lines[glyph_start_index]
-        File.open(File.join(Dir.home, 'slovoklad-figfont-debug.log'), 'a:utf-8') do |file|
-          file.puts(
-            "U+#{code.to_s(16).upcase}: source=#{source.encoding}/#{source.valid_encoding?} " \
-            "source_line=#{raw_source_line&.encoding}:#{raw_source_line.inspect} " \
-            "normalized=#{normalized_line&.encoding}:#{normalized_line.inspect}"
-          )
-        end
-      end
-
       cleaned_rows = glyph_rows.each_with_index.map do |row, row_index|
         # Every FIGcharacter row has one endmark; only the final row has two.
         # Removing up to two from every row can accidentally eat real glyph
@@ -115,12 +101,6 @@ module StartupView
         cleaned = row.delete_suffix(endmark)
         cleaned = cleaned.delete_suffix(endmark) if row_index == height - 1
         cleaned.gsub(hardblank, ' ')
-      end
-
-      if debug_glyph
-        File.open(File.join(Dir.home, 'slovoklad-figfont-debug.log'), 'a:utf-8') do |file|
-          cleaned_rows.each_with_index { |row, row_index| file.puts("clean#{row_index}=#{row.inspect}") }
-        end
       end
 
       begin
@@ -133,27 +113,6 @@ module StartupView
     return nil if font_matrix.empty?
 
     { matrix: font_matrix, height: height }
-  end
-
-  # Return stable cell positions for each FIGfont character. Rendering each
-  # glyph separately avoids Unicode-heavy banners disappearing as rich-text spans.
-  def write_figfont_debug_log(font_path, font_data, app_title, region, glyph_layout)
-    log_path = File.join(Dir.home, 'slovoklad-figfont-debug.log')
-    File.open(log_path, 'a:utf-8') do |file|
-      glyph_layout.each do |glyph|
-        first_row = glyph[:rows]&.first
-        file.puts(
-          "render U+#{glyph[:char].ord.to_s(16).upcase}: " \
-          "row_encoding=#{first_row&.encoding} row=#{first_row.inspect} " \
-          "display_width=#{first_row ? Unicode::DisplayWidth.of(first_row) : 0} " \
-          "rect_width=#{glyph[:width]}"
-        )
-      end
-    end
-    log_path
-  rescue StandardError => error
-    warn("SlovoKlad FIGfont debug log failed: #{error.class}: #{error.message}")
-    nil
   end
 
   def build_figfont_glyph_layout(app_title, font_data, start_x, spacing)
@@ -760,9 +719,7 @@ module StartupView
     prompt_style = { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color,
                      modifiers: %i[dim] }
 
-    # Keep the original banner geometry, but apply the logo palette per glyph.
-    # FIGfont rows can contain multi-column Unicode characters, so use terminal
-    # display width (not String#length) for both glyph sizing and padding.
+    # Render FIGfont glyphs separately with terminal-aware display widths.
     contrast_palette = startup_contrast_palette(
       AppConfig.settings, AppThemes::THEME_DATA[:default], bg_color
     )
@@ -783,65 +740,6 @@ module StartupView
     centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
     glyph_layout = build_figfont_glyph_layout(app_title, font_data, centered_x, 1)
 
-    # Diagnostic override: draw each character in the terminal's regular text
-    # font at the exact FIGfont glyph origin. This separates layout/viewport
-    # problems from FIGfont glyph rendering problems.
-    position_probe = ENV['SLOVOKLAD_DEBUG_FIGFONT_POSITIONS'] == '1' &&
-                     %w[calvin_s maxiwi miniwi terminus terminus_dots tubes 3d].include?(
-                       File.basename(configured_font, '.flf')
-                     )
-
-    glyph_probe = ENV['SLOVOKLAD_DEBUG_FIGFONT_GLYPH'] == '1' &&
-                   %w[calvin_s maxiwi miniwi terminus terminus_dots tubes 3d].include?(
-                     File.basename(configured_font, '.flf')
-                   )
-
-    write_figfont_debug_log(font_path, font_data, app_title, region, glyph_layout) if glyph_probe
-
-    if position_probe
-      glyph_layout.each_with_index do |glyph, char_idx|
-        style = {
-          fg: font_colors[[char_idx, font_colors.length - 1].min],
-          bg: bg_color,
-          modifiers: [:bold]
-        }
-        frame.render_widget(
-          tui.paragraph(text: glyph[:char].to_s, style: style),
-          RatatuiRuby::Layout::Rect.new(glyph[:x], start_y, [glyph[:width], 1].max, 1)
-        )
-      end
-    else
-      effective_visual_height.times do |line_idx|
-        glyph_layout.each_with_index do |glyph, char_idx|
-          glyph_line = glyph[:rows] ? glyph[:rows][line_idx].to_s.dup.force_encoding(Encoding::UTF_8).scrub : ''
-          next if glyph_line.empty?
-
-          style = {
-            fg: font_colors[[char_idx, font_colors.length - 1].min],
-            bg: bg_color,
-            modifiers: [:bold]
-          }
-          frame.render_widget(
-            tui.paragraph(text: glyph_line, style: style),
-            RatatuiRuby::Layout::Rect.new(glyph[:x], start_y + line_idx, glyph[:width], 1)
-          )
-        end
-      end
-    end
-
-    # Font notice at + 1.
-    clean_font_display = "Font: #{File.basename(configured_font, '.flf')}"
-    font_msg_w = clean_font_display.length
-    font_msg_x = region.x + ((reg_width - font_msg_w) / 2).floor
-
-    # Show the selected FIGfont so each F/Shift+F change can be identified
-    # while reproducing startup-screen rendering issues.
-    frame.render_widget(
-      tui.paragraph(text: clean_font_display, style: prompt_style),
-      RatatuiRuby::Layout::Rect.new(font_msg_x, start_y + effective_visual_height + 1, font_msg_w, 1)
-    )
-
-    # Leave two empty rows between the font banner and the dismiss prompt.
     prompt_msg = '— Press any key to continue —'
     prompt_w = prompt_msg.length
     prompt_x = region.x + ((reg_width - prompt_w) / 2).floor
