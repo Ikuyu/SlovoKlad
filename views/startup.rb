@@ -656,10 +656,9 @@ module StartupView
     # identifies the selected font when diagnosing startup-screen rendering.
     missing_glyphs = app_title.each_char.reject { |char| font_data[:matrix].key?(char) }
     unless missing_glyphs.empty?
-      font_label = "Font: #{File.basename(configured_font, '.flf')}"
       missing_label = "[Font missing glyphs: #{File.basename(font_path)}]"
       fallback_lines = if reg_height >= 5
-                         [app_title, '', missing_label, font_label, '— Press any key to continue —']
+                         [app_title, '', missing_label, '', '— Press any key to continue —']
                        else
                          [missing_label]
                        end
@@ -734,11 +733,26 @@ module StartupView
       contrast_palette[:foreground],
       contrast_palette[:foreground]
     ]
-    # Render each FIGfont glyph in its own terminal cell region. Combining all
-    # glyphs into one rich-text line can cause Unicode-heavy FIGfonts to vanish
-    # in RatatuiRuby, even when their parsed rows and measured widths are valid.
+    # Render each FIGfont glyph in its own terminal cell region.
     centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
     glyph_layout = build_figfont_glyph_layout(app_title, font_data, centered_x, 1)
+
+    effective_visual_height.times do |line_idx|
+      glyph_layout.each_with_index do |glyph, char_idx|
+        glyph_line = glyph[:rows] ? glyph[:rows][line_idx].to_s.dup.force_encoding(Encoding::UTF_8).scrub : ''
+        next if glyph_line.empty?
+
+        style = {
+          fg: font_colors[[char_idx, font_colors.length - 1].min],
+          bg: bg_color,
+          modifiers: [:bold]
+        }
+        frame.render_widget(
+          tui.paragraph(text: glyph_line, style: style),
+          RatatuiRuby::Layout::Rect.new(glyph[:x], start_y + line_idx, glyph[:width], 1)
+        )
+      end
+    end
 
     prompt_msg = '— Press any key to continue —'
     prompt_w = prompt_msg.length
