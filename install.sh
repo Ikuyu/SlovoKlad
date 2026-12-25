@@ -300,7 +300,7 @@ fi
 fi
 
 FONT_MANIFEST="$INSTALL_DIR/.slovoklad-installed-fonts"
-: > "$FONT_MANIFEST"
+[[ -f "$FONT_MANIFEST" ]] || : > "$FONT_MANIFEST"
 
 install_official_font() {
   local url="$1" expected="$2" archive="$3"
@@ -436,7 +436,7 @@ GHOSTTY
   fi
 fi
 
-if [[ "$OS" == macos ]]; then
+if [[ "$INSTALL_MODE" == source && "$OS" == macos ]]; then
   FRIBIDI_LIB_DIR="$(pkg-config --variable=libdir fribidi 2>/dev/null || true)"
   [[ -n "$FRIBIDI_LIB_DIR" ]] || FRIBIDI_LIB_DIR="$(brew --prefix fribidi)/lib"
   printf '%s\n' "$FRIBIDI_LIB_DIR" > "$INSTALL_DIR/.slovoklad-fribidi-lib-dir"
@@ -461,7 +461,8 @@ exec "$MISE_BIN" exec -- bundle exec ruby "$INSTALL_DIR/app.rb" "\$@"
 LAUNCHER
 chmod +x "$BIN_DIR/slovoklad"
 
-info "Installed source: $INSTALL_DIR"
+info "Installed application: $INSTALL_DIR"
+info "Installation type: $INSTALL_MODE"
 info "Launcher: $BIN_DIR/slovoklad"
 info "Data folder: $DATA_DIR"
 case ":$PATH:" in
