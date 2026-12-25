@@ -10,7 +10,8 @@ if ([string]::IsNullOrWhiteSpace($Documents)) { $Documents = Join-Path $env:USER
 $DefaultDataDir = Join-Path $Documents 'SlovoKlad'
 Write-Host 'Choose your data folder'
 Write-Host 'Your personal SlovoKlad data will be stored here and kept separate from the application.'
-$DataDirInput = Read-Host "Data folder [$DefaultDataDir] (press Enter to use the default)"
+Write-Host "Select data folder [$DefaultDataDir]: " -NoNewline
+$DataDirInput = [Console]::ReadLine()
 $DataDir = if ([string]::IsNullOrWhiteSpace($DataDirInput)) { $DefaultDataDir } else { [Environment]::ExpandEnvironmentVariables($DataDirInput.Trim('"')) }
 $DataDir = [IO.Path]::GetFullPath($DataDir)
 Write-Host ''
@@ -48,9 +49,9 @@ function Read-KeyChoice([string]$Prompt, [string[]]$Choices, [string]$Default) {
     $choiceLabels = @($Choices | ForEach-Object {
       if ($_ -eq $Default) { $_.ToUpperInvariant() } else { $_ }
     })
-    Write-Host "$Prompt [$($choiceLabels -join '/')]" -NoNewline
+    Write-Host "$Prompt [$($choiceLabels -join '/')]: " -NoNewline
     if ([Console]::IsInputRedirected) {
-      $answer = Read-Host
+      $answer = [Console]::ReadLine()
     } else {
       $key = [Console]::ReadKey($true)
       $answer = [string]$key.KeyChar
