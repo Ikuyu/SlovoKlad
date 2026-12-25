@@ -620,6 +620,31 @@ module StartupView
       return
     end
 
+    # Do not silently render missing FIGfont glyphs as blank spaces. This also
+    # identifies the selected font when diagnosing startup-screen rendering.
+    missing_glyphs = app_title.each_char.reject { |char| font_data[:matrix].key?(char) }
+    unless missing_glyphs.empty?
+      font_label = "Font: #{File.basename(configured_font, '.flf')}"
+      missing_label = "[Font missing glyphs: #{File.basename(font_path)}]"
+      fallback_lines = if reg_height >= 5
+                         [app_title, '', missing_label, font_label, '— Press any key to continue —']
+                       else
+                         [missing_label]
+                       end
+      start_y = region.y + [((reg_height - fallback_lines.length) / 2).floor, 0].max
+      fallback_lines.each_with_index do |line_content, idx|
+        line_w = line_content.length
+        centered_x = region.x + [((reg_width - line_w) / 2).floor, 0].max
+        next unless (start_y + idx) < (region.y + reg_height)
+
+        frame.render_widget(
+          tui.paragraph(text: line_content, style: idx.zero? ? text_style : prompt_style),
+          RatatuiRuby::Layout::Rect.new(centered_x, start_y + idx, [line_w, reg_width].min, 1)
+        )
+      end
+      return
+    end
+
     # CONFIGURATION ARGUMENT: Change the third argument (currently '1') to add extra spacing between letters.
     final_ascii_lines, total_ascii_width, font_height = build_dynamic_flf_banner(app_title, font_data, 1)
 
@@ -704,10 +729,12 @@ module StartupView
     font_msg_w = clean_font_display.length
     font_msg_x = region.x + ((reg_width - font_msg_w) / 2).floor
 
-    # frame.render_widget(
-    #  tui.paragraph(text: clean_font_display, style: prompt_style),
-    #  RatatuiRuby::Layout::Rect.new(font_msg_x, start_y + effective_visual_height + 1, font_msg_w, 1)
-    # )
+    # Show the selected FIGfont so each F/Shift+F change can be identified
+    # while reproducing startup-screen rendering issues.
+    frame.render_widget(
+      tui.paragraph(text: clean_font_display, style: prompt_style),
+      RatatuiRuby::Layout::Rect.new(font_msg_x, start_y + effective_visual_height + 1, font_msg_w, 1)
+    )
 
     # Leave two empty rows between the font banner and the dismiss prompt.
     prompt_msg = '— Press any key to continue —'
