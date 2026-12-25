@@ -421,12 +421,17 @@ module StartupView
     width = region.width.to_i
     height = region.height.to_i
     word = CliHandler.options[:russian_title] == true ? 'СЛОВОКЛАД' : 'SLOVOKLAD'
+    # Reveal the title as a mosaic of individual two-cell pixels.
+    @startup_animation_started_at ||= Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    animation_duration = 1.8
+    elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - @startup_animation_started_at
+    progress = [[elapsed / animation_duration, 0.0].max, 1.0].min
+    pixel_count = word.length * 20
+    revealed_count = (pixel_count * progress).floor
     glyphs = word.chars.map do |char|
-      STARTUP_PIXEL_FONT.fetch(char).map do |row|
-        row.chars.map { |pixel| pixel * 2 }.join.tr('1', '█').tr('0', ' ')
-      end
+      STARTUP_PIXEL_FONT.fetch(char)
     end
-    logo_width = glyphs.sum { |glyph| glyph.first.length } + glyphs.length - 1
+    logo_width = glyphs.sum { |glyph| glyph.first.length * 2 } + glyphs.length - 1
     return false if width < logo_width
 
     logo_colors = [yellow, yellow, yellow, purple, red, green, foreground, foreground, foreground]
@@ -489,9 +494,15 @@ module StartupView
     rows << nil
     5.times do |row|
       segments = []
-      glyphs.each_with_index do |glyph, index|
-        segments << [glyph[row], logo_colors[index]]
-        segments << [' ', bg_color] unless index == glyphs.length - 1
+      glyphs.each_with_index do |glyph, glyph_index|
+        pixels = glyph[row].chars.each_with_index.map do |pixel, column|
+          pixel_index = (glyph_index * 20) + (row * 4) + column
+          sequence_position = (pixel_index * 73) % pixel_count
+          visible = pixel == '1' && sequence_position < revealed_count
+          visible ? '██' : '  '
+        end.join
+        segments << [pixels, logo_colors[glyph_index]]
+        segments << [' ', bg_color] unless glyph_index == glyphs.length - 1
       end
       rows << segments
     end
