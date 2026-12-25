@@ -12,8 +12,8 @@ FONT_DIR="$(cat "$INSTALL_DIR/.slovoklad-font-dir" 2>/dev/null || true)"
 OS="$(uname -s)"
 APP_DIR="$(cat "$INSTALL_DIR/.slovoklad-app-dir" 2>/dev/null || true)"
 
-printf 'This will remove the SlovoKlad application installed at:\n  %s\n' "$INSTALL_DIR"
-printf 'Personal data will be kept at:\n  %s\n' "${DATA_DIR:-unknown}"
+printf 'This will remove the SlovoKlad application installed at: %s\n' "$INSTALL_DIR"
+printf 'Personal data will be kept at: %s\n' "${DATA_DIR:-unknown}"
 printf 'Installer-managed launchers and configuration will be removed.\n'
 printf 'Continue? [y/N] '
 IFS= read -r -n 1 answer || true
