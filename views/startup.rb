@@ -635,13 +635,12 @@ module StartupView
 
     # VEILIGHEIDS-POORTWACHTER VOOR RESIZING:
     if reg_height < (effective_visual_height + 8) || reg_width < (total_ascii_width + 6)
-      fallback_lines = [
-        "#{app_title}",
-        '',
-        "[Window too small for font: #{File.basename(font_path)}]",
-        '',
-        '— Press any key to continue —'
-      ]
+      size_warning = "[Window too small for font: #{File.basename(font_path)}]"
+      fallback_lines = if reg_height >= 5
+                         [app_title, '', size_warning, '', '— Press any key to continue —']
+                       else
+                         [size_warning]
+                       end
 
       start_y = region.y + [((reg_height - fallback_lines.length) / 2).floor, 0].max
       fallback_lines.each_with_index do |line_content, idx|
