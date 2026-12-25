@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 INSTALL_DIR="${SLOVOKLAD_INSTALL_DIR:-$HOME/.local/share/slovoklad}"
 [[ -f "$INSTALL_DIR/.slovoklad-install-marker" ]] || {
-  printf 'No installer-managed SlovoKlad installation found at: %s\n' "$INSTALL_DIR" >&2
+  printf 'SlovoKlad installation not found at: %s\n' "$INSTALL_DIR" >&2
   exit 1
 }
 DATA_DIR="$(cat "$INSTALL_DIR/.slovoklad-data-dir" 2>/dev/null || true)"
