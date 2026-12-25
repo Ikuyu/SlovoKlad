@@ -96,7 +96,7 @@ module StartupView
       if debug_glyph
         log_path = File.join(Dir.home, 'slovoklad-figfont-debug.log')
         File.open(log_path, 'a:utf-8') do |file|
-          file.puts("\\n--- Parser glyph U+#{code.to_s(16).upcase} at source line #{glyph_start_index + 1} ---")
+          file.puts("\n--- Parser glyph U+#{code.to_s(16).upcase} at source line #{glyph_start_index + 1} ---")
           file.puts("tag=#{tag && tag[1].inspect} next_ascii_code=#{next_ascii_code} height=#{height} hardblank=#{hardblank.inspect} endmark=#{endmark.inspect}")
           glyph_rows.each_with_index { |row, row_index| file.puts("raw#{row_index}=#{row.inspect}") }
         end
