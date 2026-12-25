@@ -92,7 +92,7 @@ module StartupView
       next if endmark.nil?
 
       debug_glyph = ENV['SLOVOKLAD_DEBUG_FIGFONT_GLYPH'] == '1' &&
-                    'SlovoKlad'.include?(code.chr(Encoding::UTF_8)) rescue false
+                    code.between?(0, 127) && 'SlovoKlad'.include?(code.chr)
       if debug_glyph
         log_path = File.join(Dir.home, 'slovoklad-figfont-debug.log')
         File.open(log_path, 'a:utf-8') do |file|
