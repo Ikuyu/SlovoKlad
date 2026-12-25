@@ -116,14 +116,14 @@ module StartupView
   def write_figfont_debug_log(font_path, font_data, app_title, region, glyph_layout)
     log_path = File.join(Dir.home, 'slovoklad-figfont-debug.log')
     File.open(log_path, 'a:utf-8') do |file|
-      file.puts("\\n=== Startup FIGfont debug: #{Time.now.utc.iso8601} ===")
+      file.puts("\n=== Startup FIGfont debug: #{Time.now.utc} ===")
       file.puts("font=#{File.basename(font_path)} path=#{font_path}")
       file.puts("title=#{app_title.inspect} viewport=#{region.width}x#{region.height} at #{region.x},#{region.y}")
       file.puts("font_height=#{font_data[:height]} glyphs=#{glyph_layout.length}")
       glyph_layout.each do |glyph|
         file.puts("glyph=#{glyph[:char].inspect} codepoint=U+#{glyph[:char].ord.to_s(16).upcase} x=#{glyph[:x]} width=#{glyph[:width]}")
         Array(glyph[:rows]).each_with_index do |row, index|
-          visible = row.each_char.map { |char| char.match?(/\\A\\s\\z/) ? ' ' : '#' }.join
+          visible = row.each_char.map { |char| char.match?(/\A\s\z/) ? ' ' : '#' }.join
           file.puts("  row#{index}=#{row.inspect} bytes=#{row.bytesize} chars=#{row.each_char.count} visible=#{visible.inspect}")
         end
       end
