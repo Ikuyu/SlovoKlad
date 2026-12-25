@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.15.1 - 2026-12-26
+
+- **Russian startup branding:** Add the hidden `--ru-title` CLI switch to display the SlovoKlad title in Russian Cyrillic.
+- **Startup animation:** Add a one-time mosaic animation that gradually reveals the pixel startup title.
+- **FIGfont rendering:** Fix startup banner rendering for several bundled FIGfonts by ensuring parsed glyph rows use valid UTF-8 encoding.
+- **Installer:** Make `main` the default branch used by the macOS/Linux source installer, while retaining the `SLOVOKLAD_BRANCH` override.
+- **Testing:** Add and improve startup-font safety and regression tests.
+
 ## v0.15.0 - 2026-12-24
 
 - **Cross-platform installation:** Add a Ruby source installer for macOS, Linux, and Windows, with platform-specific uninstall scripts.
