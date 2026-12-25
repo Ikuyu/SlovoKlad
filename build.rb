@@ -13,7 +13,7 @@
 # The script creates a temporary staging directory containing
 # all files required to run the application.
 # It then builds a standalone executable for the current
-# operating system, including the Ruby runtime.
+# operating system and native CPU architecture, including the Ruby runtime.
 # Ruby does not need to be installed on the target computer.
 #
 # REQUIREMENTS
@@ -49,11 +49,11 @@
 #
 # IMPORTANT
 #
-# This script builds only for the operating system on which
-# it is executed.
+# This script builds only for the operating system and CPU
+# architecture of the build computer. It does not cross-compile.
 #
-# To create Windows, macOS and Linux versions, run the build
-# process separately in suitable native build environments.
+# To create Windows, macOS, Linux, ARM64 and x86_64 versions,
+# run the build process separately in matching native environments.
 #
 # Always review the file inclusion report before distributing
 # the executable to ensure all required application resources
@@ -78,6 +78,7 @@ require 'json'
 require 'net/http'
 require 'uri'
 require 'rubygems/version'
+require 'rbconfig'
 
 # ============================================================
 # CONFIGURATION
@@ -775,6 +776,15 @@ end
 # NATIVE PLATFORM DETECTION
 # ============================================================
 
+def current_architecture
+  cpu = RbConfig::CONFIG['host_cpu'].to_s.downcase
+  case cpu
+  when /^(aarch64|arm64)$/ then 'arm64'
+  when /^(x86_64|amd64)$/ then 'x86_64'
+  else cpu.empty? ? 'unknown' : cpu
+  end
+end
+
 def current_platform
   case RUBY_PLATFORM
   when /darwin/
@@ -1065,7 +1075,7 @@ def build_executable(ruby_version: nil)
   FileUtils.mkdir_p(platform_dir)
 
   # Remove legacy platform-specific installers from previous builds.
-  %w[macos linux].each do |target_platform|
+  %w[macos linux windows].each do |target_platform|
     FileUtils.rm_f(File.join(DIST_DIR, target_platform, 'install.sh'))
   end
 
@@ -1173,6 +1183,7 @@ begin
   ruby_version = tebako_ruby_version
   configure_tebako_build_store(ruby_version)
   info("Tebako Ruby runtime version: #{ruby_version}")
+  info("Native build target: #{current_platform}-#{current_architecture}")
   prepare_staging_directory
   prepare_icon_assets
   build_executable(ruby_version: ruby_version)
