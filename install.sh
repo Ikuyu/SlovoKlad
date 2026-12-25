@@ -147,19 +147,19 @@ ensure_native_dependencies() {
 INSTALL_MODE=source
 if [[ -n "${SLOVOKLAD_INSTALL_MODE:-}" ]]; then
   case "${SLOVOKLAD_INSTALL_MODE,,}" in
-    standalone|1) INSTALL_MODE=standalone ;;
-    source|2) INSTALL_MODE=source ;;
+    standalone|2) INSTALL_MODE=standalone ;;
+    source|1) INSTALL_MODE=source ;;
     *) fail "SLOVOKLAD_INSTALL_MODE must be 'standalone' or 'source'." ;;
   esac
 elif [[ -t 0 ]]; then
   info "Choose how to install SlovoKlad:"
-  info "  1) Standalone executable — downloads the ready-to-run release (no Ruby toolchain required)"
-  info "  2) Ruby environment + Git repository (Preferred) — installs Ruby with Mise and gems with Bundler"
-  INSTALL_ANSWER="$(read_key_choice "Installation type" '[1/2]' '2')"
+  info "  1) Ruby environment + Git repository (Preferred)"
+  info "  2) Standalone executable — downloads the ready-to-run release"
+  INSTALL_ANSWER="$(read_key_choice "Installation type" '[1/2]' '1')"
   case "$INSTALL_ANSWER" in
-    1) INSTALL_MODE=standalone ;;
-    2) INSTALL_MODE=source ;;
-    *) fail "Choose 1 for standalone or 2 for the Ruby + Git installation." ;;
+    1) INSTALL_MODE=source ;;
+    2) INSTALL_MODE=standalone ;;
+    *) fail "Choose 1 for the Ruby + Git installation or 2 for standalone." ;;
   esac
 else
   info "Non-interactive install: using the preferred Ruby + Git installation. Set SLOVOKLAD_INSTALL_MODE=standalone to choose the standalone release."
