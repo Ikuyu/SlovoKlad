@@ -704,53 +704,15 @@ module StartupView
     prompt_style = { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color,
                      modifiers: %i[dim] }
 
-    # Match each font glyph to the same color role used by the custom logo:
-    # S/L/O use yellow, V purple, O red, K green, and the remaining letters foreground.
-    contrast_palette = startup_contrast_palette(
-      AppConfig.settings, AppThemes::THEME_DATA[:default], bg_color
-    )
-    font_colors = [
-      contrast_palette[:search_results_background],
-      contrast_palette[:search_results_background],
-      contrast_palette[:search_results_background],
-      contrast_palette[:window_shortcut_section],
-      contrast_palette[:selected_row_background],
-      contrast_palette[:window_title],
-      contrast_palette[:foreground],
-      contrast_palette[:foreground],
-      contrast_palette[:foreground]
-    ]
-    glyph_widths = app_title.each_char.map do |char|
-      font_data[:matrix].key?(char) ? font_data[:matrix][char].map(&:length).max : 4
-    end
+    # Render each FIGfont banner as one complete line, as in the original
+    # renderer. Per-character colored spans caused several Unicode FIGfonts
+    # to disappear in the terminal.
+    final_ascii_lines.each_with_index do |line_content, line_idx|
+      next if line_idx >= effective_visual_height
 
-    legacy_glyph_rendering = font_title_contains_non_ascii_glyphs?(app_title, font_data)
-    effective_visual_height.times do |line_idx|
       centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
-
-      if legacy_glyph_rendering
-        # Keep Unicode FIGfonts on the original whole-line rendering path.
-        frame.render_widget(
-          tui.paragraph(
-            text: final_ascii_lines[line_idx],
-            style: { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color }
-          ),
-          RatatuiRuby::Layout::Rect.new(centered_x, start_y + line_idx, total_ascii_width, 1)
-        )
-        next
-      end
-
-      next_segments = []
-      app_title.each_char.with_index do |char, char_idx|
-        glyph_rows = font_data[:matrix][char]
-        glyph_line = glyph_rows ? glyph_rows[line_idx].to_s : ''
-        glyph_line = glyph_line.ljust(glyph_widths[char_idx])
-        next_segments << [glyph_line, font_colors[[char_idx, font_colors.length - 1].min]]
-        next_segments << [' ', bg_color] if char_idx < app_title.length - 1
-      end
-
       frame.render_widget(
-        tui.paragraph(text: startup_line_from_segments(next_segments, bg_color)),
+        tui.paragraph(text: line_content, style: text_style),
         RatatuiRuby::Layout::Rect.new(centered_x, start_y + line_idx, total_ascii_width, 1)
       )
     end
