@@ -62,7 +62,7 @@ read_key_choice() {
   local prompt="$1" choices="$2" default="$3" answer allowed
   if [[ -t 0 ]]; then
     while true; do
-      printf '%s %s ' "$prompt" "$choices" >&2
+      printf '%s %s: ' "$prompt" "$choices" >&2
       answer=''
       IFS= read -r -n 1 answer || true
       printf '\n' >&2
@@ -174,7 +174,7 @@ if [[ "$OS" == linux ]] && command -v xdg-user-dir >/dev/null; then
   [[ -n "$DOCUMENTS_DIR" ]] && DEFAULT_DATA_DIR="$DOCUMENTS_DIR/SlovoKlad"
 fi
 if [[ -t 0 ]]; then
-  printf 'SlovoKlad data folder [%s]: ' "$DEFAULT_DATA_DIR"
+  printf 'Select data folder [%s]: ' "$DEFAULT_DATA_DIR"
   IFS= read -r DATA_DIR_INPUT || true
 else
   DATA_DIR_INPUT=""
@@ -197,7 +197,10 @@ if [[ "$OS" == macos ]]; then
     elif grep -Fq 'case "iterm" in' "$EXISTING_LAUNCHER"; then DEFAULT_TERMINAL_CHOICE=i
     fi
   fi
-  TERMINAL_ANSWER="$(read_key_choice "Choose the terminal for the SlovoKlad launcher: Ghostty [g] / iTerm2 [i]" '[g/i]' "$DEFAULT_TERMINAL_CHOICE")"
+  info "Choose a terminal for the SlovoKlad launcher:"
+  info "[g] Ghostty"
+  info "[i] iTerm2"
+  TERMINAL_ANSWER="$(read_key_choice "Select an option" '[g/i]' "$DEFAULT_TERMINAL_CHOICE")"
   case "$TERMINAL_ANSWER" in
     g) TERMINAL_CHOICE=ghostty ;;
     i) TERMINAL_CHOICE=iterm ;;
