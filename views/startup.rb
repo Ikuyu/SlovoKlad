@@ -559,9 +559,16 @@ module StartupView
       return
     end
 
-    # FIGfonts generally do not contain Cyrillic glyphs. When the custom logo is
-    # disabled, render the Russian brand name as ordinary terminal text instead.
-    if russian_title
+    configured_font = AppConfig.settings.startup_screen_font_name || 'colossal.flf'
+    font_path = File.expand_path(
+      File.join('..', 'fonts', File.basename(configured_font)),
+      __dir__
+    )
+    font_data = parse_local_flf_font(font_path)
+
+    # Use a FIGfont for the Russian title when it contains every required
+    # Cyrillic glyph; otherwise keep the readable plain-text fallback.
+    if russian_title && (font_data.nil? || app_title.each_char.any? { |char| !font_data[:matrix].key?(char) })
       title_style = { fg: AppConfig.settings.theme_item(:table_header_text), bg: bg_color,
                       modifiers: [:bold] }
       prompt_style = { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color,
@@ -580,13 +587,6 @@ module StartupView
       end
       return
     end
-
-    configured_font = AppConfig.settings.startup_screen_font_name || 'colossal.flf'
-    font_path = File.expand_path(
-      File.join('..', 'fonts', File.basename(configured_font)),
-      __dir__
-    )
-    font_data = parse_local_flf_font(font_path)
 
     text_style = { fg: AppConfig.settings.theme_item(:table_header_text), bg: bg_color, modifiers: [:bold] }
     prompt_style = { fg: AppConfig.settings.theme_item(:window_shortcut_section), bg: bg_color,
