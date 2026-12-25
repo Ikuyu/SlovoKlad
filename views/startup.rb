@@ -754,21 +754,20 @@ module StartupView
                    )
 
     if glyph_probe
-      # Show an ASCII surrogate of the first parsed FIGfont glyph. Replacing
-      # each non-ASCII character with one cell makes parser output visible even
-      # if the terminal/widget path cannot render the font's Unicode symbols.
+      # Render parser output as plain ASCII at the full startup viewport width.
+      # This deliberately avoids the FIGfont glyph origin and narrow glyph rects.
       glyph = glyph_layout.first
-      effective_visual_height.times do |line_idx|
-        glyph_line = glyph[:rows] ? glyph[:rows][line_idx].to_s : ''
-        next if glyph_line.empty?
-
+      parsed_rows = glyph[:rows] || []
+      diagnostic_header = "FIGfont parser: #{parsed_rows.length} rows, height #{font_data[:height]}"
+      frame.render_widget(
+        tui.paragraph(text: diagnostic_header),
+        RatatuiRuby::Layout::Rect.new(region.x, region.y, reg_width, 1)
+      )
+      parsed_rows.each_with_index do |glyph_line, line_idx|
         diagnostic_line = glyph_line.gsub(/[^\s]/, '#')
         frame.render_widget(
           tui.paragraph(text: diagnostic_line),
-          RatatuiRuby::Layout::Rect.new(
-            glyph[:x], start_y + line_idx,
-            [Unicode::DisplayWidth.of(diagnostic_line), 1].max, 1
-          )
+          RatatuiRuby::Layout::Rect.new(region.x, region.y + line_idx + 1, reg_width, 1)
         )
       end
     elsif position_probe
