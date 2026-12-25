@@ -111,6 +111,19 @@ module StartupView
     { matrix: font_matrix, height: height }
   end
 
+  # Return stable cell positions for each FIGfont character. Rendering each
+  # glyph separately avoids Unicode-heavy banners disappearing as rich-text spans.
+  def build_figfont_glyph_layout(app_title, font_data, start_x, spacing)
+    x = start_x
+    app_title.each_char.with_index.map do |char, char_idx|
+      rows = font_data[:matrix][char]
+      width = rows ? rows.map { |row| Unicode::DisplayWidth.of(row) }.max : 4
+      glyph = { char: char, rows: rows, x: x, width: width }
+      x += width + (char_idx < app_title.length - 1 ? spacing : 0)
+      glyph
+    end
+  end
+
   # 📊 DE GEZUIVERDE STRIPING EN CENTRERINGS ENGINE
   def build_dynamic_flf_banner(app_title, font_data, spacing)
     matrix = font_data[:matrix]
@@ -721,35 +734,26 @@ module StartupView
       contrast_palette[:foreground],
       contrast_palette[:foreground]
     ]
-    glyph_widths = app_title.each_char.map do |char|
-      glyph_rows = font_data[:matrix][char]
-      glyph_rows ? glyph_rows.map { |row| Unicode::DisplayWidth.of(row) }.max : 4
-    end
-
     # Render each FIGfont glyph in its own terminal cell region. Combining all
     # glyphs into one rich-text line can cause Unicode-heavy FIGfonts to vanish
     # in RatatuiRuby, even when their parsed rows and measured widths are valid.
     centered_x = region.x + ((reg_width - total_ascii_width) / 2).floor
-    glyph_styles = font_colors.map do |color|
-      { fg: color, bg: bg_color, modifiers: [:bold] }
-    end
+    glyph_layout = build_figfont_glyph_layout(app_title, font_data, centered_x, 1)
 
     effective_visual_height.times do |line_idx|
-      glyph_x = centered_x
-      app_title.each_char.with_index do |char, char_idx|
-        glyph_rows = font_data[:matrix][char]
-        glyph_line = glyph_rows ? glyph_rows[line_idx].to_s : ''
-        glyph_width = glyph_widths[char_idx]
-        style = glyph_styles[[char_idx, glyph_styles.length - 1].min]
+      glyph_layout.each_with_index do |glyph, char_idx|
+        glyph_line = glyph[:rows] ? glyph[:rows][line_idx].to_s : ''
+        next if glyph_line.empty?
 
-        unless glyph_line.empty?
-          frame.render_widget(
-            tui.paragraph(text: glyph_line, style: style),
-            RatatuiRuby::Layout::Rect.new(glyph_x, start_y + line_idx, glyph_width, 1)
-          )
-        end
-
-        glyph_x += glyph_width + (char_idx < app_title.length - 1 ? 1 : 0)
+        style = {
+          fg: font_colors[[char_idx, font_colors.length - 1].min],
+          bg: bg_color,
+          modifiers: [:bold]
+        }
+        frame.render_widget(
+          tui.paragraph(text: glyph_line, style: style),
+          RatatuiRuby::Layout::Rect.new(glyph[:x], start_y + line_idx, glyph[:width], 1)
+        )
       end
     end
 
