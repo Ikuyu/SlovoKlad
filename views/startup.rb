@@ -754,19 +754,20 @@ module StartupView
                    )
 
     if glyph_probe
-      # Render only the first FIGfont character, but give each row the full
-      # remaining viewport width and use the terminal's default background
-      # and weight. This isolates glyph clipping and styling from glyph data.
+      # Show an ASCII surrogate of the first parsed FIGfont glyph. Replacing
+      # each non-ASCII character with one cell makes parser output visible even
+      # if the terminal/widget path cannot render the font's Unicode symbols.
       glyph = glyph_layout.first
       effective_visual_height.times do |line_idx|
         glyph_line = glyph[:rows] ? glyph[:rows][line_idx].to_s : ''
         next if glyph_line.empty?
 
+        diagnostic_line = glyph_line.gsub(/[^\\x00-\\x7F]/, '#')
         frame.render_widget(
-          tui.paragraph(text: glyph_line, style: { fg: font_colors[0] }),
+          tui.paragraph(text: diagnostic_line),
           RatatuiRuby::Layout::Rect.new(
             glyph[:x], start_y + line_idx,
-            [region.x + reg_width - glyph[:x], 1].max, 1
+            [Unicode::DisplayWidth.of(diagnostic_line), 1].max, 1
           )
         )
       end
