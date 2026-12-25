@@ -98,6 +98,9 @@ module StartupView
         File.open(log_path, 'a:utf-8') do |file|
           file.puts("\n--- Parser glyph U+#{code.to_s(16).upcase} at source line #{glyph_start_index + 1} ---")
           file.puts("tag=#{tag && tag[1].inspect} next_ascii_code=#{next_ascii_code} height=#{height} hardblank=#{hardblank.inspect} endmark=#{endmark.inspect}")
+          file.puts("index=#{glyph_start_index} lines_at_index=#{lines[glyph_start_index].inspect}")
+          file.puts("source_at_index=#{source.lines[glyph_start_index].inspect}")
+          file.puts("glyph_rows_first=#{glyph_rows.first.inspect}")
           glyph_rows.each_with_index { |row, row_index| file.puts("raw#{row_index}=#{row.inspect}") }
         end
       end
