@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $InstallDir = if ($env:SLOVOKLAD_INSTALL_DIR) { $env:SLOVOKLAD_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA 'SlovoKlad' }
 $Marker = Join-Path $InstallDir '.slovoklad-install-marker'
-if (-not (Test-Path $Marker)) { throw "No installer-managed SlovoKlad installation found at $InstallDir." }
+if (-not (Test-Path $Marker)) { throw "No installer-managed SlovoKlad installation found at: $InstallDir." }
 
 $DataDirFile = Join-Path $InstallDir '.slovoklad-data-dir'
 $DataDir = if (Test-Path $DataDirFile) { Get-Content $DataDirFile -Raw } else { '(unknown)' }
