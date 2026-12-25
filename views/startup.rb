@@ -813,7 +813,7 @@ module StartupView
     else
       effective_visual_height.times do |line_idx|
         glyph_layout.each_with_index do |glyph, char_idx|
-          glyph_line = glyph[:rows] ? glyph[:rows][line_idx].to_s : ''
+          glyph_line = glyph[:rows] ? glyph[:rows][line_idx].to_s.dup.force_encoding(Encoding::UTF_8).scrub : ''
           next if glyph_line.empty?
 
           style = {
