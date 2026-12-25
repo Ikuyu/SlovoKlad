@@ -84,7 +84,6 @@ module StartupView
 
       break if index + height > lines.length
 
-      glyph_start_index = index
       glyph_rows = lines[index, height]
       index += height
       next_ascii_code = code + 1 unless tag
