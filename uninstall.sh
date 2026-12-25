@@ -15,10 +15,14 @@ APP_DIR="$(cat "$INSTALL_DIR/.slovoklad-app-dir" 2>/dev/null || true)"
 printf 'This will remove the SlovoKlad application installed at:\n  %s\n' "$INSTALL_DIR"
 printf 'Personal data will be kept at:\n  %s\n' "${DATA_DIR:-unknown}"
 printf 'Installer-managed launchers and configuration will be removed.\n'
-read -r -p 'Continue? [y/N] ' answer
+printf 'Continue? [y/N] '
+IFS= read -r -n 1 answer || true
+printf '\n'
 answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
 [[ "$answer" == y ]] || exit 0
-read -r -p 'Keep installed fonts? [Y/n] ' keep_fonts
+printf 'Keep installed fonts? [Y/n] '
+IFS= read -r -n 1 keep_fonts || true
+printf '\n'
 keep_fonts="$(printf '%s' "$keep_fonts" | tr '[:upper:]' '[:lower:]')"
 REMOVE_FONTS=0
 [[ "$keep_fonts" == n ]] && REMOVE_FONTS=1
