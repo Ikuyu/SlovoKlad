@@ -54,6 +54,9 @@ jobs:
       - name: Install SQLite dependency for Cygnet tests
         run: gem install sqlite3 --no-document
 
+      - name: Install Unicode display-width dependency for startup font tests
+        run: gem install unicode-display_width --no-document
+
       - name: Check application syntax
         run: ruby -c app.rb
 

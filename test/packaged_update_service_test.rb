@@ -24,30 +24,52 @@ class PackagedUpdateServiceTest < Minitest::Test
     assert_raises(RuntimeError) { PackagedUpdateService.platform_key('wasm32-wasi') }
   end
 
-  def test_uses_original_argv0_to_locate_the_packaged_launcher
+  def test_uses_explicit_tebako_v2_package_path
     service = PackagedUpdateService.new
 
     Dir.mktmpdir do |directory|
-      launcher = File.join(directory, 'expected-update')
-      File.write(launcher, 'launcher')
+      package = File.join(directory, 'slovoklad')
+      File.write(package, 'package')
 
-      Process.stub(:argv0, launcher) do
-        assert_equal launcher, service.send(:original_launcher_path)
+      ENV.stub(:[], ->(key) { key == 'TEBAKO_PACKAGE_PATH' ? package : nil }) do
+        assert_equal package, service.send(:original_launcher_path)
       end
     end
   end
 
-  def test_fails_closed_when_original_launcher_path_is_missing
+  def test_fails_closed_when_tebako_v2_package_path_is_missing
+    service = PackagedUpdateService.new
+
+    ENV.stub(:[], ->(_key) { nil }) do
+      error = assert_raises(RuntimeError) do
+        service.send(:original_launcher_path)
+      end
+      assert_includes error.message, 'TEBAKO_PACKAGE_PATH'
+    end
+  end
+
+  def test_fails_closed_when_tebako_v2_package_path_is_not_a_file
+    service = PackagedUpdateService.new
+
+    ENV.stub(:[], ->(key) { key == 'TEBAKO_PACKAGE_PATH' ? '/missing/slovoklad' : nil }) do
+      error = assert_raises(RuntimeError) do
+        service.send(:original_launcher_path)
+      end
+      assert_includes error.message, 'existing SlovoKlad package'
+    end
+  end
+
+  def test_never_falls_back_to_process_argv0
     service = PackagedUpdateService.new
 
     Dir.mktmpdir do |directory|
-      missing_launcher = File.join(directory, 'missing-update')
+      runtime = File.join(directory, 'shared-tebako-runtime')
+      File.write(runtime, 'runtime')
 
-      Process.stub(:argv0, missing_launcher) do
-        error = assert_raises(RuntimeError) do
-          service.send(:original_launcher_path)
+      Process.stub(:argv0, runtime) do
+        ENV.stub(:[], ->(_key) { nil }) do
+          assert_raises(RuntimeError) { service.send(:original_launcher_path) }
         end
-        assert_includes error.message, 'original SlovoKlad executable'
       end
     end
   end
@@ -81,6 +103,48 @@ class PackagedUpdateServiceTest < Minitest::Test
       })
     end
     assert_includes error.message, 'SHA-256'
+  end
+
+  def test_update_flow_replaces_the_tebako_package_not_a_runtime
+    service = PackagedUpdateService.new
+    skip 'Unix-only update flow' if service.send(:windows_platform?)
+
+    Dir.mktmpdir do |directory|
+      package = File.join(directory, 'slovoklad-package')
+      runtime = File.join(directory, 'shared-tebako-runtime')
+      temporary = File.join(directory, '.slovoklad-update')
+      File.write(package, 'old package')
+      File.write(runtime, 'shared runtime')
+
+      platform = PackagedUpdateService.platform_key
+      manifest = {
+        'version' => '99.0.0',
+        'platforms' => {
+          platform => {
+            'url' => 'https://downloads.example.invalid/slovoklad',
+            'sha256' => 'a' * 64
+          }
+        }
+      }
+
+      ENV.stub(:[], ->(key) { key == 'TEBAKO_PACKAGE_PATH' ? package : nil }) do
+        service.stub(:fetch_json, manifest) do
+          service.stub(:current_application_version, Gem::Version.new('1.0.0')) do
+            service.stub(:download_executable, ->(_asset, _target) {
+              File.write(temporary, 'new package')
+              temporary
+            }) do
+              result = service.update!
+
+              assert_equal :replaced, result.status
+              assert_equal 'new package', File.read(package)
+              assert_equal 'shared runtime', File.read(runtime)
+              refute File.exist?(temporary)
+            end
+          end
+        end
+      end
+    end
   end
 
   def test_replaces_unix_executable_atomically_without_a_helper

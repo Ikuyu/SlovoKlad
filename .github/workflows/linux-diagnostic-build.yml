@@ -1,0 +1,201 @@
+name: Linux executable regression build
+
+on:
+  push:
+    branches:
+      - diagnose-manual-update-exit
+      - diagnose/legacy-tebako-build
+    paths:
+      - '.github/workflows/linux-diagnostic-build.yml'
+      - 'app.rb'
+      - 'controllers/**'
+      - 'models/**'
+      - 'build.rb'
+      - 'app_info.yml'
+      - 'lib/**'
+      - 'views/**'
+      - 'locales/**'
+      - 'services/**'
+      - 'config/**'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/linux-diagnostic-build.yml'
+      - 'app.rb'
+      - 'controllers/**'
+      - 'models/**'
+      - 'build.rb'
+      - 'app_info.yml'
+      - 'lib/**'
+      - 'views/**'
+      - 'locales/**'
+      - 'services/**'
+      - 'config/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux-x86_64:
+    name: Build Linux x86_64 executable
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential imagemagick fonts-liberation libarchive-dev libssl-dev libyaml-dev libsqlite3-dev zlib1g-dev libreadline-dev libffi-dev libfribidi-dev
+
+      - name: Install Tebako
+        shell: bash
+        run: |
+          # GitHub release asset downloads can transiently return 5xx responses.
+          # Retry the installer as a whole; it is safe to re-run for the same version.
+          for attempt in 1 2 3; do
+            if curl --retry 3 --retry-all-errors --retry-delay 3 -fsSL https://tebako.org/install.sh | sh; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Tebako installation failed after three attempts."
+              exit 1
+            fi
+            echo "Tebako installation attempt $attempt failed; retrying shortly."
+            sleep 10
+          done
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/bin:$PATH"
+          tebako info system --json
+
+      - name: Build Linux executable
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ruby build.rb < /dev/null
+
+      - name: Smoke-test Linux executable startup
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/slovoklad-home" "$RUNNER_TEMP/slovoklad-state" "$RUNNER_TEMP/slovoklad-config"
+          set +e
+          env HOME="$RUNNER_TEMP/slovoklad-home" \
+              XDG_STATE_HOME="$RUNNER_TEMP/slovoklad-state" \
+              XDG_CONFIG_HOME="$RUNNER_TEMP/slovoklad-config" \
+              TERM=xterm timeout 8s script -q -c "./dist/linux/slovoklad" /dev/null > startup.log 2>&1
+          status=$?
+          set -e
+
+          if grep -Eq 'lazy seed.*DIFFERENT digest|cannot execute runtime|Argument list too long' startup.log; then
+            cat startup.log
+            echo "Tebako runtime/bootstrap failure detected during executable startup."
+            exit 1
+          fi
+
+          if [ "$status" -ne 124 ] && [ "$status" -ne 137 ]; then
+            cat startup.log
+            echo "Executable did not remain active for the full startup smoke-test period (status $status)."
+            exit 1
+          fi
+
+          echo "Executable reached application startup without a Tebako bootstrap loop."
+
+      - name: Reproduce a legacy cache and test the new package identity
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          # First create the exact pre-fix package identity used by existing installations.
+          SLOVOKLAD_TEBAKO_PACKAGE_NAME=slovoklad SLOVOKLAD_ALLOW_LAZY_SEED=1 ruby build.rb < /dev/null
+          cp dist/linux/slovoklad "$RUNNER_TEMP/slovoklad-legacy"
+          tebako inspect "$RUNNER_TEMP/slovoklad-legacy" --json --manifest | sed -n '/^{/,$p' > "$RUNNER_TEMP/legacy-package.json"
+          if ! jq -e '[.slots[].manifest.identity.name] | any(. == "slovoklad")' "$RUNNER_TEMP/legacy-package.json" >/dev/null; then
+            cat "$RUNNER_TEMP/legacy-package.json"
+            echo "Legacy fixture does not contain the expected slovoklad payload identity."
+            exit 1
+          fi
+
+          # Then build the fixed package with its unique internal identity.
+          ruby build.rb < /dev/null
+          cp dist/linux/slovoklad "$RUNNER_TEMP/slovoklad-fixed"
+          tebako inspect "$RUNNER_TEMP/slovoklad-fixed" --json --manifest | sed -n '/^{/,$p' > "$RUNNER_TEMP/fixed-package.json"
+          if ! jq -e '[.slots[].manifest.identity.name | select(type == "string")] | any(startswith("slovoklad-"))' "$RUNNER_TEMP/fixed-package.json" >/dev/null; then
+            cat "$RUNNER_TEMP/fixed-package.json"
+            echo "Fixed executable still embeds the legacy slovoklad payload identity; output-file renaming is not a fix."
+            exit 1
+          fi
+
+          if ! jq -e '.package.flags | index("no-install") != null' "$RUNNER_TEMP/fixed-package.json" >/dev/null; then
+            cat "$RUNNER_TEMP/fixed-package.json"
+            echo "Fixed Linux executable is missing Tebako's NO_INSTALL flag; lazy cache seeding remains enabled."
+            exit 1
+          fi
+
+          mkdir -p "$RUNNER_TEMP/legacy-home" "$RUNNER_TEMP/legacy-state" "$RUNNER_TEMP/legacy-config"
+
+          # Run the legacy executable first to seed slovoklad@0.0.0 in the cache.
+          set +e
+          env HOME="$RUNNER_TEMP/legacy-home" \
+              XDG_STATE_HOME="$RUNNER_TEMP/legacy-state" \
+              XDG_CONFIG_HOME="$RUNNER_TEMP/legacy-config" \
+              TERM=xterm timeout 8s script -q -c '"$RUNNER_TEMP/slovoklad-legacy"' /dev/null > legacy-startup.log 2>&1
+          legacy_status=$?
+          set -e
+          if [ "$legacy_status" -ne 124 ] && [ "$legacy_status" -ne 137 ]; then
+            cat legacy-startup.log
+            echo "Legacy executable did not remain active long enough to seed the cache (status $legacy_status)."
+            exit 1
+          fi
+
+          # Prove the legacy payload really entered this HOME's Tebako cache.
+          # A timeout alone is not evidence that lazy seeding completed.
+          env HOME="$RUNNER_TEMP/legacy-home" tebako info payloads > legacy-cache.txt
+          cat legacy-cache.txt
+          if ! grep -Fq 'slovoklad' legacy-cache.txt; then
+            echo "Legacy executable did not seed slovoklad into the isolated Tebako cache."
+            exit 1
+          fi
+
+          # Now run the fixed executable against that exact same cache.
+          set +e
+          env HOME="$RUNNER_TEMP/legacy-home" \
+              XDG_STATE_HOME="$RUNNER_TEMP/legacy-state" \
+              XDG_CONFIG_HOME="$RUNNER_TEMP/legacy-config" \
+              TERM=xterm timeout 8s script -q -c '"$RUNNER_TEMP/slovoklad-fixed"' /dev/null > fixed-startup.log 2>&1
+          fixed_status=$?
+          set -e
+
+          if grep -Eq 'lazy seed.*DIFFERENT digest|cannot execute runtime|Argument list too long' fixed-startup.log; then
+            cat fixed-startup.log
+            echo "The fixed executable still collides with the legacy slovoklad@0.0.0 cache."
+            exit 1
+          fi
+
+          if [ "$fixed_status" -ne 124 ] && [ "$fixed_status" -ne 137 ]; then
+            cat fixed-startup.log
+            echo "Fixed executable did not remain active for the full startup test (status $fixed_status)."
+            exit 1
+          fi
+
+          echo "Fixed executable started against a cache seeded by legacy slovoklad@0.0.0 without a digest collision."
+
+          # Restore the tested fixed executable as the artifact source. The build above
+          # temporarily overwrote dist/linux/slovoklad with the legacy fixture.
+          cp "$RUNNER_TEMP/slovoklad-fixed" dist/linux/slovoklad
+
+      - name: Upload tested Linux executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: slovoklad-linux-x86_64
+          path: dist/linux/slovoklad
+          if-no-files-found: error
+          retention-days: 7

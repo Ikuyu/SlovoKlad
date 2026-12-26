@@ -81,8 +81,17 @@ esac
 
 if [[ "$OS" == Darwin ]]; then
   FONT_DIR="$HOME/Library/Fonts"
-  if [[ -e "/Applications/SlovoKlad.app" ]]; then
-    if [[ -w /Applications ]]; then rm -rf "/Applications/SlovoKlad.app"; else sudo rm -rf "/Applications/SlovoKlad.app"; fi
+  APP_BUNDLE="/Applications/SlovoKlad.app"
+  APP_INFO="$APP_BUNDLE/Contents/Info.plist"
+  APP_EXECUTABLE="$APP_BUNDLE/Contents/MacOS/SlovoKlad"
+  if [[ -d "$APP_BUNDLE" && ! -L "$APP_BUNDLE" &&
+        -f "$APP_INFO" && ! -L "$APP_INFO" &&
+        -f "$APP_EXECUTABLE" && ! -L "$APP_EXECUTABLE" ]] &&
+     grep -Fq '<string>org.slovoklad.launcher</string>' "$APP_INFO" &&
+     grep -Fq '<key>CFBundleExecutable</key><string>SlovoKlad</string>' "$APP_INFO"; then
+    if [[ -w /Applications ]]; then rm -rf "$APP_BUNDLE"; else sudo rm -rf "$APP_BUNDLE"; fi
+  else
+    info "Kept: /Applications/SlovoKlad.app (not recognized as an installer-managed launcher)."
   fi
 else
   FONT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
@@ -97,7 +106,9 @@ if [[ "$OS" == Linux ]]; then
     IFS= read -r recorded_app_dir < "$INSTALL_DIR/.slovoklad-app-dir" || true
     [[ -n "${recorded_app_dir:-}" ]] && APP_DIR="$recorded_app_dir"
   fi
-  rm -f "$APP_DIR/slovoklad.desktop"
+  if [[ -f "$APP_DIR/slovoklad.desktop" ]] && grep -Fq "$INSTALL_DIR" "$APP_DIR/slovoklad.desktop"; then
+    rm -f "$APP_DIR/slovoklad.desktop"
+  fi
 fi
 
 FONT_MANIFEST="$INSTALL_DIR/.slovoklad-installed-fonts"
@@ -163,7 +174,10 @@ if [[ "$OS" == Darwin && -f "$INSTALL_DIR/.slovoklad-iterm-profile-path" ]]; the
   fi
 fi
 
-rm -f "$BIN_DIR/slovoklad"
+if [[ -f "$BIN_DIR/slovoklad" && ! -L "$BIN_DIR/slovoklad" ]] &&
+   grep -Fq "$INSTALL_DIR" "$BIN_DIR/slovoklad"; then
+  rm -f "$BIN_DIR/slovoklad"
+fi
 rmdir "$BIN_DIR" 2>/dev/null || true
 rm -rf "$INSTALL_DIR"
 

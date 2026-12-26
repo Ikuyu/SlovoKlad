@@ -7,7 +7,7 @@ INSTALL_DIR="${SLOVOKLAD_INSTALL_DIR:-$HOME/.local/share/slovoklad}"
 BIN_DIR="${SLOVOKLAD_BIN_DIR:-$HOME/.local/bin}"
 FONT_TMP="$(mktemp -d)"
 BACKUP_SUFFIX="$(date +%Y%m%d-%H%M%S)"
-trap 'rm -rf "$FONT_TMP"' EXIT
+trap 'rm -rf "$FONT_TMP"; [[ -z "${PACKAGE_TMP:-}" ]] || rm -f "$PACKAGE_TMP"' EXIT
 
 info() { printf '%s\n' "$*"; }
 warn() {
@@ -58,6 +58,7 @@ case "$(uname -s)" in
   *) fail "Use install.ps1 on Windows." ;;
 esac
 
+
 read_key_choice() {
   local prompt="$1" choices="$2" default="$3" answer allowed
   if [[ -t 0 ]]; then
@@ -68,7 +69,7 @@ read_key_choice() {
       printf '\n' >&2
       answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
       [[ -z "$answer" ]] && answer="$default"
-      allowed="${choices//[^[:alpha:]]/}"
+      allowed="${choices//[^[:alnum:]]/}"
       allowed="$(printf '%s' "$allowed" | tr '[:upper:]' '[:lower:]')"
       if [[ "$allowed" == *"$answer"* ]]; then printf '%s' "$answer"; return 0; fi
       printf 'Please press one of the displayed keys.\n' >&2
@@ -86,6 +87,28 @@ ask_to_install() {
   answer="$(read_key_choice "$prompt" '[y/N]' 'n')"
   [[ "$answer" == y ]] || fail "Dependency installation was declined."
 }
+
+INSTALL_MODE=source
+if [[ -n "${SLOVOKLAD_INSTALL_MODE:-}" ]]; then
+  INSTALL_MODE_INPUT="$(printf '%s' "$SLOVOKLAD_INSTALL_MODE" | tr '[:upper:]' '[:lower:]')"
+  case "$INSTALL_MODE_INPUT" in
+    standalone|2) INSTALL_MODE=standalone ;;
+    source|1) INSTALL_MODE=source ;;
+    *) fail "SLOVOKLAD_INSTALL_MODE must be 'standalone' or 'source'." ;;
+  esac
+elif [[ -t 0 ]]; then
+  info "Choose an installation method for SlovoKlad:"
+  info "[1] Ruby environment and Git repository (recommended)"
+  info "[2] Standalone executable (ready to run)"
+  INSTALL_ANSWER="$(read_key_choice "Select an option" '[1/2]' '1')"
+  case "$INSTALL_ANSWER" in
+    1) INSTALL_MODE=source ;;
+    2) INSTALL_MODE=standalone ;;
+    *) fail "Choose 1 for the Ruby + Git installation or 2 for standalone." ;;
+  esac
+else
+  info "Non-interactive install: using Ruby + Git. Set SLOVOKLAD_INSTALL_MODE=standalone to choose standalone."
+fi
 run_as_root() {
   if [[ "$EUID" -eq 0 ]]; then "$@"
   elif command -v sudo >/dev/null 2>&1; then sudo "$@"
@@ -146,7 +169,7 @@ ensure_native_dependencies() {
   command -v make >/dev/null 2>&1 || fail "make is still unavailable after dependency installation."
   pkg-config --exists fribidi || fail "GNU FriBidi development files are still unavailable after dependency installation."
 }
-ensure_native_dependencies
+if [[ "$INSTALL_MODE" == source ]]; then ensure_native_dependencies; fi
 
 DOCUMENTS_DIR="$HOME/Documents"
 [[ -d "$DOCUMENTS_DIR" ]] && DOCUMENTS_DIR="$(cd "$DOCUMENTS_DIR" && pwd -P)"
@@ -167,9 +190,12 @@ case "$DATA_DIR" in
   "~/"*) DATA_DIR="$HOME/${DATA_DIR#~/}" ;;
 esac
 
-for cmd in git curl unzip; do
+for cmd in curl unzip; do
   command -v "$cmd" >/dev/null || fail "$cmd is required; install it and retry."
 done
+if [[ "$INSTALL_MODE" == source ]]; then
+  command -v git >/dev/null || fail "git is required for the Ruby + Git installation."
+fi
 
 TERMINAL_CHOICE=terminal
 if [[ "$OS" == macos ]]; then
@@ -207,43 +233,76 @@ fi
 RESUME_INSTALL=0
 INCOMPLETE_BACKUP=""
 if [[ -e "$INSTALL_DIR" ]]; then
-  if [[ -f "$INSTALL_DIR/.slovoklad-install-marker" &&
-        -d "$INSTALL_DIR/.git" &&
-        -f "$INSTALL_DIR/app.rb" ]]; then
+  if [[ "$INSTALL_MODE" == source &&
+        -f "$INSTALL_DIR/.slovoklad-install-marker" &&
+        -d "$INSTALL_DIR/.git" && -f "$INSTALL_DIR/app.rb" ]]; then
     CURRENT_BRANCH="$(git -C "$INSTALL_DIR" branch --show-current 2>/dev/null || true)"
     if [[ "$CURRENT_BRANCH" == "$REPO_BRANCH" ]]; then
       RESUME_INSTALL=1
-      info "Found an incomplete SlovoKlad installation on branch $REPO_BRANCH; continuing in $INSTALL_DIR."
+      info "Found an incomplete source installation on branch $REPO_BRANCH; continuing."
     else
       INCOMPLETE_BACKUP="$INSTALL_DIR.incomplete-backup-$BACKUP_SUFFIX"
       [[ ! -e "$INCOMPLETE_BACKUP" ]] || fail "Backup path already exists: $INCOMPLETE_BACKUP"
-      info "The incomplete checkout uses branch '${CURRENT_BRANCH:-detached}', but '$REPO_BRANCH' is required."
-      info "Preserving the existing checkout at $INCOMPLETE_BACKUP before installing the requested branch."
+      info "Preserving the incomplete checkout at $INCOMPLETE_BACKUP."
       mv "$INSTALL_DIR" "$INCOMPLETE_BACKUP"
     fi
+  elif [[ "$INSTALL_MODE" == standalone &&
+          -f "$INSTALL_DIR/.slovoklad-install-marker" &&
+          -f "$INSTALL_DIR/.slovoklad-install-mode" &&
+          "$(cat "$INSTALL_DIR/.slovoklad-install-mode")" == standalone &&
+          -f "$INSTALL_DIR/slovoklad" ]]; then
+    RESUME_INSTALL=1
+    info "Updating the existing standalone installation in $INSTALL_DIR."
   else
-    fail "Target already exists and is not a recognized incomplete SlovoKlad installation: $INSTALL_DIR. The installer will not overwrite it. Set SLOVOKLAD_INSTALL_DIR to choose another location."
+    fail "Target already exists and is not a recognized installation of the selected type: $INSTALL_DIR. The installer will not overwrite it."
   fi
 fi
 
 mkdir -p "$DATA_DIR"
 DATA_DIR="$(cd "$DATA_DIR" && pwd -P)"
 mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR" "$FONT_DIR"
-if [[ "$RESUME_INSTALL" -eq 1 ]]; then
-  info "Reusing the existing application checkout."
-else
-  info "Cloning SlovoKlad branch '$REPO_BRANCH' into $INSTALL_DIR"
-  if ! git clone --depth 1 --single-branch --branch "$REPO_BRANCH" "$REPO_URL" "$INSTALL_DIR"; then
-    if [[ -n "$INCOMPLETE_BACKUP" && -d "$INCOMPLETE_BACKUP" && ! -e "$INSTALL_DIR" ]]; then
-      mv "$INCOMPLETE_BACKUP" "$INSTALL_DIR"
+if [[ "$INSTALL_MODE" == source ]]; then
+  if [[ "$RESUME_INSTALL" -eq 1 ]]; then
+    info "Reusing the existing source checkout."
+  else
+    info "Cloning SlovoKlad branch '$REPO_BRANCH' into $INSTALL_DIR"
+    if ! git clone --depth 1 --single-branch --branch "$REPO_BRANCH" "$REPO_URL" "$INSTALL_DIR"; then
+      if [[ -n "$INCOMPLETE_BACKUP" && -d "$INCOMPLETE_BACKUP" && ! -e "$INSTALL_DIR" ]]; then
+        mv "$INCOMPLETE_BACKUP" "$INSTALL_DIR"
+      fi
+      fail "Could not clone SlovoKlad branch '$REPO_BRANCH'. The previous incomplete checkout has been preserved."
     fi
-    fail "Could not clone SlovoKlad branch '$REPO_BRANCH'. The previous incomplete checkout has been preserved."
+    : > "$INSTALL_DIR/.slovoklad-install-marker"
+    if [[ -n "$INCOMPLETE_BACKUP" ]]; then
+      info "Previous incomplete checkout preserved at $INCOMPLETE_BACKUP."
+    fi
   fi
+else
+  case "$OS:$(uname -m)" in
+    macos:x86_64) RELEASE_ASSET=slovoklad-macos-x86_64 ;;
+    macos:arm64|macos:aarch64) RELEASE_ASSET=slovoklad-macos-arm64 ;;
+    linux:x86_64|linux:amd64) RELEASE_ASSET=slovoklad-linux-x86_64 ;;
+    linux:aarch64|linux:arm64) RELEASE_ASSET=slovoklad-linux-aarch64 ;;
+    *) fail "No standalone release asset is available for $OS/$(uname -m)." ;;
+  esac
+  PACKAGE_TMP="$FONT_TMP/slovoklad-download.tmp"
+  info "Downloading standalone executable ($RELEASE_ASSET)"
+  curl --fail --location --silent --show-error "https://github.com/Ikuyu/SlovoKlad/releases/latest/download/$RELEASE_ASSET" -o "$PACKAGE_TMP" ||
+    fail "Could not download the standalone executable."
+  [[ -s "$PACKAGE_TMP" ]] || fail "The downloaded standalone executable is empty."
+  chmod 755 "$PACKAGE_TMP"
+  mkdir -p "$INSTALL_DIR/assets"
+  mv -f "$PACKAGE_TMP" "$INSTALL_DIR/slovoklad"
   : > "$INSTALL_DIR/.slovoklad-install-marker"
-  if [[ -n "$INCOMPLETE_BACKUP" ]]; then
-    info "Previous incomplete checkout preserved at $INCOMPLETE_BACKUP."
-  fi
+  printf '%s\n' "$INSTALL_MODE" > "$INSTALL_DIR/.slovoklad-install-mode"
+  for asset_path in assets/logo.png SlovoKlad.itermprofile.json; do
+    mkdir -p "$INSTALL_DIR/$(dirname "$asset_path")"
+    curl --fail --location --silent --show-error "https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/$asset_path" -o "$INSTALL_DIR/$asset_path" ||
+      fail "Could not download shared integration file: $asset_path"
+  done
+  : > "$INSTALL_DIR/.slovoklad-install-marker"
 fi
+printf '%s\n' "$INSTALL_MODE" > "$INSTALL_DIR/.slovoklad-install-mode"
 
 printf '%s\n' "$DATA_DIR" > "$INSTALL_DIR/.slovoklad-data-dir"
 printf '%s\n' "$BIN_DIR" > "$INSTALL_DIR/.slovoklad-bin-dir"
@@ -252,6 +311,8 @@ if [[ "$OS" == linux ]]; then
   printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/applications" > "$INSTALL_DIR/.slovoklad-app-dir"
 fi
 
+MISE_BIN=""
+if [[ "$INSTALL_MODE" == source ]]; then
 MISE_BIN="$(command -v mise || true)"
 if [[ -n "$MISE_BIN" && ! -x "$MISE_BIN" ]]; then
   MISE_BIN=""
@@ -285,6 +346,8 @@ fi
   "$MISE_BIN" exec -- bundle config set --local path vendor/bundle
   run_with_spinner "Installing SlovoKlad gems" "$MISE_BIN" exec -- bundle install || fail "Gem installation failed."
 )
+
+fi
 
 FONT_MANIFEST="$INSTALL_DIR/.slovoklad-installed-fonts"
 : > "$FONT_MANIFEST"
@@ -423,7 +486,7 @@ GHOSTTY
   fi
 fi
 
-if [[ "$OS" == macos ]]; then
+if [[ "$INSTALL_MODE" == source && "$OS" == macos ]]; then
   FRIBIDI_LIB_DIR="$(pkg-config --variable=libdir fribidi 2>/dev/null || true)"
   [[ -n "$FRIBIDI_LIB_DIR" ]] || FRIBIDI_LIB_DIR="$(brew --prefix fribidi)/lib"
   printf '%s\n' "$FRIBIDI_LIB_DIR" > "$INSTALL_DIR/.slovoklad-fribidi-lib-dir"
@@ -435,6 +498,10 @@ printf '%s\n' "installed" > "$INSTALL_DIR/.slovoklad-first-launch"
 mkdir -p "$BIN_DIR"
 cat > "$BIN_DIR/slovoklad" <<LAUNCHER
 #!/usr/bin/env bash
+if [[ "$INSTALL_MODE" == standalone ]]; then
+  cd "$DATA_DIR"
+  exec "$INSTALL_DIR/slovoklad" "\$@"
+fi
 cd "$INSTALL_DIR"
 export BUNDLE_GEMFILE="$INSTALL_DIR/Gemfile"
 if [[ -f "$INSTALL_DIR/.slovoklad-fribidi-lib-dir" ]]; then
@@ -445,7 +512,8 @@ exec "$MISE_BIN" exec -- bundle exec ruby -C "$DATA_DIR" "$INSTALL_DIR/app.rb" "
 LAUNCHER
 chmod +x "$BIN_DIR/slovoklad"
 
-info "Installed source: $INSTALL_DIR"
+info "Installed application: $INSTALL_DIR"
+info "Installation type: $INSTALL_MODE"
 info "Launcher: $BIN_DIR/slovoklad"
 info "Data folder: $DATA_DIR"
 case ":$PATH:" in

@@ -35,9 +35,11 @@ jobs:
           export SLOVOKLAD_DATA_DIR="$HOME/Documents/SlovoKlad"
           mkdir -p "$SLOVOKLAD_INSTALL_DIR" "$SLOVOKLAD_BIN_DIR" "$SLOVOKLAD_DATA_DIR" "$HOME/.config/ghostty"
           touch "$SLOVOKLAD_INSTALL_DIR/.slovoklad-install-marker"
+          printf 'standalone\n' > "$SLOVOKLAD_INSTALL_DIR/.slovoklad-install-mode"
+          printf 'test package\n' > "$SLOVOKLAD_INSTALL_DIR/slovoklad"
           printf '%s\n' "$SLOVOKLAD_DATA_DIR" > "$SLOVOKLAD_INSTALL_DIR/.slovoklad-data-dir"
           printf '%s\n' "$SLOVOKLAD_BIN_DIR" > "$SLOVOKLAD_INSTALL_DIR/.slovoklad-bin-dir"
-          printf 'launcher\n' > "$SLOVOKLAD_BIN_DIR/slovoklad"
+          printf '#!/bin/sh\n# %s\n' "$SLOVOKLAD_INSTALL_DIR" > "$SLOVOKLAD_BIN_DIR/slovoklad"
           printf 'user-setting = true\n# >>> SLOVOKLAD MANAGED SETTINGS >>>\nmanaged-setting = true\n# <<< SLOVOKLAD MANAGED SETTINGS <<<\n' > "$HOME/.config/ghostty/config"
           printf 'user data\n' > "$SLOVOKLAD_DATA_DIR/keep.txt"
           printf 'export PATH="%s:$PATH"\n' "$SLOVOKLAD_BIN_DIR" > "$HOME/.profile"
@@ -87,6 +89,8 @@ jobs:
           New-Item -ItemType Directory -Force -Path $installDir, $dataDir, $appData, $localAppData, $ghosttyDir | Out-Null
           try {
             Set-Content -LiteralPath (Join-Path $installDir '.slovoklad-install-marker') -Value 'test'
+            Set-Content -LiteralPath (Join-Path $installDir '.slovoklad-install-mode') -Value 'standalone'
+            Set-Content -LiteralPath (Join-Path $installDir 'slovoklad.exe') -Value 'test package'
             Set-Content -LiteralPath (Join-Path $installDir '.slovoklad-data-dir') -Value $dataDir
             New-Item -ItemType Directory -Force -Path (Join-Path $installDir 'bin') | Out-Null
             Set-Content -LiteralPath (Join-Path $installDir 'bin/slovoklad.cmd') -Value '@echo off'

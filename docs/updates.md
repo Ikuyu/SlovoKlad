@@ -12,7 +12,7 @@ Example manifest shape:
 
 ```json
 {
-  "version": "0.15.0",
+  "version": "0.16.0",
   "platforms": {
     "linux-x86_64": {
       "url": "https://tope.nu/updates.slovoklad/slovoklad-linux-x86_64",
@@ -55,14 +55,14 @@ and restarts the Ruby entry point with the original application arguments and
 inherited environment and working directory. It does not rerun an arbitrary
 shell wrapper's post-launch commands.
 
-The terminal emulator selected at build time is used only by the generated
+The terminal emulator selected during installation is used only by the generated
 desktop launcher. An in-app update does not prompt for a terminal name or open
 a second terminal; it keeps the terminal session in which SlovoKlad is already
 running.
 
 ## Publishing a release
 
-Pushing a version tag such as `v0.15.0` starts
+Pushing a version tag such as `v0.16.0` starts
 `.github/workflows/release-build.yml`. The workflow:
 
 1. Builds the Linux x86-64, Linux ARM64, Windows x86-64, macOS ARM64, and macOS Intel
