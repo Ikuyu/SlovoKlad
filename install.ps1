@@ -90,7 +90,7 @@ if ((Test-Path (Join-Path $StartMenuDir 'SlovoKlad.lnk')) -or (Test-Path (Join-P
   throw 'A SlovoKlad Start Menu or Desktop shortcut already exists. Move or remove it before installing.'
 }
 
-New-Item -ItemType Directory -Force -Path (Split-Path $InstallDir), $FontDir, $DataDir, $InstallDir | Out-Null
+New-Item -ItemType Directory -Force -Path (Split-Path $InstallDir), $FontDir, $DataDir | Out-Null
 if ($InstallMode -eq 'source') {
   Info "Cloning SlovoKlad into $InstallDir"
   git clone --depth 1 $RepoUrl $InstallDir
@@ -98,16 +98,21 @@ if ($InstallMode -eq 'source') {
 } else {
   $arch = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
   if ($arch -ne 'X64') { throw "No tested standalone Windows release is available for $arch. Windows x64 is currently supported." }
-  Info 'Downloading the latest standalone Windows x64 executable'
-  $exe = Join-Path $InstallDir 'slovoklad.exe'
-  curl.exe --fail --location --silent --show-error 'https://github.com/Ikuyu/SlovoKlad/releases/latest/download/slovoklad-windows-x86_64.exe' --output $exe
-  if ($LASTEXITCODE -ne 0 -or -not (Test-Path $exe) -or (Get-Item $exe).Length -eq 0) { throw 'Could not download the standalone SlovoKlad executable.' }
-  $assetsDir = Join-Path $InstallDir 'assets'
-  New-Item -ItemType Directory -Force -Path $assetsDir | Out-Null
-  foreach ($asset in @('assets/logo.ico', 'assets/logo.png')) {
-    $destination = Join-Path $InstallDir $asset
-    curl.exe --fail --location --silent --show-error ("https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/" + $asset.Replace('\', '/')) --output $destination
-    if ($LASTEXITCODE -ne 0) { throw "Could not download shared integration file $asset." }
+  $stagingDir = "$InstallDir.staging-$([guid]::NewGuid().ToString('N'))"
+  New-Item -ItemType Directory -Force -Path (Join-Path $stagingDir 'assets') | Out-Null
+  try {
+    Info 'Downloading the latest standalone Windows x64 executable'
+    $exe = Join-Path $stagingDir 'slovoklad.exe'
+    curl.exe --fail --location --silent --show-error 'https://github.com/Ikuyu/SlovoKlad/releases/latest/download/slovoklad-windows-x86_64.exe' --output $exe
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $exe) -or (Get-Item $exe).Length -eq 0) { throw 'Could not download the standalone SlovoKlad executable.' }
+    foreach ($asset in @('assets/logo.ico', 'assets/logo.png')) {
+      $destination = Join-Path $stagingDir $asset
+      curl.exe --fail --location --silent --show-error ("https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/" + $asset.Replace('\', '/')) --output $destination
+      if ($LASTEXITCODE -ne 0) { throw "Could not download shared integration file $asset." }
+    }
+    Move-Item -LiteralPath $stagingDir -Destination $InstallDir
+  } finally {
+    if (Test-Path $stagingDir) { Remove-Item -LiteralPath $stagingDir -Recurse -Force -ErrorAction SilentlyContinue }
   }
 }
 Set-Content -Path (Join-Path $InstallDir '.slovoklad-install-mode') -Value $InstallMode -Encoding ASCII
