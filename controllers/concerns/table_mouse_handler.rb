@@ -650,7 +650,7 @@ module TableMouseHandler
         reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection)
       end
 
-      return false if %i[subject source].include?(@selected_tree_type)
+      return false if !@verb_table_view_active && %i[subject source].include?(@selected_tree_type)
 
       cards = active_cards_for_table
 
