@@ -30,23 +30,31 @@ module FriBidiNative
 
   library_name =
     case RbConfig::CONFIG['host_os']
-    when /darwin/i then 'libfribidi.dylib'
-    when /linux/i then 'libfribidi.so.0'
-    when /mswin|mingw|cygwin/i then 'libfribidi-0.dll'
+    when /darwin/i
+      'fribidi'
+    when /linux/i
+      'libfribidi.so.0'
+    when /mswin|mingw|cygwin/i
+      'libfribidi-0'
     else
       raise FriBidiNative::Unavailable,
             "\e[31mError:\e[0m FriBidi is not supported on this operating system."
     end
 
-  bundled_library = File.expand_path("native/#{library_name}", __dir__)
+  bundled_name =
+    case RbConfig::CONFIG['host_os']
+    when /darwin/i then 'libfribidi.dylib'
+    when /linux/i then 'libfribidi.so.0'
+    when /mswin|mingw|cygwin/i then 'libfribidi-0.dll'
+    end
+  bundled_library = File.expand_path("native/#{bundled_name}", __dir__)
   if File.file?(bundled_library)
-    # Windows may resolve a DLL's transitive dependencies through PATH.
     if RbConfig::CONFIG['host_os'] =~ /mswin|mingw|cygwin/i
       ENV['PATH'] = [File.dirname(bundled_library), ENV['PATH']].compact.join(File::PATH_SEPARATOR)
     end
     library = bundled_library
   else
-    library = library_name.sub(/\.dll\z/, '')
+    library = library_name
   end
 
   begin
@@ -63,6 +71,18 @@ module FriBidiNative
   attach_function :fribidi_get_bidi_type,
                   [:uint32],
                   :uint32
+
+  attach_function :fribidi_get_joining_types,
+                  %i[pointer int32 pointer],
+                  :void
+
+  attach_function :fribidi_join_arabic,
+                  %i[pointer int32 pointer pointer],
+                  :void
+
+  attach_function :fribidi_shape_arabic,
+                  %i[uint32 pointer int32 pointer pointer],
+                  :void
 end
 
 DIRECTION_MARKS = /[\u200E\u200F\u2068\u2069\u202B\u202C]/
@@ -1285,10 +1305,10 @@ class RatinField
   def self.visual_text(text)
     value = text.to_s
     return value if value.empty?
-    return value unless app_handles_bidi?
 
-    # Use the same FriBidi-based layout as the editor.
-    layout = app_visual_layout(text)
+    # SlovoKlad owns bidi ordering in every terminal. app.rb disables terminal
+    # reordering with ESC [ 8 l, so never branch on TERM_PROGRAM here.
+    layout = app_visual_layout(value)
     layout.map { |item| item[:char] }.join
   end
 
@@ -1312,14 +1332,6 @@ class RatinField
     return if @selection_start.nil?
 
     @selection_start = [[@selection_start.to_i, 0].max, max_index].min
-  end
-
-  def self.app_handles_bidi?
-    term_program = ENV['TERM_PROGRAM'].to_s.downcase
-
-    return false if term_program.include?('iterm')
-
-    true
   end
 
   def self.rtl_char?(char)
@@ -1364,6 +1376,47 @@ class RatinField
     editor_visual_layout.sum { |item| item[:cell_width].to_i }
   end
 
+  # Convert Arabic letters to Unicode presentation forms for terminals that
+  # do not provide Arabic shaping themselves. This keeps the rendered content
+  # as ordinary text and preserves one output codepoint per input codepoint.
+  # Ligatures are intentionally excluded so cursor and selection indices stay
+  # aligned with the original logical text.
+  def shape_arabic_codepoints(logical_codepoints, levels_ptr)
+    count = logical_codepoints.length
+    contains_arabic = logical_codepoints.any? do |codepoint|
+      (0x0600..0x08FF).cover?(codepoint) ||
+        (0xFB50..0xFEFF).cover?(codepoint) ||
+        (0x10EC0..0x10EFF).cover?(codepoint)
+    end
+    return logical_codepoints unless contains_arabic
+
+    input_ptr = FFI::MemoryPointer.new(:uint32, count)
+    input_ptr.write_array_of_uint32(logical_codepoints)
+
+    bidi_types = logical_codepoints.map do |codepoint|
+      FriBidiNative.fribidi_get_bidi_type(codepoint)
+    end
+    bidi_types_ptr = FFI::MemoryPointer.new(:uint32, count)
+    bidi_types_ptr.write_array_of_uint32(bidi_types)
+
+    joining_props_ptr = FFI::MemoryPointer.new(:uint8, count)
+    FriBidiNative.fribidi_get_joining_types(
+      input_ptr, count, joining_props_ptr
+    )
+    FriBidiNative.fribidi_join_arabic(
+      bidi_types_ptr, count, levels_ptr, joining_props_ptr
+    )
+
+    shaped_ptr = FFI::MemoryPointer.new(:uint32, count)
+    shaped_ptr.write_array_of_uint32(logical_codepoints)
+    # FRIBIDI_FLAG_SHAPE_ARAB_PRES: presentation forms only; no ligatures.
+    FriBidiNative.fribidi_shape_arabic(
+      0x00000100, levels_ptr, count, joining_props_ptr, shaped_ptr
+    )
+    shaped_ptr.get_array_of_uint32(0, count)
+  end
+  private :shape_arabic_codepoints
+
   # Build the visual grapheme-cluster layout from FriBidi codepoint mappings.
   def editor_visual_layout
     text = @text.to_s
@@ -1407,6 +1460,28 @@ class RatinField
     visual_codepoints = visual_ptr.get_array_of_uint32(0, codepoint_count)
     visual_to_logical = visual_to_logical_ptr.get_array_of_int32(0, codepoint_count)
     bidi_levels = levels_ptr.get_array_of_uint8(0, codepoint_count)
+
+    # FriBidi's bidi pass gives us the original embedding levels and the
+    # visual-to-logical map. Use those same levels to form Arabic joining
+    # variants in the logical string, then project the one-to-one result into
+    # visual order. Mandatory ligatures are deliberately disabled because
+    # they would collapse logical codepoint positions used by the editor.
+    shaped_logical_codepoints = shape_arabic_codepoints(
+      logical_codepoints, levels_ptr
+    )
+    unless shaped_logical_codepoints == logical_codepoints
+      visual_codepoints = visual_to_logical.map.with_index do |logical_index, visual_index|
+        if logical_index.between?(0, codepoint_count - 1) &&
+           shaped_logical_codepoints[logical_index] != logical_codepoints[logical_index]
+          shaped_logical_codepoints[logical_index]
+        else
+          # Keep FriBidi's original visual codepoint for unchanged characters;
+          # this preserves its punctuation mirroring and NSM reordering.
+          visual_codepoints[visual_index]
+        end
+      end
+    end
+
     visual_text = visual_codepoints.pack('U*')
 
     visual_offset = 0
@@ -2209,7 +2284,11 @@ class RatinField
 
     target_column = [target_column, 0].max
 
-    @history.save_state(@text, @cursor_index, visual_caret: position) if @history&.respond_to?(:save_state)
+    @history.save_state(
+      @text, @cursor_index,
+      force: deleting_combining_mark,
+      visual_caret: position
+    ) if @history&.respond_to?(:save_state)
 
     replace_text_range(codepoint_index, codepoint_index + 1, '')
     sync_text_direction!
