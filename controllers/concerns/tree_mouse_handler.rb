@@ -173,7 +173,7 @@ module TreeMouseHandler
 
     true
   ensure
-    finalize_mouse_panel_switch(focus_before_switch) if focus_before_switch != @active_focus
+    finalize_mouse_panel_switch(focus_before_switch, play_spinner: true) if focus_before_switch != @active_focus
   end
 
   def handle_mouse_tree_move_drag(x, y)
