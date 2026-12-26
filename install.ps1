@@ -66,8 +66,23 @@ function Read-KeyChoice([string]$Prompt, [string[]]$Choices, [string]$Default) {
 function Require-Command([string]$Name) {
   if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) { throw "$Name is required. Install it and run this installer again." }
 }
-Require-Command git
+$InstallMode = 'source'
+$InstallModeInput = if ($env:SLOVOKLAD_INSTALL_MODE) { $env:SLOVOKLAD_INSTALL_MODE.Trim().ToLowerInvariant() } else { '' }
+if ($InstallModeInput) {
+  switch ($InstallModeInput) {
+    { $_ -in @('source', '1') } { $InstallMode = 'source'; break }
+    { $_ -in @('standalone', '2') } { $InstallMode = 'standalone'; break }
+    default { throw "SLOVOKLAD_INSTALL_MODE must be 'source' or 'standalone'." }
+  }
+} else {
+  Write-Host 'Choose an installation method for SlovoKlad:'
+  Write-Host '[1] Ruby environment and Git repository (recommended)'
+  Write-Host '[2] Standalone executable (ready to run)'
+  $InstallModeChoice = Read-KeyChoice 'Select an option' @('1', '2') '1'
+  if ($InstallModeChoice -eq '2') { $InstallMode = 'standalone' }
+}
 Require-Command curl.exe
+if ($InstallMode -eq 'source') { Require-Command git }
 if (Test-Path $InstallDir) { throw "Target already exists: $InstallDir. The installer will not overwrite existing files." }
 $StartMenuDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
 $DesktopDir = [Environment]::GetFolderPath('Desktop')
@@ -75,13 +90,33 @@ if ((Test-Path (Join-Path $StartMenuDir 'SlovoKlad.lnk')) -or (Test-Path (Join-P
   throw 'A SlovoKlad Start Menu or Desktop shortcut already exists. Move or remove it before installing.'
 }
 
-New-Item -ItemType Directory -Force -Path (Split-Path $InstallDir), $FontDir, $DataDir | Out-Null
-Info "Cloning SlovoKlad into $InstallDir"
-git clone --depth 1 $RepoUrl $InstallDir
-if ($LASTEXITCODE -ne 0) { throw 'Git clone failed.' }
+New-Item -ItemType Directory -Force -Path (Split-Path $InstallDir), $FontDir, $DataDir, $InstallDir | Out-Null
+if ($InstallMode -eq 'source') {
+  Info "Cloning SlovoKlad into $InstallDir"
+  git clone --depth 1 $RepoUrl $InstallDir
+  if ($LASTEXITCODE -ne 0) { throw 'Git clone failed.' }
+} else {
+  $arch = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+  if ($arch -ne 'X64') { throw "No tested standalone Windows release is available for $arch. Windows x64 is currently supported." }
+  Info 'Downloading the latest standalone Windows x64 executable'
+  $exe = Join-Path $InstallDir 'slovoklad.exe'
+  curl.exe --fail --location --silent --show-error 'https://github.com/Ikuyu/SlovoKlad/releases/latest/download/slovoklad-windows-x86_64.exe' --output $exe
+  if ($LASTEXITCODE -ne 0 -or -not (Test-Path $exe) -or (Get-Item $exe).Length -eq 0) { throw 'Could not download the standalone SlovoKlad executable.' }
+  $assetsDir = Join-Path $InstallDir 'assets'
+  New-Item -ItemType Directory -Force -Path $assetsDir | Out-Null
+  foreach ($asset in @('assets/logo.ico', 'assets/logo.png')) {
+    $destination = Join-Path $InstallDir $asset
+    curl.exe --fail --location --silent --show-error ("https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/" + $asset.Replace('\\', '/')) --output $destination
+    if ($LASTEXITCODE -ne 0) { throw "Could not download shared integration file $asset." }
+  }
+}
+Set-Content -Path (Join-Path $InstallDir '.slovoklad-install-mode') -Value $InstallMode -Encoding ASCII
 Set-Content -Path (Join-Path $InstallDir '.slovoklad-install-marker') -Value 'SlovoKlad installer-managed directory' -Encoding ASCII
 Set-Content -Path (Join-Path $InstallDir '.slovoklad-data-dir') -Value $DataDir -Encoding UTF8
+Set-Content -Path (Join-Path $InstallDir '.slovoklad-bin-dir') -Value $BinDir -Encoding UTF8
+Set-Content -Path (Join-Path $InstallDir '.slovoklad-font-dir') -Value $FontDir -Encoding UTF8
 
+if ($InstallMode -eq 'source') {
 if (-not (Get-Command mise.exe -ErrorAction SilentlyContinue) -and
     -not (Test-Path (Join-Path $HOME '.local\bin\mise.exe'))) {
   Info 'Installing Mise'
@@ -135,6 +170,8 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Could not configure the private Bundler directory.' }
   Invoke-WithSpinner 'Installing SlovoKlad gems' 'exec -- bundle install'
 } finally { Pop-Location }
+}
+
 
 # Clear any remembered library once after this installation is first launched.
 Set-Content -Path (Join-Path $InstallDir '.slovoklad-first-launch') -Value 'installed' -Encoding ASCII
@@ -257,6 +294,16 @@ keybind = ctrl+quote=text:\u{0301}
 
 New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
 $Launcher = Join-Path $BinDir 'slovoklad.cmd'
+if ($InstallMode -eq 'standalone') {
+@"
+@echo off
+pushd "$DataDir"
+"$InstallDir\slovoklad.exe" %*
+set "EXIT_CODE=%ERRORLEVEL%"
+popd
+exit /b %EXIT_CODE%
+"@ | Set-Content -Encoding ASCII $Launcher
+} else {
 @"
 @echo off
 set "BUNDLE_GEMFILE=$InstallDir\Gemfile"
@@ -266,6 +313,7 @@ set "EXIT_CODE=%ERRORLEVEL%"
 popd
 exit /b %EXIT_CODE%
 "@ | Set-Content -Encoding ASCII $Launcher
+}
 
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 $pathEntries = @($userPath -split ';' | Where-Object { $_ })
@@ -297,6 +345,7 @@ foreach ($shortcutPath in @((Join-Path $StartMenuDir 'SlovoKlad.lnk'), (Join-Pat
 }
 
 Write-Host ''
+Info "Installation type: $InstallMode"
 Info "Installation: $InstallDir"
 Info "Launcher: $Launcher"
 Info "Data folder: $DataDir"
