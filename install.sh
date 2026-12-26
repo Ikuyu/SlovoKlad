@@ -7,7 +7,7 @@ INSTALL_DIR="${SLOVOKLAD_INSTALL_DIR:-$HOME/.local/share/slovoklad}"
 BIN_DIR="${SLOVOKLAD_BIN_DIR:-$HOME/.local/bin}"
 FONT_TMP="$(mktemp -d)"
 BACKUP_SUFFIX="$(date +%Y%m%d-%H%M%S)"
-trap 'rm -rf "$FONT_TMP"' EXIT
+trap 'rm -rf "$FONT_TMP"; [[ -z "${PACKAGE_TMP:-}" ]] || rm -f "$PACKAGE_TMP"' EXIT
 
 info() { printf '%s\n' "$*"; }
 warn() {
@@ -58,26 +58,6 @@ case "$(uname -s)" in
   *) fail "Use install.ps1 on Windows." ;;
 esac
 
-INSTALL_MODE=source
-if [[ -n "${SLOVOKLAD_INSTALL_MODE:-}" ]]; then
-  case "${SLOVOKLAD_INSTALL_MODE,,}" in
-    standalone|2) INSTALL_MODE=standalone ;;
-    source|1) INSTALL_MODE=source ;;
-    *) fail "SLOVOKLAD_INSTALL_MODE must be 'standalone' or 'source'." ;;
-  esac
-elif [[ -t 0 ]]; then
-  info "Choose an installation method for SlovoKlad:"
-  info "[1] Ruby environment and Git repository (recommended)"
-  info "[2] Standalone executable (ready to run)"
-  INSTALL_ANSWER="$(read_key_choice "Select an option" '[1/2]' '1')"
-  case "$INSTALL_ANSWER" in
-    1) INSTALL_MODE=source ;;
-    2) INSTALL_MODE=standalone ;;
-    *) fail "Choose 1 for the Ruby + Git installation or 2 for standalone." ;;
-  esac
-else
-  info "Non-interactive install: using Ruby + Git. Set SLOVOKLAD_INSTALL_MODE=standalone to choose standalone."
-fi
 
 read_key_choice() {
   local prompt="$1" choices="$2" default="$3" answer allowed
@@ -107,6 +87,27 @@ ask_to_install() {
   answer="$(read_key_choice "$prompt" '[y/N]' 'n')"
   [[ "$answer" == y ]] || fail "Dependency installation was declined."
 }
+
+INSTALL_MODE=source
+if [[ -n "${SLOVOKLAD_INSTALL_MODE:-}" ]]; then
+  case "${SLOVOKLAD_INSTALL_MODE,,}" in
+    standalone|2) INSTALL_MODE=standalone ;;
+    source|1) INSTALL_MODE=source ;;
+    *) fail "SLOVOKLAD_INSTALL_MODE must be 'standalone' or 'source'." ;;
+  esac
+elif [[ -t 0 ]]; then
+  info "Choose an installation method for SlovoKlad:"
+  info "[1] Ruby environment and Git repository (recommended)"
+  info "[2] Standalone executable (ready to run)"
+  INSTALL_ANSWER="$(read_key_choice "Select an option" '[1/2]' '1')"
+  case "$INSTALL_ANSWER" in
+    1) INSTALL_MODE=source ;;
+    2) INSTALL_MODE=standalone ;;
+    *) fail "Choose 1 for the Ruby + Git installation or 2 for standalone." ;;
+  esac
+else
+  info "Non-interactive install: using Ruby + Git. Set SLOVOKLAD_INSTALL_MODE=standalone to choose standalone."
+fi
 run_as_root() {
   if [[ "$EUID" -eq 0 ]]; then "$@"
   elif command -v sudo >/dev/null 2>&1; then sudo "$@"
@@ -284,7 +285,7 @@ else
     linux:aarch64|linux:arm64) RELEASE_ASSET=slovoklad-linux-aarch64 ;;
     *) fail "No standalone release asset is available for $OS/$(uname -m)." ;;
   esac
-  PACKAGE_TMP="$INSTALL_DIR/.slovoklad-download-$"
+  PACKAGE_TMP="$INSTALL_DIR/.slovoklad-download.tmp"
   info "Downloading standalone executable ($RELEASE_ASSET)"
   curl --fail --location --silent --show-error "https://github.com/Ikuyu/SlovoKlad/releases/latest/download/$RELEASE_ASSET" -o "$PACKAGE_TMP" ||
     fail "Could not download the standalone executable."
