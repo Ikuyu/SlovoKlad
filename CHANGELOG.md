@@ -1,36 +1,12 @@
 # Changelog
 
-## v0.15.1 - 2026-12-26
+## v0.16.0 - 2026-12-26
 
-- **Russian startup branding:** Add the hidden `--ru-title` CLI switch to display the SlovoKlad title in Russian Cyrillic.
-- **Startup animation:** Add a one-time mosaic animation that gradually reveals the pixel startup title.
-- **FIGfont rendering:** Fix startup banner rendering for several bundled FIGfonts by ensuring parsed glyph rows use valid UTF-8 encoding.
-- **Installer:** Make `main` the default branch used by the macOS/Linux source installer, while retaining the `SLOVOKLAD_BRANCH` override.
-- **Testing:** Add and improve startup-font safety and regression tests.
-
-## v0.15.0 - 2026-12-24
-
-- **Cross-platform installation:** Add a Ruby source installer for macOS, Linux, and Windows, with platform-specific uninstall scripts.
-- **Terminal integration:** Add Ghostty configuration support and an iTerm2 Dynamic Profile on macOS, plus support for installing required fonts and launchers.
-- **Installer and uninstaller UX:** Improve status messages and platform-specific guidance; preserve personal data and existing personal terminal settings during uninstall. On macOS, back up the SlovoKlad iTerm2 profile before removal. System dependencies and Mise are retained.
-- **Documentation:** Clarify that installation is optional and SlovoKlad can be run directly from a cloned repository.
-- **Testing:** Manually test installation, uninstallation, and application startup on macOS and Linux. Windows PowerShell syntax checks and the automated uninstaller smoke test pass; manual Windows installer and uninstaller testing has not yet been performed. GitHub Actions smoke tests pass on Ubuntu and Windows.
-
-## v0.14.6 - 2026-12-23
-
-- **Arabic and right-to-left text:** Integrate native Arabic bidirectional handling and shaping in terminal text input. Preserve logical Unicode as the source of truth for editing, cursor movement, undo, and history.
-- **Editing reliability:** Correct cursor restoration after editing Arabic diacritics and using Undo; add focused regression coverage.
-- **Terminal compatibility:** Document font configuration for Ghostty and iTerm2, including Arabic Presentation Forms-A and Forms-B ranges required for shaped glyphs.
-- **Maintenance:** Remove the unused Arabic image-rendering prototype from the active repository; the application renders Arabic as terminal text.
-
-## v0.14.5 - 2026-12-22
-
-- **In-app updates:** Add update support for source and packaged installations, use the configured update source for startup notices, and improve update prompts, result handling, error reporting, and diagnostic logging.
-- **Safe source updates:** Detect modified source installations and explain when an automatic update cannot safely proceed.
-- **Performance:** Cache parsed verb datasets, seed each verb table only once per session, and move operating-system keyboard-layout detection off the render thread. Layout checks now run asynchronously in the background.
-- **Reliability:** Keep SlovoKlad responsive after update failures, cancellations, and input-handler errors; improve update-related messages and translations.
-- **Branding and assets:** Refine the application logo and add PNG and Windows ICO logo assets.
-- **Maintenance:** Remove the unvalidated executable build and executable-publishing workflows from the main branch. Executable packaging remains under development on a separate branch.
+- **Standalone application:** Add self-contained Tebako v2 release packages for macOS, Linux, and Windows, including the Ruby runtime and GNU FriBidi library.
+- **In-app updates:** Support update checks and installation for source and standalone installations. Verify packaged downloads with SHA-256 before replacement, preserve command-line arguments, and keep the active terminal session.
+- **Installation and removal:** Add cross-platform installers with a choice between Ruby/Git and standalone installation. Keep personal data separate from application files, add platform launchers and terminal integration, and make uninstall cleanup ownership-aware while preserving user data by default.
+- **Mouse navigation:** Improve hover transitions between the menu, Tree, Deck, and Verb table. Show the braille spinner when mouse navigation changes the active panel, including transitions involving command mode; correct the F10 focus-switch spinner.
+- **Release automation:** Add multi-platform package builds, release manifest generation and upload, icon handling, and installer validation workflows.
 
 ## v0.14.4 - 2026-12-19
 
