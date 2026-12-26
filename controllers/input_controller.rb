@@ -2206,6 +2206,8 @@ def handle_global_input_shortcuts(key, modifiers, key_raw_check, has_ctrl_check,
   end
 
   if key_raw_check == 'f10' && !has_shift_check && !has_ctrl_check && !has_alt_check && !popup_is_active
+    focus_before_switch = @active_focus
+
     unless @active_focus == :menu
       clear_panel_selections_for_menu_focus if respond_to?(:clear_panel_selections_for_menu_focus, true)
       @menu_origin_focus = @active_focus
@@ -2214,10 +2216,16 @@ def handle_global_input_shortcuts(key, modifiers, key_raw_check, has_ctrl_check,
     end
 
     @active_focus = :menu
-    @last_focus = :menu
     @menu_dropdown_open = false
     @active_submenu_idx = 0
     @active_menu_idx = 0
+
+    if focus_before_switch != @active_focus
+      finalize_navigation_switch(focus_before_switch) if respond_to?(:finalize_navigation_switch, true)
+    else
+      @last_focus = @active_focus
+    end
+
     return true
   end
 
