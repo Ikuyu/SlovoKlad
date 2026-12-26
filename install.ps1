@@ -106,7 +106,7 @@ if ($InstallMode -eq 'source') {
   New-Item -ItemType Directory -Force -Path $assetsDir | Out-Null
   foreach ($asset in @('assets/logo.ico', 'assets/logo.png')) {
     $destination = Join-Path $InstallDir $asset
-    curl.exe --fail --location --silent --show-error ("https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/" + $asset.Replace('\\', '/')) --output $destination
+    curl.exe --fail --location --silent --show-error ("https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/" + $asset.Replace('\', '/')) --output $destination
     if ($LASTEXITCODE -ne 0) { throw "Could not download shared integration file $asset." }
   }
 }
