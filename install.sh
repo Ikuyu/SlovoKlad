@@ -69,7 +69,7 @@ read_key_choice() {
       printf '\n' >&2
       answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
       [[ -z "$answer" ]] && answer="$default"
-      allowed="${choices//[^[:alpha:]]/}"
+      allowed="${choices//[^[:alnum:]]/}"
       allowed="$(printf '%s' "$allowed" | tr '[:upper:]' '[:lower:]')"
       if [[ "$allowed" == *"$answer"* ]]; then printf '%s' "$answer"; return 0; fi
       printf 'Please press one of the displayed keys.\n' >&2
