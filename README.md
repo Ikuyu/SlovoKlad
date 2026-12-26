@@ -91,11 +91,42 @@ or after the options.
   <img src="screenshots/about.png" alt="SlovoKlad About screen" width="720">
 </p>
 
-## Quick start
+## Installation
 
-### Requirements
+SlovoKlad offers two installation methods:
 
-SlovoKlad requires **Ruby 3.2 or newer**, Bundler, Mise, and GNU FriBidi. Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
+- **Standalone executable:** ready to run, with its Ruby runtime, application gems, and GNU FriBidi library included. No Ruby, Mise, compiler, or system FriBidi installation is required.
+- **Ruby environment and Git repository:** installs the source checkout and its Ruby dependencies with Mise and Bundler. This is the recommended option if you want to work with the source code.
+
+### macOS and Linux
+
+Download and run the installer:
+
+```bash
+curl -fL https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/install.sh -o install.sh
+bash install.sh
+```
+
+Choose option **1** for the Ruby/Git installation or **2** for the standalone executable. The installer also asks where to store personal data; the default is a separate `SlovoKlad` folder in Documents. On macOS, it can create an application launcher for Ghostty or iTerm2. On Linux, it creates a desktop launcher.
+
+### Windows
+
+In PowerShell, download and run the installer:
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/install.ps1 -OutFile install.ps1
+.\install.ps1
+```
+
+Choose the Ruby/Git or standalone installation when prompted. The standalone Windows build currently targets x64.
+
+### Uninstall
+
+Use the matching `uninstall.sh` or `uninstall.ps1` script from the repository. The uninstaller removes installer-managed application files and integration settings but preserves your personal data. It asks separately whether to remove the fonts installed by SlovoKlad; keeping them is the default.
+
+### Requirements for Ruby/Git installations
+
+The source installation requires **Ruby 3.2 or newer**, Bundler, Mise, and GNU FriBidi. Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support. The installer can install Mise and the Ruby dependencies. Native build tools and GNU FriBidi development files are also needed for gems with native extensions.
 
 Install the native build dependencies required by Ruby gems with native extensions:
 
@@ -284,19 +315,11 @@ It then returns the synthesized WAV data as base64:
 
 A worker may omit the readiness message if it does not need a separate model-loading phase.
 
-## Build a standalone application
+## Updates
 
-SlovoKlad can be packaged with [Tebako](https://github.com/tamatebako/tebako). Install Ruby, Mise, Tebako, the application dependencies, and ImageMagick, then run:
+SlovoKlad can check for updates from inside the application. When an update is available, it asks for confirmation before installing it. Standalone installations verify the downloaded executable against the SHA-256 digest published in the update manifest before replacing the current version. The updater keeps the current terminal session and original command-line arguments. Source installations use a fast-forward-only Git update.
 
-```bash
-ruby build.rb
-```
-
-The build script detects the host operating system and creates the corresponding files under `dist/`. Cross-platform builds must be run on the respective target operating system.
-
-- **macOS:** the build uses `iconutil`. The `.app` bundle tries iTerm2 first and Ghostty as a fallback; one of them must be installed to launch the bundle.
-- **Linux:** ImageMagick generates the PNG icon. Run `./dist/linux/install.sh` to install the application in your user menu, or launch `./dist/linux/Slovoklad` directly.
-- **Windows:** ImageMagick generates the ICO icon, and [rcedit](https://github.com/electron/rcedit) must be installed and available on `PATH`.
+For details about the update manifest and release process, see [the update documentation](docs/updates.md).
 
 ## Input-field keyboard shortcuts
 
