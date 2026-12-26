@@ -49,7 +49,7 @@ The installer also creates a graphical launcher that opens the TUI in a terminal
 - Linux: a `.desktop` entry in the user's applications directory. **Ghostty is required**; other terminal emulators have not been tested and may not work with SlovoKlad.
 - Windows: Start Menu and Desktop shortcuts. **Ghostty is required**; Windows Terminal, Command Prompt, and other terminal emulators have not been tested and may not work with SlovoKlad.
 
-The installer refuses to overwrite an existing program target directory. It does not run `git pull` or replace local changes.
+The installer refuses to overwrite an arbitrary existing program target directory. The macOS/Linux shell installer can reuse a recognized standalone installation when updating its package; source checkouts are only resumed when their installer marker and repository state are recognized. It does not run `git pull` or replace local source changes.
 
 ## Fonts
 
