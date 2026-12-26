@@ -156,3 +156,11 @@ jobs:
               raise SystemExit(f"Tebako startup failure detected:\\n{log}")
           print("Tebako v2 macOS ARM64 package remained active during the startup smoke test.")
           PY
+
+      - name: Upload tested slovoklad-macos-arm64 executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: slovoklad-macos-arm64
+          path: dist/macos/slovoklad
+          if-no-files-found: error
+          retention-days: 7
