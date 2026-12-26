@@ -95,7 +95,7 @@ or after the options.
 
 SlovoKlad offers two installation methods:
 
-- **Standalone executable:** ready to run, with its Ruby runtime, application gems, and GNU FriBidi library included. No Ruby, Mise, compiler, or system FriBidi installation is required.
+- **Standalone executable:** ready to run, with its Ruby runtime, application gems, and GNU FriBidi library included. Packages are provided for macOS ARM64/Intel, Linux x86-64/ARM64, and Windows x64. No Ruby, Mise, compiler, or system FriBidi installation is required.
 - **Ruby environment and Git repository:** installs the source checkout and its Ruby dependencies with Mise and Bundler. This is the recommended option if you want to work with the source code.
 
 ### macOS and Linux
@@ -122,7 +122,21 @@ Choose the Ruby/Git or standalone installation when prompted. The standalone Win
 
 ### Uninstall
 
-Use the matching `uninstall.sh` or `uninstall.ps1` script from the repository. The uninstaller removes installer-managed application files and integration settings but preserves your personal data. It asks separately whether to remove the fonts installed by SlovoKlad; keeping them is the default.
+On macOS and Linux:
+
+```bash
+curl -fL https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/uninstall.sh -o uninstall.sh
+bash uninstall.sh
+```
+
+On Windows, download `uninstall.ps1` from the repository and run it in PowerShell:
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/uninstall.ps1 -OutFile uninstall.ps1
+.\uninstall.ps1
+```
+
+The uninstaller removes installer-managed application files and integration settings but preserves your personal data. It asks separately whether to remove the fonts installed by SlovoKlad; keeping them is the default.
 
 ### Requirements for Ruby/Git installations
 
