@@ -44,7 +44,7 @@ on:
         type: boolean
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -383,3 +383,56 @@ jobs:
           put release-assets/update-manifest.json -o update-manifest.json
           bye
           LFTP
+
+
+  github-release:
+    name: Attach executables to GitHub Release
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' }}
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all platform executables
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Verify all release assets are present
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=(
+            slovoklad-linux-x86_64
+            slovoklad-linux-aarch64
+            slovoklad-windows-x86_64.exe
+            slovoklad-macos-arm64
+            slovoklad-macos-x86_64
+          )
+          for asset in "${expected[@]}"; do
+            test -s "release-assets/$asset" || {
+              echo "Missing or empty release asset: $asset"
+              exit 1
+            }
+          done
+          ls -lh release-assets
+
+      - name: Create GitHub Release and upload executables
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: SlovoKlad ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          fail_on_unmatched_files: true
+          files: |
+            release-assets/slovoklad-linux-x86_64
+            release-assets/slovoklad-linux-aarch64
+            release-assets/slovoklad-windows-x86_64.exe
+            release-assets/slovoklad-macos-arm64
+            release-assets/slovoklad-macos-x86_64
+          body: |
+            ## SlovoKlad ${{ github.ref_name }}
+
+            Standalone Tebako v2 builds for Linux x86_64, Linux ARM64, Windows x86_64, macOS Intel, and macOS Apple Silicon.
+
+            **Validation note:** CI build and validation jobs passed. The macOS package-path updater route was manually verified. Windows and Linux standalone installation/update flows have not yet received manual acceptance testing.
