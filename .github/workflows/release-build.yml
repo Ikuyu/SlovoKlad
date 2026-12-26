@@ -143,7 +143,6 @@ jobs:
           path = Path("build.rb")
           source = path.read_text(encoding="utf-8")
           replacements = {
-              "  embed_windows_icon\n": "  embed_windows_icon unless ENV['SLOVOKLAD_SKIP_WINDOWS_ICON'] == '1'\n",
               "  ensure_icon_tools\n": "  ensure_icon_tools unless ENV['SLOVOKLAD_SKIP_WINDOWS_ICON'] == '1'\n",
               "  prepare_icon_assets\n": "  prepare_icon_assets unless ENV['SLOVOKLAD_SKIP_WINDOWS_ICON'] == '1'\n",
           }
