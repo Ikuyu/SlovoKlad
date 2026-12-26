@@ -42,7 +42,7 @@ Both modes install the recommended Regular fonts (JetBrains Mono, Victor Mono, B
 
 **The installer is optional.** If you prefer to keep using SlovoKlad directly from the cloned repository folder, you do not need to run either the installer or the uninstaller. Follow the [manual setup and run instructions](#install-and-run) below instead. The installer is for users who want a separate, guided setup with launch shortcuts and a `slovoklad` command available from any working directory.
 
-**Platform testing:** The installation and uninstallation scripts have been run manually on macOS and Linux, and the application was started successfully after installation on both platforms. On Windows, the scripts have had syntax checks, and the uninstaller has passed an automated smoke test; neither script has yet been run manually on a Windows system.
+**Platform testing:** The existing Ruby/Git installation and uninstallation paths have been run manually on macOS and Linux. The new standalone installer paths are part of the Tebako v2 migration and still require manual acceptance on each target platform. On Windows, the scripts have syntax checks and the uninstaller has an automated smoke test; manual installation testing is still pending.
 
 macOS / Linux:
 
