@@ -14,11 +14,11 @@ The standalone option requires the matching release asset to have been published
 
 ## Prerequisites
 
-Common requirement: `curl` on macOS/Linux or `curl.exe` on Windows.
+Common requirements: `curl` and `unzip` on macOS/Linux, or `curl.exe` on Windows.
 
-For **Ruby + Git (source)** mode, Git is also required. The installer installs Mise when it is not already available, then uses the Ruby version declared in the repository's `mise.toml` (currently `latest`). It installs Bundler into that Mise-managed Ruby and installs SlovoKlad's gems into the application's private `vendor/bundle` directory. Native build tools and GNU FriBidi development files are detected and the installer offers to install missing dependencies for supported platforms. A system-wide Ruby or Bundler installation is not required.
+For **Ruby + Git (source)** mode, Git is also required. If Mise must be bootstrapped on macOS/Linux, `tar` and `shasum` or `sha256sum` are also required. The installer installs Mise when it is not already available, then uses the Ruby version declared in the repository's `mise.toml` (currently `latest`). It installs Bundler into that Mise-managed Ruby and installs SlovoKlad's gems into the application's private `vendor/bundle` directory. Native build tools and GNU FriBidi development files are detected and the installer offers to install missing dependencies for supported platforms. A system-wide Ruby or Bundler installation is not required.
 
-For **Standalone executable** mode, only the matching published release asset and the shared launcher assets are downloaded. Ruby, Mise, Git, `unzip`, `tar`, and native build tools are not needed.
+For **Standalone executable** mode, only the matching published release asset and the shared launcher assets are downloaded. Ruby, Mise, Git, `tar`, and native build tools are not needed; `unzip` is still used to install the recommended user fonts.
 
 Mise and Ruby are installed for the current user in source mode. Interactive installer choices (such as installation mode, yes/no, and terminal selection) are accepted with a single keypress; pressing Enter selects the displayed default. The data-folder prompt remains a normal text-entry prompt. Native dependencies are installed through the platform's conventional package manager, only after confirmation and only in source mode:
 - **macOS:** Xcode Command Line Tools and Homebrew; if Homebrew is missing, the installer offers to install it using the official Homebrew installer. FriBidi is installed with `brew install fribidi`.
