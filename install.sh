@@ -90,7 +90,8 @@ ask_to_install() {
 
 INSTALL_MODE=source
 if [[ -n "${SLOVOKLAD_INSTALL_MODE:-}" ]]; then
-  case "${SLOVOKLAD_INSTALL_MODE,,}" in
+  INSTALL_MODE_INPUT="$(printf '%s' "$SLOVOKLAD_INSTALL_MODE" | tr '[:upper:]' '[:lower:]')"
+  case "$INSTALL_MODE_INPUT" in
     standalone|2) INSTALL_MODE=standalone ;;
     source|1) INSTALL_MODE=source ;;
     *) fail "SLOVOKLAD_INSTALL_MODE must be 'standalone' or 'source'." ;;
