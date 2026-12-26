@@ -634,7 +634,7 @@ module TableMouseHandler
       return true
     end
 
-    return false if %i[menu startup_screen].include?(@active_focus)
+    return false if @active_focus == :startup_screen
 
     inside_table = mouse_inside_region?(@table_panel_mouse_region, x, y)
     inside_tree = mouse_inside_region?(@tree_mouse_region, x, y)
