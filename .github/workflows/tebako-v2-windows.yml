@@ -118,3 +118,11 @@ jobs:
             throw 'Packaged Windows executable did not print the expected application version.'
           }
           Write-Host 'Tebako v2 Windows package initialized Ruby, FFI and the application CLI successfully.'
+
+      - name: Upload tested slovoklad-windows-x86_64 executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: slovoklad-windows-x86_64
+          path: dist/windows/slovoklad.exe
+          if-no-files-found: error
+          retention-days: 7
