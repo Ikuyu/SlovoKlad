@@ -19,6 +19,68 @@
 - Work with right-to-left languages, including Arabic and Hebrew (see the limitations below).
 - Use keyboard shortcuts, mouse interaction, and built-in help.
 
+## Verb-table data sources
+
+The curated initial verb lists are staged in `data/verb_tables/initial/`:
+
+- **English:** 109 common irregular verbs.
+- **German:** 133 common strong, mixed, modal, and irregular verbs.
+- **French:** 100 common verbs, with Présent (je) and Participe passé.
+- **Spanish:** 109 common verbs, with Presente (yo), Pretérito indefinido (yo), and Participio.
+- **Italian:** 100 common verbs, with Presente (io) and Participio passato.
+- **Russian:** 110 common verbs, with aspect, first-person singular present or future, and four past-tense forms.
+- **Hebrew:** 85 common Modern Hebrew verbs, with present and past masculine/feminine singular forms and first-person singular future.
+
+The lists are compact learner references, not exhaustive dictionaries. The bundled starter datasets now target Dutch; existing English meanings are retained in `meanings.en` where available. Japanese (`ja`) and Portuguese (`pt`) are also available as verb-table languages for user-created tables, with language-specific form fields; they do not yet have bundled starter datasets. Their meanings must currently be added manually. Each dataset records its sources and per-verb provenance. See
+[the verb-table dataset notes](data/verb_tables/initial/README.md) for attribution and licensing details.
+
+The bundled datasets are imported locally. Missing target-language verb
+meanings can be filled for an existing library with `--fill-verb-meanings LANG`.
+Here, `LANG` is the target language code (for example, `nl`); the source
+language is read from each verb table. In the TUI, each Fill meanings action first asks for a target language code and validates it, then asks for the route (1 = Cygnet, 2 = Google Translate). These numbered choices and the y/n download question use the same single-key status-bar interaction as other SlovoKlad prompts; only the language code is typed and confirmed with Enter. If the Cygnet database is missing, SlovoKlad asks before downloading it (about 90 MB compressed). Declining the download uses Google Translate for that action only. The choice is asked again on the next action. The CLI receives the target language as the LANG argument and uses the same lookup service. You then choose whether to fill empty meaning fields only (preserving existing meanings) or fetch all meanings again. The latter requires a y/n confirmation because it replaces existing meanings in the selected target language, including manually entered meanings, and sends every lookup directly to the selected route (without using the curated pair-data shortcut). If a lookup returns no replacement, the old meaning is retained. This choice is made for every action.
+
+To translate a list of general terms and import them into an existing Deck,
+use `--fill-and-import INDEX TERMS_FILE --language LANG LIBRARY_FILE`.
+The text file must contain at least five terms, with one term per line.
+The `--language LANG` option specifies the target language. Existing cards
+with meanings are preserved; cards with empty meanings can be filled.
+The command sends uncached exact source forms to Google's unofficial public
+Translate endpoint in batches of up to 50 forms per source/target-language pair
+(using repeated `q` parameters), then falls back to the anonymous MyMemory API
+if Google is temporarily unavailable or rate-limited. Single remaining forms
+use the single-text endpoint. Both providers use the same local cache and the
+same language-neutral validation pipeline. Candidates are checked against
+Wikidata Lexemes first, then Wiktionary's language-neutral verb entries. If a translation is an inflected verb form,
+Wiktionary's explicit verb form-of templates are used to find its lemma, which
+is then checked by Wikidata or Wiktionary as a verb. One positive dictionary
+confirmation is sufficient. Only confirmed verb lemmas
+are saved; uncertain candidates remain unfilled. Existing meanings are preserved by
+default; the explicit fetch-all action can replace them.
+Translations and positive lexical checks are cached under
+`~/.cache/slovoklad/verb_meanings.json`.
+Google's consumer endpoints are undocumented and may rate-limit or change without
+notice. Batch requests reduce the number of HTTP calls; they do not guarantee
+availability or bypass provider limits. MyMemory has a limited anonymous daily quota, which may also be exhausted.
+The fallback improves resilience but does not make translation unlimited or
+guarantee that a provider is always available. Wikidata and Wiktionary do not have complete or uniform coverage. A valid word
+may remain unconfirmed when neither source contains a matching entry.
+
+The lists are not imported automatically. To explicitly replace the verb tables
+in an existing library, run:
+
+```bash
+bundle exec ruby app.rb --import-verb-tables path/to/library.json
+```
+
+The command asks for confirmation before rebuilding every verb table. Verbs you
+added yourself and manual changes to conjugated forms are lost, but existing
+meanings for verbs with matching infinitives are retained. Other library
+vocabulary is preserved. You can optionally select a dataset language with
+`--language LANG`; if omitted, English (`en`) is used. To remove all verb
+tables while preserving the rest of the library, use `--reset-verb-tables`;
+this requires explicit confirmation. The library filename can appear before
+or after the options.
+
 ## Screenshots
 
 <p align="center">
@@ -29,118 +91,119 @@
   <img src="screenshots/about.png" alt="SlovoKlad About screen" width="720">
 </p>
 
-## Quick start
+## Installation
 
-### Installer
+SlovoKlad offers two installation methods:
 
-A guided installer is available for macOS/Linux (`install.sh`) and Windows (`install.ps1`). Run the installer using the commands below; they download the scripts directly from GitHub, so you do not need to clone the repository first. The installer:
+- **Standalone executable:** ready to run, with its Ruby runtime, application gems, and GNU FriBidi library included. Packages are provided for macOS ARM64/Intel, Linux x86-64/ARM64, and Windows x64. No Ruby, Mise, compiler, or system FriBidi installation is required.
+- **Ruby environment and Git repository:** installs the source checkout and its Ruby dependencies with Mise and Bundler. This is the recommended option if you want to work with the source code.
 
-- Installs Mise if needed and the Ruby version selected by the repository's `mise.toml`.
-- Installs SlovoKlad's gems into a private `vendor/bundle` directory; no system-wide Ruby or Bundler installation is required.
-- Checks for native build tools and GNU FriBidi and offers to install any missing dependencies.
-- Downloads and installs the recommended Regular fonts (JetBrains Mono, Victor Mono, Bloxwap Mono Hebrew, and Bloxwap Mono Arabic) for the current user.
+### macOS and Linux
 
-The installer sets up SlovoKlad as a Ruby application; it does not install a standalone executable.
-
-**The installer is optional.** If you prefer to keep using SlovoKlad directly from the cloned repository folder, you do not need to run either the installer or the uninstaller. Follow the [manual setup and run instructions](#install-and-run) below instead. The installer is for users who want a separate, guided setup with launch shortcuts and a `slovoklad` command available from any working directory.
-
-**Platform testing:** The installation and uninstallation scripts have been run manually on macOS and Linux, and the application was started successfully after installation on both platforms. On Windows, the scripts have had syntax checks, and the uninstaller has passed an automated smoke test; neither script has yet been run manually on a Windows system.
-
-macOS / Linux:
+Download and run the installer:
 
 ```bash
 curl -fL https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/install.sh -o install.sh
 bash install.sh
 ```
 
-Windows (PowerShell):
+Choose option **1** for the Ruby/Git installation or **2** for the standalone executable. The installer also asks where to store personal data; the default is a separate `SlovoKlad` folder in Documents. On macOS, it can create an application launcher for Ghostty or iTerm2. On Linux, it creates a desktop launcher.
+
+### Windows
+
+In PowerShell, download and run the installer:
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/install.ps1 -OutFile install.ps1
 .\install.ps1
 ```
 
-During installation, choose the location for personal SlovoKlad data (default: `Documents/SlovoKlad`). The installer creates a terminal-based graphical shortcut and a `slovoklad` command for launching from any working directory. Personal data is kept separately from the program files.
-
-SlovoKlad runs in **Ghostty** on Linux and Windows. On macOS, it runs in **Ghostty** or **iTerm2 3.7.3 or newer**. Other terminal emulators have not been tested and may not work with SlovoKlad.
-
-See [the installation guide](INSTALL.md) for prerequisites, data-folder details, and terminal configuration, including the iTerm2 setting for saving lines to scrollback in alternate-screen mode.
+Choose the Ruby/Git or standalone installation when prompted. The standalone Windows build currently targets x64.
 
 ### Uninstall
 
-macOS / Linux:
+On macOS and Linux:
 
 ```bash
 curl -fL https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/uninstall.sh -o uninstall.sh
 bash uninstall.sh
 ```
 
-Windows (PowerShell):
+On Windows, download `uninstall.ps1` from the repository and run it in PowerShell:
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/uninstall.ps1 -OutFile uninstall.ps1
 .\uninstall.ps1
 ```
 
-The uninstallers remove SlovoKlad's program files, launchers, and only the fonts recorded as installed by the installer. They preserve your vocabulary/data folder and personal terminal settings. See [the installation guide](INSTALL.md) for details.
+The uninstaller removes installer-managed application files and integration settings but preserves your personal data. It asks separately whether to remove the fonts installed by SlovoKlad; keeping them is the default.
 
-### Requirements
+### Requirements for Ruby/Git installations
 
-For a manual installation or development checkout, use Ruby **3.2 or newer**, GNU FriBidi, and the platform's native build tools. The project selects its Ruby version through `mise.toml` (currently `ruby = "latest"`). Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
+The source installation requires **Ruby 3.2 or newer**, Bundler, Mise, and GNU FriBidi. Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support. The installer can install Mise and the Ruby dependencies. Native build tools and GNU FriBidi development files are also needed for gems with native extensions.
 
-The guided installer checks for native build tools and GNU FriBidi and offers to install any missing dependencies. It also installs Mise and the configured Ruby version, so no system-wide Ruby or Bundler installation is required.
-
-For a manual installation or development checkout, install the native build tools:
+Install the native build dependencies required by Ruby gems with native extensions:
 
 | Platform | Command |
 |---|---|
-| macOS | `xcode-select --install` |
-| Fedora | `sudo dnf install gcc make pkgconf-pkg-config` |
-| Debian / Ubuntu / Linux Mint / WSL | `sudo apt install build-essential pkg-config` |
-| openSUSE Leap / Tumbleweed | `sudo zypper install gcc make pkg-config` |
-| Arch Linux | `sudo pacman -S base-devel pkgconf` |
-| Windows (MSYS2 MinGW 64-bit) | `pacman -S --needed base-devel mingw-w64-x86_64-toolchain` |
+| Fedora | `sudo dnf install gcc make ruby-devel` |
+| Debian / Ubuntu / Linux Mint / WSL | `sudo apt install build-essential ruby-dev` |
+| Arch Linux | `sudo pacman -S base-devel ruby` |
 
-### GNU FriBidi
+### Linux audio note: native_audio 0.5.9
 
-Install the GNU FriBidi library and development files for a manual installation:
+On Linux, `native_audio` 0.5.9 may compile its native extension successfully but fail to load it because its loader looks beside the Ruby source file instead of in RubyGems' extension directory. SlovoKlad now continues starting if the native audio extension cannot be loaded; audio playback will remain unavailable until the gem is fixed or patched.
+
+As a temporary workaround, patch the installed gem after running `bundle install`:
+
+```bash
+gemdir="$(bundle info --path native_audio)"
+cp "$gemdir/lib/native_audio.rb" "$gemdir/lib/native_audio.rb.bak"
+sed -i "s/require_relative '.\/audio'/require 'audio'/" "$gemdir/lib/native_audio.rb"
+bundle exec ruby -e 'require "native_audio"; puts "native_audio loaded"'
+```
+
+This modifies the installed gem, not the SlovoKlad source. The backup can be restored with:
+
+```bash
+cp "$gemdir/lib/native_audio.rb.bak" "$gemdir/lib/native_audio.rb"
+```
+
+Install FriBidi for your platform:
 
 | Platform | Command |
 |---|---|
 | macOS | `brew install fribidi` |
-| Debian / Ubuntu | `sudo apt install libfribidi-dev` |
-| Fedora | `sudo dnf install fribidi-devel` |
-| openSUSE Leap / Tumbleweed | `sudo zypper install fribidi-devel` |
+| Debian / Ubuntu | `sudo apt install libfribidi0` |
+| Fedora | `sudo dnf install fribidi` |
 | Arch Linux | `sudo pacman -S fribidi` |
 | Windows (MSYS2 MinGW 64-bit) | `pacman -S mingw-w64-x86_64-fribidi` |
 
-On Windows, make sure `C:\msys64\mingw64\bin` is on `PATH` so Ruby can find `libfribidi-0.dll`.
+On Windows, make sure `C:\msys64\mingw64\bin` is on `PATH` so Ruby can find the FriBidi DLL.
 
-Install [Mise](https://mise.jdx.dev) if it is not already installed. Mise reads the project's Ruby version from `mise.toml`; use `mise exec --` for project commands unless you have configured Mise shell activation.
+Install [Mise](https://mise.jdx.dev). It automatically selects the Ruby version configured for the project when you enter its directory.
 
 ### Install and run
 
 ```bash
 git clone https://github.com/Ikuyu/SlovoKlad.git
 cd SlovoKlad
-mise install ruby@latest
-# If Bundler is unavailable: mise exec -- gem install bundler
-mise exec -- bundle config set --local path vendor/bundle
-mise exec -- bundle install
-mise exec -- bundle exec ruby app.rb example
+# If Bundler is not installed yet, run: gem install bundler
+bundle install
+bundle exec ruby app.rb example
 ```
 
-On Windows, run the same Mise-managed command from PowerShell:
+On Windows, you can use the command launcher instead:
 
 ```powershell
-mise exec -- bundle exec ruby app.rb example
+bin\\slovoklad.cmd example
 ```
 
 The included `example.json` provides sample vocabulary data. You can omit the `.json` extension when passing the filename.
 
 ## Terminal requirements
 
-SlovoKlad is a terminal application built with Ratatui Ruby. It runs in **Ghostty** on Linux and Windows, and in **Ghostty** or **iTerm2 3.7.3 or newer** on macOS. Other terminal emulators, including the default macOS Terminal app, have not been tested and may not work with SlovoKlad.
+SlovoKlad is a terminal application built with Ratatui Ruby. It requires a modern terminal emulator and **does not run correctly in the default macOS Terminal app**.
 
 The application has been tested with:
 
@@ -152,126 +215,13 @@ The application has been tested with:
 To use **Alt** shortcuts, configure the Option key to act as Meta:
 
 - **Ghostty:** add `macos-option-as-alt = left` to `~/.config/ghostty/config`.
-- **iTerm2:** on macOS, the guided installer always adds a dedicated **SlovoKlad** profile, even if iTerm2 is not installed or Ghostty is selected as the launch terminal. If you install iTerm2 later, the profile is ready to use. It includes the Option-key behavior, all SlovoKlad key mappings, and the font exceptions; when iTerm2 is selected, the macOS app launcher opens this profile. No separate keymap or font-exceptions file needs to be imported.
+- **iTerm2:** open **Settings → Profiles → Keys** and set **Left Option Key** to **Esc+**.
 
-The complete profile is supplied as [`SlovoKlad.itermprofile.json`](SlovoKlad.itermprofile.json). For a manual installation, copy it into iTerm2's Dynamic Profiles folder:
+The repository includes [an iTerm2 keymap](SlovoKlad.itermkeymap) and a [Ghostty configuration example](ghostty-config.txt).
 
-```bash
-mkdir -p "$HOME/Library/Application Support/iTerm2/DynamicProfiles"
-cp SlovoKlad.itermprofile.json "$HOME/Library/Application Support/iTerm2/DynamicProfiles/com.ikuyu.slovoklad.json"
-```
-
-iTerm2 watches this folder and loads the profile automatically. The installer does not change your default profile.
+In iTerm2, import the keymap from **Settings → Profiles → Keys → Key Mappings → Presets → Import** and select `SlovoKlad.itermkeymap`. SlovoKlad uses **Alt+1** through **Alt+5** to start study sessions. iTerm2 normally reserves **Command+1** through **Command+5** for switching tabs; the supplied keymap maps those combinations to the corresponding application shortcuts instead. This means those Command-number combinations will no longer switch tabs in a profile using the imported keymap.
 
 For iTerm2 mouse context menus and modifier-click selection, enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu** under **Settings → Pointer → General**.
-
-## Fonts and writing styles
-
-For Hebrew and Cyrillic, handwritten letters can look different from their printed forms. SlovoKlad can switch between writing styles with **F3** (toggle handwritten lettering), provided the selected font supports the relevant characters.
-
-For macOS, **Bloxwap Mono Hebrew** is the recommended Hebrew fallback when displaying Hebrew with niqqud. It is a monospaced font with Hebrew glyphs and OpenType mark positioning. In testing with SlovoKlad, its Hebrew text and niqqud rendered correctly in Ghostty and iTerm2. The longer Hebrew test also remained correctly positioned during and after resizing in Ghostty. Terminal and font versions may behave differently, so verify the result in your own setup.
-
-Install **Bloxwap Mono Hebrew** separately (for example, with Font Book). The **Regular** style is sufficient for normal text.
-
-**Bloxwap Mono Arabic** is the recommended font for displaying Arabic text in SlovoKlad. It is available from the [official Bloxwap Font download page](https://bloxwap.github.io/font/docs/installation/). Download `BloxwapMonoArabic.zip`, extract `BloxwapMonoArabic-Regular.ttf`, and install it for your user. The **Regular** style is sufficient; no additional font weights are required. The Arabic family also includes Latin, Greek, and Cyrillic characters.
-
-The automatically installed **SlovoKlad** iTerm2 profile sets JetBrains Mono Regular as the regular font, Victor Mono Regular as the Non-ASCII font, and assigns the following Unicode ranges to the appropriate fallback fonts. For a manual installation, use the profile file described under [macOS keyboard configuration](#macos-keyboard-configuration).
-
-The profile's font exceptions cover these Unicode ranges:
-
-- Box Drawing and Block Elements: `U+2500`–`U+259F` — JetBrains Mono.
-- Hebrew: `U+0590`–`U+05FF` — Bloxwap Mono Hebrew.
-- Arabic: `U+0600`–`U+06FF`, `U+0750`–`U+077F`, `U+08A0`–`U+08FF`, `U+FB50`–`U+FDFF`, and `U+FE70`–`U+FEFF` — Bloxwap Mono Arabic.
-
-The Hebrew exception is sufficient on its own: SlovoKlad displays Hebrew letters and niqqud using the Hebrew block (`U+0590`–`U+05FF`). It does not use the Hebrew Presentation Forms block (`U+FB1D`–`U+FB4F`) for its normal Hebrew text rendering, so no separate Hebrew Presentation Forms exception is needed.
-
-The Arabic exceptions cover the base Arabic block, Arabic Supplement, Arabic Extended-A, and the two Arabic Presentation Forms blocks. The base block contains the Persian-specific letters as well as Arabic letters and combining marks; the supplementary blocks provide additional Arabic-script characters, while the Presentation Forms blocks contain shaped letter forms. Assign all five ranges to **Bloxwap Mono Arabic** so Arabic and Persian text use the same font for their letters, shaped forms, and combining marks. Bloxwap Mono Arabic includes Persian-script coverage, so a separate Persian font is not required. These exceptions keep Victor Mono as the general Non-ASCII font while assigning Bloxwap to Hebrew and Arabic-script text. Restart iTerm2 after changing the font configuration.
-
-On macOS, install JetBrains Mono and Victor Mono with Homebrew:
-
-```bash
-brew install --cask font-victor-mono
-brew install --cask font-jetbrains-mono
-```
-
-For Ghostty, see the repository's [configuration example](ghostty-config.txt), which includes the recommended font fallback settings. Font rendering can vary by terminal, operating system, and installed font version.
-
-## Right-to-left text
-
-SlovoKlad manages the terminal's bidirectional-text mode itself; the RTL setting in iTerm2 does not need to be enabled for the application's own handling. Arabic rendering has been reported to work in the tested iTerm2 and Ghostty setups without an additional manual Arabic-shaping step. Rendering and editing behavior can still vary, especially in mixed-direction text; see [Known limitations](#known-limitations).
-
-## Known limitations
-
-- Hebrew niqqud rendering depends on terminal font fallback. On macOS, assigning Hebrew characters to **Bloxwap Mono Hebrew** has produced correct rendering in the tested Ghostty and iTerm2 setups. The underlying combining-mark issue reported in [Ratatui issue #2855](https://github.com/ratatui/ratatui/issues/2855) remains relevant to other fonts and terminal configurations; the font fallback is a tested workaround, not a Ratatui fix.
-- In mixed bidirectional (Bidi) text, navigation, selection, and editing may not yet work reliably in all cases.
-
-## Additional terminal configuration
-
-The SlovoKlad iTerm2 profile automatically turns off **Save lines to scrollback in alternate screen mode**. This profile setting is included in the Dynamic Profile and applies whenever you use SlovoKlad.
-
-The repository's [Ghostty configuration example](ghostty-config.txt) contains additional SlovoKlad-related settings and key bindings. Review it before copying it into `~/.config/ghostty/config`, because it also contains personal appearance settings such as theme, background, and font size.
-
-## Keyboard shortcuts
-
-The following shortcuts are available while editing text fields. Some key combinations depend on your terminal emulator and keyboard configuration.
-
-### Editing
-
-| Shortcut | Action |
-|---|---|
-| `Control+X` | Cut the selected text and copy it to the system clipboard. |
-| `Control+Y`, `Control+Shift+Z` | Redo. `Control+Shift+Z` is not supported by every terminal. |
-| `Control+Z` | Undo. |
-| `Control+T` | Swap the character behind the insertion point with the character in front of it. |
-
-### Navigation
-
-| Shortcut | Action |
-|---|---|
-| `Control+F`, `→` | Move one character forwards. |
-| `Control+B`, `←` | Move one character backwards. |
-| `Fn+↑`, `Fn+←`, `Alt+↑`, `Control+A` | Move to the beginning of the line. |
-| `Fn+↓`, `Fn+→`, `Alt+↓`, `Control+E` | Move to the end of the line. |
-| `Alt+F`, `Alt+←` | Move to the beginning of the previous word. |
-| `Alt+B`, `Alt+→` | Move to the end of the next word. |
-| `Control+L` | Centre the insertion point in the text. |
-| `Tab`, `Control+P` | Move to the next input field. |
-| `Backtab`, `Control+N` | Move to the previous input field. |
-
-### Removing text
-
-| Shortcut | Action |
-|---|---|
-| `Control+W`, `Alt+Backspace` | Delete the word to the left of the insertion point. |
-| `Alt+D`, `Fn+Alt+Backspace` | Delete the word to the right of the insertion point. |
-| `Control+H`, `Backspace` | Delete the character to the left of the insertion point. |
-| `Control+D`, `Fn+Backspace` | Delete the character to the right of the insertion point. |
-| `Control+K` | Delete text from the insertion point to the end of the line. |
-| `Control+U` | Delete text from the insertion point to the beginning of the line. |
-
-### Selecting text
-
-| Shortcut | Action |
-|---|---|
-| `Control+Shift+A` | Select all text. |
-| `Shift+↑`, `Fn+Shift+↑`, `Fn+Shift+←`, `Alt+Shift+↑` | Extend the selection to the beginning of the line. |
-| `Shift+↓`, `Fn+Shift+↓`, `Fn+Shift+→`, `Alt+Shift+↓` | Extend the selection to the end of the line. |
-| `Control+Shift+F`, `Shift+→` | Extend the selection one character to the right. |
-| `Control+Shift+B`, `Shift+←` | Extend the selection one character to the left. |
-| `Alt+Shift+F`, `Alt+Shift+→` | Extend the selection to the end of the current word; press again to include the next word. |
-| `Alt+Shift+B`, `Alt+Shift+←` | Extend the selection to the beginning of the current word; press again to include the previous word. |
-| `Control+Shift+L` | Extend the selection to the centre of the text. |
-
-## Mouse interaction
-
-In iTerm2, enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu** under **Settings → Pointer → General**. This allows SlovoKlad to receive these clicks instead of having iTerm2 consume them.
-
-- **Right-click** opens the SlovoKlad context menu.
-- **Ctrl+left-click** adds or removes individual items from the tree selection.
-- **Shift+left-click** selects a contiguous range of tree items. The terminal must forward Shift-click events to the application.
-- In **Drill**, **Quiz**, **Multiple Choice**, and **Two of a Kind**, **middle-click** performs the same action as pressing **Tab**.
-
-On macOS, some trackpads and mice do not provide a middle-click gesture. The third-party [MiddleClick](https://github.com/artginzburg/MiddleClick) utility can map a gesture to a middle-click.
 
 ## Study modes and guides
 
@@ -379,67 +329,146 @@ It then returns the synthesized WAV data as base64:
 
 A worker may omit the readiness message if it does not need a separate model-loading phase.
 
-## Verb-table data sources
+## Updates
 
-The curated initial verb lists are staged in `data/verb_tables/initial/`:
+SlovoKlad can check for updates from inside the application. When an update is available, it asks for confirmation before installing it. Standalone installations verify the downloaded executable against the SHA-256 digest published in the update manifest before replacing the current version. The updater keeps the current terminal session and original command-line arguments. Source installations use a fast-forward-only Git update.
 
-- **English:** 109 common irregular verbs.
-- **German:** 133 common strong, mixed, modal, and irregular verbs.
-- **French:** 100 common verbs, with Présent (je) and Participe passé.
-- **Spanish:** 109 common verbs, with Presente (yo), Pretérito indefinido (yo), and Participio.
-- **Italian:** 100 common verbs, with Presente (io) and Participio passato.
-- **Russian:** 110 common verbs, with aspect, first-person singular present or future, and four past-tense forms.
-- **Hebrew:** 85 common Modern Hebrew verbs, with present and past masculine/feminine singular forms and first-person singular future.
+For details about the update manifest and release process, see [the update documentation](docs/updates.md).
 
-The lists are compact learner references, not exhaustive dictionaries. The bundled starter datasets now target Dutch; existing English meanings are retained in `meanings.en` where available. Japanese (`ja`) and Portuguese (`pt`) are also available as verb-table languages for user-created tables, with language-specific form fields; they do not yet have bundled starter datasets. Their meanings must currently be added manually. Each dataset records its sources and per-verb provenance. See
-[the verb-table dataset notes](data/verb_tables/initial/README.md) for attribution and licensing details.
+## Input-field keyboard shortcuts
 
-The bundled datasets are imported locally. Missing target-language verb
-meanings can be filled for an existing library with `--fill-verb-meanings LANG`.
-Here, `LANG` is the target language code (for example, `nl`); the source
-language is read from each verb table. In the TUI, each Fill meanings action first asks for a target language code and validates it, then asks for the route (1 = Cygnet, 2 = Google Translate). These numbered choices and the y/n download question use the same single-key status-bar interaction as other SlovoKlad prompts; only the language code is typed and confirmed with Enter. If the Cygnet database is missing, SlovoKlad asks before downloading it (about 90 MB compressed). Declining the download uses Google Translate for that action only. The choice is asked again on the next action. The CLI receives the target language as the LANG argument and uses the same lookup service. You then choose whether to fill empty meaning fields only (preserving existing meanings) or fetch all meanings again. The latter requires a y/n confirmation because it replaces existing meanings in the selected target language, including manually entered meanings, and sends every lookup directly to the selected route (without using the curated pair-data shortcut). If a lookup returns no replacement, the old meaning is retained. This choice is made for every action.
+The following shortcuts are available while editing text fields. Some key combinations depend on your terminal emulator and keyboard configuration.
 
-To translate a list of general terms and import them into an existing Deck,
-use `--fill-and-import INDEX TERMS_FILE --language LANG LIBRARY_FILE`.
-The text file must contain at least five terms, with one term per line.
-The `--language LANG` option specifies the target language. Existing cards
-with meanings are preserved; cards with empty meanings can be filled.
-The command sends uncached exact source forms to Google's unofficial public
-Translate endpoint in batches of up to 50 forms per source/target-language pair
-(using repeated `q` parameters), then falls back to the anonymous MyMemory API
-if Google is temporarily unavailable or rate-limited. Single remaining forms
-use the single-text endpoint. Both providers use the same local cache and the
-same language-neutral validation pipeline. Candidates are checked against
-Wikidata Lexemes first, then Wiktionary's language-neutral verb entries. If a translation is an inflected verb form,
-Wiktionary's explicit verb form-of templates are used to find its lemma, which
-is then checked by Wikidata or Wiktionary as a verb. One positive dictionary
-confirmation is sufficient. Only confirmed verb lemmas
-are saved; uncertain candidates remain unfilled. Existing meanings are preserved by
-default; the explicit fetch-all action can replace them.
-Translations and positive lexical checks are cached under
-`~/.cache/slovoklad/verb_meanings.json`.
-Google's consumer endpoints are undocumented and may rate-limit or change without
-notice. Batch requests reduce the number of HTTP calls; they do not guarantee
-availability or bypass provider limits. MyMemory has a limited anonymous daily quota, which may also be exhausted.
-The fallback improves resilience but does not make translation unlimited or
-guarantee that a provider is always available. Wikidata and Wiktionary do not have complete or uniform coverage. A valid word
-may remain unconfirmed when neither source contains a matching entry.
+### Editing
 
-The lists are not imported automatically. To explicitly replace the verb tables
-in an existing library, run:
+| Shortcut | Action |
+|---|---|
+| `Control+X` | Cut the selected text and copy it to the system clipboard. |
+| `Control+Y`, `Control+Shift+Z` | Redo. `Control+Shift+Z` is not supported by every terminal. |
+| `Control+Z` | Undo. |
+| `Control+T` | Swap the character behind the insertion point with the character in front of it. |
+
+### Navigation
+
+| Shortcut | Action |
+|---|---|
+| `Control+F`, `→` | Move one character forwards. |
+| `Control+B`, `←` | Move one character backwards. |
+| `Fn+↑`, `Fn+←`, `Alt+↑`, `Control+A` | Move to the beginning of the line. |
+| `Fn+↓`, `Fn+→`, `Alt+↓`, `Control+E` | Move to the end of the line. |
+| `Alt+F`, `Alt+←` | Move to the beginning of the previous word. |
+| `Alt+B`, `Alt+→` | Move to the end of the next word. |
+| `Control+L` | Centre the insertion point in the text. |
+| `Tab`, `Control+P` | Move to the next input field. |
+| `Backtab`, `Control+N` | Move to the previous input field. |
+
+### Removing text
+
+| Shortcut | Action |
+|---|---|
+| `Control+W`, `Alt+Backspace` | Delete the word to the left of the insertion point. |
+| `Alt+D`, `Fn+Alt+Backspace` | Delete the word to the right of the insertion point. |
+| `Control+H`, `Backspace` | Delete the character to the left of the insertion point. |
+| `Control+D`, `Fn+Backspace` | Delete the character to the right of the insertion point. |
+| `Control+K` | Delete text from the insertion point to the end of the line. |
+| `Control+U` | Delete text from the insertion point to the beginning of the line. |
+
+### Selecting text
+
+| Shortcut | Action |
+|---|---|
+| `Control+Shift+A` | Select all text. |
+| `Shift+↑`, `Fn+Shift+↑`, `Fn+Shift+←`, `Alt+Shift+↑` | Extend the selection to the beginning of the line. |
+| `Shift+↓`, `Fn+Shift+↓`, `Fn+Shift+→`, `Alt+Shift+↓` | Extend the selection to the end of the line. |
+| `Control+Shift+F`, `Shift+→` | Extend the selection one character to the right. |
+| `Control+Shift+B`, `Shift+←` | Extend the selection one character to the left. |
+| `Alt+Shift+F`, `Alt+Shift+→` | Extend the selection to the end of the current word; press again to include the next word. |
+| `Alt+Shift+B`, `Alt+Shift+←` | Extend the selection to the beginning of the current word; press again to include the previous word. |
+| `Control+Shift+L` | Extend the selection to the centre of the text. |
+
+## Mouse interaction
+
+In iTerm2, enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu** under **Settings → Pointer → General**. This allows SlovoKlad to receive these clicks instead of having iTerm2 consume them.
+
+- **Right-click** opens the SlovoKlad context menu.
+- **Ctrl+left-click** adds or removes individual items from the tree selection.
+- **Shift+left-click** selects a contiguous range of tree items. The terminal must forward Shift-click events to the application.
+- In **Drill**, **Quiz**, **Multiple Choice**, and **Two of a Kind**, **middle-click** performs the same action as pressing **Tab**.
+
+On macOS, some trackpads and mice do not provide a middle-click gesture. The third-party [MiddleClick](https://github.com/artginzburg/MiddleClick) utility can map a gesture to a middle-click.
+
+## Fonts and writing styles
+
+For Hebrew and Cyrillic, handwritten letters can look different from their printed forms. SlovoKlad can switch between writing styles with **F3** (toggle handwritten lettering), provided the selected font supports the relevant characters.
+
+For iTerm2, the previous recommended setup uses:
+
+1. **JetBrains Mono Regular** as the regular font.
+2. **Victor Mono Regular** as the Non-ASCII Font.
+3. In **Manage Special Exceptions for this Font**, add the range `U+2500`–`U+259F` and assign it to JetBrains Mono (or the font used for the box-drawing characters).
+
+Restart iTerm2 after changing the font configuration.
+
+On macOS, install the fonts with Homebrew:
 
 ```bash
-bundle exec ruby app.rb --import-verb-tables path/to/library.json
+brew install --cask font-victor-mono
+brew install --cask font-jetbrains-mono
 ```
 
-The command asks for confirmation before rebuilding every verb table. Verbs you
-added yourself and manual changes to conjugated forms are lost, but existing
-meanings for verbs with matching infinitives are retained. Other library
-vocabulary is preserved. You can optionally select a dataset language with
-`--language LANG`; if omitted, English (`en`) is used. To remove all verb
-tables while preserving the rest of the library, use `--reset-verb-tables`;
-this requires explicit confirmation. The library filename can appear before
-or after the options.
+For Ghostty, the repository's [configuration example](ghostty-config.txt) includes the font setup:
+
+```ini
+font-family = "JetBrains Mono", "Victor Mono"
+font-style = "Regular"
+font-style-italic = "Italic"
+```
+
+Font rendering can vary by terminal, operating system, and installed font version.
+
+## Additional terminal configuration
+
+For iTerm2, turn off **Settings → Profiles → Terminal → Save lines to scrollback in alternate screen mode** if you encounter scrollback problems while using SlovoKlad.
+
+The repository's [Ghostty configuration example](ghostty-config.txt) contains additional SlovoKlad-related settings and key bindings. Review it before copying it into `~/.config/ghostty/config`, because it also contains personal appearance settings such as theme, background, and font size.
+
+## Right-to-left text
+
+SlovoKlad manages the terminal's bidirectional-text mode itself; the RTL setting in iTerm2 does not need to be enabled for the application's own handling. Arabic rendering has been reported to work in the tested iTerm2 and Ghostty setups without an additional manual Arabic-shaping step. Rendering and editing behavior can still vary, especially in mixed-direction text; see [Known limitations](#known-limitations).
+
+## Updating development tools and dependencies
+
+For a development checkout using Homebrew and Mise, the following commands update the local toolchain and Ruby dependencies:
+
+```bash
+brew update
+brew upgrade mise fribidi
+mise upgrade ruby
+bundle update --bundler
+bundle update
+bundle install
+```
+
+Be aware that `bundle update` may update dependency versions within the constraints in the Gemfile and change the lockfile. Review the resulting changes before committing them.
+
+## Keyboard shortcuts and configuration
+
+SlovoKlad includes extensive shortcuts for navigation, editing, selection, and study sessions. Use the built-in help (**?**) for the current context.
+
+To import the supplied key bindings in **iTerm2**, open **Settings → Profiles → Keys → Key Mappings → Presets → Import** and select [`SlovoKlad.itermkeymap`](SlovoKlad.itermkeymap).
+
+For additional Ghostty settings, see the [Ghostty configuration example](ghostty-config.txt).
+
+To inspect all command-line options:
+
+```bash
+ruby app.rb --help
+```
+
+## Known limitations
+
+- Hebrew niqqud are not currently rendered reliably because of a limitation in Ratatui's handling of combining marks ([Ratatui issue #2855](https://github.com/ratatui/ratatui/issues/2855)).
+- In mixed bidirectional (Bidi) text, navigation, selection, and editing may not yet work reliably in all cases.
 
 ## Verb table meanings
 
@@ -464,21 +493,6 @@ quota may be exhausted. Wikidata or Wiktionary may also lack a matching entry
 for an otherwise valid verb. In either case, the command leaves the
 meaning blank rather than guessing. Network failures are reported without
 discarding existing meanings.
-
-## Updating development tools and dependencies
-
-For a development checkout using Homebrew and Mise, the following commands update the local toolchain and Ruby dependencies:
-
-```bash
-brew update
-brew upgrade mise fribidi
-mise upgrade ruby
-bundle update --bundler
-bundle update
-bundle install
-```
-
-Be aware that `bundle update` may update dependency versions within the constraints in the Gemfile and change the lockfile. Review the resulting changes before committing them.
 
 ## License
 
