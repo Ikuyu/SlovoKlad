@@ -1,0 +1,385 @@
+name: Build and publish release executables
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Optional version label; test runs generate a unique version automatically
+        required: false
+        type: string
+      source_ref:
+        description: Optional branch or commit to build (test runs default to main)
+        required: false
+        type: string
+      test_publish:
+        description: Publish only the macOS ARM64 test build under the isolated /test path
+        required: true
+        default: true
+        type: boolean
+      platform:
+        description: Build all platforms or only one platform
+        required: true
+        default: macos-arm64
+        type: choice
+        options:
+          - all
+          - windows-x86_64
+          - macos-x86_64
+          - macos-arm64
+      reuse_run_id:
+        description: Previous successful release run ID whose artifacts should be reused
+        required: false
+        type: string
+      additional_reuse_run_id:
+        description: Optional second release run ID whose artifacts should also be reused
+        required: false
+        type: string
+      publish:
+        description: Publish the combined release files to one.com after building
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON((github.event_name != 'workflow_dispatch' || inputs.platform == 'all') && '[{"platform":"linux-x86_64","runner":"ubuntu-latest","executable":"dist/linux/slovoklad","asset":"slovoklad-linux-x86_64"},{"platform":"linux-aarch64","runner":"ubuntu-24.04-arm","executable":"dist/linux/slovoklad","asset":"slovoklad-linux-aarch64"},{"platform":"windows-x86_64","runner":"windows-latest","executable":"dist/windows/slovoklad.exe","asset":"slovoklad-windows-x86_64.exe"},{"platform":"macos-arm64","runner":"macos-15","executable":"dist/macos/slovoklad","asset":"slovoklad-macos-arm64"},{"platform":"macos-x86_64","runner":"macos-15-intel","executable":"dist/macos/slovoklad","asset":"slovoklad-macos-x86_64"}]' || inputs.platform == 'macos-arm64' && '[{"platform":"macos-arm64","runner":"macos-15","executable":"dist/macos/slovoklad","asset":"slovoklad-macos-arm64"}]' || inputs.platform == 'windows-x86_64' && '[{"platform":"windows-x86_64","runner":"windows-latest","executable":"dist/windows/slovoklad.exe","asset":"slovoklad-windows-x86_64.exe"}]' || '[{"platform":"macos-x86_64","runner":"macos-15-intel","executable":"dist/macos/slovoklad","asset":"slovoklad-macos-x86_64"}]') }}
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.source_ref || (inputs.test_publish && 'main') || github.event.inputs.tag || github.ref }}
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential imagemagick fonts-liberation libarchive-dev libssl-dev libyaml-dev libsqlite3-dev zlib1g-dev libreadline-dev libffi-dev libfribidi-dev
+
+      - name: Install macOS build dependencies
+        if: runner.os == 'macOS'
+        timeout-minutes: 10
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        run: |
+          brew install --formula --quiet fribidi
+          if [[ "${{ matrix.platform }}" != "macos-x86_64" ]]; then
+            brew install --formula --quiet imagemagick
+            command -v magick || command -v convert
+          fi
+          test -f "$(brew --prefix fribidi)/lib/libfribidi.dylib"
+
+      - name: Install Windows FriBidi
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: mingw-w64-ucrt-x86_64-fribidi
+
+      - name: Configure Windows FriBidi path
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $library = 'C:\msys64\ucrt64\bin\libfribidi-0.dll'
+          if (-not (Test-Path $library)) { throw "FriBidi DLL not found: $library" }
+          "FRIBIDI_LIBRARY=$library" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Install Windows build dependencies
+        if: runner.os == 'Windows'
+        run: choco install imagemagick.app -y
+
+      - name: Disable optional macOS icon packaging for Intel release
+        if: matrix.platform == 'macos-x86_64'
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("build.rb")
+          source = path.read_text(encoding="utf-8")
+          replacements = {
+              "  create_macos_app_bundle\n": "  create_macos_app_bundle unless ENV['SLOVOKLAD_SKIP_MACOS_ICON'] == '1'\n",
+              "  ensure_icon_tools\n": "  ensure_icon_tools unless ENV['SLOVOKLAD_SKIP_MACOS_ICON'] == '1'\n",
+              "  prepare_icon_assets\n": "  prepare_icon_assets unless ENV['SLOVOKLAD_SKIP_MACOS_ICON'] == '1'\n",
+          }
+          for old, new in replacements.items():
+              if source.count(old) != 1:
+                  raise SystemExit(f"Expected exactly one occurrence of {old.strip()!r}")
+              source = source.replace(old, new, 1)
+          path.write_text(source, encoding="utf-8")
+          PY
+          ruby -c build.rb
+
+      - name: Disable Windows icon modification for release executable
+        if: matrix.platform == 'windows-x86_64'
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("build.rb")
+          source = path.read_text(encoding="utf-8")
+          replacements = {
+              "  embed_windows_icon\n": "  embed_windows_icon unless ENV['SLOVOKLAD_SKIP_WINDOWS_ICON'] == '1'\n",
+              "  ensure_icon_tools\n": "  ensure_icon_tools unless ENV['SLOVOKLAD_SKIP_WINDOWS_ICON'] == '1'\n",
+              "  prepare_icon_assets\n": "  prepare_icon_assets unless ENV['SLOVOKLAD_SKIP_WINDOWS_ICON'] == '1'\n",
+          }
+          for old, new in replacements.items():
+              if source.count(old) != 1:
+                  raise SystemExit(f"Expected exactly one occurrence of {old.strip()!r}")
+              source = source.replace(old, new, 1)
+          path.write_text(source, encoding="utf-8")
+          PY
+          ruby -c build.rb
+
+      - name: Install Tebako (Linux and macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          # Install the current standalone Tebako CLI, not the legacy Ruby gem.
+          curl -fsSL https://tebako.org/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/bin:$PATH"
+          tebako info system --json
+
+      - name: Install Tebako (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/tamatebako/tebako/releases/latest'
+          $version = $release.tag_name.TrimStart('v')
+          $installDir = Join-Path $env:RUNNER_TEMP 'tebako'
+          New-Item -ItemType Directory -Force -Path $installDir | Out-Null
+
+          $binaries = @{
+            "tebako-$version-windows-ucrt64.exe" = 'tebako.exe'
+            "tebako-bootstrap-$version-windows-ucrt64.exe" = 'tebako-bootstrap.exe'
+            "tebako-pkg-$version-windows-ucrt64.exe" = 'tebako-pkg.exe'
+            "tfs-$version-windows-ucrt64.exe" = 'tfs.exe'
+          }
+
+          foreach ($assetName in $binaries.Keys) {
+            $asset = $release.assets | Where-Object { $_.name -eq $assetName } | Select-Object -First 1
+            if (-not $asset) {
+              throw "Tebako release asset not found: $assetName"
+            }
+            Invoke-WebRequest -Uri $asset.browser_download_url -OutFile (Join-Path $installDir $binaries[$assetName])
+          }
+
+          Add-Content -Path $env:GITHUB_PATH -Value $installDir
+          & (Join-Path $installDir 'tebako.exe') info system --json
+
+      - name: Verify release version
+        shell: bash
+        run: |
+          tag="${{ github.event.inputs.tag || (inputs.test_publish && format('v0.14.6-test.{0}', github.run_number)) || github.ref_name }}"
+          version="${tag#v}"
+          app_version="$(ruby -e "require 'yaml'; puts YAML.safe_load_file('app_info.yml').fetch('app_version')")"
+          if [[ "${{ inputs.test_publish }}" == "true" && "${{ inputs.platform }}" != "macos-arm64" ]]; then
+            echo "Test publishing requires platform=macos-arm64"
+            exit 1
+          fi
+          if [[ "${{ inputs.test_publish }}" == "true" ]]; then
+            ruby -ryaml -e 'p=ARGV.fetch(0); d=YAML.safe_load_file(p); d["app_version"]=ARGV.fetch(1); File.write(p, d.to_yaml)' app_info.yml "$version"
+            app_version="$(ruby -e "require 'yaml'; puts YAML.safe_load_file('app_info.yml').fetch('app_version')")"
+          fi
+          test "$version" = "$app_version" || {
+            echo "Release tag $tag does not match app_info.yml version $app_version"
+            exit 1
+          }
+
+      - name: Build executable
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SLOVOKLAD_SKIP_MACOS_ICON: ${{ matrix.platform == 'macos-x86_64' && '1' || '0' }}
+          SLOVOKLAD_SKIP_WINDOWS_ICON: ${{ matrix.platform == 'windows-x86_64' && '1' || '0' }}
+        run: ruby build.rb < /dev/null
+
+      - name: Stage release executable
+        shell: bash
+        run: |
+          mkdir -p release-assets
+          test -f "${{ matrix.executable }}"
+          cp "${{ matrix.executable }}" "release-assets/${{ matrix.asset }}"
+
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: release-assets/${{ matrix.asset }}
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    name: Publish update files to one.com
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish || inputs.test_publish }}
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reuse artifacts from previous release run
+        if: ${{ !inputs.test_publish && github.event_name == 'workflow_dispatch' && inputs.reuse_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.reuse_run_id }}
+          github-token: ${{ github.token }}
+          path: release-assets
+          merge-multiple: true
+
+      - name: Reuse artifacts from an additional release run
+        if: ${{ !inputs.test_publish && github.event_name == 'workflow_dispatch' && inputs.additional_reuse_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.additional_reuse_run_id }}
+          github-token: ${{ github.token }}
+          path: release-assets
+          merge-multiple: true
+
+      - name: Download newly built platform executables for test publish
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_publish }}
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Download newly built platform executables
+        if: ${{ !inputs.test_publish }}
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate update manifest
+        if: ${{ !inputs.test_publish }}
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          tag = os.environ["RELEASE_TAG"]
+          version = tag.removeprefix("v")
+          assets = {
+              "linux-x86_64": "slovoklad-linux-x86_64",
+              "linux-aarch64": "slovoklad-linux-aarch64",
+              "windows-x86_64": "slovoklad-windows-x86_64.exe",
+              "macos-arm64": "slovoklad-macos-arm64",
+              "macos-x86_64": "slovoklad-macos-x86_64",
+          }
+
+          platforms = {}
+          directory = Path("release-assets")
+          for platform, filename in assets.items():
+              path = directory / filename
+              if not path.is_file():
+                  raise SystemExit(f"Missing release executable: {path}")
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              url = f"https://tope.nu/updates.slovoklad/{filename}"
+              platforms[platform] = {"url": url, "sha256": digest}
+
+          manifest = {"version": version, "platforms": platforms}
+          (directory / "update-manifest.json").write_text(
+              json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+
+      - name: Generate isolated macOS ARM64 test manifest
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_publish }}
+        env:
+          RELEASE_TAG: ${{ inputs.tag || format('v0.14.6-test.{0}', github.run_number) }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          filename = 'slovoklad-macos-arm64'
+          path = Path('release-assets') / filename
+          if not path.is_file():
+              raise SystemExit(f'Missing test executable: {path}')
+          manifest = {'version': os.environ['RELEASE_TAG'].removeprefix('v'), 'platforms': {'macos-arm64': {'url': f'https://tope.nu/updates.slovoklad/test/{filename}', 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}}}
+          (Path('release-assets') / 'update-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+          PY
+
+      - name: Install SFTP client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lftp
+
+      - name: Upload isolated test files to one.com over SFTP
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_publish }}
+        env:
+          ONECOM_SFTP_HOST: ssh.cu3xil2vh.service.one
+          ONECOM_SFTP_USERNAME: cu3xil2vh_ssh
+          ONECOM_SFTP_PASSWORD: ${{ secrets.ONECOM_SFTP_PASSWORD }}
+          ONECOM_SFTP_PATH: webroots/www/updates.slovoklad
+        run: |
+          test -n "$ONECOM_SFTP_PASSWORD" || { echo "Missing repository secret ONECOM_SFTP_PASSWORD"; exit 1; }
+          lftp -u "$ONECOM_SFTP_USERNAME","$ONECOM_SFTP_PASSWORD" "sftp://$ONECOM_SFTP_HOST:22" <<LFTP
+          set sftp:connect-program "ssh -a -x -p 22 -o StrictHostKeyChecking=accept-new"
+          set sftp:auto-confirm yes
+          set net:timeout 30
+          set net:max-retries 2
+          set cmd:fail-exit yes
+          cd "$ONECOM_SFTP_PATH"
+          cd test
+          put release-assets/slovoklad-macos-arm64
+          put release-assets/update-manifest.json -o update-manifest.json
+          bye
+          LFTP
+
+      # Do not replace the production update manifest with v2 packages until
+      # the v1-to-v2 migration path and v2 package-path updater contract are proven.
+      - name: Explain skipped production updater publication
+        if: ${{ (github.event_name != 'workflow_dispatch' || (inputs.publish && !inputs.test_publish)) && vars.SLOVOKLAD_ENABLE_V2_UPDATER != 'true' }}
+        run: |
+          echo "::warning::Production update publication is disabled. Set repository variable SLOVOKLAD_ENABLE_V2_UPDATER=true only after the v1 migration and v2 updater safety gates are complete."
+
+      - name: Upload release files to one.com over SFTP
+        if: ${{ (github.event_name != 'workflow_dispatch' || (inputs.publish && !inputs.test_publish)) && vars.SLOVOKLAD_ENABLE_V2_UPDATER == 'true' }}
+        env:
+          ONECOM_SFTP_HOST: ssh.cu3xil2vh.service.one
+          ONECOM_SFTP_USERNAME: cu3xil2vh_ssh
+          ONECOM_SFTP_PASSWORD: ${{ secrets.ONECOM_SFTP_PASSWORD }}
+          ONECOM_SFTP_PATH: webroots/www/updates.slovoklad
+        run: |
+          test -n "$ONECOM_SFTP_PASSWORD" || {
+            echo "Missing repository secret ONECOM_SFTP_PASSWORD"
+            exit 1
+          }
+
+          lftp -u "$ONECOM_SFTP_USERNAME","$ONECOM_SFTP_PASSWORD" "sftp://$ONECOM_SFTP_HOST:22" <<LFTP
+          set sftp:connect-program "ssh -a -x -p 22 -o StrictHostKeyChecking=accept-new"
+          set sftp:auto-confirm yes
+          set net:timeout 30
+          set net:max-retries 2
+          set cmd:fail-exit yes
+          cd "$ONECOM_SFTP_PATH"
+          put release-assets/slovoklad-linux-x86_64
+          put release-assets/slovoklad-linux-aarch64
+          put release-assets/slovoklad-windows-x86_64.exe
+          put release-assets/slovoklad-macos-arm64
+          put release-assets/slovoklad-macos-x86_64
+          put release-assets/update-manifest.json -o update-manifest.json
+          bye
+          LFTP
