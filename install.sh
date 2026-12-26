@@ -278,7 +278,6 @@ if [[ "$INSTALL_MODE" == source ]]; then
     fi
   fi
 else
-  mkdir -p "$INSTALL_DIR/assets"
   case "$OS:$(uname -m)" in
     macos:x86_64) RELEASE_ASSET=slovoklad-macos-x86_64 ;;
     macos:arm64|macos:aarch64) RELEASE_ASSET=slovoklad-macos-arm64 ;;
@@ -286,13 +285,16 @@ else
     linux:aarch64|linux:arm64) RELEASE_ASSET=slovoklad-linux-aarch64 ;;
     *) fail "No standalone release asset is available for $OS/$(uname -m)." ;;
   esac
-  PACKAGE_TMP="$INSTALL_DIR/.slovoklad-download.tmp"
+  PACKAGE_TMP="$FONT_TMP/slovoklad-download.tmp"
   info "Downloading standalone executable ($RELEASE_ASSET)"
   curl --fail --location --silent --show-error "https://github.com/Ikuyu/SlovoKlad/releases/latest/download/$RELEASE_ASSET" -o "$PACKAGE_TMP" ||
     fail "Could not download the standalone executable."
   [[ -s "$PACKAGE_TMP" ]] || fail "The downloaded standalone executable is empty."
   chmod 755 "$PACKAGE_TMP"
+  mkdir -p "$INSTALL_DIR/assets"
   mv -f "$PACKAGE_TMP" "$INSTALL_DIR/slovoklad"
+  : > "$INSTALL_DIR/.slovoklad-install-marker"
+  printf '%s\n' "$INSTALL_MODE" > "$INSTALL_DIR/.slovoklad-install-mode"
   for asset_path in assets/logo.png SlovoKlad.itermprofile.json; do
     mkdir -p "$INSTALL_DIR/$(dirname "$asset_path")"
     curl --fail --location --silent --show-error "https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/$asset_path" -o "$INSTALL_DIR/$asset_path" ||
