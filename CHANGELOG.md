@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.16.0 - 2026-12-26
+
+- **Standalone application:** Add self-contained Tebako v2 release packages for macOS, Linux, and Windows, including the Ruby runtime and GNU FriBidi library.
+- **In-app updates:** Support update checks and installation for source and standalone installations. Verify packaged downloads with SHA-256 before replacement, preserve command-line arguments, and keep the active terminal session.
+- **Installation and removal:** Add cross-platform installers with a choice between Ruby/Git and standalone installation. Keep personal data separate from application files, add platform launchers and terminal integration, and make uninstall cleanup ownership-aware while preserving user data by default.
+- **Mouse navigation:** Improve hover transitions between the menu, Tree, Deck, and Verb table. Show the braille spinner when mouse navigation changes the active panel, including transitions involving command mode; correct the F10 focus-switch spinner.
+- **Release automation:** Add multi-platform package builds, release manifest generation and upload, icon handling, and installer validation workflows.
+
 ## v0.14.4 - 2026-12-19
 
 - **Verb meanings:** Add Cygnet as an offline verb-to-verb lookup source and retain Google Translate as the online option. Support filling empty meanings or replacing all meanings, share lookup services between CLI and TUI, and add sourced Russian-to-Dutch verb meanings.
