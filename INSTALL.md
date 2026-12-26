@@ -5,17 +5,22 @@ The supported installer entry points are:
 - macOS / Linux: `install.sh`
 - Windows PowerShell: `install.ps1`
 
-The installer installs the **Ruby application only**. It does not invoke `build.rb`, Tebako, or create an executable.
+The guided installer supports two modes:
+
+- **Ruby + Git (source):** installs the application from the repository and prepares its Ruby environment.
+- **Standalone executable:** downloads the platform-specific Tebako v2 release asset. It does not install Ruby, Mise, Git, or native build tools.
+
+The standalone option requires the matching release asset to have been published. The installer does not build an executable locally.
 
 ## Prerequisites
 
-- Git
-- `curl`, `unzip`, and `tar` on macOS/Linux; `curl.exe` on Windows. When Mise must be bootstrapped on macOS/Linux, `shasum` or `sha256sum` is also required.
-- Native build tools and GNU FriBidi development files. The guided installer detects and offers to install these dependencies for supported platforms.
+Common requirements: `curl` and `unzip` on macOS/Linux, or `curl.exe` on Windows.
 
-The installer installs Mise when it is not already available, then uses the Ruby version declared in the repository's `mise.toml` (currently `latest`). It installs Bundler into that Mise-managed Ruby and installs SlovoKlad's gems into the application's private `vendor/bundle` directory. A system-wide Ruby or Bundler installation is not required.
+For **Ruby + Git (source)** mode, Git is also required. If Mise must be bootstrapped on macOS/Linux, `tar` and `shasum` or `sha256sum` are also required. The installer installs Mise when it is not already available, then uses the Ruby version declared in the repository's `mise.toml` (currently `latest`). It installs Bundler into that Mise-managed Ruby and installs SlovoKlad's gems into the application's private `vendor/bundle` directory. Native build tools and GNU FriBidi development files are detected and the installer offers to install missing dependencies for supported platforms. A system-wide Ruby or Bundler installation is not required.
 
-Mise and Ruby are installed for the current user. Interactive installer choices (such as yes/no and terminal selection) are accepted with a single keypress; pressing Enter selects the displayed default. The data-folder prompt remains a normal text-entry prompt. Native dependencies are installed through the platform's conventional package manager, only after confirmation:
+For **Standalone executable** mode, only the matching published release asset and the shared launcher assets are downloaded. Ruby, Mise, Git, `tar`, and native build tools are not needed; `unzip` is still used to install the recommended user fonts.
+
+Mise and Ruby are installed for the current user in source mode. Interactive installer choices (such as installation mode, yes/no, and terminal selection) are accepted with a single keypress; pressing Enter selects the displayed default. The data-folder prompt remains a normal text-entry prompt. Native dependencies are installed through the platform's conventional package manager, only after confirmation and only in source mode:
 - **macOS:** Xcode Command Line Tools and Homebrew; if Homebrew is missing, the installer offers to install it using the official Homebrew installer. FriBidi is installed with `brew install fribidi`.
 - **Fedora:** `dnf` installs GCC, make, pkg-config, and `fribidi-devel`.
 - **Debian / Ubuntu / Linux Mint:** `apt` installs build-essential, pkg-config, and `libfribidi-dev`.
@@ -44,7 +49,7 @@ The installer also creates a graphical launcher that opens the TUI in a terminal
 - Linux: a `.desktop` entry in the user's applications directory. **Ghostty is required**; other terminal emulators have not been tested and may not work with SlovoKlad.
 - Windows: Start Menu and Desktop shortcuts. **Ghostty is required**; Windows Terminal, Command Prompt, and other terminal emulators have not been tested and may not work with SlovoKlad.
 
-The installer refuses to overwrite an existing program target directory. It does not run `git pull` or replace local changes.
+The installer refuses to overwrite an arbitrary existing program target directory. The macOS/Linux shell installer can reuse a recognized standalone installation when updating its package; source checkouts are only resumed when their installer marker and repository state are recognized. It does not run `git pull` or replace local source changes.
 
 ## Fonts
 
@@ -84,7 +89,7 @@ iTerm2 documents the alternate-screen scrollback preference at https://iterm2.co
 - It does not install iTerm2 itself.
 - It does not overwrite existing terminal profiles or user key mappings.
 - It cannot guarantee that a terminal/font combination renders every mixed-direction string identically; verify Hebrew niqqud and Arabic shaping in your own terminal.
-- It does not install the optional executable build. That can be added later once the separate build branch is ready.
+- It does not build standalone packages locally. Standalone mode downloads a published release asset; it is unavailable until the matching Tebako v2 asset exists in GitHub Releases.
 
 ## Uninstall
 

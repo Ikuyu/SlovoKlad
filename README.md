@@ -33,18 +33,16 @@
 
 ### Installer
 
-A guided installer is available for macOS/Linux (`install.sh`) and Windows (`install.ps1`). Run the installer using the commands below; they download the scripts directly from GitHub, so you do not need to clone the repository first. The installer:
+A guided installer is available for macOS/Linux (`install.sh`) and Windows (`install.ps1`). Run the installer using the commands below; they download the scripts directly from GitHub, so you do not need to clone the repository first. The installer offers two installation modes:
 
-- Installs Mise if needed and the Ruby version selected by the repository's `mise.toml`.
-- Installs SlovoKlad's gems into a private `vendor/bundle` directory; no system-wide Ruby or Bundler installation is required.
-- Checks for native build tools and GNU FriBidi and offers to install any missing dependencies.
-- Downloads and installs the recommended Regular fonts (JetBrains Mono, Victor Mono, Bloxwap Mono Hebrew, and Bloxwap Mono Arabic) for the current user.
+- **Ruby + Git (source):** installs Mise if needed, the Ruby version selected by the repository's `mise.toml`, and SlovoKlad's gems into a private `vendor/bundle` directory. It checks for native build tools and GNU FriBidi and offers to install missing dependencies.
+- **Standalone executable:** downloads the platform-specific Tebako v2 release asset. It does not require Git, Ruby, Mise, or native build tools. This option is available once the corresponding standalone release assets have been published.
 
-The installer sets up SlovoKlad as a Ruby application; it does not install a standalone executable.
+Both modes install the recommended Regular fonts (JetBrains Mono, Victor Mono, Bloxwap Mono Hebrew, and Bloxwap Mono Arabic) for the current user, create launchers, and keep personal data separate from program files. For non-interactive use, set `SLOVOKLAD_INSTALL_MODE=source` or `SLOVOKLAD_INSTALL_MODE=standalone` before running the installer.
 
 **The installer is optional.** If you prefer to keep using SlovoKlad directly from the cloned repository folder, you do not need to run either the installer or the uninstaller. Follow the [manual setup and run instructions](#install-and-run) below instead. The installer is for users who want a separate, guided setup with launch shortcuts and a `slovoklad` command available from any working directory.
 
-**Platform testing:** The installation and uninstallation scripts have been run manually on macOS and Linux, and the application was started successfully after installation on both platforms. On Windows, the scripts have had syntax checks, and the uninstaller has passed an automated smoke test; neither script has yet been run manually on a Windows system.
+**Platform testing:** The existing Ruby/Git installation and uninstallation paths have been run manually on macOS and Linux. The new standalone installer paths are part of the Tebako v2 migration and still require manual acceptance on each target platform. On Windows, the scripts have syntax checks and the uninstaller has an automated smoke test; manual installation testing is still pending.
 
 macOS / Linux:
 
@@ -65,6 +63,10 @@ During installation, choose the location for personal SlovoKlad data (default: `
 SlovoKlad runs in **Ghostty** on Linux and Windows. On macOS, it runs in **Ghostty** or **iTerm2 3.7.3 or newer**. Other terminal emulators have not been tested and may not work with SlovoKlad.
 
 See [the installation guide](INSTALL.md) for prerequisites, data-folder details, and terminal configuration, including the iTerm2 setting for saving lines to scrollback in alternate-screen mode.
+
+### Standalone executable
+
+SlovoKlad v0.16.0 adds self-contained Tebako v2 packages for macOS (ARM64 and Intel), Linux (x86-64 and ARM64), and Windows (x64). Each package includes the Ruby runtime, application gems, and the matching FriBidi native library; a separate Ruby installation is not required. After the v0.16.0 release is published, you can either select **Standalone executable** in the guided installer or download the asset matching your operating system and CPU architecture from [GitHub Releases](https://github.com/Ikuyu/SlovoKlad/releases).
 
 ### Uninstall
 

@@ -2,6 +2,7 @@
 
 require 'minitest/autorun'
 require 'tmpdir'
+require 'unicode/display_width'
 
 require_relative '../views/startup'
 

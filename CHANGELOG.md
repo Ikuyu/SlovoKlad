@@ -1,3 +1,10 @@
+## v0.16.0 - 2026-12-26
+
+- **Standalone application:** Add self-contained Tebako v2 packages for macOS, Linux, and Windows, carrying the Ruby runtime and platform-specific FriBidi library.
+- **Guided installers:** Add source and standalone installation modes to the macOS/Linux and Windows installers; preserve the newer source-install safety checks and make uninstallers remove only installer-managed launchers while keeping personal data.
+- **Packaged updates:** Resolve the installed Tebako v2 package through `TEBAKO_PACKAGE_PATH`; retain HTTPS manifest validation, SHA-256 verification, and the existing platform-specific replacement/restart flow.
+- **Build and release automation:** Add reproducible Tebako v2 build tooling, platform package validation, and guarded release publishing. Production update-feed uploads remain disabled until the v1-to-v2 migration and real update acceptance tests are proven.
+
 # Changelog
 
 ## v0.15.1 - 2026-12-26
