@@ -311,6 +311,7 @@ if [[ "$OS" == linux ]]; then
   printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/applications" > "$INSTALL_DIR/.slovoklad-app-dir"
 fi
 
+MISE_BIN=""
 if [[ "$INSTALL_MODE" == source ]]; then
 MISE_BIN="$(command -v mise || true)"
 if [[ -n "$MISE_BIN" && ! -x "$MISE_BIN" ]]; then
