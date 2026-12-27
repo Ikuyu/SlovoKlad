@@ -16,7 +16,7 @@ The standalone option requires the matching release asset to have been published
 
 Common requirements: `curl` and `unzip` on macOS/Linux, or `curl.exe` on Windows.
 
-For **Ruby + Git (source)** mode, Git is also required. If Mise must be bootstrapped on macOS/Linux, `tar` and `shasum` or `sha256sum` are also required. The installer installs Mise when it is not already available, then uses the Ruby version declared in the repository's `mise.toml` (currently `latest`). It installs Bundler into that Mise-managed Ruby and installs SlovoKlad's gems into the application's private `vendor/bundle` directory. Native build tools and GNU FriBidi development files are detected and the installer offers to install missing dependencies for supported platforms. A system-wide Ruby or Bundler installation is not required.
+For **Ruby + Git (source)** mode, Git is also required. If Mise must be bootstrapped on macOS/Linux, `tar` and `shasum` or `sha256sum` are also required. The installer installs Mise when it is not already available, then uses the Ruby version declared in the repository's `mise.toml` (currently the **3.3** series). It installs Bundler into that Mise-managed Ruby and installs SlovoKlad's gems into the application's private `vendor/bundle` directory. Native build tools and GNU FriBidi development files are detected and the installer offers to install missing dependencies for supported platforms. A system-wide Ruby or Bundler installation is not required.
 
 For **Standalone executable** mode, only the matching published release asset and the shared launcher assets are downloaded. Ruby, Mise, Git, `tar`, and native build tools are not needed; `unzip` is still used to install the recommended user fonts.
 
