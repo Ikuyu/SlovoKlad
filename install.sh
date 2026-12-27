@@ -109,6 +109,18 @@ elif [[ -t 0 ]]; then
 else
   info "Non-interactive install: using Ruby + Git. Set SLOVOKLAD_INSTALL_MODE=standalone to choose standalone."
 fi
+
+if [[ "$INSTALL_MODE" == source ]] && ! command -v git >/dev/null 2>&1; then
+  case "$OS" in
+    macos)
+      fail "Git is required for the Ruby + Git installation. Install it with Xcode Command Line Tools (xcode-select --install) or Homebrew (brew install git), then rerun the installer."
+      ;;
+    linux)
+      fail "Git is required for the Ruby + Git installation. Install Git with your Linux distribution's package manager, then rerun the installer."
+      ;;
+  esac
+fi
+
 run_as_root() {
   if [[ "$EUID" -eq 0 ]]; then "$@"
   elif command -v sudo >/dev/null 2>&1; then sudo "$@"
@@ -146,16 +158,17 @@ ensure_native_dependencies() {
   os_id="$(. /etc/os-release 2>/dev/null; printf '%s' "${ID:-}")"
   os_like="$(. /etc/os-release 2>/dev/null; printf '%s' "${ID_LIKE:-}")"
   case " $os_id $os_like " in
-    *" fedora "*|*" rhel "*|*" centos "*) manager=dnf; packages=(gcc make pkgconf-pkg-config fribidi-devel) ;;
-    *" opensuse "*|*" opensuse-"*|*" suse "*) manager=zypper; packages=(gcc make pkg-config fribidi-devel) ;;
-    *" debian "*|*" ubuntu "*|*" linuxmint "*) manager=apt-get; packages=(build-essential pkg-config libfribidi-dev) ;;
-    *" arch "*|*" manjaro "*) manager=pacman; packages=(base-devel pkgconf fribidi) ;;
-    *) fail "Unsupported Linux distribution ($os_id). Install a C compiler, make, pkg-config, and the GNU FriBidi development package, then rerun the installer." ;;
+    *" fedora "*|*" rhel "*|*" centos "*) manager=dnf; packages=(gcc make pkgconf-pkg-config fribidi-devel libffi-devel) ;;
+    *" opensuse "*|*" opensuse-"*|*" suse "*) manager=zypper; packages=(gcc make pkg-config fribidi-devel libffi-devel) ;;
+    *" debian "*|*" ubuntu "*|*" linuxmint "*) manager=apt-get; packages=(build-essential pkg-config libfribidi-dev libffi-dev) ;;
+    *" arch "*|*" manjaro "*) manager=pacman; packages=(base-devel pkgconf fribidi libffi) ;;
+    *) fail "Unsupported Linux distribution ($os_id). Install a C compiler, make, pkg-config, and the GNU FriBidi and libffi development packages, then rerun the installer." ;;
   esac
   local need_install=0
   command -v cc >/dev/null 2>&1 || need_install=1
   command -v make >/dev/null 2>&1 || need_install=1
   if ! command -v pkg-config >/dev/null 2>&1 || ! pkg-config --exists fribidi; then need_install=1; fi
+  if ! command -v pkg-config >/dev/null 2>&1 || ! pkg-config --exists libffi; then need_install=1; fi
   if [[ "$need_install" -eq 1 ]]; then
     ask_to_install "Native build tools and GNU FriBidi development files are missing. Install them using $manager?"
     case "$manager" in
@@ -168,6 +181,7 @@ ensure_native_dependencies() {
   command -v cc >/dev/null 2>&1 || fail "A C compiler is still unavailable after dependency installation."
   command -v make >/dev/null 2>&1 || fail "make is still unavailable after dependency installation."
   pkg-config --exists fribidi || fail "GNU FriBidi development files are still unavailable after dependency installation."
+  pkg-config --exists libffi || fail "libffi development files are still unavailable after dependency installation."
 }
 if [[ "$INSTALL_MODE" == source ]]; then ensure_native_dependencies; fi
 
@@ -193,10 +207,6 @@ esac
 for cmd in curl unzip; do
   command -v "$cmd" >/dev/null || fail "$cmd is required; install it and retry."
 done
-if [[ "$INSTALL_MODE" == source ]]; then
-  command -v git >/dev/null || fail "git is required for the Ruby + Git installation."
-fi
-
 TERMINAL_CHOICE=terminal
 if [[ "$OS" == macos ]]; then
   DEFAULT_TERMINAL_CHOICE=i
@@ -334,9 +344,11 @@ fi
 [[ -x "$MISE_BIN" ]] || fail "Mise installation failed."
 export PATH="$(dirname "$MISE_BIN"):$PATH"
 
-info "Installing the latest Ruby version requested by SlovoKlad with Mise"
-(cd "$INSTALL_DIR" && "$MISE_BIN" install ruby@latest)
-(cd "$INSTALL_DIR" && "$MISE_BIN" exec -- ruby -e 'require "rubygems/version"; abort "Ruby 3.2 or newer is required." if Gem::Version.new(RUBY_VERSION) < Gem::Version.new("3.2")')
+RUBY_VERSION=4.0.10
+export MISE_RUBY_VERSION="$RUBY_VERSION"
+info "Installing Ruby $RUBY_VERSION with Mise"
+(cd "$INSTALL_DIR" && "$MISE_BIN" install "ruby@$RUBY_VERSION")
+(cd "$INSTALL_DIR" && "$MISE_BIN" exec -- ruby -e 'abort "Ruby #{ENV.fetch("MISE_RUBY_VERSION")} is required; found #{RUBY_VERSION}." unless RUBY_VERSION == ENV.fetch("MISE_RUBY_VERSION")')
 if ! (cd "$INSTALL_DIR" && "$MISE_BIN" exec -- bundle --version >/dev/null 2>&1); then
   run_with_spinner "Installing Bundler" bash -c 'cd "$1" && "$2" exec -- gem install bundler' _ "$INSTALL_DIR" "$MISE_BIN" || fail "Bundler installation failed."
 fi
@@ -504,6 +516,7 @@ if [[ "$INSTALL_MODE" == standalone ]]; then
 fi
 cd "$INSTALL_DIR"
 export BUNDLE_GEMFILE="$INSTALL_DIR/Gemfile"
+export MISE_RUBY_VERSION=4.0.10
 if [[ -f "$INSTALL_DIR/.slovoklad-fribidi-lib-dir" ]]; then
   FRIBIDI_LIB_DIR="\$(cat "$INSTALL_DIR/.slovoklad-fribidi-lib-dir")"
   export DYLD_FALLBACK_LIBRARY_PATH="\$FRIBIDI_LIB_DIR"

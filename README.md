@@ -35,7 +35,7 @@
 
 A guided installer is available for macOS/Linux (`install.sh`) and Windows (`install.ps1`). Run the installer using the commands below; they download the scripts directly from GitHub, so you do not need to clone the repository first. The installer offers two installation modes:
 
-- **Ruby + Git (source):** installs Mise if needed, the Ruby version selected by the repository's `mise.toml`, and SlovoKlad's gems into a private `vendor/bundle` directory. It checks for native build tools and GNU FriBidi and offers to install missing dependencies.
+- **Ruby + Git (source):** installs Mise if needed, the latest Ruby 4.0 patch version selected by the repository's `mise.toml`, and SlovoKlad's gems into a private `vendor/bundle` directory. It checks for native build tools and GNU FriBidi and offers to install missing dependencies.
 - **Standalone executable:** downloads the platform-specific Tebako v2 release asset. It does not require Git, Ruby, Mise, or native build tools. This option is available once the corresponding standalone release assets have been published.
 
 Both modes install the recommended Regular fonts (JetBrains Mono, Victor Mono, Bloxwap Mono Hebrew, and Bloxwap Mono Arabic) for the current user, create launchers, and keep personal data separate from program files. For non-interactive use, set `SLOVOKLAD_INSTALL_MODE=source` or `SLOVOKLAD_INSTALL_MODE=standalone` before running the installer.
@@ -88,7 +88,7 @@ The uninstallers remove SlovoKlad's program files, launchers, and only the fonts
 
 ### Requirements
 
-For a manual installation or development checkout, use Ruby **3.2 or newer**, GNU FriBidi, and the platform's native build tools. The project selects its Ruby version through `mise.toml` (currently `ruby = "latest"`). Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
+For a manual installation or development checkout, use Ruby **3.2 or newer**, GNU FriBidi, and the platform's native build tools. The project selects its Ruby version through `mise.toml` (`ruby = "4.0"`), which keeps development installs on the latest available Ruby 4.0 patch release. Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
 
 The guided installer checks for native build tools and GNU FriBidi and offers to install any missing dependencies. It also installs Mise and the configured Ruby version, so no system-wide Ruby or Bundler installation is required.
 
@@ -125,7 +125,7 @@ Install [Mise](https://mise.jdx.dev) if it is not already installed. Mise reads 
 ```bash
 git clone https://github.com/Ikuyu/SlovoKlad.git
 cd SlovoKlad
-mise install ruby@latest
+mise install ruby@4.0
 # If Bundler is unavailable: mise exec -- gem install bundler
 mise exec -- bundle config set --local path vendor/bundle
 mise exec -- bundle install
@@ -474,7 +474,7 @@ For a development checkout using Homebrew and Mise, the following commands updat
 ```bash
 brew update
 brew upgrade mise fribidi
-mise upgrade ruby
+mise upgrade ruby@4.0
 bundle update --bundler
 bundle update
 bundle install
