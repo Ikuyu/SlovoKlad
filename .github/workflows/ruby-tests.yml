@@ -45,7 +45,7 @@ jobs:
           - os: macos-latest
             ruby-version: '4.1'
           - os: windows-latest
-            ruby-version: '3.3'
+            ruby-version: '4.0'
     runs-on: ${{ matrix.os }}
 
     steps:
