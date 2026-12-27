@@ -109,6 +109,18 @@ elif [[ -t 0 ]]; then
 else
   info "Non-interactive install: using Ruby + Git. Set SLOVOKLAD_INSTALL_MODE=standalone to choose standalone."
 fi
+
+if [[ "$INSTALL_MODE" == source ]] && ! command -v git >/dev/null 2>&1; then
+  case "$OS" in
+    macos)
+      fail "Git is required for the Ruby + Git installation. Install it with Xcode Command Line Tools (xcode-select --install) or Homebrew (brew install git), then rerun the installer."
+      ;;
+    linux)
+      fail "Git is required for the Ruby + Git installation. Install Git with your Linux distribution's package manager, then rerun the installer."
+      ;;
+  esac
+fi
+
 run_as_root() {
   if [[ "$EUID" -eq 0 ]]; then "$@"
   elif command -v sudo >/dev/null 2>&1; then sudo "$@"
@@ -193,10 +205,6 @@ esac
 for cmd in curl unzip; do
   command -v "$cmd" >/dev/null || fail "$cmd is required; install it and retry."
 done
-if [[ "$INSTALL_MODE" == source ]]; then
-  command -v git >/dev/null || fail "git is required for the Ruby + Git installation."
-fi
-
 TERMINAL_CHOICE=terminal
 if [[ "$OS" == macos ]]; then
   DEFAULT_TERMINAL_CHOICE=i
