@@ -348,7 +348,7 @@ RUBY_VERSION=4.0.10
 export MISE_RUBY_VERSION="$RUBY_VERSION"
 info "Installing Ruby $RUBY_VERSION with Mise"
 (cd "$INSTALL_DIR" && "$MISE_BIN" install "ruby@$RUBY_VERSION")
-(cd "$INSTALL_DIR" && "$MISE_BIN" exec -- ruby -e 'abort "Ruby $RUBY_VERSION is required; found #{RUBY_VERSION}." unless RUBY_VERSION == ENV.fetch("MISE_RUBY_VERSION")')
+(cd "$INSTALL_DIR" && "$MISE_BIN" exec -- ruby -e 'abort "Ruby #{ENV.fetch("MISE_RUBY_VERSION")} is required; found #{RUBY_VERSION}." unless RUBY_VERSION == ENV.fetch("MISE_RUBY_VERSION")')
 if ! (cd "$INSTALL_DIR" && "$MISE_BIN" exec -- bundle --version >/dev/null 2>&1); then
   run_with_spinner "Installing Bundler" bash -c 'cd "$1" && "$2" exec -- gem install bundler' _ "$INSTALL_DIR" "$MISE_BIN" || fail "Bundler installation failed."
 fi
