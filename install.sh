@@ -334,8 +334,8 @@ fi
 [[ -x "$MISE_BIN" ]] || fail "Mise installation failed."
 export PATH="$(dirname "$MISE_BIN"):$PATH"
 
-info "Installing the latest Ruby version requested by SlovoKlad with Mise"
-(cd "$INSTALL_DIR" && "$MISE_BIN" install ruby@latest)
+info "Installing the Ruby version configured by SlovoKlad with Mise"
+(cd "$INSTALL_DIR" && "$MISE_BIN" install)
 (cd "$INSTALL_DIR" && "$MISE_BIN" exec -- ruby -e 'require "rubygems/version"; abort "Ruby 3.2 or newer is required." if Gem::Version.new(RUBY_VERSION) < Gem::Version.new("3.2")')
 if ! (cd "$INSTALL_DIR" && "$MISE_BIN" exec -- bundle --version >/dev/null 2>&1); then
   run_with_spinner "Installing Bundler" bash -c 'cd "$1" && "$2" exec -- gem install bundler' _ "$INSTALL_DIR" "$MISE_BIN" || fail "Bundler installation failed."
