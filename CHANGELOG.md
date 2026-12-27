@@ -1,3 +1,9 @@
+## v0.16.1 - 2026-12-27
+
+- **Installer reliability:** Check for Git before installing source dependencies and detect/install the required libffi development packages across supported Linux distributions.
+- **Ruby runtime consistency:** Pin the installer and launcher runtime to Ruby 4.0.10, while keeping the development toolchain on the latest available Ruby 4.0 patch release.
+- **Testing:** Add installer validation and cross-platform smoke coverage for the updated setup paths.
+
 ## v0.16.0 - 2026-12-26
 
 - **Standalone application:** Add self-contained Tebako v2 packages for macOS, Linux, and Windows, carrying the Ruby runtime and platform-specific FriBidi library.
