@@ -344,9 +344,11 @@ fi
 [[ -x "$MISE_BIN" ]] || fail "Mise installation failed."
 export PATH="$(dirname "$MISE_BIN"):$PATH"
 
-info "Installing the latest Ruby version requested by SlovoKlad with Mise"
-(cd "$INSTALL_DIR" && "$MISE_BIN" install ruby@latest)
-(cd "$INSTALL_DIR" && "$MISE_BIN" exec -- ruby -e 'require "rubygems/version"; abort "Ruby 3.2 or newer is required." if Gem::Version.new(RUBY_VERSION) < Gem::Version.new("3.2")')
+RUBY_VERSION=4.0.10
+export MISE_RUBY_VERSION="$RUBY_VERSION"
+info "Installing Ruby $RUBY_VERSION with Mise"
+(cd "$INSTALL_DIR" && "$MISE_BIN" install "ruby@$RUBY_VERSION")
+(cd "$INSTALL_DIR" && "$MISE_BIN" exec -- ruby -e 'abort "Ruby $RUBY_VERSION is required; found #{RUBY_VERSION}." unless RUBY_VERSION == ENV.fetch("MISE_RUBY_VERSION")')
 if ! (cd "$INSTALL_DIR" && "$MISE_BIN" exec -- bundle --version >/dev/null 2>&1); then
   run_with_spinner "Installing Bundler" bash -c 'cd "$1" && "$2" exec -- gem install bundler' _ "$INSTALL_DIR" "$MISE_BIN" || fail "Bundler installation failed."
 fi
@@ -514,6 +516,7 @@ if [[ "$INSTALL_MODE" == standalone ]]; then
 fi
 cd "$INSTALL_DIR"
 export BUNDLE_GEMFILE="$INSTALL_DIR/Gemfile"
+export MISE_RUBY_VERSION=4.0.10
 if [[ -f "$INSTALL_DIR/.slovoklad-fribidi-lib-dir" ]]; then
   FRIBIDI_LIB_DIR="\$(cat "$INSTALL_DIR/.slovoklad-fribidi-lib-dir")"
   export DYLD_FALLBACK_LIBRARY_PATH="\$FRIBIDI_LIB_DIR"
