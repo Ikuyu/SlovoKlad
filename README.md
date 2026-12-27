@@ -88,7 +88,7 @@ The uninstallers remove SlovoKlad's program files, launchers, and only the fonts
 
 ### Requirements
 
-For a manual installation or development checkout, use Ruby **3.2 or newer**, GNU FriBidi, and the platform's native build tools. The project selects its Ruby version through `mise.toml` (currently `ruby = "latest"`). Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
+For a manual installation or development checkout, use Ruby **3.2 or newer**, GNU FriBidi, and the platform's native build tools. The project pins its Ruby version to the tested **3.3** series in `mise.toml`. Ruby 3.2 is the minimum because user-supplied regular expressions use Ruby's built-in per-regex timeout support.
 
 The guided installer checks for native build tools and GNU FriBidi and offers to install any missing dependencies. It also installs Mise and the configured Ruby version, so no system-wide Ruby or Bundler installation is required.
 
@@ -125,7 +125,7 @@ Install [Mise](https://mise.jdx.dev) if it is not already installed. Mise reads 
 ```bash
 git clone https://github.com/Ikuyu/SlovoKlad.git
 cd SlovoKlad
-mise install ruby@latest
+mise install
 # If Bundler is unavailable: mise exec -- gem install bundler
 mise exec -- bundle config set --local path vendor/bundle
 mise exec -- bundle install
