@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - compat/ruby-4.1
       - improve-verb-translation-coverage
       - feature/cross-platform-tts-manager
       - fix/safe-library-persistence
@@ -34,10 +35,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - ubuntu-latest
-          - macos-latest
-          - windows-latest
+        include:
+          - os: ubuntu-latest
+            ruby-version: '4.0'
+          - os: ubuntu-latest
+            ruby-version: '4.1'
+          - os: macos-latest
+            ruby-version: '4.0'
+          - os: macos-latest
+            ruby-version: '4.1'
+          - os: windows-latest
+            ruby-version: '4.0'
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -49,7 +57,10 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.3'
+          ruby-version: ${{ matrix.ruby-version }}
+
+      - name: Install Minitest for test helpers
+        run: gem install minitest --no-document
 
       - name: Install SQLite dependency for Cygnet tests
         run: gem install sqlite3 --no-document
@@ -217,6 +228,32 @@ jobs:
           ruby -c audio/tts/piper_installer.rb
           ruby -c audio/tts/kokoro_installer.rb
 
+  ruby_41_dependencies:
+    name: Ruby 4.1 runtime dependencies (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.1'
+
+      - name: Install locked application dependencies
+        run: bundle install --jobs 4 --retry 3
+
+      - name: Load native and terminal dependencies
+        run: bundle exec ruby -e "require 'ffi'; require 'sqlite3'; require 'native_audio'; require 'ratatui_ruby'; puts RUBY_VERSION"
   verb_data_classifier:
     name: Verb data classifier tests
     runs-on: ubuntu-latest
