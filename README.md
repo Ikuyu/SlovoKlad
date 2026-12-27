@@ -474,7 +474,7 @@ For a development checkout using Homebrew and Mise, the following commands updat
 ```bash
 brew update
 brew upgrade mise fribidi
-mise upgrade ruby@4.0
+mise upgrade
 bundle update --bundler
 bundle update
 bundle install
