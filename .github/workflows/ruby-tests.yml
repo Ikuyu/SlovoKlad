@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - compat/ruby-4.1
       - improve-verb-translation-coverage
       - feature/cross-platform-tts-manager
       - fix/safe-library-persistence
