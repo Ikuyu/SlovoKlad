@@ -12,7 +12,7 @@ Example manifest shape:
 
 ```json
 {
-  "version": "0.16.0",
+  "version": "0.16.1",
   "platforms": {
     "linux-x86_64": {
       "url": "https://tope.nu/updates.slovoklad/slovoklad-linux-x86_64",
@@ -62,7 +62,7 @@ running.
 
 ## Publishing a release
 
-Pushing a version tag such as `v0.16.0` starts
+Pushing a version tag such as `v0.16.1` starts
 `.github/workflows/release-build.yml`. The workflow:
 
 1. Builds the Linux x86-64, Linux ARM64, Windows x86-64, macOS ARM64, and macOS Intel
