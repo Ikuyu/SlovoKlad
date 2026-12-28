@@ -148,17 +148,9 @@ ensure_ghostty_installed() {
       /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/mkasberg/ghostty-ubuntu/HEAD/install.sh)"
       ;;
     linuxmint)
-      if [[ "$ubuntu_codename" != noble ]]; then
-        fail "Automatic Ghostty installation on Linux Mint requires an Ubuntu 24.04 (Noble)-based Mint release. Install Ghostty using the instructions at https://ghostty.org/docs/install/binary."
-      fi
-      ask_to_install "Ghostty is required on Linux but is not installed. Add the Ghostty Ubuntu community PPA and install it for Linux Mint?"
-      if ! command -v add-apt-repository >/dev/null 2>&1; then
-        run_as_root apt-get update
-        run_as_root apt-get install -y software-properties-common
-      fi
-      run_as_root add-apt-repository -y ppa:mkasberg/ghostty-ubuntu
-      run_as_root apt-get update
-      run_as_root apt-get install -y ghostty
+      ask_to_install "Ghostty is required on Linux but is not installed. Run the Ghostty community installer, which detects the Linux Mint base release and selects a compatible package?"
+      command -v curl >/dev/null 2>&1 || fail "curl is required to download the Ghostty community installer."
+      /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/mkasberg/ghostty-ubuntu/HEAD/install.sh)"
       ;;
     fedora)
       ask_to_install "Ghostty is required on Linux but is not installed. Enable the Fedora COPR package source and install Ghostty?"
