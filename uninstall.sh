@@ -10,7 +10,7 @@ read_key_choice() {
   local prompt="$1" choices="$2" default="$3" answer allowed
   if [[ -t 0 ]]; then
     while true; do
-      printf '%s %s ' "$prompt" "$choices" >&2
+      printf '%s %s: ' "$prompt" "$choices" >&2
       answer=''
       IFS= read -r -n 1 answer || true
       printf '\n' >&2
