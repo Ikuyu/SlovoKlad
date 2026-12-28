@@ -37,6 +37,26 @@ class UpdateServiceTest < Minitest::Test
     end
   end
 
+  def test_ignores_the_installer_marker_in_a_source_clone
+    with_source_repository do |directory|
+      File.write(File.join(directory, '.slovoklad-install-marker'), '')
+      service = UpdateService.new(root: directory, executable: false)
+
+      assert service.send(:validate_source_install!)
+    end
+  end
+
+  def test_installer_marker_does_not_hide_other_local_changes
+    with_source_repository do |directory|
+      File.write(File.join(directory, '.slovoklad-install-marker'), '')
+      File.write(File.join(directory, 'local-change.txt'), 'local data')
+      service = UpdateService.new(root: directory, executable: false)
+
+      error = assert_raises(RuntimeError) { service.send(:validate_source_install!) }
+      assert_equal UpdateService::SOURCE_UPDATE_LOCAL_CHANGES, error.message
+    end
+  end
+
   def test_blocks_source_updates_when_the_working_tree_is_dirty
     with_source_repository do |directory|
       File.write(File.join(directory, 'local-change.txt'), 'local data')
