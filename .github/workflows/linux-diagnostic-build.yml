@@ -51,7 +51,8 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.3'
+          ruby-version: '4.0.10'
+          bundler-cache: true
 
       - name: Install Linux build dependencies
         run: |
@@ -133,7 +134,27 @@ jobs:
           mkdir -p "$RUNNER_TEMP/fribidi-self-test-home"
           env HOME="$RUNNER_TEMP/fribidi-self-test-home" XDG_CONFIG_HOME="$RUNNER_TEMP/fribidi-self-test-home/.config" XDG_DATA_HOME="$RUNNER_TEMP/fribidi-self-test-home/.local/share" TERM=xterm timeout 20s qemu-x86_64 -cpu IvyBridge ./dist/linux/slovoklad --fribidi-self-test
 
-      - name: Exercise source Ruby FriBidi Arabic and Hebrew layout
+      - name: Exercise source Ruby with system FriBidi
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f lib/native/libfribidi.so.0
+          bundle exec ruby -Ilib -r./lib/ratin_field -e '
+            samples = {
+              "Arabic joining and shaping" => "العَرَبِيَّة",
+              "Hebrew right-to-left layout" => "שלום עולם",
+              "Mixed Arabic, Hebrew, and Latin layout" => "SlovoKlad — שלום — العربية 123"
+            }
+            samples.each do |label, sample|
+              layout = RatinField.app_visual_layout(sample)
+              rendered = layout.map { |item| item[:char] }.join
+              raise "#{label} returned an invalid visual layout" if rendered.empty? || rendered.codepoints.length != sample.codepoints.length
+              puts "PASS: #{label}"
+            end
+            puts "Source Ruby 4.0.10 with system FriBidi passed."
+          '
+
+      - name: Exercise source Ruby with baseline-compatible FriBidi
         shell: bash
         run: |
           set -euo pipefail
@@ -151,7 +172,7 @@ jobs:
               raise "#{label} returned an invalid visual layout" if rendered.empty? || rendered.codepoints.length != sample.codepoints.length
               puts "PASS: #{label}"
             end
-            puts "Source Ruby FriBidi Arabic/Hebrew layout self-test passed."
+            puts "Source Ruby 4.0.10 with baseline FriBidi passed."
           '
 
       - name: Smoke-test Linux executable startup
