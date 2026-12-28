@@ -103,10 +103,18 @@ class UpdateService
     remote = git!('remote', 'get-url', 'origin').strip
     raise 'The origin remote is not the SlovoKlad GitHub repository.' unless self.class.valid_repository_url?(remote)
 
+    installer_metadata = %w[
+      .slovoklad-install-marker
+      .slovoklad-install-mode
+      .slovoklad-data-dir
+      .slovoklad-bin-dir
+      .slovoklad-font-dir
+      .slovoklad-app-dir
+    ]
     dirty = git!('status', '--porcelain', '--untracked-files=all').lines
     dirty.reject! do |line|
       path = line[3..].to_s.strip
-      path == '.slovoklad-install-marker' || (ignore_app_info_for_test? && path == 'app_info.yml')
+      installer_metadata.include?(path) || (ignore_app_info_for_test? && path == 'app_info.yml')
     end
     raise SOURCE_UPDATE_LOCAL_CHANGES unless dirty.empty?
 
