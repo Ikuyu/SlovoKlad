@@ -2260,7 +2260,24 @@ class RatatuiRubyApp
           y >= region[:y] && y < region[:y] + region[:height]
       end
       if hint_key_region
-        handle_popup_input(hint_key_region[:key])
+        if hint_key_region[:key] == :escape
+          # Clicking Esc in the hint must close the popup exactly like its
+          # close control, including restoring the menu or verb-table focus.
+          return_to_menu = @focus_before_help == :menu
+          handle_popup_input(:escape)
+          if return_to_menu
+            @active_focus = :menu
+            @last_focus = @menu_origin_focus || :tree
+            @menu_dropdown_open = true
+            @menu_submenu_pinned = true
+            @focus_before_help = nil
+          elsif @verb_table_view_active == true
+            @active_focus = :table
+            @last_focus = :table
+          end
+        else
+          handle_popup_input(hint_key_region[:key])
+        end
         return false
       end
 
