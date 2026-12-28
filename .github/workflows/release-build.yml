@@ -367,7 +367,7 @@ jobs:
           set cmd:fail-exit yes
           cd "$ONECOM_SFTP_PATH"
           cd test
-          put release-assets/*
+          mput release-assets/*
           bye
           LFTP
 
