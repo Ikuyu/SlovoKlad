@@ -81,6 +81,8 @@ jobs:
       - name: Build Linux executable
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          # Exercise the same host-library path as the working Ruby source install.
+          SLOVOKLAD_USE_SYSTEM_FRIBIDI: '1'
         run: ruby build.rb < /dev/null
 
       - name: Smoke-test Linux executable startup
@@ -113,6 +115,7 @@ jobs:
         shell: bash
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          SLOVOKLAD_USE_SYSTEM_FRIBIDI: '1'
         run: |
           # First create the exact pre-fix package identity used by existing installations.
           SLOVOKLAD_TEBAKO_PACKAGE_NAME=slovoklad SLOVOKLAD_ALLOW_LAZY_SEED=1 ruby build.rb < /dev/null
