@@ -1125,10 +1125,24 @@ def handle_standard_search_escape(is_escape)
     @active_focus = origin_focus
     @last_focus = origin_focus
   else
-    # Without an active search, Escape clears only manual selections first.
+    # Escape clears manual selections and their range anchors, while keeping
+    # the current cursor positions so the next selection starts afresh.
     @selected_tree_paths = []
-    @selected_table_rows = [] if defined?(@selected_table_rows)
+    reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection)
 
+    if respond_to?(:clear_table_range_selection)
+      clear_table_range_selection
+    else
+      @selected_table_rows = []
+      @selection_anchor = nil
+      @table_shift_selection_active = false
+    end
+
+    # Do not let a pending mouse drag continue an earlier range selection.
+    @table_drag_selecting = false
+    @table_single_drag_pending = false
+    @table_drag_anchor = nil
+    @table_drag_last_index = nil
   end
 
   @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
