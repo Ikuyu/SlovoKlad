@@ -66,6 +66,9 @@ read_key_choice() {
       printf '%s %s ' "$prompt" "$choices" >&2
       answer=''
       IFS= read -r -n 1 answer || true
+      if [[ -z "$answer" ]]; then
+        continue
+      fi
       printf '\n' >&2
       answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
       [[ -z "$answer" && -n "$default" ]] && answer="$default"
