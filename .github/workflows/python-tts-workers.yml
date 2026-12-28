@@ -38,17 +38,3 @@ jobs:
           python -m py_compile audio/tts_worker_protocol.py audio/piper_tts_worker.py audio/kokoro_tts_worker.py audio/silero_tts_worker.py
           python -m unittest discover -s test -p 'test_tts_worker_protocol.py'
           python -m unittest discover -s audio -p 'test_*.py'
-
-  macos-runner-probe:
-    name: macOS runner startup probe (macos-14)
-    runs-on: macos-14
-    timeout-minutes: 5
-    steps:
-      - name: Confirm runner starts and Python works
-        run: |
-          echo "GitHub Actions macOS runner started."
-          echo "Runner: $RUNNER_NAME"
-          echo "OS: $RUNNER_OS"
-          uname -a
-          python3 --version
-          python3 -c "import platform; print(platform.platform())"
