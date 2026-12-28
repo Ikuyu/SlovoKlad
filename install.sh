@@ -110,21 +110,37 @@ else
   info "Non-interactive install: using Ruby + Git. Set SLOVOKLAD_INSTALL_MODE=standalone to choose standalone."
 fi
 
-if [[ "$INSTALL_MODE" == source ]] && ! command -v git >/dev/null 2>&1; then
-  case "$OS" in
-    macos)
-      fail "Git is required for the Ruby + Git installation. Install it with Xcode Command Line Tools (xcode-select --install) or Homebrew (brew install git), then rerun the installer."
-      ;;
-    linux)
-      fail "Git is required for the Ruby + Git installation. Install Git with your Linux distribution's package manager, then rerun the installer."
-      ;;
-  esac
-fi
-
 run_as_root() {
   if [[ "$EUID" -eq 0 ]]; then "$@"
   elif command -v sudo >/dev/null 2>&1; then sudo "$@"
   else fail "Administrator privileges are required to install system dependencies (sudo not found)."; fi
+}
+
+ensure_git_installed() {
+  [[ "$INSTALL_MODE" == source ]] || return 0
+  command -v git >/dev/null 2>&1 && return 0
+
+  local os_id os_like manager
+  os_id="$(. /etc/os-release 2>/dev/null; printf '%s' "${ID:-}")"
+  os_like="$(. /etc/os-release 2>/dev/null; printf '%s' "${ID_LIKE:-}")"
+  case " $os_id $os_like " in
+    *" fedora "*|*" rhel "*|*" centos "*) manager=dnf ;;
+    *" opensuse "*|*" opensuse-"*|*" suse "*) manager=zypper ;;
+    *" debian "*|*" ubuntu "*|*" linuxmint "*) manager=apt-get ;;
+    *" arch "*|*" manjaro "*) manager=pacman ;;
+    *) fail "Git is required for the Ruby + Git installation, but this Linux distribution ($os_id) is not supported for automatic Git installation. Install Git with your package manager and rerun the installer." ;;
+  esac
+
+  ask_to_install "Git is required for the Ruby + Git installation but is not installed. Install it using $manager now?"
+  case "$manager" in
+    apt-get) run_as_root apt-get update; run_as_root apt-get install -y git ;;
+    dnf) run_as_root dnf install -y git ;;
+    zypper) run_as_root zypper --non-interactive install git ;;
+    pacman) run_as_root pacman -S --needed --noconfirm git ;;
+  esac
+
+  command -v git >/dev/null 2>&1 || fail "Git installation did not complete successfully."
+  info "Git is installed."
 }
 ensure_native_dependencies() {
   if [[ "$OS" == macos ]]; then
@@ -183,6 +199,7 @@ ensure_native_dependencies() {
   pkg-config --exists fribidi || fail "GNU FriBidi development files are still unavailable after dependency installation."
   pkg-config --exists libffi || fail "libffi development files are still unavailable after dependency installation."
 }
+ensure_git_installed
 if [[ "$INSTALL_MODE" == source ]]; then ensure_native_dependencies; fi
 
 DOCUMENTS_DIR="$HOME/Documents"
