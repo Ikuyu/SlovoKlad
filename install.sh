@@ -182,6 +182,58 @@ ensure_ghostty_installed() {
 
 ensure_ghostty_installed
 
+ensure_clipboard_dependency() {
+  [[ "$OS" == linux ]] || return 0
+  if command -v xsel >/dev/null 2>&1 ||
+     command -v xclip >/dev/null 2>&1 ||
+     command -v wl-copy >/dev/null 2>&1; then
+    return 0
+  fi
+
+  local os_id os_like manager
+  local -a packages
+  os_id="$(. /etc/os-release 2>/dev/null; printf '%s' "${ID:-}")"
+  os_like="$(. /etc/os-release 2>/dev/null; printf '%s' "${ID_LIKE:-}")"
+  case " $os_id $os_like " in
+    *" debian "*|*" ubuntu "*|*" linuxmint "*)
+      manager=apt-get
+      packages=(xclip xsel wl-clipboard)
+      ;;
+    *" fedora "*|*" rhel "*|*" centos "*)
+      manager=dnf
+      packages=(xclip xsel wl-clipboard)
+      ;;
+    *" opensuse "*|*" opensuse-"*|*" suse "*)
+      manager=zypper
+      packages=(xclip xsel wl-clipboard)
+      ;;
+    *" arch "*|*" manjaro "*)
+      manager=pacman
+      packages=(xclip xsel wl-clipboard)
+      ;;
+    *)
+      fail "A clipboard helper (xclip, xsel, or wl-clipboard) is required, but automatic installation is not configured for this Linux distribution ($os_id)."
+      ;;
+  esac
+
+  ask_to_install "SlovoKlad needs a clipboard helper for copy and paste. Install xclip, xsel, and wl-clipboard using $manager?"
+  case "$manager" in
+    apt-get) run_as_root apt-get update; run_as_root apt-get install -y "${packages[@]}" ;;
+    dnf) run_as_root dnf install -y "${packages[@]}" ;;
+    zypper) run_as_root zypper --non-interactive install "${packages[@]}" ;;
+    pacman) run_as_root pacman -S --needed --noconfirm "${packages[@]}" ;;
+  esac
+
+  if ! command -v xsel >/dev/null 2>&1 &&
+     ! command -v xclip >/dev/null 2>&1 &&
+     ! command -v wl-copy >/dev/null 2>&1; then
+    fail "Clipboard helper installation did not complete successfully."
+  fi
+  info "Clipboard support is installed."
+}
+
+ensure_clipboard_dependency
+
 ensure_git_installed() {
   [[ "$INSTALL_MODE" == source ]] || return 0
   command -v git >/dev/null 2>&1 && return 0
