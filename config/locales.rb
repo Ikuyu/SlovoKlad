@@ -433,8 +433,8 @@ module AppTranslations
         :add-verb                  : Add verb
         :edit-verb                 : Edit verb
         :delete-verbs              : Delete verb(s)
-        :cd                        : Drill cards
-        :vd                        : Drill verbs
+        :cd                        : Cards drill
+        :vd                        : Verbs drill
         :sd                        : Spot the Differences
         :qz                        : Quiz
         :mc                        : Multiple choice
