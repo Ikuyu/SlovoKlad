@@ -529,13 +529,10 @@ class PopupView
       line_x = alignment == :center ? region[:x] + [(region[:width] - line_width) / 2, 0].max : region[:x]
       popup_data[:mouse_hint_key_regions] << {
         key: token.match?(/esc/i) ? :escape : :enter,
-        # Ratatui centers the rendered hint one cell to the right of the
-        # calculated midpoint for odd spare widths; align the hitbox to it.
-        x: line_x + prefix_width + 1,
+        # The hitbox covers only the key name, not the surrounding brackets.
+        x: line_x + prefix_width,
         y: region[:y],
-        # A standalone <Enter> hint is rendered with one extra cell at
-        # the right edge; exclude that cell so the closing bracket is inert.
-        width: [token_width - (visible_text.match?(/<Enter>/i) && !visible_text.match?(/<Esc>/i) ? 1 : 0), 1].max,
+        width: token_width,
         height: 1
       }
     end
