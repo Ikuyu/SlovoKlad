@@ -1,4 +1,5 @@
 require 'minitest/autorun'
+require 'fileutils'
 require 'minitest/mock'
 require 'tmpdir'
 require_relative '../models/update_service'
