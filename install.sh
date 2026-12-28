@@ -733,6 +733,9 @@ DESKTOP
     fail "Ghostty is required to create the SlovoKlad launcher on Linux. Install Ghostty from https://ghostty.org/ and rerun the installer."
   fi
   chmod 644 "$APP_DIR/slovoklad.desktop"
+  if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "$APP_DIR" >/dev/null 2>&1 || true
+  fi
   info "Desktop launcher: $APP_DIR/slovoklad.desktop"
 else
   APP_STAGE="$INSTALL_DIR/.SlovoKlad.app"
@@ -820,6 +823,13 @@ if [[ "$OS" == macos ]]; then
   cp "$INSTALL_DIR/SlovoKlad.itermprofile.json" "$ITERM_PROFILE_FILE"
   printf '%s\n' "$ITERM_PROFILE_FILE" > "$INSTALL_DIR/.slovoklad-iterm-profile-path"
   info "Installed the SlovoKlad iTerm2 profile for future use. iTerm2 will load it automatically when installed."
+fi
+
+if [[ "$OS" == linux ]]; then
+  info ""
+  info "SlovoKlad is also available in your desktop application menu as 'SlovoKlad'."
+  info "To use the 'slovoklad' command, open a new terminal window."
+  info "Alternatively, load the updated Bash PATH in this terminal with: source ~/.bashrc"
 fi
 
 warn "See INSTALL.md for remaining font prerequisites and terminal-specific instructions."
