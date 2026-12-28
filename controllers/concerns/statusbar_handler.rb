@@ -731,11 +731,11 @@ module StatusbarInputHandler
       message_key = case chosen_mode
                     when :two_of_a_kind then :statusbar_two_of_a_kind_min_cards
                     when :multiple_choice then :statusbar_multiple_choice_min_cards
-                    when :drill then :cards_drill_select_rows
+                    when :drill then :statusbar_not_enough_cards_selected
                     else :statusbar_not_enough_cards_selected
                     end
       message = settings.language_string(message_key)
-      message = "#{settings.language_string(:statusbar_study_session_error)}: #{message}" unless chosen_mode == :drill
+      message = "#{settings.language_string(:statusbar_study_session_error)}: #{message}"
       trigger_statusbar_message("#{message}.", type: :warning)
       return true
     end
