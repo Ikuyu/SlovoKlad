@@ -130,7 +130,7 @@ class MenuBarView
           spinner_style = tui.style(
             fg: AppConfig.settings.theme_item(:window_border),
             bg: AppConfig.settings.theme_item(:background),
-            modifiers: [:bold]
+            modifiers: state[:active_focus].to_s == 'menu' ? [:bold] : [:dim]
           )
 
           frame.render_widget(
