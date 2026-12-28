@@ -1,3 +1,9 @@
+## v0.16.2 - 2026-12-28
+
+- **Navigation feedback:** Restore the Braille spinner for panel changes made with F10, mouse clicks, and hover.
+- **Spinner emphasis:** Keep the spinner at normal intensity while the menu bar is active and dim it while another panel is focused.
+- **Verb-table navigation:** Restore hover focus transitions from the menu bar into command mode and the verb table while the verb table is displayed.
+
 ## v0.16.1 - 2026-12-27
 
 - **Installer reliability:** Check for Git before installing source dependencies and detect/install the required libffi development packages across supported Linux distributions.
