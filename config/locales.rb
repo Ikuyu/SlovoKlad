@@ -433,7 +433,7 @@ module AppTranslations
         :add-verb                  : Add verb
         :edit-verb                 : Edit verb
         :delete-verbs              : Delete verb(s)
-        :dr                        : Drill
+        :cd                        : Drill cards
         :vd                        : Drill verbs
         :sd                        : Spot the Differences
         :qz                        : Quiz
@@ -1061,7 +1061,7 @@ module AppTranslations
         :add-verb                  : Werkwoord toevoegen
         :edit-verb                 : Werkwoord bewerken
         :delete-verbs              : Werkwoord(en) verwijderen
-        :dr                        : Stampen
+        :cd                        : Kaarten stampen
         :vd                        : Werkwoorden stampen
         :sd                        : Zoek de verschillen
         :qz                        : Overhoren
