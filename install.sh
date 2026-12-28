@@ -560,6 +560,35 @@ case ":$PATH:" in
     ;;
 esac
 
+# Fish does not read Bash/Zsh profile files. Install a dedicated Fish snippet
+# when Fish is the user's shell or is already configured on this machine.
+if [[ "${SHELL##*/}" == fish ]] || command -v fish >/dev/null 2>&1 || [[ -d "${XDG_CONFIG_HOME:-$HOME/.config}/fish" ]]; then
+  FISH_CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/fish/conf.d"
+  FISH_PATH_FILE="$FISH_CONF_DIR/slovoklad-path.fish"
+  mkdir -p "$FISH_CONF_DIR"
+  fish_quote() {
+    local value="$1"
+    value="${value//\\/\\\\}"
+    value="${value//\\'/\\\\'}"
+    printf "'%s'" "$value"
+  }
+  FISH_BIN_DIR="$(fish_quote "$BIN_DIR")"
+  if [[ ! -e "$FISH_PATH_FILE" ]]; then
+    cat > "$FISH_PATH_FILE" <<FISH_PATH
+# SlovoKlad managed PATH
+if not contains -- $FISH_BIN_DIR \$PATH
+    set -gx PATH $FISH_BIN_DIR \$PATH
+end
+FISH_PATH
+    printf '%s\n' "$FISH_PATH_FILE" > "$INSTALL_DIR/.slovoklad-fish-path-file"
+    info "Added $BIN_DIR to Fish PATH configuration."
+  elif grep -Fq '# SlovoKlad managed PATH' "$FISH_PATH_FILE" && grep -Fq "$BIN_DIR" "$FISH_PATH_FILE"; then
+    printf '%s\n' "$FISH_PATH_FILE" > "$INSTALL_DIR/.slovoklad-fish-path-file"
+  else
+    warn "Could not configure Fish PATH because $FISH_PATH_FILE already exists; it was left unchanged."
+  fi
+fi
+
 if [[ "$OS" == linux ]]; then
   APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
   mkdir -p "$APP_DIR"
