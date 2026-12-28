@@ -119,6 +119,9 @@ run_as_root() {
 ensure_git_installed() {
   [[ "$INSTALL_MODE" == source ]] || return 0
   command -v git >/dev/null 2>&1 && return 0
+  if [[ "$OS" == macos ]]; then
+    fail "Git is required for the Ruby + Git installation. Install it with Xcode Command Line Tools (xcode-select --install) or Homebrew (brew install git), then rerun the installer."
+  fi
 
   local os_id os_like manager
   os_id="$(. /etc/os-release 2>/dev/null; printf '%s' "${ID:-}")"
