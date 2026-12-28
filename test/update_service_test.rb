@@ -57,6 +57,35 @@ class UpdateServiceTest < Minitest::Test
     end
   end
 
+  def test_ignores_all_installer_metadata_files_in_a_source_clone
+    with_source_repository do |directory|
+      %w[
+        .slovoklad-install-marker
+        .slovoklad-install-mode
+        .slovoklad-data-dir
+        .slovoklad-bin-dir
+        .slovoklad-font-dir
+        .slovoklad-app-dir
+      ].each do |filename|
+        File.write(File.join(directory, filename), 'installer metadata')
+      end
+      service = UpdateService.new(root: directory, executable: false)
+
+      assert service.send(:validate_source_install!)
+    end
+  end
+
+  def test_installer_metadata_does_not_hide_other_local_changes
+    with_source_repository do |directory|
+      File.write(File.join(directory, '.slovoklad-install-mode'), 'source')
+      File.write(File.join(directory, 'local-change.txt'), 'local data')
+      service = UpdateService.new(root: directory, executable: false)
+
+      error = assert_raises(RuntimeError) { service.send(:validate_source_install!) }
+      assert_equal UpdateService::SOURCE_UPDATE_LOCAL_CHANGES, error.message
+    end
+  end
+
   def test_blocks_source_updates_when_the_working_tree_is_dirty
     with_source_repository do |directory|
       File.write(File.join(directory, 'local-change.txt'), 'local data')
