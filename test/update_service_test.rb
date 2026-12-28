@@ -46,6 +46,32 @@ class UpdateServiceTest < Minitest::Test
     end
   end
 
+  def test_ignores_bundler_generated_files_in_a_source_clone
+    with_source_repository do |directory|
+      FileUtils.mkdir_p(File.join(directory, '.bundle'))
+      FileUtils.mkdir_p(File.join(directory, 'vendor/bundle/ruby/4.0.0/bin'))
+      File.write(File.join(directory, '.bundle/config'), 'BUNDLE_PATH: vendor/bundle')
+      File.write(File.join(directory, '.slovoklad-installed-fonts'), "JetBrains Mono\n")
+      File.write(File.join(directory, 'vendor/bundle/ruby/4.0.0/bin/bundle'), 'bundler executable')
+      File.write(File.join(directory, 'Gemfile.lock'), "BUNDLED WITH\n   2.6.0\n")
+      service = UpdateService.new(root: directory, executable: false)
+
+      assert service.send(:validate_source_install!)
+    end
+  end
+
+  def test_restores_bundler_generated_lockfile_before_source_update
+    with_source_repository do |directory|
+      File.write(File.join(directory, 'Gemfile.lock'), "BUNDLED WITH\n   2.6.0\n")
+      service = UpdateService.new(root: directory, executable: false)
+
+      service.send(:restore_generated_bundle_state!)
+
+      assert_equal "BUNDLED WITH\n   2.5.0\n", File.read(File.join(directory, 'Gemfile.lock'))
+      assert_equal '', git!(directory, 'status', '--porcelain', '--', 'Gemfile.lock').strip
+    end
+  end
+
   def test_installer_marker_does_not_hide_other_local_changes
     with_source_repository do |directory|
       File.write(File.join(directory, '.slovoklad-install-marker'), '')
@@ -163,7 +189,8 @@ class UpdateServiceTest < Minitest::Test
       git!(directory, 'config', 'user.name', 'SlovoKlad tests')
       git!(directory, 'config', 'user.email', 'tests@example.invalid')
       File.write(File.join(directory, 'app_info.yml'), "app_version: 0.14.4\n")
-      git!(directory, 'add', 'app_info.yml')
+      File.write(File.join(directory, 'Gemfile.lock'), "BUNDLED WITH\n   2.5.0\n")
+      git!(directory, 'add', 'app_info.yml', 'Gemfile.lock')
       git!(directory, 'commit', '-m', 'Initial test commit')
       git!(directory, 'remote', 'add', 'origin', 'https://github.com/Ikuyu/SlovoKlad.git')
       yield directory
