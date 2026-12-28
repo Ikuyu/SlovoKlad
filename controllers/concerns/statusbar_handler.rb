@@ -406,7 +406,7 @@ module StatusbarInputHandler
     unless is_deck_selected
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_no_deck_selected)}.", type: :warning
+          "#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_no_deck_selected)}.", type: :error
         )
       end
       return false
@@ -423,7 +423,7 @@ module StatusbarInputHandler
     if active_deck.nil? || active_deck.cards.nil? || active_deck.cards.empty?
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message("#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_no_cards_available)}.",
-                                  type: :warning)
+                                  type: :error)
       end
       return false
     end
@@ -436,7 +436,7 @@ module StatusbarInputHandler
     unless file_path && File.exist?(file_path) && File.size(file_path) > 0
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_template_file_error)}.", type: :warning
+          "#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_template_file_error)}.", type: :error
         )
       end
       return false
@@ -461,7 +461,7 @@ module StatusbarInputHandler
     unless launched
       trigger_statusbar_message(
         "#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_template_file_error)}.",
-        type: :warning
+        type: :error
       )
       return false
     end
@@ -693,7 +693,7 @@ module StatusbarInputHandler
     if cards.nil? || cards.empty?
       trigger_statusbar_message(
         "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_min_req_cards)}.",
-        type: :warning
+        type: :error
       )
       return true
     end
@@ -736,7 +736,7 @@ module StatusbarInputHandler
                     end
       message = settings.language_string(message_key)
       message = "#{settings.language_string(:statusbar_study_session_error)}: #{message}" unless %i[drill quiz memory multiple_choice two_of_a_kind].include?(chosen_mode)
-      trigger_statusbar_message("#{message}.", type: :warning)
+      trigger_statusbar_message("#{message}.", type: message.start_with?(settings.language_string(:statusbar_study_session_error)) ? :error : :warning)
       return true
     end
 
@@ -760,7 +760,7 @@ module StatusbarInputHandler
       trigger_statusbar_message(
         "#{settings.language_string(:statusbar_study_session_error)}: " \
         "#{settings.language_string(:statusbar_min_req_cards)}.",
-        type: :warning
+        type: :error
       )
 
       @current_study_mode = nil
