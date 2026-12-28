@@ -717,11 +717,16 @@ def prepare_staging_directory
                      prefix, status = Open3.capture2('brew', '--prefix', 'fribidi')
                      File.join(prefix.strip, 'lib', 'libfribidi.dylib') if status.success?
                    when 'linux'
-                     candidates = %w[/usr/lib/x86_64-linux-gnu/libfribidi.so.0
-                                     /usr/lib/aarch64-linux-gnu/libfribidi.so.0
-                                     /usr/lib64/libfribidi.so.0
-                                     /usr/lib/libfribidi.so.0]
-                     candidates.find { |path| File.file?(path) }
+                     override = ENV['FRIBIDI_LIBRARY'].to_s
+                     if File.file?(override)
+                       override
+                     else
+                       candidates = %w[/usr/lib/x86_64-linux-gnu/libfribidi.so.0
+                                       /usr/lib/aarch64-linux-gnu/libfribidi.so.0
+                                       /usr/lib64/libfribidi.so.0
+                                       /usr/lib/libfribidi.so.0]
+                       candidates.find { |path| File.file?(path) }
+                     end
                    when 'windows'
                      ENV['FRIBIDI_LIBRARY']
                    end
