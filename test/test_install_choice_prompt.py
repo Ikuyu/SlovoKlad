@@ -58,7 +58,13 @@ with tempfile.TemporaryDirectory() as directory:
             process.kill()
             process.wait()
 
-if return_code != 0 or prompts_sent != 3 or "RESULT=2" not in output:
+if (
+    return_code != 0
+    or prompts_sent != 3
+    or "RESULT=2" not in output
+    or "Please press one of the displayed keys." in output
+    or "Select an option [1/2] \\r\\n\\r\\nSelect an option" in output
+):
     raise SystemExit(
         "Empty-choice regression test failed. "
         f"exit={return_code}, prompts_answered={prompts_sent}, output={output!r}"
