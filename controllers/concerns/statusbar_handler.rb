@@ -699,7 +699,7 @@ module StatusbarInputHandler
     end
 
     chosen_mode = {
-      'dr' => :drill,
+      'cd' => :drill,
       'drl' => :drill,
       'drill' => :drill,
       'qz' => :quiz,
