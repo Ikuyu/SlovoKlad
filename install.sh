@@ -835,12 +835,9 @@ if [[ "$OS" == macos ]]; then
 fi
 
 if [[ "$OS" == linux ]]; then
-  info ""
-  info "SlovoKlad is also available in your desktop application menu as 'SlovoKlad'."
   info "To use the 'slovoklad' command, open a new terminal window."
   info "Alternatively, load the updated Bash PATH in this terminal with: source ~/.bashrc"
   info "Then launch SlovoKlad from Ghostty with: slovoklad"
-  info "The desktop-menu entry opens SlovoKlad in Ghostty automatically."
 fi
 
 warn "See INSTALL.md for remaining font prerequisites and terminal-specific instructions."
