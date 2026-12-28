@@ -126,6 +126,16 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: ruby build.rb < /dev/null
 
+      - name: Exercise bundled FriBidi Arabic and Hebrew layout
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/fribidi-self-test-home"
+          env HOME="$RUNNER_TEMP/fribidi-self-test-home" \\
+              XDG_CONFIG_HOME="$RUNNER_TEMP/fribidi-self-test-home/.config" \\
+              XDG_DATA_HOME="$RUNNER_TEMP/fribidi-self-test-home/.local/share" \\
+              TERM=xterm timeout 20s qemu-x86_64 -cpu IvyBridge ./dist/linux/slovoklad --fribidi-self-test
+
       - name: Smoke-test Linux executable startup
         shell: bash
         run: |
