@@ -1299,24 +1299,31 @@ class RatatuiRubyApp
     @popup.show(title: 'Credentials', type: :form, fields: fields) do |data|
       account_id = data[:account_id].to_s.strip
       api_token = data[:api_token].to_s.strip
-      if account_id.empty? || api_token.empty?
-        trigger_statusbar_message('Both Cloudflare Account ID and API token are required.', type: :warning)
-        next false
+      credentials_changed =
+        account_id != saved_credentials['account_id'].to_s.strip ||
+        api_token != saved_credentials['api_token'].to_s.strip
+
+      if credentials_changed
+        if account_id.empty? || api_token.empty?
+          trigger_statusbar_message('Both Cloudflare Account ID and API token are required.', type: :warning)
+          next false
+        end
+
+        begin
+          CloudflareAiContextGenerator.new(account_id: account_id, api_token: api_token).validate_credentials!
+        rescue StandardError => error
+          trigger_statusbar_message("Cloudflare credentials not accepted: #{error.message}", type: :warning)
+          next false
+        end
+
+        begin
+          ProviderCredentialsStore.new.write('cloudflare', account_id: account_id, api_token: api_token)
+        rescue StandardError => error
+          trigger_statusbar_message("Could not save Cloudflare credentials: #{error.message}", type: :warning)
+          next false
+        end
       end
 
-      begin
-        CloudflareAiContextGenerator.new(account_id: account_id, api_token: api_token).validate_credentials!
-      rescue StandardError => error
-        trigger_statusbar_message("Cloudflare credentials not accepted: #{error.message}", type: :warning)
-        next false
-      end
-
-      begin
-        ProviderCredentialsStore.new.write('cloudflare', account_id: account_id, api_token: api_token)
-      rescue StandardError => error
-        trigger_statusbar_message("Could not save Cloudflare credentials: #{error.message}", type: :warning)
-        next false
-      end
       @active_focus = generate_after_save ? (@context_generation_return_focus || :table) : @last_focus
       @last_focus = @active_focus
       if generate_after_save
@@ -1329,7 +1336,7 @@ class RatatuiRubyApp
           start_deck_context_generation(deck, language: @context_generation_language, cards: cards)
         end
         @context_generation_return_focus = nil
-      else
+      elsif credentials_changed
         trigger_statusbar_message(AppConfig.settings.language_string(:statusbar_cloudflare_credentials_saved), type: :info)
       end
       true
@@ -2260,7 +2267,24 @@ class RatatuiRubyApp
           y >= region[:y] && y < region[:y] + region[:height]
       end
       if hint_key_region
-        handle_popup_input(hint_key_region[:key])
+        if hint_key_region[:key] == :escape
+          # Clicking Esc in the hint must close the popup exactly like its
+          # close control, including restoring the menu or verb-table focus.
+          return_to_menu = @focus_before_help == :menu
+          handle_popup_input(:escape)
+          if return_to_menu
+            @active_focus = :menu
+            @last_focus = @menu_origin_focus || :tree
+            @menu_dropdown_open = true
+            @menu_submenu_pinned = true
+            @focus_before_help = nil
+          elsif @verb_table_view_active == true
+            @active_focus = :table
+            @last_focus = :table
+          end
+        else
+          handle_popup_input(hint_key_region[:key])
+        end
         return false
       end
 

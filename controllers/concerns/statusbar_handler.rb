@@ -101,7 +101,7 @@ module StatusbarInputHandler
       search_via_command
     when 'i', 'im', 'import'
       file_import_via_command(argument)
-    when 'dr', 'drl', 'qz', 'mc', 'pm', 'tk', 'duo', 'drill', 'quiz', 'play-memory', 'multiple-choice', 'toak', 'two-of-two_of_a_kind'
+    when 'cd', 'drl', 'qz', 'mc', 'pm', 'tk', 'duo', 'drill', 'quiz', 'play-memory', 'multiple-choice', 'toak', 'two-of-two_of_a_kind'
       return study_via_command(action)
     when 'exp', 'export'
       # Capture whatever the user typed. If left blank, it maps as an empty string.
@@ -406,7 +406,7 @@ module StatusbarInputHandler
     unless is_deck_selected
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_no_deck_selected)}.", type: :warning
+          "#{settings.language_string(:statusbar_no_deck_selected)}.", type: :error
         )
       end
       return false
@@ -422,8 +422,8 @@ module StatusbarInputHandler
 
     if active_deck.nil? || active_deck.cards.nil? || active_deck.cards.empty?
       if respond_to?(:trigger_statusbar_message, true)
-        trigger_statusbar_message("#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_no_cards_available)}.",
-                                  type: :warning)
+        trigger_statusbar_message("#{settings.language_string(:statusbar_no_cards_available)}.",
+                                  type: :error)
       end
       return false
     end
@@ -436,7 +436,7 @@ module StatusbarInputHandler
     unless file_path && File.exist?(file_path) && File.size(file_path) > 0
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_template_file_error)}.", type: :warning
+          "#{settings.language_string(:statusbar_template_file_error)}.", type: :error
         )
       end
       return false
@@ -460,8 +460,8 @@ module StatusbarInputHandler
 
     unless launched
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_template_file_error)}.",
-        type: :warning
+        "#{settings.language_string(:statusbar_template_file_error)}.",
+        type: :error
       )
       return false
     end
@@ -551,7 +551,7 @@ module StatusbarInputHandler
     # so an invalid file cannot crash the TUI under any circumstances.
     rescue Exception => e
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_error)}: #{settings.language_string(:statusbar_theme_error)}: #{settings.language_string(:statusbar_theme_syntax_error)}.", type: :error
+        "#{settings.language_string(:statusbar_theme_error)}: #{settings.language_string(:statusbar_theme_syntax_error)}.", type: :error
       )
       return true # Slik de crash onvoorwaardelijk in en houd de TUI levend!
     end
@@ -692,14 +692,14 @@ module StatusbarInputHandler
     # Do not start a study session if the deck is missing or empty.
     if cards.nil? || cards.empty?
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_min_req_cards)}.",
-        type: :warning
+        "#{settings.language_string(:statusbar_min_req_cards)}.",
+        type: :error
       )
       return true
     end
 
     chosen_mode = {
-      'dr' => :drill,
+      'cd' => :drill,
       'drl' => :drill,
       'drill' => :drill,
       'qz' => :quiz,
@@ -728,11 +728,14 @@ module StatusbarInputHandler
       end
 
     if @cards_to_test.nil? || @cards_to_test.empty?
-      trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_study_session_error)}: " \
-        "#{settings.language_string(:statusbar_no_cards_available)}.",
-        type: :warning
-      )
+      message_key = case chosen_mode
+                    when :two_of_a_kind then :statusbar_two_of_a_kind_min_cards
+                    when :multiple_choice then :statusbar_multiple_choice_min_cards
+                    when :drill, :quiz, :memory then :cards_drill_select_rows
+                    else :statusbar_not_enough_cards_selected
+                    end
+      message = settings.language_string(message_key)
+      trigger_statusbar_message("#{message}.", type: %i[drill quiz memory multiple_choice two_of_a_kind].include?(chosen_mode) ? :warning : :error)
       return true
     end
 
@@ -754,9 +757,8 @@ module StatusbarInputHandler
     # Initialize Two of a Kind game state when started via command mode.
     if (@current_study_mode == :two_of_a_kind) && !initialize_two_of_a_kind(@cards_to_test)
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_study_session_error)}: " \
         "#{settings.language_string(:statusbar_min_req_cards)}.",
-        type: :warning
+        type: :error
       )
 
       @current_study_mode = nil

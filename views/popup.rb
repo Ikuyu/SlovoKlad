@@ -518,17 +518,23 @@ class PopupView
   def self.set_popup_mouse_hint_key_regions(popup_data, text, region, alignment: :center)
     popup_data[:mouse_hint_key_regions] ||= []
     visible_text = text.to_s.gsub(/[\u200E\u200F\u2066-\u2069]/, '')
-    matches = visible_text.to_enum(:scan, /<Enter>|<Esc>|↵\s*Enter|(?<![[:alnum:]])Enter(?![[:alnum:]])|(?<![[:alnum:]])Esc(?![[:alnum:]])/i)
+    matches = visible_text.to_enum(:scan, /<(Enter|Esc)>|↵\s*(Enter)|(?<![[:alnum:]])(Enter|Esc)(?![[:alnum:]])/i)
     matches.each do
       match = Regexp.last_match
-      token = match[0]
-      prefix_width = Unicode::DisplayWidth.of(visible_text[0...match.begin(0)])
+      token = match.captures.compact.first
+      token_start = match.begin(0) + (match[0].start_with?('<') ? 1 : match[0].index(token))
+      prefix_width = Unicode::DisplayWidth.of(visible_text[0...token_start])
       token_width = Unicode::DisplayWidth.of(token)
       line_width = Unicode::DisplayWidth.of(visible_text)
       line_x = alignment == :center ? region[:x] + [(region[:width] - line_width) / 2, 0].max : region[:x]
+      # Combined Enter/Esc hints render both key labels one cell later than
+      # the calculated text origin; extend each hitbox to cover the last letter.
+      combined_key_hint = visible_text.match?(/<Enter>/i) && visible_text.match?(/<Esc>/i)
+      key_offset = combined_key_hint ? 1 : 0
       popup_data[:mouse_hint_key_regions] << {
         key: token.match?(/esc/i) ? :escape : :enter,
-        x: line_x + prefix_width + 1,
+        # The hitbox covers only the key name, not the surrounding brackets.
+        x: line_x + prefix_width + key_offset,
         y: region[:y],
         width: token_width,
         height: 1

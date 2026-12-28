@@ -589,7 +589,7 @@ class RatatuiRubyApp
       @table_shift_selection_active = false
 
       @selected_tree_paths = []
-      reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection)
+      reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection, true)
 
       return true
     end
@@ -1125,16 +1125,24 @@ def handle_standard_search_escape(is_escape)
     @active_focus = origin_focus
     @last_focus = origin_focus
   else
-    # Without an active search, Escape clears only manual selections first.
+    # Escape clears manual selections and their range anchors, while keeping
+    # the current cursor positions so the next selection starts afresh.
     @selected_tree_paths = []
-    @selected_table_rows = [] if defined?(@selected_table_rows)
+    reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection, true)
 
-    # Escape leaves the verb-table workspace when no popup, submenu, or search
-    # operation has already consumed the key. Restore the saved Tree/Table state.
-    if @verb_table_view_active
-      activate_tree_table_panel(:tree)
-      return true
+    if respond_to?(:clear_table_range_selection, true)
+      clear_table_range_selection
+    else
+      @selected_table_rows = []
+      @selection_anchor = nil
+      @table_shift_selection_active = false
     end
+
+    # Do not let a pending mouse drag continue an earlier range selection.
+    @table_drag_selecting = false
+    @table_single_drag_pending = false
+    @table_drag_anchor = nil
+    @table_drag_last_index = nil
   end
 
   @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -1345,8 +1353,8 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
     unless valid_tree_selection || valid_table_selection
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_no_deck_selected)}.",
-          type: :warning
+          "#{settings.language_string(:statusbar_no_deck_selected)}.",
+          type: :error
         )
       end
 
@@ -1366,8 +1374,8 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
     if active_deck.nil? || active_deck.cards.nil? || active_deck.cards.empty?
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_deck_empty)}.",
-          type: :warning
+          "#{settings.language_string(:statusbar_deck_empty)}.",
+          type: :error
         )
       end
 
@@ -1396,8 +1404,8 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
         @current_study_mode = nil
 
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_study_memory_limit_reached)}: #{max_memory_pairs}",
-          type: :warning
+          "#{settings.language_string(:statusbar_study_memory_limit_reached)}: #{max_memory_pairs}",
+          type: :error
         )
 
         return true
@@ -1423,8 +1431,8 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
     if %i[multiple_choice two_of_a_kind].include?(@current_study_mode) && active_deck.cards.length < 4
       @current_study_mode = nil
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_min_req_cards)}.",
-        type: :warning
+        "#{settings.language_string(:statusbar_min_req_cards)}.",
+        type: :error
       )
 
       return true
@@ -1434,11 +1442,11 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
       message_key = case requested_study_mode
                     when :two_of_a_kind then :statusbar_two_of_a_kind_min_cards
                     when :multiple_choice then :statusbar_multiple_choice_min_cards
+                    when :drill, :quiz, :memory then :cards_drill_select_rows
                     else :statusbar_not_enough_cards_selected
                     end
-      trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(message_key)}.", type: :warning
-      )
+      message = settings.language_string(message_key)
+      trigger_statusbar_message("#{message}.", type: %i[drill quiz memory multiple_choice two_of_a_kind].include?(requested_study_mode) ? :warning : :error)
       return true
     end
 
@@ -1518,8 +1526,8 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
         @last_focus = :table
 
         trigger_statusbar_message(
-          "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_two_of_a_kind_start_failed)}",
-          type: :warning
+          "#{settings.language_string(:statusbar_two_of_a_kind_start_failed)}",
+          type: :error
         )
 
         return true
