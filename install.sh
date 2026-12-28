@@ -66,11 +66,10 @@ read_key_choice() {
       printf '%s %s: ' "$prompt" "$choices" >&2
       answer=''
       IFS= read -r -s -n 1 answer || true
+      printf '\n' >&2
       if [[ -z "$answer" ]]; then
-        printf '\r\033[K' >&2
         continue
       fi
-      printf '\n' >&2
       answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
       [[ -z "$answer" && -n "$default" ]] && answer="$default"
       allowed="${choices//[^[:alnum:]]/}"

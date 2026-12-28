@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory() as directory:
             process.kill()
             process.wait()
 
-expected_reprompt = "Select an option [1/2] \r\x1b[KSelect an option [1/2] "
+expected_reprompt = "Select an option [1/2]: \r\nSelect an option [1/2]: "
 if (
     return_code != 0
     or prompts_sent != 3
