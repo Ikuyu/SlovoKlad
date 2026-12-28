@@ -2227,6 +2227,9 @@ def handle_global_input_shortcuts(key, modifiers, key_raw_check, has_ctrl_check,
     @menu_dropdown_open = false
     @active_submenu_idx = 0
     @active_menu_idx = 0
+    if focus_before_switch != @active_focus
+      finalize_navigation_switch(focus_before_switch) if respond_to?(:finalize_navigation_switch, true)
+    end
     return true
   end
 
