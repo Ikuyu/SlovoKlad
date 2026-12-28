@@ -735,7 +735,7 @@ module StatusbarInputHandler
                     else :statusbar_not_enough_cards_selected
                     end
       message = settings.language_string(message_key)
-      message = "#{settings.language_string(:statusbar_study_session_error)}: #{message}" unless %i[drill quiz].include?(chosen_mode)
+      message = "#{settings.language_string(:statusbar_study_session_error)}: #{message}" unless %i[drill quiz multiple_choice].include?(chosen_mode)
       trigger_statusbar_message("#{message}.", type: :warning)
       return true
     end
