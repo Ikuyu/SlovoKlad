@@ -625,6 +625,7 @@ Comment=Launch SlovoKlad in the default terminal
 Exec="$BIN_DIR/slovoklad"
 Terminal=true
 Categories=Education;Utility;
+Icon=$INSTALL_DIR/assets/logo.png
 DESKTOP
   fi
   chmod 644 "$APP_DIR/slovoklad.desktop"
