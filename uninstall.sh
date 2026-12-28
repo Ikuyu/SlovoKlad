@@ -106,8 +106,14 @@ if [[ "$OS" == Linux ]]; then
     IFS= read -r recorded_app_dir < "$INSTALL_DIR/.slovoklad-app-dir" || true
     [[ -n "${recorded_app_dir:-}" ]] && APP_DIR="$recorded_app_dir"
   fi
-  if [[ -f "$APP_DIR/slovoklad.desktop" ]] && grep -Fq "$INSTALL_DIR" "$APP_DIR/slovoklad.desktop"; then
+  if [[ -f "$APP_DIR/slovoklad.desktop" ]] && {
+    grep -Fq "$INSTALL_DIR" "$APP_DIR/slovoklad.desktop" ||
+      grep -Fq "$BIN_DIR/slovoklad" "$APP_DIR/slovoklad.desktop"
+  }; then
     rm -f "$APP_DIR/slovoklad.desktop"
+    info "Removed: SlovoKlad Linux desktop launcher."
+  else
+    info "Kept: $APP_DIR/slovoklad.desktop (not recognized as an installer-managed launcher)."
   fi
 fi
 
