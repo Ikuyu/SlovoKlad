@@ -58,12 +58,13 @@ with tempfile.TemporaryDirectory() as directory:
             process.kill()
             process.wait()
 
+expected_reprompt = "Select an option [1/2] \\r\\x1b[KSelect an option [1/2] "
 if (
     return_code != 0
     or prompts_sent != 3
     or "RESULT=2" not in output
+    or expected_reprompt not in output
     or "Please press one of the displayed keys." in output
-    or "Select an option [1/2] \\r\\n\\r\\nSelect an option" in output
 ):
     raise SystemExit(
         "Empty-choice regression test failed. "
