@@ -1354,7 +1354,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
           "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_no_deck_selected)}.",
-          type: :warning
+          type: :error
         )
       end
 
@@ -1375,7 +1375,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
       if respond_to?(:trigger_statusbar_message, true)
         trigger_statusbar_message(
           "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_deck_empty)}.",
-          type: :warning
+          type: :error
         )
       end
 
@@ -1405,7 +1405,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
 
         trigger_statusbar_message(
           "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_study_memory_limit_reached)}: #{max_memory_pairs}",
-          type: :warning
+          type: :error
         )
 
         return true
@@ -1432,7 +1432,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
       @current_study_mode = nil
       trigger_statusbar_message(
         "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_min_req_cards)}.",
-        type: :warning
+        type: :error
       )
 
       return true
@@ -1447,7 +1447,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
                     end
       message = settings.language_string(message_key)
       message = "#{settings.language_string(:statusbar_study_session_error)}: #{message}" unless %i[drill quiz memory multiple_choice two_of_a_kind].include?(requested_study_mode)
-      trigger_statusbar_message("#{message}.", type: :warning)
+      trigger_statusbar_message("#{message}.", type: message.start_with?(settings.language_string(:statusbar_study_session_error)) ? :error : :warning)
       return true
     end
 
@@ -1528,7 +1528,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
 
         trigger_statusbar_message(
           "#{settings.language_string(:statusbar_study_session_error)}: #{settings.language_string(:statusbar_two_of_a_kind_start_failed)}",
-          type: :warning
+          type: :error
         )
 
         return true
