@@ -71,20 +71,21 @@ read_key_choice() {
       [[ -z "$answer" && -n "$default" ]] && answer="$default"
       allowed="${choices//[^[:alnum:]]/}"
       allowed="$(printf '%s' "$allowed" | tr '[:upper:]' '[:lower:]')"
-      if [[ -n "$answer" && "$allowed" == *"$answer"* ]]; then printf '%s' "$answer"; return 0; fi
+      if [[ -n "$answer" && "$allowed" == *"$answer"* ]]; then REPLY="$answer"; return 0; fi
       printf 'Please press one of the displayed keys.\n' >&2
     done
   else
     IFS= read -r answer || true
     answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
     [[ -z "$answer" && -n "$default" ]] && answer="$default"
-    printf '%s' "$answer"
+    REPLY="$answer"
   fi
 }
 ask_to_install() {
   local prompt="$1" answer
   [[ -t 0 ]] || fail "$prompt Run the installer interactively to approve dependency installation."
-  answer="$(read_key_choice "$prompt" '[y/N]' 'n')"
+  read_key_choice "$prompt" '[y/N]' 'n'
+  answer="$REPLY"
   [[ "$answer" == y ]] || fail "Dependency installation was declined."
 }
 
@@ -100,7 +101,8 @@ elif [[ -t 0 ]]; then
   info "Choose an installation method for SlovoKlad:"
   info "[1] Ruby environment and Git repository (recommended)"
   info "[2] Standalone executable (ready to run)"
-  INSTALL_ANSWER="$(read_key_choice "Select an option" '[1/2]' '')"
+  read_key_choice "Select an option" '[1/2]' ''
+  INSTALL_ANSWER="$REPLY"
   case "$INSTALL_ANSWER" in
     1) INSTALL_MODE=source ;;
     2) INSTALL_MODE=standalone ;;
@@ -236,7 +238,8 @@ if [[ "$OS" == macos ]]; then
     elif grep -Fq 'case "iterm" in' "$EXISTING_LAUNCHER"; then DEFAULT_TERMINAL_CHOICE=i
     fi
   fi
-  TERMINAL_ANSWER="$(read_key_choice "Choose the terminal for the SlovoKlad launcher: Ghostty [g] / iTerm2 [i]" '[g/i]' "$DEFAULT_TERMINAL_CHOICE")"
+  read_key_choice "Choose the terminal for the SlovoKlad launcher: Ghostty [g] / iTerm2 [i]" '[g/i]' "$DEFAULT_TERMINAL_CHOICE"
+  TERMINAL_ANSWER="$REPLY"
   case "$TERMINAL_ANSWER" in
     g) TERMINAL_CHOICE=ghostty ;;
     i) TERMINAL_CHOICE=iterm ;;

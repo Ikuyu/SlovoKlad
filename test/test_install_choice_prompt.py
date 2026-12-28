@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as directory:
         [
             "bash",
             "-c",
-            'source "$1"; choice="$(read_key_choice "Select an option" \'[1/2]\' \'\')"; '
+            'source "$1"; read_key_choice "Select an option" \'[1/2]\' \'\'; choice="$REPLY"; '
             'printf "\\nRESULT=%s\\n" "$choice"',
             "installer-choice-test",
             str(function_file),
