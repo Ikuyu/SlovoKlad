@@ -52,12 +52,17 @@ jobs:
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: '4.0.10'
-          bundler-cache: true
 
       - name: Install Linux build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential imagemagick fonts-liberation libarchive-dev libssl-dev libyaml-dev libsqlite3-dev zlib1g-dev libreadline-dev libffi-dev libfribidi-dev meson ninja-build qemu-user
+
+      - name: Install Ruby dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUNDLE_FROZEN=false bundle install
 
       - name: Build baseline-compatible FriBidi for Linux x86_64
         shell: bash
