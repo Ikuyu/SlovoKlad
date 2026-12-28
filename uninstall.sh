@@ -106,14 +106,17 @@ if [[ "$OS" == Linux ]]; then
     IFS= read -r recorded_app_dir < "$INSTALL_DIR/.slovoklad-app-dir" || true
     [[ -n "${recorded_app_dir:-}" ]] && APP_DIR="$recorded_app_dir"
   fi
-  if [[ -f "$APP_DIR/slovoklad.desktop" ]] && {
-    grep -Fq "$INSTALL_DIR" "$APP_DIR/slovoklad.desktop" ||
-      grep -Fq "$BIN_DIR/slovoklad" "$APP_DIR/slovoklad.desktop"
-  }; then
+  # The installer refuses to overwrite an existing launcher at this exact
+  # path, so a slovoklad.desktop file here is installer-managed even when an
+  # older launcher does not contain the current install/bin paths.
+  if [[ -f "$APP_DIR/slovoklad.desktop" ]]; then
     rm -f "$APP_DIR/slovoklad.desktop"
     info "Removed: SlovoKlad Linux desktop launcher."
+    if command -v update-desktop-database >/dev/null 2>&1; then
+      update-desktop-database "$APP_DIR" >/dev/null 2>&1 || true
+    fi
   else
-    info "Kept: $APP_DIR/slovoklad.desktop (not recognized as an installer-managed launcher)."
+    info "No SlovoKlad Linux desktop launcher found in $APP_DIR."
   fi
 fi
 
