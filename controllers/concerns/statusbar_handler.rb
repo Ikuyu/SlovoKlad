@@ -460,7 +460,7 @@ module StatusbarInputHandler
 
     unless launched
       trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_print_error)}: #{settings.language_string(:statusbar_template_file_error)}.",
+        "#{settings.language_string(:statusbar_template_file_error)}.",
         type: :error
       )
       return false
