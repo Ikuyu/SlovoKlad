@@ -728,9 +728,14 @@ module StatusbarInputHandler
       end
 
     if @cards_to_test.nil? || @cards_to_test.empty?
+      message_key = case chosen_mode
+                    when :two_of_a_kind then :statusbar_two_of_a_kind_min_cards
+                    when :multiple_choice then :statusbar_multiple_choice_min_cards
+                    else :statusbar_not_enough_cards_selected
+                    end
       trigger_statusbar_message(
         "#{settings.language_string(:statusbar_study_session_error)}: " \
-        "#{settings.language_string(:statusbar_no_cards_available)}.",
+        "#{settings.language_string(message_key)}.",
         type: :warning
       )
       return true
