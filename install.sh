@@ -58,11 +58,6 @@ case "$(uname -s)" in
   *) fail "Use install.ps1 on Windows." ;;
 esac
 
-if [[ "$OS" == linux ]] && ! command -v ghostty >/dev/null 2>&1; then
-  fail "Ghostty is required to run SlovoKlad on Linux. Install Ghostty from https://ghostty.org/ and rerun this installer."
-fi
-
-
 read_key_choice() {
   local prompt="$1" choices="$2" default="$3" answer allowed
   if [[ -t 0 ]]; then
@@ -71,11 +66,10 @@ read_key_choice() {
       answer=''
       IFS= read -r -s -n 1 answer || true
       printf '\n' >&2
-      if [[ -z "$answer" ]]; then
-        continue
-      fi
       answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
-      [[ -z "$answer" && -n "$default" ]] && answer="$default"
+      if [[ -z "$answer" ]]; then
+        if [[ -n "$default" ]]; then answer="$default"; else continue; fi
+      fi
       allowed="${choices//[^[:alnum:]]/}"
       allowed="$(printf '%s' "$allowed" | tr '[:upper:]' '[:lower:]')"
       if [[ -n "$answer" && "$allowed" == *"$answer"* ]]; then REPLY="$answer"; return 0; fi
@@ -124,6 +118,75 @@ run_as_root() {
   elif command -v sudo >/dev/null 2>&1; then sudo "$@"
   else fail "Administrator privileges are required to install system dependencies (sudo not found)."; fi
 }
+
+ensure_ghostty_installed() {
+  [[ "$OS" == linux ]] || return 0
+  command -v ghostty >/dev/null 2>&1 && return 0
+
+  local os_id os_like ubuntu_codename apt_candidate
+  os_id="$(. /etc/os-release 2>/dev/null; printf '%s' "${ID:-}")"
+  os_like="$(. /etc/os-release 2>/dev/null; printf '%s' "${ID_LIKE:-}")"
+  ubuntu_codename="$(. /etc/os-release 2>/dev/null; printf '%s' "${UBUNTU_CODENAME:-}")"
+
+  case "$os_id" in
+    ubuntu)
+      if apt-cache policy ghostty 2>/dev/null | grep -Eq 'Candidate: [^ (]'; then
+        ask_to_install "Ghostty is required on Linux but is not installed. Install it from the Ubuntu package repository?"
+        run_as_root apt-get update
+        run_as_root apt-get install -y ghostty
+      else
+        ask_to_install "Ghostty is required on Linux but is not installed. Add the Ghostty Ubuntu community PPA and install it?"
+        if ! command -v add-apt-repository >/dev/null 2>&1; then
+          run_as_root apt-get update
+          run_as_root apt-get install -y software-properties-common
+        fi
+        run_as_root add-apt-repository -y ppa:mkasberg/ghostty-ubuntu
+        run_as_root apt-get update
+        run_as_root apt-get install -y ghostty
+      fi
+      ;;
+    linuxmint)
+      if [[ "$ubuntu_codename" != noble ]]; then
+        fail "Automatic Ghostty installation on Linux Mint requires an Ubuntu 24.04 (Noble)-based Mint release. Install Ghostty using the instructions at https://ghostty.org/docs/install/binary."
+      fi
+      ask_to_install "Ghostty is required on Linux but is not installed. Add the Ghostty Ubuntu community PPA and install it for Linux Mint?"
+      if ! command -v add-apt-repository >/dev/null 2>&1; then
+        run_as_root apt-get update
+        run_as_root apt-get install -y software-properties-common
+      fi
+      run_as_root add-apt-repository -y ppa:mkasberg/ghostty-ubuntu
+      run_as_root apt-get update
+      run_as_root apt-get install -y ghostty
+      ;;
+    fedora)
+      ask_to_install "Ghostty is required on Linux but is not installed. Enable the Fedora COPR package source and install Ghostty?"
+      run_as_root dnf -y install dnf-plugins-core
+      run_as_root dnf -y copr enable scottames/ghostty
+      run_as_root dnf -y install ghostty
+      ;;
+    opensuse-tumbleweed|opensuse-leap|opensuse)
+      ask_to_install "Ghostty is required on Linux but is not installed. Install it from the openSUSE repositories?"
+      run_as_root zypper --non-interactive refresh
+      run_as_root zypper --non-interactive install ghostty
+      ;;
+    arch|manjaro)
+      ask_to_install "Ghostty is required on Linux but is not installed. Install it from the Arch package repositories?"
+      run_as_root pacman -Sy --needed --noconfirm ghostty
+      ;;
+    *)
+      case " $os_id $os_like " in
+        *" fedora "*) fail "Ghostty is required. This Fedora-derived distribution is not covered by the automatic installer; see https://ghostty.org/docs/install/binary." ;;
+        *" debian "*) fail "Ghostty is required. This Debian-derived distribution is not covered by the automatic installer; see https://ghostty.org/docs/install/binary." ;;
+        *) fail "Ghostty is required, but automatic installation is not configured for this Linux distribution ($os_id). See https://ghostty.org/docs/install/binary." ;;
+      esac
+      ;;
+  esac
+
+  command -v ghostty >/dev/null 2>&1 || fail "Ghostty installation did not complete successfully. Install it manually using https://ghostty.org/docs/install/binary."
+  info "Ghostty is installed."
+}
+
+ensure_ghostty_installed
 
 ensure_git_installed() {
   [[ "$INSTALL_MODE" == source ]] || return 0
