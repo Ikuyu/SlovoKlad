@@ -21,16 +21,16 @@ class PopupHintMouseRegionsTest < Minitest::Test
       [
         {
           key: :enter,
-          x: line_x + Unicode::DisplayWidth.of(hint[0...enter_start]),
+          x: line_x + Unicode::DisplayWidth.of(hint[0...enter_start]) + 1,
           y: region[:y],
-          width: Unicode::DisplayWidth.of('<Enter>'),
+          width: Unicode::DisplayWidth.of('Enter'),
           height: 1
         },
         {
           key: :escape,
-          x: line_x + Unicode::DisplayWidth.of(hint[0...escape_start]),
+          x: line_x + Unicode::DisplayWidth.of(hint[0...escape_start]) + 1,
           y: region[:y],
-          width: Unicode::DisplayWidth.of('<Esc>'),
+          width: Unicode::DisplayWidth.of('Esc'),
           height: 1
         }
       ],
@@ -46,7 +46,7 @@ class PopupHintMouseRegionsTest < Minitest::Test
     PopupView.set_popup_mouse_hint_key_regions(popup, hint, region, alignment: :left)
 
     token_start = hint.index('<Enter>')
-    assert_equal 7 + Unicode::DisplayWidth.of(hint[0...token_start]),
+    assert_equal 7 + Unicode::DisplayWidth.of(hint[0...token_start]) + 1,
                  popup[:mouse_hint_key_regions].first[:x]
   end
 end
