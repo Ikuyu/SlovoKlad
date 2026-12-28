@@ -697,11 +697,10 @@ module NavigationInputHandler
       exit_global_search_mode
     end
 
-    # Pointer hover can cross panel boundaries repeatedly while the mouse moves.
-    # Keep the rotation animation for deliberate keyboard navigation, but still
-    # play the normal switch sound for an actual mouse-driven focus change.
+    # Every actual panel change should use the same visual navigation feedback,
+    # regardless of whether focus changed by keyboard, click, or hover.
     SoundManager.play(:switch)
-    finalize_navigation_switch(focus_before_switch, play_spinner: false)
+    finalize_navigation_switch(focus_before_switch)
   end
 
   def finalize_navigation_switch(focus_before_switch, play_spinner: true)
