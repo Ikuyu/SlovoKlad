@@ -1128,7 +1128,7 @@ def handle_standard_search_escape(is_escape)
     # Escape clears manual selections and their range anchors, while keeping
     # the current cursor positions so the next selection starts afresh.
     @selected_tree_paths = []
-    reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection)
+    reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection, true)
 
     if respond_to?(:clear_table_range_selection, true)
       clear_table_range_selection
