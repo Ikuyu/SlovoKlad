@@ -66,6 +66,37 @@ function Read-KeyChoice([string]$Prompt, [string[]]$Choices, [string]$Default) {
 function Require-Command([string]$Name) {
   if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) { throw "$Name is required. Install it and run this installer again." }
 }
+function Ensure-Git-Installed {
+  if ($InstallMode -ne 'source' -or (Get-Command git -ErrorAction SilentlyContinue)) { return }
+
+  $Winget = Get-Command winget.exe -ErrorAction SilentlyContinue
+  if (-not $Winget) {
+    throw 'Git is required for the Ruby + Git installation. Install Git for Windows from https://git-scm.com/download/win, then run this installer again. (winget is not available.)'
+  }
+
+  $InstallGit = Read-KeyChoice 'Git is required for the Ruby + Git installation. Install Git for Windows with winget now?' @('y', 'n') 'y'
+  if ($InstallGit -ne 'y') {
+    throw 'Git installation was declined. Install Git for Windows from https://git-scm.com/download/win, then run this installer again.'
+  }
+
+  Info 'Installing Git for Windows with winget'
+  & $Winget.Source install --id Git.Git --exact --silent --accept-package-agreements --accept-source-agreements
+  if ($LASTEXITCODE -ne 0) { throw 'Git for Windows installation failed. Install it from https://git-scm.com/download/win, then run this installer again.' }
+
+  # Make Git visible to this PowerShell process without requiring a restart.
+  $env:Path = "$([Environment]::GetEnvironmentVariable('Path', 'Machine'));$([Environment]::GetEnvironmentVariable('Path', 'User'))"
+  if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    $GitCandidates = @(
+      (Join-Path $env:ProgramFiles 'Git\cmd\git.exe'),
+      (Join-Path $env:LOCALAPPDATA 'Programs\Git\cmd\git.exe')
+    )
+    $GitExe = $GitCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($GitExe) { $env:Path = "$(Split-Path $GitExe);$env:Path" }
+  }
+  if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    throw 'Git was installed, but could not be found in this PowerShell session. Open a new terminal and run the installer again.'
+  }
+}
 $InstallMode = 'source'
 $InstallModeInput = if ($env:SLOVOKLAD_INSTALL_MODE) { $env:SLOVOKLAD_INSTALL_MODE.Trim().ToLowerInvariant() } else { '' }
 if ($InstallModeInput) {
@@ -82,7 +113,7 @@ if ($InstallModeInput) {
   if ($InstallModeChoice -eq '2') { $InstallMode = 'standalone' }
 }
 Require-Command curl.exe
-if ($InstallMode -eq 'source') { Require-Command git }
+Ensure-Git-Installed
 if (Test-Path $InstallDir) { throw "Target already exists: $InstallDir. The installer will not overwrite existing files." }
 $StartMenuDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
 $DesktopDir = [Environment]::GetFolderPath('Desktop')
