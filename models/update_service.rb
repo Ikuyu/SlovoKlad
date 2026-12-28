@@ -56,6 +56,7 @@ class UpdateService
 
     previous_commit = git!('rev-parse', 'HEAD').strip
     changed_files = git!('diff', '--name-only', 'HEAD..origin/main').lines.map(&:strip)
+    restore_generated_bundle_state!
     git!('pull', '--ff-only', 'origin', 'main')
 
     install_updated_dependencies!(previous_commit) if (changed_files & %w[Gemfile Gemfile.lock]).any?
@@ -110,15 +111,25 @@ class UpdateService
       .slovoklad-bin-dir
       .slovoklad-font-dir
       .slovoklad-app-dir
+      .slovoklad-installed-fonts
     ]
     dirty = git!('status', '--porcelain', '--untracked-files=all').lines
     dirty.reject! do |line|
       path = line[3..].to_s.strip
-      installer_metadata.include?(path) || (ignore_app_info_for_test? && path == 'app_info.yml')
+      installer_metadata.include?(path) ||
+        path == '.bundle/config' ||
+        path == 'Gemfile.lock' ||
+        path.start_with?('vendor/bundle/') ||
+        (ignore_app_info_for_test? && path == 'app_info.yml')
     end
     raise SOURCE_UPDATE_LOCAL_CHANGES unless dirty.empty?
 
     true
+  end
+
+  # Bundler may rewrite the lockfile locally; restore the repository copy before fast-forwarding.
+  def restore_generated_bundle_state!
+    git!('restore', '--source=HEAD', '--staged', '--worktree', '--', 'Gemfile.lock')
   end
 
   def install_updated_dependencies!(previous_commit)
