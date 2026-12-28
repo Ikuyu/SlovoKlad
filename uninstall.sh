@@ -106,8 +106,14 @@ if [[ "$OS" == Linux ]]; then
     IFS= read -r recorded_app_dir < "$INSTALL_DIR/.slovoklad-app-dir" || true
     [[ -n "${recorded_app_dir:-}" ]] && APP_DIR="$recorded_app_dir"
   fi
-  if [[ -f "$APP_DIR/slovoklad.desktop" ]] && grep -Fq "$INSTALL_DIR" "$APP_DIR/slovoklad.desktop"; then
+  if [[ -f "$APP_DIR/slovoklad.desktop" ]] && {
+    grep -Fq "$INSTALL_DIR" "$APP_DIR/slovoklad.desktop" ||
+      grep -Fq "$BIN_DIR/slovoklad" "$APP_DIR/slovoklad.desktop"
+  }; then
     rm -f "$APP_DIR/slovoklad.desktop"
+    info "Removed: SlovoKlad Linux desktop launcher."
+  else
+    info "Kept: $APP_DIR/slovoklad.desktop (not recognized as an installer-managed launcher)."
   fi
 fi
 
@@ -161,6 +167,36 @@ for profile in "$HOME/.profile" "$HOME/.zprofile" "$HOME/.bashrc"; do
     rm -f "$tmp"
   fi
 done
+
+# Remove only the exact Fish snippet created by the installer. Preserve it if
+# the user has edited or replaced the file since installation.
+if [[ -f "$INSTALL_DIR/.slovoklad-fish-path-file" ]]; then
+  IFS= read -r fish_path_file < "$INSTALL_DIR/.slovoklad-fish-path-file" || true
+  if [[ -n "${fish_path_file:-}" && -f "$fish_path_file" ]]; then
+    fish_quote() {
+      local value="$1"
+      value="${value//\\/\\\\}"
+      value="${value//\\'/\\\\'}"
+      printf "'%s'" "$value"
+    }
+    fish_bin_dir="$(fish_quote "$BIN_DIR")"
+    expected_fish_file="$(mktemp)"
+    cat > "$expected_fish_file" <<FISH_PATH
+# SlovoKlad managed PATH
+if not contains -- $fish_bin_dir \$PATH
+    set -gx PATH $fish_bin_dir \$PATH
+end
+FISH_PATH
+    if cmp -s "$fish_path_file" "$expected_fish_file"; then
+      rm -f "$fish_path_file"
+      rmdir "$(dirname "$fish_path_file")" 2>/dev/null || true
+      info "Removed: SlovoKlad Fish PATH configuration."
+    else
+      warn "Kept modified Fish configuration: $fish_path_file"
+    fi
+    rm -f "$expected_fish_file"
+  fi
+fi
 
 if [[ "$OS" == Darwin && -f "$INSTALL_DIR/.slovoklad-iterm-profile-path" ]]; then
   ITERM_PROFILE_FILE="$(cat "$INSTALL_DIR/.slovoklad-iterm-profile-path")"
