@@ -168,6 +168,10 @@ def execute_menu_action(action_sym)
 
   when :settings
     @menu_dropdown_open = true if defined?(@menu_dropdown_open)
+    # Preserve the same menu origin as About so closing Credentials restores
+    # the pinned menu and submenu instead of jumping back to the underlying panel.
+    @focus_before_help = @active_focus unless @focus_before_help == :menu
+    @menu_origin_focus ||= :menu if @active_focus == :menu
     show_cloudflare_credentials_popup(generate_after_save: false)
     @active_focus = :popup
 
