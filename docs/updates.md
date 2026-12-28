@@ -60,6 +60,63 @@ desktop launcher. An in-app update does not prompt for a terminal name or open
 a second terminal; it keeps the terminal session in which SlovoKlad is already
 running.
 
+## Isolated updater testing
+
+The manual `workflow_dispatch` test mode publishes only to
+`https://tope.nu/updates.slovoklad/test/`. It never changes the production
+`update-manifest.json` or production executable URLs.
+
+Run **Build and publish release executables** manually with:
+
+- `test_publish: true`
+- `platform: all` to build all five supported targets, or select one target
+- leave `tag` empty to generate a version newer than the current production
+  version (for example `0.16.4-test.42`)
+- leave `publish: false`
+
+The workflow creates a manifest containing only the platforms built in that
+run and uploads those executables plus the manifest to the isolated `/test/`
+directory. The updater URL for packaged test builds is selected at launch with
+the environment variable:
+
+```sh
+SLOVOKLAD_UPDATE_MANIFEST_URL=https://tope.nu/updates.slovoklad/test/update-manifest.json
+```
+
+Set that variable only in the test process environment. Do not change the
+production manifest URL or test an existing production installation. The
+test package updater replaces its own package, so use a separate test copy
+and back up any test data.
+
+### Testing source/GitHub installations
+
+The source updater deliberately follows `origin/main`. To test an update,
+create a disposable clone, keep its branch named `main`, and move only that
+clone back to a previous release. For example:
+
+```sh
+git clone https://github.com/Ikuyu/SlovoKlad.git SlovoKlad-update-test
+cd SlovoKlad-update-test
+git reset --hard v0.16.2
+```
+
+Install dependencies in that disposable clone using the normal source
+installation procedure, then launch SlovoKlad from that clone and run its
+in-app update check. It should detect commits on `origin/main`; confirm the
+update and verify that the clone advances to the current `main` version.
+Do not run these commands inside your normal installation or working repo.
+
+### Platform acceptance matrix
+
+For each available platform, test a disposable older source install and an
+older standalone package separately. Record the starting version, offered
+version, update result, resulting version, and whether the same terminal
+session and original command-line arguments are preserved. On Windows also
+confirm that the delayed replacement helper exits cleanly. The Linux ARM64
+and macOS Intel builds require matching hardware or a suitable native runner
+environment; do not treat cross-architecture emulation as equivalent to a
+native acceptance test.
+
 ## Publishing a release
 
 Pushing a version tag such as `v0.16.1` starts
