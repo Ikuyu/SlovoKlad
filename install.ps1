@@ -58,7 +58,7 @@ function Read-KeyChoice([string]$Prompt, [string[]]$Choices, [string]$Default) {
       Write-Host $answer
     }
     $answer = $answer.Trim().ToLowerInvariant()
-    if ([string]::IsNullOrEmpty($answer)) { $answer = $Default }
+    if ([string]::IsNullOrEmpty($answer) -and -not [string]::IsNullOrEmpty($Default)) { $answer = $Default }
     if ($Choices -contains $answer) { return $answer }
     Write-Host "Please choose one of: $($Choices -join ', ')."
   }
@@ -109,7 +109,7 @@ if ($InstallModeInput) {
   Write-Host 'Choose an installation method for SlovoKlad:'
   Write-Host '[1] Ruby environment and Git repository (recommended)'
   Write-Host '[2] Standalone executable (ready to run)'
-  $InstallModeChoice = Read-KeyChoice 'Select an option' @('1', '2') '1'
+  $InstallModeChoice = Read-KeyChoice 'Select an option' @('1', '2') ''
   if ($InstallModeChoice -eq '2') { $InstallMode = 'standalone' }
 }
 Require-Command curl.exe

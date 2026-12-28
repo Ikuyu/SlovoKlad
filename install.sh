@@ -68,7 +68,7 @@ read_key_choice() {
       IFS= read -r -n 1 answer || true
       printf '\n' >&2
       answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
-      [[ -z "$answer" ]] && answer="$default"
+      [[ -z "$answer" && -n "$default" ]] && answer="$default"
       allowed="${choices//[^[:alnum:]]/}"
       allowed="$(printf '%s' "$allowed" | tr '[:upper:]' '[:lower:]')"
       if [[ "$allowed" == *"$answer"* ]]; then printf '%s' "$answer"; return 0; fi
@@ -77,7 +77,7 @@ read_key_choice() {
   else
     IFS= read -r answer || true
     answer="$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')"
-    [[ -z "$answer" ]] && answer="$default"
+    [[ -z "$answer" && -n "$default" ]] && answer="$default"
     printf '%s' "$answer"
   fi
 }
@@ -100,7 +100,7 @@ elif [[ -t 0 ]]; then
   info "Choose an installation method for SlovoKlad:"
   info "[1] Ruby environment and Git repository (recommended)"
   info "[2] Standalone executable (ready to run)"
-  INSTALL_ANSWER="$(read_key_choice "Select an option" '[1/2]' '1')"
+  INSTALL_ANSWER="$(read_key_choice "Select an option" '[1/2]' '')"
   case "$INSTALL_ANSWER" in
     1) INSTALL_MODE=source ;;
     2) INSTALL_MODE=standalone ;;
