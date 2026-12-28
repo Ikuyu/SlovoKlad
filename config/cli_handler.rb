@@ -23,6 +23,7 @@ module CliHandler
 
     parser = build_option_parser(options)
     parse_cli_arguments!(parser)
+    run_fribidi_self_test! if options[:fribidi_self_test]
     if options[:reset_verb_tables] && options[:import_verb_tables]
       warn "\e[31mError:\e[0m --reset-verb-tables cannot be combined with --import-verb-tables."
       exit(1)
@@ -344,10 +345,35 @@ module CliHandler
     end
   end
 
+  # Exercise the exact bundled FriBidi layout path without starting the TUI.
+  private_class_method def self.run_fribidi_self_test!
+    samples = {
+      'Arabic joining and shaping' => 'العَرَبِيَّة',
+      'Hebrew right-to-left layout' => 'שלום עולם',
+      'Mixed Arabic, Hebrew, and Latin layout' => 'SlovoKlad — שלום — العربية 123'
+    }
+
+    samples.each do |label, sample|
+      layout = RatinField.app_visual_layout(sample)
+      rendered = layout.map { |item| item[:char] }.join
+      unless !rendered.empty? && rendered.codepoints.length == sample.codepoints.length
+        raise "#{label} returned an invalid visual layout"
+      end
+      puts "PASS: #{label}"
+    end
+
+    puts 'FriBidi Arabic/Hebrew layout self-test passed.'
+    exit(0)
+  rescue StandardError => e
+    warn "FriBidi layout self-test failed: #{e.class}: #{e.message}"
+    exit(1)
+  end
+
   # Parse ARGV and show the existing error message for invalid CLI options.
   private_class_method def self.parse_cli_arguments!(parser)
     # Hidden startup branding switch; intentionally omitted from --help for now.
     @options[:russian_title] = true if ARGV.delete('--ru-title')
+    @options[:fribidi_self_test] = true if ARGV.delete('--fribidi-self-test')
     parser.parse!(ARGV)
   rescue OptionParser::InvalidOption, OptionParser::MissingArgument, OptionParser::InvalidArgument => e
     warn "\e[31mError:\e[0m #{e.message}"
