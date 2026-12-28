@@ -1129,12 +1129,6 @@ def handle_standard_search_escape(is_escape)
     @selected_tree_paths = []
     @selected_table_rows = [] if defined?(@selected_table_rows)
 
-    # Escape leaves the verb-table workspace when no popup, submenu, or search
-    # operation has already consumed the key. Restore the saved Tree/Table state.
-    if @verb_table_view_active
-      activate_tree_table_panel(:tree)
-      return true
-    end
   end
 
   @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
