@@ -71,7 +71,7 @@ read_key_choice() {
       [[ -z "$answer" && -n "$default" ]] && answer="$default"
       allowed="${choices//[^[:alnum:]]/}"
       allowed="$(printf '%s' "$allowed" | tr '[:upper:]' '[:lower:]')"
-      if [[ "$allowed" == *"$answer"* ]]; then printf '%s' "$answer"; return 0; fi
+      if [[ -n "$answer" && "$allowed" == *"$answer"* ]]; then printf '%s' "$answer"; return 0; fi
       printf 'Please press one of the displayed keys.\n' >&2
     done
   else
