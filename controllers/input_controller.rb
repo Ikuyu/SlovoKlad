@@ -1446,7 +1446,7 @@ def handle_study_session_initialization(key_raw_check, has_alt_check, has_ctrl_c
                     else :statusbar_not_enough_cards_selected
                     end
       message = settings.language_string(message_key)
-      message = "#{settings.language_string(:statusbar_study_session_error)}: #{message}" unless %i[drill quiz multiple_choice].include?(requested_study_mode)
+      message = "#{settings.language_string(:statusbar_study_session_error)}: #{message}" unless %i[drill quiz multiple_choice two_of_a_kind].include?(requested_study_mode)
       trigger_statusbar_message("#{message}.", type: :warning)
       return true
     end
