@@ -98,6 +98,29 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           tebako info system --json
 
+      - name: Set isolated diagnostic version
+        shell: bash
+        run: |
+          version="0.16.4-fribidi-test.${GITHUB_RUN_NUMBER}"
+          VERSION="$version" python - <<'PY'
+          import os
+          from pathlib import Path
+          path = Path("app_info.yml")
+          content = path.read_text(encoding="utf-8")
+          lines = content.splitlines()
+          found = False
+          for index, line in enumerate(lines):
+              if line.startswith("app_version:"):
+                  lines[index] = f"app_version: {os.environ['VERSION']}"
+                  found = True
+                  break
+          if not found:
+              raise SystemExit("app_version entry not found in app_info.yml")
+          path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print(f"Building isolated diagnostic version {os.environ['VERSION']}")
+          PY
+          echo "TEST_VERSION=$version" >> "$GITHUB_ENV"
+
       - name: Build Linux executable
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -219,3 +242,60 @@ jobs:
           path: dist/linux/slovoklad
           if-no-files-found: error
           retention-days: 7
+
+      - name: Stage isolated Linux test files
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/linux-fribidi-baseline-cpu' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          cp dist/linux/slovoklad release-assets/slovoklad-linux-x86_64
+          VERSION="$TEST_VERSION" python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          binary = Path("release-assets/slovoklad-linux-x86_64")
+          manifest = {
+              "version": os.environ["VERSION"],
+              "platforms": {
+                  "linux-x86_64": {
+                      "url": "https://tope.nu/updates.slovoklad/test/slovoklad-linux-x86_64",
+                      "sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+                  }
+              },
+          }
+          Path("release-assets/update-manifest.json").write_text(
+              json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(manifest, indent=2))
+          PY
+
+      - name: Install SFTP client
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/linux-fribidi-baseline-cpu' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lftp
+
+      - name: Upload isolated Linux test build to one.com
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/linux-fribidi-baseline-cpu' }}
+        env:
+          ONECOM_SFTP_HOST: ssh.cu3xil2vh.service.one
+          ONECOM_SFTP_USERNAME: cu3xil2vh_ssh
+          ONECOM_SFTP_PASSWORD: ${{ secrets.ONECOM_SFTP_PASSWORD }}
+          ONECOM_SFTP_PATH: webroots/www/updates.slovoklad
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$ONECOM_SFTP_PASSWORD" || { echo "Missing repository secret ONECOM_SFTP_PASSWORD"; exit 1; }
+          lftp -u "$ONECOM_SFTP_USERNAME","$ONECOM_SFTP_PASSWORD" "sftp://$ONECOM_SFTP_HOST:22" <<LFTP
+          set sftp:connect-program "ssh -a -x -p 22 -o StrictHostKeyChecking=accept-new"
+          set sftp:auto-confirm yes
+          set net:timeout 30
+          set net:max-retries 2
+          set cmd:fail-exit yes
+          cd "$ONECOM_SFTP_PATH"
+          cd test
+          mput release-assets/*
+          bye
+          LFTP
