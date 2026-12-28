@@ -589,7 +589,7 @@ class RatatuiRubyApp
       @table_shift_selection_active = false
 
       @selected_tree_paths = []
-      reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection)
+      reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection, true)
 
       return true
     end
@@ -1130,7 +1130,7 @@ def handle_standard_search_escape(is_escape)
     @selected_tree_paths = []
     reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection)
 
-    if respond_to?(:clear_table_range_selection)
+    if respond_to?(:clear_table_range_selection, true)
       clear_table_range_selection
     else
       @selected_table_rows = []
