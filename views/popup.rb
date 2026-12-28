@@ -533,7 +533,9 @@ class PopupView
         # calculated midpoint for odd spare widths; align the hitbox to it.
         x: line_x + prefix_width + 1,
         y: region[:y],
-        width: token_width,
+        # A standalone <Enter> hint is rendered with one extra cell at
+        # the right edge; exclude that cell so the closing bracket is inert.
+        width: [token_width - (visible_text.match?(/<Enter>/i) && !visible_text.match?(/<Esc>/i) ? 1 : 0), 1].max,
         height: 1
       }
     end
