@@ -734,11 +734,9 @@ module StatusbarInputHandler
                     when :drill then :cards_drill_select_rows
                     else :statusbar_not_enough_cards_selected
                     end
-      trigger_statusbar_message(
-        "#{settings.language_string(:statusbar_study_session_error)}: " \
-        "#{settings.language_string(message_key)}.",
-        type: :warning
-      )
+      message = settings.language_string(message_key)
+      message = "#{settings.language_string(:statusbar_study_session_error)}: #{message}" unless chosen_mode == :drill
+      trigger_statusbar_message("#{message}.", type: :warning)
       return true
     end
 
