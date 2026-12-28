@@ -444,7 +444,7 @@ else
   mv -f "$PACKAGE_TMP" "$INSTALL_DIR/slovoklad"
   : > "$INSTALL_DIR/.slovoklad-install-marker"
   printf '%s\n' "$INSTALL_MODE" > "$INSTALL_DIR/.slovoklad-install-mode"
-  for asset_path in assets/logo.png SlovoKlad.itermprofile.json; do
+  for asset_path in assets/logo.png SlovoKlad.itermprofile.json example.json; do
     mkdir -p "$INSTALL_DIR/$(dirname "$asset_path")"
     curl --fail --location --silent --show-error "https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/$asset_path" -o "$INSTALL_DIR/$asset_path" ||
       fail "Could not download shared integration file: $asset_path"
@@ -452,6 +452,15 @@ else
   : > "$INSTALL_DIR/.slovoklad-install-marker"
 fi
 printf '%s\n' "$INSTALL_MODE" > "$INSTALL_DIR/.slovoklad-install-mode"
+
+# Seed the selected data folder with the example dataset without overwriting user data.
+if [[ ! -e "$DATA_DIR/example.json" ]]; then
+  [[ -f "$INSTALL_DIR/example.json" ]] || fail "The example dataset is missing from $INSTALL_DIR."
+  cp "$INSTALL_DIR/example.json" "$DATA_DIR/example.json"
+  info "Installed example dataset: $DATA_DIR/example.json"
+else
+  info "Existing example dataset preserved: $DATA_DIR/example.json"
+fi
 
 printf '%s\n' "$DATA_DIR" > "$INSTALL_DIR/.slovoklad-data-dir"
 printf '%s\n' "$BIN_DIR" > "$INSTALL_DIR/.slovoklad-bin-dir"
