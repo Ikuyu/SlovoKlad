@@ -58,6 +58,10 @@ case "$(uname -s)" in
   *) fail "Use install.ps1 on Windows." ;;
 esac
 
+if [[ "$OS" == linux ]] && ! command -v ghostty >/dev/null 2>&1; then
+  fail "Ghostty is required to run SlovoKlad on Linux. Install Ghostty from https://ghostty.org/ and rerun this installer."
+fi
+
 
 read_key_choice() {
   local prompt="$1" choices="$2" default="$3" answer allowed
@@ -617,16 +621,7 @@ Categories=Education;Utility;
 Icon=$INSTALL_DIR/assets/logo.png
 DESKTOP
   else
-    cat > "$APP_DIR/slovoklad.desktop" <<DESKTOP
-[Desktop Entry]
-Type=Application
-Name=SlovoKlad
-Comment=Launch SlovoKlad in the default terminal
-Exec="$BIN_DIR/slovoklad"
-Terminal=true
-Categories=Education;Utility;
-Icon=$INSTALL_DIR/assets/logo.png
-DESKTOP
+    fail "Ghostty is required to create the SlovoKlad launcher on Linux. Install Ghostty from https://ghostty.org/ and rerun the installer."
   fi
   chmod 644 "$APP_DIR/slovoklad.desktop"
   info "Desktop launcher: $APP_DIR/slovoklad.desktop"
