@@ -527,12 +527,16 @@ class PopupView
       token_width = Unicode::DisplayWidth.of(token)
       line_width = Unicode::DisplayWidth.of(visible_text)
       line_x = alignment == :center ? region[:x] + [(region[:width] - line_width) / 2, 0].max : region[:x]
+      # Combined Enter/Esc hints render both key labels one cell later than
+      # the calculated text origin; extend each hitbox to cover the last letter.
+      combined_key_hint = visible_text.match?(/<Enter>/i) && visible_text.match?(/<Esc>/i)
+      key_offset = combined_key_hint ? 1 : 0
       popup_data[:mouse_hint_key_regions] << {
         key: token.match?(/esc/i) ? :escape : :enter,
         # The hitbox covers only the key name, not the surrounding brackets.
-        x: line_x + prefix_width,
+        x: line_x + prefix_width + key_offset,
         y: region[:y],
-        width: token_width,
+        width: token_width + key_offset,
         height: 1
       }
     end
