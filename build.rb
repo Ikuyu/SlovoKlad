@@ -708,10 +708,17 @@ def prepare_staging_directory
     FileUtils.cp(source, destination, preserve: true)
   end
 
-  # Bundle FriBidi beside the Ruby sources. RatinField loads it through FFI,
-  # so relying on a Homebrew/system installation at end-user runtime is unsafe.
-  native_dir = File.join(STAGING_DIR, 'lib', 'native')
-  FileUtils.mkdir_p(native_dir)
+  # Linux source installations use the host's FriBidi successfully. A test
+  # package can deliberately omit the bundled copy to isolate whether the
+  # crash is caused by the library packaged inside Tebako.
+  use_system_fribidi = current_platform == 'linux' &&
+                       ENV['SLOVOKLAD_USE_SYSTEM_FRIBIDI'] == '1'
+
+  unless use_system_fribidi
+    # Bundle FriBidi beside the Ruby sources. RatinField loads it through FFI,
+    # so relying on a Homebrew/system installation at end-user runtime is unsafe.
+    native_dir = File.join(STAGING_DIR, 'lib', 'native')
+    FileUtils.mkdir_p(native_dir)
   native_library = case current_platform
                    when 'macos'
                      prefix, status = Open3.capture2('brew', '--prefix', 'fribidi')
@@ -750,7 +757,10 @@ def prepare_staging_directory
   # the Homebrew installation itself.
   FileUtils.chmod(0o644, staged_library) if current_platform == 'macos'
 
-  success("Bundled FriBidi native library: #{native_filename}")
+    success("Bundled FriBidi native library: #{native_filename}")
+  else
+    warning('Diagnostic build: omitting bundled FriBidi; runtime will use the host library.')
+  end
 
   # This marker lets the packaged application distinguish a Tebako build
   # from a source checkout even when Ruby reports its virtual stub.rb path.
