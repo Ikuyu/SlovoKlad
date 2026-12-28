@@ -536,7 +536,7 @@ class PopupView
         # The hitbox covers only the key name, not the surrounding brackets.
         x: line_x + prefix_width + key_offset,
         y: region[:y],
-        width: token_width + key_offset,
+        width: token_width,
         height: 1
       }
     end
