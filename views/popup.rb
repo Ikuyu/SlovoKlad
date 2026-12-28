@@ -518,11 +518,12 @@ class PopupView
   def self.set_popup_mouse_hint_key_regions(popup_data, text, region, alignment: :center)
     popup_data[:mouse_hint_key_regions] ||= []
     visible_text = text.to_s.gsub(/[\u200E\u200F\u2066-\u2069]/, '')
-    matches = visible_text.to_enum(:scan, /<Enter>|<Esc>|↵\s*Enter|(?<![[:alnum:]])Enter(?![[:alnum:]])|(?<![[:alnum:]])Esc(?![[:alnum:]])/i)
+    matches = visible_text.to_enum(:scan, /<(Enter|Esc)>|↵\s*(Enter)|(?<![[:alnum:]])(Enter|Esc)(?![[:alnum:]])/i)
     matches.each do
       match = Regexp.last_match
-      token = match[0]
-      prefix_width = Unicode::DisplayWidth.of(visible_text[0...match.begin(0)])
+      token = match.captures.compact.first
+      token_start = match.begin(0) + (match[0].start_with?('<') ? 1 : match[0].index(token))
+      prefix_width = Unicode::DisplayWidth.of(visible_text[0...token_start])
       token_width = Unicode::DisplayWidth.of(token)
       line_width = Unicode::DisplayWidth.of(visible_text)
       line_x = alignment == :center ? region[:x] + [(region[:width] - line_width) / 2, 0].max : region[:x]
