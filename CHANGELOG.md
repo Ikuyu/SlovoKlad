@@ -1,3 +1,11 @@
+## v0.16.3 - 2026-12-28
+
+- **Study modes:** Standardize empty-selection prompts for Cards drill, Verbs drill, Quiz, Play Memory, Multiple Choice, and Two of a Kind, including Dutch translations.
+- **Status-bar feedback:** Use warning markers for directive prompts and error markers for actual errors; remove redundant `Error:` text and capitalize the resulting messages.
+- **Navigation and selection:** Keep Escape in the verb-table workspace and reset range-selection anchors when clearing selections.
+- **Popup interaction:** Restore Credentials popup focus correctly and refine clickable Enter/Esc hint regions.
+- **Drill interface:** Distinguish Cards drill and Verbs drill in window titles, status screens, and command help; use `cd` for Cards drill.
+
 ## v0.16.2 - 2026-12-28
 
 - **Navigation feedback:** Restore the Braille spinner for panel changes made with F10, mouse clicks, and hover.
