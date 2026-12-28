@@ -123,27 +123,29 @@ ensure_ghostty_installed() {
   [[ "$OS" == linux ]] || return 0
   command -v ghostty >/dev/null 2>&1 && return 0
 
-  local os_id os_like ubuntu_codename apt_candidate
+  local os_id os_like ubuntu_codename
   os_id="$(. /etc/os-release 2>/dev/null; printf '%s' "${ID:-}")"
   os_like="$(. /etc/os-release 2>/dev/null; printf '%s' "${ID_LIKE:-}")"
   ubuntu_codename="$(. /etc/os-release 2>/dev/null; printf '%s' "${UBUNTU_CODENAME:-}")"
 
   case "$os_id" in
     ubuntu)
+      ask_to_install "Ghostty is required on Linux but is not installed. Install it now? The installer will use Ubuntu's repository when available, otherwise the Ghostty community PPA."
+      run_as_root apt-get update
       if apt-cache policy ghostty 2>/dev/null | grep -Eq 'Candidate: [^ (]'; then
-        ask_to_install "Ghostty is required on Linux but is not installed. Install it from the Ubuntu package repository?"
-        run_as_root apt-get update
         run_as_root apt-get install -y ghostty
       else
-        ask_to_install "Ghostty is required on Linux but is not installed. Add the Ghostty Ubuntu community PPA and install it?"
         if ! command -v add-apt-repository >/dev/null 2>&1; then
-          run_as_root apt-get update
           run_as_root apt-get install -y software-properties-common
         fi
         run_as_root add-apt-repository -y ppa:mkasberg/ghostty-ubuntu
         run_as_root apt-get update
         run_as_root apt-get install -y ghostty
       fi
+      ;;
+    debian)
+      ask_to_install "Ghostty is required on Linux but is not installed. Run the Ghostty community Debian package installer?"
+      /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/mkasberg/ghostty-ubuntu/HEAD/install.sh)"
       ;;
     linuxmint)
       if [[ "$ubuntu_codename" != noble ]]; then
