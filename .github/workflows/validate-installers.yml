@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check Bash syntax
         run: bash -n install.sh uninstall.sh
+      - name: Test installer choice prompt with repeated Enter
+        run: python3 test/test_install_choice_prompt.py
 
   validate-windows-installer:
     runs-on: windows-latest
