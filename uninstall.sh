@@ -227,3 +227,6 @@ fi
 info "Removed: SlovoKlad program files and installer-created launchers."
 info "Kept: Personal data at $DATA_DIR"
 info "Next step: Open a new terminal session to refresh PATH."
+if [[ "$OS" == Linux ]]; then
+  info "Or refresh the current Bash session with: source ~/.bashrc"
+fi
