@@ -566,6 +566,13 @@ case ":$PATH:" in
     ;;
 esac
 
+# Interactive Bash shells read .bashrc, including terminals that do not load .profile.
+BASHRC="$HOME/.bashrc"
+touch "$BASHRC"
+if ! grep -Fq "export PATH=\"$BIN_DIR:" "$BASHRC"; then
+  printf '\n# SlovoKlad launcher\nexport PATH="%s:$PATH"\n' "$BIN_DIR" >> "$BASHRC"
+fi
+
 # Fish does not read Bash/Zsh profile files. Install a dedicated Fish snippet
 # when Fish is the user's shell or is already configured on this machine.
 if [[ "${SHELL##*/}" == fish ]] || command -v fish >/dev/null 2>&1 || [[ -d "${XDG_CONFIG_HOME:-$HOME/.config}/fish" ]]; then
