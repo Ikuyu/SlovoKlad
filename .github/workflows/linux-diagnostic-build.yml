@@ -152,7 +152,7 @@ jobs:
             load "views/middle_left.rb"
             app = RatatuiRubyApp.allocate
             data = JSON.parse(File.read("example.json", encoding: "utf-8"))
-            rtl = /[\\u0590-\\u08FF\\uFB1D-\\uFEFF]/
+            rtl = /[\u0590-\u08FF\uFB1D-\uFEFF]/
             names = []
             walk = lambda do |value, key = nil|
               case value
