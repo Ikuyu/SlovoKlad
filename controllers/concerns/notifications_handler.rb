@@ -14,10 +14,11 @@ module NotificationHandler
       # Windows: PowerShell inline .NET console frequency beep (werkt ALTIJD)
       system('powershell -Command "[Console]::Beep(800, 150)" &')
     else
-      # Linux / Unix: Fallback naar aplay, paplay, of spd-say indien beschikbaar
+      # Speech Dispatcher is optional; never let its diagnostics corrupt the TUI.
       begin
-        system("spd-say 'beep' &")
-      rescue StandardError
+        pid = Process.spawn('spd-say', 'beep', out: File::NULL, err: File::NULL, pgroup: true)
+        Process.detach(pid)
+      rescue Errno::ENOENT, SystemCallError
         nil
       end
       print "\a"
