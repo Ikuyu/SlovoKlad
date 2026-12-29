@@ -14,9 +14,9 @@ module NotificationHandler
       # Windows: PowerShell inline .NET console frequency beep (werkt ALTIJD)
       system('powershell -Command "[Console]::Beep(800, 150)" &')
     else
-      # Linux / Unix: Fallback naar aplay, paplay, of spd-say indien beschikbaar
+      # Linux / Unix: Keep optional speech-dispatcher feedback silent when unavailable.
       begin
-        system("spd-say 'beep' &")
+        system("spd-say 'beep' >/dev/null 2>&1 &")
       rescue StandardError
         nil
       end
