@@ -98,7 +98,7 @@ jobs:
           set -euo pipefail
           bundle exec ruby -Ilib -rjson -r./lib/ratin_field -e '
             data = JSON.parse(File.read("example.json", encoding: "utf-8"))
-            rtl = /[\\u0590-\\u08FF\\uFB1D-\\uFEFF]/
+            rtl = /[\u0590-\u08FF\uFB1D-\uFEFF]/
             strings = []
             walk = lambda do |value|
               case value
@@ -110,7 +110,7 @@ jobs:
             walk.call(data)
             raise "No RTL strings found in example.json" if strings.empty?
             strings.each_with_index do |sample, index|
-              [sample, "\\u2066#{sample}\\u2069"].each do |candidate|
+              [sample, "\u2066#{sample}\u2069"].each do |candidate|
                 layout = RatinField.app_visual_layout(candidate)
                 rendered = layout.map { |item| item[:char] }.join
                 raise "Invalid bidi layout for example RTL string #{index + 1}" if rendered.empty? || rendered.codepoints.length != candidate.codepoints.length
