@@ -291,7 +291,7 @@ jobs:
       - name: Set isolated diagnostic version
         shell: bash
         run: |
-          version="0.16.4-fribidi-test.${GITHUB_RUN_NUMBER}"
+          version="0.16.5-fribidi-test.${GITHUB_RUN_NUMBER}"
           VERSION="$version" python - <<'PY'
           import os
           from pathlib import Path
