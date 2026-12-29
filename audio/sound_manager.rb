@@ -375,7 +375,7 @@ module SoundManager
         when :chime then 'chime.mp3'
         when :draw_card then 'draw_card.mp3'
         when :next then 'next.mp3'
-        when :beep then 'beep.wav'
+        when :beep then 'mac_beep.mp3'
         end
 
       return unless filename
