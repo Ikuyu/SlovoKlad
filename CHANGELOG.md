@@ -1,3 +1,8 @@
+## v0.16.5 - 2026-12-29
+
+- **Linux rendering reliability:** Bypass native FriBidi for plain printable ASCII text, avoiding a native-library crash on affected Linux systems while retaining FriBidi for non-ASCII and right-to-left text.
+- **Linux executable builds:** Build the bundled FriBidi library for the generic x86-64 CPU baseline and allow the build to select an explicit FriBidi library.
+
 ## v0.16.4 - 2026-12-29
 
 - **Linux notifications:** Play a bundled short beep for generic warning and error notifications through the existing audio manager; retain the terminal bell fallback and leave the explicit speech shortcut unchanged.
