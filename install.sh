@@ -680,7 +680,7 @@ GHOSTTY
   else
     info "SlovoKlad Ghostty settings already exist in config.ghostty; skipping."
   fi
-fifi
+fi
 
 if [[ "$INSTALL_MODE" == source && "$OS" == macos ]]; then
   FRIBIDI_LIB_DIR="$(pkg-config --variable=libdir fribidi 2>/dev/null || true)"
