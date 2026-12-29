@@ -142,6 +142,36 @@ jobs:
             puts "PASS: #{strings.length} RTL example strings, each tested both plain and isolated."
           '
 
+      - name: Exercise actual tree-name rendering on an Ivy Bridge CPU
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ivybridge-tree-home"
+          BUNDLE_GEMFILE="$GITHUB_WORKSPACE/Gemfile" RUBYOPT="-rbundler/setup" env HOME="$RUNNER_TEMP/ivybridge-tree-home" XDG_CONFIG_HOME="$RUNNER_TEMP/ivybridge-tree-home/.config" XDG_DATA_HOME="$RUNNER_TEMP/ivybridge-tree-home/.local/share" qemu-x86_64 -cpu IvyBridge -L / "$(command -v ruby)" -Ilib -rjson -runicode/display_width -r./lib/ratin_field -e '
+            class RatatuiRubyApp; end
+            load "views/middle_left.rb"
+            app = RatatuiRubyApp.allocate
+            data = JSON.parse(File.read("example.json", encoding: "utf-8"))
+            rtl = /[\\u0590-\\u08FF\\uFB1D-\\uFEFF]/
+            names = []
+            walk = lambda do |value, key = nil|
+              case value
+              when Hash
+                value.each { |child_key, child| walk.call(child, child_key) }
+              when Array
+                value.each { |child| walk.call(child, key) }
+              when String
+                names << value if key == "name" && value.match?(rtl)
+              end
+            end
+            walk.call(data)
+            raise "No RTL tree names found in example.json" if names.empty?
+            names.each_with_index do |name, index|
+              rendered = app.send(:truncate_node_name, name, 1, 36)
+              raise "Tree rendering returned an empty name at index #{index + 1}" if rendered.empty?
+            end
+            puts "PASS: actual tree-name truncation rendered #{names.length} RTL names with Ubuntu FriBidi on Ivy Bridge."
+          '
       - name: Stress-test FriBidi Unicode ranges and long RTL runs
         shell: bash
         run: |
