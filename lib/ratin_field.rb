@@ -1424,6 +1424,21 @@ class RatinField
 
     return @bidi_layout_cache if @bidi_layout_cache_signature == text
 
+    # Plain printable ASCII has no bidirectional reordering or Arabic shaping.
+    # Keep it out of the native FriBidi path, which can fault on some Linux CPUs.
+    if text.ascii_only? && text.match?(/\A[\x20-\x7E]*\z/)
+      @bidi_layout_cache = text.scan(/\X/).each_with_index.map do |cluster, index|
+        {
+          char: cluster,
+          logical_index: index,
+          logical_end: index + 1,
+          bidi_level: 0
+        }
+      end
+      @bidi_layout_cache_signature = text
+      return @bidi_layout_cache
+    end
+
     # Pass the original text to FriBidi without a synthetic prefix.
     processed_text = text
 
