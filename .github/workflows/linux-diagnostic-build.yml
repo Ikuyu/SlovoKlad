@@ -92,6 +92,29 @@ jobs:
             puts "Ubuntu 22.04 system FriBidi layout self-test passed."
           '
 
+      - name: Exercise Ubuntu system FriBidi on an Ivy Bridge CPU
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y qemu-user
+          mkdir -p "$RUNNER_TEMP/ivybridge-fribidi-home"
+          BUNDLE_GEMFILE="$GITHUB_WORKSPACE/Gemfile" RUBYOPT="-rbundler/setup" env HOME="$RUNNER_TEMP/ivybridge-fribidi-home" XDG_CONFIG_HOME="$RUNNER_TEMP/ivybridge-fribidi-home/.config" XDG_DATA_HOME="$RUNNER_TEMP/ivybridge-fribidi-home/.local/share" qemu-x86_64 -cpu IvyBridge -L / "$(command -v ruby)" -Ilib -r./lib/ratin_field -e '
+            samples = {
+              "Arabic joining and shaping" => "العَرَبِيَّة",
+              "Hebrew right-to-left layout" => "שלום עולם",
+              "Mixed Arabic, Hebrew, and Latin layout" => "SlovoKlad — שלום — العربية 123",
+              "Long Arabic run" => ("العَرَبِيَّة שלום " * 128)
+            }
+            samples.each do |label, sample|
+              layout = RatinField.app_visual_layout(sample)
+              rendered = layout.map { |item| item[:char] }.join
+              raise "#{label} returned an invalid layout" if rendered.empty? || rendered.codepoints.length != sample.codepoints.length
+              puts "PASS: #{label}"
+            end
+            puts "Ubuntu system FriBidi on emulated Ivy Bridge passed."
+          '
+
       - name: Exercise all RTL text in the example dataset
         shell: bash
         run: |
