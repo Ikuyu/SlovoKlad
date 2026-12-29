@@ -142,6 +142,28 @@ jobs:
             puts "PASS: #{strings.length} RTL example strings, each tested both plain and isolated."
           '
 
+      - name: Verify plain ASCII tree rendering bypasses FriBidi
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ivybridge-ascii-home"
+          BUNDLE_GEMFILE="$GITHUB_WORKSPACE/Gemfile" RUBYOPT="-rbundler/setup" env HOME="$RUNNER_TEMP/ivybridge-ascii-home" XDG_CONFIG_HOME="$RUNNER_TEMP/ivybridge-ascii-home/.config" XDG_DATA_HOME="$RUNNER_TEMP/ivybridge-ascii-home/.local/share" qemu-x86_64 -cpu IvyBridge -L / "$(command -v ruby)" -Ilib -runicode/display_width -r./lib/ratin_field -e '
+            class RatatuiRubyApp; end
+            load "views/middle_left.rb"
+            %i[fribidi_log2vis fribidi_get_bidi_type fribidi_get_joining_types fribidi_join_arabic fribidi_shape_arabic].each do |method_name|
+              FriBidiNative.define_singleton_method(method_name) { |*| raise "Unexpected FriBidi call: #{method_name}" }
+            end
+            app = RatatuiRubyApp.allocate
+            samples = ["Subject", "Source", "Deck", "New Subject", "English text 123 - ()"]
+            samples.each do |sample|
+              layout = RatinField.app_visual_layout(sample)
+              rendered = layout.map { |item| item[:char] }.join
+              raise "ASCII layout mismatch for #{sample.inspect}" unless rendered == sample
+              tree_name = app.send(:truncate_node_name, sample, 1, 36)
+              raise "ASCII tree rendering mismatch for #{sample.inspect}" unless tree_name.delete("\u2066\u2069") == sample
+            end
+            puts "PASS: #{samples.length} plain ASCII labels rendered without calling any FriBidi function on Ivy Bridge."
+          '
       - name: Exercise every example tree name on an Ivy Bridge CPU
         shell: bash
         run: |
