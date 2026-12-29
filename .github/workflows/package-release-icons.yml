@@ -1,0 +1,204 @@
+name: Package release icons without rebuilding
+
+on:
+  workflow_run:
+    workflows:
+      - Build and publish release executables
+    types:
+      - completed
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful release-build workflow run ID
+        required: true
+        type: string
+      publish:
+        description: Upload the packaged downloads to one.com
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  package:
+    name: Package icons from the matching release build
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       startsWith(github.event.workflow_run.head_branch, 'v')) ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    env:
+      SOURCE_RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || inputs.run_id }}
+    steps:
+      - name: Check out current packaging assets
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Validate source release run and determine version
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run_json="$(curl -fsSL \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID")"
+          workflow_path="$(jq -r '.path' <<<"$run_json")"
+          conclusion="$(jq -r '.conclusion' <<<"$run_json")"
+          tag="$(jq -r '.head_branch' <<<"$run_json")"
+
+          test "$workflow_path" = ".github/workflows/release-build.yml" || {
+            echo "::error::Run $SOURCE_RUN_ID is not the release-build workflow."
+            exit 1
+          }
+          test "$conclusion" = "success" || {
+            echo "::error::Source release run did not succeed: $conclusion"
+            exit 1
+          }
+          [[ "$tag" == v* ]] || {
+            echo "::error::Source run is not for a version tag: $tag"
+            exit 1
+          }
+
+          version="${tag#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Packaging assets for SlovoKlad $tag from run $SOURCE_RUN_ID"
+
+      - name: Download Windows executable from this release run
+        uses: actions/download-artifact@v4
+        with:
+          repository: ${{ github.repository }}
+          run-id: ${{ env.SOURCE_RUN_ID }}
+          github-token: ${{ github.token }}
+          name: windows-x86_64
+          path: windows-assets
+
+      - name: Download macOS Intel executable from this release run
+        uses: actions/download-artifact@v4
+        with:
+          repository: ${{ github.repository }}
+          run-id: ${{ env.SOURCE_RUN_ID }}
+          github-token: ${{ github.token }}
+          name: macos-x86_64
+          path: macos-assets
+
+      - name: Verify binaries and icon assets
+        run: |
+          set -euo pipefail
+          test -s windows-assets/slovoklad-windows-x86_64.exe
+          test -s macos-assets/slovoklad-macos-x86_64
+          test -s assets/logo.png
+          test -s assets/logo.ico
+
+      - name: Create macOS app bundle and Windows companion-icon package
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p packages/SlovoKlad.app/Contents/MacOS
+          mkdir -p packages/SlovoKlad.app/Contents/Resources
+          cp macos-assets/slovoklad-macos-x86_64 packages/SlovoKlad.app/Contents/MacOS/slovoklad
+          chmod 755 packages/SlovoKlad.app/Contents/MacOS/slovoklad
+
+          mkdir -p logo.iconset
+          sips -s format png -z 16 16 assets/logo.png --out logo.iconset/icon_16x16.png >/dev/null
+          sips -s format png -z 32 32 assets/logo.png --out logo.iconset/icon_16x16@2x.png >/dev/null
+          sips -s format png -z 32 32 assets/logo.png --out logo.iconset/icon_32x32.png >/dev/null
+          sips -s format png -z 64 64 assets/logo.png --out logo.iconset/icon_32x32@2x.png >/dev/null
+          sips -s format png -z 128 128 assets/logo.png --out logo.iconset/icon_128x128.png >/dev/null
+          sips -s format png -z 256 256 assets/logo.png --out logo.iconset/icon_128x128@2x.png >/dev/null
+          sips -s format png -z 256 256 assets/logo.png --out logo.iconset/icon_256x256.png >/dev/null
+          sips -s format png -z 512 512 assets/logo.png --out logo.iconset/icon_256x256@2x.png >/dev/null
+          sips -s format png -z 512 512 assets/logo.png --out logo.iconset/icon_512x512.png >/dev/null
+          sips -s format png -z 1024 1024 assets/logo.png --out logo.iconset/icon_512x512@2x.png >/dev/null
+          iconutil -c icns logo.iconset -o packages/SlovoKlad.app/Contents/Resources/logo.icns
+
+          cat > packages/SlovoKlad.app/Contents/Info.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleExecutable</key><string>slovoklad</string>
+            <key>CFBundleIdentifier</key><string>nu.tope.slovoklad</string>
+            <key>CFBundleName</key><string>SlovoKlad</string>
+            <key>CFBundleDisplayName</key><string>SlovoKlad</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleIconFile</key><string>logo</string>
+            <key>CFBundleShortVersionString</key><string>$RELEASE_VERSION</string>
+            <key>CFBundleVersion</key><string>$RELEASE_VERSION</string>
+          </dict>
+          </plist>
+          PLIST
+
+          ditto -c -k --sequesterRsrc --keepParent packages/SlovoKlad.app packages/SlovoKlad-macos-x86_64.zip
+
+          mkdir -p packages/SlovoKlad-windows-x86_64
+          cp windows-assets/slovoklad-windows-x86_64.exe packages/SlovoKlad-windows-x86_64/
+          cp assets/logo.ico packages/SlovoKlad-windows-x86_64/
+          cat > packages/SlovoKlad-windows-x86_64/LEESMI.txt <<'TXT'
+          SlovoKlad voor Windows x86_64
+
+          Bevat:
+          - slovoklad-windows-x86_64.exe: de bestaande release-executable
+          - logo.ico: het Windows-pictogrambestand
+
+          Het ICO-bestand is meegeleverd als apart bestand. Het pictogram is niet
+          in de executable ingebed; achteraf wijzigen van de Tebako-executable
+          beschadigt de meegeleverde runtime.
+          TXT
+          ditto -c -k --sequesterRsrc --keepParent packages/SlovoKlad-windows-x86_64 packages/SlovoKlad-windows-x86_64.zip
+
+          cp packages/SlovoKlad.app/Contents/Resources/logo.icns packages/logo.icns
+          cp assets/logo.ico packages/logo.ico
+          ls -lh packages/*.zip packages/logo.*
+
+      - name: Upload package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: slovoklad-icon-packages
+          path: |
+            packages/SlovoKlad-macos-x86_64.zip
+            packages/SlovoKlad-windows-x86_64.zip
+            packages/logo.icns
+            packages/logo.ico
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Install SFTP client
+        if: ${{ github.event_name == 'workflow_run' || inputs.publish }}
+        run: brew install lftp
+
+      - name: Publish icon packages to one.com
+        if: ${{ github.event_name == 'workflow_run' || inputs.publish }}
+        env:
+          ONECOM_SFTP_HOST: ssh.cu3xil2vh.service.one
+          ONECOM_SFTP_USERNAME: cu3xil2vh_ssh
+          ONECOM_SFTP_PASSWORD: ${{ secrets.ONECOM_SFTP_PASSWORD }}
+          ONECOM_SFTP_PATH: webroots/www/updates.slovoklad
+        run: |
+          set -euo pipefail
+          test -n "$ONECOM_SFTP_PASSWORD"
+          lftp -u "$ONECOM_SFTP_USERNAME","$ONECOM_SFTP_PASSWORD" "sftp://$ONECOM_SFTP_HOST:22" <<LFTP
+          set sftp:connect-program "ssh -a -x -p 22 -o StrictHostKeyChecking=accept-new"
+          set sftp:auto-confirm yes
+          set net:timeout 30
+          set net:max-retries 2
+          set cmd:fail-exit yes
+          cd "$ONECOM_SFTP_PATH"
+          put packages/SlovoKlad-macos-x86_64.zip
+          put packages/SlovoKlad-windows-x86_64.zip
+          put packages/logo.icns
+          put packages/logo.ico
+          bye
+          LFTP
+
+          curl --fail --silent --show-error --retry 3 --retry-delay 2 -o /dev/null https://tope.nu/updates.slovoklad/SlovoKlad-macos-x86_64.zip
+          curl --fail --silent --show-error --retry 3 --retry-delay 2 -o /dev/null https://tope.nu/updates.slovoklad/SlovoKlad-windows-x86_64.zip
