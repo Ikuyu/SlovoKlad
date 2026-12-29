@@ -142,7 +142,7 @@ jobs:
             puts "PASS: #{strings.length} RTL example strings, each tested both plain and isolated."
           '
 
-      - name: Exercise actual tree-name rendering on an Ivy Bridge CPU
+      - name: Exercise every example tree name on an Ivy Bridge CPU
         shell: bash
         run: |
           set -euo pipefail
@@ -152,7 +152,6 @@ jobs:
             load "views/middle_left.rb"
             app = RatatuiRubyApp.allocate
             data = JSON.parse(File.read("example.json", encoding: "utf-8"))
-            rtl = /[\u0590-\u08FF\uFB1D-\uFEFF]/
             names = []
             walk = lambda do |value, key = nil|
               case value
@@ -161,16 +160,16 @@ jobs:
               when Array
                 value.each { |child| walk.call(child, key) }
               when String
-                names << value if key == "name" && value.match?(rtl)
+                names << value if key == "name"
               end
             end
             walk.call(data)
-            raise "No RTL tree names found in example.json" if names.empty?
+            raise "No tree names found in example.json" if names.empty?
             names.each_with_index do |name, index|
               rendered = app.send(:truncate_node_name, name, 1, 36)
               raise "Tree rendering returned an empty name at index #{index + 1}" if rendered.empty?
             end
-            puts "PASS: actual tree-name truncation rendered #{names.length} RTL names with Ubuntu FriBidi on Ivy Bridge."
+            puts "PASS: actual tree-name truncation rendered all #{names.length} example names with Ubuntu FriBidi on Ivy Bridge."
           '
       - name: Stress-test FriBidi Unicode ranges and long RTL runs
         shell: bash
