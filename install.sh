@@ -591,18 +591,42 @@ if [[ "$OS" == linux ]] && command -v fc-cache >/dev/null; then
 fi
 
 # Preserve the user's Ghostty config and manage only a clearly marked block.
+# Ghostty 1.2.3+ uses config.ghostty; the legacy config file is loaded first.
 if command -v ghostty >/dev/null || [[ -n "${GHOSTTY_APP:-}" ]] || [[ -d "$HOME/.config/ghostty" ]]; then
   GHOSTTY_DIR="$HOME/.config/ghostty"
-  GHOSTTY_CONFIG="$GHOSTTY_DIR/config"
+  GHOSTTY_CONFIG="$GHOSTTY_DIR/config.ghostty"
+  LEGACY_GHOSTTY_CONFIG="$GHOSTTY_DIR/config"
+  MANAGED_START='# >>> SLOVOKLAD MANAGED SETTINGS >>>'
+  MANAGED_END='# <<< SLOVOKLAD MANAGED SETTINGS <<<'
   mkdir -p "$GHOSTTY_DIR"
-  if [[ -f "$GHOSTTY_CONFIG" ]]; then
-    cp -p "$GHOSTTY_CONFIG" "$GHOSTTY_CONFIG.slovoklad-backup-$BACKUP_SUFFIX"
-  else
-    : > "$GHOSTTY_CONFIG"
+
+  [[ ! -f "$GHOSTTY_CONFIG" ]] || cp -p "$GHOSTTY_CONFIG" "$GHOSTTY_CONFIG.slovoklad-backup-$BACKUP_SUFFIX"
+  if [[ -f "$LEGACY_GHOSTTY_CONFIG" ]] &&
+     grep -qF "$MANAGED_START" "$LEGACY_GHOSTTY_CONFIG" &&
+     grep -qF "$MANAGED_END" "$LEGACY_GHOSTTY_CONFIG"; then
+    cp -p "$LEGACY_GHOSTTY_CONFIG" "$LEGACY_GHOSTTY_CONFIG.slovoklad-backup-$BACKUP_SUFFIX"
+    LEGACY_BLOCK_TMP="$FONT_TMP/ghostty-legacy-managed-block"
+    LEGACY_CLEAN_TMP="$FONT_TMP/ghostty-legacy-clean"
+    awk -v start="$MANAGED_START" -v end="$MANAGED_END" '
+      $0 == start { capture=1 }
+      capture { print }
+      $0 == end { capture=0 }
+    ' "$LEGACY_GHOSTTY_CONFIG" > "$LEGACY_BLOCK_TMP"
+    awk -v start="$MANAGED_START" -v end="$MANAGED_END" '
+      $0 == start { skip=1; next }
+      skip && $0 == end { skip=0; next }
+      !skip { print }
+    ' "$LEGACY_GHOSTTY_CONFIG" > "$LEGACY_CLEAN_TMP"
+    mv "$LEGACY_CLEAN_TMP" "$LEGACY_GHOSTTY_CONFIG"
+    if ! grep -qF "$MANAGED_START" "$GHOSTTY_CONFIG" 2>/dev/null; then
+      cat "$LEGACY_BLOCK_TMP" >> "$GHOSTTY_CONFIG"
+      info "Moved the existing SlovoKlad Ghostty settings to config.ghostty."
+    fi
   fi
-  if ! grep -q '^# >>> SLOVOKLAD MANAGED SETTINGS >>>$' "$GHOSTTY_CONFIG"; then
+
+  if ! grep -qF "$MANAGED_START" "$GHOSTTY_CONFIG" 2>/dev/null; then
     {
-      printf '\n# >>> SLOVOKLAD MANAGED SETTINGS >>>\n'
+      printf '\n%s\n' "$MANAGED_START"
       printf 'mouse-shift-capture = true\n'
       printf 'font-family = "JetBrains Mono"\n'
       printf 'font-family = "Victor Mono"\n'
@@ -652,11 +676,11 @@ keybind = ctrl+quote=text:\u{0301}
 # <<< SLOVOKLAD MANAGED SETTINGS <<<
 GHOSTTY
     } >> "$GHOSTTY_CONFIG"
-    info "Added SlovoKlad Ghostty settings and keybindings."
+    info "Added SlovoKlad Ghostty settings and keybindings to config.ghostty."
   else
-    info "SlovoKlad Ghostty settings already exist; skipping."
+    info "SlovoKlad Ghostty settings already exist in config.ghostty; skipping."
   fi
-fi
+fifi
 
 if [[ "$INSTALL_MODE" == source && "$OS" == macos ]]; then
   FRIBIDI_LIB_DIR="$(pkg-config --variable=libdir fribidi 2>/dev/null || true)"
