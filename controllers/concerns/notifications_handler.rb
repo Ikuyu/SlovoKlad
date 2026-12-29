@@ -14,10 +14,14 @@ module NotificationHandler
       # Windows: PowerShell inline .NET console frequency beep (werkt ALTIJD)
       system('powershell -Command "[Console]::Beep(800, 150)" &')
     else
-      # Linux / Unix: Use only the terminal bell for ordinary notifications.
-      # Speech is reserved for the explicit '=' shortcut via SpeechHandler.
-      print "\a"
-      $stdout.flush
+      # Linux / Unix: Prefer the system beep utility when available.
+      # Fall back to the terminal bell if it is missing or cannot beep.
+      # Speech remains reserved for the explicit '=' shortcut via SpeechHandler.
+      beeped = system('beep', out: File::NULL, err: File::NULL)
+      unless beeped
+        print "\a"
+        $stdout.flush
+      end
     end
   end
 
