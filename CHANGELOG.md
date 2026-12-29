@@ -1,3 +1,8 @@
+## v0.16.4 - 2026-12-29
+
+- **Linux notifications:** Play a bundled short beep for generic warning and error notifications through the existing audio manager; retain the terminal bell fallback and leave the explicit speech shortcut unchanged.
+- **Linux clipboard setup:** Detect the active X11 or Wayland session and verify the corresponding clipboard commands during installation, including both `wl-copy` and `wl-paste` on Wayland.
+
 ## v0.16.3 - 2026-12-28
 
 - **Study modes:** Standardize empty-selection prompts for Cards drill, Verbs drill, Quiz, Play Memory, Multiple Choice, and Two of a Kind, including Dutch translations.
