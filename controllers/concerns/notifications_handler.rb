@@ -14,12 +14,8 @@ module NotificationHandler
       # Windows: PowerShell inline .NET console frequency beep (werkt ALTIJD)
       system('powershell -Command "[Console]::Beep(800, 150)" &')
     else
-      # Linux / Unix: Keep optional speech-dispatcher feedback silent when unavailable.
-      begin
-        system("spd-say 'beep' >/dev/null 2>&1 &")
-      rescue StandardError
-        nil
-      end
+      # Linux / Unix: Use only the terminal bell for ordinary notifications.
+      # Speech is reserved for the explicit '=' shortcut via SpeechHandler.
       print "\a"
       $stdout.flush
     end
