@@ -37,6 +37,61 @@ permissions:
   contents: read
 
 jobs:
+  compare-ubuntu-system-fribidi:
+    name: Compare system FriBidi on Ubuntu 22.04
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0.10'
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libffi-dev libfribidi-dev libsqlite3-dev libyaml-dev zlib1g-dev libssl-dev libreadline-dev
+
+      - name: Report distro and FriBidi versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat /etc/os-release
+          pkg-config --modversion fribidi
+          dpkg-query -W -f='${Version}\n' libfribidi0 libfribidi-dev
+
+      - name: Install Ruby dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUNDLE_FROZEN=false bundle install
+
+      - name: Exercise source Ruby with Ubuntu 22.04 system FriBidi
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f lib/native/libfribidi.so.0
+          bundle exec ruby -Ilib -r./lib/ratin_field -e '
+            samples = {
+              "Arabic joining and shaping" => "العَرَبِيَّة",
+              "Hebrew right-to-left layout" => "שלום עולם",
+              "Mixed Arabic, Hebrew, and Latin layout" => "SlovoKlad — שלום — العربية 123"
+            }
+            samples.each do |label, sample|
+              layout = RatinField.app_visual_layout(sample)
+              rendered = layout.map { |item| item[:char] }.join
+              raise "#{label} returned an invalid visual layout" if rendered.empty? || rendered.codepoints.length != sample.codepoints.length
+              puts "PASS: #{label}"
+            end
+            puts "Ubuntu 22.04 system FriBidi layout self-test passed."
+          '
+
   build-linux-x86_64:
     name: Build Linux x86_64 executable
     runs-on: ubuntu-24.04
