@@ -1,3 +1,8 @@
+## v0.16.6 - 2026-12-29
+
+- **ASCII rendering and cursor reliability:** Complete the printable-ASCII layout geometry so typing, cursor movement, and caret positioning work correctly while bypassing native FriBidi for plain ASCII text.
+- **Library tree sorting:** Reapply natural tree sorting after opening a library through the command-mode `open` command.
+
 ## v0.16.5 - 2026-12-29
 
 - **Linux rendering reliability:** Bypass native FriBidi for plain printable ASCII text, avoiding a native-library crash on affected Linux systems while retaining FriBidi for non-ASCII and right-to-left text.
