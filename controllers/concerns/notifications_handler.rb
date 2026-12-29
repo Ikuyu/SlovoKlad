@@ -14,11 +14,10 @@ module NotificationHandler
       # Windows: PowerShell inline .NET console frequency beep (werkt ALTIJD)
       system('powershell -Command "[Console]::Beep(800, 150)" &')
     else
-      # Linux / Unix: Prefer the system beep utility when available.
-      # Fall back to the terminal bell if it is missing or cannot beep.
+      # Linux / Unix: Play SlovoKlad's short bundled beep through the audio backend.
       # Speech remains reserved for the explicit '=' shortcut via SpeechHandler.
-      beeped = system('beep', out: File::NULL, err: File::NULL)
-      unless beeped
+      played = defined?(SoundManager) && SoundManager.play(:beep)
+      unless played
         print "\a"
         $stdout.flush
       end
