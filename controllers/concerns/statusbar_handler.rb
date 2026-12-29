@@ -1540,7 +1540,8 @@ module StatusbarInputHandler
       # SUCCESS: The new library was loaded successfully.
       # Immediately update the last-opened filename in AppConfig settings.
       @library.subjects = temp_db.subjects
-      sort_library_tree_layers! if respond_to?(:sort_library_tree_layers!)
+      # Match CLI startup: keep the tree naturally sorted after loading a library.
+      sort_library_tree_layers! if respond_to?(:sort_library_tree_layers!, true)
       settings.last_opened_filename = argument_file
       settings.save
       @library_load_error = nil
