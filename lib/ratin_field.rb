@@ -1424,6 +1424,40 @@ class RatinField
 
     return @bidi_layout_cache if @bidi_layout_cache_signature == text
 
+    # Plain printable ASCII is already in logical and visual order. Avoid
+    # entering the native FriBidi path for ordinary tree labels and text.
+    if text.ascii_only? && text.match?(/\\A[\\x20-\\x7E]*\\z/)
+      cell_column = 0
+      logical_offset = 0
+
+      @bidi_layout_cache = text.scan(/\\X/).each_with_index.map do |cluster, visual_index|
+        cluster_length = cluster.codepoints.length
+        logical_indices = (logical_offset...(logical_offset + cluster_length)).to_a
+        cell_width = terminal_cell_width(cluster)
+        cell_start = cell_column
+        cell_end = cell_start + cell_width
+
+        item = {
+          char: cluster,
+          logical_index: logical_offset,
+          logical_end: logical_offset + cluster_length,
+          logical_indices: logical_indices,
+          visual_index: visual_index,
+          bidi_level: 0,
+          cell_width: cell_width,
+          cell_start: cell_start,
+          cell_end: cell_end
+        }
+
+        logical_offset += cluster_length
+        cell_column = cell_end
+        item
+      end
+
+      @bidi_layout_cache_signature = text
+      return @bidi_layout_cache
+    end
+
     # Pass the original text to FriBidi without a synthetic prefix.
     processed_text = text
 
