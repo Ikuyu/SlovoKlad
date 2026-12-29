@@ -1428,11 +1428,19 @@ class RatinField
     # Keep it out of the native FriBidi path, which can fault on some Linux CPUs.
     if text.ascii_only? && text.match?(/\A[\x20-\x7E]*\z/)
       @bidi_layout_cache = text.scan(/\X/).each_with_index.map do |cluster, index|
+        cell_start = index
+        cell_width = 1
+
         {
           char: cluster,
           logical_index: index,
           logical_end: index + 1,
-          bidi_level: 0
+          logical_indices: [index],
+          visual_index: index,
+          bidi_level: 0,
+          cell_width: cell_width,
+          cell_start: cell_start,
+          cell_end: cell_start + cell_width
         }
       end
       @bidi_layout_cache_signature = text
