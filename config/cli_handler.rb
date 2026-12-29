@@ -347,6 +347,24 @@ module CliHandler
 
   # Exercise the exact bundled FriBidi layout path without starting the TUI.
   private_class_method def self.run_fribidi_self_test!
+    # The first-run tree contains only these printable ASCII labels. Prove
+    # that rendering them never enters the native FriBidi function.
+    native_log2vis = FriBidiNative.method(:fribidi_log2vis)
+    FriBidiNative.define_singleton_method(:fribidi_log2vis) do |*|
+      raise 'Printable ASCII unexpectedly called FriBidi'
+    end
+
+    begin
+      %w[Subject Source Deck].each do |sample|
+        layout = RatinField.app_visual_layout(sample)
+        rendered = layout.map { |item| item[:char] }.join
+        raise "ASCII tree label was rendered incorrectly: #{sample}" unless rendered == sample
+        puts "PASS: ASCII tree label #{sample} bypasses FriBidi"
+      end
+    ensure
+      FriBidiNative.define_singleton_method(:fribidi_log2vis, native_log2vis)
+    end
+
     samples = {
       'Arabic joining and shaping' => 'العَرَبِيَّة',
       'Hebrew right-to-left layout' => 'שלום עולם',
