@@ -184,11 +184,23 @@ ensure_ghostty_installed
 
 ensure_clipboard_dependency() {
   [[ "$OS" == linux ]] || return 0
-  if command -v xsel >/dev/null 2>&1 ||
-     command -v xclip >/dev/null 2>&1 ||
-     command -v wl-copy >/dev/null 2>&1; then
-    return 0
+
+  local wayland_session=0
+  if [[ -n "${WAYLAND_DISPLAY:-}" || "${XDG_SESSION_TYPE:-}" == wayland ]]; then
+    wayland_session=1
   fi
+
+  clipboard_backend_available() {
+    if [[ "$wayland_session" -eq 1 ]]; then
+      command -v wl-copy >/dev/null 2>&1 &&
+        command -v wl-paste >/dev/null 2>&1
+    else
+      command -v xsel >/dev/null 2>&1 ||
+        command -v xclip >/dev/null 2>&1
+    fi
+  }
+
+  clipboard_backend_available && return 0
 
   local os_id os_like manager
   local -a packages
@@ -212,11 +224,15 @@ ensure_clipboard_dependency() {
       packages=(xclip xsel wl-clipboard)
       ;;
     *)
-      fail "A clipboard helper (xclip, xsel, or wl-clipboard) is required, but automatic installation is not configured for this Linux distribution ($os_id)."
+      fail "A clipboard helper for the active display session is required, but automatic installation is not configured for this Linux distribution ($os_id)."
       ;;
   esac
 
-  ask_to_install "SlovoKlad needs a clipboard helper for copy and paste. Install xclip, xsel, and wl-clipboard using $manager?"
+  if [[ "$wayland_session" -eq 1 ]]; then
+    ask_to_install "SlovoKlad needs wl-copy and wl-paste for this Wayland session. Install xclip, xsel, and wl-clipboard using $manager?"
+  else
+    ask_to_install "SlovoKlad needs xsel or xclip for this X11 session. Install xclip, xsel, and wl-clipboard using $manager?"
+  fi
   case "$manager" in
     apt-get) run_as_root apt-get update; run_as_root apt-get install -y "${packages[@]}" ;;
     dnf) run_as_root dnf install -y "${packages[@]}" ;;
@@ -224,11 +240,7 @@ ensure_clipboard_dependency() {
     pacman) run_as_root pacman -S --needed --noconfirm "${packages[@]}" ;;
   esac
 
-  if ! command -v xsel >/dev/null 2>&1 &&
-     ! command -v xclip >/dev/null 2>&1 &&
-     ! command -v wl-copy >/dev/null 2>&1; then
-    fail "Clipboard helper installation did not complete successfully."
-  fi
+  clipboard_backend_available || fail "Clipboard helper installation did not provide the commands required by the active display session."
   info "Clipboard support is installed."
 }
 
