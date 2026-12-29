@@ -119,6 +119,34 @@ jobs:
             puts "PASS: #{strings.length} RTL example strings, each tested both plain and isolated."
           '
 
+      - name: Stress-test FriBidi Unicode ranges and long RTL runs
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle exec ruby -Ilib -r./lib/ratin_field -e '
+            ranges = [0x0600..0x08FF, 0xFB50..0xFEFF]
+            tested = 0
+            ranges.each do |range|
+              range.each do |codepoint|
+                sample = [codepoint].pack("U*")
+                layout = RatinField.app_visual_layout(sample)
+                raise "Invalid layout at U+%04X" % codepoint if layout.empty? || layout.map { |item| item[:char] }.join.codepoints.length != 1
+                tested += 1
+              end
+            end
+            samples = [
+              (0x0621..0x064A).map { |cp| [cp].pack("U*") }.join * 8,
+              "العَرَبِيَّة שלום עולם " * 128,
+              (0x0600..0x08FF).map { |cp| [cp].pack("U*") }.join
+            ]
+            samples.each_with_index do |sample, index|
+              layout = RatinField.app_visual_layout(sample)
+              rendered = layout.map { |item| item[:char] }.join
+              raise "Invalid long RTL layout #{index + 1}" if rendered.empty? || rendered.codepoints.length != sample.codepoints.length
+            end
+            puts "PASS: #{tested} individual Arabic codepoints and #{samples.length} long RTL sequences."
+          '
+
   build-linux-x86_64:
     name: Build Linux x86_64 executable
     runs-on: ubuntu-24.04
