@@ -465,7 +465,7 @@ module VerbTableDrillInputHandler
         revealed << current
         SoundManager.play(:select)
       else
-        revealed.clear
+        # Keep previously revealed cells visible while moving horizontally.
         position = eligible.index(current)
         direction = %w[left h b].include?(normalized) ? -1 : 1
         target_position = position && position + direction
