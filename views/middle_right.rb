@@ -1048,7 +1048,7 @@ def build_table_cells(card, widths, row_style, highlight_style, search_regex, ma
   right_padding = padding_total - left_padding
 
   indicator_fg = if selected_row
-                   row_style[:bg]
+                   settings.theme_item(:selected_row_foreground)
                  else
                    (marked_row ? settings.theme_item(:selected_row_background) : row_style[:fg])
                  end
