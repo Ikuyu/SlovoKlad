@@ -905,9 +905,13 @@ module PopupInputHandler
   def normalize_popup_modifiers(modifiers)
     mods = Array(modifiers).map { |m| m.to_s.downcase }
     {
-      ctrl: mods.include?('ctrl') || mods.include?('control') || mods.include?('control'),
+      ctrl: mods.include?('ctrl') || mods.include?('control'),
       shift: mods.include?('shift'),
-      alt: mods.include?('alt') || mods.include?('option') || mods.include?('meta'  def switch_help_tab(popup, key_down, mods = {}, key_raw = key_down)
+      alt: mods.include?('alt') || mods.include?('option') || mods.include?('meta')
+    }
+  end
+
+  def switch_help_tab(popup, key_down, mods = {}, key_raw = key_down)
     settings = AppConfig.settings
 
     tabs = {
@@ -972,9 +976,6 @@ module PopupInputHandler
     end
 
     true
-  end
-
-   true
   end
 
   def help_scroll_state(popup)
