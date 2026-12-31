@@ -388,7 +388,15 @@ if [[ "$OS" == macos && -e "/Applications/SlovoKlad.app" ]]; then
   fi
 fi
 if [[ "$OS" == linux && -e "${XDG_DATA_HOME:-$HOME/.local/share}/applications/slovoklad.desktop" ]]; then
-  fail "The desktop launcher already exists; move or remove it before installing."
+  EXISTING_DESKTOP="${XDG_DATA_HOME:-$HOME/.local/share}/applications/slovoklad.desktop"
+  if [[ -f "$EXISTING_DESKTOP" && ! -L "$EXISTING_DESKTOP" ]] &&
+     grep -Fq 'Name=SlovoKlad' "$EXISTING_DESKTOP" &&
+     grep -Fq 'Exec=ghostty ' "$EXISTING_DESKTOP" &&
+     grep -Fq "$BIN_DIR/slovoklad" "$EXISTING_DESKTOP"; then
+    info "An existing SlovoKlad desktop launcher was found; it will be updated."
+  else
+    fail "A different item already exists at $EXISTING_DESKTOP; it will not be overwritten."
+  fi
 fi
 
 RESUME_INSTALL=0
