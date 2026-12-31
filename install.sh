@@ -879,8 +879,10 @@ fi
 
 warn "See INSTALL.md for remaining font prerequisites and terminal-specific instructions."
 if [[ "$TERMINAL_CHOICE" == iterm ]]; then
-  info "To select the profile manually in iTerm2, choose Profiles > SlovoKlad from the menu."
-  info "The SlovoKlad.app launcher opens a window using this profile automatically."
+  info "The SlovoKlad.app launcher opens a window using the SlovoKlad profile automatically."
+  info "For sessions opened directly in iTerm2, set SlovoKlad as the default profile:"
+  info "  1. Open iTerm2 > Settings > Profiles."
+  info "  2. Select SlovoKlad, then choose Other Actions > Set as Default."
   warn "For mouse support, open iTerm2 > Settings > Pointer > General and enable:"
   info "  - Right click reported to apps, does not open menu"
   info "  - ^-Click reported to apps, does not open menu"
