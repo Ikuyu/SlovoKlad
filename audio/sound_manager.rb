@@ -380,7 +380,7 @@ module SoundManager
 
       return unless filename
 
-      path = File.expand_path("audio/#{filename}", Dir.pwd)
+      path = File.expand_path(filename, __dir__)
       return unless File.file?(path)
       return unless native_audio_available?
 
