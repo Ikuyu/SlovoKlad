@@ -276,8 +276,13 @@ if ((Get-Command ghostty -ErrorAction SilentlyContinue) -or (Test-Path (Split-Pa
   if (Test-Path $GhosttyConfig) { Copy-Item $GhosttyConfig "$GhosttyConfig.slovoklad-backup-$BackupStamp" }
   else { New-Item -ItemType File -Path $GhosttyConfig | Out-Null }
   $configText = Get-Content $GhosttyConfig -Raw
-  if ($configText -notmatch '(?m)^# >>> SLOVOKLAD MANAGED SETTINGS >>>$') {
-    Add-Content -Path $GhosttyConfig -Value @'
+  # Replace only the installer-managed block; preserve personal Ghostty settings.
+  $configText = [regex]::Replace(
+    $configText,
+    '(?ms)^# >>> SLOVOKLAD MANAGED SETTINGS >>>\r?\n.*?^# <<< SLOVOKLAD MANAGED SETTINGS <<<\r?\n?',
+    ''
+  )
+  $managedBlock = @'
 
 # >>> SLOVOKLAD MANAGED SETTINGS >>>
 mouse-shift-capture = true
@@ -285,47 +290,22 @@ font-family = "JetBrains Mono"
 font-family = "Victor Mono"
 font-family = "Bloxwap Mono Hebrew"
 font-family = "Bloxwap Mono Arabic"
-keybind = super+a=csi:97;6u
+font-family-italic = "Victor Mono"
+font-style-italic = "Italic"
+font-style = "Regular"
 keybind = ctrl+shift+a=csi:97;6u
-keybind = super+c=text:\x03
-keybind = super+v=text:\x16
-keybind = super+shift+c=copy_to_clipboard
-keybind = super+shift+v=paste_from_clipboard
-keybind = super+x=text:\x18
-keybind = super+z=text:\x1a
-keybind = super+shift+z=text:\x19
 keybind = ctrl+shift+z=csi:122;6u
-keybind = super+backspace=text:\x15
-keybind = super+shift+backspace=text:\x15
 keybind = alt+delete=esc:d
-keybind = super+up=csi:H
-keybind = super+down=csi:F
-keybind = super+left=csi:H
-keybind = super+right=csi:F
 keybind = shift+page_up=csi:5;2~
 keybind = shift+page_down=csi:6;2~
-keybind = super+shift+up=csi:1;10H
-keybind = super+shift+down=csi:1;10F
-keybind = super+shift+left=csi:1;10H
-keybind = super+shift+right=csi:1;10F
-keybind = super+f=text:\x06
-keybind = super+r=text:\x08
-keybind = super+shift+f=text:\x08
 keybind = ctrl+shift+f=csi:102;6u
-keybind = super+g=text:n
-keybind = super+shift+g=text:N
 keybind = ctrl+shift+l=csi:108;6u
 keybind = ctrl+shift+b=csi:98;6u
-keybind = super+physical:one=esc:1
-keybind = super+physical:two=esc:2
-keybind = super+physical:three=esc:3
-keybind = super+physical:four=esc:4
-keybind = super+physical:five=esc:5
 keybind = ctrl+quote=text:\u{0301}
 # <<< SLOVOKLAD MANAGED SETTINGS <<<
 '@
-    Info 'Added SlovoKlad Ghostty settings and keybindings.'
-  } else { Write-Warning 'Existing SlovoKlad Ghostty block detected; left it unchanged.' }
+  [System.IO.File]::WriteAllText($GhosttyConfig, $configText.TrimEnd() + [Environment]::NewLine + $managedBlock.TrimStart() + [Environment]::NewLine)
+  Info 'Updated SlovoKlad Ghostty settings and platform-compatible keybindings.'
 }
 
 New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
