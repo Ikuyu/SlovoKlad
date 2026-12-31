@@ -382,10 +382,6 @@ class RatatuiRubyApp
     active_lang = settings.language
     is_handwritten = settings.handwritten?(active_lang)
 
-    is_latin_or_common = lambda do |char|
-      char =~ /\A[\p{Latin}0-9\s[:punct:]]\z/
-    end
-
     if settings.alternate_rows_enabled
       max_visible_rows.times do |index|
         absolute_idx = @drill_viewport_start + index
@@ -491,13 +487,9 @@ class RatatuiRubyApp
       # 🌲 LINKERKOLOM: SOLID PARAGRAPH RENDERING (POPUP & TABLE PARITY)
       # =========================================================================
       # Send the string to the terminal in one operation within its Rect bounds.
-      left_line = RatatuiRuby::Text::Line.new(spans: [
-                                                RatatuiRuby::Text::Span.new(content: final_left_str, style: row_style)
-                                              ])
-
-      if is_handwritten && final_left_str.chars.any? { |c| !is_latin_or_common.call(c) }
-        left_line.spans.first.style[:modifiers] = Array(left_line.spans.first.style[:modifiers]) | [:italic]
-      end
+      left_line = build_study_handwritten_line(
+        tui, final_left_str, row_style, is_handwritten
+      )
 
       frame.render_widget(
         RatatuiRuby::Widgets::Paragraph.new(text: left_line, alignment: :right,
@@ -508,14 +500,9 @@ class RatatuiRubyApp
       # =========================================================================
       # 🌲 RECHTERKOLOM: SOLID PARAGRAPH RENDERING (POPUP & TABLE PARITY)
       # =========================================================================
-      right_line = RatatuiRuby::Text::Line.new(spans: [
-                                                 RatatuiRuby::Text::Span.new(content: final_right_str,
-                                                                             style: row_style)
-                                               ])
-
-      if is_handwritten && final_right_str.chars.any? { |c| !is_latin_or_common.call(c) }
-        right_line.spans.first.style[:modifiers] = Array(right_line.spans.first.style[:modifiers]) | [:italic]
-      end
+      right_line = build_study_handwritten_line(
+        tui, final_right_str, row_style, is_handwritten
+      )
 
       frame.render_widget(
         RatatuiRuby::Widgets::Paragraph.new(text: right_line, alignment: :left,
