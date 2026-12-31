@@ -1436,7 +1436,7 @@ def highlighted_spans(text, base_style, highlight_style, regex, is_row_selected 
 
       if segment.empty?
         segment << grapheme
-      elsif is_latin_or_common.call(segment.chars.first) == is_latin_or_common.call(first_char)
+      elsif is_ascii_or_cyrillic.call(segment.chars.first) == is_ascii_or_cyrillic.call(first_char)
         segment << grapheme
       else
         spans << RatatuiRuby::Text::Span.new(content: segment, style: build_span_style.call(base_style, segment))
