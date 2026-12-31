@@ -1,5 +1,5 @@
 # Personal appearance and behavior
-theme = iTerm2 Dark Background
+# theme = iTerm2 Dark Background
 background = #000000
 
 shell-integration = none
