@@ -119,6 +119,7 @@ class Settings
     # Create the user config file on first launch so the platform folder exists
     # even when the user exits without changing a setting.
     save unless File.exist?(AppConfig::CONFIG_FILE)
+    notify_iterm2_handwritten_state
   end
 
   # Handwritten is a global display preference, independent of content language.
@@ -129,6 +130,19 @@ class Settings
 
   def toggle_handwritten(_lang_key = nil)
     @handwritten_enabled = !@handwritten_enabled
+    notify_iterm2_handwritten_state
+  end
+
+  # iTerm2's AutoLaunch helper watches this session variable and changes only
+  # the ASCII Normal Font. Other terminals ignore this proprietary OSC.
+  def notify_iterm2_handwritten_state
+    return unless ENV['TERM_PROGRAM'] == 'iTerm.app'
+
+    encoded_state = @handwritten_enabled ? 'MQ==' : 'MA=='
+    $stdout.write("\e]1337;SetUserVar=slovokladHandwritten=#{encoded_state}\a")
+    $stdout.flush
+  rescue IOError, SystemCallError
+    nil
   end
 
   def corrupt_on_load=(value)
