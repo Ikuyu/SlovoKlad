@@ -653,8 +653,10 @@ module TableInputHandler
 
     @library_dirty = true
 
-    # Clear the selection checkmarks so the result is visible immediately.
+    # Clear the completed selection and its range anchor.
     @selected_table_rows = []
+    @selection_anchor = nil
+    @table_shift_selection_active = false
 
     true
   end
