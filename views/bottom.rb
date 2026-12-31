@@ -141,10 +141,6 @@ def draw_bottom_region(tui, frame, region)
       active_lang = settings.language
       is_handwritten = settings.handwritten?(active_lang)
 
-      is_ascii_or_cyrillic = lambda do |char|
-        char.match?(/\A(?:[\x00-\x7F]|\p{Cyrillic})\z/)
-      end
-
       if is_handwritten
         visible_spans = visible_spans.map do |old_span|
           char_content = old_span.content.to_s
@@ -152,8 +148,8 @@ def draw_bottom_region(tui, frame, region)
           # Bouw een veilige kopie van de karakterstijl
           final_style = old_span.style ? old_span.style.dup : {}
 
-          # F3 selects the italic face for ASCII and Cyrillic only.
-          if is_ascii_or_cyrillic.call(char_content)
+          # Preserve the existing handwritten treatment for the input prompt.
+          unless char_content.match?(/\A[\p{Latin}0-9\s[:punct:]]*\z/)
             final_style[:modifiers] = Array(final_style[:modifiers]) | [:italic]
           end
 
