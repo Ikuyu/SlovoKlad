@@ -1560,7 +1560,7 @@ def highlighted_table_cell_spans(raw_text, visual_text, base_style, highlight_st
     result = style.dup
     first_char = text.each_char.find { |c| !c.match?(/\p{M}/) } || text[0]
 
-    if is_handwritten && first_char && !is_latin_or_common.call(first_char)
+    if is_handwritten && first_char && is_ascii_or_cyrillic.call(first_char)
       result[:modifiers] = Array(result[:modifiers]) | [:italic]
     end
 
