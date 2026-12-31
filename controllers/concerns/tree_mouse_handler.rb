@@ -154,6 +154,15 @@ module TreeMouseHandler
 
     sync_indices_from_tree_path if respond_to?(:sync_indices_from_tree_path)
 
+    # The first click from the menu bar only transfers focus to the Tree.
+    # Do not also expand/collapse the clicked node on that same click.
+    if focus_before_switch == :menu
+      @tree_last_click_index = nil
+      @tree_last_click_time = nil
+      @tree_click_pending_path = nil
+      return true
+    end
+
     now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     repeated_click = !has_ctrl && !has_shift &&
                      @tree_last_click_index == index &&
