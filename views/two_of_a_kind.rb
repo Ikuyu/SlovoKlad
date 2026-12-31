@@ -534,10 +534,6 @@ class RatatuiRubyApp
     active_lang = settings.language
     is_handwritten = settings.handwritten?(active_lang)
 
-    is_latin_or_common = lambda do |char|
-      char =~ /\A[\p{Latin}0-9\s[:punct:]]\z/
-    end
-
     # Show the first card at the top and the newest card at the bottom.
     # Kaarten tekenen met dynamische scrollpositie
     scroll_y = geometry[:scroll_y]
@@ -639,17 +635,9 @@ class RatatuiRubyApp
         )
       end
 
-      left_line = RatatuiRuby::Text::Line.new(spans: [
-                                                RatatuiRuby::Text::Span.new(
-                                                  content: formatted_text,
-                                                  style: row_style
-                                                )
-                                              ])
-
-      if is_handwritten && formatted_text.chars.any? { |c| !is_latin_or_common.call(c) }
-        left_line.spans.first.style[:modifiers] =
-          Array(left_line.spans.first.style[:modifiers]) | [:italic]
-      end
+      left_line = build_study_handwritten_line(
+        tui, formatted_text, row_style, is_handwritten
+      )
 
       frame.render_widget(
         RatatuiRuby::Widgets::Paragraph.new(
@@ -662,17 +650,9 @@ class RatatuiRubyApp
         )
       )
 
-      right_line = RatatuiRuby::Text::Line.new(spans: [
-                                                 RatatuiRuby::Text::Span.new(
-                                                   content: formatted_meaning,
-                                                   style: row_style
-                                                 )
-                                               ])
-
-      if is_handwritten && formatted_meaning.chars.any? { |c| !is_latin_or_common.call(c) }
-        right_line.spans.first.style[:modifiers] =
-          Array(right_line.spans.first.style[:modifiers]) | [:italic]
-      end
+      right_line = build_study_handwritten_line(
+        tui, formatted_meaning, row_style, is_handwritten
+      )
 
       frame.render_widget(
         RatatuiRuby::Widgets::Paragraph.new(
