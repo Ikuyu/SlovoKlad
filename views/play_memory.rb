@@ -23,10 +23,6 @@ class RatatuiRubyApp
     background_color = settings.theme_item(:background)
     active_lang = settings.language
     is_handwritten = settings.handwritten?(active_lang)
-    is_latin_or_common = lambda do |char|
-      char =~ /\A[\p{Latin}0-9\s[:punct:]]\z/
-    end
-
     return if render_memory_completion_state(tui, frame, region, settings)
 
     # --------------------------------------------------
@@ -339,27 +335,29 @@ class RatatuiRubyApp
       modifiers: modifiers
     }
 
-    style[:modifiers] |= [:italic] if is_handwritten && raw.match?(/[^\p{Latin}0-9\s[:punct:]]/)
-
     spans = []
+
+    append_styled_part = lambda do |part, crossed_out = false|
+      next if part.empty?
+
+      build_study_handwritten_line(tui, part, style, is_handwritten).spans.each do |span|
+        span_style = span.style.dup
+        if crossed_out
+          span_style[:modifiers] = Array(span_style[:modifiers]) | [:crossed_out]
+        end
+        spans << tui.span(content: span.content, style: span_style)
+      end
+    end
 
     if crossed_out_text && !crossed_out_text.empty?
       parts = display_text.split(crossed_out_text, -1)
 
       parts.each_with_index do |part, index|
-        spans << tui.span(content: part, style: style) unless part.empty?
-
-        next unless index < parts.length - 1
-
-        spans << tui.span(
-          content: crossed_out_text,
-          style: style.merge(
-            modifiers: style[:modifiers] | [:crossed_out]
-          )
-        )
+        append_styled_part.call(part)
+        append_styled_part.call(crossed_out_text, true) if index < parts.length - 1
       end
     else
-      spans << tui.span(content: display_text, style: style)
+      append_styled_part.call(display_text)
     end
 
     paragraph = tui.paragraph(
