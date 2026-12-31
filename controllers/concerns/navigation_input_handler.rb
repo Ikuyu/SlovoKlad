@@ -704,7 +704,7 @@ module NavigationInputHandler
     SoundManager.play(:switch) unless popup_opening
     finalize_navigation_switch(
       focus_before_switch,
-      play_spinner_sound: !popup_opening && false
+      play_spinner_sound: false
     )
   end
 
