@@ -33,7 +33,7 @@ module FontStyleHelper
     # Cyrillic letter and its acute stress mark into separate terminal spans
     # makes the mark render beside the letter instead of above it.
     text.grapheme_clusters.each do |cluster|
-      base_char = cluster.each_char.find { |char| !char.match?(/\\p{M}/) } ||
+      base_char = cluster.each_char.find { |char| !char.match?(/\p{M}/) } ||
                   cluster.each_char.first
       cluster_is_ascii_or_cyrillic = base_char && is_ascii_or_cyrillic.call(base_char)
 
