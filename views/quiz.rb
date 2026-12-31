@@ -144,16 +144,15 @@ class RatatuiRubyApp
     active_lang = AppConfig.settings.language
     is_handwritten = AppConfig.settings.handwritten?(active_lang)
 
-    if is_handwritten && raw.match?(/[^\p{Latin}0-9\s[:punct:]]/)
-      style[:modifiers] = Array(style[:modifiers]) | [:italic]
-    end
+    display_line = build_study_handwritten_line(
+      tui, display_text, style, is_handwritten
+    )
 
     frame.render_widget(
       RatatuiRuby::Widgets::Paragraph.new(
-        text: display_text,
+        text: display_line,
         alignment: is_rtl ? :right : :left,
-        wrap: false,
-        style: style
+        wrap: false
       ),
       RatatuiRuby::Layout::Rect.new(fixed_x, start_y + 2, fixed_w, 1)
     )
