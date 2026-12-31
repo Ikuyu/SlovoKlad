@@ -603,9 +603,13 @@ module TableMouseHandler
                    [current + 1, max_offset].min
                  end
 
-    # Consume wheel events at either boundary as well. The table owns this
-    # scroll gesture even when its viewport cannot move any further.
-    return true if new_offset == current
+    # Keep the table in mouse-scroll mode even at either boundary. Otherwise
+    # table_viewport recalculates the offset to keep the keyboard cursor visible,
+    # which makes the visible rows jump when the mouse moves after a wheel event.
+    if new_offset == current
+      @table_mouse_scroll_active = true
+      return true
+    end
 
     set_table_viewport_offset(new_offset)
 
