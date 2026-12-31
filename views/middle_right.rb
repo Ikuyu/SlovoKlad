@@ -1404,7 +1404,7 @@ def highlighted_spans(text, base_style, highlight_style, regex, is_row_selected 
   build_span_style = lambda do |raw_style, content_str|
     style_copy = raw_style.dup
     # We activeren :italic ALLEEN als de i-toets aan staat ÉN het segment non-Latijns is!
-    if is_handwritten && !is_latin_or_common.call(content_str[0])
+    if is_handwritten && is_ascii_or_cyrillic.call(content_str[0])
       style_copy[:modifiers] = Array(style_copy[:modifiers]) | [:italic]
     end
     style_copy
