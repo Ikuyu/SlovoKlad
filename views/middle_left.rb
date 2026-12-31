@@ -701,7 +701,7 @@ class RatatuiRubyApp
       current_highlight = highlight_map[idx]
 
       # Group the text segments by combining highlight status AND character script type
-      char_type_changed = !segment.empty? && (is_latin_or_common.call(segment[-1]) != is_latin_or_common.call(char))
+      char_type_changed = !segment.empty? && (is_ascii_or_cyrillic.call(segment[-1]) != is_ascii_or_cyrillic.call(char))
 
       if highlighted.nil?
         highlighted = current_highlight
