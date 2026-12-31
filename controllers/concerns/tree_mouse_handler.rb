@@ -156,7 +156,7 @@ module TreeMouseHandler
 
     # The first click from the menu bar or command mode only transfers
     # focus to the Tree. Do not also expand/collapse the clicked node.
-    if %i[menu command_mode].include?(focus_before_switch)
+    if %i[menu command_mode table].include?(focus_before_switch)
       @tree_last_click_index = nil
       @tree_last_click_time = nil
       @tree_click_pending_path = nil
