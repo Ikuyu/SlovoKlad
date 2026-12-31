@@ -603,6 +603,10 @@ module TableMouseHandler
                    [current + 1, max_offset].min
                  end
 
+    # Ignore wheel events at either boundary. Avoid refreshing table state
+    # when the viewport cannot move any further.
+    return false if new_offset == current
+
     set_table_viewport_offset(new_offset)
 
     @table_mouse_scroll_active = true
