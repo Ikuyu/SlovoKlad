@@ -17,7 +17,9 @@ module FontStyleHelper
 
     build_span_style = lambda do |content_str|
       style_copy = base_style.dup
-      if is_handwritten && is_ascii_or_cyrillic.call(content_str)
+      first_char = content_str.each_char.find { |char| !char.match?(/\p{M}/) } ||
+                   content_str.each_char.first
+      if is_handwritten && first_char && is_ascii_or_cyrillic.call(first_char)
         style_copy[:modifiers] = Array(style_copy[:modifiers]) | [:italic]
       end
       style_copy
