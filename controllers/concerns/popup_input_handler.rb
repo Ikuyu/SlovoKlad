@@ -941,8 +941,8 @@ module PopupInputHandler
     ctrl = mods[:ctrl] == true
     previous_key = %w[left h].include?(key_down) && !ctrl
     next_key = %w[right l].include?(key_down) && !ctrl
-    previous_key ||= ctrl && (key_down == 'b' || key_raw == "\x02")
-    next_key ||= ctrl && (key_down == 'f' || key_raw == "\x06")
+    previous_key ||= key_raw == "\x02" || (ctrl && key_down == 'b')
+    next_key ||= key_raw == "\x06" || (ctrl && key_down == 'f')
 
     target_index = if previous_key
                      current_index - 1
