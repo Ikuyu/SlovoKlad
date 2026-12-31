@@ -883,6 +883,7 @@ if [[ "$TERMINAL_CHOICE" == iterm ]]; then
   info "For sessions opened directly in iTerm2, set SlovoKlad as the default profile:"
   info "  1. Open iTerm2 > Settings > Profiles."
   info "  2. Select SlovoKlad, then choose Other Actions > Set as Default."
+  info "  3. Quit iTerm2 completely and start it again for the change to take effect."
   warn "For mouse support, open iTerm2 > Settings > Pointer > General and enable:"
   info "  - Right click reported to apps, does not open menu"
   info "  - ^-Click reported to apps, does not open menu"
