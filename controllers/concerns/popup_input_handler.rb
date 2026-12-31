@@ -938,9 +938,9 @@ module PopupInputHandler
     }
 
     tab_keys = tabs.values
-    current_tab = titles.key do |title_key|
+    current_tab = titles.find do |_tab_key, title_key|
       popup[:title].to_s.strip == settings.language_string(title_key).to_s
-    end
+    end&.first
     current_index = tab_keys.index(current_tab) || 0
     ctrl = mods[:ctrl] == true
     previous_key = %w[left h].include?(key_down) && !ctrl
