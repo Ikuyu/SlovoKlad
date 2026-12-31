@@ -1396,8 +1396,8 @@ def highlighted_spans(text, base_style, highlight_style, regex, is_row_selected 
   settings = AppConfig.settings
 
   # Definieer de waterdichte Latijn/ASCII filter-grendel
-  is_latin_or_common = lambda do |char|
-    char =~ /\A[\p{Latin}0-9\s[:punct:]]\z/
+  is_ascii_or_cyrillic = lambda do |char|
+    char && char.match?(/\A(?:[\x00-\x7F]|\p{Cyrillic})\z/)
   end
 
   # Hulpmethode om modifiers veilig en taalspecifiek te versmelten
