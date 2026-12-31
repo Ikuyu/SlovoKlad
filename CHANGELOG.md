@@ -1,3 +1,7 @@
+## v0.16.9 - 2026-12-31
+
+- **Sound playback:** Resolve bundled sound files relative to the application, so playback does not depend on the current working directory.
+
 ## v0.16.8 - 2026-12-31
 
 - **Installer prompts:** Default required dependency installation and the main uninstall confirmation to Yes; keep optional font removal opt-in.
