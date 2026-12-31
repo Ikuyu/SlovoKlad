@@ -3221,6 +3221,7 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'moved', x:, y: }
+      @table_scroll_blocked_direction = nil
       if @active_focus == :study_focus_mode && @current_study_mode == :memory
         handle_mouse_play_memory_hover(x, y)
       elsif @active_focus == :study_focus_mode && @current_study_mode == :spot_the_differences
@@ -3250,6 +3251,8 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'scroll_up', x:, y: }
+      return false if @table_scroll_blocked_direction == :up
+      @table_scroll_blocked_direction = nil if @table_scroll_blocked_direction == :down
       @mouse_x = x
       @mouse_y = y
       @mouse_hover_active = false
@@ -3274,6 +3277,8 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'scroll_down', x:, y: }
+      return false if @table_scroll_blocked_direction == :down
+      @table_scroll_blocked_direction = nil if @table_scroll_blocked_direction == :up
       @mouse_x = x
       @mouse_y = y
       @mouse_hover_active = false
