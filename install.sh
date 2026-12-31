@@ -638,32 +638,32 @@ if command -v ghostty >/dev/null || [[ -n "${GHOSTTY_APP:-}" ]] || [[ -d "$HOME/
   fi
 
   {
-    printf '\\n%s\\n' "$MANAGED_START"
-    printf 'mouse-shift-capture = true\\n'
-    printf 'font-family = "JetBrains Mono"\\n'
-    printf 'font-family = "Victor Mono"\\n'
-    printf 'font-family = "Bloxwap Mono Hebrew"\\n'
-    printf 'font-family = "Bloxwap Mono Arabic"\\n'
-    printf 'font-family-italic = "Victor Mono"\\n'
-    printf 'font-style-italic = "Italic"\\n'
-    printf 'font-style = "Regular"\\n'
+    printf '\n%s\n' "$MANAGED_START"
+    printf 'mouse-shift-capture = true\n'
+    printf 'font-family = "JetBrains Mono"\n'
+    printf 'font-family = "Victor Mono"\n'
+    printf 'font-family = "Bloxwap Mono Hebrew"\n'
+    printf 'font-family = "Bloxwap Mono Arabic"\n'
+    printf 'font-family-italic = "Victor Mono"\n'
+    printf 'font-style-italic = "Italic"\n'
+    printf 'font-style = "Regular"\n'
     if [[ "$OS" == macos ]]; then
-      printf 'macos-option-as-alt = left\\n'
+      printf 'macos-option-as-alt = left\n'
     fi
     if [[ "$OS" == linux ]]; then
-      cat <<'GHOSTTY' | awk '!/^keybind = super\\+/'
+      cat <<'GHOSTTY' | awk '!/^keybind = super\+/'
 keybind = super+a=csi:97;6u
 keybind = ctrl+shift+a=csi:97;6u
-keybind = super+c=text:\\x03
-keybind = super+v=text:\\x16
+keybind = super+c=text:\x03
+keybind = super+v=text:\x16
 keybind = super+shift+c=copy_to_clipboard
 keybind = super+shift+v=paste_from_clipboard
-keybind = super+x=text:\\x18
-keybind = super+z=text:\\x1a
-keybind = super+shift+z=text:\\x19
+keybind = super+x=text:\x18
+keybind = super+z=text:\x1a
+keybind = super+shift+z=text:\x19
 keybind = ctrl+shift+z=csi:122;6u
-keybind = super+backspace=text:\\x15
-keybind = super+shift+backspace=text:\\x15
+keybind = super+backspace=text:\x15
+keybind = super+shift+backspace=text:\x15
 keybind = alt+delete=esc:d
 keybind = super+up=csi:H
 keybind = super+down=csi:F
@@ -675,9 +675,9 @@ keybind = super+shift+up=csi:1;10H
 keybind = super+shift+down=csi:1;10F
 keybind = super+shift+left=csi:1;10H
 keybind = super+shift+right=csi:1;10F
-keybind = super+f=text:\\x06
-keybind = super+r=text:\\x08
-keybind = super+shift+f=text:\\x08
+keybind = super+f=text:\x06
+keybind = super+r=text:\x08
+keybind = super+shift+f=text:\x08
 keybind = ctrl+shift+f=csi:102;6u
 keybind = super+g=text:n
 keybind = super+shift+g=text:N
@@ -688,22 +688,22 @@ keybind = super+physical:two=esc:2
 keybind = super+physical:three=esc:3
 keybind = super+physical:four=esc:4
 keybind = super+physical:five=esc:5
-keybind = ctrl+quote=text:\\u{0301}
+keybind = ctrl+quote=text:\u{0301}
 GHOSTTY
     else
       cat <<'GHOSTTY'
 keybind = super+a=csi:97;6u
 keybind = ctrl+shift+a=csi:97;6u
-keybind = super+c=text:\\x03
-keybind = super+v=text:\\x16
+keybind = super+c=text:\x03
+keybind = super+v=text:\x16
 keybind = super+shift+c=copy_to_clipboard
 keybind = super+shift+v=paste_from_clipboard
-keybind = super+x=text:\\x18
-keybind = super+z=text:\\x1a
-keybind = super+shift+z=text:\\x19
+keybind = super+x=text:\x18
+keybind = super+z=text:\x1a
+keybind = super+shift+z=text:\x19
 keybind = ctrl+shift+z=csi:122;6u
-keybind = super+backspace=text:\\x15
-keybind = super+shift+backspace=text:\\x15
+keybind = super+backspace=text:\x15
+keybind = super+shift+backspace=text:\x15
 keybind = alt+delete=esc:d
 keybind = super+up=csi:H
 keybind = super+down=csi:F
@@ -715,9 +715,9 @@ keybind = super+shift+up=csi:1;10H
 keybind = super+shift+down=csi:1;10F
 keybind = super+shift+left=csi:1;10H
 keybind = super+shift+right=csi:1;10F
-keybind = super+f=text:\\x06
-keybind = super+r=text:\\x08
-keybind = super+shift+f=text:\\x08
+keybind = super+f=text:\x06
+keybind = super+r=text:\x08
+keybind = super+shift+f=text:\x08
 keybind = ctrl+shift+f=csi:102;6u
 keybind = super+g=text:n
 keybind = super+shift+g=text:N
@@ -728,10 +728,10 @@ keybind = super+physical:two=esc:2
 keybind = super+physical:three=esc:3
 keybind = super+physical:four=esc:4
 keybind = super+physical:five=esc:5
-keybind = ctrl+quote=text:\\u{0301}
+keybind = ctrl+quote=text:\u{0301}
 GHOSTTY
     fi
-    printf '%s\\n' "$MANAGED_END"
+    printf '%s\n' "$MANAGED_END"
   } >> "$GHOSTTY_CONFIG"
   info "Updated SlovoKlad Ghostty settings and keybindings in config.ghostty."
 fi
