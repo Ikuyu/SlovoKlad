@@ -201,6 +201,24 @@ FISH_PATH
   fi
 fi
 
+if [[ "$OS" == Darwin && -f "$INSTALL_DIR/.slovoklad-iterm-font-helper-path" ]]; then
+  ITERM_FONT_HELPER="$(cat "$INSTALL_DIR/.slovoklad-iterm-font-helper-path")"
+  EXPECTED_ITERM_FONT_HELPER="$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/slovoklad_font.py"
+  if [[ "$ITERM_FONT_HELPER" == "$EXPECTED_ITERM_FONT_HELPER" && -f "$ITERM_FONT_HELPER" ]]; then
+    BACKUP_PATH=""
+    if [[ -f "$INSTALL_DIR/.slovoklad-iterm-font-helper-backup-path" ]]; then
+      BACKUP_PATH="$(cat "$INSTALL_DIR/.slovoklad-iterm-font-helper-backup-path")"
+    fi
+    if [[ -n "$BACKUP_PATH" && -f "$BACKUP_PATH" ]]; then
+      cp -p "$BACKUP_PATH" "$ITERM_FONT_HELPER"
+      info "Restored the previous iTerm2 AutoLaunch script."
+    else
+      rm -f "$ITERM_FONT_HELPER"
+      info "Removed the SlovoKlad iTerm2 font helper."
+    fi
+  fi
+fi
+
 if [[ "$OS" == Darwin && -f "$INSTALL_DIR/.slovoklad-iterm-profile-path" ]]; then
   ITERM_PROFILE_FILE="$(cat "$INSTALL_DIR/.slovoklad-iterm-profile-path")"
   EXPECTED_ITERM_PROFILE="$HOME/Library/Application Support/iTerm2/DynamicProfiles/com.ikuyu.slovoklad.json"
