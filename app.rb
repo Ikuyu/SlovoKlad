@@ -3221,7 +3221,6 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'moved', x:, y: }
-      @table_scroll_blocked_direction = nil
       if @active_focus == :study_focus_mode && @current_study_mode == :memory
         handle_mouse_play_memory_hover(x, y)
       elsif @active_focus == :study_focus_mode && @current_study_mode == :spot_the_differences
