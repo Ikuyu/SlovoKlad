@@ -16,17 +16,12 @@ STATE_VARIABLE = "user.slovokladHandwritten"
 ORIGINAL_FONT_VARIABLE = "user.slovokladOriginalNormalFont"
 TARGET_FONT_FAMILY = "VictorMono-Regular"
 SOURCE_FONT_FAMILY = "JetBrainsMono-Regular"
-FONT_PATTERN = re.compile(r"^(.*\\s)(\\d+(?:\\.\\d+)?)(.*)$")
+FONT_PATTERN = re.compile(r"^(.*\s)(\d+(?:\.\d+)?)(.*)$")
 
 
 def font_family(font):
     match = FONT_PATTERN.match(font or "")
     return match.group(1).strip() if match else None
-
-
-def font_size(font):
-    match = FONT_PATTERN.match(font or "")
-    return match.group(2) if match else None
 
 
 def with_font_family(font, family):
