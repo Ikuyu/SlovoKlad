@@ -887,8 +887,8 @@ fi
 
 if [[ "$OS" == linux ]]; then
   info "Example dataset: $DATA_DIR/example.json"
-  info "To use the 'slovoklad' command, open a new terminal window."
-  info "Alternatively, load the updated Bash PATH in this terminal with: source ~/.bashrc"
+  info "The slovoklad command has been added to your PATH."
+  info "To use it now, open a new terminal window, or run: source ~/.bashrc"
   info "Then launch SlovoKlad from Ghostty with: slovoklad"
 fi
 
