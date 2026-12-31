@@ -699,8 +699,13 @@ module NavigationInputHandler
 
     # Every actual panel change should use the same visual navigation feedback,
     # regardless of whether focus changed by keyboard, click, or hover.
-    SoundManager.play(:switch)
-    finalize_navigation_switch(focus_before_switch, play_spinner_sound: false)
+    # Opening a popup is not a panel switch and must stay silent.
+    popup_opening = @active_focus == :popup
+    SoundManager.play(:switch) unless popup_opening
+    finalize_navigation_switch(
+      focus_before_switch,
+      play_spinner_sound: !popup_opening && false
+    )
   end
 
   def finalize_navigation_switch(focus_before_switch, play_spinner: true, play_spinner_sound: true)
