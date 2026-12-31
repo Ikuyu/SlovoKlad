@@ -1,3 +1,11 @@
+## v0.16.7 - 2026-12-31
+
+- **Panel navigation:** Play the switch sound only once and prevent the first click when entering the tree from also toggling a node.
+- **Help navigation:** Add Left/Right, Vim, and Emacs key navigation between help topics.
+- **File feedback:** Show localized line and byte statistics when opening files and use localized units in save confirmations.
+- **Handwritten text:** Add F3 regular/italic switching for ASCII and Cyrillic text in the tree, Deck/Verbs tables, and study exercises; preserve Hebrew and Arabic rendering.
+- **iTerm2 setup:** Document how to make the SlovoKlad profile the default profile.
+
 ## v0.16.6 - 2026-12-29
 
 - **ASCII rendering and cursor reliability:** Complete the printable-ASCII layout geometry so typing, cursor movement, and caret positioning work correctly while bypassing native FriBidi for plain ASCII text.
