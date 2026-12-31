@@ -1546,6 +1546,7 @@ class RatatuiRubyApp
 
       if event
         break if process_application_event(event)
+        drain_table_boundary_scroll_events(tui, @table_scroll_blocked_direction) if @table_scroll_blocked_direction
         next if @popup.active?
       end
 
@@ -2141,6 +2142,12 @@ class RatatuiRubyApp
   end
 
   def poll_application_event(tui)
+    if @pending_application_event
+      event = @pending_application_event
+      @pending_application_event = nil
+      return event
+    end
+
     is_study_session_running = defined?(@current_study_mode) && %i[drill verb_table_drill spot_the_differences quiz multiple_choice memory two_of_a_kind].include?(@current_study_mode)
 
     is_input_active = %i[command_mode popup].include?(@active_focus) || (defined?(@popup) && @popup&.active?)
@@ -2168,6 +2175,27 @@ class RatatuiRubyApp
       # Idle energy-saving state (Library-tree/table): drop back to hours anchor
       current_timeout = @status_message ? 0.1 : 0.2
       tui.poll_event(timeout: current_timeout)
+    end
+  end
+
+  # Discard queued trackpad inertia at a table edge before the next redraw.
+  # Preserve the first unrelated event so normal input ordering is maintained.
+  def drain_table_boundary_scroll_events(tui, direction)
+    return unless %i[up down].include?(direction)
+
+    loop do
+      event = tui.poll_event(timeout: 0.0)
+      break if event.none?
+
+      case event
+      in { type: :mouse, kind: "scroll_#{direction}", x:, y: }
+        if mouse_inside_region?(@table_rows_mouse_region, x, y)
+          next
+        end
+      else
+        @pending_application_event = event
+        break
+      end
     end
   end
 
@@ -3250,6 +3278,11 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'scroll_up', x:, y: }
+      @mouse_x = x
+      @mouse_y = y
+      inside_table_rows = mouse_inside_region?(@table_rows_mouse_region, x, y)
+      return false if inside_table_rows && @table_scroll_blocked_direction == :up
+      @table_scroll_blocked_direction = nil if @table_scroll_blocked_direction == :down || !inside_table_rows
       @mouse_hover_active = false
       if @current_study_mode && !(@popup&.active?)
         @active_focus = :study_focus_mode
@@ -3263,8 +3296,8 @@ class RatatuiRubyApp
         end
         return false
       end
-      handled = handle_mouse_tree_scroll(x, y, :up)
-      handled ||= handle_mouse_table_scroll(x, y, :up)
+      handled = handle_mouse_table_scroll(x, y, :up)
+      handled ||= handle_mouse_tree_scroll(x, y, :up)
       handled ||= handle_mouse_verb_table_drill_scroll(x, y, :up)
       handled ||= handle_mouse_drill_scroll(x, y, :up)
       handle_mouse_two_of_a_kind_scroll(x, y, :up) unless handled
@@ -3272,6 +3305,11 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'scroll_down', x:, y: }
+      @mouse_x = x
+      @mouse_y = y
+      inside_table_rows = mouse_inside_region?(@table_rows_mouse_region, x, y)
+      return false if inside_table_rows && @table_scroll_blocked_direction == :down
+      @table_scroll_blocked_direction = nil if @table_scroll_blocked_direction == :up || !inside_table_rows
       @mouse_hover_active = false
       if @current_study_mode && !(@popup&.active?)
         @active_focus = :study_focus_mode
@@ -3285,8 +3323,8 @@ class RatatuiRubyApp
         end
         return false
       end
-      handled = handle_mouse_tree_scroll(x, y, :down)
-      handled ||= handle_mouse_table_scroll(x, y, :down)
+      handled = handle_mouse_table_scroll(x, y, :down)
+      handled ||= handle_mouse_tree_scroll(x, y, :down)
       handled ||= handle_mouse_verb_table_drill_scroll(x, y, :down)
       handled ||= handle_mouse_drill_scroll(x, y, :down)
       handle_mouse_two_of_a_kind_scroll(x, y, :down) unless handled

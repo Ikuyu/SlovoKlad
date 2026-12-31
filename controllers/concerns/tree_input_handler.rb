@@ -798,6 +798,7 @@ module TreeInputHandler
                                                          respond_to?(:show_deletion_confirmation, true)
 
     @selected_tree_paths = []
+    reset_tree_shift_selection
     @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
 
     if @tree && @tree.respond_to?(:expanded_paths)

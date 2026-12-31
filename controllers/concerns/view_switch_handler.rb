@@ -64,10 +64,37 @@ module ViewSwitchHandler
       @table_search_regex_cache = nil
     end
 
+    # A workspace switch always ends any multi-selection. Clear both the
+    # live state and saved table-mode snapshots so switching back cannot
+    # resurrect a selection from the previous workspace.
+    clear_workspace_selections
+
     # Switching between the deck table and verb table is a panel transition.
     # Use the standard activation path so it plays the same switch sound as
     # other panel changes, while respecting the spinner setting.
     activate_spinner if respond_to?(:activate_spinner, true)
+  end
+
+  def clear_workspace_selections
+    @selected_table_rows = []
+    @selection_anchor = nil
+    @table_shift_selection_active = false
+    @table_drag_selecting = false
+    @table_drag_anchor = nil
+    @table_drag_last_index = nil
+
+    @table_mode_state_snapshots&.each_value do |state|
+      state[:@selected_table_rows] = [] if state.key?(:@selected_table_rows)
+      state[:@selection_anchor] = nil if state.key?(:@selection_anchor)
+      state[:@table_shift_selection_active] = false if state.key?(:@table_shift_selection_active)
+      state[:@table_drag_selecting] = false if state.key?(:@table_drag_selecting)
+      state[:@table_drag_anchor] = nil if state.key?(:@table_drag_anchor)
+      state[:@table_drag_last_index] = nil if state.key?(:@table_drag_last_index)
+    end
+
+    @selected_tree_paths = []
+    reset_tree_shift_selection if respond_to?(:reset_tree_shift_selection)
+    @tree.refresh_nodes if @tree&.respond_to?(:refresh_nodes)
   end
 
   # Resolve the panel behind temporary focus locations before entering the

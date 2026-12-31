@@ -256,7 +256,27 @@ module TableInputHandler
 
     context = prepare_table_input_context(key, modifiers)
 
-    return true if context[:pure_alt_space_handled]
+    if context[:pure_alt_space_handled]
+      if context[:pure_alt_space_toggle]
+        return true unless @active_focus == :table && table_input_active_deck?(context)
+
+        cards_list = if @verb_table_view_active
+                       active_cards_for_table
+                     else
+                       s_idx = @current_subject_idx || 0
+                       src_idx = @current_source_idx || 0
+                       d_idx = @current_deck_idx || 0
+                       @library.subjects[s_idx]&.sources&.[](src_idx)&.decks&.[](d_idx)&.cards || []
+                     end
+        current_idx = @table_state.selected if @table_state
+        return true unless current_idx.is_a?(Integer) && current_idx >= 0 && current_idx < cards_list.length
+
+        before_state = capture_selection_state
+        toggle_mark(current_idx)
+        record_selection_change(before_state)
+      end
+      return true
+    end
     return false if context[:invalid_ctrl]
 
     key = context[:key]
@@ -307,16 +327,7 @@ module TableInputHandler
                         key_raw_str == "\u00A0" || key_raw_str == "\xC2\xA0" || key_raw_str.bytes == [194, 160]
 
     if is_pure_alt_space
-      has_active_search = @search_matches && @search_matches.any?
-      is_replace_mode = (@active_focus == :replace_mode)
-      unless has_active_search || is_replace_mode
-        current_idx = @table_state.selected if defined?(@table_state) && @table_state
-        if current_idx
-          toggle_mark(current_idx)
-          return { pure_alt_space_handled: true }
-        end
-      end
-      return { pure_alt_space_handled: true }
+      return { pure_alt_space_handled: true, pure_alt_space_toggle: true }
     end
 
     check_key = key.to_s.strip.sub(/\A:/, '').downcase
@@ -616,8 +627,15 @@ module TableInputHandler
       handle_table_bulk_study_toggle(context[:cards_list])
       true
     elsif is_shift_m || is_alt_space
-      toggle_mark(context[:current_idx])
-      false
+      cards_list = context[:cards_list]
+      current_idx = context[:current_idx]
+      return true unless cards_list.is_a?(Array) && current_idx.is_a?(Integer) &&
+                         current_idx >= 0 && current_idx < cards_list.length
+
+      before_state = capture_selection_state
+      toggle_mark(current_idx)
+      record_selection_change(before_state)
+      true
     elsif context[:current_idx]
       handle_table_space_key(key, context[:current_idx])
       true
@@ -653,8 +671,10 @@ module TableInputHandler
 
     @library_dirty = true
 
-    # Clear the selection checkmarks so the result is visible immediately.
+    # Clear the completed selection and its range anchor.
     @selected_table_rows = []
+    @selection_anchor = nil
+    @table_shift_selection_active = false
 
     true
   end

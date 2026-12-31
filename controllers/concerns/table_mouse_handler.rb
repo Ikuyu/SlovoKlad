@@ -597,15 +597,32 @@ module TableMouseHandler
     max_offset = [total_rows - visible_height, 0].max
 
     current = current_table_viewport_offset(has_search)
+    # Move several rows per wheel event. This reduces redraw work during
+    # long scrolls while keeping the wheel movement predictable.
+    scroll_step = 3
     new_offset = if direction == :up
-                   [current - 1, 0].max
+                   [current - scroll_step, 0].max
                  else
-                   [current + 1, max_offset].min
+                   [current + scroll_step, max_offset].min
                  end
+
+    # Keep the table in mouse-scroll mode even at either boundary. Otherwise
+    # table_viewport recalculates the offset to keep the keyboard cursor visible,
+    # which makes the visible rows jump when the mouse moves after a wheel event.
+    if new_offset == current
+      @table_mouse_scroll_active = true
+      @table_scroll_blocked_direction = direction
+      return true
+    end
 
     set_table_viewport_offset(new_offset)
 
     @table_mouse_scroll_active = true
+    @table_scroll_blocked_direction =
+      if (direction == :up && new_offset.zero?) ||
+         (direction == :down && new_offset == max_offset)
+        direction
+      end
 
     # Houd de juiste viewportvariabele bij.
     if has_search

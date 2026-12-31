@@ -578,16 +578,47 @@ class PopupView
       popup_data[:message].to_s !=
       AppConfig.settings.language_string(:help_main).to_s
 
-    header_text = is_help_page ? ' ← | × ' : ' × '
+    header_spans = if is_help_page
+                     [
+                       RatatuiRuby::Text::Span.new(
+                         content: ' ← ',
+                         style: {
+                           fg: AppConfig.settings.theme_item(:window_border),
+                           bg: AppConfig.settings.theme_item(:background)
+                         }
+                       ),
+                       RatatuiRuby::Text::Span.new(
+                         content: '|',
+                         style: {
+                           fg: AppConfig.settings.theme_item(:window_title),
+                           bg: AppConfig.settings.theme_item(:background),
+                           modifiers: popup_data[:title_bold] ? [:bold] : []
+                         }
+                       ),
+                       RatatuiRuby::Text::Span.new(
+                         content: ' × ',
+                         style: {
+                           fg: AppConfig.settings.theme_item(:window_border),
+                           bg: AppConfig.settings.theme_item(:background)
+                         }
+                       )
+                     ]
+                   else
+                     [
+                       RatatuiRuby::Text::Span.new(
+                         content: ' × ',
+                         style: {
+                           fg: AppConfig.settings.theme_item(:window_border),
+                           bg: AppConfig.settings.theme_item(:background)
+                         }
+                       )
+                     ]
+                   end
 
     titles << {
-      content: header_text,
+      content: RatatuiRuby::Text::Line.new(spans: header_spans),
       alignment: :right,
-      position: :top,
-      style: {
-        fg: AppConfig.settings.theme_item(:window_border),
-        bg: AppConfig.settings.theme_item(:background)
-      }
+      position: :top
     }
 
     RatatuiRuby::Widgets::Block.new(

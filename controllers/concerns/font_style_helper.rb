@@ -27,16 +27,23 @@ module FontStyleHelper
 
     spans = []
     segment = +''
+    segment_is_ascii_or_cyrillic = nil
 
-    text.chars.each do |char|
-      if segment.empty?
-        segment << char
-      elsif is_ascii_or_cyrillic.call(segment[-1]) == is_ascii_or_cyrillic.call(char)
-        segment << char
-      else
+    # Keep combining marks attached to their base character. Splitting a
+    # Cyrillic letter and its acute stress mark into separate terminal spans
+    # makes the mark render beside the letter instead of above it.
+    text.grapheme_clusters.each do |cluster|
+      base_char = cluster.each_char.find { |char| !char.match?(/\p{M}/) } ||
+                  cluster.each_char.first
+      cluster_is_ascii_or_cyrillic = base_char && is_ascii_or_cyrillic.call(base_char)
+
+      if !segment.empty? && segment_is_ascii_or_cyrillic != cluster_is_ascii_or_cyrillic
         spans << RatatuiRuby::Text::Span.new(content: segment, style: build_span_style.call(segment))
-        segment = +'' << char
+        segment = +''
       end
+
+      segment << cluster
+      segment_is_ascii_or_cyrillic = cluster_is_ascii_or_cyrillic
     end
     unless segment.empty?
       spans << RatatuiRuby::Text::Span.new(content: segment,
