@@ -3250,10 +3250,11 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'scroll_up', x:, y: }
-      return false if @table_scroll_blocked_direction == :up
-      @table_scroll_blocked_direction = nil if @table_scroll_blocked_direction == :down
       @mouse_x = x
       @mouse_y = y
+      inside_table_rows = mouse_inside_region?(@table_rows_mouse_region, x, y)
+      return false if inside_table_rows && @table_scroll_blocked_direction == :up
+      @table_scroll_blocked_direction = nil if @table_scroll_blocked_direction == :down || !inside_table_rows
       @mouse_hover_active = false
       if @current_study_mode && !(@popup&.active?)
         @active_focus = :study_focus_mode
@@ -3267,8 +3268,8 @@ class RatatuiRubyApp
         end
         return false
       end
-      handled = handle_mouse_tree_scroll(x, y, :up)
-      handled ||= handle_mouse_table_scroll(x, y, :up)
+      handled = handle_mouse_table_scroll(x, y, :up)
+      handled ||= handle_mouse_tree_scroll(x, y, :up)
       handled ||= handle_mouse_verb_table_drill_scroll(x, y, :up)
       handled ||= handle_mouse_drill_scroll(x, y, :up)
       handle_mouse_two_of_a_kind_scroll(x, y, :up) unless handled
@@ -3276,10 +3277,11 @@ class RatatuiRubyApp
       false
 
     in { type: :mouse, kind: 'scroll_down', x:, y: }
-      return false if @table_scroll_blocked_direction == :down
-      @table_scroll_blocked_direction = nil if @table_scroll_blocked_direction == :up
       @mouse_x = x
       @mouse_y = y
+      inside_table_rows = mouse_inside_region?(@table_rows_mouse_region, x, y)
+      return false if inside_table_rows && @table_scroll_blocked_direction == :down
+      @table_scroll_blocked_direction = nil if @table_scroll_blocked_direction == :up || !inside_table_rows
       @mouse_hover_active = false
       if @current_study_mode && !(@popup&.active?)
         @active_focus = :study_focus_mode
@@ -3293,8 +3295,8 @@ class RatatuiRubyApp
         end
         return false
       end
-      handled = handle_mouse_tree_scroll(x, y, :down)
-      handled ||= handle_mouse_table_scroll(x, y, :down)
+      handled = handle_mouse_table_scroll(x, y, :down)
+      handled ||= handle_mouse_tree_scroll(x, y, :down)
       handled ||= handle_mouse_verb_table_drill_scroll(x, y, :down)
       handled ||= handle_mouse_drill_scroll(x, y, :down)
       handle_mouse_two_of_a_kind_scroll(x, y, :down) unless handled
