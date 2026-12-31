@@ -101,6 +101,7 @@ class RatatuiRubyApp
     bg = settings.theme_item(:background)
     fg = settings.theme_item(:foreground)
     header_fg = settings.theme_item(:table_header_text)
+    is_handwritten = settings.handwritten?(settings.language)
     frame.render_widget(RatatuiRuby::Widgets::Clear.new, region) if defined?(RatatuiRuby::Widgets::Clear)
     frame.render_widget(tui.block(style: { bg: bg }, borders: [:none]), region)
 
@@ -172,8 +173,14 @@ class RatatuiRubyApp
         bg: bg,
         modifiers: passive_header ? [:dim] : []
       )
-      header_spans = [tui.span(title, title_style)]
-      header_spans << tui.span(meaning_text, meaning_style) unless meaning_text.empty?
+      header_spans = build_study_handwritten_line(
+        tui, title, title_style, is_handwritten
+      ).spans
+      unless meaning_text.empty?
+        header_spans.concat(
+          build_study_handwritten_line(tui, meaning_text, meaning_style, is_handwritten).spans
+        )
+      end
       header_line = RatatuiRuby::Text::Line.new(spans: header_spans)
       frame.render_widget(
         tui.paragraph(
@@ -271,13 +278,15 @@ class RatatuiRubyApp
         show_marker = !marker_number.nil?
         text_budget = [text_width - (show_marker ? 2 : 0), 1].max
         text = spot_differences_truncated_text(value, text_budget)
-        text_span = tui.span(content: text, style: text_style)
+        text_spans = build_study_handwritten_line(
+          tui, text, text_style, is_handwritten
+        ).spans
         text_spans = if show_marker && side_index.zero?
-                       [marker_span, tui.span(content: " ", style: separator_style), text_span]
+                       [marker_span, tui.span(content: " ", style: separator_style), *text_spans]
                      elsif show_marker
-                       [text_span, tui.span(content: " ", style: separator_style), marker_span]
+                       [*text_spans, tui.span(content: " ", style: separator_style), marker_span]
                      else
-                       [text_span]
+                       text_spans
                      end
         frame.render_widget(
           tui.paragraph(

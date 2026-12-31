@@ -165,6 +165,8 @@ cp SlovoKlad.itermprofile.json "$HOME/Library/Application Support/iTerm2/Dynamic
 
 iTerm2 watches this folder and loads the profile automatically. The installer does not change your default profile.
 
+After installation, open **iTerm2 → Settings → Profiles**, select **SlovoKlad**, and choose **Other Actions → Set as Default**. This makes the SlovoKlad profile the default for sessions you open directly in iTerm2. The **SlovoKlad.app** launcher already opens a window with this profile explicitly. Then quit iTerm2 completely and start it again for the default-profile change to take effect.
+
 For iTerm2 mouse context menus and modifier-click selection, enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu** under **Settings → Pointer → General**.
 
 ## Fonts and writing styles

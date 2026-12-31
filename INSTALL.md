@@ -78,6 +78,8 @@ The macOS installer always adds a dedicated **SlovoKlad** profile through iTerm2
 
 The profile maps Command+1 through Command+5 to SlovoKlad shortcuts, so those combinations do not switch tabs while using the SlovoKlad profile. It also disables **Save lines to scrollback in alternate screen mode** for SlovoKlad.
 
+For iTerm2, the installer also installs an AutoLaunch helper that changes only the ASCII **Normal Font** when F3 is enabled. It reads the current font size from the active session, preserves that size, and restores the original font when F3 is disabled. The Non-ASCII font and Hebrew/Arabic special-font ranges are not changed. To activate the helper, install iTerm2's Python runtime once via **Scripts → Manage → Install Python Runtime**, then restart iTerm2. The helper is optional; without the Python runtime, SlovoKlad continues to work and iTerm2 retains its normal italic behavior.
+
 One setting still requires manual attention:
 
 - Under **Settings → Pointer**, enable **Right click reported to apps, does not open menu** and **^-click reported to apps, does not open menu**.

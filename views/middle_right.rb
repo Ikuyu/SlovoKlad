@@ -1396,15 +1396,15 @@ def highlighted_spans(text, base_style, highlight_style, regex, is_row_selected 
   settings = AppConfig.settings
 
   # Definieer de waterdichte Latijn/ASCII filter-grendel
-  is_latin_or_common = lambda do |char|
-    char =~ /\A[\p{Latin}0-9\s[:punct:]]\z/
+  is_ascii_or_cyrillic = lambda do |char|
+    char && char.match?(/\A(?:[\x00-\x7F]|\p{Cyrillic})\z/)
   end
 
   # Hulpmethode om modifiers veilig en taalspecifiek te versmelten
   build_span_style = lambda do |raw_style, content_str|
     style_copy = raw_style.dup
     # We activeren :italic ALLEEN als de i-toets aan staat ÉN het segment non-Latijns is!
-    if is_handwritten && !is_latin_or_common.call(content_str[0])
+    if is_handwritten && is_ascii_or_cyrillic.call(content_str[0])
       style_copy[:modifiers] = Array(style_copy[:modifiers]) | [:italic]
     end
     style_copy
@@ -1436,7 +1436,7 @@ def highlighted_spans(text, base_style, highlight_style, regex, is_row_selected 
 
       if segment.empty?
         segment << grapheme
-      elsif is_latin_or_common.call(segment.chars.first) == is_latin_or_common.call(first_char)
+      elsif is_ascii_or_cyrillic.call(segment.chars.first) == is_ascii_or_cyrillic.call(first_char)
         segment << grapheme
       else
         spans << RatatuiRuby::Text::Span.new(content: segment, style: build_span_style.call(base_style, segment))
@@ -1552,15 +1552,15 @@ def highlighted_table_cell_spans(raw_text, visual_text, base_style, highlight_st
     end
   end
 
-  is_latin_or_common = lambda do |char|
-    char && char.match?(/\A[\p{Latin}0-9\s[:punct:]]\z/)
+  is_ascii_or_cyrillic = lambda do |char|
+    char && char.match?(/\A(?:[\x00-\x7F]|\p{Cyrillic})\z/)
   end
 
   build_style = lambda do |style, text|
     result = style.dup
     first_char = text.each_char.find { |c| !c.match?(/\p{M}/) } || text[0]
 
-    if is_handwritten && first_char && !is_latin_or_common.call(first_char)
+    if is_handwritten && first_char && is_ascii_or_cyrillic.call(first_char)
       result[:modifiers] = Array(result[:modifiers]) | [:italic]
     end
 
@@ -1569,6 +1569,7 @@ def highlighted_table_cell_spans(raw_text, visual_text, base_style, highlight_st
 
   spans = []
   current_type = nil
+  current_script = nil
   buffer = +''
 
   flush = lambda do
@@ -1596,10 +1597,14 @@ def highlighted_table_cell_spans(raw_text, visual_text, base_style, highlight_st
               (item[:logical_index]...item[:logical_end]).to_a
 
     type = indices.any? { |index| matched_indices[index] } ? :highlight : :base
+    first_char = cluster.each_char.find { |char| !char.match?(/\p{M}/) } || cluster.each_char.first
+    script_type = first_char && is_ascii_or_cyrillic.call(first_char)
 
-    flush.call if !buffer.empty? && current_type != type
+    flush.call if !buffer.empty? &&
+                  (current_type != type || current_script != script_type)
 
     current_type = type
+    current_script = script_type
     buffer << cluster
   end
 

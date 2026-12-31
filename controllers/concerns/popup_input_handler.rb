@@ -896,7 +896,7 @@ module PopupInputHandler
     key_down = key_raw.downcase
 
     # The study help menu is deliberately a single, fixed help page.
-    return true if popup[:type] == :help && switch_help_tab(popup, key_down)
+    return true if popup[:type] == :help && switch_help_tab(popup, key_down, mods, key_raw)
 
     scroll_state = help_scroll_state(popup)
     handle_help_scroll_key(popup, key_raw, key_down, mods, scroll_state)
@@ -905,13 +905,13 @@ module PopupInputHandler
   def normalize_popup_modifiers(modifiers)
     mods = Array(modifiers).map { |m| m.to_s.downcase }
     {
-      ctrl: mods.include?('ctrl') || mods.include?('control') || mods.include?('control'),
+      ctrl: mods.include?('ctrl') || mods.include?('control'),
       shift: mods.include?('shift'),
       alt: mods.include?('alt') || mods.include?('option') || mods.include?('meta')
     }
   end
 
-  def switch_help_tab(popup, key_down)
+  def switch_help_tab(popup, key_down, mods = {}, key_raw = key_down)
     settings = AppConfig.settings
 
     tabs = {
@@ -925,10 +925,7 @@ module PopupInputHandler
       '8' => :help_study,
       '9' => :help_input_fields
     }
-    message_key = tabs[key_down]
-    return false unless message_key
-
-    title_key = {
+    titles = {
       help_main: :help_main_title,
       help_startup_screen: :help_startup_screen_title,
       help_main_screen: :help_main_screen_title,
@@ -938,12 +935,38 @@ module PopupInputHandler
       help_verbs: :help_verbs_title,
       help_study: :help_study_title,
       help_input_fields: :help_input_fields_title
-    }[message_key]
-    popup[:title] = " #{settings.language_string(title_key)} "
+    }
+
+    tab_keys = tabs.values
+    current_tab = titles.find do |_tab_key, title_key|
+      popup[:title].to_s.strip == settings.language_string(title_key).to_s
+    end&.first
+    current_index = tab_keys.index(current_tab) || 0
+    ctrl = mods[:ctrl] == true
+    previous_key = %w[left h].include?(key_down) && !ctrl
+    next_key = %w[right l].include?(key_down) && !ctrl
+    previous_key ||= key_raw == "\x02" || (ctrl && key_down == 'b')
+    next_key ||= key_raw == "\x06" || (ctrl && key_down == 'f')
+
+    target_index = if previous_key
+                     current_index - 1
+                   elsif next_key
+                     current_index + 1
+                   elsif tabs.key?(key_down)
+                     tabs.values.index(tabs[key_down])
+                   else
+                     return false
+                   end
+
+    # Keep navigation bounded; do not wrap from the first to last tab.
+    return true unless target_index.between?(0, tab_keys.length - 1)
+
+    message_key = tab_keys[target_index]
+    popup[:title] = " #{settings.language_string(titles[message_key])} "
     popup[:message] = settings.language_string(message_key)
     popup[:scroll_y] = 0
 
-    # Forcefully clear stale multi-page tracking memory indicators
+    # Reset stale multi-page tracking indicators after changing help topics.
     @popup_current_page = 1 if instance_variable_defined?(:@popup_current_page)
     @popup_total_pages  = 1 if instance_variable_defined?(:@popup_total_pages)
 
@@ -951,7 +974,6 @@ module PopupInputHandler
       App.instance_variable_set(:@popup_current_page, 1)
       App.instance_variable_set(:@popup_total_pages, 1)
     end
-    # =========================================================================
 
     true
   end

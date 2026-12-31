@@ -186,7 +186,10 @@ module StatusbarInputHandler
           lines_written = count_newlines_in_file(saved_filename)
           file_name = File.basename(saved_filename.to_s)
           # Display the clean confirmation.
-          trigger_statusbar_message("#{settings.language_string(:statusbar_saved)}: \"#{file_name}\" [New] #{lines_written}L, #{bytes_written}B.", type: :info) #
+          trigger_statusbar_message(
+            "#{settings.language_string(:statusbar_saved)}: \"#{file_name}\" #{settings.language_string(:statusbar_new_file)} #{lines_written} #{settings.language_string(:statusbar_lines_unit)}, #{bytes_written} #{settings.language_string(:statusbar_bytes_unit)}.",
+            type: :info
+          )
         end
         return true
       else
@@ -1587,7 +1590,15 @@ module StatusbarInputHandler
       @last_focus = @active_focus
       @menu_origin_focus = nil
 
-      trigger_statusbar_message("#{settings.language_string(:statusbar_opened)}: #{argument_file}.", type: :info)
+      file_name = File.basename(argument_file.to_s)
+      bytes_read = File.size(argument_file)
+      lines_read = count_newlines_in_file(argument_file)
+      lines_unit = settings.language_string(:statusbar_lines_unit)
+      bytes_unit = settings.language_string(:statusbar_bytes_unit)
+      trigger_statusbar_message(
+        "#{settings.language_string(:statusbar_opened)}: \"#{file_name}\" #{lines_read} #{lines_unit}, #{bytes_read} #{bytes_unit}.",
+        type: :info
+      )
 
       # Force all panels and the tree to refresh immediately.
       @tree.refresh_nodes if @tree.respond_to?(:refresh_nodes)
@@ -1875,7 +1886,7 @@ module StatusbarInputHandler
     else
       # SUCCESS: VIM-STYLE FEEDBACK
       bytes_written = begin; File.size(target_filename); rescue StandardError; 0; end
-      lines_written = File.exist?(target_filename) ? File.read(target_filename).count("\n") : 0
+      lines_written = File.exist?(target_filename) ? count_newlines_in_file(target_filename) : 0
 
       @statusbar_field.text = '' if defined?(@statusbar_field) && @statusbar_field
       @statusbar_field.is_focused = false if defined?(@statusbar_field) && @statusbar_field
@@ -1890,10 +1901,10 @@ module StatusbarInputHandler
         else
           # Determine whether this was a rename/save_as by checking for argument_file.
           if !argument_file.empty?
-            trigger_statusbar_message("#{settings.language_string(:statusbar_saved)}: \"#{file_name}\" #{settings.language_string(:statusbar_new_file)} #{lines_written}L, #{bytes_written}B.",
+            trigger_statusbar_message("#{settings.language_string(:statusbar_saved)}: \"#{file_name}\" #{settings.language_string(:statusbar_new_file)} #{lines_written} #{settings.language_string(:statusbar_lines_unit)}, #{bytes_written} #{settings.language_string(:statusbar_bytes_unit)}.",
                                       type: :info)
           else
-            trigger_statusbar_message("#{settings.language_string(:statusbar_written)}: \"#{file_name}\" #{lines_written}L, #{bytes_written}B.",
+            trigger_statusbar_message("#{settings.language_string(:statusbar_written)}: \"#{file_name}\" #{lines_written} #{settings.language_string(:statusbar_lines_unit)}, #{bytes_written} #{settings.language_string(:statusbar_bytes_unit)}.",
                                       type: :info)
           end
         end

@@ -693,15 +693,15 @@ class RatatuiRubyApp
     # STEP 2: FINE-GRAINED CHARACTER CHARACTER CLASSIFICATION
     # To prevent numbers and western structural keywords from tilting across ANY language,
     # we break the text string into clean structural character segments.
-    is_latin_or_common = lambda do |char|
-      char =~ /\A[\p{Latin}0-9\s[:punct:]]\z/
+    is_ascii_or_cyrillic = lambda do |char|
+      char.match?(/\A(?:[\x00-\x7F]|\p{Cyrillic})\z/)
     end
 
     visual_name_string.chars.each_with_index do |char, idx|
       current_highlight = highlight_map[idx]
 
       # Group the text segments by combining highlight status AND character script type
-      char_type_changed = !segment.empty? && (is_latin_or_common.call(segment[-1]) != is_latin_or_common.call(char))
+      char_type_changed = !segment.empty? && (is_ascii_or_cyrillic.call(segment[-1]) != is_ascii_or_cyrillic.call(char))
 
       if highlighted.nil?
         highlighted = current_highlight
@@ -710,7 +710,7 @@ class RatatuiRubyApp
         segment << char
       else
         # Process the accumulated segment cluster string cleanly
-        apply_hw = is_handwritten && !is_latin_or_common.call(segment[-1])
+        apply_hw = is_handwritten && is_ascii_or_cyrillic.call(segment[-1])
         spans << build_tree_name_span(segment, highlighted, base_style, highlight_style, is_selected, apply_hw)
 
         segment = +'' << char
@@ -719,7 +719,7 @@ class RatatuiRubyApp
     end
 
     unless segment.empty?
-      apply_hw = is_handwritten && !is_latin_or_common.call(segment[-1])
+      apply_hw = is_handwritten && is_ascii_or_cyrillic.call(segment[-1])
       spans << build_tree_name_span(segment, highlighted, base_style, highlight_style, is_selected, apply_hw)
     end
     spans

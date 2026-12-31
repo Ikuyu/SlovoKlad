@@ -314,8 +314,8 @@ class RatatuiRubyApp
 
     active_lang = AppConfig.settings.language
     is_handwritten = AppConfig.settings.handwritten?(active_lang)
-    is_latin_or_common = lambda do |char|
-      char.to_s.match?(/\A[\p{Latin}0-9\s[:punct:]]\z/)
+    is_ascii_or_cyrillic = lambda do |char|
+      char.to_s.match?(/\A(?:[\x00-\x7F]|\p{Cyrillic})\z/)
     end
 
     # FriBidi has already placed the clusters in visual order; only the
@@ -331,7 +331,7 @@ class RatatuiRubyApp
       char_style = formatted_mc_content_style.dup
       first_char = grapheme.chars.first
 
-      if is_handwritten && !is_latin_or_common.call(first_char)
+      if is_handwritten && is_ascii_or_cyrillic.call(first_char)
         char_style[:modifiers] = Array(char_style[:modifiers]) | [:italic]
       end
 
@@ -374,8 +374,8 @@ class RatatuiRubyApp
 
     active_lang = AppConfig.settings.language
     is_handwritten = AppConfig.settings.handwritten?(active_lang)
-    is_latin_or_common = lambda do |char|
-      char.to_s.match?(/\A[\p{Latin}0-9\s[:punct:]]\z/)
+    is_ascii_or_cyrillic = lambda do |char|
+      char.to_s.match?(/\A(?:[\x00-\x7F]|\p{Cyrillic})\z/)
     end
 
     @test_mc_options.each_with_index do |raw_option_text, option_index|
@@ -447,7 +447,7 @@ class RatatuiRubyApp
         char_style = option_style.dup
         first_char = grapheme.chars.first
 
-        if is_handwritten && !is_latin_or_common.call(first_char)
+        if is_handwritten && is_ascii_or_cyrillic.call(first_char)
           char_style[:modifiers] = Array(char_style[:modifiers]) | [:italic]
         end
 
@@ -534,8 +534,8 @@ class RatatuiRubyApp
 
     active_lang = AppConfig.settings.language
     is_handwritten = AppConfig.settings.handwritten?(active_lang)
-    is_latin_or_common = lambda do |char|
-      char.to_s.match?(/\A[\p{Latin}0-9\s[:punct:]]\z/)
+    is_ascii_or_cyrillic = lambda do |char|
+      char.to_s.match?(/\A(?:[\x00-\x7F]|\p{Cyrillic})\z/)
     end
 
     if raw_context.strip.empty?
@@ -590,7 +590,7 @@ class RatatuiRubyApp
       char_style = italic_style.dup
       first_char = grapheme.chars.first
 
-      if is_handwritten && !is_latin_or_common.call(first_char)
+      if is_handwritten && is_ascii_or_cyrillic.call(first_char)
         char_style[:modifiers] = Array(char_style[:modifiers]) | [:italic]
       end
 

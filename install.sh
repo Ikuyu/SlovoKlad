@@ -456,9 +456,9 @@ else
   mv -f "$PACKAGE_TMP" "$INSTALL_DIR/slovoklad"
   : > "$INSTALL_DIR/.slovoklad-install-marker"
   printf '%s\n' "$INSTALL_MODE" > "$INSTALL_DIR/.slovoklad-install-mode"
-  for asset_path in assets/logo.png SlovoKlad.itermprofile.json example.json; do
+  for asset_path in assets/logo.png SlovoKlad.itermprofile.json example.json integrations/iterm2/slovoklad_font.py; do
     mkdir -p "$INSTALL_DIR/$(dirname "$asset_path")"
-    curl --fail --location --silent --show-error "https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/$asset_path" -o "$INSTALL_DIR/$asset_path" ||
+    curl --fail --location --silent --show-error "https://raw.githubusercontent.com/Ikuyu/SlovoKlad/$REPO_BRANCH/$asset_path" -o "$INSTALL_DIR/$asset_path" ||
       fail "Could not download shared integration file: $asset_path"
   done
   : > "$INSTALL_DIR/.slovoklad-install-marker"
@@ -868,6 +868,21 @@ if [[ "$OS" == macos ]]; then
   cp "$INSTALL_DIR/SlovoKlad.itermprofile.json" "$ITERM_PROFILE_FILE"
   printf '%s\n' "$ITERM_PROFILE_FILE" > "$INSTALL_DIR/.slovoklad-iterm-profile-path"
   info "Installed the SlovoKlad iTerm2 profile for future use. iTerm2 will load it automatically when installed."
+
+  ITERM_AUTOLAUNCH_DIR="$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch"
+  ITERM_FONT_HELPER="$ITERM_AUTOLAUNCH_DIR/slovoklad_font.py"
+  ITERM_BACKUP_DIR="$HOME/Library/Application Support/iTerm2/SlovoKladProfileBackups"
+  mkdir -p "$ITERM_AUTOLAUNCH_DIR" "$ITERM_BACKUP_DIR"
+  rm -f "$INSTALL_DIR/.slovoklad-iterm-font-helper-backup-path"
+  if [[ -e "$ITERM_FONT_HELPER" ]]; then
+    cp -p "$ITERM_FONT_HELPER" "$ITERM_BACKUP_DIR/slovoklad_font.py.pre-install-$BACKUP_SUFFIX"
+    printf '%s\n' "$ITERM_BACKUP_DIR/slovoklad_font.py.pre-install-$BACKUP_SUFFIX" > "$INSTALL_DIR/.slovoklad-iterm-font-helper-backup-path"
+  fi
+  [[ -f "$INSTALL_DIR/integrations/iterm2/slovoklad_font.py" ]] || fail "The iTerm2 font helper is missing from $INSTALL_DIR."
+  cp "$INSTALL_DIR/integrations/iterm2/slovoklad_font.py" "$ITERM_FONT_HELPER"
+  chmod 755 "$ITERM_FONT_HELPER"
+  printf '%s\n' "$ITERM_FONT_HELPER" > "$INSTALL_DIR/.slovoklad-iterm-font-helper-path"
+  info "Installed the optional iTerm2 font helper."
 fi
 
 if [[ "$OS" == linux ]]; then
@@ -879,8 +894,13 @@ fi
 
 warn "See INSTALL.md for remaining font prerequisites and terminal-specific instructions."
 if [[ "$TERMINAL_CHOICE" == iterm ]]; then
-  info "To select the profile manually in iTerm2, choose Profiles > SlovoKlad from the menu."
-  info "The SlovoKlad.app launcher opens a window using this profile automatically."
+  info "The SlovoKlad.app launcher opens a window using the SlovoKlad profile automatically."
+  info "For F3 to switch the ASCII font to Victor Mono in iTerm2, install its Python runtime:"
+  info "  iTerm2 > Scripts > Manage > Install Python Runtime, then restart iTerm2."
+  info "For sessions opened directly in iTerm2, set SlovoKlad as the default profile:"
+  info "  1. Open iTerm2 > Settings > Profiles."
+  info "  2. Select SlovoKlad, then choose Other Actions > Set as Default."
+  info "  3. Quit iTerm2 completely and start it again for the change to take effect."
   warn "For mouse support, open iTerm2 > Settings > Pointer > General and enable:"
   info "  - Right click reported to apps, does not open menu"
   info "  - ^-Click reported to apps, does not open menu"
