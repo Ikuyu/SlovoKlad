@@ -873,6 +873,7 @@ if [[ "$OS" == macos ]]; then
   ITERM_FONT_HELPER="$ITERM_AUTOLAUNCH_DIR/slovoklad_font.py"
   ITERM_BACKUP_DIR="$HOME/Library/Application Support/iTerm2/SlovoKladProfileBackups"
   mkdir -p "$ITERM_AUTOLAUNCH_DIR" "$ITERM_BACKUP_DIR"
+  rm -f "$INSTALL_DIR/.slovoklad-iterm-font-helper-backup-path"
   if [[ -e "$ITERM_FONT_HELPER" ]]; then
     cp -p "$ITERM_FONT_HELPER" "$ITERM_BACKUP_DIR/slovoklad_font.py.pre-install-$BACKUP_SUFFIX"
     printf '%s\n' "$ITERM_BACKUP_DIR/slovoklad_font.py.pre-install-$BACKUP_SUFFIX" > "$INSTALL_DIR/.slovoklad-iterm-font-helper-backup-path"
