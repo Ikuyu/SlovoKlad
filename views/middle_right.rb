@@ -1552,8 +1552,8 @@ def highlighted_table_cell_spans(raw_text, visual_text, base_style, highlight_st
     end
   end
 
-  is_latin_or_common = lambda do |char|
-    char && char.match?(/\A[\p{Latin}0-9\s[:punct:]]\z/)
+  is_ascii_or_cyrillic = lambda do |char|
+    char && char.match?(/\A(?:[\x00-\x7F]|\p{Cyrillic})\z/)
   end
 
   build_style = lambda do |style, text|
