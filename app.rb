@@ -3252,7 +3252,7 @@ class RatatuiRubyApp
     in { type: :mouse, kind: 'scroll_up', x:, y: }
       @mouse_x = x
       @mouse_y = y
-      @mouse_hover_active = mouse_inside_region?(@table_panel_mouse_region, x, y)
+      @mouse_hover_active = false
       if @current_study_mode && !(@popup&.active?)
         @active_focus = :study_focus_mode
         @last_focus = :study_focus_mode
@@ -3276,7 +3276,7 @@ class RatatuiRubyApp
     in { type: :mouse, kind: 'scroll_down', x:, y: }
       @mouse_x = x
       @mouse_y = y
-      @mouse_hover_active = mouse_inside_region?(@table_panel_mouse_region, x, y)
+      @mouse_hover_active = false
       if @current_study_mode && !(@popup&.active?)
         @active_focus = :study_focus_mode
         @last_focus = :study_focus_mode
