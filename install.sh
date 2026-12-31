@@ -626,7 +626,9 @@ if command -v ghostty >/dev/null || [[ -n "${GHOSTTY_APP:-}" ]] || [[ -d "$HOME/
       !skip { print }
     ' "$LEGACY_GHOSTTY_CONFIG" > "$LEGACY_CLEAN_TMP"
     mv "$LEGACY_CLEAN_TMP" "$LEGACY_GHOSTTY_CONFIG"
-    # Replace only the installer-managed block; preserve all personal settings.
+  fi
+
+  # Replace only the installer-managed block; preserve all personal settings.
   if grep -qF "$MANAGED_START" "$GHOSTTY_CONFIG" 2>/dev/null; then
     GHOSTTY_CLEAN_TMP="$FONT_TMP/ghostty-config-clean"
     awk -v start="$MANAGED_START" -v end="$MANAGED_END" '
