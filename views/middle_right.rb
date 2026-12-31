@@ -1569,6 +1569,7 @@ def highlighted_table_cell_spans(raw_text, visual_text, base_style, highlight_st
 
   spans = []
   current_type = nil
+  current_script = nil
   buffer = +''
 
   flush = lambda do
