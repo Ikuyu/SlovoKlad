@@ -700,10 +700,10 @@ module NavigationInputHandler
     # Every actual panel change should use the same visual navigation feedback,
     # regardless of whether focus changed by keyboard, click, or hover.
     SoundManager.play(:switch)
-    finalize_navigation_switch(focus_before_switch)
+    finalize_navigation_switch(focus_before_switch, play_spinner_sound: false)
   end
 
-  def finalize_navigation_switch(focus_before_switch, play_spinner: true)
+  def finalize_navigation_switch(focus_before_switch, play_spinner: true, play_spinner_sound: true)
     @last_focus = @active_focus
 
     context_menu_open = @active_focus == :popup &&
@@ -722,7 +722,7 @@ module NavigationInputHandler
     cleanup_table_search_on_navigation(focus_before_switch)
     cleanup_tree_search_on_navigation(focus_before_switch)
 
-    activate_spinner if play_spinner && focus_before_switch != @active_focus
+    activate_spinner(play_sound: play_spinner_sound) if play_spinner && focus_before_switch != @active_focus
 
     @sort_indicator_visible = false if @active_focus == :table && focus_before_switch != :table
     @last_focus = @active_focus
