@@ -875,12 +875,12 @@ if [[ "$OS" == macos ]]; then
   mkdir -p "$ITERM_AUTOLAUNCH_DIR" "$ITERM_BACKUP_DIR"
   if [[ -e "$ITERM_FONT_HELPER" ]]; then
     cp -p "$ITERM_FONT_HELPER" "$ITERM_BACKUP_DIR/slovoklad_font.py.pre-install-$BACKUP_SUFFIX"
-    printf '%s\\n' "$ITERM_BACKUP_DIR/slovoklad_font.py.pre-install-$BACKUP_SUFFIX" > "$INSTALL_DIR/.slovoklad-iterm-font-helper-backup-path"
+    printf '%s\n' "$ITERM_BACKUP_DIR/slovoklad_font.py.pre-install-$BACKUP_SUFFIX" > "$INSTALL_DIR/.slovoklad-iterm-font-helper-backup-path"
   fi
   [[ -f "$INSTALL_DIR/integrations/iterm2/slovoklad_font.py" ]] || fail "The iTerm2 font helper is missing from $INSTALL_DIR."
   cp "$INSTALL_DIR/integrations/iterm2/slovoklad_font.py" "$ITERM_FONT_HELPER"
   chmod 755 "$ITERM_FONT_HELPER"
-  printf '%s\\n' "$ITERM_FONT_HELPER" > "$INSTALL_DIR/.slovoklad-iterm-font-helper-path"
+  printf '%s\n' "$ITERM_FONT_HELPER" > "$INSTALL_DIR/.slovoklad-iterm-font-helper-path"
   info "Installed the optional iTerm2 font helper."
 fi
 
