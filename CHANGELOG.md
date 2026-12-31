@@ -1,3 +1,11 @@
+## v0.16.10 - 2027-01-01
+
+- **Table scrolling:** Improve large-table scrolling, clamp movement at the table boundaries, and discard queued trackpad inertia before unnecessary redraws. Keep hover highlighting disabled during scrolling until the pointer moves again.
+- **Study navigation:** Refine keyboard navigation and input handling across the tree, table, and study workspaces.
+- **Text styling:** Preserve combining-character and grapheme-cluster rendering when switching between regular and italic lettering.
+- **Selection:** Improve selection state and visual feedback, including behavior when switching workspaces.
+- **Interface polish:** Refine popup headers, selected-row indicators, and localized file line/byte feedback.
+
 ## v0.16.9 - 2026-12-31
 
 - **Sound playback:** Resolve bundled sound files relative to the application, so playback does not depend on the current working directory.
