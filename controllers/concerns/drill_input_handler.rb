@@ -22,7 +22,7 @@ module DrillInputHandler
 
     # Keyboard navigation takes precedence over the last mouse position.
     # A subsequent mouse-move event will establish hover again.
-    if %w[tab space enter return home end g up k down j page_up pageup page_down pagedown].include?(key_str) ||
+    if %w[tab space enter return home end g left right h l up k down j page_up pageup page_down pagedown].include?(key_str) ||
        (normalized_modifiers.intersect?(%w[ctrl control]) && %w[u d].include?(key_str))
       @drill_mouse_x = nil
       @drill_mouse_y = nil
@@ -166,14 +166,24 @@ module DrillInputHandler
     when 'up', 'k', 'down', 'j'
       unless defined?(@test_timer_paused) && @test_timer_paused == true
         direction = %w[up k].include?(key_str) ? -1 : 1
+        # Vertical keys are navigation only; they never reveal an answer.
+        reset_drill_card_state
+        move_drill_cursor(direction, total_cards)
+      end
+      return true
+
+    # =========================================================================
+    # LEFT / RIGHT: reveal first, then hide and move horizontally.
+    # =========================================================================
+    when 'left', 'right'
+      unless defined?(@test_timer_paused) && @test_timer_paused == true
+        direction = key_str == 'left' ? -1 : 1
 
         if !@test_show_meaning
-          # First arrow press reveals the answer on the current card.
           @test_show_meaning = true
           restart_drill_timer if @test_drill_timed == true
           SoundManager.play(:select)
         else
-          # The next arrow press hides the answer and moves in that direction.
           reset_drill_card_state
           move_drill_cursor(direction, total_cards)
         end
