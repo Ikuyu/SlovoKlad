@@ -70,7 +70,7 @@ fi
 if [[ -n "${SLOVOKLAD_UNINSTALL_CONFIRM:-}" ]]; then
   answer="$(printf '%s' "$SLOVOKLAD_UNINSTALL_CONFIRM" | tr '[:upper:]' '[:lower:]')"
 elif [[ -t 0 ]]; then
-  answer="$(read_key_choice 'Continue with uninstall?' '[y/N]' 'n')"
+  answer="$(read_key_choice 'Continue with uninstall?' '[Y/n]' 'y')"
 else
   answer='n'
 fi
