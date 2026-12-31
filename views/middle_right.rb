@@ -1597,10 +1597,14 @@ def highlighted_table_cell_spans(raw_text, visual_text, base_style, highlight_st
               (item[:logical_index]...item[:logical_end]).to_a
 
     type = indices.any? { |index| matched_indices[index] } ? :highlight : :base
+    first_char = cluster.each_char.find { |char| !char.match?(/\p{M}/) } || cluster.each_char.first
+    script_type = first_char && is_ascii_or_cyrillic.call(first_char)
 
-    flush.call if !buffer.empty? && current_type != type
+    flush.call if !buffer.empty? &&
+                  (current_type != type || current_script != script_type)
 
     current_type = type
+    current_script = script_type
     buffer << cluster
   end
 
