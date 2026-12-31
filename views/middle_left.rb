@@ -693,8 +693,8 @@ class RatatuiRubyApp
     # STEP 2: FINE-GRAINED CHARACTER CHARACTER CLASSIFICATION
     # To prevent numbers and western structural keywords from tilting across ANY language,
     # we break the text string into clean structural character segments.
-    is_latin_or_common = lambda do |char|
-      char =~ /\A[\p{Latin}0-9\s[:punct:]]\z/
+    is_ascii_or_cyrillic = lambda do |char|
+      char.match?(/\A(?:[\x00-\x7F]|\p{Cyrillic})\z/)
     end
 
     visual_name_string.chars.each_with_index do |char, idx|
