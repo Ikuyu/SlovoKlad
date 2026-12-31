@@ -453,41 +453,50 @@ module VerbTableDrillInputHandler
       columns = verb_table_drill_columns(table)
       index = @verb_table_drill_current_idx
       verb = rows[index]
+      revealed = (@verb_table_drill_revealed[index] ||= [])
       eligible = verb_table_drill_eligible_keys(verb, index, table, columns)
       current = verb_table_drill_cursor_key(
-        verb, index, table, columns,
-        Array(@verb_table_drill_revealed[index])
+        verb, index, table, columns, revealed
       )
-      position = eligible.index(current)
-      direction = %w[left h b].include?(normalized) ? -1 : 1
-      target_position = position && position + direction
-      target_key = if target_position && target_position >= 0 && target_position < eligible.length
-                     eligible[target_position]
-                   end
 
-      if target_key
-        @verb_table_drill_cursor_keys[index] = target_key
+      # First horizontal arrow press reveals the selected answer. Once visible,
+      # the next horizontal arrow press hides it and resumes horizontal navigation.
+      if current && !revealed.include?(current)
+        revealed << current
         SoundManager.play(:select)
       else
-        # Crossing a row boundary wraps through the drill rows, skipping any
-        # rows that have no populated answer cells.
-        1.upto(rows.length - 1) do |offset|
-          candidate_index = (index + (direction * offset)) % rows.length
-          candidate_keys = verb_table_drill_eligible_keys(
-            rows[candidate_index], candidate_index, table, columns
-          )
-          next if candidate_keys.empty?
+        revealed.clear
+        position = eligible.index(current)
+        direction = %w[left h b].include?(normalized) ? -1 : 1
+        target_position = position && position + direction
+        target_key = if target_position && target_position >= 0 && target_position < eligible.length
+                       eligible[target_position]
+                     end
 
-          move_verb_table_drill_selection(candidate_index)
-          @verb_table_drill_cursor_keys[candidate_index] =
-            direction.positive? ? candidate_keys.first : candidate_keys.last
-          if candidate_index < @verb_table_drill_scroll
-            @verb_table_drill_scroll = candidate_index
-          elsif candidate_index >= @verb_table_drill_scroll + [@verb_table_drill_visible_rows.to_i, 1].max
-            @verb_table_drill_scroll = candidate_index - [@verb_table_drill_visible_rows.to_i, 1].max + 1
-          end
+        if target_key
+          @verb_table_drill_cursor_keys[index] = target_key
           SoundManager.play(:select)
-          break
+        else
+          # Crossing a row boundary wraps through the drill rows, skipping any
+          # rows that have no populated answer cells.
+          1.upto(rows.length - 1) do |offset|
+            candidate_index = (index + (direction * offset)) % rows.length
+            candidate_keys = verb_table_drill_eligible_keys(
+              rows[candidate_index], candidate_index, table, columns
+            )
+            next if candidate_keys.empty?
+
+            move_verb_table_drill_selection(candidate_index)
+            @verb_table_drill_cursor_keys[candidate_index] =
+              direction.positive? ? candidate_keys.first : candidate_keys.last
+            if candidate_index < @verb_table_drill_scroll
+              @verb_table_drill_scroll = candidate_index
+            elsif candidate_index >= @verb_table_drill_scroll + [@verb_table_drill_visible_rows.to_i, 1].max
+              @verb_table_drill_scroll = candidate_index - [@verb_table_drill_visible_rows.to_i, 1].max + 1
+            end
+            SoundManager.play(:select)
+            break
+          end
         end
       end
       true
