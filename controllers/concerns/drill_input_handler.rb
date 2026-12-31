@@ -166,17 +166,9 @@ module DrillInputHandler
     when 'up', 'k', 'down', 'j'
       unless defined?(@test_timer_paused) && @test_timer_paused == true
         direction = %w[up k].include?(key_str) ? -1 : 1
-
-        if !@test_show_meaning
-          # First arrow press reveals the answer on the current card.
-          @test_show_meaning = true
-          restart_drill_timer if @test_drill_timed == true
-          SoundManager.play(:select)
-        else
-          # The next arrow press hides the answer and moves in that direction.
-          reset_drill_card_state
-          move_drill_cursor(direction, total_cards)
-        end
+        # Vertical keys are navigation only; they never reveal an answer.
+        reset_drill_card_state
+        move_drill_cursor(direction, total_cards)
       end
       return true
 
