@@ -611,12 +611,18 @@ module TableMouseHandler
     # which makes the visible rows jump when the mouse moves after a wheel event.
     if new_offset == current
       @table_mouse_scroll_active = true
+      @table_scroll_blocked_direction = direction
       return true
     end
 
     set_table_viewport_offset(new_offset)
 
     @table_mouse_scroll_active = true
+    @table_scroll_blocked_direction =
+      if (direction == :up && new_offset.zero?) ||
+         (direction == :down && new_offset == max_offset)
+        direction
+      end
 
     # Houd de juiste viewportvariabele bij.
     if has_search
