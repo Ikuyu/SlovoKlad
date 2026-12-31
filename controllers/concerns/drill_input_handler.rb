@@ -163,17 +163,20 @@ module DrillInputHandler
     # =========================================================================
     # UP / DOWN / j / k
     # =========================================================================
-    when 'up', 'k'
+    when 'up', 'k', 'down', 'j'
       unless defined?(@test_timer_paused) && @test_timer_paused == true
-        reset_drill_card_state
-        move_drill_cursor(-1, total_cards)
-      end
-      return true
+        direction = %w[up k].include?(key_str) ? -1 : 1
 
-    when 'down', 'j'
-      unless defined?(@test_timer_paused) && @test_timer_paused == true
-        reset_drill_card_state
-        move_drill_cursor(1, total_cards)
+        if !@test_show_meaning
+          # First arrow press reveals the answer on the current card.
+          @test_show_meaning = true
+          restart_drill_timer if @test_drill_timed == true
+          SoundManager.play(:select)
+        else
+          # The next arrow press hides the answer and moves in that direction.
+          reset_drill_card_state
+          move_drill_cursor(direction, total_cards)
+        end
       end
       return true
 
