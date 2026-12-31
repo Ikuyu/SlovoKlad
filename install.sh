@@ -85,7 +85,7 @@ read_key_choice() {
 ask_to_install() {
   local prompt="$1" answer
   [[ -t 0 ]] || fail "$prompt Run the installer interactively to approve dependency installation."
-  read_key_choice "$prompt" '[y/N]' 'n'
+  read_key_choice "$prompt" '[Y/n]' 'y'
   answer="$REPLY"
   [[ "$answer" == y ]] || fail "Dependency installation was declined."
 }
