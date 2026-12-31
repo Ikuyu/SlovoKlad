@@ -1,3 +1,10 @@
+## v0.16.8 - 2026-12-31
+
+- **Installer prompts:** Default required dependency installation and the main uninstall confirmation to Yes; keep optional font removal opt-in.
+- **Linux installation:** Clarify PATH activation instructions and allow an existing SlovoKlad desktop launcher to be updated safely.
+- **Ghostty configuration:** Apply the SlovoKlad italic font settings and refresh only the managed settings block while preserving personal configuration.
+- **Platform keybindings:** Keep macOS `super` bindings on macOS, but omit them from Linux and Windows Ghostty configurations.
+
 ## v0.16.7 - 2026-12-31
 
 - **Panel navigation:** Play the switch sound only once and prevent the first click when entering the tree from also toggling a node.
