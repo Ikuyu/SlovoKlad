@@ -496,10 +496,20 @@ module VerbTableDrillInputHandler
       columns = verb_table_drill_columns(table)
       current_index = @verb_table_drill_current_idx
       current_verb = rows[current_index]
+      revealed = (@verb_table_drill_revealed[current_index] ||= [])
       current_key = verb_table_drill_cursor_key(
-        current_verb, current_index, table, columns,
-        Array(@verb_table_drill_revealed[current_index])
+        current_verb, current_index, table, columns, revealed
       )
+
+      # First arrow press reveals the selected answer. Once visible, the next
+      # arrow press hides it and resumes vertical navigation in the same column.
+      if current_key && !revealed.include?(current_key)
+        revealed << current_key
+        SoundManager.play(:select)
+        next
+      end
+
+      revealed.clear
       direction = %w[up k].include?(normalized) ? -1 : 1
 
       # Move vertically in the same answer column. Rows showing an em dash
