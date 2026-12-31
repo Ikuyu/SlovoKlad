@@ -710,7 +710,7 @@ class RatatuiRubyApp
         segment << char
       else
         # Process the accumulated segment cluster string cleanly
-        apply_hw = is_handwritten && !is_latin_or_common.call(segment[-1])
+        apply_hw = is_handwritten && is_ascii_or_cyrillic.call(segment[-1])
         spans << build_tree_name_span(segment, highlighted, base_style, highlight_style, is_selected, apply_hw)
 
         segment = +'' << char
