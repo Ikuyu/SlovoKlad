@@ -1,3 +1,9 @@
+## v0.16.11 - 2027-01-01
+
+- **Application branding:** Replace the app icon with the rounded theme-color panel and terminal prompt; align the CLI and TUI About descriptions.
+- **Popup layout:** Center wrapped popup text and hints, keep the hint visible at the bottom, and preserve a blank line before it as the terminal is resized.
+- **Keyboard layout indicator:** Fix macOS keyboard-layout detection and refresh the status-bar code more responsively.
+
 ## v0.16.10 - 2027-01-01
 
 - **Table scrolling:** Improve large-table scrolling, clamp movement at the table boundaries, and discard queued trackpad inertia before unnecessary redraws. Keep hover highlighting disabled during scrolling until the pointer moves again.

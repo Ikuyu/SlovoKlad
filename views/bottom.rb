@@ -1325,11 +1325,13 @@ end
 # ASYNCHRONE OS-TOETSENBORDDETECTIE
 # Een externe layout-query mag de TUI-renderloop nooit blokkeren.
 # De laatst bekende layout wordt direct teruggegeven; verversen gebeurt
-# op de achtergrond en maximaal eenmaal per 10 seconden.
+# op de achtergrond en maximaal tweemaal per seconde.
+KEYBOARD_LAYOUT_REFRESH_INTERVAL = 0.5 unless defined?(KEYBOARD_LAYOUT_REFRESH_INTERVAL)
+
 def os_keyboard_layout
   @cached_kb_layout ||= 'US'
   current_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-  refresh_due = @last_kb_check.nil? || current_time - @last_kb_check >= 10.0
+  refresh_due = @last_kb_check.nil? || current_time - @last_kb_check >= KEYBOARD_LAYOUT_REFRESH_INTERVAL
 
   if refresh_due && !(@keyboard_layout_refresh_thread&.alive?)
     @last_kb_check = current_time
@@ -1345,7 +1347,7 @@ def refresh_keyboard_layout
   raw_layout =
     case RbConfig::CONFIG['host_os']
     when /darwin/i
-      cmd = "defaults read ~/Library/Preferences/com.apple.HIToolbox.plist AppleSelectedInputSources 2>/dev/null | egrep 'KeyboardLayout Name|InputSourceID' | sed -E 's/^.+ = \"?([^\"]+)\"?;$/\1/' | tr '\n' ' '"
+      cmd = "defaults read ~/Library/Preferences/com.apple.HIToolbox.plist AppleSelectedInputSources 2>/dev/null | egrep 'KeyboardLayout Name|InputSourceID' | sed -E 's/^.+ = \"?([^\"]+)\"?;$/\\1/' | tr '\n' ' '"
       `#{cmd}`.strip.upcase
     when /linux/i
       output = IO.popen(['setxkbmap', '-query'], err: File::NULL, &:read)
@@ -1366,7 +1368,8 @@ def refresh_keyboard_layout
                       when /INTERNATIONAL/i then 'NL'
                       else
                         clean_match = raw_layout.match(/KEYLAYOUT\.([A-Z]{2})/)
-                        clean_match ? clean_match[1] : (raw_layout.gsub(/[^A-Z]/, '')[0, 2] || 'US')
+                        detected_code = raw_layout.gsub(/[^A-Z]/, '')[0, 2].to_s
+                        clean_match ? clean_match[1] : (detected_code.empty? ? 'US' : detected_code)
                       end
 rescue StandardError
   @cached_kb_layout ||= 'US'

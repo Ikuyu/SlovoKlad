@@ -927,6 +927,23 @@ class PopupView
   )
     settings_lines = popup_data && popup_data[:settings_lines]
 
+    # Center manually wrapped rows against the actual drawable width. Ratatui
+    # Ruby's paragraph centering can leave the first wrapped chunks flush-left.
+    if alignment == :center && !settings_lines
+      row_width = [text_area.width - 2, 1].max
+      visual_rows.each do |visual_row|
+        # wrap_popup_row pads split rows to the full width; discard that
+        # trailing filler before measuring so the visible text can be centered.
+        row_text = visual_row[:text].to_s.gsub(/ +(?=\u2069)/, '')
+        visible_text = row_text.gsub(/[\u200E\u200F\u2066-\u2069]/, '')
+        left_padding = [(row_width - Unicode::DisplayWidth.of(visible_text)) / 2, 0].max
+        visual_row[:text] = row_text.sub(/\A\u2066/) do |isolate_start|
+          isolate_start + (' ' * left_padding)
+        end
+      end
+      alignment = :left
+    end
+
 
     lines = visual_rows.map do |visual_row|
       # FIX: Niet meer opnieuw door visual_text halen, dat is al gebeurd in wrap_popup_row!
@@ -950,7 +967,7 @@ class PopupView
     end
 
     footer_lines = footer_visual_rows.map do |visual_row|
-      row = visual_row[:text].to_s
+      row = visual_row[:text].to_s.gsub(/ +(?=\u2069)/, '')
 
       span = RatatuiRuby::Text::Span.new(
         content: row,
@@ -1103,18 +1120,58 @@ class PopupView
       scroll: [0, 0]
     )
 
-    frame.render_widget(
-      paragraph,
-      text_area
-    )
-
     if footer_lines.any?
       popup_data[:mouse_hint_key_regions] = [] if popup_data
+      footer_width = [text_area.width - 2, 1].max
+      footer_visual_rows.each do |visual_row|
+        row_text = visual_row[:text].to_s.gsub(/ +(?=\u2069)/, '')
+        visible_text = row_text.gsub(/[\u200E\u200F\u2066-\u2069]/, '')
+        left_padding = [(footer_width - Unicode::DisplayWidth.of(visible_text)) / 2, 0].max
+        visual_row[:text] = row_text.sub(/\A\u2066/) do |isolate_start|
+          isolate_start + (' ' * left_padding)
+        end
+      end
+
+      footer_lines = footer_visual_rows.map do |visual_row|
+        span = RatatuiRuby::Text::Span.new(
+          content: visual_row[:text].to_s,
+          style: {
+            fg: AppConfig.settings.theme_item(:foreground),
+            bg: AppConfig.settings.theme_item(:background),
+            modifiers: [:dim]
+          }
+        )
+        RatatuiRuby::Text::Line.new(spans: [span])
+      end
+
+      # The final message row is the deliberate blank separator before the
+      # hint. Reserve that row and the wrapped hint at the bottom of the box.
+      separator_row = visual_rows.last&.dig(:text).to_s.empty?
+      body_rows = separator_row ? visual_rows[0...-1] : visual_rows
+      footer_height = [footer_lines.length, text_area.height].min
+      body_height = [text_area.height - footer_height - 1, 0].max
+      if body_height.positive?
+        body_lines = lines.first(body_rows.length)
+        body_region = RatatuiRuby::Layout::Rect.new(
+          text_x,
+          text_area.y,
+          text_width,
+          body_height
+        )
+        body_paragraph = RatatuiRuby::Widgets::Paragraph.new(
+          text: body_lines,
+          alignment: settings_lines ? :left : alignment,
+          wrap: false,
+          scroll: [0, 0]
+        )
+        frame.render_widget(body_paragraph, body_region)
+      end
+
       footer_region = RatatuiRuby::Layout::Rect.new(
         text_x,
-        text_area.y + text_area.height - footer_lines.length,
+        text_area.y + text_area.height - footer_height,
         text_width,
-        footer_lines.length
+        footer_height
       )
 
       footer_visual_rows.each_with_index do |footer_row, index|
@@ -1126,7 +1183,7 @@ class PopupView
 
       footer_paragraph = RatatuiRuby::Widgets::Paragraph.new(
         text: footer_lines,
-        alignment: :center,
+        alignment: :left,
         wrap: false
       )
 
@@ -1134,6 +1191,8 @@ class PopupView
         footer_paragraph,
         footer_region
       )
+    else
+      frame.render_widget(paragraph, text_area)
     end
 
     nil
