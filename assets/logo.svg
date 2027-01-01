@@ -1,38 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <title>SlovoKlad</title>
-  <defs>
-    <clipPath id="inner"><rect x="22" y="22" width="468" height="468" rx="82"/></clipPath>
-  </defs>
-  <rect width="512" height="512" rx="96" fill="#AD2424"/>
-  <rect x="22" y="22" width="468" height="468" rx="82" fill="#101B50"/>
-  <g clip-path="url(#inner)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M104 180V130Q104 94 140 94H194" stroke="#929BCB" stroke-width="24"/>
-    <path d="M318 94H372Q408 94 408 130V180" stroke="#D0B98F" stroke-width="24"/>
-    <path d="M104 332V382Q104 418 140 418H194" stroke="#65B99F" stroke-width="24"/>
-    <path d="M318 418H372Q408 418 408 382V332" stroke="#C8D6E8" stroke-width="24"/>
-  </g>
-  <g fill="#101B50">
-    <rect x="210" y="78" width="92" height="32" rx="8"/>
-    <rect x="210" y="402" width="92" height="32" rx="8"/>
-    <rect x="78" y="210" width="32" height="92" rx="8"/>
-    <rect x="402" y="210" width="32" height="92" rx="8"/>
-  </g>
-  <g fill="#929BCB">
-    <rect x="222" y="82" width="22" height="28" rx="4"/>
-    <rect x="268" y="82" width="22" height="28" rx="4"/>
-    <rect x="222" y="402" width="22" height="28" rx="4"/>
-    <rect x="268" y="402" width="22" height="28" rx="4"/>
-  </g>
-  <g fill="#65B99F">
-    <rect x="82" y="222" width="28" height="22" rx="4"/>
-    <rect x="82" y="268" width="28" height="22" rx="4"/>
-    <rect x="402" y="222" width="28" height="22" rx="4"/>
-    <rect x="402" y="268" width="28" height="22" rx="4"/>
-  </g>
-  <rect x="128" y="142" width="256" height="228" rx="34" fill="#101B50" stroke="#47537E" stroke-width="3"/>
-  <circle cx="154" cy="168" r="7" fill="#D0B98F"/>
-  <circle cx="358" cy="168" r="7" fill="#C8D6E8"/>
-  <circle cx="154" cy="344" r="7" fill="#65B99F"/>
-  <circle cx="358" cy="344" r="7" fill="#929BCB"/>
-  <text x="256" y="316" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="164" font-weight="800" letter-spacing="-12"><tspan fill="#C8D6E8">S</tspan><tspan fill="#929BCB">K</tspan></text>
+  <rect width="512" height="512" rx="88" fill="#AD2424"/>
+  <rect x="28" y="28" width="456" height="456" rx="70" fill="#101B50"/>
+  <path d="M166 112 L205 143 L166 174" fill="none" stroke="#D0B98F" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="256" y="354" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="190" font-weight="800" letter-spacing="-17"><tspan fill="#C8D6E8">S</tspan><tspan fill="#929BCB">K</tspan></text>
+  <rect x="224" y="390" width="64" height="10" rx="5" fill="#65B99F"/>
 </svg>
