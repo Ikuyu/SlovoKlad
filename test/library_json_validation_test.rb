@@ -44,6 +44,34 @@ class LibraryJsonValidationTest < Minitest::Test
       assert_match(/Invalid SlovoKlad library: "subjects" must be an array/, error.message)
     end
   end
+
+  def test_open_ignores_legacy_deck_language_code
+    contents = JSON.generate(
+      subjects: [{
+        name: 'Subject',
+        sources: [{
+          name: 'Source',
+          decks: [{
+            name: 'Deck',
+            language_code: 'not-a-language',
+            auto_fill_context: true,
+            cards: []
+          }]
+        }]
+      }]
+    )
+
+    with_json_file(contents) do |path|
+      library = Library.new
+      error = library.open(path)
+
+      assert_nil error
+      deck = library.subjects.first.sources.first.decks.first
+      refute_respond_to deck, :language_code
+      assert_equal true, deck.auto_fill_context
+    end
+  end
+
   def test_cli_reports_invalid_json_with_parser_details
     with_json_file('{"subjects": ]') do |path|
       expected_error = Library.new.open(path).message
