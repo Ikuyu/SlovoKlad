@@ -141,6 +141,11 @@ class RatatuiRubyApp
     return unless @two_of_a_kind_waiting_for_answer
     return unless @two_of_a_kind_computer_question
 
+    card_style = {
+      fg: AppConfig.settings.theme_item(:studysessions_answer),
+      bg: AppConfig.settings.theme_item(:background)
+    }
+
     card_term = @two_of_a_kind_computer_question[:term].to_s
     card_meaning = @two_of_a_kind_computer_question[:meaning].to_s
 
@@ -154,7 +159,7 @@ class RatatuiRubyApp
 
     # Achtergrond van de volledige tabelrij
     frame.render_widget(
-      tui.paragraph(text: ' ' * region.width, style: style_header),
+      tui.paragraph(text: ' ' * region.width, style: card_style),
       RatatuiRuby::Layout::Rect.new(
         region.x, question_y, region.width, 1
       )
@@ -166,7 +171,7 @@ class RatatuiRubyApp
     frame.render_widget(
       tui.paragraph(
         text: formatted_term,
-        style: style_header,
+        style: card_style,
         alignment: :right,
         wrap: false
       ),
@@ -181,7 +186,7 @@ class RatatuiRubyApp
     frame.render_widget(
       tui.paragraph(
         text: formatted_meaning,
-        style: style_header,
+        style: card_style,
         alignment: :left,
         wrap: false
       ),
