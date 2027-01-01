@@ -351,7 +351,7 @@ module AppTranslations
       about_message: <<~TEXT,
         %<app_name>s
 
-        An interactive TUI dashboard and language-learning aid
+        A terminal-based workspace for building vocabulary.
 
         Version %<app_version>s
 
@@ -982,7 +982,7 @@ module AppTranslations
       about_message: <<~TEXT,
         %<app_name>s
 
-        Een interactief TUI-dashboard en hulpmiddel om talen te leren
+        Een terminalwerkplek om woordenschat op te bouwen.
 
         Versie %<app_version>s
 

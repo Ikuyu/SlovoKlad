@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  A terminal-based workspace for building vocabulary and practising languages.
+  A terminal-based workspace for building vocabulary.
 </p>
 
 **SlovoKlad** (Russian: “word treasure”) is an interactive TUI dashboard and language-learning aid. Organise your vocabulary, choose how you want to practise, and decide for yourself when a word is learned. A flashcard is only marked as learned when you say it is.
