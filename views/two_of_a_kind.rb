@@ -309,7 +309,7 @@ class RatatuiRubyApp
                             end
 
     user_header_style = if user_active
-                          style_header_right
+                          style_header
                         else
                           {
                             fg: settings.theme_item(:table_header_text),
