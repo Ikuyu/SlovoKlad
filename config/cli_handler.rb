@@ -227,7 +227,7 @@ module CliHandler
 
       opts.on('-a', '--about', wrap_cli_option_description('Show application and author information', terminal_width, indent: description_indent)) do
         puts <<~ABOUT
-          #{@app_name} – TUI dashboard study aid
+          #{@app_name} — an interactive TUI dashboard and language-learning aid
           Version #{@app_version}
 
           Built with Ruby #{@ruby_version}
