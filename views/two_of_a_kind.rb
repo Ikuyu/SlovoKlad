@@ -296,7 +296,7 @@ class RatatuiRubyApp
     settings = AppConfig.settings
 
     style_header_right = {
-      fg: settings.theme_item(:selected_row_background),
+      fg: settings.theme_item(:search_results_background),
       bg: settings.theme_item(:background)
     }
 
@@ -317,7 +317,7 @@ class RatatuiRubyApp
                           style_header_right
                         else
                           {
-                            fg: settings.theme_item(:selected_row_background),
+                            fg: settings.theme_item(:search_results_background),
                             bg: settings.theme_item(:background),
                             modifiers: [:dim]
                           }
