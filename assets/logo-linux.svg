@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <!-- GNOME-style app icon: compact, geometric, and inset on a transparent canvas. -->
-  <rect x="12" y="16" width="104" height="104" rx="24" fill="#0B1238"/>
-  <rect x="12" y="12" width="104" height="104" rx="24" fill="#101B50"/>
-  <circle cx="64" cy="64" r="38.5" fill="#D0B98F"/>
-  <circle cx="64" cy="64" r="25.667" fill="#929BCB"/>
-  <circle cx="64" cy="64" r="21.389" fill="#AD2424"/>
-  <circle cx="64" cy="64" r="17.111" fill="#65B99F"/>
-  <circle cx="64" cy="64" r="12.833" fill="#C8D6E8"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128"><defs><linearGradient id="base" x1="10%" y1="0%" x2="85%" y2="100%"><stop stop-color="#263A82"/><stop offset="1" stop-color="#101B50"/></linearGradient>
+<filter id="lift" x="-20%" y="-20%" width="140%" height="155%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#050A25" flood-opacity="0.7"/></filter>
+<filter id="ringShadow" x="-20%" y="-20%" width="145%" height="155%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="1.7" flood-color="#08102E" flood-opacity="0.62"/></filter><linearGradient id="beige" x1="10%" y1="0%" x2="90%" y2="100%"><stop stop-color="#F1D9A8"/><stop offset="0.55" stop-color="#D0B98F"/><stop offset="1" stop-color="#A98F64"/></linearGradient><linearGradient id="lilac" x1="10%" y1="0%" x2="90%" y2="100%"><stop stop-color="#C3C9F0"/><stop offset="0.55" stop-color="#929BCB"/><stop offset="1" stop-color="#6975AA"/></linearGradient><linearGradient id="red" x1="10%" y1="0%" x2="90%" y2="100%"><stop stop-color="#E25A55"/><stop offset="0.55" stop-color="#AD2424"/><stop offset="1" stop-color="#761A28"/></linearGradient><linearGradient id="green" x1="10%" y1="0%" x2="90%" y2="100%"><stop stop-color="#8BD9BF"/><stop offset="0.55" stop-color="#65B99F"/><stop offset="1" stop-color="#398C7D"/></linearGradient><linearGradient id="blue" x1="10%" y1="0%" x2="90%" y2="100%"><stop stop-color="#EEF5FA"/><stop offset="0.55" stop-color="#C8D6E8"/><stop offset="1" stop-color="#8CA9C8"/></linearGradient></defs>
+<rect x="12" y="12" width="104" height="104" rx="24" fill="url(#base)" filter="url(#lift)"/>
+<circle cx="64.0" cy="64.0" r="38.500" fill="url(#beige)" filter="url(#ringShadow)"/>
+<circle cx="64.0" cy="64.0" r="25.667" fill="url(#lilac)" filter="url(#ringShadow)"/>
+<circle cx="64.0" cy="64.0" r="21.389" fill="url(#red)" filter="url(#ringShadow)"/>
+<circle cx="64.0" cy="64.0" r="17.111" fill="url(#green)" filter="url(#ringShadow)"/>
+<circle cx="64.0" cy="64.0" r="12.833" fill="url(#blue)" filter="url(#ringShadow)"/>
 </svg>

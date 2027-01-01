@@ -807,9 +807,9 @@ end
 def prepare_icon_assets
   platform = current_platform
   source_name = {
-    'macos' => 'logo.svg',
-    'windows' => 'logo-windows.svg',
-    'linux' => 'logo-linux.svg'
+    'macos' => 'logo.png',
+    'windows' => 'logo-windows.png',
+    'linux' => 'logo-linux.png'
   }.fetch(platform)
   source = File.join(ROOT_DIR, 'assets', source_name)
   platform_dir = File.join(DIST_DIR, platform)
