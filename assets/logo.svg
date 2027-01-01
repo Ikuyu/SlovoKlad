@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <title>SlovoKlad</title>
-  <rect width="512" height="512" rx="88" fill="#65B99F"/>
+  <rect width="512" height="512" rx="88" fill="#47537E"/>
   <rect x="28" y="28" width="456" height="456" rx="70" fill="#101B50"/>
   <path d="M166 112 L205 143 L166 174" fill="none" stroke="#D0B98F" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="256" y="354" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="190" font-weight="800" letter-spacing="-17"><tspan fill="#C8D6E8">S</tspan><tspan fill="#929BCB">K</tspan></text>
-  <rect x="224" y="390" width="64" height="10" rx="5" fill="#47537E"/>
+  <rect x="224" y="390" width="64" height="10" rx="5" fill="#65B99F"/>
 </svg>
