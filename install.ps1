@@ -136,7 +136,7 @@ if ($InstallMode -eq 'source') {
     $exe = Join-Path $stagingDir 'slovoklad.exe'
     curl.exe --fail --location --silent --show-error 'https://github.com/Ikuyu/SlovoKlad/releases/latest/download/slovoklad-windows-x86_64.exe' --output $exe
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $exe) -or (Get-Item $exe).Length -eq 0) { throw 'Could not download the standalone SlovoKlad executable.' }
-    foreach ($asset in @('assets/logo.ico', 'assets/logo.png')) {
+    foreach ($asset in @('assets/logo.ico')) {
       $destination = Join-Path $stagingDir $asset
       curl.exe --fail --location --silent --show-error ("https://raw.githubusercontent.com/Ikuyu/SlovoKlad/main/" + $asset.Replace('\', '/')) --output $destination
       if ($LASTEXITCODE -ne 0) { throw "Could not download shared integration file $asset." }

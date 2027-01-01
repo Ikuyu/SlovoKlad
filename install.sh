@@ -464,7 +464,7 @@ else
   mv -f "$PACKAGE_TMP" "$INSTALL_DIR/slovoklad"
   : > "$INSTALL_DIR/.slovoklad-install-marker"
   printf '%s\n' "$INSTALL_MODE" > "$INSTALL_DIR/.slovoklad-install-mode"
-  for asset_path in assets/logo.png SlovoKlad.itermprofile.json example.json integrations/iterm2/slovoklad_font.py; do
+  for asset_path in assets/logo.png assets/logo-linux.png SlovoKlad.itermprofile.json example.json integrations/iterm2/slovoklad_font.py; do
     mkdir -p "$INSTALL_DIR/$(dirname "$asset_path")"
     curl --fail --location --silent --show-error "https://raw.githubusercontent.com/Ikuyu/SlovoKlad/$REPO_BRANCH/$asset_path" -o "$INSTALL_DIR/$asset_path" ||
       fail "Could not download shared integration file: $asset_path"
@@ -828,7 +828,7 @@ Comment=Launch SlovoKlad in Ghostty
 Exec=ghostty --working-directory="$DATA_DIR" -e "$BIN_DIR/slovoklad"
 Terminal=false
 Categories=Education;Utility;
-Icon=$INSTALL_DIR/assets/logo.png
+Icon=$INSTALL_DIR/assets/logo-linux.png
 DESKTOP
   else
     fail "Ghostty is required to create the SlovoKlad launcher on Linux. Install Ghostty from https://ghostty.org/ and rerun the installer."

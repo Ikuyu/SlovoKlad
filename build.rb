@@ -806,7 +806,12 @@ end
 
 def prepare_icon_assets
   platform = current_platform
-  source = File.join(ROOT_DIR, 'assets', 'logo.svg')
+  source_name = {
+    'macos' => 'logo.svg',
+    'windows' => 'logo-windows.svg',
+    'linux' => 'logo-linux.svg'
+  }.fetch(platform)
+  source = File.join(ROOT_DIR, 'assets', source_name)
   platform_dir = File.join(DIST_DIR, platform)
 
   unless File.file?(source)
@@ -887,9 +892,9 @@ def prepare_icon_assets
       image_magick_command,
       '-background', 'none',
       source,
-      '-resize', '512x512',
+      '-resize', '256x256',
       '-gravity', 'center',
-      '-extent', '512x512',
+      '-extent', '256x256',
       output
     )
       error('Could not create the Linux PNG icon.')

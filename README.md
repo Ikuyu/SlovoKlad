@@ -1,7 +1,7 @@
 # SlovoKlad
 
 <p align="center">
-  <img src="assets/logo.svg?v=678228a1" alt="SlovoKlad logo" width="220">
+  <img src="assets/logo-web.svg?v=rounded1" alt="SlovoKlad logo" width="220">
 </p>
 
 <p align="center">

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- GNOME-style app icon: compact, geometric, and inset on a transparent canvas. -->
+  <rect x="12" y="16" width="104" height="104" rx="24" fill="#0B1238"/>
+  <rect x="12" y="12" width="104" height="104" rx="24" fill="#101B50"/>
+  <circle cx="64" cy="64" r="38.5" fill="#D0B98F"/>
+  <circle cx="64" cy="64" r="25.667" fill="#929BCB"/>
+  <circle cx="64" cy="64" r="21.389" fill="#AD2424"/>
+  <circle cx="64" cy="64" r="17.111" fill="#65B99F"/>
+  <circle cx="64" cy="64" r="12.833" fill="#C8D6E8"/>
+</svg>
