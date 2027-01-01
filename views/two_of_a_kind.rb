@@ -304,13 +304,10 @@ class RatatuiRubyApp
     user_active = @two_of_a_kind_active_player == :user
 
     computer_header_style = if computer_active
-                              {
-                                fg: settings.theme_item(:window_title),
-                                bg: settings.theme_item(:background)
-                              }
+                              style_header
                             else
                               {
-                                fg: settings.theme_item(:window_title),
+                                fg: settings.theme_item(:table_header_text),
                                 bg: settings.theme_item(:background),
                                 modifiers: [:dim]
                               }
