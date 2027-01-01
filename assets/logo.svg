@@ -8,8 +8,8 @@
   <path d="M326 46 H376 A90 90 0 0 1 466 136 V376 A90 90 0 0 1 376 466 H326 Z" fill="#C8D6E8"/>
   <rect x="46" y="46" width="420" height="420" rx="90" fill="none" stroke="#101B50" stroke-width="18"/>
   <!-- Terminal prompt, centered in the color panel. -->
-  <g transform="translate(-30 -68)">
+  <g transform="translate(-30 -80.667)">
     <path d="M179.333 208 L239.333 256 L179.333 304" transform="translate(-22 0)" fill="none" stroke="#101B50" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M258 304 H334" fill="none" stroke="#101B50" stroke-width="44" stroke-linecap="round"/>
+    <path d="M284.667 304 H360.667" fill="none" stroke="#101B50" stroke-width="44" stroke-linecap="round"/>
   </g>
 </svg>
