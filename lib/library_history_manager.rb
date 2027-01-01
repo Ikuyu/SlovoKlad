@@ -150,7 +150,6 @@ module LibraryHistoryManager
                 {
                   id: deck.id,
                   name: deck.name,
-                  language_code: deck.language_code,
                   auto_fill_context: deck.auto_fill_context,
                   cards: deck.cards.map do |card|
                     {
@@ -351,7 +350,6 @@ module LibraryHistoryManager
         (source_hash[:decks] || []).each do |deck_hash|
           deck = Deck.new(deck_hash[:name] || '')
           deck.id = deck_hash[:id] || deck.id
-          deck.language_code = deck_hash[:language_code] if deck_hash.key?(:language_code)
           deck.auto_fill_context = deck_hash[:auto_fill_context] if deck_hash.key?(:auto_fill_context)
           deck.cards = []
 
