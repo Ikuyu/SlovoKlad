@@ -1,8 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <title>SlovoKlad</title>
-  <rect width="512" height="512" rx="88" fill="#AD2424"/>
-  <rect x="28" y="28" width="456" height="456" rx="70" fill="#101B50"/>
-  <path d="M166 112 L205 143 L166 174" fill="none" stroke="#D0B98F" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="256" y="354" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="190" font-weight="800" letter-spacing="-17"><tspan fill="#C8D6E8">S</tspan><tspan fill="#929BCB">K</tspan></text>
-  <rect x="224" y="390" width="64" height="10" rx="5" fill="#65B99F"/>
+  <rect x="12" y="12" width="488" height="488" rx="104" fill="#101B50" stroke="#294A86" stroke-width="12"/>
+  <!-- Centered rounded panel in the welcome-screen color order. -->
+  <path d="M142 56 H189.333 V456 H142 A86 86 0 0 1 56 370 V142 A86 86 0 0 1 142 56 Z" fill="#D0B98F"/>
+  <rect x="189.333" y="56" width="44.444" height="400" fill="#929BCB"/>
+  <rect x="233.777" y="56" width="44.445" height="400" fill="#AD2424"/>
+  <rect x="278.222" y="56" width="44.444" height="400" fill="#65B99F"/>
+  <path d="M322.666 56 H370 A86 86 0 0 1 456 142 V370 A86 86 0 0 1 370 456 H322.666 Z" fill="#C8D6E8"/>
+  <!-- Terminal prompt, centered in the color panel. -->
+  <g transform="translate(-30 -68)">
+    <path d="M170 208 L230 256 L170 304" fill="none" stroke="#101B50" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M270 304 H346" fill="none" stroke="#101B50" stroke-width="40" stroke-linecap="round"/>
+  </g>
 </svg>
