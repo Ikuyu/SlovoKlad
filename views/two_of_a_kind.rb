@@ -295,11 +295,6 @@ class RatatuiRubyApp
                                        style_header, style_bracket, style_dimmed)
     settings = AppConfig.settings
 
-    style_header_right = {
-      fg: settings.theme_item(:search_results_background),
-      bg: settings.theme_item(:background)
-    }
-
     computer_active = @two_of_a_kind_active_player == :computer
     user_active = @two_of_a_kind_active_player == :user
 
@@ -317,7 +312,7 @@ class RatatuiRubyApp
                           style_header_right
                         else
                           {
-                            fg: settings.theme_item(:search_results_background),
+                            fg: settings.theme_item(:table_header_text),
                             bg: settings.theme_item(:background),
                             modifiers: [:dim]
                           }
